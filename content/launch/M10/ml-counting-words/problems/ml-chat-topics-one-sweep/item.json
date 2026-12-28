@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-topics-one-sweep",
+  "version": 1,
+  "title": "Which topic does each chat word belong to",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text",
+      "sampling"
+    ],
+    "patterns": [
+      "collapsed-gibbs",
+      "topic-model"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of collapsed Gibbs sampling for topic models (Griffiths and Steyvers), with pinned words and given random numbers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Counting words",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `D`, `V`, `K`, `S` and `beta`. Then one line each for `alpha` (`K` numbers), `doc`, `word`, `topic` and `pinned` (`n` numbers each), and `S` lines with the `n` numbers of `U` for one sweep.",
+  "output_format": "For every case one line with the final topics, then `K` lines with the `V` shares of a topic, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n, 1 ≤ S`\n- `the sum of n · S over all cases ≤ 20000`\n- `1 ≤ D ≤ 500, 1 ≤ V ≤ 500, 1 ≤ K ≤ 20`\n- `0.01 ≤ alpha[k], beta ≤ 10`\n- `0 ≤ U[s, i] < 1, at most 6 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one token; a topic without tokens has equal shares 1 / V.",
+    "ties": "The draw takes the smallest topic whose running sum is strictly above r.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-own-vote.py"
+      },
+      "expect": "WA",
+      "why": "Works out the weights while the token is still counted, so its old topic votes for itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-redraws-pinned-words.py"
+      },
+      "expect": "WA",
+      "why": "Ignores the pinned marks and draws a new topic for every token."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-from-sweep-start.py"
+      },
+      "expect": "WA",
+      "why": "Reads the weights from the counts at the start of the sweep, so earlier draws of the same sweep are not seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smooths-by-topics.py"
+      },
+      "expect": "WA",
+      "why": "Adds K times beta below the fraction instead of V times beta, so the weights of big and small topics are out of balance."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 3 2 1 1\n1 1\n0 0 1 1\n0 1 1 2\n0 1 1 0\n0 0 0 1\n0.2 0.6 0.2 0.1\n",
+          "expected": "0 1 0 0\n0.333333 0.333333 0.333333\n0.250000 0.500000 0.250000\n",
+          "explanation": "Token 0: without it the weights are 1 · 1/4 = 0.25 and 2 · 1/5 = 0.4; r = 0.2 · 0.65 = 0.13, topic 0. Token 1: weights 0.4 and 0.5, r = 0.54, topic 1. Token 2: weights 0.4 and 0.5, r = 0.18, topic 0. Token 3 is pinned."
+        },
+        {
+          "input": "1\n3 1 2 3 2 0.5\n1 1 1\n0 0 0\n0 1 0\n2 2 2\n0 0 1\n0.05 0.95 0.5\n0.1 0.9 0.5\n",
+          "expected": "0 2 2\n0.750000 0.250000\n0.500000 0.500000\n0.500000 0.500000\n",
+          "explanation": "Topic 1 has no tokens at the end, so its two shares are equal. Token 2 is pinned and keeps topic 2 through both sweeps."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1\n1\n0\n0\n0\n0\n0.3\n",
+          "note": "one token, one topic"
+        },
+        {
+          "input": "1\n1 1 2 2 1 0.5\n1 3\n0\n1\n0\n0\n0.26\n",
+          "note": "one token, two topics: the weights are alpha alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 2 2 0.1\n0.5 0.5\n0 1 1\n0 1 0\n1 0 1\n1 1 1\n0.1 0.2 0.3\n0.4 0.5 0.6\n",
+          "note": "every token is pinned"
+        },
+        {
+          "input": "1\n4 1 2 4 1 0.01\n0.01 10 0.01 10\n0 0 0 0\n0 1 0 1\n1 1 2 2\n0 0 0 0\n0 0.999999 0 0.999999\n",
+          "note": "draws at 0 and just below 1, a topic that is never used"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 3 3 2 0.2\n0.05 0.3 8\n0 0 0 1 1\n0 1 2 0 1\n0 0 1 1 2\n0 0 0 0 0\n0.31 0.47 0.12 0.83 0.59\n0.21 0.64 0.93 0.07 0.38\n",
+          "note": "unequal alpha pulls the topics"
+        },
+        {
+          "input": "1\n8 1 4 2 3 0.1\n0.5 0.5\n0 0 0 0 0 0 0 0\n2 2 2 2 2 2 2 2\n0 1 0 1 0 1 0 1\n0 0 0 0 0 0 0 0\n0.61 0.33 0.72 0.18 0.55 0.41 0.86 0.27\n0.13 0.92 0.44 0.67 0.29 0.78 0.36 0.51\n0.83 0.24 0.57 0.09 0.71 0.46 0.95 0.38\n",
+          "note": "the same word in one chat many times"
+        },
+        {
+          "input": "1\n6 2 40 2 2 5\n1 1\n0 0 0 1 1 1\n0 0 1 1 2 39\n0 0 0 0 1 0\n0 0 0 0 0 0\n0.48 0.52 0.46 0.55 0.49 0.51\n0.53 0.47 0.54 0.45 0.52 0.48\n",
+          "note": "large vocabulary with few topics: V * beta matters"
+        },
+        {
+          "input": "1\n8 3 4 2 2 0.1\n0.2 0.2\n2 0 1 0 2 1 0 2\n0 1 2 3 0 1 2 3\n0 0 1 1 0 0 1 1\n1 0 1 0 0 0 0 1\n0.62 0.17 0.44 0.83 0.29 0.71 0.35 0.58\n0.14 0.93 0.67 0.38 0.76 0.22 0.49 0.81\n",
+          "note": "pinned words lead the free ones, chats in mixed order"
+        },
+        {
+          "input": "1\n3 9 7 2 1 0.3\n0.7 1.3\n8 8 4\n6 6 0\n1 0 1\n0 0 0\n0.77 0.15 0.42\n",
+          "note": "chats and words that no token uses"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          4,
+          6,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          4,
+          5,
+          4,
+          2,
+          "pins"
+        ],
+        [
+          13,
+          40,
+          14,
+          3,
+          6,
+          2,
+          3,
+          "free"
+        ],
+        [
+          14,
+          40,
+          12,
+          5,
+          20,
+          3,
+          2,
+          "big"
+        ],
+        [
+          15,
+          30,
+          20,
+          4,
+          8,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          40,
+          6,
+          12,
+          4,
+          3,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          200,
+          500,
+          20,
+          4,
+          "full"
+        ],
+        [
+          22,
+          5,
+          800,
+          100,
+          300,
+          12,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          500,
+          500,
+          3,
+          10,
+          "even"
+        ],
+        [
+          32,
+          20,
+          300,
+          20,
+          60,
+          6,
+          5,
+          "pins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three tables hold all you need: chat by topic, topic by word, and topic totals. Which cells does one token touch?",
+    "Fill the tables once, pinned tokens included. After that each token changes three cells down and three cells up, and nothing is ever counted again.",
+    "Work with whole columns: the chat's row plus `alpha`, times the word's column plus `beta`, over the totals plus `V * beta`. A running sum and a search for the first value above r give the topic."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S · n^2)",
+      "space": "O(n + K)",
+      "summary": "For every token count the three numbers of each topic again from all other tokens, then draw."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S · n · K)",
+      "space": "O(D · K + K · V)",
+      "summary": "Keep the three count tables up to date: one token leaves, the weights are read from one row and one column, and the token comes back with its new topic."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three chats of five words, each word coloured by its topic A or B. One word after another is taken out, its chances are worked out from the other words, and it gets a new colour. Bars count the topics of each chat; the switch changes alpha.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alpha","kind":"choice","label":{"en":"alpha","hi-Latn":"alpha"},"values":["0.1","2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The first guess: topics A and B are mixed in every chat.","hi-Latn":"Pehla andaaza: har chat mein topics A aur B mile hue hain."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","second","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"alpha","value":"0.1"}]},{"caption":{"en":"\"chai\" in chat 1: chance of A is 0.68, the draw is 0.64, so it gets A (it was B).","hi-Latn":"Chat 1 ka \"chai\": A ka chance 0.68, draw 0.64, isliye ab A (pehle B tha)."},"panels":[{"type":"cells","rows":[["[chai]","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","second","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[4,1,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.68","tone":"main"},{"label":"Chance of B","value":"0.32","tone":"second"},{"label":"Draw","value":"0.64"}]},{"caption":{"en":"\"milk\" in chat 1: chance of A is 0.96, the draw is 0.05, so it gets A (it was A).","hi-Latn":"Chat 1 ka \"milk\": A ka chance 0.96, draw 0.05, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","[milk]","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","second","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[4,1,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.96","tone":"main"},{"label":"Chance of B","value":"0.04","tone":"second"},{"label":"Draw","value":"0.05"}]},{"caption":{"en":"\"sugar\" in chat 1: chance of A is 1.00, the draw is 0.57, so it gets A (it was B).","hi-Latn":"Chat 1 ka \"sugar\": A ka chance 1.00, draw 0.57, isliye ab A (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","[sugar]","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"1.00","tone":"main"},{"label":"Chance of B","value":"0.00","tone":"second"},{"label":"Draw","value":"0.57"}]},{"caption":{"en":"\"chai\" in chat 1: chance of A is 0.96, the draw is 0.51, so it gets A (it was A).","hi-Latn":"Chat 1 ka \"chai\": A ka chance 0.96, draw 0.51, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","[chai]","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.96","tone":"main"},{"label":"Chance of B","value":"0.04","tone":"second"},{"label":"Draw","value":"0.51"}]},{"caption":{"en":"\"milk\" in chat 1: chance of A is 1.00, the draw is 0.52, so it gets A (it was A).","hi-Latn":"Chat 1 ka \"milk\": A ka chance 1.00, draw 0.52, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","[milk]"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"1.00","tone":"main"},{"label":"Chance of B","value":"0.00","tone":"second"},{"label":"Draw","value":"0.52"}]},{"caption":{"en":"\"bat\" in chat 2: chance of A is 0.17, the draw is 0.35, so it gets B (it was A).","hi-Latn":"Chat 2 ka \"bat\": A ka chance 0.17, draw 0.35, isliye ab B (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["[bat]","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,1,4,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.17","tone":"main"},{"label":"Chance of B","value":"0.83","tone":"second"},{"label":"Draw","value":"0.35"}]},{"caption":{"en":"\"ball\" in chat 2: chance of A is 0.02, the draw is 0.37, so it gets B (it was A).","hi-Latn":"Chat 2 ka \"ball\": A ka chance 0.02, draw 0.37, isliye ab B (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","[ball]","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.02","tone":"main"},{"label":"Chance of B","value":"0.98","tone":"second"},{"label":"Draw","value":"0.37"}]},{"caption":{"en":"\"over\" in chat 2: chance of A is 0.00, the draw is 0.50, so it gets B (it was B).","hi-Latn":"Chat 2 ka \"over\": A ka chance 0.00, draw 0.50, isliye ab B (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","[over]","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.00","tone":"main"},{"label":"Chance of B","value":"1.00","tone":"second"},{"label":"Draw","value":"0.50"}]},{"caption":{"en":"\"bat\" in chat 2: chance of A is 0.02, the draw is 0.55, so it gets B (it was B).","hi-Latn":"Chat 2 ka \"bat\": A ka chance 0.02, draw 0.55, isliye ab B (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","[bat]","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.02","tone":"main"},{"label":"Chance of B","value":"0.98","tone":"second"},{"label":"Draw","value":"0.55"}]},{"caption":{"en":"\"ball\" in chat 2: chance of A is 0.02, the draw is 0.89, so it gets B (it was B).","hi-Latn":"Chat 2 ka \"ball\": A ka chance 0.02, draw 0.89, isliye ab B (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","[ball]"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.02","tone":"main"},{"label":"Chance of B","value":"0.98","tone":"second"},{"label":"Draw","value":"0.89"}]},{"caption":{"en":"\"chai\" in chat 3: chance of A is 0.98, the draw is 0.67, so it gets A (it was B).","hi-Latn":"Chat 3 ka \"chai\": A ka chance 0.98, draw 0.67, isliye ab A (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["[chai]","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["main","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,4,1],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.98","tone":"main"},{"label":"Chance of B","value":"0.02","tone":"second"},{"label":"Draw","value":"0.67"}]},{"caption":{"en":"\"over\" in chat 3: chance of A is 0.68, the draw is 0.51, so it gets A (it was B).","hi-Latn":"Chat 3 ka \"over\": A ka chance 0.68, draw 0.51, isliye ab A (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","[over]","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["main","main","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,5,0],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.68","tone":"main"},{"label":"Chance of B","value":"0.32","tone":"second"},{"label":"Draw","value":"0.51"}]},{"caption":{"en":"\"bat\" in chat 3: chance of A is 0.53, the draw is 0.62, so it gets B (it was A).","hi-Latn":"Chat 3 ka \"bat\": A ka chance 0.53, draw 0.62, isliye ab B (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","[bat]","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["main","main","second","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,4,1],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.53","tone":"main"},{"label":"Chance of B","value":"0.47","tone":"second"},{"label":"Draw","value":"0.62"}]},{"caption":{"en":"\"sugar\" in chat 3: chance of A is 0.96, the draw is 0.97, so it gets B (it was A).","hi-Latn":"Chat 3 ka \"sugar\": A ka chance 0.96, draw 0.97, isliye ab B (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","[sugar]","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["main","main","second","second","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.96","tone":"main"},{"label":"Chance of B","value":"0.04","tone":"second"},{"label":"Draw","value":"0.97"}]},{"caption":{"en":"\"ball\" in chat 3: chance of A is 0.05, the draw is 0.89, so it gets B (it was A).","hi-Latn":"Chat 3 ka \"ball\": A ka chance 0.05, draw 0.89, isliye ab B (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","[ball]"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["main","main","second","second","second"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,2,3],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.05","tone":"main"},{"label":"Chance of B","value":"0.95","tone":"second"},{"label":"Draw","value":"0.89"}]},{"caption":{"en":"One sweep with alpha 0.1 is done. Chats 1, 2, 3 now hold: 5 A 0 B, 0 A 5 B, 2 A 3 B.","hi-Latn":"alpha 0.1 ke saath ek sweep poora. Chats 1, 2, 3 mein ab: 5 A 0 B, 0 A 5 B, 2 A 3 B."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["main","main","main","main","main"],["second","second","second","second","second"],["main","main","second","second","second"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[5,0,0,5,2,3],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"alpha","value":"0.1"}]}]},{"frames":[{"caption":{"en":"The first guess: topics A and B are mixed in every chat.","hi-Latn":"Pehla andaaza: har chat mein topics A aur B mile hue hain."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","second","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"alpha","value":"2"}]},{"caption":{"en":"\"chai\" in chat 1: chance of A is 0.56, the draw is 0.64, so it gets B (it was B).","hi-Latn":"Chat 1 ka \"chai\": A ka chance 0.56, draw 0.64, isliye ab B (pehle B tha)."},"panels":[{"type":"cells","rows":[["[chai]","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","second","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.56","tone":"main"},{"label":"Chance of B","value":"0.44","tone":"second"},{"label":"Draw","value":"0.64"}]},{"caption":{"en":"\"milk\" in chat 1: chance of A is 0.92, the draw is 0.05, so it gets A (it was A).","hi-Latn":"Chat 1 ka \"milk\": A ka chance 0.92, draw 0.05, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","[milk]","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","second","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.92","tone":"main"},{"label":"Chance of B","value":"0.08","tone":"second"},{"label":"Draw","value":"0.05"}]},{"caption":{"en":"\"sugar\" in chat 1: chance of A is 0.93, the draw is 0.57, so it gets A (it was B).","hi-Latn":"Chat 1 ka \"sugar\": A ka chance 0.93, draw 0.57, isliye ab A (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","[sugar]","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","main","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[4,1,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.93","tone":"main"},{"label":"Chance of B","value":"0.07","tone":"second"},{"label":"Draw","value":"0.57"}]},{"caption":{"en":"\"chai\" in chat 1: chance of A is 0.06, the draw is 0.51, so it gets B (it was A).","hi-Latn":"Chat 1 ka \"chai\": A ka chance 0.06, draw 0.51, isliye ab B (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","[chai]","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.06","tone":"main"},{"label":"Chance of B","value":"0.94","tone":"second"},{"label":"Draw","value":"0.51"}]},{"caption":{"en":"\"milk\" in chat 1: chance of A is 0.92, the draw is 0.52, so it gets A (it was A).","hi-Latn":"Chat 1 ka \"milk\": A ka chance 0.92, draw 0.52, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","[milk]"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.92","tone":"main"},{"label":"Chance of B","value":"0.08","tone":"second"},{"label":"Draw","value":"0.52"}]},{"caption":{"en":"\"bat\" in chat 2: chance of A is 0.38, the draw is 0.35, so it gets A (it was A).","hi-Latn":"Chat 2 ka \"bat\": A ka chance 0.38, draw 0.35, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["[bat]","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.38","tone":"main"},{"label":"Chance of B","value":"0.62","tone":"second"},{"label":"Draw","value":"0.35"}]},{"caption":{"en":"\"ball\" in chat 2: chance of A is 0.38, the draw is 0.37, so it gets A (it was A).","hi-Latn":"Chat 2 ka \"ball\": A ka chance 0.38, draw 0.37, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","[ball]","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.38","tone":"main"},{"label":"Chance of B","value":"0.62","tone":"second"},{"label":"Draw","value":"0.37"}]},{"caption":{"en":"\"over\" in chat 2: chance of A is 0.07, the draw is 0.50, so it gets B (it was B).","hi-Latn":"Chat 2 ka \"over\": A ka chance 0.07, draw 0.50, isliye ab B (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","[over]","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","second","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,2,3,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.07","tone":"main"},{"label":"Chance of B","value":"0.93","tone":"second"},{"label":"Draw","value":"0.50"}]},{"caption":{"en":"\"bat\" in chat 2: chance of A is 0.94, the draw is 0.55, so it gets A (it was B).","hi-Latn":"Chat 2 ka \"bat\": A ka chance 0.94, draw 0.55, isliye ab A (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","[bat]","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","main","second"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,3,2,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.94","tone":"main"},{"label":"Chance of B","value":"0.06","tone":"second"},{"label":"Draw","value":"0.55"}]},{"caption":{"en":"\"ball\" in chat 2: chance of A is 0.95, the draw is 0.89, so it gets A (it was B).","hi-Latn":"Chat 2 ka \"ball\": A ka chance 0.95, draw 0.89, isliye ab A (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","[ball]"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","main","main"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,4,1,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.95","tone":"main"},{"label":"Chance of B","value":"0.05","tone":"second"},{"label":"Draw","value":"0.89"}]},{"caption":{"en":"\"chai\" in chat 3: chance of A is 0.03, the draw is 0.67, so it gets B (it was B).","hi-Latn":"Chat 3 ka \"chai\": A ka chance 0.03, draw 0.67, isliye ab B (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["[chai]","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","main","main"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,4,1,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.03","tone":"main"},{"label":"Chance of B","value":"0.97","tone":"second"},{"label":"Draw","value":"0.67"}]},{"caption":{"en":"\"over\" in chat 3: chance of A is 0.06, the draw is 0.51, so it gets B (it was B).","hi-Latn":"Chat 3 ka \"over\": A ka chance 0.06, draw 0.51, isliye ab B (pehle B tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","[over]","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","main","main"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,4,1,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.06","tone":"main"},{"label":"Chance of B","value":"0.94","tone":"second"},{"label":"Draw","value":"0.51"}]},{"caption":{"en":"\"bat\" in chat 3: chance of A is 0.92, the draw is 0.62, so it gets A (it was A).","hi-Latn":"Chat 3 ka \"bat\": A ka chance 0.92, draw 0.62, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","[bat]","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","main","main"],["second","second","main","main","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,4,1,3,2],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.92","tone":"main"},{"label":"Chance of B","value":"0.08","tone":"second"},{"label":"Draw","value":"0.62"}]},{"caption":{"en":"\"sugar\" in chat 3: chance of A is 0.87, the draw is 0.97, so it gets B (it was A).","hi-Latn":"Chat 3 ka \"sugar\": A ka chance 0.87, draw 0.97, isliye ab B (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","[sugar]","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","main","main"],["second","second","main","second","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,4,1,2,3],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.87","tone":"main"},{"label":"Chance of B","value":"0.13","tone":"second"},{"label":"Draw","value":"0.97"}]},{"caption":{"en":"\"ball\" in chat 3: chance of A is 0.91, the draw is 0.89, so it gets A (it was A).","hi-Latn":"Chat 3 ka \"ball\": A ka chance 0.91, draw 0.89, isliye ab A (pehle A tha)."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","[ball]"]],"tones":[["second","main","main","second","main"],["main","main","second","main","main"],["second","second","main","second","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,4,1,2,3],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"Chance of A","value":"0.91","tone":"main"},{"label":"Chance of B","value":"0.09","tone":"second"},{"label":"Draw","value":"0.89"}]},{"caption":{"en":"One sweep with alpha 2 is done. Chats 1, 2, 3 now hold: 3 A 2 B, 4 A 1 B, 2 A 3 B.","hi-Latn":"alpha 2 ke saath ek sweep poora. Chats 1, 2, 3 mein ab: 3 A 2 B, 4 A 1 B, 2 A 3 B."},"panels":[{"type":"cells","rows":[["chai","milk","sugar","chai","milk"],["bat","ball","over","bat","ball"],["chai","over","bat","sugar","ball"]],"tones":[["second","main","main","second","main"],["main","main","second","main","main"],["second","second","main","second","main"]],"rowNames":["Chat 1","Chat 2","Chat 3"],"title":{"en":"Words, coloured by topic","hi-Latn":"Words, topic ke rang mein"}},{"type":"bars","names":["1A","1B","2A","2B","3A","3B"],"values":[3,2,4,1,2,3],"range":[0,5],"tones":["main","second","main","second","main","second"],"title":{"en":"Topic counts: chat and topic","hi-Latn":"Topic ki ginti: chat aur topic"}}],"readouts":[{"label":"alpha","value":"2"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the steps for one word in a collapsed Gibbs sweep of a topic model?",
+    "back": "Take the word out of all counts. Weight each topic by (chat count + alpha) times (word count + beta) over (topic total + V beta). Draw with a running sum. Put the word back with the new topic."
+  },
+  "related": [
+    "ml-recipe-word-count-table",
+    "ml-review-words-that-stand-out",
+    "ml-copied-reviews-by-pieces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat ka har word kis topic ka hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `D`, `V`, `K`, `S` aur `beta` se shuru hota hai. Phir ek ek line `alpha` (`K` numbers), `doc`, `word`, `topic` aur `pinned` (har ek mein `n` numbers) ki, aur `S` lines jinmein ek sweep ke liye `U` ke `n` numbers hain.",
+      "output_format": "Har case ke liye ek line mein final topics, phir `K` lines jinmein ek topic ke `V` shares hain, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n, 1 ≤ S`\n- `the sum of n · S over all cases ≤ 20000`\n- `1 ≤ D ≤ 500, 1 ≤ V ≤ 500, 1 ≤ K ≤ 20`\n- `0.01 ≤ alpha[k], beta ≤ 10`\n- `0 ≤ U[s, i] < 1, at most 6 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek token hamesha hota hai; bina token wale topic ke shares barabar 1 / V hain.",
+        "ties": "Draw wo sabse chhota topic leta hai jiska running sum r se sakhti se upar ho.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teen tables mein sab kuch hai: chat by topic, topic by word, aur topic totals. Ek token kaunse cells ko chhoota hai?",
+        "Tables ek baar bharo, pinned tokens ke saath. Uske baad har token teen cells ghatata hai aur teen badhata hai, aur kuch bhi dobara nahi gina jaata.",
+        "Poore columns ke saath kaam karo: chat ki row plus `alpha`, guna word ka column plus `beta`, bata totals plus `V * beta`. Running sum aur r se upar ki pehli value ki search topic de deti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har token ke liye baaki saare tokens se har topic ke teeno numbers dobara gino, phir draw karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno count tables ko taaza rakho: ek token nikalta hai, weights ek row aur ek column se padhe jaate hain, aur token naye topic ke saath wapas aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Token 0: uske bina weights 1 · 1/4 = 0.25 aur 2 · 1/5 = 0.4 hain; r = 0.2 · 0.65 = 0.13, topic 0. Token 1: weights 0.4 aur 0.5, r = 0.54, topic 1. Token 2: weights 0.4 aur 0.5, r = 0.18, topic 0. Token 3 pinned hai."
+            },
+            {
+              "explanation": "Ant mein topic 1 ka koi token nahi hai, isliye uske dono shares barabar hain. Token 2 pinned hai aur dono sweeps mein topic 2 par rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch paanch words ki teen chats, har word ka rang uska topic A ya B hai. Ek ek karke word nikala jaata hai, baaki words se uske chance nikalte hain, aur use naya rang milta hai. Bars har chat ke topics ginti hain; switch alpha badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Topic model ke collapsed Gibbs sweep mein ek word ke steps kya hain?",
+        "back": "Word ko saari ginti se hatao. Har topic ka weight: (chat ginti + alpha) guna (word ginti + beta) bata (topic total + V beta). Running sum se draw karo. Word ko naye topic ke saath wapas daalo."
+      }
+    }
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-words-in-few-boxes",
+  "version": 1,
+  "title": "Chat words in a few numbered boxes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "hashing",
+      "bag-of-words"
+    ],
+    "patterns": [
+      "feature-hashing",
+      "signed-counts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hash numbers and tests; the classic idea of feature hashing with a sign.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Counting words",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n` and `B`. Then come `n` lines, one per chat: the number of its words, then the words, with one space between them.",
+  "output_format": "For every case print `n` lines with `B` whole numbers each, then one line with the number of clashes.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ B ≤ 1000`\n- `the sum of n · B over all cases ≤ 100000`\n- `all chats of all cases together hold at most 50000 words`\n- `a word has 1 to 12 letters, a to z and 0 to 9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n times B over all cases is at most 100000"
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty chat gives a row of zeros; with fewer than two different words there are 0 clashes."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-hit-for-each-box.py"
+      },
+      "expect": "WA",
+      "why": "Adds the signs through a list of cells in one step, so a box that is hit twice in a chat changes only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-lost-boxes.py"
+      },
+      "expect": "WA",
+      "why": "Takes different words minus used boxes as the clashes, so three words in one box count as 2 and not as 3 pairs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clash-with-itself.py"
+      },
+      "expect": "WA",
+      "why": "Counts pairs of written words and not of different words, so a word that comes twice clashes with itself."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 5\n3 bhai aaj kal\n2 garam chai\n",
+          "expected": "0 1 0 -1 1\n0 -1 0 -1 0\n2\n",
+          "explanation": "\"aaj\" goes to box 1 with +1 and \"garam\" to box 1 with -1; \"kal\" and \"chai\" both go to box 3 with -1. That makes 2 clashes, even though each pair stands in two chats."
+        },
+        {
+          "input": "2\n3 3\n1 so\n0\n2 theek mat\n1 4\n2 aao bus\n",
+          "expected": "1 0 0\n0 0 0\n1 -1 0\n1\n1 -1 0 0\n0\n",
+          "explanation": "In case 1 \"so\" and \"theek\" share box 0, and the empty chat has a row of zeros. In case 2 the two words have a box each, so there is no clash."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 a\n",
+          "note": "one word, one box"
+        },
+        {
+          "input": "1\n1 3\n0\n",
+          "note": "one empty chat"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n3 chai garam chai\n0\n2 kal aaj\n",
+          "note": "one box takes everything"
+        },
+        {
+          "input": "1\n2 6\n3 zzzzzzzzzzzz 000000000000 aaaaaaaaaaaa\n2 9 z\n",
+          "note": "the longest words and digits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4\n5 haan haan haan haan haan\n1 haan\n",
+          "note": "the same word again and again in one chat"
+        },
+        {
+          "input": "1\n1 2\n8 aa bb cc dd ee ff gg hh\n",
+          "note": "many different words in two boxes: pairs, not lost boxes"
+        },
+        {
+          "input": "1\n3 2\n0\n0\n0\n",
+          "note": "only empty chats"
+        },
+        {
+          "input": "1\n4 3\n1 bhai\n1 chai\n1 kal\n1 ghar\n",
+          "note": "the clash is between words of different chats"
+        },
+        {
+          "input": "1\n2 5\n4 bhai bhaii bhaiii bhai\n3 ab ba ab\n",
+          "note": "spellings that look alike are different words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          4,
+          8,
+          "short"
+        ],
+        [
+          14,
+          40,
+          5,
+          10,
+          "short"
+        ],
+        [
+          15,
+          40,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          3,
+          20,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          500,
+          "full"
+        ],
+        [
+          22,
+          5,
+          20,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          50,
+          "many"
+        ],
+        [
+          32,
+          2,
+          500,
+          50,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a small helper that turns one word into its box and its sign. Test it on a word of one letter by hand.",
+    "A box can be hit many times inside one chat, by the same word or by others. Every hit must be added.",
+    "For the clashes, first make the set of different words of the whole case. A box with $c$ of them holds $c(c-1)/2$ pairs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(letters + D^2)",
+      "space": "O(n · B + D)",
+      "summary": "Work out the hash of every written word again, and for the clashes compare each of the D different words with every other one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(letters + n · B)",
+      "space": "O(n · B + D)",
+      "summary": "Hash each of the D different words once and remember it, add the signs at the right cells with every repeat counted, and get the clashes from the number of different words in each box."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven chat words on the left, numbered boxes on the right, and a line from each word, with its sign, to its box. Move the slider: with more boxes the words spread out and fewer of them share a box.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"boxes","kind":"slider","label":{"en":"Number of boxes","hi-Latn":"Boxes ki ginti"},"values":["2","3","4","5","6","7","8","9","10","11","12"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"2 boxes: bhai and kal and ghar and bus share box 1, 9 clashing pairs in all, 0 empty.","hi-Latn":"2 boxes: bhai aur kal aur ghar aur bus box 1 baantte hain, kul 9 clash jode, 0 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.25,"text":"box 0: -1","tone":"bad"},{"id":"b1","x":0.85,"y":0.75,"text":"box 1: -2","tone":"bad"}],"edges":[{"from":"w0","to":"b1","tone":"main"},{"from":"w1","to":"b0","tone":"second"},{"from":"w2","to":"b1","tone":"second"},{"from":"w3","to":"b1","tone":"second"},{"from":"w4","to":"b1","tone":"second"},{"from":"w5","to":"b0","tone":"main"},{"from":"w6","to":"b0","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"2","tone":"main"},{"label":"Clashing pairs","value":"9","tone":"bad"},{"label":"Empty boxes","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"3 boxes: bhai and bus and yaar and match share box 1, 7 clashing pairs in all, 0 empty.","hi-Latn":"3 boxes: bhai aur bus aur yaar aur match box 1 baantte hain, kul 7 clash jode, 0 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.1667,"text":"box 0: -2","tone":"bad"},{"id":"b1","x":0.85,"y":0.5,"text":"box 1: 0","tone":"bad"},{"id":"b2","x":0.85,"y":0.8333,"text":"box 2: -1","tone":"good"}],"edges":[{"from":"w0","to":"b1","tone":"main"},{"from":"w1","to":"b0","tone":"second"},{"from":"w2","to":"b2","tone":"second"},{"from":"w3","to":"b0","tone":"second"},{"from":"w4","to":"b1","tone":"second"},{"from":"w5","to":"b1","tone":"main"},{"from":"w6","to":"b1","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"3","tone":"main"},{"label":"Clashing pairs","value":"7","tone":"bad"},{"label":"Empty boxes","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"4 boxes: bhai and ghar and bus share box 1, 4 clashing pairs in all, 0 empty.","hi-Latn":"4 boxes: bhai aur ghar aur bus box 1 baantte hain, kul 4 clash jode, 0 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.125,"text":"box 0: 0","tone":"bad"},{"id":"b1","x":0.85,"y":0.375,"text":"box 1: -1","tone":"bad"},{"id":"b2","x":0.85,"y":0.625,"text":"box 2: -1","tone":"good"},{"id":"b3","x":0.85,"y":0.875,"text":"box 3: -1","tone":"good"}],"edges":[{"from":"w0","to":"b1","tone":"main"},{"from":"w1","to":"b0","tone":"second"},{"from":"w2","to":"b3","tone":"second"},{"from":"w3","to":"b1","tone":"second"},{"from":"w4","to":"b1","tone":"second"},{"from":"w5","to":"b0","tone":"main"},{"from":"w6","to":"b2","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"4","tone":"main"},{"label":"Clashing pairs","value":"4","tone":"bad"},{"label":"Empty boxes","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"5 boxes: chai and kal and match share box 3, 6 clashing pairs in all, 2 empty.","hi-Latn":"5 boxes: chai aur kal aur match box 3 baantte hain, kul 6 clash jode, 2 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.1,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.3,"text":"box 1: -1","tone":"good"},{"id":"b2","x":0.85,"y":0.5,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.7,"text":"box 3: -3","tone":"bad"},{"id":"b4","x":0.85,"y":0.9,"text":"box 4: 1","tone":"bad"}],"edges":[{"from":"w0","to":"b4","tone":"main"},{"from":"w1","to":"b3","tone":"second"},{"from":"w2","to":"b3","tone":"second"},{"from":"w3","to":"b1","tone":"second"},{"from":"w4","to":"b4","tone":"second"},{"from":"w5","to":"b4","tone":"main"},{"from":"w6","to":"b3","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"5","tone":"main"},{"label":"Clashing pairs","value":"6","tone":"bad"},{"label":"Empty boxes","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"6 boxes: bhai and bus share box 1, 2 clashing pairs in all, 1 empty.","hi-Latn":"6 boxes: bhai aur bus box 1 baantte hain, kul 2 clash jode, 1 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.08333,"text":"box 0: -1","tone":"good"},{"id":"b1","x":0.85,"y":0.25,"text":"box 1: 0","tone":"bad"},{"id":"b2","x":0.85,"y":0.4167,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.5833,"text":"box 3: -1","tone":"good"},{"id":"b4","x":0.85,"y":0.75,"text":"box 4: 0","tone":"bad"},{"id":"b5","x":0.85,"y":0.9167,"text":"box 5: -1","tone":"good"}],"edges":[{"from":"w0","to":"b1","tone":"main"},{"from":"w1","to":"b0","tone":"second"},{"from":"w2","to":"b5","tone":"second"},{"from":"w3","to":"b3","tone":"second"},{"from":"w4","to":"b1","tone":"second"},{"from":"w5","to":"b4","tone":"main"},{"from":"w6","to":"b4","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"6","tone":"main"},{"label":"Clashing pairs","value":"2","tone":"bad"},{"label":"Empty boxes","value":"1","tone":"mute"}]}]},{"frames":[{"caption":{"en":"7 boxes: bhai and kal and match share box 3, 3 clashing pairs in all, 2 empty.","hi-Latn":"7 boxes: bhai aur kal aur match box 3 baantte hain, kul 3 clash jode, 2 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.07143,"text":"box 0: 1","tone":"good"},{"id":"b1","x":0.85,"y":0.2143,"text":"box 1: 0","tone":"mute"},{"id":"b2","x":0.85,"y":0.3571,"text":"box 2: -1","tone":"good"},{"id":"b3","x":0.85,"y":0.5,"text":"box 3: -1","tone":"bad"},{"id":"b4","x":0.85,"y":0.6429,"text":"box 4: 0","tone":"mute"},{"id":"b5","x":0.85,"y":0.7857,"text":"box 5: -1","tone":"good"},{"id":"b6","x":0.85,"y":0.9286,"text":"box 6: -1","tone":"good"}],"edges":[{"from":"w0","to":"b3","tone":"main"},{"from":"w1","to":"b6","tone":"second"},{"from":"w2","to":"b3","tone":"second"},{"from":"w3","to":"b5","tone":"second"},{"from":"w4","to":"b2","tone":"second"},{"from":"w5","to":"b0","tone":"main"},{"from":"w6","to":"b3","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"7","tone":"main"},{"label":"Clashing pairs","value":"3","tone":"bad"},{"label":"Empty boxes","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"8 boxes: ghar and bus share box 5, 1 clashing pairs in all, 2 empty.","hi-Latn":"8 boxes: ghar aur bus box 5 baantte hain, kul 1 clash jode, 2 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.0625,"text":"box 0: -1","tone":"good"},{"id":"b1","x":0.85,"y":0.1875,"text":"box 1: 1","tone":"good"},{"id":"b2","x":0.85,"y":0.3125,"text":"box 2: -1","tone":"good"},{"id":"b3","x":0.85,"y":0.4375,"text":"box 3: -1","tone":"good"},{"id":"b4","x":0.85,"y":0.5625,"text":"box 4: 1","tone":"good"},{"id":"b5","x":0.85,"y":0.6875,"text":"box 5: -2","tone":"bad"},{"id":"b6","x":0.85,"y":0.8125,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.9375,"text":"box 7: 0","tone":"mute"}],"edges":[{"from":"w0","to":"b1","tone":"main"},{"from":"w1","to":"b0","tone":"second"},{"from":"w2","to":"b3","tone":"second"},{"from":"w3","to":"b5","tone":"second"},{"from":"w4","to":"b5","tone":"second"},{"from":"w5","to":"b4","tone":"main"},{"from":"w6","to":"b2","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"8","tone":"main"},{"label":"Clashing pairs","value":"1","tone":"bad"},{"label":"Empty boxes","value":"2","tone":"mute"}]}]},{"frames":[{"caption":{"en":"9 boxes: bus and yaar share box 1, 2 clashing pairs in all, 4 empty.","hi-Latn":"9 boxes: bus aur yaar box 1 baantte hain, kul 2 clash jode, 4 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.05556,"text":"box 0: -1","tone":"good"},{"id":"b1","x":0.85,"y":0.1667,"text":"box 1: 0","tone":"bad"},{"id":"b2","x":0.85,"y":0.2778,"text":"box 2: -1","tone":"good"},{"id":"b3","x":0.85,"y":0.3889,"text":"box 3: -1","tone":"good"},{"id":"b4","x":0.85,"y":0.5,"text":"box 4: 0","tone":"bad"},{"id":"b5","x":0.85,"y":0.6111,"text":"box 5: 0","tone":"mute"},{"id":"b6","x":0.85,"y":0.7222,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.8333,"text":"box 7: 0","tone":"mute"},{"id":"b8","x":0.85,"y":0.9444,"text":"box 8: 0","tone":"mute"}],"edges":[{"from":"w0","to":"b4","tone":"main"},{"from":"w1","to":"b0","tone":"second"},{"from":"w2","to":"b2","tone":"second"},{"from":"w3","to":"b3","tone":"second"},{"from":"w4","to":"b1","tone":"second"},{"from":"w5","to":"b1","tone":"main"},{"from":"w6","to":"b4","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"9","tone":"main"},{"label":"Clashing pairs","value":"2","tone":"bad"},{"label":"Empty boxes","value":"4","tone":"mute"}]}]},{"frames":[{"caption":{"en":"10 boxes: chai and match share box 8, 2 clashing pairs in all, 5 empty.","hi-Latn":"10 boxes: chai aur match box 8 baantte hain, kul 2 clash jode, 5 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.05,"text":"box 0: 0","tone":"mute"},{"id":"b1","x":0.85,"y":0.15,"text":"box 1: -1","tone":"good"},{"id":"b2","x":0.85,"y":0.25,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.35,"text":"box 3: -1","tone":"good"},{"id":"b4","x":0.85,"y":0.45,"text":"box 4: 1","tone":"good"},{"id":"b5","x":0.85,"y":0.55,"text":"box 5: 0","tone":"mute"},{"id":"b6","x":0.85,"y":0.65,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.75,"text":"box 7: 0","tone":"mute"},{"id":"b8","x":0.85,"y":0.85,"text":"box 8: -2","tone":"bad"},{"id":"b9","x":0.85,"y":0.95,"text":"box 9: 0","tone":"bad"}],"edges":[{"from":"w0","to":"b9","tone":"main"},{"from":"w1","to":"b8","tone":"second"},{"from":"w2","to":"b3","tone":"second"},{"from":"w3","to":"b1","tone":"second"},{"from":"w4","to":"b9","tone":"second"},{"from":"w5","to":"b4","tone":"main"},{"from":"w6","to":"b8","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"10","tone":"main"},{"label":"Clashing pairs","value":"2","tone":"bad"},{"label":"Empty boxes","value":"5","tone":"mute"}]}]},{"frames":[{"caption":{"en":"11 boxes: bhai and chai and bus share box 0, 4 clashing pairs in all, 7 empty.","hi-Latn":"11 boxes: bhai aur chai aur bus box 0 baantte hain, kul 4 clash jode, 7 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.04545,"text":"box 0: -1","tone":"bad"},{"id":"b1","x":0.85,"y":0.1364,"text":"box 1: -1","tone":"good"},{"id":"b2","x":0.85,"y":0.2273,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.3182,"text":"box 3: 0","tone":"mute"},{"id":"b4","x":0.85,"y":0.4091,"text":"box 4: 0","tone":"mute"},{"id":"b5","x":0.85,"y":0.5,"text":"box 5: 0","tone":"mute"},{"id":"b6","x":0.85,"y":0.5909,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.6818,"text":"box 7: 0","tone":"bad"},{"id":"b8","x":0.85,"y":0.7727,"text":"box 8: 0","tone":"mute"},{"id":"b9","x":0.85,"y":0.8636,"text":"box 9: 0","tone":"mute"},{"id":"b10","x":0.85,"y":0.9545,"text":"box 10: -1","tone":"good"}],"edges":[{"from":"w0","to":"b0","tone":"main"},{"from":"w1","to":"b0","tone":"second"},{"from":"w2","to":"b7","tone":"second"},{"from":"w3","to":"b1","tone":"second"},{"from":"w4","to":"b0","tone":"second"},{"from":"w5","to":"b7","tone":"main"},{"from":"w6","to":"b10","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"11","tone":"main"},{"label":"Clashing pairs","value":"4","tone":"bad"},{"label":"Empty boxes","value":"7","tone":"mute"}]}]},{"frames":[{"caption":{"en":"12 boxes: bhai and bus share box 1, 1 clashing pairs in all, 6 empty.","hi-Latn":"12 boxes: bhai aur bus box 1 baantte hain, kul 1 clash jode, 6 khaali."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.12,"y":0.07143,"text":"bhai +1","tone":"main"},{"id":"w1","x":0.12,"y":0.2143,"text":"chai -1","tone":"second"},{"id":"w2","x":0.12,"y":0.3571,"text":"kal -1","tone":"second"},{"id":"w3","x":0.12,"y":0.5,"text":"ghar -1","tone":"second"},{"id":"w4","x":0.12,"y":0.6429,"text":"bus -1","tone":"second"},{"id":"w5","x":0.12,"y":0.7857,"text":"yaar +1","tone":"main"},{"id":"w6","x":0.12,"y":0.9286,"text":"match -1","tone":"second"},{"id":"b0","x":0.85,"y":0.04167,"text":"box 0: -1","tone":"good"},{"id":"b1","x":0.85,"y":0.125,"text":"box 1: 0","tone":"bad"},{"id":"b2","x":0.85,"y":0.2083,"text":"box 2: 0","tone":"mute"},{"id":"b3","x":0.85,"y":0.2917,"text":"box 3: 0","tone":"mute"},{"id":"b4","x":0.85,"y":0.375,"text":"box 4: 1","tone":"good"},{"id":"b5","x":0.85,"y":0.4583,"text":"box 5: 0","tone":"mute"},{"id":"b6","x":0.85,"y":0.5417,"text":"box 6: 0","tone":"mute"},{"id":"b7","x":0.85,"y":0.625,"text":"box 7: 0","tone":"mute"},{"id":"b8","x":0.85,"y":0.7083,"text":"box 8: 0","tone":"mute"},{"id":"b9","x":0.85,"y":0.7917,"text":"box 9: -1","tone":"good"},{"id":"b10","x":0.85,"y":0.875,"text":"box 10: -1","tone":"good"},{"id":"b11","x":0.85,"y":0.9583,"text":"box 11: -1","tone":"good"}],"edges":[{"from":"w0","to":"b1","tone":"main"},{"from":"w1","to":"b0","tone":"second"},{"from":"w2","to":"b11","tone":"second"},{"from":"w3","to":"b9","tone":"second"},{"from":"w4","to":"b1","tone":"second"},{"from":"w5","to":"b4","tone":"main"},{"from":"w6","to":"b10","tone":"second"}],"title":{"en":"Words to boxes, with the sum in each box","hi-Latn":"Words se boxes, har box ka sum"}}],"readouts":[{"label":"Boxes","value":"12","tone":"main"},{"label":"Clashing pairs","value":"1","tone":"bad"},{"label":"Empty boxes","value":"6","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can word counts fit in a fixed number of columns with no word list?",
+    "back": "A hash of the letters gives each word its column, and one more bit of the hash its sign. Different words may share a column; the signs make such clashes cancel on average."
+  },
+  "related": [
+    "ml-recipe-word-count-table",
+    "ml-recipe-search-by-angle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat ke words, ginti ke boxes mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `n` aur `B` se shuru hota hai. Phir `n` lines, har chat ki ek: uske words ki ginti, phir words, beech mein ek space.",
+      "output_format": "Har case ke liye `n` lines print karo, har line mein `B` whole numbers, phir ek line mein clashes ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ B ≤ 1000`\n- `the sum of n · B over all cases ≤ 100000`\n- `all chats of all cases together hold at most 50000 words`\n- `a word has 1 to 12 letters, a to z and 0 to 9`",
+      "statement_rules": {
+        "output_when_empty": "Khaali chat ki row zeros ki hoti hai; do se kam alag words hon to clashes 0 hain."
+      },
+      "hints": [
+        "Ek chhota helper likho jo ek word ko uske box aur sign mein badle. Use ek letter wale word par haath se jaancho.",
+        "Ek hi chat mein ek box kai baar hit ho sakta hai, usi word se ya doosron se. Har hit ko jodna hai.",
+        "Clashes ke liye pehle poore case ke alag alag words ka set banao. Jis box mein unmein se $c$ hain, usme $c(c-1)/2$ jode hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har likhe hue word ka hash dobara nikaalo, aur clashes ke liye D alag words mein se har ek ko baaki sab se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "D alag words mein se har ek ka hash ek baar nikaal kar yaad rakho, signs ko sahi cells mein har dohraav ke saath jodo, aur clashes har box ke alag words ki ginti se nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "\"aaj\" box 1 mein +1 ke saath jaata hai aur \"garam\" box 1 mein -1 ke saath; \"kal\" aur \"chai\" dono box 3 mein -1 ke saath. Ye 2 clashes hain, chahe har jode ke words do alag chats mein hain."
+            },
+            {
+              "explanation": "Case 1 mein \"so\" aur \"theek\" box 0 baantte hain, aur khaali chat ki row zeros hai. Case 2 mein dono words ka apna box hai, isliye koi clash nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein saat chat words, daayein numbered boxes, aur har word se, uske sign ke saath, uske box tak ek line. Slider chalao: boxes badhne par words phailte hain aur kam words ek box baantte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Word list ke bina word counts tay ginti ke columns mein kaise aa sakte hain?",
+        "back": "Letters ka hash har word ko uska column deta hai, aur hash ka ek aur bit uska sign. Alag words ek column baant sakte hain; signs ki wajah se aise clash average mein cancel hote hain."
+      }
+    }
+  }
+}

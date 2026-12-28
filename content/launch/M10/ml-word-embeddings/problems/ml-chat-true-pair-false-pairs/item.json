@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-true-pair-false-pairs",
+  "version": 1,
+  "title": "Pull the true pair, push the false ones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "embeddings",
+      "gradients",
+      "sampling"
+    ],
+    "patterns": [
+      "negative-sampling",
+      "stable-log-sigmoid",
+      "scatter-add"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of training word vectors with a few sampled false words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has:\n\n- a line with `V`, `d`, `n`, `k`, then `p` and the rate\n- a line with the `V` counts\n- `V` lines of `d` numbers: table `A`\n- `V` lines of `d` numbers: table `C`\n- `n` lines, each with the centre word, the near word and `k` numbers `u`",
+  "output_format": "For every case: a line with the loss before the step, then `V` lines of the new `A`, then `V` lines of the new `C`. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ V ≤ 1000`\n- `1 ≤ d ≤ 32`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ k ≤ 10`\n- `V · d ≤ 32000` and `n · k ≤ 50000`, each summed over all cases\n- `0 ≤ p ≤ 1, 0 < rate ≤ 10`\n- `0 ≤ count ≤ 1000000`, at least one count is not 0\n- every table value is from `-20` to `20`, every score from `-1000` to `1000`\n- `0 ≤ u < 1`; `u` is 0 or at least `0.000000001` away from every running sum",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every false word of a pair is dropped, only the true part of its loss is left.",
+    "ties": "The word drawn is the first whose running sum is strictly greater than u, so a word with count 0 is never drawn.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-rows-lost.py"
+      },
+      "expect": "WA",
+      "why": "Uses a fancy index with +=, which keeps only one of the gradients when a word appears in several pairs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-rounded-sigmoid.py"
+      },
+      "expect": "WA",
+      "why": "Works out the sigmoid first and takes its log after, which gives infinity when the sigmoid rounds to 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-true-word-pushed-away.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a false word that is really the near word, so the true pair is pulled and pushed at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-table-sees-new-first.py"
+      },
+      "expect": "WA",
+      "why": "Moves table A first and then uses the new rows of A for the gradient of C."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-draws-a-word-never-seen.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first running sum that is at least u, so u = 0 draws a leading word whose count is 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1 1 1 1\n1 1 2\n0 0\n1 1\n2 2\n1 0\n0 4\n2 0\n0 2 0.3\n",
+          "expected": "1.386294\n1.000000 -2.000000\n1.000000 1.000000\n2.000000 2.000000\n1.000000 0.000000\n0.000000 4.000000\n2.000000 0.000000\n",
+          "explanation": "The running sums are 0.25, 0.5, 1, so 0.3 draws word 1. The centre is (0, 0): both scores are 0 and the loss is 2 ln 2. The centre moves by half of (2, 0) towards word 2 and by half of (0, 4) away from word 1. Table `C` stays, because its slopes are multiplied by (0, 0)."
+        },
+        {
+          "input": "1\n2 2 1 1 0.5 0.5\n1 4\n1 1\n5 5\n2 -2\n1 -1\n0 1 0.2\n",
+          "expected": "1.386294\n0.750000 1.250000\n5.000000 5.000000\n1.750000 -2.250000\n1.250000 -0.750000\n",
+          "explanation": "The weights are 1 and 2, the running sums 1/3 and 1, so 0.2 draws word 0. Both scores are 0, both slopes are one half in size, and the rate halves them again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 1 0.5\n3 1\n0.5\n-1\n2\n1.5\n0 1 0.1\n",
+          "note": "one number a vector, one pair"
+        },
+        {
+          "input": "1\n2 2 1 1 0.75 1\n2 5\n1 -1\n0.5 2\n1 1\n-1 2\n1 1 0.05\n",
+          "note": "a word that is its own neighbour"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1 0 0.1\n1 1\n20 20\n1 1\n20 20\n-20 -20\n0 1 0.3\n",
+          "note": "scores of 800 on the wrong side"
+        },
+        {
+          "input": "1\n3 2 2 2 0 10\n0 1 7\n20 -20\n0 0\n1 1\n3 3\n20 -20\n-20 20\n0 1 0.0 0.9\n0 1 0.7 0.999999\n",
+          "note": "scores of 800 on the right side, p = 0 with a count of 0 at the front"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 3 1 1\n0 9 0\n1 2\n0.5 -1\n1 1\n2 2\n1 -0.5\n3 1\n0 1 0.0 0.5 0.9\n2 1 0.1 0.2 0.3\n",
+          "note": "every false word is the near word: nothing is pushed"
+        },
+        {
+          "input": "1\n2 2 4 1 0.75 2\n5 3\n0.5 1\n1 0\n1 -1\n0.3 0.8\n0 1 0.2\n0 1 0.2\n0 1 0.2\n0 1 0.2\n",
+          "note": "the same pair four times"
+        },
+        {
+          "input": "1\n4 3 1 3 0.5 0.5\n0 0 16 1\n1 0.2 -0.4\n0 0 0\n1 1 1\n2 2 2\n0 1 0\n1 0.5 0.5\n-1 0.4 2\n3 3 3\n0 1 0.1 0.4 0.7\n",
+          "note": "one false word drawn three times"
+        },
+        {
+          "input": "1\n4 1 2 2 0.75 1\n0 2 2 0\n1\n-2\n3\n0.5\n1\n2\n-1\n-3\n0 0 0.0 0.999999\n3 2 0.0 0.4\n",
+          "note": "words with count 0 at the front and the back, u = 0"
+        },
+        {
+          "input": "2\n3 2 2 2 1 1\n1000000 1 1\n1 0\n0 1\n1 1\n0.5 0.5\n-0.5 1\n2 -1\n0 1 0.5 0.9999995\n1 2 0.9999985 0.2\n3 2 2 2 0 1\n1000000 1 1\n1 0\n0 1\n1 1\n0.5 0.5\n-0.5 1\n2 -1\n0 1 0.5 0.9999995\n1 2 0.9999985 0.2\n",
+          "note": "a very common word takes almost all draws when p = 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          3,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          3,
+          6,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          5,
+          2,
+          4,
+          3,
+          "big"
+        ],
+        [
+          14,
+          40,
+          3,
+          4,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          6,
+          3,
+          6,
+          5,
+          "zero"
+        ],
+        [
+          16,
+          30,
+          8,
+          6,
+          20,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          24,
+          5000,
+          5,
+          "full"
+        ],
+        [
+          22,
+          1,
+          400,
+          32,
+          5000,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          16,
+          5000,
+          10,
+          "huge"
+        ],
+        [
+          32,
+          40,
+          10,
+          4,
+          30,
+          6,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Put the near word and the false words of a pair in one row of $k + 1$ words. What sign should each score get so that one formula serves all of them?",
+    "The slope of $-\\ln \\sigma(x)$ is $\\sigma(x) - 1$, and that of $-\\ln \\sigma(-x)$ is $\\sigma(x)$. So every score has one slope number, 0 for a dropped word; the vectors on both sides are multiplied by it.",
+    "For the loss use $\\ln(1 + e^{x})$ in a form that survives a large x. For the tables, a fancy index with `-=` keeps only one of several equal rows; you need an operation that adds each of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k · (V + d))",
+      "space": "O(V · d)",
+      "summary": "Walk over the pairs one by one, find each false word by adding the shares from the start, and add its small gradient to the two gradient tables number by number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(V + n · k · (log V + d))",
+      "space": "O(V · d + n · k · d)",
+      "summary": "Put the near word and the false words of each pair in one row, get all scores with one einsum, turn them into slopes with a 0 for dropped words, and add the rows into both gradient tables with an operation that respects repeats."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the curve that turns a score into a chance, with one true pair and three false words on it. On the right their vectors as arrows. With each step the true dot climbs and the false dots slide down.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"choice","label":{"en":"Step size","hi-Latn":"Step ka size"},"values":["0.1","0.3","0.8"],"start":1}],"marks":[{"type":"segments","pairs":[[-5,0.5,5,0.5],[0,0,0,1.05]],"tone":"mute","dashed":true},{"type":"line","points":[[-5,0.006693],[-4.75,0.008577],[-4.5,0.01099],[-4.25,0.01406],[-4,0.01799],[-3.75,0.02298],[-3.5,0.02931],[-3.25,0.03733],[-3,0.04743],[-2.75,0.06009],[-2.5,0.07586],[-2.25,0.09535],[-2,0.1192],[-1.75,0.148],[-1.5,0.1824],[-1.25,0.2227],[-1,0.2689],[-0.75,0.3208],[-0.5,0.3775],[-0.25,0.4378],[0,0.5],[0.25,0.5622],[0.5,0.6225],[0.75,0.6792],[1,0.7311],[1.25,0.7773],[1.5,0.8176],[1.75,0.852],[2,0.8808],[2.25,0.9047],[2.5,0.9241],[2.75,0.9399],[3,0.9526],[3.25,0.9627],[3.5,0.9707],[3.75,0.977],[4,0.982],[4.25,0.9859],[4.5,0.989],[4.75,0.9914],[5,0.9933]],"tone":"mute"},{"type":"arrows","pairs":[[0.16,0.5399,0.16,0.816]],"tone":"good"},{"type":"arrows","pairs":[[1.56,0.8264,1.56,0.3305],[-0.35,0.4134,-0.35,0.1654],[2.02,0.8829,2.02,0.3532]],"tone":"bad"},{"type":"dots","points":[[0.16,0.5399]],"tone":"good","big":true},{"type":"dots","points":[[1.56,0.8264],[-0.35,0.4134],[2.02,0.8829]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-3,0,3,0],[0,-3,0,3]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.5,0.3],[0,0,0.7,-1.4],[0,0,1,1.6]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.6,1]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.9,0.7]],"tone":"main"},{"type":"arrows","pairs":[[0.3058,0.5759,0.3058,0.8303]],"tone":"good"},{"type":"arrows","pairs":[[1.054,0.7416,1.054,0.2966],[-0.4931,0.3792,-0.4931,0.1517],[1.562,0.8267,1.562,0.3307]],"tone":"bad"},{"type":"dots","points":[[0.3058,0.5759]],"tone":"good","big":true},{"type":"dots","points":[[1.054,0.7416],[-0.4931,0.3792],[1.562,0.8267]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.426,0.2422],[0,0,0.6628,-1.429],[0,0,0.9205,1.538]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5586,1.032]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.6312,0.6378]],"tone":"main"},{"type":"arrows","pairs":[[0.4126,0.6017,0.4126,0.8407]],"tone":"good"},{"type":"arrows","pairs":[[0.6674,0.6609,0.6674,0.2644],[-0.6024,0.3538,-0.6024,0.1415],[1.225,0.773,1.225,0.3092]],"tone":"bad"},{"type":"dots","points":[[0.4126,0.6017]],"tone":"good","big":true},{"type":"dots","points":[[0.6674,0.6609],[-0.6024,0.3538],[1.225,0.773]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.379,0.1949],[0,0,0.6389,-1.453],[0,0,0.8684,1.485]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5318,1.059]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.4006,0.5907]],"tone":"main"},{"type":"arrows","pairs":[[0.5002,0.6225,0.5002,0.849]],"tone":"good"},{"type":"arrows","pairs":[[0.3552,0.5879,0.3552,0.2352],[-0.6964,0.3326,-0.6964,0.133],[0.9676,0.7246,0.9676,0.2899]],"tone":"bad"},{"type":"dots","points":[[0.5002,0.6225]],"tone":"good","big":true},{"type":"dots","points":[[0.3552,0.5879],[-0.6964,0.3326],[0.9676,0.7246]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.352,0.1558],[0,0,0.6247,-1.474],[0,0,0.8374,1.44]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5159,1.083]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.1985,0.5566]],"tone":"main"},{"type":"arrows","pairs":[[0.5791,0.6409,0.5791,0.8563]],"tone":"good"},{"type":"arrows","pairs":[[0.08987,0.5225,0.08987,0.209],[-0.7843,0.3134,-0.7843,0.1254],[0.7608,0.6815,0.7608,0.2726]],"tone":"bad"},{"type":"dots","points":[[0.5791,0.6409]],"tone":"good","big":true},{"type":"dots","points":[[0.08987,0.5225],[-0.7843,0.3134],[0.7608,0.6815]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.341,0.1231],[0,0,0.6181,-1.493],[0,0,0.823,1.399]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5084,1.104]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.0181,0.533]],"tone":"main"},{"type":"arrows","pairs":[[0.6552,0.6582,0.6552,0.8633]],"tone":"good"},{"type":"arrows","pairs":[[-0.1458,0.4636,-0.1458,0.1854],[-0.8711,0.295,-0.8711,0.118],[0.5858,0.6424,0.5858,0.257]],"tone":"bad"},{"type":"dots","points":[[0.6552,0.6582]],"tone":"good","big":true},{"type":"dots","points":[[-0.1458,0.4636],[-0.8711,0.295],[0.5858,0.6424]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.34,0.09525],[0,0,0.6175,-1.509],[0,0,0.8218,1.363]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5077,1.123]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.1457,0.5176]],"tone":"main"},{"type":"arrows","pairs":[[0.7319,0.6752,0.7319,0.8701]],"tone":"good"},{"type":"arrows","pairs":[[-0.3625,0.4104,-0.3625,0.1641],[-0.9594,0.277,-0.9594,0.1108],[0.4301,0.6059,0.4301,0.2424]],"tone":"bad"},{"type":"dots","points":[[0.7319,0.6752]],"tone":"good","big":true},{"type":"dots","points":[[-0.3625,0.4104],[-0.9594,0.277],[0.4301,0.6059]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.346,0.07125],[0,0,0.6218,-1.525],[0,0,0.8311,1.33]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5127,1.141]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.2961,0.5085]],"tone":"main"},{"type":"arrows","pairs":[[0.8111,0.6923,0.8111,0.8769]],"tone":"good"},{"type":"arrows","pairs":[[-0.5664,0.3621,-0.5664,0.1448],[-1.05,0.2592,-1.05,0.1037],[0.2852,0.5708,0.2852,0.2283]],"tone":"bad"},{"type":"dots","points":[[0.8111,0.6923]],"tone":"good","big":true},{"type":"dots","points":[[-0.5664,0.3621],[-1.05,0.2592],[0.2852,0.5708]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.359,0.05039],[0,0,0.63,-1.539],[0,0,0.8491,1.299]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5223,1.157]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.4356,0.5043]],"tone":"main"},{"type":"arrows","pairs":[[0.8938,0.7097,0.8938,0.8839]],"tone":"good"},{"type":"arrows","pairs":[[-0.7613,0.3184,-0.7613,0.1273],[-1.144,0.2415,-1.144,0.0966],[0.1456,0.5363,0.1456,0.2145]],"tone":"bad"},{"type":"dots","points":[[0.8938,0.7097]],"tone":"good","big":true},{"type":"dots","points":[[-0.7613,0.3184],[-1.144,0.2415],[0.1456,0.5363]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.374,0.03213],[0,0,0.6413,-1.552],[0,0,0.8739,1.27]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5357,1.173]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.5657,0.5038]],"tone":"main"},{"type":"arrows","pairs":[[0.5185,0.6268,0.5185,0.8507]],"tone":"good"},{"type":"arrows","pairs":[[0.1845,0.546,0.1845,0.2184],[-0.7084,0.33,-0.7084,0.132],[0.7977,0.6895,0.7977,0.2758]],"tone":"bad"},{"type":"dots","points":[[0.5185,0.6268]],"tone":"good","big":true},{"type":"dots","points":[[0.1845,0.546],[-0.7084,0.33],[0.7977,0.6895]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.277,0.1265],[0,0,0.5884,-1.487],[0,0,0.7616,1.415]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.4758,1.097]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0.09365,0.5135]],"tone":"main"},{"type":"arrows","pairs":[[0.7215,0.6729,0.7215,0.8692]],"tone":"good"},{"type":"arrows","pairs":[[-0.4652,0.3857,-0.4652,0.1543],[-0.9456,0.2798,-0.9456,0.1119],[0.3297,0.5817,0.3297,0.2327]],"tone":"bad"},{"type":"dots","points":[[0.7215,0.6729]],"tone":"good","big":true},{"type":"dots","points":[[-0.4652,0.3857],[-0.9456,0.2798],[0.3297,0.5817]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.262,0.04236],[0,0,0.5791,-1.538],[0,0,0.7423,1.308]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.4653,1.154]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.3846,0.4701]],"tone":"main"},{"type":"arrows","pairs":[[0.9546,0.722,0.9546,0.8888]],"tone":"good"},{"type":"arrows","pairs":[[-0.991,0.2707,-0.991,0.1083],[-1.217,0.2285,-1.217,0.09139],[-0.02285,0.4943,-0.02285,0.1977]],"tone":"bad"},{"type":"dots","points":[[0.9546,0.722]],"tone":"good","big":true},{"type":"dots","points":[[-0.991,0.2707],[-1.217,0.2285],[-0.02285,0.4943]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.306,-0.01205],[0,0,0.6114,-1.577],[0,0,0.8094,1.226]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.503,1.2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-0.7543,0.4792]],"tone":"main"},{"type":"arrows","pairs":[[1.23,0.7739,1.23,0.9096]],"tone":"good"},{"type":"arrows","pairs":[[-1.481,0.1853,-1.481,0.07411],[-1.521,0.1793,-1.521,0.07172],[-0.3952,0.4025,-0.3952,0.161]],"tone":"bad"},{"type":"dots","points":[[1.23,0.7739]],"tone":"good","big":true},{"type":"dots","points":[[-1.481,0.1853],[-1.521,0.1793],[-0.3952,0.4025]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.367,-0.05097],[0,0,0.6631,-1.61],[0,0,0.9212,1.155]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5659,1.24]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.064,0.5065]],"tone":"main"},{"type":"arrows","pairs":[[1.535,0.8227,1.535,0.9291]],"tone":"good"},{"type":"arrows","pairs":[[-1.934,0.1264,-1.934,0.05054],[-1.84,0.1371,-1.84,0.05483],[-0.8,0.31,-0.8,0.124]],"tone":"bad"},{"type":"dots","points":[[1.535,0.8227]],"tone":"good","big":true},{"type":"dots","points":[[-1.934,0.1264],[-1.84,0.1371],[-0.8,0.31]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.426,-0.07912],[0,0,0.7203,-1.637],[0,0,1.05,1.094]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.6381,1.275]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.326,0.5406]],"tone":"main"},{"type":"arrows","pairs":[[1.844,0.8634,1.844,0.9454]],"tone":"good"},{"type":"arrows","pairs":[[-2.333,0.08844,-2.333,0.03538],[-2.151,0.1042,-2.151,0.04169],[-1.205,0.2306,-1.205,0.09222]],"tone":"bad"},{"type":"dots","points":[[1.844,0.8634]],"tone":"good","big":true},{"type":"dots","points":[[-2.333,0.08844],[-2.151,0.1042],[-1.205,0.2306]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.477,-0.09961],[0,0,0.7748,-1.659],[0,0,1.173,1.044]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.7086,1.303]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.541,0.5769]],"tone":"main"},{"type":"arrows","pairs":[[2.136,0.8944,2.136,0.9577]],"tone":"good"},{"type":"arrows","pairs":[[-2.672,0.06464,-2.672,0.02585],[-2.439,0.08027,-2.439,0.03211],[-1.579,0.171,-1.579,0.0684]],"tone":"bad"},{"type":"dots","points":[[2.136,0.8944]],"tone":"good","big":true},{"type":"dots","points":[[-2.672,0.06464],[-2.439,0.08027],[-1.579,0.171]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.518,-0.1149],[0,0,0.823,-1.677],[0,0,1.28,1.004]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.7718,1.327]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.714,0.6127]],"tone":"main"},{"type":"arrows","pairs":[[2.401,0.9169,2.401,0.9668]],"tone":"good"},{"type":"arrows","pairs":[[-2.957,0.04942,-2.957,0.01977],[-2.695,0.06326,-2.695,0.02531],[-1.907,0.1293,-1.907,0.05173]],"tone":"bad"},{"type":"dots","points":[[2.401,0.9169]],"tone":"good","big":true},{"type":"dots","points":[[-2.957,0.04942],[-2.695,0.06326],[-1.907,0.1293]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.551,-0.1268],[0,0,0.8643,-1.692],[0,0,1.368,0.9725]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.8261,1.346]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.854,0.6458]],"tone":"main"},{"type":"arrows","pairs":[[0.5908,0.6436,0.5908,0.8574]],"tone":"good"},{"type":"arrows","pairs":[[-1.165,0.2379,-1.165,0.09514],[-0.8337,0.3029,-0.8337,0.1211],[-0.2315,0.4424,-0.2315,0.177]],"tone":"bad"},{"type":"dots","points":[[0.5908,0.6436]],"tone":"good","big":true},{"type":"dots","points":[[-1.165,0.2379],[-0.8337,0.3029],[-0.2315,0.4424]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,0.905,-0.1628],[0,0,0.4024,-1.631],[0,0,0.3643,1.106]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.2687,1.258]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.25,0.2026]],"tone":"main"},{"type":"arrows","pairs":[[1.863,0.8657,1.863,0.9463]],"tone":"good"},{"type":"arrows","pairs":[[-2.092,0.1099,-2.092,0.04394],[-2.219,0.09805,-2.219,0.03922],[-0.7757,0.3152,-0.7757,0.1261]],"tone":"bad"},{"type":"dots","points":[[1.863,0.8657]],"tone":"good","big":true},{"type":"dots","points":[[-2.092,0.1099],[-2.219,0.09805],[-0.7757,0.3152]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.143,-0.2013],[0,0,0.7053,-1.681],[0,0,0.8068,1.034]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.6253,1.315]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1.726,0.5963]],"tone":"main"},{"type":"arrows","pairs":[[2.609,0.8,2.609,0.9114]],"tone":"good"},{"type":"arrows","pairs":[[-2.945,0.04998,-2.945,0.01999],[-2.891,0.0526,-2.891,0.02104],[-2.119,0.1072,-2.119,0.04289]],"tone":"bad"},{"type":"dots","points":[[2.609,0.9314]],"tone":"good","big":true},{"type":"dots","points":[[-2.945,0.04998],[-2.891,0.0526],[-2.119,0.1072]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.295,-0.2537],[0,0,0.8406,-1.727],[0,0,1.242,0.8835]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.8107,1.38]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-2.152,0.6264]],"tone":"main"},{"type":"arrows","pairs":[[3.222,0.8,3.222,0.9417]],"tone":"good"},{"type":"arrows","pairs":[[-3.498,0.02938,-3.498,0.01175],[-3.469,0.0302,-3.469,0.01208],[-2.821,0.05618,-2.821,0.02247]],"tone":"bad"},{"type":"dots","points":[[3.222,0.9617]],"tone":"good","big":true},{"type":"dots","points":[[-3.498,0.02938],[-3.469,0.0302],[-2.821,0.05618]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.381,-0.2788],[0,0,0.9312,-1.754],[0,0,1.427,0.8298]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-0.9288,1.414]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-2.39,0.7091]],"tone":"main"},{"type":"arrows","pairs":[[3.64,0.8,3.64,0.9544]],"tone":"good"},{"type":"arrows","pairs":[[-3.872,0.02039,-3.872,0.008158],[-3.863,0.02058,-3.863,0.008231],[-3.283,0.03615,-3.283,0.01446]],"tone":"bad"},{"type":"dots","points":[[3.64,0.9744]],"tone":"good","big":true},{"type":"dots","points":[[-3.872,0.02039],[-3.863,0.02058],[-3.283,0.03615]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.437,-0.2954],[0,0,0.9889,-1.771],[0,0,1.534,0.7979]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-1.002,1.436]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-2.538,0.7641]],"tone":"main"},{"type":"arrows","pairs":[[3.952,0.8,3.952,0.9612]],"tone":"good"},{"type":"arrows","pairs":[[-4.154,0.01547,-4.154,0.006186],[-4.158,0.0154,-4.158,0.006159],[-3.623,0.026,-3.623,0.0104]],"tone":"bad"},{"type":"dots","points":[[3.952,0.9812]],"tone":"good","big":true},{"type":"dots","points":[[-4.154,0.01547],[-4.158,0.0154],[-3.623,0.026]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.478,-0.3079],[0,0,1.031,-1.783],[0,0,1.607,0.7758]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-1.054,1.451]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-2.642,0.8044]],"tone":"main"},{"type":"arrows","pairs":[[4.201,0.8,4.201,0.9652]],"tone":"good"},{"type":"arrows","pairs":[[-4.379,0.01238,-4.379,0.004952],[-4.394,0.0122,-4.394,0.004881],[-3.891,0.02001,-3.891,0.008003]],"tone":"bad"},{"type":"dots","points":[[4.201,0.9852]],"tone":"good","big":true},{"type":"dots","points":[[-4.379,0.01238],[-4.394,0.0122],[-3.891,0.02001]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.511,-0.3179],[0,0,1.063,-1.793],[0,0,1.662,0.7591]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-1.094,1.463]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-2.723,0.8359]],"tone":"main"},{"type":"arrows","pairs":[[4.408,0.8,4.408,0.968]],"tone":"good"},{"type":"arrows","pairs":[[-4.568,0.01027,-4.568,0.00411],[-4.59,0.01005,-4.59,0.004019],[-4.113,0.0161,-4.113,0.00644]],"tone":"bad"},{"type":"dots","points":[[4.408,0.988]],"tone":"good","big":true},{"type":"dots","points":[[-4.568,0.01027],[-4.59,0.01005],[-4.113,0.0161]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,1.538,-0.3261],[0,0,1.09,-1.802],[0,0,1.706,0.7457]],"tone":"bad","dashed":true},{"type":"arrows","pairs":[[0,0,-1.126,1.473]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-2.787,0.8617]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Start: the true pair has chance 0.54, the highest false word 0.88. The slopes show who must move most.","hi-Latn":"Shuruaat: sachchi jodi ka chance 0.54 hai, sabse upar wale false word ka 0.88. Slope batata hai kise zyada hilna hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,2,3,4,5],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,7,8,9],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"5.05","tone":"main"},{"label":"True","value":"0.54","tone":"good"},{"label":"Highest false","value":"0.88","tone":"bad"}]},{"caption":{"en":"After step 1 the true pair is at 0.58 and the highest false word at 0.83. The loss is 4.13.","hi-Latn":"Step 1 ke baad sachchi jodi 0.58 par hai aur sabse upar wala false word 0.83 par. Loss 4.13 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,10,11,12,13],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,14,15,16],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"4.13","tone":"main"},{"label":"True","value":"0.58","tone":"good"},{"label":"Highest false","value":"0.83","tone":"bad"}]},{"caption":{"en":"After step 2 the true pair is at 0.60 and the highest false word at 0.77. The loss is 3.51.","hi-Latn":"Step 2 ke baad sachchi jodi 0.60 par hai aur sabse upar wala false word 0.77 par. Loss 3.51 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,17,18,19,20],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,21,22,23],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"3.51","tone":"main"},{"label":"True","value":"0.60","tone":"good"},{"label":"Highest false","value":"0.77","tone":"bad"}]},{"caption":{"en":"After step 3 the true pair is at 0.62 and the highest false word at 0.72. The loss is 3.05.","hi-Latn":"Step 3 ke baad sachchi jodi 0.62 par hai aur sabse upar wala false word 0.72 par. Loss 3.05 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,24,25,26,27],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,28,29,30],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"3.05","tone":"main"},{"label":"True","value":"0.62","tone":"good"},{"label":"Highest false","value":"0.72","tone":"bad"}]},{"caption":{"en":"After step 4 the true pair is at 0.64 and the highest false word at 0.68. The loss is 2.70.","hi-Latn":"Step 4 ke baad sachchi jodi 0.64 par hai aur sabse upar wala false word 0.68 par. Loss 2.70 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,31,32,33,34],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,35,36,37],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"2.70","tone":"main"},{"label":"True","value":"0.64","tone":"good"},{"label":"Highest false","value":"0.68","tone":"bad"}]},{"caption":{"en":"After step 5 the true pair is at 0.66 and the highest false word at 0.64. The loss is 2.42.","hi-Latn":"Step 5 ke baad sachchi jodi 0.66 par hai aur sabse upar wala false word 0.64 par. Loss 2.42 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,38,39,40,41],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,42,43,44],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"2.42","tone":"main"},{"label":"True","value":"0.66","tone":"good"},{"label":"Highest false","value":"0.64","tone":"bad"}]},{"caption":{"en":"After step 6 the true pair is at 0.68 and the highest false word at 0.61. The loss is 2.18.","hi-Latn":"Step 6 ke baad sachchi jodi 0.68 par hai aur sabse upar wala false word 0.61 par. Loss 2.18 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,45,46,47,48],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,49,50,51],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"2.18","tone":"main"},{"label":"True","value":"0.68","tone":"good"},{"label":"Highest false","value":"0.61","tone":"bad"}]},{"caption":{"en":"After step 7 the true pair is at 0.69 and the highest false word at 0.57. The loss is 1.96.","hi-Latn":"Step 7 ke baad sachchi jodi 0.69 par hai aur sabse upar wala false word 0.57 par. Loss 1.96 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,52,53,54,55],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,56,57,58],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"1.96","tone":"main"},{"label":"True","value":"0.69","tone":"good"},{"label":"Highest false","value":"0.57","tone":"bad"}]},{"caption":{"en":"After step 8 the true pair is at 0.71 and the highest false word at 0.54. The loss is 1.77.","hi-Latn":"Step 8 ke baad sachchi jodi 0.71 par hai aur sabse upar wala false word 0.54 par. Loss 1.77 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,59,60,61,62],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,63,64,65],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"1.77","tone":"main"},{"label":"True","value":"0.71","tone":"good"},{"label":"Highest false","value":"0.54","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Start: the true pair has chance 0.54, the highest false word 0.88. The slopes show who must move most.","hi-Latn":"Shuruaat: sachchi jodi ka chance 0.54 hai, sabse upar wale false word ka 0.88. Slope batata hai kise zyada hilna hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,2,3,4,5],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,7,8,9],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"5.05","tone":"main"},{"label":"True","value":"0.54","tone":"good"},{"label":"Highest false","value":"0.88","tone":"bad"}]},{"caption":{"en":"After step 1 the true pair is at 0.63 and the highest false word at 0.69. The loss is 2.83.","hi-Latn":"Step 1 ke baad sachchi jodi 0.63 par hai aur sabse upar wala false word 0.69 par. Loss 2.83 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,66,67,68,69],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,70,71,72],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"2.83","tone":"main"},{"label":"True","value":"0.63","tone":"good"},{"label":"Highest false","value":"0.69","tone":"bad"}]},{"caption":{"en":"After step 2 the true pair is at 0.67 and the highest false word at 0.58. The loss is 2.08.","hi-Latn":"Step 2 ke baad sachchi jodi 0.67 par hai aur sabse upar wala false word 0.58 par. Loss 2.08 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,73,74,75,76],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,77,78,79],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"2.08","tone":"main"},{"label":"True","value":"0.67","tone":"good"},{"label":"Highest false","value":"0.58","tone":"bad"}]},{"caption":{"en":"After step 3 the true pair is at 0.72 and the highest false word at 0.49. The loss is 1.58.","hi-Latn":"Step 3 ke baad sachchi jodi 0.72 par hai aur sabse upar wala false word 0.49 par. Loss 1.58 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,80,81,82,83],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,84,85,86],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"1.58","tone":"main"},{"label":"True","value":"0.72","tone":"good"},{"label":"Highest false","value":"0.49","tone":"bad"}]},{"caption":{"en":"After step 4 the true pair is at 0.77 and the highest false word at 0.40. The loss is 1.17.","hi-Latn":"Step 4 ke baad sachchi jodi 0.77 par hai aur sabse upar wala false word 0.40 par. Loss 1.17 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,87,88,89,90],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,91,92,93],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"1.17","tone":"main"},{"label":"True","value":"0.77","tone":"good"},{"label":"Highest false","value":"0.40","tone":"bad"}]},{"caption":{"en":"After step 5 the true pair is at 0.82 and the highest false word at 0.31. The loss is 0.85.","hi-Latn":"Step 5 ke baad sachchi jodi 0.82 par hai aur sabse upar wala false word 0.31 par. Loss 0.85 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,94,95,96,97],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,98,99,100],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.85","tone":"main"},{"label":"True","value":"0.82","tone":"good"},{"label":"Highest false","value":"0.31","tone":"bad"}]},{"caption":{"en":"After step 6 the true pair is at 0.86 and the highest false word at 0.23. The loss is 0.61.","hi-Latn":"Step 6 ke baad sachchi jodi 0.86 par hai aur sabse upar wala false word 0.23 par. Loss 0.61 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,101,102,103,104],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,105,106,107],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.61","tone":"main"},{"label":"True","value":"0.86","tone":"good"},{"label":"Highest false","value":"0.23","tone":"bad"}]},{"caption":{"en":"After step 7 the true pair is at 0.89 and the highest false word at 0.17. The loss is 0.45.","hi-Latn":"Step 7 ke baad sachchi jodi 0.89 par hai aur sabse upar wala false word 0.17 par. Loss 0.45 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,108,109,110,111],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,112,113,114],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.45","tone":"main"},{"label":"True","value":"0.89","tone":"good"},{"label":"Highest false","value":"0.17","tone":"bad"}]},{"caption":{"en":"After step 8 the true pair is at 0.92 and the highest false word at 0.13. The loss is 0.34.","hi-Latn":"Step 8 ke baad sachchi jodi 0.92 par hai aur sabse upar wala false word 0.13 par. Loss 0.34 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,115,116,117,118],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,119,120,121],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.34","tone":"main"},{"label":"True","value":"0.92","tone":"good"},{"label":"Highest false","value":"0.13","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Start: the true pair has chance 0.54, the highest false word 0.88. The slopes show who must move most.","hi-Latn":"Shuruaat: sachchi jodi ka chance 0.54 hai, sabse upar wale false word ka 0.88. Slope batata hai kise zyada hilna hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,2,3,4,5],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,7,8,9],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"5.05","tone":"main"},{"label":"True","value":"0.54","tone":"good"},{"label":"Highest false","value":"0.88","tone":"bad"}]},{"caption":{"en":"After step 1 the true pair is at 0.64 and the highest false word at 0.44. The loss is 1.66.","hi-Latn":"Step 1 ke baad sachchi jodi 0.64 par hai aur sabse upar wala false word 0.44 par. Loss 1.66 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,122,123,124,125],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,126,127,128],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"1.66","tone":"main"},{"label":"True","value":"0.64","tone":"good"},{"label":"Highest false","value":"0.44","tone":"bad"}]},{"caption":{"en":"After step 2 the true pair is at 0.87 and the highest false word at 0.32. The loss is 0.74.","hi-Latn":"Step 2 ke baad sachchi jodi 0.87 par hai aur sabse upar wala false word 0.32 par. Loss 0.74 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,129,130,131,132],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,133,134,135],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.74","tone":"main"},{"label":"True","value":"0.87","tone":"good"},{"label":"Highest false","value":"0.32","tone":"bad"}]},{"caption":{"en":"After step 3 the true pair is at 0.93 and the highest false word at 0.11. The loss is 0.29.","hi-Latn":"Step 3 ke baad sachchi jodi 0.93 par hai aur sabse upar wala false word 0.11 par. Loss 0.29 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,136,137,138,139],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,140,141,142],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.29","tone":"main"},{"label":"True","value":"0.93","tone":"good"},{"label":"Highest false","value":"0.11","tone":"bad"}]},{"caption":{"en":"After step 4 the true pair is at 0.96 and the highest false word at 0.06. The loss is 0.16.","hi-Latn":"Step 4 ke baad sachchi jodi 0.96 par hai aur sabse upar wala false word 0.06 par. Loss 0.16 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,143,144,145,146],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,147,148,149],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.16","tone":"main"},{"label":"True","value":"0.96","tone":"good"},{"label":"Highest false","value":"0.06","tone":"bad"}]},{"caption":{"en":"After step 5 the true pair is at 0.97 and the highest false word at 0.04. The loss is 0.10.","hi-Latn":"Step 5 ke baad sachchi jodi 0.97 par hai aur sabse upar wala false word 0.04 par. Loss 0.10 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,150,151,152,153],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,154,155,156],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.10","tone":"main"},{"label":"True","value":"0.97","tone":"good"},{"label":"Highest false","value":"0.04","tone":"bad"}]},{"caption":{"en":"After step 6 the true pair is at 0.98 and the highest false word at 0.03. The loss is 0.08.","hi-Latn":"Step 6 ke baad sachchi jodi 0.98 par hai aur sabse upar wala false word 0.03 par. Loss 0.08 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,157,158,159,160],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,161,162,163],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.08","tone":"main"},{"label":"True","value":"0.98","tone":"good"},{"label":"Highest false","value":"0.03","tone":"bad"}]},{"caption":{"en":"After step 7 the true pair is at 0.99 and the highest false word at 0.02. The loss is 0.06.","hi-Latn":"Step 7 ke baad sachchi jodi 0.99 par hai aur sabse upar wala false word 0.02 par. Loss 0.06 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,164,165,166,167],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,168,169,170],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.06","tone":"main"},{"label":"True","value":"0.99","tone":"good"},{"label":"Highest false","value":"0.02","tone":"bad"}]},{"caption":{"en":"After step 8 the true pair is at 0.99 and the highest false word at 0.02. The loss is 0.05.","hi-Latn":"Step 8 ke baad sachchi jodi 0.99 par hai aur sabse upar wala false word 0.02 par. Loss 0.05 hai."},"panels":[{"type":"plot","x":[-5,5],"y":[0,1.05],"marks":[0,1,171,172,173,174],"xLabel":"score","yLabel":"chance","title":{"en":"Circle: true. Crosses: false","hi-Latn":"Gol: sachcha. Cross: false"}},{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,175,176,177],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Centre, near and false vectors","hi-Latn":"Centre, near aur false vectors"}}],"readouts":[{"label":"Loss","value":"0.05","tone":"main"},{"label":"True","value":"0.99","tone":"good"},{"label":"Highest false","value":"0.02","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one training step with negative samples do to a score, and with which slope?",
+    "back": "The true pair gets slope sigmoid(score) - 1 and is pulled together; each false word gets slope sigmoid(score) and is pushed away. Gradients of repeated words add up."
+  },
+  "related": [
+    "ml-chat-guess-middle-word",
+    "ml-recipe-window-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sachchi jodi ko kheencho, jhoothi ko dhakelo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein:\n\n- ek line mein `V`, `d`, `n`, `k`, phir `p` aur rate\n- ek line mein `V` ginti\n- `V` lines, har ek mein `d` numbers: table `A`\n- `V` lines, har ek mein `d` numbers: table `C`\n- `n` lines, har ek mein centre word, near word aur `k` numbers `u`",
+      "output_format": "Har case ke liye: ek line mein step se pehle ka loss, phir nayi `A` ki `V` lines, phir nayi `C` ki `V` lines. Saare numbers mein 6 decimals. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ V ≤ 1000`\n- `1 ≤ d ≤ 32`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ k ≤ 10`\n- `V · d ≤ 32000` aur `n · k ≤ 50000`, dono ka sum saare cases par\n- `0 ≤ p ≤ 1, 0 < rate ≤ 10`\n- `0 ≤ count ≤ 1000000`, kam se kam ek count 0 nahi hai\n- table ki har value `-20` se `20` tak, har score `-1000` se `1000` tak\n- `0 ≤ u < 1`; `u` ya to 0 hai ya har running sum se kam se kam `0.000000001` door",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi jodi ke saare false words chhoot jaayein, to uske loss ka sirf sachcha hissa bachta hai.",
+        "ties": "Pehla word jiska running sum u se strictly bada ho wahi nikalta hai, isliye 0 count wala word kabhi nahi nikalta.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jodi ke near word aur false words ko $k + 1$ words ki ek row mein rakho. Har score ko kaunsa sign mile ki ek hi formula sabke kaam aaye?",
+        "$-\\ln \\sigma(x)$ ka slope $\\sigma(x) - 1$ hai, aur $-\\ln \\sigma(-x)$ ka $\\sigma(x)$. Yaani har score ka ek slope number hai, chhode hue word ka 0; dono taraf ke vectors usi se multiply hote hain.",
+        "Loss ke liye $\\ln(1 + e^{x})$ ko aise form mein lo jo bade x par bhi chale. Tables ke liye, fancy index ke saath `-=` kai barabar rows mein se sirf ek rakhta hai; tumhe aisa operation chahiye jo har ek ko jode."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jodiyon par ek ek karke chalo, har false word shares ko shuru se jod kar dhoondho, aur uska chhota gradient dono gradient tables mein number by number jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jodi ke near word aur false words ko ek row mein rakho, ek einsum se saare scores lo, unhe slopes mein badlo jahan chhode hue words ka 0 ho, aur rows ko dono gradient tables mein aise operation se jodo jo repeat ko samjhe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Running sums 0.25, 0.5, 1 hain, isliye 0.3 se word 1 nikalta hai. Centre (0, 0) hai: dono scores 0 hain aur loss 2 ln 2 hai. Centre (2, 0) ka aadha word 2 ki taraf aur (0, 4) ka aadha word 1 se door jaata hai. Table `C` wahi rehti hai, kyunki uske slopes (0, 0) se multiply hote hain."
+            },
+            {
+              "explanation": "Weights 1 aur 2 hain, running sums 1/3 aur 1, isliye 0.2 se word 0 nikalta hai. Dono scores 0 hain, dono slopes ka size aadha hai, aur rate unhe phir aadha karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein wo curve hai jo score ko chance mein badalta hai, us par ek sachchi jodi aur teen false words. Daayein unke vectors arrows ki tarah. Har step ke saath sachcha dot upar chadhta hai aur false dots neeche phisalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Negative samples ke saath ek training step score ko kya karta hai, aur kis slope se?",
+        "back": "Sachchi jodi ka slope sigmoid(score) - 1 hai aur wo paas aati hai; har false word ka slope sigmoid(score) hai aur wo door jaata hai. Repeat hue words ke gradients jud jaate hain."
+      }
+    }
+  }
+}

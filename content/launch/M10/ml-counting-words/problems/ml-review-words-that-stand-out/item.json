@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-review-words-that-stand-out",
+  "version": 1,
+  "title": "The words that make one shop different",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "keywords",
+      "smoothing"
+    ],
+    "patterns": [
+      "log-ratio",
+      "top-k"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a smoothed log ratio of word shares as a keyword score.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Counting words",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, `V`, `shop`, `least`, `k` and `s`. Then come `n` lines with `V` counts each.",
+  "output_format": "For every case one line: how many words were chosen, then for each of them its number and its score with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100, 1 ≤ V ≤ 5000`\n- `the sum of n · V over all cases ≤ 100000`\n- `0 ≤ shop < n`\n- `0 ≤ counts[i, w] ≤ 300`\n- `0 ≤ least ≤ 300, 1 ≤ k ≤ 5000`\n- `0.25 ≤ s ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n times V over all cases is at most 100000"
+    },
+    {
+      "name": "shop",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.25"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no word reaches `least`, both arrays are empty and the line holds only a 0.",
+    "ties": "Scores that are equal after rounding to 9 decimals go by the smaller word number.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-added-only-on-top.py"
+      },
+      "expect": "WA",
+      "why": "Adds `s` to every count but only once to the sum below, so the shares no longer add up to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rare-words-out-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Drops the words below `least` before the sums are made, so the shares are taken of too small a total."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-larger-number-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Sorts rising and reads from the end, which also turns the order of equal scores around."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 0 1 2 1\n4 1 0 3\n1 2 1 0\n0 2 2 0\n",
+          "expected": "2 3 1.386294 0 0.916291\n",
+          "explanation": "The shop has 8 words and the others together 8, so the sums below are equal. Word 3 has 3 here and 0 elsewhere: ln(4 / 1). Word 0 has 4 here and 1 elsewhere: ln(5 / 2)."
+        },
+        {
+          "input": "1\n2 3 1 2 3 0.5\n2 0 3\n1 4 0\n",
+          "expected": "1 1 2.197225\n",
+          "explanation": "Only word 1 stands at least 2 times in shop 1, so one word comes back although 3 were asked. Both sums are 5, and the score is ln(4.5 / 0.5)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 0 1 1\n5\n",
+          "note": "one shop, one word: both shares are 1"
+        },
+        {
+          "input": "1\n2 2 0 3 2 1\n1 2\n9 9\n",
+          "note": "no word reaches the least count"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0 300 5 0.25\n300 0 300\n0 300 299\n",
+          "note": "the largest counts and the smallest s"
+        },
+        {
+          "input": "1\n3 1 2 0 5000 10\n0\n300\n1\n",
+          "note": "the largest s and one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 0 0 4 1\n7 0 2 1\n",
+          "note": "only one shop: every share elsewhere is the same"
+        },
+        {
+          "input": "1\n2 5 0 0 3 0.5\n2 2 2 2 2\n1 1 1 1 1\n",
+          "note": "all scores are equal, the order is by word number"
+        },
+        {
+          "input": "1\n2 4 0 1 4 1\n1 3 5 0\n0 1 2 6\n",
+          "note": "equal ratios from different counts: 2 over 1 and 4 over 2"
+        },
+        {
+          "input": "1\n3 3 1 0 2 2\n4 1 0\n0 0 0\n2 2 7\n",
+          "note": "this shop has no reviews at all"
+        },
+        {
+          "input": "1\n2 6 0 3 6 1\n9 1 1 1 3 2\n2 8 0 5 1 0\n",
+          "note": "rare words are not chosen but still count in the sums"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          3,
+          8,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          4,
+          9,
+          "tie"
+        ],
+        [
+          15,
+          40,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          8,
+          12,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20,
+          5000,
+          "even"
+        ],
+        [
+          32,
+          20,
+          5,
+          1000,
+          "even"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out one word by hand with small counts. What do you divide by when `s` has been added to all `V` words?",
+    "The counts elsewhere need no loop over the shops: take the sum of every column and subtract the row of this shop.",
+    "Work out the scores of all words first and only then drop those below `least`. Sort by two keys: the rounded score falling, then the word number rising."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · V + k · V)",
+      "space": "O(V)",
+      "summary": "Add up the counts with plain loops, work out each score as four logs, and pick the best word that is left k times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · V + V log V)",
+      "space": "O(V)",
+      "summary": "Get the other shops by one subtraction from the column sums, score all words at once, and sort the allowed ones by rounded score and word number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven words as dots: across is their share in other shops, up is their share in this shop. On the dashed line both shares are equal. Each step measures one word against the line; the control changes the added number s.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"s","kind":"choice","label":{"en":"Added number s","hi-Latn":"Joda gaya number s"},"values":["0.5","2","8"],"start":0}],"marks":[{"type":"line","points":[[0,0],[38,38]],"tone":"mute","dashed":true},{"type":"words","at":[31,35],"text":{"en":"same share","hi-Latn":"barabar share"},"tone":"mute"},{"type":"dots","points":[[15.78,8.213],[1.695,14.01],[18.38,23.67],[18.38,3.382],[8.996,16.91],[0.1304,4.348]],"tone":"mute","labels":["delivery","kadak","chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[36.64,29.47]],"tone":"bad","shape":"cross","big":true,"labels":["accha"]},{"type":"segments","pairs":[[36.64,36.64,36.64,29.47]],"tone":"main"},{"type":"dots","points":[[1.695,14.01],[18.38,23.67],[18.38,3.382],[8.996,16.91],[0.1304,4.348]],"tone":"mute","labels":["kadak","chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[36.64,29.47],[15.78,8.213]],"tone":"bad","shape":"cross","big":true,"labels":["accha","delivery"]},{"type":"segments","pairs":[[15.78,15.78,15.78,8.213]],"tone":"main"},{"type":"dots","points":[[18.38,23.67],[18.38,3.382],[8.996,16.91],[0.1304,4.348]],"tone":"mute","labels":["chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[1.695,14.01]],"tone":"good","big":true,"labels":["kadak"]},{"type":"segments","pairs":[[1.695,1.695,1.695,14.01]],"tone":"main"},{"type":"dots","points":[[18.38,3.382],[8.996,16.91],[0.1304,4.348]],"tone":"mute","labels":["mithai","samosa","kulhad"]},{"type":"dots","points":[[1.695,14.01],[18.38,23.67]],"tone":"good","big":true,"labels":["kadak","chai"]},{"type":"segments","pairs":[[18.38,18.38,18.38,23.67]],"tone":"main"},{"type":"dots","points":[[8.996,16.91],[0.1304,4.348]],"tone":"mute","labels":["samosa","kulhad"]},{"type":"dots","points":[[36.64,29.47],[15.78,8.213],[18.38,3.382]],"tone":"bad","shape":"cross","big":true,"labels":["accha","delivery","mithai"]},{"type":"segments","pairs":[[18.38,18.38,18.38,3.382]],"tone":"main"},{"type":"dots","points":[[0.1304,4.348]],"tone":"mute","labels":["kulhad"]},{"type":"dots","points":[[1.695,14.01],[18.38,23.67],[8.996,16.91]],"tone":"good","big":true,"labels":["kadak","chai","samosa"]},{"type":"segments","pairs":[[8.996,8.996,8.996,16.91]],"tone":"main"},{"type":"dots","points":[[1.695,14.01],[18.38,23.67],[8.996,16.91],[0.1304,4.348]],"tone":"good","big":true,"labels":["kadak","chai","samosa","kulhad"]},{"type":"segments","pairs":[[0.1304,0.1304,0.1304,4.348]],"tone":"main"},{"type":"dots","points":[[15.74,8.772],[2.03,14.04],[18.27,22.81],[18.27,4.386],[9.137,16.67],[0.5076,5.263]],"tone":"mute","labels":["delivery","kadak","chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[36.04,28.07]],"tone":"bad","shape":"cross","big":true,"labels":["accha"]},{"type":"segments","pairs":[[36.04,36.04,36.04,28.07]],"tone":"main"},{"type":"dots","points":[[2.03,14.04],[18.27,22.81],[18.27,4.386],[9.137,16.67],[0.5076,5.263]],"tone":"mute","labels":["kadak","chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[36.04,28.07],[15.74,8.772]],"tone":"bad","shape":"cross","big":true,"labels":["accha","delivery"]},{"type":"segments","pairs":[[15.74,15.74,15.74,8.772]],"tone":"main"},{"type":"dots","points":[[18.27,22.81],[18.27,4.386],[9.137,16.67],[0.5076,5.263]],"tone":"mute","labels":["chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[2.03,14.04]],"tone":"good","big":true,"labels":["kadak"]},{"type":"segments","pairs":[[2.03,2.03,2.03,14.04]],"tone":"main"},{"type":"dots","points":[[18.27,4.386],[9.137,16.67],[0.5076,5.263]],"tone":"mute","labels":["mithai","samosa","kulhad"]},{"type":"dots","points":[[2.03,14.04],[18.27,22.81]],"tone":"good","big":true,"labels":["kadak","chai"]},{"type":"segments","pairs":[[18.27,18.27,18.27,22.81]],"tone":"main"},{"type":"dots","points":[[9.137,16.67],[0.5076,5.263]],"tone":"mute","labels":["samosa","kulhad"]},{"type":"dots","points":[[36.04,28.07],[15.74,8.772],[18.27,4.386]],"tone":"bad","shape":"cross","big":true,"labels":["accha","delivery","mithai"]},{"type":"segments","pairs":[[18.27,18.27,18.27,4.386]],"tone":"main"},{"type":"dots","points":[[0.5076,5.263]],"tone":"mute","labels":["kulhad"]},{"type":"dots","points":[[2.03,14.04],[18.27,22.81],[9.137,16.67]],"tone":"good","big":true,"labels":["kadak","chai","samosa"]},{"type":"segments","pairs":[[9.137,9.137,9.137,16.67]],"tone":"main"},{"type":"dots","points":[[2.03,14.04],[18.27,22.81],[9.137,16.67],[0.5076,5.263]],"tone":"good","big":true,"labels":["kadak","chai","samosa","kulhad"]},{"type":"segments","pairs":[[0.5076,0.5076,0.5076,5.263]],"tone":"main"},{"type":"dots","points":[[15.6,10.26],[3.211,14.1],[17.89,20.51],[17.89,7.051],[9.633,16.03],[1.835,7.692]],"tone":"mute","labels":["delivery","kadak","chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[33.94,24.36]],"tone":"bad","shape":"cross","big":true,"labels":["accha"]},{"type":"segments","pairs":[[33.94,33.94,33.94,24.36]],"tone":"main"},{"type":"dots","points":[[3.211,14.1],[17.89,20.51],[17.89,7.051],[9.633,16.03],[1.835,7.692]],"tone":"mute","labels":["kadak","chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[33.94,24.36],[15.6,10.26]],"tone":"bad","shape":"cross","big":true,"labels":["accha","delivery"]},{"type":"segments","pairs":[[15.6,15.6,15.6,10.26]],"tone":"main"},{"type":"dots","points":[[17.89,20.51],[17.89,7.051],[9.633,16.03],[1.835,7.692]],"tone":"mute","labels":["chai","mithai","samosa","kulhad"]},{"type":"dots","points":[[3.211,14.1]],"tone":"good","big":true,"labels":["kadak"]},{"type":"segments","pairs":[[3.211,3.211,3.211,14.1]],"tone":"main"},{"type":"dots","points":[[17.89,7.051],[9.633,16.03],[1.835,7.692]],"tone":"mute","labels":["mithai","samosa","kulhad"]},{"type":"dots","points":[[3.211,14.1],[17.89,20.51]],"tone":"good","big":true,"labels":["kadak","chai"]},{"type":"segments","pairs":[[17.89,17.89,17.89,20.51]],"tone":"main"},{"type":"dots","points":[[9.633,16.03],[1.835,7.692]],"tone":"mute","labels":["samosa","kulhad"]},{"type":"dots","points":[[33.94,24.36],[15.6,10.26],[17.89,7.051]],"tone":"bad","shape":"cross","big":true,"labels":["accha","delivery","mithai"]},{"type":"segments","pairs":[[17.89,17.89,17.89,7.051]],"tone":"main"},{"type":"dots","points":[[1.835,7.692]],"tone":"mute","labels":["kulhad"]},{"type":"dots","points":[[3.211,14.1],[17.89,20.51],[9.633,16.03]],"tone":"good","big":true,"labels":["kadak","chai","samosa"]},{"type":"segments","pairs":[[9.633,9.633,9.633,16.03]],"tone":"main"},{"type":"dots","points":[[3.211,14.1],[17.89,20.51],[9.633,16.03],[1.835,7.692]],"tone":"good","big":true,"labels":["kadak","chai","samosa","kulhad"]},{"type":"segments","pairs":[[1.835,1.835,1.835,7.692]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"accha: 29.5% here, 36.6% elsewhere. It is below the line, score -0.22.","hi-Latn":"accha: yahan 29.5%, baaki jagah 36.6%. Line se neeche hai, score -0.22."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,2,3,4],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2177,0,0,0,0,0,0],"range":[-2,4],"tones":["bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-0.22","tone":"bad"},{"label":"Best so far","value":"accha","tone":"main"}]},{"caption":{"en":"delivery: 8.2% here, 15.8% elsewhere. It is below the line, score -0.65.","hi-Latn":"delivery: yahan 8.2%, baaki jagah 15.8%. Line se neeche hai, score -0.65."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,5,6,7],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2177,-0.6528,0,0,0,0,0],"range":[-2,4],"tones":["bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-0.65","tone":"bad"},{"label":"Best so far","value":"accha","tone":"main"}]},{"caption":{"en":"kadak: 14.0% here, 1.7% elsewhere. It is above the line, score 2.11.","hi-Latn":"kadak: yahan 14.0%, baaki jagah 1.7%. Line se upar hai, score 2.11."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,8,9,6,10],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2177,-0.6528,2.112,0,0,0,0],"range":[-2,4],"tones":["bad","bad","good","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"2.11","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"chai: 23.7% here, 18.4% elsewhere. It is above the line, score 0.25.","hi-Latn":"chai: yahan 23.7%, baaki jagah 18.4%. Line se upar hai, score 0.25."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,11,12,6,13],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2177,-0.6528,2.112,0.2528,0,0,0],"range":[-2,4],"tones":["bad","bad","good","good","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"0.25","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"mithai: 3.4% here, 18.4% elsewhere. It is below the line, score -1.69.","hi-Latn":"mithai: yahan 3.4%, baaki jagah 18.4%. Line se neeche hai, score -1.69."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,14,12,15,16],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2177,-0.6528,2.112,0.2528,-1.693,0,0],"range":[-2,4],"tones":["bad","bad","good","good","bad","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-1.69","tone":"bad"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"samosa: 16.9% here, 9.0% elsewhere. It is above the line, score 0.63.","hi-Latn":"samosa: yahan 16.9%, baaki jagah 9.0%. Line se upar hai, score 0.63."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,17,18,15,19],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2177,-0.6528,2.112,0.2528,-1.693,0.631,0],"range":[-2,4],"tones":["bad","bad","good","good","bad","good","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"0.63","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"kulhad: 4.3% here, 0.1% elsewhere. It is above the line, score 3.51.","hi-Latn":"kulhad: yahan 4.3%, baaki jagah 0.1%. Line se upar hai, score 3.51."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,20,15,21],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2177,-0.6528,2.112,0.2528,-1.693,0.631,3.507],"range":[-2,4],"tones":["bad","bad","good","good","bad","good","good"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"3.51","tone":"good"},{"label":"Best so far","value":"kulhad","tone":"main"}]}]},{"frames":[{"caption":{"en":"accha: 28.1% here, 36.0% elsewhere. It is below the line, score -0.25.","hi-Latn":"accha: yahan 28.1%, baaki jagah 36.0%. Line se neeche hai, score -0.25."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,22,23,24],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2499,0,0,0,0,0,0],"range":[-2,4],"tones":["bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-0.25","tone":"bad"},{"label":"Best so far","value":"accha","tone":"main"}]},{"caption":{"en":"delivery: 8.8% here, 15.7% elsewhere. It is below the line, score -0.58.","hi-Latn":"delivery: yahan 8.8%, baaki jagah 15.7%. Line se neeche hai, score -0.58."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,25,26,27],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2499,-0.5844,0,0,0,0,0],"range":[-2,4],"tones":["bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-0.58","tone":"bad"},{"label":"Best so far","value":"accha","tone":"main"}]},{"caption":{"en":"kadak: 14.0% here, 2.0% elsewhere. It is above the line, score 1.93.","hi-Latn":"kadak: yahan 14.0%, baaki jagah 2.0%. Line se upar hai, score 1.93."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,28,29,26,30],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2499,-0.5844,1.933,0,0,0,0],"range":[-2,4],"tones":["bad","bad","good","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"1.93","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"chai: 22.8% here, 18.3% elsewhere. It is above the line, score 0.22.","hi-Latn":"chai: yahan 22.8%, baaki jagah 18.3%. Line se upar hai, score 0.22."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,31,32,26,33],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2499,-0.5844,1.933,0.2216,0,0,0],"range":[-2,4],"tones":["bad","bad","good","good","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"0.22","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"mithai: 4.4% here, 18.3% elsewhere. It is below the line, score -1.43.","hi-Latn":"mithai: yahan 4.4%, baaki jagah 18.3%. Line se neeche hai, score -1.43."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,34,32,35,36],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2499,-0.5844,1.933,0.2216,-1.427,0,0],"range":[-2,4],"tones":["bad","bad","good","good","bad","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-1.43","tone":"bad"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"samosa: 16.7% here, 9.1% elsewhere. It is above the line, score 0.60.","hi-Latn":"samosa: yahan 16.7%, baaki jagah 9.1%. Line se upar hai, score 0.60."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,37,38,35,39],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2499,-0.5844,1.933,0.2216,-1.427,0.6011,0],"range":[-2,4],"tones":["bad","bad","good","good","bad","good","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"0.60","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"kulhad: 5.3% here, 0.5% elsewhere. It is above the line, score 2.34.","hi-Latn":"kulhad: yahan 5.3%, baaki jagah 0.5%. Line se upar hai, score 2.34."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,40,35,41],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.2499,-0.5844,1.933,0.2216,-1.427,0.6011,2.339],"range":[-2,4],"tones":["bad","bad","good","good","bad","good","good"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"2.34","tone":"good"},{"label":"Best so far","value":"kulhad","tone":"main"}]}]},{"frames":[{"caption":{"en":"accha: 24.4% here, 33.9% elsewhere. It is below the line, score -0.33.","hi-Latn":"accha: yahan 24.4%, baaki jagah 33.9%. Line se neeche hai, score -0.33."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,42,43,44],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.3318,0,0,0,0,0,0],"range":[-2,4],"tones":["bad","mute","mute","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-0.33","tone":"bad"},{"label":"Best so far","value":"accha","tone":"main"}]},{"caption":{"en":"delivery: 10.3% here, 15.6% elsewhere. It is below the line, score -0.42.","hi-Latn":"delivery: yahan 10.3%, baaki jagah 15.6%. Line se neeche hai, score -0.42."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,45,46,47],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.3318,-0.4191,0,0,0,0,0],"range":[-2,4],"tones":["bad","bad","mute","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-0.42","tone":"bad"},{"label":"Best so far","value":"accha","tone":"main"}]},{"caption":{"en":"kadak: 14.1% here, 3.2% elsewhere. It is above the line, score 1.48.","hi-Latn":"kadak: yahan 14.1%, baaki jagah 3.2%. Line se upar hai, score 1.48."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,48,49,46,50],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.3318,-0.4191,1.48,0,0,0,0],"range":[-2,4],"tones":["bad","bad","good","mute","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"1.48","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"chai: 20.5% here, 17.9% elsewhere. It is above the line, score 0.14.","hi-Latn":"chai: yahan 20.5%, baaki jagah 17.9%. Line se upar hai, score 0.14."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,51,52,46,53],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.3318,-0.4191,1.48,0.1368,0,0,0],"range":[-2,4],"tones":["bad","bad","good","good","mute","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"0.14","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"mithai: 7.1% here, 17.9% elsewhere. It is below the line, score -0.93.","hi-Latn":"mithai: yahan 7.1%, baaki jagah 17.9%. Line se neeche hai, score -0.93."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,54,52,55,56],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.3318,-0.4191,1.48,0.1368,-0.931,0,0],"range":[-2,4],"tones":["bad","bad","good","good","bad","mute","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"-0.93","tone":"bad"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"samosa: 16.0% here, 9.6% elsewhere. It is above the line, score 0.51.","hi-Latn":"samosa: yahan 16.0%, baaki jagah 9.6%. Line se upar hai, score 0.51."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,57,58,55,59],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.3318,-0.4191,1.48,0.1368,-0.931,0.509,0],"range":[-2,4],"tones":["bad","bad","good","good","bad","good","mute"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"0.51","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]},{"caption":{"en":"kulhad: 7.7% here, 1.8% elsewhere. It is above the line, score 1.43.","hi-Latn":"kulhad: yahan 7.7%, baaki jagah 1.8%. Line se upar hai, score 1.43."},"panels":[{"type":"plot","x":[0,40],"y":[0,40],"marks":[0,1,60,55,61],"xLabel":"share elsewhere, %","yLabel":"share here, %"},{"type":"bars","names":["accha","delivery","kadak","chai","mithai","samosa","kulhad"],"values":[-0.3318,-0.4191,1.48,0.1368,-0.931,0.509,1.433],"range":[-2,4],"tones":["bad","bad","good","good","bad","good","good"],"title":{"en":"Score so far","hi-Latn":"Ab tak ke scores"}}],"readouts":[{"label":"Score","value":"1.43","tone":"good"},{"label":"Best so far","value":"kadak","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the words that are typical for one group of texts?",
+    "back": "Compare the share of a word here with its share elsewhere: the log of (count + s) / (sum + s V) for both. Above 0 the word is said more often here. The s keeps a zero count from giving an endless score."
+  },
+  "related": [
+    "ml-recipe-word-count-table",
+    "ml-recipe-search-by-angle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo words jo ek dukaan ko alag banate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `n`, `V`, `shop`, `least`, `k` aur `s` se shuru hota hai. Phir `n` lines, har line mein `V` counts.",
+      "output_format": "Har case ke liye ek line: kitne words chune gaye, phir har ek ka number aur 6 decimals ke saath uska score. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100, 1 ≤ V ≤ 5000`\n- `the sum of n · V over all cases ≤ 100000`\n- `0 ≤ shop < n`\n- `0 ≤ counts[i, w] ≤ 300`\n- `0 ≤ least ≤ 300, 1 ≤ k ≤ 5000`\n- `0.25 ≤ s ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi word `least` tak nahi pahunchta, dono arrays khaali hain aur line mein sirf 0 hota hai.",
+        "ties": "9 decimals tak round karne par barabar scores chhote word number ke kram mein aate hain.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Chhoti gintiyon ke saath ek word haath se karo. Jab `s` saare `V` words mein joda gaya ho, to kis se divide karoge?",
+        "Baaki jagah ki ginti ke liye dukaanon par loop nahi chahiye: har column ka sum lo aur is dukaan ki row ghata do.",
+        "Pehle saare words ke scores nikaalo aur tabhi `least` se neeche wale hatao. Do keys se sort karo: round kiya hua score ghatte kram mein, phir word number badhte kram mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhe loops se counts jodo, har score ko chaar logs se nikaalo, aur bache hue words mein se sabse achha k baar chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Column sums mein se ek ghatav karke baaki dukaanein nikaalo, saare words ka score ek saath nikaalo, aur allowed words ko round kiye score aur word number se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dukaan mein 8 words hain aur baaki sab mein milakar bhi 8, isliye neeche ke sums barabar hain. Word 3 yahan 3 hai aur baaki jagah 0: ln(4 / 1). Word 0 yahan 4 hai aur baaki jagah 1: ln(5 / 2)."
+            },
+            {
+              "explanation": "Dukaan 1 mein sirf word 1 kam se kam 2 baar hai, isliye 3 maange the par ek hi word milta hai. Dono sums 5 hain, aur score ln(4.5 / 0.5) hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat words dots ki tarah: aage ki taraf doosri dukaanon mein unka share, upar ki taraf is dukaan mein. Dashed line par dono share barabar hain. Har step ek word ko line se naapta hai; control joda gaya number s badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Texts ke ek group ke khaas words kaise milte hain?",
+        "back": "Word ka yahan ka share baaki jagah ke share se compare karo: dono ke liye (count + s) / (sum + s V), phir ratio ka log. 0 se upar matlab word yahan zyada bola jaata hai. s zero count par score ko anant hone se rokta hai."
+      }
+    }
+  }
+}

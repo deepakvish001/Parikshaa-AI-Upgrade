@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-next-word-counts",
+  "version": 1,
+  "title": "Which word came next in the chat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "counting",
+      "language-model"
+    ],
+    "patterns": [
+      "pair-counting",
+      "boundary-marks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a bigram count table with start and end marks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "N-gram language models",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `V`, `n` and `q`. Then come `n` lines, one a message: its number of words and then its words. Then come `q` lines with two ids `a` and `b`, each from `0` to `V + 1`: a cell to print.",
+  "output_format": "For every asked cell one line: the count $C_{ab}$ and the share $P_{ab}$ with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 1000, the sum of V over all cases ≤ 2000`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `0 ≤ words in a message, the sum over all cases ≤ 100000`\n- `1 ≤ q ≤ 2000, the sum of q over all cases ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 5000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A message with no words gives the single pair start mark, end mark.",
+    "floating": "Shares are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pairs-across-messages.py"
+      },
+      "expect": "WA",
+      "why": "Slides over one long marked text, so the end mark of a message is counted as followed by the next start mark."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-messages-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Throws empty messages away, so the pair of start mark and end mark is never counted and the start row is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-row-divided-by-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides every row by its sum, also the rows with sum 0, which become nan and not 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 4\n3 1 0 2\n2 0 2\n0 2\n3 0\n2 4\n1 2\n",
+          "expected": "2 1.000000\n1 0.500000\n2 1.000000\n0 0.000000\n",
+          "explanation": "The marked messages are `<s> 1 0 2 </s>` and `<s> 0 2 </s>`. Word 2 came after word 0 both times. One of the two messages starts with word 0, so that share is one half."
+        },
+        {
+          "input": "1\n1 1 3\n3 0 0 0\n0 0\n0 2\n1 0\n",
+          "expected": "2 0.666667\n1 0.333333\n1 1.000000\n",
+          "explanation": "The message is `<s> 0 0 0 </s>`. After word 0 came word 0 twice and the end mark once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 4\n1 0\n1 0\n0 2\n0 0\n1 2\n",
+          "note": "one message with one word"
+        },
+        {
+          "input": "1\n1 1 4\n0\n1 2\n0 0\n2 1\n1 0\n",
+          "note": "one empty message"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000 2 6\n2 0 999\n2 999 0\n1000 0\n1000 999\n0 999\n999 1001\n0 1001\n500 500\n",
+          "note": "many words in the list, only the first and the last are used"
+        },
+        {
+          "input": "1\n2 5 4\n0\n0\n0\n0\n0\n2 3\n3 2\n0 3\n2 0\n",
+          "note": "only empty messages"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 4\n1 0\n1 1\n1 0\n3 2\n3 0\n2 0\n1 3\n",
+          "note": "nothing comes after the end mark, though another message follows"
+        },
+        {
+          "input": "1\n2 5 6\n0\n2 1 0\n0\n1 1\n0\n2 3\n2 1\n2 0\n0 3\n3 2\n1 0\n",
+          "note": "empty messages at the front, in the middle and at the end"
+        },
+        {
+          "input": "1\n4 1 4\n2 0 1\n2 0\n3 3\n3 5\n4 0\n",
+          "note": "a word that is never used has a row of zeros"
+        },
+        {
+          "input": "1\n2 1 4\n9 0 1 0 1 0 1 0 1 0\n0 1\n1 0\n0 3\n2 0\n",
+          "note": "the same pair many times in one message"
+        },
+        {
+          "input": "2\n2 1 2\n2 0 1\n0 1\n3 2\n2 2 3\n1 1\n0\n0 1\n2 3\n2 1\n",
+          "note": "two cases, the second must not see the first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          5,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          8,
+          3,
+          12,
+          "empty"
+        ],
+        [
+          13,
+          20,
+          1,
+          6,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          6,
+          6,
+          9,
+          20,
+          "few"
+        ],
+        [
+          15,
+          30,
+          5,
+          4,
+          2,
+          12,
+          "empty"
+        ],
+        [
+          16,
+          10,
+          8,
+          12,
+          8,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          18000,
+          10,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          450,
+          4500,
+          10,
+          1200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40,
+          20000,
+          2,
+          500,
+          "empty"
+        ],
+        [
+          32,
+          10,
+          100,
+          1500,
+          8,
+          200,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write two short messages on paper with their marks and list the pairs. How many pairs does a message of 3 words give?",
+    "Make two lists of equal length: every earlier id and every later id. The first is all the words with a start mark put before each message, the second is all the words with an end mark put after each message.",
+    "Turn each pair into one number, row times `V + 2` plus column, and count equal numbers. For the shares, divide each row by its sum, but leave rows with sum 0 as zeros."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * words)",
+      "space": "O(words)",
+      "summary": "Write every message with its marks, and for each asked cell walk through all neighbouring pairs and count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(words + n + V^2)",
+      "space": "O(words + V^2)",
+      "summary": "Build the list of earlier ids and the list of later ids with the marks put in, count each pair as one number, and divide every row by its sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four short chats with their start and end marks. A window of two slides over each chat, and the cell of that pair lights up in the table. The switch shows counts or row shares.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"view","kind":"choice","label":{"en":"Show","hi-Latn":"Dikhao"},"values":["counts","shares"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Chat 1: START is followed by garam. The cell is now 1 of the 1 in its row.","hi-Latn":"Chat 1: START ke baad garam aaya. Cell ab apni row ke 1 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","do","END"]],"tones":[["main","main","mute","mute","mute"]],"title":{"en":"Chat 1 with its marks","hi-Latn":"Chat 1 apne marks ke saath"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,1,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","main","second","second","second"],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"1","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 1: garam is followed by chai. The cell is now 1 of the 1 in its row.","hi-Latn":"Chat 1: garam ke baad chai aaya. Cell ab apni row ke 1 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","do","END"]],"tones":[["mute","main","main","mute","mute"]],"title":{"en":"Chat 1 with its marks","hi-Latn":"Chat 1 apne marks ke saath"}},{"type":"cells","rows":[[0,0,0,0,0],[1,0,0,0,0],[0,0,0,0,0],[0,1,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,null],["main","second","second","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"1","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 1: chai is followed by do. The cell is now 1 of the 1 in its row.","hi-Latn":"Chat 1: chai ke baad do aaya. Cell ab apni row ke 1 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","do","END"]],"tones":[["mute","mute","main","main","mute"]],"title":{"en":"Chat 1 with its marks","hi-Latn":"Chat 1 apne marks ke saath"}},{"type":"cells","rows":[[0,0,1,0,0],[1,0,0,0,0],[0,0,0,0,0],[0,1,0,0,0],[0,0,0,0,0]],"tones":[["second","second","main","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"1","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 1: do is followed by END. The cell is now 1 of the 1 in its row.","hi-Latn":"Chat 1: do ke baad END aaya. Cell ab apni row ke 1 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","do","END"]],"tones":[["mute","mute","mute","main","main"]],"title":{"en":"Chat 1 with its marks","hi-Latn":"Chat 1 apne marks ke saath"}},{"type":"cells","rows":[[0,0,1,0,0],[1,0,0,0,0],[0,0,0,0,1],[0,1,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"1","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 2: START is followed by chai. The cell is now 1 of the 2 in its row.","hi-Latn":"Chat 2: START ke baad chai aaya. Cell ab apni row ke 2 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","chai","do","END"]],"tones":[["main","main","mute","mute"]],"title":{"en":"Chat 2 with its marks","hi-Latn":"Chat 2 apne marks ke saath"}},{"type":"cells","rows":[[0,0,1,0,0],[1,0,0,0,0],[0,0,0,0,1],[1,1,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","second","second","second","second"],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"2","tone":"second"},{"label":"Share","value":"0.50","tone":"main"}]},{"caption":{"en":"Chat 2: chai is followed by do. The cell is now 2 of the 2 in its row.","hi-Latn":"Chat 2: chai ke baad do aaya. Cell ab apni row ke 2 mein se 2 hai."},"panels":[{"type":"cells","rows":[["START","chai","do","END"]],"tones":[["mute","main","main","mute"]],"title":{"en":"Chat 2 with its marks","hi-Latn":"Chat 2 apne marks ke saath"}},{"type":"cells","rows":[[0,0,2,0,0],[1,0,0,0,0],[0,0,0,0,1],[1,1,0,0,0],[0,0,0,0,0]],"tones":[["second","second","main","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"2","tone":"main"},{"label":"Row total","value":"2","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 2: do is followed by END. The cell is now 2 of the 2 in its row.","hi-Latn":"Chat 2: do ke baad END aaya. Cell ab apni row ke 2 mein se 2 hai."},"panels":[{"type":"cells","rows":[["START","chai","do","END"]],"tones":[["mute","mute","main","main"]],"title":{"en":"Chat 2 with its marks","hi-Latn":"Chat 2 apne marks ke saath"}},{"type":"cells","rows":[[0,0,2,0,0],[1,0,0,0,0],[0,0,0,0,2],[1,1,0,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"2","tone":"main"},{"label":"Row total","value":"2","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 3: START is followed by END. The cell is now 1 of the 3 in its row.","hi-Latn":"Chat 3: START ke baad END aaya. Cell ab apni row ke 3 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","END"]],"tones":[["main","main"]],"title":{"en":"Chat 3 with its marks","hi-Latn":"Chat 3 apne marks ke saath"}},{"type":"cells","rows":[[0,0,2,0,0],[1,0,0,0,0],[0,0,0,0,2],[1,1,0,0,1],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","main"],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"3","tone":"second"},{"label":"Share","value":"0.33","tone":"main"}]},{"caption":{"en":"Chat 4: START is followed by garam. The cell is now 2 of the 4 in its row.","hi-Latn":"Chat 4: START ke baad garam aaya. Cell ab apni row ke 4 mein se 2 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","chai","END"]],"tones":[["main","main","mute","mute","mute"]],"title":{"en":"Chat 4 with its marks","hi-Latn":"Chat 4 apne marks ke saath"}},{"type":"cells","rows":[[0,0,2,0,0],[1,0,0,0,0],[0,0,0,0,2],[1,2,0,0,1],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","main","second","second","second"],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"2","tone":"main"},{"label":"Row total","value":"4","tone":"second"},{"label":"Share","value":"0.50","tone":"main"}]},{"caption":{"en":"Chat 4: garam is followed by chai. The cell is now 2 of the 2 in its row.","hi-Latn":"Chat 4: garam ke baad chai aaya. Cell ab apni row ke 2 mein se 2 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","chai","END"]],"tones":[["mute","main","main","mute","mute"]],"title":{"en":"Chat 4 with its marks","hi-Latn":"Chat 4 apne marks ke saath"}},{"type":"cells","rows":[[0,0,2,0,0],[2,0,0,0,0],[0,0,0,0,2],[1,2,0,0,1],[0,0,0,0,0]],"tones":[[null,null,null,null,null],["main","second","second","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"2","tone":"main"},{"label":"Row total","value":"2","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 4: chai is followed by chai. The cell is now 1 of the 3 in its row.","hi-Latn":"Chat 4: chai ke baad chai aaya. Cell ab apni row ke 3 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","chai","END"]],"tones":[["mute","mute","main","main","mute"]],"title":{"en":"Chat 4 with its marks","hi-Latn":"Chat 4 apne marks ke saath"}},{"type":"cells","rows":[[1,0,2,0,0],[2,0,0,0,0],[0,0,0,0,2],[1,2,0,0,1],[0,0,0,0,0]],"tones":[["main","second","second","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"3","tone":"second"},{"label":"Share","value":"0.33","tone":"main"}]},{"caption":{"en":"Chat 4: chai is followed by END. The cell is now 1 of the 4 in its row.","hi-Latn":"Chat 4: chai ke baad END aaya. Cell ab apni row ke 4 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","chai","END"]],"tones":[["mute","mute","mute","main","main"]],"title":{"en":"Chat 4 with its marks","hi-Latn":"Chat 4 apne marks ke saath"}},{"type":"cells","rows":[[1,0,2,0,1],[2,0,0,0,0],[0,0,0,0,2],[1,2,0,0,1],[0,0,0,0,0]],"tones":[["second","second","second","second","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"4","tone":"second"},{"label":"Share","value":"0.25","tone":"main"}]}]},{"frames":[{"caption":{"en":"Chat 1: START is followed by garam. The cell is now 1 of the 1 in its row.","hi-Latn":"Chat 1: START ke baad garam aaya. Cell ab apni row ke 1 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","do","END"]],"tones":[["main","main","mute","mute","mute"]],"title":{"en":"Chat 1 with its marks","hi-Latn":"Chat 1 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","main","second","second","second"],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"1","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 1: garam is followed by chai. The cell is now 1 of the 1 in its row.","hi-Latn":"Chat 1: garam ke baad chai aaya. Cell ab apni row ke 1 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","do","END"]],"tones":[["mute","main","main","mute","mute"]],"title":{"en":"Chat 1 with its marks","hi-Latn":"Chat 1 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null,null],["main","second","second","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"1","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 1: chai is followed by do. The cell is now 1 of the 1 in its row.","hi-Latn":"Chat 1: chai ke baad do aaya. Cell ab apni row ke 1 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","do","END"]],"tones":[["mute","mute","main","main","mute"]],"title":{"en":"Chat 1 with its marks","hi-Latn":"Chat 1 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[["second","second","main","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"1","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 1: do is followed by END. The cell is now 1 of the 1 in its row.","hi-Latn":"Chat 1: do ke baad END aaya. Cell ab apni row ke 1 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","do","END"]],"tones":[["mute","mute","mute","main","main"]],"title":{"en":"Chat 1 with its marks","hi-Latn":"Chat 1 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"1","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 2: START is followed by chai. The cell is now 1 of the 2 in its row.","hi-Latn":"Chat 2: START ke baad chai aaya. Cell ab apni row ke 2 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","chai","do","END"]],"tones":[["main","main","mute","mute"]],"title":{"en":"Chat 2 with its marks","hi-Latn":"Chat 2 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.50","0.50","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","second","second","second","second"],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"2","tone":"second"},{"label":"Share","value":"0.50","tone":"main"}]},{"caption":{"en":"Chat 2: chai is followed by do. The cell is now 2 of the 2 in its row.","hi-Latn":"Chat 2: chai ke baad do aaya. Cell ab apni row ke 2 mein se 2 hai."},"panels":[{"type":"cells","rows":[["START","chai","do","END"]],"tones":[["mute","main","main","mute"]],"title":{"en":"Chat 2 with its marks","hi-Latn":"Chat 2 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.50","0.50","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[["second","second","main","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"2","tone":"main"},{"label":"Row total","value":"2","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 2: do is followed by END. The cell is now 2 of the 2 in its row.","hi-Latn":"Chat 2: do ke baad END aaya. Cell ab apni row ke 2 mein se 2 hai."},"panels":[{"type":"cells","rows":[["START","chai","do","END"]],"tones":[["mute","mute","main","main"]],"title":{"en":"Chat 2 with its marks","hi-Latn":"Chat 2 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.50","0.50","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"2","tone":"main"},{"label":"Row total","value":"2","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 3: START is followed by END. The cell is now 1 of the 3 in its row.","hi-Latn":"Chat 3: START ke baad END aaya. Cell ab apni row ke 3 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","END"]],"tones":[["main","main"]],"title":{"en":"Chat 3 with its marks","hi-Latn":"Chat 3 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.33","0.33","0.00","0.00","0.33"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","second","second","second","main"],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"3","tone":"second"},{"label":"Share","value":"0.33","tone":"main"}]},{"caption":{"en":"Chat 4: START is followed by garam. The cell is now 2 of the 4 in its row.","hi-Latn":"Chat 4: START ke baad garam aaya. Cell ab apni row ke 4 mein se 2 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","chai","END"]],"tones":[["main","main","mute","mute","mute"]],"title":{"en":"Chat 4 with its marks","hi-Latn":"Chat 4 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.25","0.50","0.00","0.00","0.25"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["second","main","second","second","second"],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"2","tone":"main"},{"label":"Row total","value":"4","tone":"second"},{"label":"Share","value":"0.50","tone":"main"}]},{"caption":{"en":"Chat 4: garam is followed by chai. The cell is now 2 of the 2 in its row.","hi-Latn":"Chat 4: garam ke baad chai aaya. Cell ab apni row ke 2 mein se 2 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","chai","END"]],"tones":[["mute","main","main","mute","mute"]],"title":{"en":"Chat 4 with its marks","hi-Latn":"Chat 4 apne marks ke saath"}},{"type":"cells","rows":[["0.00","0.00","1.00","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.25","0.50","0.00","0.00","0.25"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[[null,null,null,null,null],["main","second","second","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"2","tone":"main"},{"label":"Row total","value":"2","tone":"second"},{"label":"Share","value":"1.00","tone":"main"}]},{"caption":{"en":"Chat 4: chai is followed by chai. The cell is now 1 of the 3 in its row.","hi-Latn":"Chat 4: chai ke baad chai aaya. Cell ab apni row ke 3 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","chai","END"]],"tones":[["mute","mute","main","main","mute"]],"title":{"en":"Chat 4 with its marks","hi-Latn":"Chat 4 apne marks ke saath"}},{"type":"cells","rows":[["0.33","0.00","0.67","0.00","0.00"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.25","0.50","0.00","0.00","0.25"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[["main","second","second","second","second"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"3","tone":"second"},{"label":"Share","value":"0.33","tone":"main"}]},{"caption":{"en":"Chat 4: chai is followed by END. The cell is now 1 of the 4 in its row.","hi-Latn":"Chat 4: chai ke baad END aaya. Cell ab apni row ke 4 mein se 1 hai."},"panels":[{"type":"cells","rows":[["START","garam","chai","chai","END"]],"tones":[["mute","mute","mute","main","main"]],"title":{"en":"Chat 4 with its marks","hi-Latn":"Chat 4 apne marks ke saath"}},{"type":"cells","rows":[["0.25","0.00","0.50","0.00","0.25"],["1.00","0.00","0.00","0.00","0.00"],["0.00","0.00","0.00","0.00","1.00"],["0.25","0.50","0.00","0.00","0.25"],["0.00","0.00","0.00","0.00","0.00"]],"tones":[["second","second","second","second","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["chai","garam","do","START","END"],"colNames":["chai","garam","do","START","END"],"title":{"en":"Row: earlier, column: next","hi-Latn":"Row: pehle, column: agla"}}],"readouts":[{"label":"Count","value":"1","tone":"main"},{"label":"Row total","value":"4","tone":"second"},{"label":"Share","value":"0.25","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a next-word count table need a start mark and an end mark for every sentence?",
+    "back": "The start mark says which words open a sentence, the end mark where sentences stop. Count pairs only inside a sentence; an empty one still gives (start, end). Row shares are counts over the row's sum."
+  },
+  "related": [
+    "ml-recipe-steps-by-dice",
+    "ml-chat-surprise-per-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat mein agla shabd kaunsa aaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `V`, `n` aur `q` wali line se shuru hota hai. Phir `n` lines, har message ki ek: uske shabdon ki ginti aur phir uske shabd. Phir `q` lines, har ek mein do ids `a` aur `b`, `0` se `V + 1` tak: jo cell print karna hai.",
+      "output_format": "Har poochhe gaye cell ke liye ek line: count $C_{ab}$ aur share $P_{ab}$ 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 1000, the sum of V over all cases ≤ 2000`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `0 ≤ words in a message, the sum over all cases ≤ 100000`\n- `1 ≤ q ≤ 2000, the sum of q over all cases ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Bina shabd wala message ek hi pair deta hai: start mark, end mark.",
+        "floating": "Shares 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Kaagaz par do chhote messages unke marks ke saath likho aur pairs ki list banao. 3 shabdon ka message kitne pairs deta hai?",
+        "Barabar lambai ki do lists banao: har pehle wali id aur har baad wali id. Pehli list mein saare shabd hain aur har message se pehle start mark, doosri mein saare shabd hain aur har message ke baad end mark.",
+        "Har pair ko ek number banao, row guna `V + 2` plus column, aur barabar numbers gino. Shares ke liye har row ko uske sum se divide karo, par sum 0 wali rows ko zero hi rehne do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har message ko uske marks ke saath likho, aur har poochhe gaye cell ke liye saare padosi pairs par chal kar gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Marks daal kar pehle wali ids aur baad wali ids ki list banao, har pair ko ek number maan kar gino, aur har row ko uske sum se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Marks ke saath messages `<s> 1 0 2 </s>` aur `<s> 0 2 </s>` hain. Shabd 0 ke baad dono baar shabd 2 aaya. Do mein se ek message shabd 0 se shuru hota hai, isliye wo share aadha hai."
+            },
+            {
+              "explanation": "Message `<s> 0 0 0 </s>` hai. Shabd 0 ke baad do baar shabd 0 aaya aur ek baar end mark."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar chhoti chats apne start aur end marks ke saath. Do ki khidki har chat par khisakti hai, aur us pair ka cell table mein chamakta hai. Switch se counts ya row ke shares dikhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Agle shabd ki count table mein har sentence ko start mark aur end mark kyun chahiye?",
+        "back": "Start mark batata hai ki sentence kin shabdon se khulta hai, end mark ki wo kahan rukta hai. Pairs sirf sentence ke andar gino; khaali sentence bhi (start, end) deta hai. Row share matlab count bata row ka sum."
+      }
+    }
+  }
+}

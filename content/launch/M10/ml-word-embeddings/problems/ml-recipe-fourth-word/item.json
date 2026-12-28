@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-fourth-word",
+  "version": 1,
+  "title": "Atta is to roti as rice is to what?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "word-embeddings",
+      "similarity"
+    ],
+    "patterns": [
+      "vector-arithmetic",
+      "cosine-similarity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic word analogy question answered with vector differences and cosine.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case has a line `V d m`, then `V` lines with the rows of `E`, then `m` lines with the three ids of a question.",
+  "output_format": "For every question one line: the id of the answer and its score with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ V ≤ 3000`\n- `1 ≤ d ≤ 50`\n- `1 ≤ m ≤ 2000`\n- `V · d over all cases ≤ 60000, m over all cases ≤ 2000`\n- `-1000 ≤ numbers of E ≤ 1000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 4,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "E",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question and one word that may be the answer.",
+    "ties": "The smallest id among the scores at most 0.000000001 below the highest.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-target-from-raw-vectors.py"
+      },
+      "expect": "WA",
+      "why": "Builds the target from the vectors as they are, so a long vector decides the direction alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-third-word-out.py"
+      },
+      "expect": "WA",
+      "why": "Takes out only the third word, so the second word is often given back as the answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest id among equal scores."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 1\n5 0\n3 4\n0 5\n-3 4\n4 -3\n0 1 2\n",
+          "expected": "3 0.911108\n",
+          "explanation": "With length 1 the words are (1, 0), (0.6, 0.8), (0, 1), (-0.6, 0.8), (0.8, -0.6). The target is (-0.4, 1.8). Word 2 itself is closest to it, but it was given, so word 3 wins with 1.68 / 1.843909."
+        },
+        {
+          "input": "1\n5 3 2\n1 0 0\n0 1 0\n0 0 1\n-1 0 0\n0 -1 0\n0 1 2\n1 0 2\n",
+          "expected": "3 0.577350\n4 0.577350\n",
+          "explanation": "The first target is (-1, 1, 1) with length 1.732051, and word 3 scores 1 / 1.732051. The second question turns the first two words around, so the target is (1, -1, 1) and word 4 wins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1\n2\n-3\n1\n-1\n0 1 2\n",
+          "note": "four words, one number each: only one word is allowed"
+        },
+        {
+          "input": "1\n4 2 2\n1 2\n3 1\n0 1\n-1 -1\n1 2 3\n3 2 0\n",
+          "note": "only one word is not given"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 3\n1000 0\n0 0.001\n0.001 0.001\n-1000 1000\n0 -1000\n0 1 2\n1 0 3\n2 4 0\n",
+          "note": "very long and very short vectors"
+        },
+        {
+          "input": "1\n6 2 3\n1 1\n2 0\n0 3\n-1 4\n-2 -2\n5 4\n0 0 0\n3 3 3\n4 4 4\n",
+          "note": "one id three times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 2 2\n1 0\n0 1\n-1 0\n0 0\n0 -1\n2 2\n4 3 4\n3 4 4\n",
+          "note": "the target is the zero vector: all scores 0, smallest free id"
+        },
+        {
+          "input": "1\n7 2 2\n1 0\n0 1\n-1 0\n-1 1\n-2 2\n-5 5\n3 0\n0 1 2\n0 1 1\n",
+          "note": "equal directions with other lengths: a tie, smallest id"
+        },
+        {
+          "input": "1\n5 2 2\n4 1\n4 2\n9 3\n-1 0\n0 -2\n0 1 2\n2 1 0\n",
+          "note": "the second word would win if it were not taken out"
+        },
+        {
+          "input": "1\n6 2 1\n1 0\n2 1\n2 0\n0 0\n-1 -1\n-3 1\n0 1 2\n",
+          "note": "every free word points away or is zero: zero wins"
+        },
+        {
+          "input": "1\n6 2 2\n90 0\n0 1\n1 1\n-1 3\n9 -5\n-50 1\n0 1 2\n1 0 2\n",
+          "note": "lengths differ by a lot: raw vectors point elsewhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          9,
+          3,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          8,
+          2,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          8,
+          3,
+          6,
+          "same"
+        ],
+        [
+          15,
+          40,
+          12,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          10,
+          2,
+          8,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          20,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1200,
+          50,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          60,
+          2,
+          40,
+          "tie"
+        ],
+        [
+          32,
+          40,
+          60,
+          4,
+          40,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Bring all words to length 1 before you add or take away anything. What would a very long vector do to the target otherwise?",
+    "With all targets as rows of one table, one matrix product gives the dot product of every question with every word.",
+    "Make the scores of the three given words minus infinity, take the highest score of each row, and then the first place that is close enough to it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m V d)",
+      "space": "O(V d)",
+      "summary": "For each question build the target and go through all words, computing each cosine with a loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m V d)",
+      "space": "O(m V)",
+      "summary": "Bring all words to length 1 once, build all targets together, and get every score from one matrix product before the given words are taken out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight kitchen words as dots on a circle. The arrow from the first word to the second is moved to the third word and gives a target direction. Then the words are compared with it one by one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ask","kind":"choice","label":{"en":"First and third word","hi-Latn":"Pehla aur teesra shabd"},"values":["atta - chawal","chawal - doodh","roti - bhaat"],"start":0}],"marks":[{"type":"line","points":[[1,0],[0.9914,0.1305],[0.9659,0.2588],[0.9239,0.3827],[0.866,0.5],[0.7934,0.6088],[0.7071,0.7071],[0.6088,0.7934],[0.5,0.866],[0.3827,0.9239],[0.2588,0.9659],[0.1305,0.9914],[6.123e-17,1],[-0.1305,0.9914],[-0.2588,0.9659],[-0.3827,0.9239],[-0.5,0.866],[-0.6088,0.7934],[-0.7071,0.7071],[-0.7934,0.6088],[-0.866,0.5],[-0.9239,0.3827],[-0.9659,0.2588],[-0.9914,0.1305],[-1,1.225e-16],[-0.9914,-0.1305],[-0.9659,-0.2588],[-0.9239,-0.3827],[-0.866,-0.5],[-0.7934,-0.6088],[-0.7071,-0.7071],[-0.6088,-0.7934],[-0.5,-0.866],[-0.3827,-0.9239],[-0.2588,-0.9659],[-0.1305,-0.9914],[-1.837e-16,-1],[0.1305,-0.9914],[0.2588,-0.9659],[0.3827,-0.9239],[0.5,-0.866],[0.6088,-0.7934],[0.7071,-0.7071],[0.7934,-0.6088],[0.866,-0.5],[0.9239,-0.3827],[0.9659,-0.2588],[0.9914,-0.1305],[1,-2.449e-16]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.9962,0.08716],[0.766,0.6428],[0.3746,0.9272]],"tone":"second","shape":"square","big":true,"labels":["atta","roti","chawal"]},{"type":"dots","points":[[-0.2419,0.9703],[-0.9397,0.342],[-0.9781,-0.2079],[-0.342,-0.9397],[0.5736,-0.8192]],"tone":"mute","labels":["bhaat","doodh","dahi","neem","kadhai"]},{"type":"arrows","pairs":[[0.9962,0.08716,0.766,0.6428]],"tone":"second"},{"type":"arrows","pairs":[[0.3746,0.9272,0.1445,1.483]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.1445,1.483]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.2419,0.9703]],"tone":"third"},{"type":"arrows","pairs":[[0,0,-0.9397,0.342]],"tone":"third"},{"type":"arrows","pairs":[[0,0,-0.9781,-0.2079]],"tone":"third"},{"type":"arrows","pairs":[[0,0,-0.342,-0.9397]],"tone":"third"},{"type":"arrows","pairs":[[0,0,0.5736,-0.8192]],"tone":"third"},{"type":"arrows","pairs":[[0,0,-0.2419,0.9703]],"tone":"good"},{"type":"dots","points":[[0.3746,0.9272],[-0.2419,0.9703],[-0.9397,0.342]],"tone":"second","shape":"square","big":true,"labels":["chawal","bhaat","doodh"]},{"type":"dots","points":[[0.9962,0.08716],[0.766,0.6428],[-0.9781,-0.2079],[-0.342,-0.9397],[0.5736,-0.8192]],"tone":"mute","labels":["atta","roti","dahi","neem","kadhai"]},{"type":"arrows","pairs":[[0.3746,0.9272,-0.2419,0.9703]],"tone":"second"},{"type":"arrows","pairs":[[-0.9397,0.342,-1.556,0.3851]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-1.556,0.3851]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9962,0.08716]],"tone":"third"},{"type":"arrows","pairs":[[0,0,0.766,0.6428]],"tone":"third"},{"type":"arrows","pairs":[[0,0,-0.9781,-0.2079]],"tone":"good"},{"type":"dots","points":[[0.766,0.6428],[0.9962,0.08716],[-0.2419,0.9703]],"tone":"second","shape":"square","big":true,"labels":["roti","atta","bhaat"]},{"type":"dots","points":[[0.3746,0.9272],[-0.9397,0.342],[-0.9781,-0.2079],[-0.342,-0.9397],[0.5736,-0.8192]],"tone":"mute","labels":["chawal","doodh","dahi","neem","kadhai"]},{"type":"arrows","pairs":[[0.766,0.6428,0.9962,0.08716]],"tone":"second"},{"type":"arrows","pairs":[[-0.2419,0.9703,-0.01177,0.4147]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.01177,0.4147]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.3746,0.9272]],"tone":"third"},{"type":"arrows","pairs":[[0,0,0.3746,0.9272]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"All words have length 1. The three given words are squares.","hi-Latn":"Saare shabdon ki lambai 1 hai. Teen diye hue shabd square hain."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"The step from 'atta' to 'roti' is (-0.23, 0.56).","hi-Latn":"'atta' se 'roti' ka kadam (-0.23, 0.56) hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1,3],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"The same step from 'chawal' ends at (0.14, 1.48). That is the target.","hi-Latn":"Wahi kadam 'chawal' se (0.14, 1.48) par khatam hota hai. Yahi target hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1,3,4,5],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"'bhaat' against the target: cosine 0.94.","hi-Latn":"'bhaat' aur target: cosine 0.94."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1,5,6],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0.9423,0,0,0,0],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"0.94"}]},{"caption":{"en":"'doodh' against the target: cosine 0.25.","hi-Latn":"'doodh' aur target: cosine 0.25."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1,5,7],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0.9423,0.2493,0,0,0],"range":[-1,1],"tones":["main","main","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"0.25"}]},{"caption":{"en":"'dahi' against the target: cosine -0.30.","hi-Latn":"'dahi' aur target: cosine -0.30."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1,5,8],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0.9423,0.2493,-0.3018,0,0],"range":[-1,1],"tones":["main","main","main","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.30"}]},{"caption":{"en":"'neem' against the target: cosine -0.97.","hi-Latn":"'neem' aur target: cosine -0.97."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1,5,9],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0.9423,0.2493,-0.3018,-0.9684,0],"range":[-1,1],"tones":["main","main","main","main","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.97"}]},{"caption":{"en":"'kadhai' against the target: cosine -0.76.","hi-Latn":"'kadhai' aur target: cosine -0.76."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1,5,10],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0.9423,0.2493,-0.3018,-0.9684,-0.7597],"range":[-1,1],"tones":["main","main","main","main","main"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.76"}]},{"caption":{"en":"'bhaat' has the highest cosine, 0.94. It is the fourth word.","hi-Latn":"'bhaat' ka cosine sabse bada hai, 0.94. Yahi chautha shabd hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,2,1,3,4,5,11],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["bhaat","doodh","dahi","neem","kadhai"],"values":[0.9423,0.2493,-0.3018,-0.9684,-0.7597],"range":[-1,1],"tones":["good","main","main","main","main"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Answer","value":"bhaat","tone":"good"},{"label":"Cosine","value":"0.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"All words have length 1. The three given words are squares.","hi-Latn":"Saare shabdon ki lambai 1 hai. Teen diye hue shabd square hain."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"The step from 'chawal' to 'bhaat' is (-0.62, 0.04).","hi-Latn":"'chawal' se 'bhaat' ka kadam (-0.62, 0.04) hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12,14],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"The same step from 'doodh' ends at (-1.56, 0.39). That is the target.","hi-Latn":"Wahi kadam 'doodh' se (-1.56, 0.39) par khatam hota hai. Yahi target hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12,14,15,16],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"'atta' against the target: cosine -0.95.","hi-Latn":"'atta' aur target: cosine -0.95."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12,16,17],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[-0.9461,0,0,0,0],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.95"}]},{"caption":{"en":"'roti' against the target: cosine -0.59.","hi-Latn":"'roti' aur target: cosine -0.59."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12,16,18],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[-0.9461,-0.5892,0,0,0],"range":[-1,1],"tones":["main","main","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.59"}]},{"caption":{"en":"'dahi' against the target: cosine 0.90.","hi-Latn":"'dahi' aur target: cosine 0.90."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12,16,8],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[-0.9461,-0.5892,0.8996,0,0],"range":[-1,1],"tones":["main","main","main","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"0.90"}]},{"caption":{"en":"'neem' against the target: cosine 0.11.","hi-Latn":"'neem' aur target: cosine 0.11."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12,16,9],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[-0.9461,-0.5892,0.8996,0.1063,0],"range":[-1,1],"tones":["main","main","main","main","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"0.11"}]},{"caption":{"en":"'kadhai' against the target: cosine -0.75.","hi-Latn":"'kadhai' aur target: cosine -0.75."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12,16,10],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[-0.9461,-0.5892,0.8996,0.1063,-0.7536],"range":[-1,1],"tones":["main","main","main","main","main"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.75"}]},{"caption":{"en":"'dahi' has the highest cosine, 0.90. It is the fourth word.","hi-Latn":"'dahi' ka cosine sabse bada hai, 0.90. Yahi chautha shabd hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,13,12,14,15,16,19],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["atta","roti","dahi","neem","kadhai"],"values":[-0.9461,-0.5892,0.8996,0.1063,-0.7536],"range":[-1,1],"tones":["main","main","good","main","main"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Answer","value":"dahi","tone":"good"},{"label":"Cosine","value":"0.90","tone":"good"}]}]},{"frames":[{"caption":{"en":"All words have length 1. The three given words are squares.","hi-Latn":"Saare shabdon ki lambai 1 hai. Teen diye hue shabd square hain."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"The step from 'roti' to 'atta' is (0.23, -0.56).","hi-Latn":"'roti' se 'atta' ka kadam (0.23, -0.56) hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20,22],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"The same step from 'bhaat' ends at (-0.01, 0.41). That is the target.","hi-Latn":"Wahi kadam 'bhaat' se (-0.01, 0.41) par khatam hota hai. Yahi target hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20,22,23,24],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}]},{"caption":{"en":"'chawal' against the target: cosine 0.92.","hi-Latn":"'chawal' aur target: cosine 0.92."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20,24,25],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0.9162,0,0,0,0],"range":[-1,1],"tones":["main","mute","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"0.92"}]},{"caption":{"en":"'doodh' against the target: cosine 0.37.","hi-Latn":"'doodh' aur target: cosine 0.37."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20,24,7],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0.9162,0.3685,0,0,0],"range":[-1,1],"tones":["main","main","mute","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"0.37"}]},{"caption":{"en":"'dahi' against the target: cosine -0.18.","hi-Latn":"'dahi' aur target: cosine -0.18."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20,24,8],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0.9162,0.3685,-0.1801,0,0],"range":[-1,1],"tones":["main","main","main","mute","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.18"}]},{"caption":{"en":"'neem' against the target: cosine -0.93.","hi-Latn":"'neem' aur target: cosine -0.93."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20,24,9],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0.9162,0.3685,-0.1801,-0.9296,0],"range":[-1,1],"tones":["main","main","main","main","mute"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.93"}]},{"caption":{"en":"'kadhai' against the target: cosine -0.84.","hi-Latn":"'kadhai' aur target: cosine -0.84."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20,24,10],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0.9162,0.3685,-0.1801,-0.9296,-0.8351],"range":[-1,1],"tones":["main","main","main","main","main"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Cosine","value":"-0.84"}]},{"caption":{"en":"'chawal' has the highest cosine, 0.92. It is the fourth word.","hi-Latn":"'chawal' ka cosine sabse bada hai, 0.92. Yahi chautha shabd hai."},"panels":[{"type":"plot","x":[-2,2],"y":[-1.7,1.9],"marks":[0,21,20,22,23,24,26],"xLabel":"first number","yLabel":"second number","equal":true},{"type":"bars","names":["chawal","doodh","dahi","neem","kadhai"],"values":[0.9162,0.3685,-0.1801,-0.9296,-0.8351],"range":[-1,1],"tones":["good","main","main","main","main"],"title":{"en":"Cosine with the target","hi-Latn":"Target ke saath cosine"}}],"readouts":[{"label":"Answer","value":"chawal","tone":"good"},{"label":"Cosine","value":"0.92","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you answer \"a is to b as c is to what?\" with word vectors?",
+    "back": "Bring all vectors to length 1, take b - a + c, and pick the word with the highest cosine to it. Leave out a, b and c, because one of them is often the closest."
+  },
+  "related": [
+    "ml-review-average-of-words",
+    "ml-village-name-from-pieces",
+    "ml-job-words-lean-test"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Atta se roti, to chawal se kya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `V d m` hai, phir `V` lines mein `E` ki rows, phir `m` lines mein sawaal ki teen ids.",
+      "output_format": "Har sawaal ke liye ek line: jawab ki id aur uska score 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ V ≤ 3000`\n- `1 ≤ d ≤ 50`\n- `1 ≤ m ≤ 2000`\n- `V · d over all cases ≤ 60000, m over all cases ≤ 2000`\n- `-1000 ≤ numbers of E ≤ 1000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal aur ek aisa shabd hamesha hota hai jo jawab ban sake.",
+        "ties": "Sabse bade score se zyada se zyada 0.000000001 neeche wale scores mein sabse chhoti id.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Kuch bhi jodne ya ghatane se pehle saare shabdon ko lambai 1 par lao. Warna bahut lamba vector target ka kya karega?",
+        "Saare targets ko ek table ki rows banao, to ek matrix product har sawaal ka har shabd ke saath dot product de deta hai.",
+        "Teen diye hue shabdon ke scores minus infinity kar do, har row ka sabse bada score lo, aur phir pehli jagah jo uske kaafi paas ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye target banao aur saare shabdon par jao, har cosine loop se nikaal kar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare shabdon ko ek baar lambai 1 par lao, saare targets saath banao, aur ek matrix product se har score lo, phir diye hue shabd hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lambai 1 par shabd (1, 0), (0.6, 0.8), (0, 1), (-0.6, 0.8), (0.8, -0.6) hain. Target (-0.4, 1.8) hai. Shabd 2 khud sabse paas hai, par wo diya hua hai, isliye shabd 3 jeetta hai, 1.68 / 1.843909 se."
+            },
+            {
+              "explanation": "Pehla target (-1, 1, 1) hai, lambai 1.732051, aur shabd 3 ka score 1 / 1.732051 hai. Doosra sawaal pehle do shabdon ko ulta karta hai, isliye target (1, -1, 1) hai aur shabd 4 jeetta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Rasoi ke aath shabd ek circle par dots hain. Pehle shabd se doosre ka teer teesre shabd par rakha jaata hai aur target ki disha milti hai. Phir shabd ek ek karke usse milaye jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Word vectors se \"a se b, to c se kya?\" ka jawab kaise dete hain?",
+        "back": "Saare vectors lambai 1 par lao, b - a + c lo, aur uske saath sabse bade cosine wala shabd chuno. a, b aur c ko bahar rakho, kyunki aksar unhi mein se koi sabse paas hota hai."
+      }
+    }
+  }
+}

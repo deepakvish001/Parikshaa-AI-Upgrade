@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-steps-by-dice",
+  "version": 1,
+  "title": "Recipe steps written by dice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "language-model"
+    ],
+    "patterns": [
+      "running-sum",
+      "inverse-sampling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of sampling text from a bigram table by its running sums.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "N-gram language models",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `V`, `n` and `L`. Then come `V + 1` lines with the rows of `counts`, and `n` lines with the rows of `dice`.",
+  "output_format": "For every case `n` lines with `L` whole numbers each: the rows of the returned array.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 150, the sum of (V + 1)^2 over all cases ≤ 40000`\n- `1 ≤ n, L and the sum of n * L over all cases ≤ 40000`\n- `0 ≤ count ≤ 100000`\n- `0 ≤ u < 1, u is a multiple of 1/256`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of n * L is at most 40000"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A step that ends at once is a row of -1.",
+    "ties": "When the running sum is equal to u times T, go on to the next column."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-counts-as-greater.py"
+      },
+      "expect": "WA",
+      "why": "Stops at a running sum equal to the die's place, so the die 0 can pick a word that was never seen there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-row-picks-word-zero.py"
+      },
+      "expect": "WA",
+      "why": "Does not look for a row with sum 0, so after a dead-end word it keeps writing word 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-after-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Starts a new sentence in the same row when the end is picked, so words appear after the end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 4\n0 3 1\n2 0 2\n3 1 0\n0.25000000 0.50000000 0.75000000 0.12500000\n0.87500000 0.25000000 0.12500000 0.37500000\n",
+          "expected": "0 1 -1 -1\n1 0 1 0\n",
+          "explanation": "Step 1: from the start 0.25 of 4 is 1, below 3, so word 0. Then 0.5 of 4 is 2 and picks word 1, and 0.75 of 4 is 3 and picks the end. Step 2 never picks the end and stops after 4 words."
+        },
+        {
+          "input": "1\n1 1 3\n1 1\n1 0\n0.00000000 0.00000000 0.90625000\n",
+          "expected": "0 0 -1\n",
+          "explanation": "The die 0 picks the first piece that has a length. The last die points at 1.8125 of 2, past the first running sum 1, so the step ends."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0 1\n1 0\n0.50000000\n",
+          "note": "one word, one place"
+        },
+        {
+          "input": "1\n1 1 1\n1 1\n0 1\n0.00000000\n",
+          "note": "the step ends at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 4\n100000 100000 100000\n0 100000 0\n100000 100000 100000\n0.99609375 0.99609375 0.99609375 0.99609375\n",
+          "note": "the largest die and the largest counts"
+        },
+        {
+          "input": "1\n3 1 4\n0 0 5 0\n0 0 0 2\n0 3 0 0\n0 0 0 7\n0.00000000 0.00000000 0.00000000 0.00000000\n",
+          "note": "the die 0 must jump over columns with count 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3\n1 1 2\n2 1 1\n1 2 1\n0.25000000 0.50000000 0.75000000\n0.75000000 0.25000000 0.50000000\n",
+          "note": "the die lands exactly on the cut between two pieces"
+        },
+        {
+          "input": "1\n3 2 5\n0 4 0 0\n0 0 0 0\n1 1 1 1\n1 0 1 0\n0.12500000 0.50000000 0.50000000 0.50000000 0.50000000\n0.87500000 0.31250000 0.12500000 0.25000000 0.00000000\n",
+          "note": "after word 1 nothing was ever seen"
+        },
+        {
+          "input": "1\n2 2 3\n1 1 1\n1 1 1\n0 0 0\n0.00000000 0.50000000 0.25000000\n0.12500000 0.25000000 0.37500000\n",
+          "note": "the start row itself is empty"
+        },
+        {
+          "input": "1\n2 3 4\n0 0 4\n0 0 4\n2 2 0\n0.00000000 0.00000000 0.00000000 0.00000000\n0.75000000 0.12500000 0.75000000 0.00000000\n0.50000000 0.99609375 0.25000000 0.50000000\n",
+          "note": "dice left over after the end belong to nobody"
+        },
+        {
+          "input": "1\n2 1 9\n1 1 0\n1 1 0\n1 1 0\n0.00000000 0.50000000 0.49609375 0.75000000 0.25000000 0.50000000 0.99609375 0.12500000 0.62500000\n",
+          "note": "the end can never be picked: L is the limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          6,
+          8,
+          "edge"
+        ],
+        [
+          13,
+          30,
+          4,
+          6,
+          8,
+          "dead"
+        ],
+        [
+          14,
+          30,
+          1,
+          5,
+          6,
+          "edge"
+        ],
+        [
+          15,
+          30,
+          7,
+          8,
+          12,
+          "edge"
+        ],
+        [
+          16,
+          20,
+          8,
+          20,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          2000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          3,
+          100,
+          200,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          25,
+          20,
+          "edge"
+        ],
+        [
+          32,
+          60,
+          8,
+          25,
+          20,
+          "dead"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of one row as a stick cut into pieces, one for each column, as long as its count. The die points at a place on the stick.",
+    "Work out the running sums of all rows once. A step then only needs the row of its current word.",
+    "A column with count 0 has no length and can never be picked, not even by the die 0: that is why the running sum must be greater, not equal."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * L * V)",
+      "space": "O(n * L)",
+      "summary": "Write one step at a time and add the counts of the current row from the left for every die."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * L * V)",
+      "space": "O(n * V + V^2)",
+      "summary": "Take the running sums of all rows once, then write all steps side by side: at place s every step that is still open looks up its row and picks its column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A stick of length 1 is cut into pieces, one for each possible next word. The die drops a pointer on the stick, the piece under it is written down, and the stick changes for the next word.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"dice","kind":"choice","label":{"en":"Set of dice","hi-Latn":"Paason ka set"},"values":["A","B","C"],"start":0}],"marks":[{"type":"rects","boxes":[[0,0,0.5,1]],"tone":"good","labels":["namak"]},{"type":"rects","boxes":[[0.5,0,0.7,1]],"tone":"third","labels":["daalo"]},{"type":"rects","boxes":[[0.7,0,1,1]],"tone":"mute","labels":["milao"]},{"type":"arrows","pairs":[[0.2,1.7,0.2,1.02]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.625,1]],"tone":"good","labels":["daalo"]},{"type":"rects","boxes":[[0.625,0,0.875,1]],"tone":"mute","labels":["milao"]},{"type":"rects","boxes":[[0.875,0,1,1]],"tone":"bad","labels":["END"]},{"type":"arrows","pairs":[[0.55,1.7,0.55,1.02]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.2,1]],"tone":"second","labels":["namak"]},{"type":"rects","boxes":[[0.2,0,0.5,1]],"tone":"good","labels":["milao"]},{"type":"rects","boxes":[[0.5,0,1,1]],"tone":"bad","labels":["END"]},{"type":"arrows","pairs":[[0.35,1.7,0.35,1.02]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.25,1]],"tone":"second","labels":["namak"]},{"type":"rects","boxes":[[0.25,0,0.5,1]],"tone":"third","labels":["daalo"]},{"type":"rects","boxes":[[0.5,0,1,1]],"tone":"good","labels":["END"]},{"type":"arrows","pairs":[[0.8,1.7,0.8,1.02]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.5,1]],"tone":"second","labels":["namak"]},{"type":"rects","boxes":[[0.7,0,1,1]],"tone":"good","labels":["milao"]},{"type":"arrows","pairs":[[0.85,1.7,0.85,1.02]],"tone":"main"},{"type":"rects","boxes":[[0.25,0,0.5,1]],"tone":"good","labels":["daalo"]},{"type":"arrows","pairs":[[0.3,1.7,0.3,1.02]],"tone":"main"},{"type":"rects","boxes":[[0.2,0,0.5,1]],"tone":"mute","labels":["milao"]},{"type":"arrows","pairs":[[0.7,1.7,0.7,1.02]],"tone":"main"},{"type":"rects","boxes":[[0.5,0,0.7,1]],"tone":"good","labels":["daalo"]},{"type":"arrows","pairs":[[0.65,1.7,0.65,1.02]],"tone":"main"},{"type":"rects","boxes":[[0,0,0.2,1]],"tone":"good","labels":["namak"]},{"type":"arrows","pairs":[[0.1,1.7,0.1,1.02]],"tone":"main"},{"type":"arrows","pairs":[[0.05,1.7,0.05,1.02]],"tone":"main"},{"type":"arrows","pairs":[[0.4,1.7,0.4,1.02]],"tone":"main"},{"type":"arrows","pairs":[[0.25,1.7,0.25,1.02]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Row START: the die 0.20 lands between 0.00 and 0.50, the piece of namak.","hi-Latn":"Row START: paasa 0.20 girta hai 0.00 aur 0.50 ke beech, namak ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[0,1,2,3],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row START","hi-Latn":"Row START ki chhadi"}},{"type":"cells","rows":[["namak",null,null,null,null]],"tones":[["good",null,null,null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.20","tone":"main"},{"label":"Share of the piece","value":"0.50","tone":"good"}]},{"caption":{"en":"Row namak: the die 0.55 lands between 0.00 and 0.62, the piece of daalo.","hi-Latn":"Row namak: paasa 0.55 girta hai 0.00 aur 0.62 ke beech, daalo ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[4,5,6,7],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row namak","hi-Latn":"Row namak ki chhadi"}},{"type":"cells","rows":[["namak","daalo",null,null,null]],"tones":[[null,"good",null,null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.55","tone":"main"},{"label":"Share of the piece","value":"0.62","tone":"good"}]},{"caption":{"en":"Row daalo: the die 0.35 lands between 0.20 and 0.50, the piece of milao.","hi-Latn":"Row daalo: paasa 0.35 girta hai 0.20 aur 0.50 ke beech, milao ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[8,9,10,11],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row daalo","hi-Latn":"Row daalo ki chhadi"}},{"type":"cells","rows":[["namak","daalo","milao",null,null]],"tones":[[null,null,"good",null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.35","tone":"main"},{"label":"Share of the piece","value":"0.30","tone":"good"}]},{"caption":{"en":"Row milao: the die 0.80 lands between 0.50 and 1.00, the piece of END. The step ends.","hi-Latn":"Row milao: paasa 0.80 girta hai 0.50 aur 1.00 ke beech, END ke tukde par. Step khatam."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[12,13,14,15],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row milao","hi-Latn":"Row milao ki chhadi"}},{"type":"cells","rows":[["namak","daalo","milao","END",null]],"tones":[[null,null,null,"good",null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.80","tone":"main"},{"label":"Share of the piece","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row START: the die 0.85 lands between 0.70 and 1.00, the piece of milao.","hi-Latn":"Row START: paasa 0.85 girta hai 0.70 aur 1.00 ke beech, milao ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[16,1,17,18],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row START","hi-Latn":"Row START ki chhadi"}},{"type":"cells","rows":[["milao",null,null,null,null]],"tones":[["good",null,null,null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.85","tone":"main"},{"label":"Share of the piece","value":"0.30","tone":"good"}]},{"caption":{"en":"Row milao: the die 0.30 lands between 0.25 and 0.50, the piece of daalo.","hi-Latn":"Row milao: paasa 0.30 girta hai 0.25 aur 0.50 ke beech, daalo ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[12,19,10,20],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row milao","hi-Latn":"Row milao ki chhadi"}},{"type":"cells","rows":[["milao","daalo",null,null,null]],"tones":[[null,"good",null,null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.30","tone":"main"},{"label":"Share of the piece","value":"0.25","tone":"good"}]},{"caption":{"en":"Row daalo: the die 0.70 lands between 0.50 and 1.00, the piece of END. The step ends.","hi-Latn":"Row daalo: paasa 0.70 girta hai 0.50 aur 1.00 ke beech, END ke tukde par. Step khatam."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[8,21,14,22],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row daalo","hi-Latn":"Row daalo ki chhadi"}},{"type":"cells","rows":[["milao","daalo","END",null,null]],"tones":[[null,null,"good",null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.70","tone":"main"},{"label":"Share of the piece","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row START: the die 0.65 lands between 0.50 and 0.70, the piece of daalo.","hi-Latn":"Row START: paasa 0.65 girta hai 0.50 aur 0.70 ke beech, daalo ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[16,23,2,24],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row START","hi-Latn":"Row START ki chhadi"}},{"type":"cells","rows":[["daalo",null,null,null,null]],"tones":[["good",null,null,null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.65","tone":"main"},{"label":"Share of the piece","value":"0.20","tone":"good"}]},{"caption":{"en":"Row daalo: the die 0.10 lands between 0.00 and 0.20, the piece of namak.","hi-Latn":"Row daalo: paasa 0.10 girta hai 0.00 aur 0.20 ke beech, namak ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[25,21,10,26],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row daalo","hi-Latn":"Row daalo ki chhadi"}},{"type":"cells","rows":[["daalo","namak",null,null,null]],"tones":[[null,"good",null,null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.10","tone":"main"},{"label":"Share of the piece","value":"0.20","tone":"good"}]},{"caption":{"en":"Row namak: the die 0.05 lands between 0.00 and 0.62, the piece of daalo.","hi-Latn":"Row namak: paasa 0.05 girta hai 0.00 aur 0.62 ke beech, daalo ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[4,5,6,27],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row namak","hi-Latn":"Row namak ki chhadi"}},{"type":"cells","rows":[["daalo","namak","daalo",null,null]],"tones":[[null,null,"good",null,null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.05","tone":"main"},{"label":"Share of the piece","value":"0.62","tone":"good"}]},{"caption":{"en":"Row daalo: the die 0.40 lands between 0.20 and 0.50, the piece of milao.","hi-Latn":"Row daalo: paasa 0.40 girta hai 0.20 aur 0.50 ke beech, milao ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[8,9,10,28],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row daalo","hi-Latn":"Row daalo ki chhadi"}},{"type":"cells","rows":[["daalo","namak","daalo","milao",null]],"tones":[[null,null,null,"good",null]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.40","tone":"main"},{"label":"Share of the piece","value":"0.30","tone":"good"}]},{"caption":{"en":"Row milao: the die 0.25 lands between 0.25 and 0.50, the piece of daalo.","hi-Latn":"Row milao: paasa 0.25 girta hai 0.25 aur 0.50 ke beech, daalo ke tukde par."},"panels":[{"type":"plot","x":[0,1],"y":[0,1.8],"marks":[12,19,10,29],"xLabel":"running share","yLabel":"stick","title":{"en":"Stick of the row milao","hi-Latn":"Row milao ki chhadi"}},{"type":"cells","rows":[["daalo","namak","daalo","milao","daalo"]],"tones":[[null,null,null,null,"good"]],"title":{"en":"The step so far","hi-Latn":"Ab tak ka step"}}],"readouts":[{"label":"Die","value":"0.25","tone":"main"},{"label":"Share of the piece","value":"0.25","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you pick a next word from a row of counts with one uniform number u?",
+    "back": "Take the running sums of the row and pick the first one greater than u times the row's total. Strictly greater, so a word with count 0 is never picked. Stop at the end mark or at the length limit."
+  },
+  "related": [
+    "ml-chat-next-word-counts",
+    "ml-chat-surprise-per-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paase se likhe recipe ke steps",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `V`, `n` aur `L` wali line se shuru hota hai. Phir `V + 1` lines mein `counts` ki rows hain, aur `n` lines mein `dice` ki rows.",
+      "output_format": "Har case ke liye `n` lines, har ek mein `L` whole numbers: return kiye gaye array ki rows.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 150, the sum of (V + 1)^2 over all cases ≤ 40000`\n- `1 ≤ n, L and the sum of n * L over all cases ≤ 40000`\n- `0 ≤ count ≤ 100000`\n- `0 ≤ u < 1, u is a multiple of 1/256`",
+      "statement_rules": {
+        "output_when_empty": "Jo step turant khatam ho jaaye wo -1 ki row hai.",
+        "ties": "Running sum agar u guna T ke barabar ho, to agle column par jao."
+      },
+      "hints": [
+        "Ek row ko lakdi ki chhadi samjho jo tukdon mein kati hai, har column ka ek tukda, apne count jitna lamba. Paasa chhadi par ek jagah dikhata hai.",
+        "Saari rows ke running sums ek hi baar nikaal lo. Phir step ko sirf apne abhi ke shabd ki row chahiye.",
+        "Count 0 wale column ki koi lambai nahi, wo kabhi nahi chuna ja sakta, paasa 0 ho tab bhi nahi: isiliye running sum bada hona chahiye, barabar nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek step likho aur har paase ke liye abhi ki row ke counts baayein se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari rows ke running sums ek baar nikaalo, phir saare steps saath saath likho: jagah s par har khula step apni row dekhta hai aur apna column chunta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Step 1: shuruaat se 4 ka 0.25 yaani 1, 3 se kam, isliye shabd 0. Phir 4 ka 0.5 yaani 2 shabd 1 chunta hai, aur 4 ka 0.75 yaani 3 ant chunta hai. Step 2 kabhi ant nahi chunta aur 4 shabdon par rukta hai."
+            },
+            {
+              "explanation": "Paasa 0 pehla tukda chunta hai jiski kuch lambai ho. Aakhri paasa 2 mein se 1.8125 par hai, pehle running sum 1 se aage, isliye step khatam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "1 lambai ki chhadi tukdon mein kati hai, har mumkin agle shabd ka ek tukda. Paasa chhadi par ek teer girata hai, uske neeche ka tukda likha jaata hai, aur agle shabd ke liye chhadi badal jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Counts ki ek row se ek uniform number u ke saath agla shabd kaise chunte hain?",
+        "back": "Row ke running sums lo aur pehla wo chuno jo u guna row ke total se bada ho. Sakhti se bada, taaki count 0 wala shabd kabhi na chuna jaaye. End mark ya length ki had par ruko."
+      }
+    }
+  }
+}
