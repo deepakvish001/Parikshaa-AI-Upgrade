@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shrinking-batch-ledger",
+  "version": 1,
+  "title": "The batch that keeps getting smaller",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rnn",
+      "sequences"
+    ],
+    "patterns": [
+      "packed-sequence",
+      "sort-and-restore"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a packed batch for recurrent networks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "RNN, GRU and LSTM",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line `N D H`; the `N` lengths; `S` lines of `D` numbers, one word each, where `S` is the sum of the lengths; `D` lines of `W`; `H` lines of `U`; one line with `b`.",
+  "output_format": "For every case: `order`; then the number of steps followed by `sizes`; then `S` followed by `pack`; then `saved`; then `N` lines with the `H` numbers of `last`, 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 3000, 1 ≤ D ≤ 6, 1 ≤ H ≤ 64`\n- `0 ≤ lengths[i] ≤ 20000`\n- `the sum of all lengths over all cases ≤ 40000`\n- `every word number and weight from -10 to 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 0,
+      "max": 20000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "word",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every row is empty there are 0 steps, nothing is packed, nothing is saved and all final states are zeros.",
+    "ties": "Rows of equal length keep their original order.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-ties-around.py"
+      },
+      "expect": "WA",
+      "why": "Sorts upwards and reverses, so rows of equal length come out in reverse order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-states-sorted.py"
+      },
+      "expect": "WA",
+      "why": "Returns the states in sorted order, so a row gets the state of another row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-applies-the-order-twice.py"
+      },
+      "expect": "WA",
+      "why": "Reads through the order where it should write through it; that is right only when the order undoes itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-saves-by-the-average.py"
+      },
+      "expect": "WA",
+      "why": "Counts the finished rows only and forgets that the rows which are empty from the start are padded too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-packs-row-by-row.py"
+      },
+      "expect": "WA",
+      "why": "Hands the words over row by row, as they came, and not step by step."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 1\n1 3 0 3\n2\n1\n0\n0\n0\n1\n0\n1\n1\n0\n",
+          "expected": "1 3 0 2\n3 3 2 2\n7 1 4 0 2 5 3 6\n5\n0.964028\n0.566270\n0.000000\n0.642015\n",
+          "explanation": "Rows 1 and 3 both have length 3 and keep their order. The three steps have 3, 2 and 2 live rows. Padding would do 4 * 3 = 12 row-steps, the packed run does 7, so 5 are saved. The states come back in the order of rows 0, 1, 2, 3."
+        },
+        {
+          "input": "1\n3 2 1\n2 1 2\n1 0\n0 1\n1 1\n0 0\n1 0\n1\n-1\n0.5\n0\n",
+          "expected": "0 2 1\n2 3 2\n5 0 3 2 1 4\n1\n-0.550573\n0.000000\n0.761594\n",
+          "explanation": "Rows 0 and 2 start at places 0 and 3 of the words, row 1 at place 2. Step 0 uses places 0, 3, 2 and step 1 uses 1, 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1\n0.5\n1\n0.4\n0.1\n",
+          "note": "one row, one word"
+        },
+        {
+          "input": "1\n1 2 3\n0\n1 0 1\n0 1 1\n1 0 0\n0 1 0\n0 0 1\n0.5 0.5 0.5\n",
+          "note": "one empty row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2\n0 2 0\n10\n-10\n10 -10\n10 10\n-10 10\n0 1\n",
+          "note": "values at the limit, one row among empty ones"
+        },
+        {
+          "input": "1\n3 1 1\n3 2 1\n0.1\n0.2\n0.3\n0.4\n0.5\n0.6\n1\n1\n0\n",
+          "note": "lengths falling already, no tie"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 2\n0 0\n0.832 -0.052\n0.137 0.179\n0.694 -0.052\n0.051 -0.308\n4 2 2\n0 0 0 0\n0.278 -0.699\n0.270 0.736\n0.039 0.409\n0.291 -0.740\n0.258 0.091\n",
+          "note": "every row empty"
+        },
+        {
+          "input": "2\n2 2 1\n4 4\n0.88 -0.08\n-1.64 -1.92\n0.20 -0.84\n1.96 -1.76\n0.08 -0.56\n1.12 1.31\n-0.95 1.77\n-1.90 0.56\n-0.479\n-0.457\n-0.804\n-0.210\n3 1 3\n4 4 4\n-0.65\n-0.45\n-1.00\n-1.01\n-0.88\n1.78\n1.27\n1.77\n1.36\n-1.97\n-0.83\n0.82\n-0.376 0.530 -0.610\n-0.106 -0.293 -0.067\n-0.370 -0.333 0.412\n-0.580 -0.052 0.689\n0.019 0.148 0.201\n",
+          "note": "all rows of equal length"
+        },
+        {
+          "input": "3\n5 2 3\n5 5 5 5 5\n-1.55 -0.12\n-1.01 0.18\n0.30 -1.95\n-1.13 -0.88\n1.67 1.06\n-1.36 1.19\n-1.44 0.47\n-1.49 -1.99\n1.49 -1.16\n-1.14 1.93\n1.49 -0.84\n1.85 0.16\n0.71 -1.18\n1.76 0.76\n1.87 1.57\n-0.80 -0.56\n-1.34 -1.42\n-1.74 -0.79\n0.41 -1.99\n0.71 -0.65\n-0.76 1.27\n-0.08 -0.74\n-0.08 0.82\n-1.77 1.90\n-1.91 1.00\n0.690 -0.964 0.575\n-0.268 0.157 -0.982\n-0.628 -0.442 0.631\n-0.421 0.354 0.595\n0.613 -0.216 -0.201\n0.025 0.276 -0.392\n6 2 1\n3 0 0 3 0 0\n1.70 0.18\n-0.75 -0.73\n-1.29 -1.69\n-1.40 0.76\n1.99 -1.35\n-1.81 1.95\n0.067\n-0.188\n-0.630\n0.094\n5 2 3\n3 3 1 1 3\n-1.48 0.93\n1.80 0.52\n1.15 -1.57\n-0.26 -1.40\n1.38 -0.82\n-0.19 2.00\n1.41 1.90\n-0.19 -0.05\n0.92 -0.08\n-0.84 -0.38\n-1.41 -0.49\n0.977 0.920 0.254\n-0.001 -0.323 -0.822\n-0.315 0.391 0.509\n-0.192 0.396 0.381\n0.270 0.227 0.360\n-0.137 0.204 -0.219\n",
+          "note": "many ties of two lengths"
+        },
+        {
+          "input": "3\n2 2 2\n0 0\n-0.709 0.173\n0.931 0.470\n-0.307 -0.811\n-0.019 -0.512\n0.373 0.411\n2 1 3\n4 5\n1.22\n-0.94\n1.21\n0.74\n1.38\n-0.66\n-1.63\n1.20\n1.22\n-0.110 -0.812 -0.606\n0.187 -0.289 0.625\n0.123 -0.414 0.215\n-0.193 0.600 0.567\n0.015 0.145 0.198\n1 2 1\n4\n-0.28 -0.57\n-1.52 0.00\n0.71 -1.20\n0.43 -0.93\n0.438\n-0.240\n-0.665\n0.097\n",
+          "note": "shortest rows first"
+        },
+        {
+          "input": "1\n7 2 3\n2 1 3 5 30 0 6\n-1.62 0.33\n1.64 -1.14\n-1.66 -0.33\n-1.04 0.20\n-1.76 0.26\n1.79 0.52\n0.33 -1.75\n0.34 -1.80\n-1.12 0.23\n-1.47 -0.32\n0.16 0.28\n0.24 0.73\n-1.59 0.28\n-1.25 -1.61\n0.85 0.26\n0.48 -0.01\n0.13 1.11\n-0.14 1.69\n-0.55 -1.01\n-1.28 1.12\n-1.67 -0.80\n-0.02 -0.63\n-0.20 0.44\n-1.71 0.05\n-1.34 -0.63\n1.73 -0.31\n1.85 -1.69\n0.23 1.16\n1.27 -0.64\n-0.60 -0.01\n1.19 -1.72\n-1.63 -0.92\n0.79 -1.74\n0.92 -0.76\n0.31 0.72\n-0.22 0.87\n1.55 -0.61\n1.76 -0.58\n0.44 -0.03\n-1.13 -0.85\n0.95 -0.41\n1.67 -0.01\n-1.33 -0.39\n-0.89 -1.45\n-0.28 0.20\n0.83 1.95\n0.73 -0.48\n-0.538 -0.834 -0.697\n0.317 -0.976 0.662\n-0.440 -0.302 -0.491\n0.048 0.152 -0.251\n-0.519 0.498 0.624\n0.155 0.240 -0.043\n",
+          "note": "one long row among short ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          6,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          9,
+          4,
+          3,
+          3,
+          "ties"
+        ],
+        [
+          13,
+          30,
+          8,
+          6,
+          2,
+          4,
+          "rising"
+        ],
+        [
+          14,
+          40,
+          5,
+          9,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          12,
+          8,
+          3,
+          5,
+          "ties"
+        ],
+        [
+          16,
+          60,
+          4,
+          3,
+          4,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          34,
+          3,
+          32,
+          "spread"
+        ],
+        [
+          22,
+          1,
+          1000,
+          70,
+          3,
+          56,
+          "spread"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2100,
+          20000,
+          2,
+          32,
+          "tail"
+        ],
+        [
+          32,
+          1,
+          1500,
+          15000,
+          3,
+          48,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Once the rows stand longest first, which rows are live at a step? They are always the first few, so one number describes them.",
+    "Keep one table of states in sorted order. At each step only its first part changes; a row that has ended is simply not touched again, so its final state stays there.",
+    "The word that sorted row `r` reads at step `s` is at the start of that row plus `s`. For the way back, the state at sorted place `r` belongs to the original row `order[r]`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S H (D + H) + N^2 + N * steps)",
+      "space": "O(S)",
+      "summary": "Pick the longest row left again and again for the order, scan all rows at every step for the sizes and the pack, and run each row alone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S H (D + H) + N log N)",
+      "space": "O(S H)",
+      "summary": "Sort once, read the live count of every step from the sorted lengths, update only the first part of the state table at each step, and send the states back through the order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six announcements as rows of boxes on a time line. Step by step the running column moves right. Sorted rows let the batch shrink; unsorted padded rows keep all six busy. Bars show the rows computed at each step.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"How the batch runs","hi-Latn":"Batch kaise chalta hai"},"values":["padded","packed"],"start":1}],"marks":[{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[5.06,4.12,5.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[3.06,2.12,3.94,2.88],[4.06,2.12,4.94,2.88],[0.06,1.12,0.94,1.88],[0.06,0.12,0.94,0.88],[1.06,0.12,1.94,0.88],[2.06,0.12,2.94,0.88]],"tone":"mute"},{"type":"words","at":[-0.55,5.5],"text":{"en":"row 0"},"tone":"second"},{"type":"words","at":[-0.55,4.5],"text":{"en":"row 1"},"tone":"second"},{"type":"words","at":[-0.55,3.5],"text":{"en":"row 2"},"tone":"second"},{"type":"words","at":[-0.55,2.5],"text":{"en":"row 3"},"tone":"second"},{"type":"words","at":[-0.55,1.5],"text":{"en":"row 4"},"tone":"second"},{"type":"words","at":[-0.55,0.5],"text":{"en":"row 5"},"tone":"second"},{"type":"rects","boxes":[[1.06,5.12,1.94,5.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[5.06,4.12,5.94,4.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[3.06,2.12,3.94,2.88],[4.06,2.12,4.94,2.88],[1.06,0.12,1.94,0.88],[2.06,0.12,2.94,0.88]],"tone":"mute"},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[0.06,4.12,0.94,4.88],[0.06,3.12,0.94,3.88],[0.06,2.12,0.94,2.88],[0.06,1.12,0.94,1.88],[0.06,0.12,0.94,0.88]],"tone":"main","labels":["now","now","now","now","now","now"]},{"type":"rects","boxes":[[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[5.06,4.12,5.94,4.88],[2.06,3.12,2.94,3.88],[2.06,2.12,2.94,2.88],[3.06,2.12,3.94,2.88],[4.06,2.12,4.94,2.88],[2.06,0.12,2.94,0.88]],"tone":"mute"},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[0.06,4.12,0.94,4.88],[0.06,3.12,0.94,3.88],[0.06,2.12,0.94,2.88],[0.06,1.12,0.94,1.88],[0.06,0.12,0.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[1.06,5.12,1.94,5.88],[1.06,4.12,1.94,4.88],[1.06,3.12,1.94,3.88],[1.06,2.12,1.94,2.88],[1.06,0.12,1.94,0.88]],"tone":"main","labels":["now","now","now","now","now"]},{"type":"rects","boxes":[[1.06,1.12,1.94,1.88]],"tone":"bad","labels":["pad"]},{"type":"rects","boxes":[[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[5.06,4.12,5.94,4.88],[3.06,2.12,3.94,2.88],[4.06,2.12,4.94,2.88]],"tone":"mute"},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[0.06,1.12,0.94,1.88],[0.06,0.12,0.94,0.88],[1.06,0.12,1.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[2.06,4.12,2.94,4.88],[2.06,3.12,2.94,3.88],[2.06,2.12,2.94,2.88],[2.06,0.12,2.94,0.88]],"tone":"main","labels":["now","now","now","now"]},{"type":"rects","boxes":[[2.06,5.12,2.94,5.88],[1.06,1.12,1.94,1.88],[2.06,1.12,2.94,1.88]],"tone":"bad","labels":["pad","pad","pad"]},{"type":"rects","boxes":[[4.06,4.12,4.94,4.88],[5.06,4.12,5.94,4.88],[4.06,2.12,4.94,2.88]],"tone":"mute"},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[0.06,1.12,0.94,1.88],[0.06,0.12,0.94,0.88],[1.06,0.12,1.94,0.88],[2.06,0.12,2.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[3.06,4.12,3.94,4.88],[3.06,2.12,3.94,2.88]],"tone":"main","labels":["now","now"]},{"type":"rects","boxes":[[2.06,5.12,2.94,5.88],[3.06,5.12,3.94,5.88],[3.06,3.12,3.94,3.88],[1.06,1.12,1.94,1.88],[2.06,1.12,2.94,1.88],[3.06,1.12,3.94,1.88],[3.06,0.12,3.94,0.88]],"tone":"bad","labels":["pad","pad","pad","pad","pad","pad","pad"]},{"type":"rects","boxes":[[5.06,4.12,5.94,4.88]],"tone":"mute"},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[3.06,2.12,3.94,2.88],[0.06,1.12,0.94,1.88],[0.06,0.12,0.94,0.88],[1.06,0.12,1.94,0.88],[2.06,0.12,2.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[4.06,4.12,4.94,4.88],[4.06,2.12,4.94,2.88]],"tone":"main","labels":["now","now"]},{"type":"rects","boxes":[[2.06,5.12,2.94,5.88],[3.06,5.12,3.94,5.88],[4.06,5.12,4.94,5.88],[3.06,3.12,3.94,3.88],[4.06,3.12,4.94,3.88],[1.06,1.12,1.94,1.88],[2.06,1.12,2.94,1.88],[3.06,1.12,3.94,1.88],[4.06,1.12,4.94,1.88],[3.06,0.12,3.94,0.88],[4.06,0.12,4.94,0.88]],"tone":"bad","labels":["pad","pad","pad","pad","pad","pad","pad","pad","pad","pad","pad"]},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[3.06,2.12,3.94,2.88],[4.06,2.12,4.94,2.88],[0.06,1.12,0.94,1.88],[0.06,0.12,0.94,0.88],[1.06,0.12,1.94,0.88],[2.06,0.12,2.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[5.06,4.12,5.94,4.88]],"tone":"main","labels":["now"]},{"type":"rects","boxes":[[2.06,5.12,2.94,5.88],[3.06,5.12,3.94,5.88],[4.06,5.12,4.94,5.88],[5.06,5.12,5.94,5.88],[3.06,3.12,3.94,3.88],[4.06,3.12,4.94,3.88],[5.06,3.12,5.94,3.88],[5.06,2.12,5.94,2.88],[1.06,1.12,1.94,1.88],[2.06,1.12,2.94,1.88],[3.06,1.12,3.94,1.88],[4.06,1.12,4.94,1.88],[5.06,1.12,5.94,1.88],[3.06,0.12,3.94,0.88],[4.06,0.12,4.94,0.88],[5.06,0.12,5.94,0.88]],"tone":"bad","labels":["pad","pad","pad","pad","pad","pad","pad","pad","pad","pad","pad","pad","pad","pad","pad","pad"]},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[2.06,5.12,2.94,5.88],[3.06,5.12,3.94,5.88],[4.06,5.12,4.94,5.88],[5.06,5.12,5.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[0.06,1.12,0.94,1.88],[1.06,1.12,1.94,1.88],[0.06,0.12,0.94,0.88]],"tone":"mute"},{"type":"words","at":[-0.55,5.5],"text":{"en":"row 1"},"tone":"second"},{"type":"words","at":[-0.55,4.5],"text":{"en":"row 3"},"tone":"second"},{"type":"words","at":[-0.55,2.5],"text":{"en":"row 5"},"tone":"second"},{"type":"words","at":[-0.55,1.5],"text":{"en":"row 0"},"tone":"second"},{"type":"words","at":[-0.55,0.5],"text":{"en":"row 4"},"tone":"second"},{"type":"rects","boxes":[[1.06,5.12,1.94,5.88],[2.06,5.12,2.94,5.88],[3.06,5.12,3.94,5.88],[4.06,5.12,4.94,5.88],[5.06,5.12,5.94,5.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[1.06,1.12,1.94,1.88]],"tone":"mute"},{"type":"rects","boxes":[[2.06,5.12,2.94,5.88],[3.06,5.12,3.94,5.88],[4.06,5.12,4.94,5.88],[5.06,5.12,5.94,5.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[2.06,3.12,2.94,3.88],[2.06,2.12,2.94,2.88]],"tone":"mute"},{"type":"rects","boxes":[[1.06,5.12,1.94,5.88],[1.06,4.12,1.94,4.88],[1.06,3.12,1.94,3.88],[1.06,2.12,1.94,2.88],[1.06,1.12,1.94,1.88]],"tone":"main","labels":["now","now","now","now","now"]},{"type":"rects","boxes":[[3.06,5.12,3.94,5.88],[4.06,5.12,4.94,5.88],[5.06,5.12,5.94,5.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88]],"tone":"mute"},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[0.06,1.12,0.94,1.88],[1.06,1.12,1.94,1.88],[0.06,0.12,0.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[2.06,5.12,2.94,5.88],[2.06,4.12,2.94,4.88],[2.06,3.12,2.94,3.88],[2.06,2.12,2.94,2.88]],"tone":"main","labels":["now","now","now","now"]},{"type":"rects","boxes":[[4.06,5.12,4.94,5.88],[5.06,5.12,5.94,5.88],[4.06,4.12,4.94,4.88]],"tone":"mute"},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[2.06,5.12,2.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[0.06,1.12,0.94,1.88],[1.06,1.12,1.94,1.88],[0.06,0.12,0.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[3.06,5.12,3.94,5.88],[3.06,4.12,3.94,4.88]],"tone":"main","labels":["now","now"]},{"type":"rects","boxes":[[5.06,5.12,5.94,5.88]],"tone":"mute"},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[2.06,5.12,2.94,5.88],[3.06,5.12,3.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[0.06,1.12,0.94,1.88],[1.06,1.12,1.94,1.88],[0.06,0.12,0.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[4.06,5.12,4.94,5.88],[4.06,4.12,4.94,4.88]],"tone":"main","labels":["now","now"]},{"type":"rects","boxes":[[0.06,5.12,0.94,5.88],[1.06,5.12,1.94,5.88],[2.06,5.12,2.94,5.88],[3.06,5.12,3.94,5.88],[4.06,5.12,4.94,5.88],[0.06,4.12,0.94,4.88],[1.06,4.12,1.94,4.88],[2.06,4.12,2.94,4.88],[3.06,4.12,3.94,4.88],[4.06,4.12,4.94,4.88],[0.06,3.12,0.94,3.88],[1.06,3.12,1.94,3.88],[2.06,3.12,2.94,3.88],[0.06,2.12,0.94,2.88],[1.06,2.12,1.94,2.88],[2.06,2.12,2.94,2.88],[0.06,1.12,0.94,1.88],[1.06,1.12,1.94,1.88],[0.06,0.12,0.94,0.88]],"tone":"good"},{"type":"rects","boxes":[[5.06,5.12,5.94,5.88]],"tone":"main","labels":["now"]}],"scenes":[{"frames":[{"caption":{"en":"Rows as they came, all padded to 6 steps.","hi-Latn":"Rows jaise aayi waise, sab 6 steps tak padded."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[0,1,2,3,4,5,6],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[0,0,0,0,0,0],"range":[0,6],"tones":["second","second","second","second","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"0","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]},{"caption":{"en":"Step 0: 6 rows are computed. Rows that still have a word: 6.","hi-Latn":"Step 0: 6 rows compute hoti hain. Jinme word bacha hai: 6."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[7,8,1,2,3,4,5,6],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,0,0,0,0,0],"range":[0,6],"tones":["main","second","second","second","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"6","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]},{"caption":{"en":"Step 1: 6 rows are computed. Rows that still have a word: 5.","hi-Latn":"Step 1: 6 rows compute hoti hain. Jinme word bacha hai: 5."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[9,10,11,12,1,2,3,4,5,6],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,6,0,0,0,0],"range":[0,6],"tones":["second","main","second","second","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"12","tone":"main"},{"label":"Spent on padding","value":"1","tone":"bad"}]},{"caption":{"en":"Step 2: 6 rows are computed. Rows that still have a word: 4.","hi-Latn":"Step 2: 6 rows compute hoti hain. Jinme word bacha hai: 4."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[13,14,15,16,1,2,3,4,5,6],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,6,6,0,0,0],"range":[0,6],"tones":["second","second","main","second","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"18","tone":"main"},{"label":"Spent on padding","value":"3","tone":"bad"}]},{"caption":{"en":"Step 3: 6 rows are computed. Rows that still have a word: 2.","hi-Latn":"Step 3: 6 rows compute hoti hain. Jinme word bacha hai: 2."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[17,18,19,20,1,2,3,4,5,6],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,6,6,6,0,0],"range":[0,6],"tones":["second","second","second","main","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"24","tone":"main"},{"label":"Spent on padding","value":"7","tone":"bad"}]},{"caption":{"en":"Step 4: 6 rows are computed. Rows that still have a word: 2.","hi-Latn":"Step 4: 6 rows compute hoti hain. Jinme word bacha hai: 2."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[21,22,23,24,1,2,3,4,5,6],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,6,6,6,6,0],"range":[0,6],"tones":["second","second","second","second","main","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"30","tone":"main"},{"label":"Spent on padding","value":"11","tone":"bad"}]},{"caption":{"en":"Step 5: 6 rows are computed. Rows that still have a word: 1.","hi-Latn":"Step 5: 6 rows compute hoti hain. Jinme word bacha hai: 1."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[25,26,27,1,2,3,4,5,6],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,6,6,6,6,6],"range":[0,6],"tones":["second","second","second","second","second","main"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"36","tone":"main"},{"label":"Spent on padding","value":"16","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Longest row first; rows 2 and 5 are equal and keep their order.","hi-Latn":"Sabse lambi row pehle; row 2 aur 5 barabar hain aur apna kram rakhti hain."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[28,29,30,3,31,32,33],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[0,0,0,0,0,0],"range":[0,6],"tones":["second","second","second","second","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"0","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]},{"caption":{"en":"Step 0: live rows 6. Nothing else is computed.","hi-Latn":"Step 0: live rows 6. Aur kuch compute nahi hota."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[34,8,29,30,3,31,32,33],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,0,0,0,0,0],"range":[0,6],"tones":["main","second","second","second","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"6","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]},{"caption":{"en":"Step 1: live rows 5. Nothing else is computed.","hi-Latn":"Step 1: live rows 5. Aur kuch compute nahi hota."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[35,10,36,29,30,3,31,32,33],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,5,0,0,0,0],"range":[0,6],"tones":["second","main","second","second","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"11","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]},{"caption":{"en":"Step 2: live rows 4. Nothing else is computed.","hi-Latn":"Step 2: live rows 4. Aur kuch compute nahi hota."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[37,38,39,29,30,3,31,32,33],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,5,4,0,0,0],"range":[0,6],"tones":["second","second","main","second","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"15","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]},{"caption":{"en":"Step 3: live rows 2. Nothing else is computed.","hi-Latn":"Step 3: live rows 2. Aur kuch compute nahi hota."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[40,41,42,29,30,3,31,32,33],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,5,4,2,0,0],"range":[0,6],"tones":["second","second","second","main","second","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"17","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]},{"caption":{"en":"Step 4: live rows 2. Nothing else is computed.","hi-Latn":"Step 4: live rows 2. Aur kuch compute nahi hota."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[43,44,45,29,30,3,31,32,33],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,5,4,2,2,0],"range":[0,6],"tones":["second","second","second","second","main","second"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"19","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]},{"caption":{"en":"Step 5: live rows 1. Nothing else is computed.","hi-Latn":"Step 5: live rows 1. Aur kuch compute nahi hota."},"panels":[{"type":"plot","x":[-1.1,6],"y":[0,6],"marks":[46,47,29,30,3,31,32,33],"xLabel":"step"},{"type":"bars","names":["step 0","step 1","step 2","step 3","step 4","step 5"],"values":[6,5,4,2,2,1],"range":[0,6],"tones":["second","second","second","second","second","main"],"title":{"en":"Rows computed at each step","hi-Latn":"Har step par chali rows"}}],"readouts":[{"label":"Row-steps so far","value":"20","tone":"main"},{"label":"Spent on padding","value":"0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does packing a batch do for a recurrent network?",
+    "back": "Rows are sorted longest first, so the live rows at each step are the first few. Only they are computed; ended rows keep their final state, and the order array takes the results back."
+  },
+  "related": [
+    "ml-padding-must-not-speak",
+    "ml-subtitle-both-ways",
+    "ml-announcement-state-diary"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo batch chhota hota jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: line `N D H`; `N` lengths; `D` numbers wali `S` lines, har line ek word, jahan `S` lengths ka sum hai; `W` ki `D` lines; `U` ki `H` lines; `b` ki ek line.",
+      "output_format": "Har case ke liye: `order`; phir steps ki ginti aur uske baad `sizes`; phir `S` aur uske baad `pack`; phir `saved`; phir `last` ke `H` numbers wali `N` lines, 6 decimals. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 3000, 1 ≤ D ≤ 6, 1 ≤ H ≤ 64`\n- `0 ≤ lengths[i] ≤ 20000`\n- `the sum of all lengths over all cases ≤ 40000`\n- `every word number and weight from -10 to 10`",
+      "statement_rules": {
+        "output_when_empty": "Agar har row khaali hai to 0 steps hain, kuch pack nahi hota, kuch saved nahi, aur saari final states zeros hain.",
+        "ties": "Barabar length wali rows apna original kram rakhti hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jab rows sabse lambi pehle khadi hon, to kisi step par kaunsi rows live hain? Hamesha shuru ki kuch rows, isliye ek number unhe bata deta hai.",
+        "States ki ek table sorted kram mein rakho. Har step par uska sirf pehla hissa badalta hai; jo row khatam ho gayi use dobara chhua nahi jaata, isliye uski final state wahin rehti hai.",
+        "Sorted row `r` step `s` par jo word padhti hai wo us row ki shuruaat plus `s` par hai. Wapsi ke liye, sorted jagah `r` ki state original row `order[r]` ki hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order ke liye baar baar bachi hui sabse lambi row chuno, sizes aur pack ke liye har step par saari rows dekho, aur har row ko akele chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar sort karo, sorted lengths se har step ki live ginti padho, har step par state table ka sirf pehla hissa badlo, aur order ke zariye states wapas bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 aur 3 dono ki length 3 hai aur wo apna kram rakhti hain. Teen steps mein 3, 2 aur 2 live rows hain. Padding 4 * 3 = 12 row-steps karti, packed run 7 karta hai, isliye 5 bache. States rows 0, 1, 2, 3 ke kram mein wapas aati hain."
+            },
+            {
+              "explanation": "Words mein row 0 aur 2 jagah 0 aur 3 se shuru hoti hain, row 1 jagah 2 se. Step 0 jagahen 0, 3, 2 leta hai aur step 1 jagahen 1, 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe announcements ek time line par boxes ki rows hain. Step dar step chalta column daayein jaata hai. Sorted rows mein batch chhota hota jaata hai; unsorted padded rows mein chhe ki chhe chalti rehti hain. Bars har step par chali rows dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch ko pack karne se recurrent network ko kya milta hai?",
+        "back": "Rows sabse lambi pehle sort hoti hain, isliye har step par live rows shuru ki kuch rows hoti hain. Sirf wahi compute hoti hain; khatam rows apni final state rakhti hain, aur order array results ko wapas le jaata hai."
+      }
+    }
+  }
+}

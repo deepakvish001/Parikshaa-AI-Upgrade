@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-sms-shared-pieces",
+  "version": 1,
+  "title": "How much two messages share",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "kernels",
+      "string-kernels"
+    ],
+    "patterns": [
+      "string-kernel",
+      "counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the k-spectrum string kernel with normalisation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Kernels and Gaussian processes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `k`; then `n` lines follow, one message each.",
+  "output_format": "For every case `n` lines with the `n` values of one row of the table, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 150`\n- `1 ≤ k ≤ 10`\n- the sum of `n × n` over all cases is at most `40000`\n- a message has `1` to `300` characters\n- a message has only `a-z`, `A-Z`, `0-9` and single spaces, and no space at its ends",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A message shorter than k has likeness 0 to every message, itself too.",
+    "case": "Capital and small letters are different characters.",
+    "floating": "Every value is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-a-piece-once.py"
+      },
+      "expect": "WA",
+      "why": "Marks only whether a piece is there, so a piece that stands three times weighs as much as one that stands once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-last-piece.py"
+      },
+      "expect": "WA",
+      "why": "Stops one step early, so the last piece of every message is never counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-message-likes-itself.py"
+      },
+      "expect": "WA",
+      "why": "Puts 1 on the whole diagonal, but a message shorter than k has no piece and its likeness to itself is 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\nok ok\nok\nk\n",
+          "expected": "1.000000 0.816497 0.000000\n0.816497 1.000000 0.000000\n0.000000 0.000000 0.000000\n",
+          "explanation": "`ok ok` holds `ok` twice and two other pieces once, so its own raw value is 4 + 1 + 1 = 6. With `ok` the raw value is 2, and 2 divided by the root of 6 · 1 is 0.816497. The message `k` is too short."
+        },
+        {
+          "input": "1\n2 1\naab\nabb\n",
+          "expected": "1.000000 0.800000\n0.800000 1.000000\n",
+          "explanation": "The counts of a and b are (2, 1) and (1, 2). The raw value is 4, and both own values are 5, so the likeness is 4 / 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\na\n",
+          "note": "one message of one character"
+        },
+        {
+          "input": "1\n1 2\na\n",
+          "note": "one message, too short"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 10\nabcdefghij\nabcdefghi\nabcdefghij\n",
+          "note": "exactly k characters, and one less"
+        },
+        {
+          "input": "1\n3 10\nok\nkal milte\nbye\n",
+          "note": "every message is too short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\naaaa\naa\naaab\n",
+          "note": "overlaps count: aaaa holds aa three times"
+        },
+        {
+          "input": "1\n3 2\nOTP OTP\notp otp\nOTP otp\n",
+          "note": "capital letters are different"
+        },
+        {
+          "input": "1\n2 3\nabcabc\ncbacba\n",
+          "note": "the same letters, another order"
+        },
+        {
+          "input": "1\n3 2\na b\nab\nb a b\n",
+          "note": "a space is part of a piece"
+        },
+        {
+          "input": "1\n4 3\nfree recharge\nfree recharge\nzzzz\nfree free free\n",
+          "note": "equal messages and one with nothing in common"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          3,
+          12,
+          "words"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          12,
+          "two"
+        ],
+        [
+          13,
+          30,
+          4,
+          5,
+          8,
+          "two"
+        ],
+        [
+          14,
+          30,
+          4,
+          4,
+          9,
+          "one"
+        ],
+        [
+          15,
+          30,
+          5,
+          2,
+          20,
+          "words"
+        ],
+        [
+          16,
+          30,
+          6,
+          6,
+          14,
+          "words"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          3,
+          300,
+          "full-words"
+        ],
+        [
+          22,
+          1,
+          150,
+          10,
+          300,
+          "full-many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          150,
+          4,
+          300,
+          "full-two"
+        ],
+        [
+          32,
+          60,
+          25,
+          6,
+          40,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A message of length L has L - k + 1 pieces. Write them down for one short message and count the repeats.",
+    "Give every different piece of the case its own column. Then a message is a row of counts, and the raw likeness of two messages is a dot product of two rows.",
+    "The raw table is the count table times its own transpose. Its diagonal holds what you divide by; a zero there belongs to a message that is too short, so it needs care before the division."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 L^2 k)",
+      "space": "O(1)",
+      "summary": "For each pair of messages compare every piece of the first with every piece of the second and count the equal ones."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 P) for P different pieces",
+      "space": "O(n P)",
+      "summary": "Count each message's pieces into a row of a table, multiply the table by its transpose, and divide by the roots of the diagonal, with 1 in the place of a zero root."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A window slides over the message \"haha haan\" one character at a time. Below it the count of each piece grows, beside the counts of a second message, \"haan haan\". The likeness of the part read so far is shown live.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Length of a piece","hi-Latn":"Tukde ki length"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Piece 'h' read, now 1 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'h' padha, ab tak 1 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[["main",null,null,null,null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,0,0,0],[2,4,1,2]],"tones":[["main",null,null,null],["good","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"2","tone":"main"},{"label":"Likeness so far","value":"0.40","tone":"good"}]},{"caption":{"en":"Piece 'a' read, now 1 time(s). It stands 4 time(s) in the second message.","hi-Latn":"Tukda 'a' padha, ab tak 1 baar. Doosre message mein ye 4 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,"main",null,null,null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,1,0,0],[2,4,1,2]],"tones":[[null,"main",null,null],["good","good","second","second"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"6","tone":"main"},{"label":"Likeness so far","value":"0.85","tone":"good"}]},{"caption":{"en":"Piece 'h' read, now 2 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'h' padha, ab tak 2 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,"main",null,null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[2,1,0,0],[2,4,1,2]],"tones":[["main",null,null,null],["good","good","second","second"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"8","tone":"main"},{"label":"Likeness so far","value":"0.72","tone":"good"}]},{"caption":{"en":"Piece 'a' read, now 2 time(s). It stands 4 time(s) in the second message.","hi-Latn":"Tukda 'a' padha, ab tak 2 baar. Doosre message mein ye 4 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,"main",null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[2,2,0,0],[2,4,1,2]],"tones":[[null,"main",null,null],["good","good","second","second"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"12","tone":"main"},{"label":"Likeness so far","value":"0.85","tone":"good"}]},{"caption":{"en":"Piece '_' read, now 1 time(s). It stands 1 time(s) in the second message.","hi-Latn":"Tukda '_' padha, ab tak 1 baar. Doosre message mein ye 1 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,"main",null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[2,2,1,0],[2,4,1,2]],"tones":[[null,null,"main",null],["good","good","good","second"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"13","tone":"main"},{"label":"Likeness so far","value":"0.87","tone":"good"}]},{"caption":{"en":"Piece 'h' read, now 3 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'h' padha, ab tak 3 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,"main",null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[3,2,1,0],[2,4,1,2]],"tones":[["main",null,null,null],["good","good","good","second"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"15","tone":"main"},{"label":"Likeness so far","value":"0.80","tone":"good"}]},{"caption":{"en":"Piece 'a' read, now 3 time(s). It stands 4 time(s) in the second message.","hi-Latn":"Tukda 'a' padha, ab tak 3 baar. Doosre message mein ye 4 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,null,"main",null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[3,3,1,0],[2,4,1,2]],"tones":[[null,"main",null,null],["good","good","good","second"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"19","tone":"main"},{"label":"Likeness so far","value":"0.87","tone":"good"}]},{"caption":{"en":"Piece 'a' read, now 4 time(s). It stands 4 time(s) in the second message.","hi-Latn":"Tukda 'a' padha, ab tak 4 baar. Doosre message mein ye 4 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,null,null,"main",null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[3,4,1,0],[2,4,1,2]],"tones":[[null,"main",null,null],["good","good","good","second"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"23","tone":"main"},{"label":"Likeness so far","value":"0.90","tone":"good"}]},{"caption":{"en":"Piece 'n' read, now 1 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'n' padha, ab tak 1 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,null,null,null,"main"]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[3,4,1,1],[2,4,1,2]],"tones":[[null,null,null,"main"],["good","good","good","good"]],"rowNames":["1st","2nd"],"colNames":["h","a","_","n"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"25","tone":"main"},{"label":"Likeness so far","value":"0.96","tone":"good"}]}]},{"frames":[{"caption":{"en":"Piece 'ha' read, now 1 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'ha' padha, ab tak 1 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[["main","main",null,null,null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,0,0,0,0,0,0],[2,0,0,1,2,2,1]],"tones":[["main",null,null,null,null,null,null],["good",null,null,"second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["ha","ah","a_","_h","aa","an","n_"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"2","tone":"main"},{"label":"Likeness so far","value":"0.53","tone":"good"}]},{"caption":{"en":"Piece 'ah' read, now 1 time(s). It stands 0 time(s) in the second message.","hi-Latn":"Tukda 'ah' padha, ab tak 1 baar. Doosre message mein ye 0 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,"main","main",null,null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,1,0,0,0,0,0],[2,0,0,1,2,2,1]],"tones":[[null,"main",null,null,null,null,null],["good",null,null,"second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["ha","ah","a_","_h","aa","an","n_"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"2","tone":"main"},{"label":"Likeness so far","value":"0.38","tone":"good"}]},{"caption":{"en":"Piece 'ha' read, now 2 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'ha' padha, ab tak 2 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,"main","main",null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[2,1,0,0,0,0,0],[2,0,0,1,2,2,1]],"tones":[["main",null,null,null,null,null,null],["good",null,null,"second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["ha","ah","a_","_h","aa","an","n_"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"4","tone":"main"},{"label":"Likeness so far","value":"0.48","tone":"good"}]},{"caption":{"en":"Piece 'a_' read, now 1 time(s). It stands 0 time(s) in the second message.","hi-Latn":"Tukda 'a_' padha, ab tak 1 baar. Doosre message mein ye 0 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,"main","main",null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[2,1,1,0,0,0,0],[2,0,0,1,2,2,1]],"tones":[[null,null,"main",null,null,null,null],["good",null,null,"second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["ha","ah","a_","_h","aa","an","n_"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"4","tone":"main"},{"label":"Likeness so far","value":"0.44","tone":"good"}]},{"caption":{"en":"Piece '_h' read, now 1 time(s). It stands 1 time(s) in the second message.","hi-Latn":"Tukda '_h' padha, ab tak 1 baar. Doosre message mein ye 1 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,"main","main",null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[2,1,1,1,0,0,0],[2,0,0,1,2,2,1]],"tones":[[null,null,null,"main",null,null,null],["good",null,null,"good","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["ha","ah","a_","_h","aa","an","n_"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"5","tone":"main"},{"label":"Likeness so far","value":"0.51","tone":"good"}]},{"caption":{"en":"Piece 'ha' read, now 3 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'ha' padha, ab tak 3 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,"main","main",null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[3,1,1,1,0,0,0],[2,0,0,1,2,2,1]],"tones":[["main",null,null,null,null,null,null],["good",null,null,"good","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["ha","ah","a_","_h","aa","an","n_"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"7","tone":"main"},{"label":"Likeness so far","value":"0.54","tone":"good"}]},{"caption":{"en":"Piece 'aa' read, now 1 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'aa' padha, ab tak 1 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,null,"main","main",null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[3,1,1,1,1,0,0],[2,0,0,1,2,2,1]],"tones":[[null,null,null,null,"main",null,null],["good",null,null,"good","good","second","second"]],"rowNames":["1st","2nd"],"colNames":["ha","ah","a_","_h","aa","an","n_"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"9","tone":"main"},{"label":"Likeness so far","value":"0.67","tone":"good"}]},{"caption":{"en":"Piece 'an' read, now 1 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'an' padha, ab tak 1 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,null,null,"main","main"]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[3,1,1,1,1,1,0],[2,0,0,1,2,2,1]],"tones":[[null,null,null,null,null,"main",null],["good",null,null,"good","good","good","second"]],"rowNames":["1st","2nd"],"colNames":["ha","ah","a_","_h","aa","an","n_"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"11","tone":"main"},{"label":"Likeness so far","value":"0.79","tone":"good"}]}]},{"frames":[{"caption":{"en":"Piece 'hah' read, now 1 time(s). It stands 0 time(s) in the second message.","hi-Latn":"Tukda 'hah' padha, ab tak 1 baar. Doosre message mein ye 0 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[["main","main","main",null,null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,1,2,2,1,1]],"tones":[["main",null,null,null,null,null,null,null,null],[null,null,null,null,"second","second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["hah","aha","ha_","a_h","_ha","haa","aan","an_","n_h"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"0","tone":"main"},{"label":"Likeness so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Piece 'aha' read, now 1 time(s). It stands 0 time(s) in the second message.","hi-Latn":"Tukda 'aha' padha, ab tak 1 baar. Doosre message mein ye 0 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,"main","main","main",null,null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,1,0,0,0,0,0,0,0],[0,0,0,0,1,2,2,1,1]],"tones":[[null,"main",null,null,null,null,null,null,null],[null,null,null,null,"second","second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["hah","aha","ha_","a_h","_ha","haa","aan","an_","n_h"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"0","tone":"main"},{"label":"Likeness so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Piece 'ha_' read, now 1 time(s). It stands 0 time(s) in the second message.","hi-Latn":"Tukda 'ha_' padha, ab tak 1 baar. Doosre message mein ye 0 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,"main","main","main",null,null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,1,1,0,0,0,0,0,0],[0,0,0,0,1,2,2,1,1]],"tones":[[null,null,"main",null,null,null,null,null,null],[null,null,null,null,"second","second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["hah","aha","ha_","a_h","_ha","haa","aan","an_","n_h"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"0","tone":"main"},{"label":"Likeness so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Piece 'a_h' read, now 1 time(s). It stands 0 time(s) in the second message.","hi-Latn":"Tukda 'a_h' padha, ab tak 1 baar. Doosre message mein ye 0 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,"main","main","main",null,null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,1,1,1,0,0,0,0,0],[0,0,0,0,1,2,2,1,1]],"tones":[[null,null,null,"main",null,null,null,null,null],[null,null,null,null,"second","second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["hah","aha","ha_","a_h","_ha","haa","aan","an_","n_h"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"0","tone":"main"},{"label":"Likeness so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Piece '_ha' read, now 1 time(s). It stands 1 time(s) in the second message.","hi-Latn":"Tukda '_ha' padha, ab tak 1 baar. Doosre message mein ye 1 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,"main","main","main",null,null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,1,1,1,1,0,0,0,0],[0,0,0,0,1,2,2,1,1]],"tones":[[null,null,null,null,"main",null,null,null,null],[null,null,null,null,"good","second","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["hah","aha","ha_","a_h","_ha","haa","aan","an_","n_h"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"1","tone":"main"},{"label":"Likeness so far","value":"0.13","tone":"good"}]},{"caption":{"en":"Piece 'haa' read, now 1 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'haa' padha, ab tak 1 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,"main","main","main",null]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,1,1,1,1,1,0,0,0],[0,0,0,0,1,2,2,1,1]],"tones":[[null,null,null,null,null,"main",null,null,null],[null,null,null,null,"good","good","second","second","second"]],"rowNames":["1st","2nd"],"colNames":["hah","aha","ha_","a_h","_ha","haa","aan","an_","n_h"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"3","tone":"main"},{"label":"Likeness so far","value":"0.37","tone":"good"}]},{"caption":{"en":"Piece 'aan' read, now 1 time(s). It stands 2 time(s) in the second message.","hi-Latn":"Tukda 'aan' padha, ab tak 1 baar. Doosre message mein ye 2 baar hai."},"panels":[{"type":"cells","rows":[["h","a","h","a","_","h","a","a","n"]],"tones":[[null,null,null,null,null,null,"main","main","main"]],"title":{"en":"First message, _ is a space","hi-Latn":"Pehla message, _ space hai"}},{"type":"cells","rows":[[1,1,1,1,1,1,1,0,0],[0,0,0,0,1,2,2,1,1]],"tones":[[null,null,null,null,null,null,"main",null,null],[null,null,null,null,"good","good","good","second","second"]],"rowNames":["1st","2nd"],"colNames":["hah","aha","ha_","a_h","_ha","haa","aan","an_","n_h"],"title":{"en":"Counts of pieces","hi-Latn":"Tukdon ki ginti"}}],"readouts":[{"label":"Raw","value":"5","tone":"main"},{"label":"Likeness so far","value":"0.57","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can two texts be compared without splitting them into words, and what about their lengths?",
+    "back": "Count all pieces of k neighbouring characters and take the dot product of the counts. Divide by the roots of both own values, so length does not matter. A text shorter than k has only zeros."
+  },
+  "related": [
+    "ml-weather-station-likeness",
+    "ml-likeness-table-checkup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do messages mein kitna same hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `k` wali line se shuru hota hai; phir `n` lines aati hain, har ek mein ek message.",
+      "output_format": "Har case ke liye `n` lines, har ek mein table ki ek row ki `n` values, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 150`\n- `1 ≤ k ≤ 10`\n- saare cases mein `n × n` ka sum zyada se zyada `40000` hai\n- ek message mein `1` se `300` characters hain\n- message mein sirf `a-z`, `A-Z`, `0-9` aur ek ek space hain, aur kinaaron par space nahi hai",
+      "statement_rules": {
+        "output_when_empty": "k se chhote message ki likeness har message se 0 hai, khud se bhi.",
+        "case": "Capital aur small letters alag characters hain.",
+        "floating": "Har value 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Length L ke message mein L - k + 1 tukde hain. Ek chhote message ke tukde likho aur repeats gino.",
+        "Case ke har alag tukde ko apna column do. Tab message counts ki ek row hai, aur do messages ki kachchi likeness do rows ka dot product hai.",
+        "Kachchi table, count table gune uska apna transpose hai. Uske diagonal mein wahi hai jisse divide karna hai; wahan zero kisi bahut chhote message ka hai, isliye division se pehle use sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Messages ke har jode mein pehle ka har tukda doosre ke har tukde se compare karo aur barabar wale gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har message ke tukde ek table ki row mein gino, table ko uske transpose se multiply karo, aur diagonal ke roots se divide karo, zero root ki jagah 1 rakh kar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ok ok` mein `ok` do baar aur do aur tukde ek ek baar hain, isliye uski apni kachchi value 4 + 1 + 1 = 6 hai. `ok` ke saath kachchi value 2 hai, aur 2 ko 6 · 1 ke root se divide karne par 0.816497 milta hai. Message `k` bahut chhota hai."
+            },
+            {
+              "explanation": "a aur b ki ginti (2, 1) aur (1, 2) hai. Kachchi value 4 hai, aur dono ki apni value 5 hai, isliye likeness 4 / 5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek window message \"haha haan\" par ek ek character chalti hai. Uske neeche har tukde ki ginti badhti hai, doosre message \"haan haan\" ki ginti ke saath. Ab tak padhe hisse ki likeness live dikhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do texts ko words mein tode bina kaise compare karein, aur unki length ka kya?",
+        "back": "k saath wale characters ke saare tukde gino aur counts ka dot product lo. Dono ki apni values ke roots se divide karo, taaki length ka asar na ho. k se chhote text mein sirf zeros hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-subtitle-lends-its-clock",
+  "version": 1,
+  "title": "The heard words lend their clock to the script",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "dynamic-programming",
+      "sequences"
+    ],
+    "patterns": [
+      "edit-distance",
+      "traceback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, time rule and tests; the classic idea of aligning two word lists by edit distance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Tagging and decoding",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `m n total` and a line with the `m` script words. Then come `n` lines, one per heard word: the word, its start and its end.",
+  "output_format": "For every case first a line with the cost $D(m, n)$, then `m` lines with the start and end of each script word, 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 1000, 0 ≤ n ≤ 1000`\n- `the sum of m · n over all cases ≤ 1000000`\n- `a word is 1 to 10 letters a-z; words are equal only if every letter is equal`\n- `0 ≤ start ≤ end ≤ total ≤ 10000, at most 2 decimals; a heard word never starts before the one before it ends`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "the sum of m * n over all cases is at most 1000000"
+    },
+    {
+      "name": "total",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "start",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "end",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nothing was heard (n = 0), the cost is m and the script words share the time from 0 to total equally.",
+    "ties": "In the walk back: pair first, then the script word alone, then the heard word alone.",
+    "floating": "Times are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-alone-before-pair.py"
+      },
+      "expect": "WA",
+      "why": "Tries to leave the script word alone before it tries a pair, so ties end in another alignment."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-equal-words-lend.py"
+      },
+      "expect": "WA",
+      "why": "Uses the partner's time only when both words are equal, and treats a wrongly heard word as if nothing was heard."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-with-the-last-word.py"
+      },
+      "expect": "WA",
+      "why": "Lets lonely words at the end of the script stop at the last heard word instead of at the end of the film."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 4 9.00\nraja aaj nadi par gaya\nraja 1.00 1.50\naaj 1.50 2.00\nbhar 4.00 4.40\ngaya 5.00 5.60\n",
+          "expected": "2\n1.000000 1.500000\n1.500000 2.000000\n2.000000 4.000000\n4.000000 4.400000\n5.000000 5.600000\n",
+          "explanation": "`par` pairs with the wrongly heard `bhar` (cost 1) and takes its time. `nadi` is alone (cost 1) and gets the whole gap from 2.00 to 4.00."
+        },
+        {
+          "input": "2\n2 0 3.00\nsun bhai\n4 3 10.00\nghar chalo kal subah\nare 0.50 0.80\nghar 1.00 2.00\nchalo 2.50 3.00\n",
+          "expected": "2\n0.000000 1.500000\n1.500000 3.000000\n3\n1.000000 2.000000\n2.500000 3.000000\n3.000000 6.500000\n6.500000 10.000000\n",
+          "explanation": "In case 1 nothing was heard, so two words share 0 to 3. In case 2 `are` is extra, and `kal subah` share the time from 3.00 to the end of the film at 10.00."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2.00\nsun\nsun 0.50 1.00\n",
+          "note": "one word, heard right"
+        },
+        {
+          "input": "1\n1 0 7.50\nsun\n",
+          "note": "one word, nothing heard"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 0.00\nraja rani raja\nrani 0.00 0.00\n",
+          "note": "a film of length zero"
+        },
+        {
+          "input": "1\n2 1 10000.00\nraja rani\nraja 0.00 9999.99\n",
+          "note": "largest time"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 8.00\nraja rani ghar nadi\nsun 2.00 3.00\nkal 4.00 5.00\n",
+          "note": "all words differ, more script than heard: the pairs sit at the end"
+        },
+        {
+          "input": "1\n2 4 9.00\nraja rani\nsun 1.00 1.50\nkal 2.00 2.50\nbhai 3.00 3.50\naaj 4.00 4.50\n",
+          "note": "all words differ, more heard than script"
+        },
+        {
+          "input": "1\n3 1 6.00\nsun sun sun\nsun 2.00 2.50\n",
+          "note": "one repeated word heard once"
+        },
+        {
+          "input": "1\n5 3 6.00\naaj kal raja rani chor\nraja 3.00 3.50\nrani 3.50 4.00\nchor 4.00 4.20\n",
+          "note": "lonely words at the start and no gap in the middle"
+        },
+        {
+          "input": "1\n4 4 5.00\nraja rani ghar nadi\nraja 0.00 1.00\nghar 1.00 2.00\nrani 2.00 3.00\nnadi 3.00 4.00\n",
+          "note": "a swap of two neighbours"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          50,
+          5,
+          "none"
+        ],
+        [
+          14,
+          40,
+          8,
+          "tie"
+        ],
+        [
+          15,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          14,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          220,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          "apart"
+        ],
+        [
+          32,
+          60,
+          120,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fill the whole table of costs first and keep all of it. The walk back needs more than the last row.",
+    "Walking back, only write down for each script word the number of its partner, or -1. Times come later.",
+    "Go through the partner list from the left. For a stretch of -1, its left end gives the time before and its right end the time after; the `j`-th of `k` words gets the `j`-th of `k` equal parts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n + m^2)",
+      "space": "O(m · n)",
+      "summary": "Work out the cost of each pair of prefixes from the definition with a memory, walk back by the three rules, and for every lonely word search left and right for the nearest paired one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n)",
+      "space": "O(m · n)",
+      "summary": "Fill the cost table row by row, walk back once to get a partner or none for every script word, then fill each stretch of lonely words from the times at its two ends."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a table of costs between script words and heard words, with the path walked back from the last corner. Next to it a time line: heard words sit above, and script words drop into their places below, first the paired ones and then the lonely ones.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"heard","kind":"choice","label":{"en":"What was heard","hi-Latn":"Kya suna gaya"},"values":["one word missed","one word extra","the end missed"],"start":0}],"marks":[{"type":"rects","boxes":[[0.4,1.15,1,1.75],[1.3,1.15,2.2,1.75],[3.8,1.15,4.2,1.75],[4.4,1.15,5.2,1.75]],"tone":"second","labels":["utho","gopal","ho","gaya"]},{"type":"rects","boxes":[[4.4,0.25,5.2,0.85]],"tone":"good","labels":["5"]},{"type":"segments","pairs":[[4.8,0.85,4.8,1.15]],"tone":"mute"},{"type":"rects","boxes":[[3.8,0.25,4.2,0.85],[4.4,0.25,5.2,0.85]],"tone":"good","labels":["4","5"]},{"type":"segments","pairs":[[4,0.85,4,1.15],[4.8,0.85,4.8,1.15]],"tone":"mute"},{"type":"rects","boxes":[[1.3,0.25,2.2,0.85],[3.8,0.25,4.2,0.85],[4.4,0.25,5.2,0.85]],"tone":"good","labels":["2","4","5"]},{"type":"segments","pairs":[[1.75,0.85,1.75,1.15],[4,0.85,4,1.15],[4.8,0.85,4.8,1.15]],"tone":"mute"},{"type":"rects","boxes":[[0.4,0.25,1,0.85],[1.3,0.25,2.2,0.85],[3.8,0.25,4.2,0.85],[4.4,0.25,5.2,0.85]],"tone":"good","labels":["1","2","4","5"]},{"type":"segments","pairs":[[0.7,0.85,0.7,1.15],[1.75,0.85,1.75,1.15],[4,0.85,4,1.15],[4.8,0.85,4.8,1.15]],"tone":"mute"},{"type":"rects","boxes":[[2.2,0.25,3.8,0.85]],"tone":"bad","labels":["3"]},{"type":"rects","boxes":[[0.4,1.15,1,1.75],[1.2,1.15,1.6,1.75],[1.8,1.15,2.6,1.75],[2.9,1.15,3.6,1.75],[3.9,1.15,4.3,1.75],[4.5,1.15,5.2,1.75]],"tone":"second","labels":["utho","are","gopal","subah","ho","gayi"]},{"type":"rects","boxes":[[4.5,0.25,5.2,0.85]],"tone":"good","labels":["5"]},{"type":"segments","pairs":[[4.85,0.85,4.85,1.15]],"tone":"mute"},{"type":"rects","boxes":[[3.9,0.25,4.3,0.85],[4.5,0.25,5.2,0.85]],"tone":"good","labels":["4","5"]},{"type":"segments","pairs":[[4.1,0.85,4.1,1.15],[4.85,0.85,4.85,1.15]],"tone":"mute"},{"type":"rects","boxes":[[2.9,0.25,3.6,0.85],[3.9,0.25,4.3,0.85],[4.5,0.25,5.2,0.85]],"tone":"good","labels":["3","4","5"]},{"type":"segments","pairs":[[3.25,0.85,3.25,1.15],[4.1,0.85,4.1,1.15],[4.85,0.85,4.85,1.15]],"tone":"mute"},{"type":"rects","boxes":[[1.8,0.25,2.6,0.85],[2.9,0.25,3.6,0.85],[3.9,0.25,4.3,0.85],[4.5,0.25,5.2,0.85]],"tone":"good","labels":["2","3","4","5"]},{"type":"segments","pairs":[[2.2,0.85,2.2,1.15],[3.25,0.85,3.25,1.15],[4.1,0.85,4.1,1.15],[4.85,0.85,4.85,1.15]],"tone":"mute"},{"type":"rects","boxes":[[0.4,0.25,1,0.85],[1.8,0.25,2.6,0.85],[2.9,0.25,3.6,0.85],[3.9,0.25,4.3,0.85],[4.5,0.25,5.2,0.85]],"tone":"good","labels":["1","2","3","4","5"]},{"type":"segments","pairs":[[0.7,0.85,0.7,1.15],[2.2,0.85,2.2,1.15],[3.25,0.85,3.25,1.15],[4.1,0.85,4.1,1.15],[4.85,0.85,4.85,1.15]],"tone":"mute"},{"type":"rects","boxes":[[0.4,1.15,1.1,1.75],[1.4,1.15,2.4,1.75],[2.7,1.15,3.5,1.75]],"tone":"second","labels":["uthe","gopal","subah"]},{"type":"rects","boxes":[[2.7,0.25,3.5,0.85]],"tone":"good","labels":["3"]},{"type":"segments","pairs":[[3.1,0.85,3.1,1.15]],"tone":"mute"},{"type":"rects","boxes":[[1.4,0.25,2.4,0.85],[2.7,0.25,3.5,0.85]],"tone":"good","labels":["2","3"]},{"type":"segments","pairs":[[1.9,0.85,1.9,1.15],[3.1,0.85,3.1,1.15]],"tone":"mute"},{"type":"rects","boxes":[[0.4,0.25,1.1,0.85],[1.4,0.25,2.4,0.85],[2.7,0.25,3.5,0.85]],"tone":"good","labels":["1","2","3"]},{"type":"segments","pairs":[[0.75,0.85,0.75,1.15],[1.9,0.85,1.9,1.15],[3.1,0.85,3.1,1.15]],"tone":"mute"},{"type":"rects","boxes":[[3.5,0.25,4.75,0.85],[4.75,0.25,6,0.85]],"tone":"bad","labels":["4","5"]}],"scenes":[{"frames":[{"caption":{"en":"The cheapest match costs 2. We start in the last corner and walk back.","hi-Latn":"Sabse sasta mel 2 ka hai. Aakhri kone se shuru karke wapas chalte hain."},"panels":[{"type":"cells","rows":[["0","1","2","3","4"],["1","0","1","2","3"],["2","1","0","1","2"],["3","2","1","1","2"],["4","3","2","1","2"],["5","4","3","2","2"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","gopal","ho","gaya"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[0],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"2"}]},{"caption":{"en":"gayi pairs with gaya (cost 1) and takes its time, 4.4 to 5.2.","hi-Latn":"gayi ki jodi gaya se bani (cost 1) aur uska time mila, 4.4 se 5.2."},"panels":[{"type":"cells","rows":[["0","1","2","3","4"],["1","0","1","2","3"],["2","1","0","1","2"],["3","2","1","1","2"],["4","3","2","1","2"],["5","4","3","2","2"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","gopal","ho","gaya"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[0,1,2],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"2"},{"label":"Paired so far","value":"1","tone":"good"}]},{"caption":{"en":"ho pairs with ho (cost 0) and takes its time, 3.8 to 4.2.","hi-Latn":"ho ki jodi ho se bani (cost 0) aur uska time mila, 3.8 se 4.2."},"panels":[{"type":"cells","rows":[["0","1","2","3","4"],["1","0","1","2","3"],["2","1","0","1","2"],["3","2","1","1","2"],["4","3","2","1","2"],["5","4","3","2","2"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"main",null,null],[null,null,null,"second",null],[null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","gopal","ho","gaya"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[0,3,4],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"2"},{"label":"Paired so far","value":"2","tone":"good"}]},{"caption":{"en":"subah has no partner: cost 1, and no time yet.","hi-Latn":"subah ka koi saathi nahi: cost 1, aur abhi time nahi."},"panels":[{"type":"cells","rows":[["0","1","2","3","4"],["1","0","1","2","3"],["2","1","0","1","2"],["3","2","1","1","2"],["4","3","2","1","2"],["5","4","3","2","2"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,"main",null,null],[null,null,"second",null,null],[null,null,null,"second",null],[null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","gopal","ho","gaya"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[0,3,4],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"2"},{"label":"Paired so far","value":"2","tone":"good"}]},{"caption":{"en":"gopal pairs with gopal (cost 0) and takes its time, 1.3 to 2.2.","hi-Latn":"gopal ki jodi gopal se bani (cost 0) aur uska time mila, 1.3 se 2.2."},"panels":[{"type":"cells","rows":[["0","1","2","3","4"],["1","0","1","2","3"],["2","1","0","1","2"],["3","2","1","1","2"],["4","3","2","1","2"],["5","4","3","2","2"]],"tones":[[null,null,null,null,null],[null,"main",null,null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,null,"second",null],[null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","gopal","ho","gaya"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[0,5,6],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"2"},{"label":"Paired so far","value":"3","tone":"good"}]},{"caption":{"en":"utho pairs with utho (cost 0) and takes its time, 0.4 to 1.0.","hi-Latn":"utho ki jodi utho se bani (cost 0) aur uska time mila, 0.4 se 1.0."},"panels":[{"type":"cells","rows":[["0","1","2","3","4"],["1","0","1","2","3"],["2","1","0","1","2"],["3","2","1","1","2"],["4","3","2","1","2"],["5","4","3","2","2"]],"tones":[["main",null,null,null,null],[null,"second",null,null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,null,"second",null],[null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","gopal","ho","gaya"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[0,7,8],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"2"},{"label":"Paired so far","value":"4","tone":"good"}]},{"caption":{"en":"subah: no partner, so the gap from 2.2 to 3.8 is shared in 1 equal part(s).","hi-Latn":"subah: saathi nahi, isliye 2.2 se 3.8 ka gap 1 barabar hisse mein banta."},"panels":[{"type":"cells","rows":[["0","1","2","3","4"],["1","0","1","2","3"],["2","1","0","1","2"],["3","2","1","1","2"],["4","3","2","1","2"],["5","4","3","2","2"]],"tones":[["main",null,null,null,null],[null,"second",null,null,null],[null,null,"second",null,null],[null,null,"second",null,null],[null,null,null,"second",null],[null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","gopal","ho","gaya"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[0,7,8,9],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"2"},{"label":"Placed","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"The cheapest match costs 1. We start in the last corner and walk back.","hi-Latn":"Sabse sasta mel 1 ka hai. Aakhri kone se shuru karke wapas chalte hain."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6"],["1","0","1","2","3","4","5"],["2","1","1","1","2","3","4"],["3","2","2","2","1","2","3"],["4","3","3","3","2","1","2"],["5","4","4","4","3","2","1"]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"main"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","are","gopal","subah","ho","gayi"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[10],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"1"}]},{"caption":{"en":"gayi pairs with gayi (cost 0) and takes its time, 4.5 to 5.2.","hi-Latn":"gayi ki jodi gayi se bani (cost 0) aur uska time mila, 4.5 se 5.2."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6"],["1","0","1","2","3","4","5"],["2","1","1","1","2","3","4"],["3","2","2","2","1","2","3"],["4","3","3","3","2","1","2"],["5","4","4","4","3","2","1"]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"main",null],[null,null,null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","are","gopal","subah","ho","gayi"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[10,11,12],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"1"},{"label":"Paired so far","value":"1","tone":"good"}]},{"caption":{"en":"ho pairs with ho (cost 0) and takes its time, 3.9 to 4.3.","hi-Latn":"ho ki jodi ho se bani (cost 0) aur uska time mila, 3.9 se 4.3."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6"],["1","0","1","2","3","4","5"],["2","1","1","1","2","3","4"],["3","2","2","2","1","2","3"],["4","3","3","3","2","1","2"],["5","4","4","4","3","2","1"]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,"main",null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","are","gopal","subah","ho","gayi"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[10,13,14],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"1"},{"label":"Paired so far","value":"2","tone":"good"}]},{"caption":{"en":"subah pairs with subah (cost 0) and takes its time, 2.9 to 3.6.","hi-Latn":"subah ki jodi subah se bani (cost 0) aur uska time mila, 2.9 se 3.6."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6"],["1","0","1","2","3","4","5"],["2","1","1","1","2","3","4"],["3","2","2","2","1","2","3"],["4","3","3","3","2","1","2"],["5","4","4","4","3","2","1"]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,"main",null,null,null],[null,null,null,null,"second",null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","are","gopal","subah","ho","gayi"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[10,15,16],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"1"},{"label":"Paired so far","value":"3","tone":"good"}]},{"caption":{"en":"gopal pairs with gopal (cost 0) and takes its time, 1.8 to 2.6.","hi-Latn":"gopal ki jodi gopal se bani (cost 0) aur uska time mila, 1.8 se 2.6."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6"],["1","0","1","2","3","4","5"],["2","1","1","1","2","3","4"],["3","2","2","2","1","2","3"],["4","3","3","3","2","1","2"],["5","4","4","4","3","2","1"]],"tones":[[null,null,null,null,null,null,null],[null,null,"main",null,null,null,null],[null,null,null,"second",null,null,null],[null,null,null,null,"second",null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","are","gopal","subah","ho","gayi"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[10,17,18],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"1"},{"label":"Paired so far","value":"4","tone":"good"}]},{"caption":{"en":"The heard word are is extra: cost 1, it lends no time.","hi-Latn":"Suna hua word are faaltu hai: cost 1, ye time nahi deta."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6"],["1","0","1","2","3","4","5"],["2","1","1","1","2","3","4"],["3","2","2","2","1","2","3"],["4","3","3","3","2","1","2"],["5","4","4","4","3","2","1"]],"tones":[[null,null,null,null,null,null,null],[null,"main","second",null,null,null,null],[null,null,null,"second",null,null,null],[null,null,null,null,"second",null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","are","gopal","subah","ho","gayi"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[10,17,18],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"1"},{"label":"Paired so far","value":"4","tone":"good"}]},{"caption":{"en":"utho pairs with utho (cost 0) and takes its time, 0.4 to 1.0.","hi-Latn":"utho ki jodi utho se bani (cost 0) aur uska time mila, 0.4 se 1.0."},"panels":[{"type":"cells","rows":[["0","1","2","3","4","5","6"],["1","0","1","2","3","4","5"],["2","1","1","1","2","3","4"],["3","2","2","2","1","2","3"],["4","3","3","3","2","1","2"],["5","4","4","4","3","2","1"]],"tones":[["main",null,null,null,null,null,null],[null,"second","second",null,null,null,null],[null,null,null,"second",null,null,null],[null,null,null,null,"second",null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","utho","are","gopal","subah","ho","gayi"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[10,19,20],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"1"},{"label":"Paired so far","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"The cheapest match costs 3. We start in the last corner and walk back.","hi-Latn":"Sabse sasta mel 3 ka hai. Aakhri kone se shuru karke wapas chalte hain."},"panels":[{"type":"cells","rows":[["0","1","2","3"],["1","1","2","3"],["2","2","1","2"],["3","3","2","1"],["4","4","3","2"],["5","5","4","3"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","uthe","gopal","subah"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[21],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"3"}]},{"caption":{"en":"gayi has no partner: cost 1, and no time yet.","hi-Latn":"gayi ka koi saathi nahi: cost 1, aur abhi time nahi."},"panels":[{"type":"cells","rows":[["0","1","2","3"],["1","1","2","3"],["2","2","1","2"],["3","3","2","1"],["4","4","3","2"],["5","5","4","3"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"main"],[null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","uthe","gopal","subah"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[21],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"3"},{"label":"Paired so far","value":"0","tone":"good"}]},{"caption":{"en":"ho has no partner: cost 1, and no time yet.","hi-Latn":"ho ka koi saathi nahi: cost 1, aur abhi time nahi."},"panels":[{"type":"cells","rows":[["0","1","2","3"],["1","1","2","3"],["2","2","1","2"],["3","3","2","1"],["4","4","3","2"],["5","5","4","3"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,"main"],[null,null,null,"second"],[null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","uthe","gopal","subah"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[21],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"3"},{"label":"Paired so far","value":"0","tone":"good"}]},{"caption":{"en":"subah pairs with subah (cost 0) and takes its time, 2.7 to 3.5.","hi-Latn":"subah ki jodi subah se bani (cost 0) aur uska time mila, 2.7 se 3.5."},"panels":[{"type":"cells","rows":[["0","1","2","3"],["1","1","2","3"],["2","2","1","2"],["3","3","2","1"],["4","4","3","2"],["5","5","4","3"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null],[null,null,null,"second"],[null,null,null,"second"],[null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","uthe","gopal","subah"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[21,22,23],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"3"},{"label":"Paired so far","value":"1","tone":"good"}]},{"caption":{"en":"gopal pairs with gopal (cost 0) and takes its time, 1.4 to 2.4.","hi-Latn":"gopal ki jodi gopal se bani (cost 0) aur uska time mila, 1.4 se 2.4."},"panels":[{"type":"cells","rows":[["0","1","2","3"],["1","1","2","3"],["2","2","1","2"],["3","3","2","1"],["4","4","3","2"],["5","5","4","3"]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,"second",null],[null,null,null,"second"],[null,null,null,"second"],[null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","uthe","gopal","subah"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[21,24,25],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"3"},{"label":"Paired so far","value":"2","tone":"good"}]},{"caption":{"en":"utho pairs with uthe (cost 1) and takes its time, 0.4 to 1.1.","hi-Latn":"utho ki jodi uthe se bani (cost 1) aur uska time mila, 0.4 se 1.1."},"panels":[{"type":"cells","rows":[["0","1","2","3"],["1","1","2","3"],["2","2","1","2"],["3","3","2","1"],["4","4","3","2"],["5","5","4","3"]],"tones":[["main",null,null,null],[null,"second",null,null],[null,null,"second",null],[null,null,null,"second"],[null,null,null,"second"],[null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","uthe","gopal","subah"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[21,26,27],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"3"},{"label":"Paired so far","value":"3","tone":"good"}]},{"caption":{"en":"ho gayi: no partner, so the gap from 3.5 to 6.0 is shared in 2 equal part(s).","hi-Latn":"ho gayi: saathi nahi, isliye 3.5 se 6.0 ka gap 2 barabar hisse mein banta."},"panels":[{"type":"cells","rows":[["0","1","2","3"],["1","1","2","3"],["2","2","1","2"],["3","3","2","1"],["4","4","3","2"],["5","5","4","3"]],"tones":[["main",null,null,null],[null,"second",null,null],[null,null,"second",null],[null,null,null,"second"],[null,null,null,"second"],[null,null,null,"second"]],"rowNames":["start","1 utho","2 gopal","3 subah","4 ho","5 gayi"],"colNames":["start","uthe","gopal","subah"],"title":{"en":"Cost table: script down, heard across","hi-Latn":"Cost table: script neeche, heard aage"}},{"type":"plot","x":[0,6],"y":[0,2],"marks":[21,26,27,28],"xLabel":"seconds","title":{"en":"Heard words above, script words below","hi-Latn":"Heard words upar, script words neeche"}}],"readouts":[{"label":"Cost","value":"3"},{"label":"Placed","value":"5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can text without times get times from a noisy transcript?",
+    "back": "Align the two word lists by edit distance, walk back with a fixed tie order to get a partner for each word, copy the partner's time, and share the gap among words without one."
+  },
+  "related": [
+    "ml-announcement-heard-wrong",
+    "ml-frames-to-announcement",
+    "ml-best-tag-road"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sune hue words script ko apni ghadi dete hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `m n total` aur `m` script words ki ek line se shuru hota hai. Phir `n` lines hain, har heard word ki ek: word, uska start aur uska end.",
+      "output_format": "Har case ke liye pehle ek line mein cost $D(m, n)$, phir `m` lines mein har script word ka start aur end, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 1000, 0 ≤ n ≤ 1000`\n- `the sum of m · n over all cases ≤ 1000000`\n- `a word is 1 to 10 letters a-z; words are equal only if every letter is equal`\n- `0 ≤ start ≤ end ≤ total ≤ 10000, at most 2 decimals; a heard word never starts before the one before it ends`",
+      "statement_rules": {
+        "output_when_empty": "Agar kuch nahi suna gaya (n = 0), to cost m hai aur script words 0 se total tak ka time barabar baant lete hain.",
+        "ties": "Wapas chalte hue: pehle jodi, phir akela script word, phir akela heard word.",
+        "floating": "Time 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle cost ki poori table bharo aur saari rakho. Wapas chalne ke liye aakhri row kaafi nahi.",
+        "Wapas chalte hue har script word ke liye sirf uske saathi ka number likho, ya -1. Time baad mein aayega.",
+        "Saathi ki list ko left se dekho. -1 ke silsile ka baayan sira pehle ka time deta hai aur daayan sira baad ka; `k` words mein se `j`-ve ko `k` barabar hisson ka `j`-va hissa milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har do prefixes ki cost definition se nikalo aur yaad rakho, teen rules se wapas chalo, aur har akele word ke liye left aur right mein sabse paas ka jodi wala word dhundo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cost table row dar row bharo, ek baar wapas chal kar har script word ka saathi ya \"koi nahi\" nikalo, phir akele words ke har silsile ko uske do siron ke time se bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`par` ki jodi galat sune `bhar` se banti hai (cost 1) aur uska time milta hai. `nadi` akela hai (cost 1) aur 2.00 se 4.00 ka poora gap use milta hai."
+            },
+            {
+              "explanation": "Case 1 mein kuch nahi suna gaya, isliye do words 0 se 3 baant lete hain. Case 2 mein `are` faaltu hai, aur `kal subah` 3.00 se film ke ant 10.00 tak ka time baant lete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek taraf script words aur heard words ke beech cost ki table, aur aakhri kone se wapas chala gaya raasta. Saath mein time line: heard words upar hain, aur script words neeche apni jagah par aate hain, pehle jodi wale aur phir akele."
+        }
+      ],
+      "revision_card": {
+        "front": "Bina time wale text ko galtiyon wali transcript se time kaise mile?",
+        "back": "Do word lists ko edit distance se align karo, tay tie order se wapas chal kar har word ka saathi nikalo, saathi ka time lo, aur jinka saathi nahi unmein gap baant do."
+      }
+    }
+  }
+}

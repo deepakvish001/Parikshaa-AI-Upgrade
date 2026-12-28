@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tiny-chances-fair-shares",
+  "version": 1,
+  "title": "Fair shares from chances too small to hold",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "naive-bayes",
+      "probability",
+      "numerics"
+    ],
+    "patterns": [
+      "log-space",
+      "log-sum-exp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the log-sum-exp way to normalise probabilities.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Naive Bayes and discriminants",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `K` and `F`, a line with the `K` priors, and then `K` lines with the `F` chances of one class each.",
+  "output_format": "For every case one line: the `K` shares and then the log of the total weight, all with 8 decimals; the log is printed as `-inf` when the total is 0. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 8, 1 ≤ F ≤ 20000`\n- `the sum of K · F over all cases ≤ 80000`\n- `0 ≤ prior ≤ 1, at most 4 decimals, the priors of a case add to 1`\n- `a chance is 0, or from 1e-300 to 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "F",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of K times F over all cases is at most 80000"
+    },
+    {
+      "name": "prior",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "chance",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one class and one word.",
+    "no_answer": "When every class has weight 0, the shares are the priors and the log is -inf.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-without-a-shift.py"
+      },
+      "expect": "WA",
+      "why": "Adds logs but takes exp of the raw sums, which are still too small for a float, so every weight becomes 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-becomes-tiny.py"
+      },
+      "expect": "WA",
+      "why": "Replaces a chance of 0 by a tiny number to avoid log of 0, so an impossible class can still win a share."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-impossible-case.py"
+      },
+      "expect": "WA",
+      "why": "Does not treat the case where every class is impossible, so it computes -inf minus -inf and returns nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3\n0.5000 0.5000\n0.2 0.5 0.1\n0.4 0.5 0.15\n2 2\n0.9000 0.1000\n0 0.9\n0.1 0.1\n",
+          "expected": "0.25000000 0.75000000 -3.91202301\n0.00000000 1.00000000 -6.90775528\n",
+          "explanation": "In case 1 the weights are 0.005 and 0.015, so the shares are 1/4 and 3/4 and the log of 0.02 is -3.912. In case 2 class 0 has a chance of 0, so class 1 takes everything."
+        },
+        {
+          "input": "2\n2 4\n0.5000 0.5000\n1e-200 1e-200 1e-200 1e-200\n1e-200 3e-200 1e-200 1e-200\n2 2\n0.3000 0.7000\n0 0.5\n0.5 0\n",
+          "expected": "0.25000000 0.75000000 -1841.37492721\n0.30000000 0.70000000 -inf\n",
+          "explanation": "In case 1 both weights are near 10 to the power -800, but the second is 3 times the first. In case 2 both classes are impossible, so the priors come back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1.0000\n0.5\n",
+          "note": "one class"
+        },
+        {
+          "input": "1\n1 1\n1.0000\n0\n",
+          "note": "one class that is impossible"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0.2000 0.3000 0.5000\n1e-300 1e-300 1e-300\n1e-300 1e-300 1e-300\n1e-300 1e-300 1e-299\n",
+          "note": "the smallest chances"
+        },
+        {
+          "input": "1\n4 2\n0.1000 0.2000 0.3000 0.4000\n1 1\n1 1\n1 1\n1 1\n",
+          "note": "all chances are 1: the priors come back and the log is 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n0.0000 1.0000\n1 1\n1e-200 1e-200\n",
+          "note": "a prior of 0 with the best chances"
+        },
+        {
+          "input": "1\n2 3\n0.5000 0.5000\n1 0 1\n1e-100 1e-100 1e-100\n",
+          "note": "a class with one 0 against a class far below 1e-12 a word"
+        },
+        {
+          "input": "1\n3 2\n0.0000 0.6000 0.4000\n0.5 0.5\n0 0.5\n0.5 0\n",
+          "note": "every class impossible, one through its prior"
+        },
+        {
+          "input": "1\n2 2\n0.5000 0.5000\n1e-300 1e-300\n0.5 0.5\n",
+          "note": "one class is far ahead of the other"
+        },
+        {
+          "input": "1\n8 1\n0.1250 0.1250 0.1250 0.1250 0.1250 0.1250 0.1250 0.1250\n1e-250\n1e-250\n1e-250\n1e-250\n1e-250\n1e-250\n1e-250\n1e-250\n",
+          "note": "eight equal classes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          12,
+          "tiny"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          3,
+          4,
+          "gone"
+        ],
+        [
+          15,
+          60,
+          8,
+          3,
+          "zero"
+        ],
+        [
+          16,
+          30,
+          5,
+          30,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          4,
+          60,
+          "tiny"
+        ],
+        [
+          32,
+          40,
+          4,
+          8,
+          "gone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The log of a product is a sum of logs. What is the size of $\\log W_c$ when $W_c$ is about $10^{-2000}$?",
+    "The shares do not change when all weights are multiplied by the same number. In logs, that means adding the same number to all of them.",
+    "Subtract the largest log from all logs before you use `exp`: the best class becomes 1 and nothing important is lost. Add it back to get the log of the total, and treat the case where the largest log is `-inf` first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(KF) long multiplications",
+      "space": "O(K)",
+      "summary": "Multiply everything as decimal numbers with 60 digits and a huge range of powers, then divide each weight by the total."
+    },
+    {
+      "name": "optimal",
+      "time": "O(KF)",
+      "space": "O(KF)",
+      "summary": "Add the logs of each row, subtract the largest sum, take exp and divide by the total; the largest sum plus the log of that total is the log of the whole weight."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two falling lines show the power of ten of two class weights as words are read; a dashed line marks the floor of a float. Bars show the shares, which stay clear below the floor. Change the usual size of a chance.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Usual size of a chance","hi-Latn":"Chance ka aam size"},"values":["1e-20","1e-45","1e-60"],"start":1}],"marks":[{"type":"segments","pairs":[[0,-323.3,8.3,-323.3]],"tone":"bad","dashed":true},{"type":"words","at":[2.2,-351.3],"text":{"en":"a float holds nothing below","hi-Latn":"float mein iske neeche kuch nahi"},"tone":"bad"},{"type":"dots","points":[[0,-0.301]],"tone":"second"},{"type":"dots","points":[[0,-0.301]],"tone":"main"},{"type":"dots","points":[[0,-0.301]],"tone":"main","big":true},{"type":"dots","points":[[0,-0.301]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-20.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-20.12]],"tone":"main"},{"type":"dots","points":[[1,-20.12]],"tone":"main","big":true},{"type":"dots","points":[[1,-20.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-20.3],[2,-40.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-20.12],[2,-40.22]],"tone":"main"},{"type":"dots","points":[[2,-40.22]],"tone":"main","big":true},{"type":"dots","points":[[2,-40.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-20.3],[2,-40.3],[3,-60.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-20.12],[2,-40.22],[3,-60.14]],"tone":"main"},{"type":"dots","points":[[3,-60.14]],"tone":"main","big":true},{"type":"dots","points":[[3,-60.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-20.3],[2,-40.3],[3,-60.3],[4,-80.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-20.12],[2,-40.22],[3,-60.14],[4,-80.19]],"tone":"main"},{"type":"dots","points":[[4,-80.19]],"tone":"main","big":true},{"type":"dots","points":[[4,-80.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-20.3],[2,-40.3],[3,-60.3],[4,-80.3],[5,-100.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-20.12],[2,-40.22],[3,-60.14],[4,-80.19],[5,-100]],"tone":"main"},{"type":"dots","points":[[5,-100]],"tone":"main","big":true},{"type":"dots","points":[[5,-100.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-20.3],[2,-40.3],[3,-60.3],[4,-80.3],[5,-100.3],[6,-120.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-20.12],[2,-40.22],[3,-60.14],[4,-80.19],[5,-100],[6,-120.2]],"tone":"main"},{"type":"dots","points":[[6,-120.2]],"tone":"main","big":true},{"type":"dots","points":[[6,-120.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-20.3],[2,-40.3],[3,-60.3],[4,-80.3],[5,-100.3],[6,-120.3],[7,-140.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-20.12],[2,-40.22],[3,-60.14],[4,-80.19],[5,-100],[6,-120.2],[7,-140]],"tone":"main"},{"type":"dots","points":[[7,-140]],"tone":"main","big":true},{"type":"dots","points":[[7,-140.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-20.3],[2,-40.3],[3,-60.3],[4,-80.3],[5,-100.3],[6,-120.3],[7,-140.3],[8,-160.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-20.12],[2,-40.22],[3,-60.14],[4,-80.19],[5,-100],[6,-120.2],[7,-140],[8,-160]],"tone":"main"},{"type":"dots","points":[[8,-160]],"tone":"main","big":true},{"type":"dots","points":[[8,-160.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-45.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-45.12]],"tone":"main"},{"type":"dots","points":[[1,-45.12]],"tone":"main","big":true},{"type":"dots","points":[[1,-45.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-45.3],[2,-90.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-45.12],[2,-90.22]],"tone":"main"},{"type":"dots","points":[[2,-90.22]],"tone":"main","big":true},{"type":"dots","points":[[2,-90.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-45.3],[2,-90.3],[3,-135.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-45.12],[2,-90.22],[3,-135.1]],"tone":"main"},{"type":"dots","points":[[3,-135.1]],"tone":"main","big":true},{"type":"dots","points":[[3,-135.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-45.3],[2,-90.3],[3,-135.3],[4,-180.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-45.12],[2,-90.22],[3,-135.1],[4,-180.2]],"tone":"main"},{"type":"dots","points":[[4,-180.2]],"tone":"main","big":true},{"type":"dots","points":[[4,-180.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-45.3],[2,-90.3],[3,-135.3],[4,-180.3],[5,-225.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-45.12],[2,-90.22],[3,-135.1],[4,-180.2],[5,-225]],"tone":"main"},{"type":"dots","points":[[5,-225]],"tone":"main","big":true},{"type":"dots","points":[[5,-225.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-45.3],[2,-90.3],[3,-135.3],[4,-180.3],[5,-225.3],[6,-270.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-45.12],[2,-90.22],[3,-135.1],[4,-180.2],[5,-225],[6,-270.2]],"tone":"main"},{"type":"dots","points":[[6,-270.2]],"tone":"main","big":true},{"type":"dots","points":[[6,-270.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-45.3],[2,-90.3],[3,-135.3],[4,-180.3],[5,-225.3],[6,-270.3],[7,-315.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-45.12],[2,-90.22],[3,-135.1],[4,-180.2],[5,-225],[6,-270.2],[7,-315]],"tone":"main"},{"type":"dots","points":[[7,-315]],"tone":"main","big":true},{"type":"dots","points":[[7,-315.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-45.3],[2,-90.3],[3,-135.3],[4,-180.3],[5,-225.3],[6,-270.3],[7,-315.3],[8,-360.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-45.12],[2,-90.22],[3,-135.1],[4,-180.2],[5,-225],[6,-270.2],[7,-315],[8,-360]],"tone":"main"},{"type":"dots","points":[[8,-360]],"tone":"main","big":true},{"type":"dots","points":[[8,-360.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-60.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-60.12]],"tone":"main"},{"type":"dots","points":[[1,-60.12]],"tone":"main","big":true},{"type":"dots","points":[[1,-60.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-60.3],[2,-120.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-60.12],[2,-120.2]],"tone":"main"},{"type":"dots","points":[[2,-120.2]],"tone":"main","big":true},{"type":"dots","points":[[2,-120.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-60.3],[2,-120.3],[3,-180.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-60.12],[2,-120.2],[3,-180.1]],"tone":"main"},{"type":"dots","points":[[3,-180.1]],"tone":"main","big":true},{"type":"dots","points":[[3,-180.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-60.3],[2,-120.3],[3,-180.3],[4,-240.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-60.12],[2,-120.2],[3,-180.1],[4,-240.2]],"tone":"main"},{"type":"dots","points":[[4,-240.2]],"tone":"main","big":true},{"type":"dots","points":[[4,-240.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-60.3],[2,-120.3],[3,-180.3],[4,-240.3],[5,-300.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-60.12],[2,-120.2],[3,-180.1],[4,-240.2],[5,-300]],"tone":"main"},{"type":"dots","points":[[5,-300]],"tone":"main","big":true},{"type":"dots","points":[[5,-300.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-60.3],[2,-120.3],[3,-180.3],[4,-240.3],[5,-300.3],[6,-360.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-60.12],[2,-120.2],[3,-180.1],[4,-240.2],[5,-300],[6,-360.2]],"tone":"main"},{"type":"dots","points":[[6,-360.2]],"tone":"main","big":true},{"type":"dots","points":[[6,-360.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-60.3],[2,-120.3],[3,-180.3],[4,-240.3],[5,-300.3],[6,-360.3],[7,-420.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-60.12],[2,-120.2],[3,-180.1],[4,-240.2],[5,-300],[6,-360.2],[7,-420]],"tone":"main"},{"type":"dots","points":[[7,-420]],"tone":"main","big":true},{"type":"dots","points":[[7,-420.3]],"tone":"second","shape":"square"},{"type":"line","points":[[0,-0.301],[1,-60.3],[2,-120.3],[3,-180.3],[4,-240.3],[5,-300.3],[6,-360.3],[7,-420.3],[8,-480.3]],"tone":"second","dashed":true},{"type":"line","points":[[0,-0.301],[1,-60.12],[2,-120.2],[3,-180.1],[4,-240.2],[5,-300],[6,-360.2],[7,-420],[8,-480]],"tone":"main"},{"type":"dots","points":[[8,-480]],"tone":"main","big":true},{"type":"dots","points":[[8,-480.3]],"tone":"second","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Before any word both weights are the priors, 0.5 and 0.5, so the shares are equal.","hi-Latn":"Koi word padhne se pehle dono weights priors hain, 0.5 aur 0.5, isliye hisse barabar hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,2,3,4,5],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-0.3","tone":"main"},{"label":"Power of ten, B","value":"-0.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 1 the weights are near 10^-20. A float still holds them. The shares are 0.60 and 0.40.","hi-Latn":"Word 1 ke baad weights 10^-20 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.60 aur 0.40 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,6,7,8,9],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6,0.4],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-20.1","tone":"main"},{"label":"Power of ten, B","value":"-20.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 2 the weights are near 10^-40. A float still holds them. The shares are 0.55 and 0.45.","hi-Latn":"Word 2 ke baad weights 10^-40 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.55 aur 0.45 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,10,11,12,13],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5455,0.4545],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-40.2","tone":"main"},{"label":"Power of ten, B","value":"-40.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 3 the weights are near 10^-60. A float still holds them. The shares are 0.59 and 0.41.","hi-Latn":"Word 3 ke baad weights 10^-60 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.59 aur 0.41 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,14,15,16,17],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5902,0.4098],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-60.1","tone":"main"},{"label":"Power of ten, B","value":"-60.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 4 the weights are near 10^-80. A float still holds them. The shares are 0.56 and 0.44.","hi-Latn":"Word 4 ke baad weights 10^-80 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.56 aur 0.44 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,18,19,20,21],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5645,0.4355],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-80.2","tone":"main"},{"label":"Power of ten, B","value":"-80.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 5 the weights are near 10^-100. A float still holds them. The shares are 0.64 and 0.36.","hi-Latn":"Word 5 ke baad weights 10^-100 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.64 aur 0.36 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,22,23,24,25],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6447,0.3553],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-100.0","tone":"main"},{"label":"Power of ten, B","value":"-100.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 6 the weights are near 10^-120. A float still holds them. The shares are 0.56 and 0.44.","hi-Latn":"Word 6 ke baad weights 10^-120 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.56 aur 0.44 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,26,27,28,29],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5595,0.4405],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-120.2","tone":"main"},{"label":"Power of ten, B","value":"-120.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 7 the weights are near 10^-140. A float still holds them. The shares are 0.67 and 0.33.","hi-Latn":"Word 7 ke baad weights 10^-140 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.67 aur 0.33 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,30,31,32,33],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6702,0.3298],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-140.0","tone":"main"},{"label":"Power of ten, B","value":"-140.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 8 the weights are near 10^-160. A float still holds them. The shares are 0.69 and 0.31.","hi-Latn":"Word 8 ke baad weights 10^-160 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.69 aur 0.31 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,34,35,36,37],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6909,0.3091],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-160.0","tone":"main"},{"label":"Power of ten, B","value":"-160.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]}]},{"frames":[{"caption":{"en":"Before any word both weights are the priors, 0.5 and 0.5, so the shares are equal.","hi-Latn":"Koi word padhne se pehle dono weights priors hain, 0.5 aur 0.5, isliye hisse barabar hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,2,3,4,5],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-0.3","tone":"main"},{"label":"Power of ten, B","value":"-0.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 1 the weights are near 10^-45. A float still holds them. The shares are 0.60 and 0.40.","hi-Latn":"Word 1 ke baad weights 10^-45 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.60 aur 0.40 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,38,39,40,41],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6,0.4],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-45.1","tone":"main"},{"label":"Power of ten, B","value":"-45.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 2 the weights are near 10^-90. A float still holds them. The shares are 0.55 and 0.45.","hi-Latn":"Word 2 ke baad weights 10^-90 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.55 aur 0.45 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,42,43,44,45],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5455,0.4545],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-90.2","tone":"main"},{"label":"Power of ten, B","value":"-90.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 3 the weights are near 10^-135. A float still holds them. The shares are 0.59 and 0.41.","hi-Latn":"Word 3 ke baad weights 10^-135 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.59 aur 0.41 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,46,47,48,49],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5902,0.4098],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-135.1","tone":"main"},{"label":"Power of ten, B","value":"-135.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 4 the weights are near 10^-180. A float still holds them. The shares are 0.56 and 0.44.","hi-Latn":"Word 4 ke baad weights 10^-180 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.56 aur 0.44 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,50,51,52,53],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5645,0.4355],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-180.2","tone":"main"},{"label":"Power of ten, B","value":"-180.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 5 the weights are near 10^-225. A float still holds them. The shares are 0.64 and 0.36.","hi-Latn":"Word 5 ke baad weights 10^-225 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.64 aur 0.36 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,54,55,56,57],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6447,0.3553],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-225.0","tone":"main"},{"label":"Power of ten, B","value":"-225.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 6 the weights are near 10^-270. A float still holds them. The shares are 0.56 and 0.44.","hi-Latn":"Word 6 ke baad weights 10^-270 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.56 aur 0.44 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,58,59,60,61],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5595,0.4405],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-270.2","tone":"main"},{"label":"Power of ten, B","value":"-270.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 7 the weights are near 10^-315. A float still holds them. The shares are 0.67 and 0.33.","hi-Latn":"Word 7 ke baad weights 10^-315 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.67 aur 0.33 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,62,63,64,65],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6702,0.3298],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-315.0","tone":"main"},{"label":"Power of ten, B","value":"-315.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 8 the weights are near 10^-360. A direct product is now 0 for both. The shares are 0.69 and 0.31.","hi-Latn":"Word 8 ke baad weights 10^-360 ke paas hain. Seedha product ab dono ke liye 0 hai. Hisse 0.69 aur 0.31 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,66,67,68,69],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6909,0.3091],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-360.0","tone":"main"},{"label":"Power of ten, B","value":"-360.3","tone":"second"},{"label":"Direct product","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Before any word both weights are the priors, 0.5 and 0.5, so the shares are equal.","hi-Latn":"Koi word padhne se pehle dono weights priors hain, 0.5 aur 0.5, isliye hisse barabar hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,2,3,4,5],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5,0.5],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-0.3","tone":"main"},{"label":"Power of ten, B","value":"-0.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 1 the weights are near 10^-60. A float still holds them. The shares are 0.60 and 0.40.","hi-Latn":"Word 1 ke baad weights 10^-60 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.60 aur 0.40 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,70,71,72,73],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6,0.4],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-60.1","tone":"main"},{"label":"Power of ten, B","value":"-60.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 2 the weights are near 10^-120. A float still holds them. The shares are 0.55 and 0.45.","hi-Latn":"Word 2 ke baad weights 10^-120 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.55 aur 0.45 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,74,75,76,77],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5455,0.4545],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-120.2","tone":"main"},{"label":"Power of ten, B","value":"-120.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 3 the weights are near 10^-180. A float still holds them. The shares are 0.59 and 0.41.","hi-Latn":"Word 3 ke baad weights 10^-180 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.59 aur 0.41 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,78,79,80,81],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5902,0.4098],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-180.1","tone":"main"},{"label":"Power of ten, B","value":"-180.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 4 the weights are near 10^-240. A float still holds them. The shares are 0.56 and 0.44.","hi-Latn":"Word 4 ke baad weights 10^-240 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.56 aur 0.44 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,82,83,84,85],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5645,0.4355],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-240.2","tone":"main"},{"label":"Power of ten, B","value":"-240.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 5 the weights are near 10^-300. A float still holds them. The shares are 0.64 and 0.36.","hi-Latn":"Word 5 ke baad weights 10^-300 ke paas hain. Float mein abhi aa jaate hain. Hisse 0.64 aur 0.36 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,86,87,88,89],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6447,0.3553],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-300.0","tone":"main"},{"label":"Power of ten, B","value":"-300.3","tone":"second"},{"label":"Direct product","value":"fits","tone":"good"}]},{"caption":{"en":"After word 6 the weights are near 10^-360. A direct product is now 0 for both. The shares are 0.56 and 0.44.","hi-Latn":"Word 6 ke baad weights 10^-360 ke paas hain. Seedha product ab dono ke liye 0 hai. Hisse 0.56 aur 0.44 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,90,91,92,93],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.5595,0.4405],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-360.2","tone":"main"},{"label":"Power of ten, B","value":"-360.3","tone":"second"},{"label":"Direct product","value":"0","tone":"bad"}]},{"caption":{"en":"After word 7 the weights are near 10^-420. A direct product is now 0 for both. The shares are 0.67 and 0.33.","hi-Latn":"Word 7 ke baad weights 10^-420 ke paas hain. Seedha product ab dono ke liye 0 hai. Hisse 0.67 aur 0.33 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,94,95,96,97],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6702,0.3298],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-420.0","tone":"main"},{"label":"Power of ten, B","value":"-420.3","tone":"second"},{"label":"Direct product","value":"0","tone":"bad"}]},{"caption":{"en":"After word 8 the weights are near 10^-480. A direct product is now 0 for both. The shares are 0.69 and 0.31.","hi-Latn":"Word 8 ke baad weights 10^-480 ke paas hain. Seedha product ab dono ke liye 0 hai. Hisse 0.69 aur 0.31 hain."},"panels":[{"type":"plot","x":[0,8.3],"y":[-520,20],"marks":[0,1,98,99,100,101],"xLabel":"words read","yLabel":"power of ten"},{"type":"bars","names":["class A","class B"],"values":[0.6909,0.3091],"range":[0,1],"tones":["main","second"],"title":{"en":"Shares after the shift","hi-Latn":"Shift ke baad hisse"}}],"readouts":[{"label":"Power of ten, A","value":"-480.0","tone":"main"},{"label":"Power of ten, B","value":"-480.3","tone":"second"},{"label":"Direct product","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn very negative log weights into shares that add to 1?",
+    "back": "Subtract the largest log from all of them, take exp, divide by the sum. The log of the total is the largest log plus the log of that sum. If the largest is -inf, decide a rule first."
+  },
+  "related": [
+    "ml-absent-words-also-vote",
+    "ml-nursery-plant-from-measurements"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Itne chhote chances se sahi hisse",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `K` aur `F` ki hai, ek line `K` priors ki, aur phir `K` lines, har ek mein ek class ke `F` chances.",
+      "output_format": "Har case ke liye ek line: `K` hisse aur phir total weight ka log, sab 8 decimals ke saath; total 0 ho to log `-inf` print hota hai. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ K ≤ 8, 1 ≤ F ≤ 20000`\n- `the sum of K · F over all cases ≤ 80000`\n- `0 ≤ prior ≤ 1, at most 4 decimals, the priors of a case add to 1`\n- `a chance is 0, or from 1e-300 to 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek class aur ek word hamesha hota hai.",
+        "no_answer": "Jab har class ka weight 0 ho, to hisse priors hain aur log -inf hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Product ka log logs ka sum hota hai. Jab $W_c$ lagbhag $10^{-2000}$ ho, to $\\log W_c$ kitna bada hai?",
+        "Saare weights ko ek hi number se multiply karo to hisse nahi badalte. Logs mein iska matlab hai sab mein ek hi number jodna.",
+        "`exp` lene se pehle sabse bada log sab logs mein se ghatao: sabse achhi class 1 ban jaati hai aur kuch zaroori nahi khota. Total ka log paane ke liye use wapas jodo, aur jis case mein sabse bada log `-inf` ho use pehle sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sab kuch 60 digits aur bahut badi power range wale decimal numbers mein multiply karo, phir har weight ko total se divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ke logs jodo, sabse bada sum ghatao, exp lo aur total se divide karo; sabse bada sum plus us total ka log hi poore weight ka log hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein weights 0.005 aur 0.015 hain, isliye hisse 1/4 aur 3/4 hain aur 0.02 ka log -3.912 hai. Case 2 mein class 0 ka ek chance 0 hai, isliye class 1 sab le jaati hai."
+            },
+            {
+              "explanation": "Case 1 mein dono weights 10 ki power -800 ke paas hain, par doosra pehle ka 3 guna hai. Case 2 mein dono classes impossible hain, isliye priors wapas milte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do girti lines dikhati hain ki words padhte hue do classes ke weight ki power of ten kya hai; dashed line float ki zameen hai. Bars hisse dikhate hain, jo zameen ke neeche bhi saaf rehte hain. Chance ka aam size badlo."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut negative log weights ko aise hisson mein kaise badlen jinka sum 1 ho?",
+        "back": "Sabse bada log sab mein se ghatao, exp lo, sum se divide karo. Total ka log = sabse bada log plus us sum ka log. Sabse bada -inf ho to pehle ek rule tay karo."
+      }
+    }
+  }
+}

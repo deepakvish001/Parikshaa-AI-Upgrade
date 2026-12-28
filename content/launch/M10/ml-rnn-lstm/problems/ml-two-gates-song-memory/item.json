@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-gates-song-memory",
+  "version": 1,
+  "title": "Two gates that guard a song's mood",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rnn",
+      "sequences"
+    ],
+    "patterns": [
+      "gated-recurrent-unit",
+      "unrolled-pass"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the gated recurrent unit of Cho and others (2014), with one fixed convention.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "RNN, GRU and LSTM",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `T`, `d` and `k`; then `n * T` lines with the words, all of line 1 in time order, then all of line 2, and so on; `n` lines with the rows of `h0`; `3 * d` lines with the rows of `W` for update, then reset, then candidate; `3 * k` lines with the rows of `U` in the same order; and 3 lines with `b`.",
+  "output_format": "For every case `n` lines: the `k` numbers of the last state and then the mean update gate, all with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`\n- `1 ≤ T ≤ 60`\n- `1 ≤ d, k ≤ 40`\n- `n * T * d ≤ 100000`\n- `-1000 ≤ every number in X ≤ 1000, at most 4 decimals`\n- `-10 ≤ every other number ≤ 10, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "word",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line with at least one word.",
+    "floating": "Numbers are compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-update-gate-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the old state where the update gate is 1, which is the other convention."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reset-after-the-matrix.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies by the reset gate after the product with the candidate's matrix and not before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sigmoid-that-overflows.py"
+      },
+      "expect": "WA",
+      "why": "Writes the sigmoid as exp(a) / (1 + exp(a)), which is infinity over infinity for a large input."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1.0\n0.8\n0.0\n0.0\n1.0\n0.0\n0.0\n1.0\n0.0\n0.0\n0.0\n",
+          "expected": "0.842676 0.500000\n",
+          "explanation": "Both gates see 0, so both are 0.5. The candidate is tanh(1 + 0.5 times 0.8) = tanh(1.4) = 0.885352. Half the old 0.8 and half the candidate give 0.842676."
+        },
+        {
+          "input": "1\n1 2 1 2\n1000.0\n0.0\n0.0 0.5\n1.0 -1.0\n0.0 0.0\n1.0 1.0\n0.0 0.0\n0.0 0.0\n0.0 0.0\n0.0 0.0\n0.0 1.0\n0.0 0.0\n0.0 0.0\n0.0 0.0\n0.0 0.0\n",
+          "expected": "0.500000 0.481059 0.500000\n",
+          "explanation": "The loud word opens the first update gate fully and shuts the second: the state becomes (1, 0.5). The silent word leaves both gates at 0.5; the candidate is (0, tanh 0.5), so the state is (0.5, 0.25 + 0.231059). The gates 1, 0, 0.5, 0.5 have mean 0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "1\n1 1 1 1\n0.5\n-0.4\n1\n2\n3\n0.5\n-0.5\n0.7\n0.1\n0.2\n0.3\n",
+          "note": "one step with different weights everywhere"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 1\n1000\n-1000\n-1000\n1000\n0.3\n-0.3\n1\n1\n1\n1\n1\n1\n0\n0\n0\n",
+          "note": "the loudest words, both signs"
+        },
+        {
+          "input": "1\n1 2 1 2\n1000\n-1000\n0.5 -0.5\n10 -10\n-10 10\n10 10\n0 0\n0 0\n0 0\n0 0\n1 2\n3 4\n10 -10\n-10 10\n0 0\n",
+          "note": "the largest weights on the loudest word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 1 2\n1\n-1\n2\n0.7 -0.2\n0 0\n0 0\n1 1\n0 0\n0 0\n0 0\n0 0\n1 0\n0 1\n-10 -10\n0 0\n0 0\n",
+          "note": "the update gate is shut: the old state stays"
+        },
+        {
+          "input": "1\n1 1 1 2\n1\n0.8 0.6\n0 0\n0 0\n0.1 0.2\n0 0\n0 0\n0 0\n0 0\n0 1\n2 0\n2 2\n10 -10\n0 0\n",
+          "note": "the reset gate shuts one place only"
+        },
+        {
+          "input": "1\n1 2 2 2\n0.5 0.2\n-0.3 0.9\n0.4 -0.9\n1 0\n0 1\n0.5 0.5\n-0.5 1\n1 -1\n0.2 0.3\n0 2\n-1 0\n0 1.5\n0.5 0\n0 -2\n0.3 0\n0 0\n0 0\n0 0\n",
+          "note": "state matrices that are not symmetric"
+        },
+        {
+          "input": "1\n2 3 1 3\n0\n0\n0\n0\n0\n0\n0.1 0.2 0.3\n-0.3 0.9 0\n0 0 0\n0 0 0\n0 0 0\n1 0 0\n0 0 1\n0 1 0\n0 0 0\n0 0 0\n0 0 0\n1 0 0\n0 1 0\n0 0 1\n2 -2 0.5\n1 1 1\n0 0 0.5\n",
+          "note": "a state longer than one, words silent: mean over time and places"
+        },
+        {
+          "input": "1\n2 1 1 1\n0.2\n0.2\n0.9\n-0.9\n1\n1\n1\n2\n2\n2\n0\n0\n0\n",
+          "note": "two lines that differ only in their start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          5,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          4,
+          4,
+          3,
+          "loud"
+        ],
+        [
+          13,
+          30,
+          4,
+          6,
+          3,
+          3,
+          "short"
+        ],
+        [
+          14,
+          20,
+          1,
+          8,
+          2,
+          5,
+          "one"
+        ],
+        [
+          15,
+          20,
+          2,
+          7,
+          3,
+          2,
+          "loud"
+        ],
+        [
+          16,
+          20,
+          3,
+          5,
+          2,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          30,
+          6,
+          40,
+          "full"
+        ],
+        [
+          22,
+          1,
+          300,
+          60,
+          5,
+          32,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          4,
+          6,
+          3,
+          5,
+          "loud"
+        ],
+        [
+          32,
+          6,
+          10,
+          12,
+          5,
+          8,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one step and name four things in order: two gates, one candidate, one new state. Which of them need the old state?",
+    "Both gates are made from the old state as it is. Only the candidate sees the old state after it was multiplied by the reset gate, and only then comes the product with its matrix.",
+    "Loop over time and treat all lines together. Add up the update gates along the state axis as you go. For the sigmoid, use a form that never divides infinity by infinity, or limit its input to a safe range first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n T k (d + k))",
+      "space": "O(k)",
+      "summary": "Follow each line of the song alone and compute every gate value, candidate and state number with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n T k (d + k))",
+      "space": "O(n k)",
+      "summary": "Loop over time and do each step for all lines with matrix products; limit the sigmoid's input so that exp never overflows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One number of the memory while a line of eight words is read. A slanted path runs from the old state to the candidate, and the update gate decides how far down it the new state stops. Bars show both gates. The choice moves the update gate's bias.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bias","kind":"choice","label":{"en":"Update gate's bias","hi-Latn":"Update gate ka bias"},"values":["shy (-2)","middle (0)","eager (3)"],"start":0}],"marks":[{"type":"line","points":[[0,2],[0.1974,0]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0,-0.4,0,2.5]],"tone":"mute"},{"type":"line","points":[[0,2],[0.02353,1.762]],"tone":"main"},{"type":"dots","points":[[0,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.1974,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.02353,1.762]],"tone":"good","big":true},{"type":"line","points":[[0.02353,2],[-0.8315,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.02353,2],[-0.4055,0.9965]],"tone":"main"},{"type":"dots","points":[[0.02353,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.8315,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[-0.4055,0.9965]],"tone":"good","big":true},{"type":"line","points":[[-0.4055,2],[-0.253,0]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.4055,2],[-0.3961,1.877]],"tone":"main"},{"type":"dots","points":[[-0.4055,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.253,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[-0.3961,1.877]],"tone":"good","big":true},{"type":"line","points":[[-0.3961,2],[0.9615,0]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.3961,2],[0.7819,0.2645]],"tone":"main"},{"type":"dots","points":[[-0.3961,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.9615,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.7819,0.2645]],"tone":"good","big":true},{"type":"line","points":[[0.7819,2],[0.488,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.7819,2],[0.7609,1.857]],"tone":"main"},{"type":"dots","points":[[0.7819,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.488,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.7609,1.857]],"tone":"good","big":true},{"type":"line","points":[[0.7609,2],[0.6086,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.7609,2],[0.7479,1.829]],"tone":"main"},{"type":"dots","points":[[0.7609,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.6086,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.7479,1.829]],"tone":"good","big":true},{"type":"line","points":[[0.7479,2],[0.01912,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.7479,2],[0.6009,1.597]],"tone":"main"},{"type":"dots","points":[[0.7479,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.01912,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.6009,1.597]],"tone":"good","big":true},{"type":"line","points":[[0.6009,2],[0.1175,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.6009,2],[0.4907,1.544]],"tone":"main"},{"type":"dots","points":[[0.6009,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.1175,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.4907,1.544]],"tone":"good","big":true},{"type":"line","points":[[0,2],[0.09869,1]],"tone":"main"},{"type":"dots","points":[[0.09869,1]],"tone":"good","big":true},{"type":"line","points":[[0.09869,2],[-0.8242,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.09869,2],[-0.717,0.2323]],"tone":"main"},{"type":"dots","points":[[0.09869,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.8242,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[-0.717,0.2323]],"tone":"good","big":true},{"type":"line","points":[[-0.717,2],[-0.4231,0]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.717,2],[-0.6268,1.386]],"tone":"main"},{"type":"dots","points":[[-0.717,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.4231,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[-0.6268,1.386]],"tone":"good","big":true},{"type":"line","points":[[-0.6268,2],[0.96,0]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.6268,2],[0.9257,0.04325]],"tone":"main"},{"type":"dots","points":[[-0.6268,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.96,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.9257,0.04325]],"tone":"good","big":true},{"type":"line","points":[[0.9257,2],[0.5609,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.9257,2],[0.7899,1.255]],"tone":"main"},{"type":"dots","points":[[0.9257,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.5609,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.7899,1.255]],"tone":"good","big":true},{"type":"line","points":[[0.7899,2],[0.6209,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.7899,2],[0.7206,1.18]],"tone":"main"},{"type":"dots","points":[[0.7899,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.6209,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.7206,1.18]],"tone":"good","big":true},{"type":"line","points":[[0.7206,2],[0.003137,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.7206,2],[0.2547,0.7013]],"tone":"main"},{"type":"dots","points":[[0.7206,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.003137,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.2547,0.7013]],"tone":"good","big":true},{"type":"line","points":[[0.2547,2],[-0.06829,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.2547,2],[0.04058,0.6741]],"tone":"main"},{"type":"dots","points":[[0.2547,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.06829,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.04058,0.6741]],"tone":"good","big":true},{"type":"line","points":[[0,2],[0.188,0.09485]],"tone":"main"},{"type":"dots","points":[[0.188,0.09485]],"tone":"good","big":true},{"type":"line","points":[[0.188,2],[-0.815,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.188,2],[-0.8087,0.01266]],"tone":"main"},{"type":"dots","points":[[0.188,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.815,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[-0.8087,0.01266]],"tone":"good","big":true},{"type":"line","points":[[-0.8087,2],[-0.4677,0]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.8087,2],[-0.503,0.2073]],"tone":"main"},{"type":"dots","points":[[-0.8087,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.4677,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[-0.503,0.2073]],"tone":"good","big":true},{"type":"line","points":[[-0.503,2],[0.9608,0]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.503,2],[0.9592,0.002119]],"tone":"main"},{"type":"dots","points":[[-0.503,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.9608,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.9592,0.002119]],"tone":"good","big":true},{"type":"line","points":[[0.9592,2],[0.5769,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.9592,2],[0.6062,0.1534]],"tone":"main"},{"type":"dots","points":[[0.9592,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.5769,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.6062,0.1534]],"tone":"good","big":true},{"type":"line","points":[[0.6062,2],[0.5381,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.6062,2],[0.5429,0.1406]],"tone":"main"},{"type":"dots","points":[[0.6062,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[0.5381,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[0.5429,0.1406]],"tone":"good","big":true},{"type":"line","points":[[0.5429,2],[-0.09919,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0.5429,2],[-0.08148,0.05515]],"tone":"main"},{"type":"dots","points":[[0.5429,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.09919,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[-0.08148,0.05515]],"tone":"good","big":true},{"type":"line","points":[[-0.08148,2],[-0.2365,0]],"tone":"mute","dashed":true},{"type":"line","points":[[-0.08148,2],[-0.2323,0.05447]],"tone":"main"},{"type":"dots","points":[[-0.08148,2]],"tone":"second","big":true,"labels":["old"]},{"type":"dots","points":[[-0.2365,0]],"tone":"third","shape":"square","big":true,"labels":["candidate"]},{"type":"dots","points":[[-0.2323,0.05447]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Old 0.00, candidate 0.20. The update gate is 0.12, so the new memory is 0.02.","hi-Latn":"Purani 0.00, candidate 0.20. Update gate 0.12 hai, isliye nayi memory 0.02 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[0,1,2,3,4,5],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.1192,0.7311],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"oh"},{"label":"Old","value":"0.00","tone":"second"},{"label":"Candidate","value":"0.20","tone":"third"},{"label":"New","value":"0.02","tone":"good"}]},{"caption":{"en":"Old 0.02, candidate -0.83. The update gate is 0.50, so the new memory is -0.41.","hi-Latn":"Purani 0.02, candidate -0.83. Update gate 0.50 hai, isliye nayi memory -0.41 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[6,1,7,8,9,10],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.5018,0.3786],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"rain"},{"label":"Old","value":"0.02","tone":"second"},{"label":"Candidate","value":"-0.83","tone":"third"},{"label":"New","value":"-0.41","tone":"good"}]},{"caption":{"en":"Old -0.41, candidate -0.25. The update gate is 0.06, so the new memory is -0.40.","hi-Latn":"Purani -0.41, candidate -0.25. Update gate 0.06 hai, isliye nayi memory -0.40 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[11,1,12,13,14,15],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.06171,0.7972],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"of"},{"label":"Old","value":"-0.41","tone":"second"},{"label":"Candidate","value":"-0.25","tone":"third"},{"label":"New","value":"-0.40","tone":"good"}]},{"caption":{"en":"Old -0.40, candidate 0.96. The update gate is 0.87, so the new memory is 0.78.","hi-Latn":"Purani -0.40, candidate 0.96. Update gate 0.87 hai, isliye nayi memory 0.78 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[16,1,17,18,19,20],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.8677,0.1111],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"joy"},{"label":"Old","value":"-0.40","tone":"second"},{"label":"Candidate","value":"0.96","tone":"third"},{"label":"New","value":"0.78","tone":"good"}]},{"caption":{"en":"Old 0.78, candidate 0.49. The update gate is 0.07, so the new memory is 0.76.","hi-Latn":"Purani 0.78, candidate 0.49. Update gate 0.07 hai, isliye nayi memory 0.76 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[21,1,22,23,24,25],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.0714,0.8528],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"on"},{"label":"Old","value":"0.78","tone":"second"},{"label":"Candidate","value":"0.49","tone":"third"},{"label":"New","value":"0.76","tone":"good"}]},{"caption":{"en":"Old 0.76, candidate 0.61. The update gate is 0.09, so the new memory is 0.75.","hi-Latn":"Purani 0.76, candidate 0.61. Update gate 0.09 hai, isliye nayi memory 0.75 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[26,1,27,28,29,30],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.08535,0.8323],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"my"},{"label":"Old","value":"0.76","tone":"second"},{"label":"Candidate","value":"0.61","tone":"third"},{"label":"New","value":"0.75","tone":"good"}]},{"caption":{"en":"Old 0.75, candidate 0.02. The update gate is 0.20, so the new memory is 0.60.","hi-Latn":"Purani 0.75, candidate 0.02. Update gate 0.20 hai, isliye nayi memory 0.60 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[31,1,32,33,34,35],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.2017,0.7005],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"tin"},{"label":"Old","value":"0.75","tone":"second"},{"label":"Candidate","value":"0.02","tone":"third"},{"label":"New","value":"0.60","tone":"good"}]},{"caption":{"en":"Old 0.60, candidate 0.12. The update gate is 0.23, so the new memory is 0.49.","hi-Latn":"Purani 0.60, candidate 0.12. Update gate 0.23 hai, isliye nayi memory 0.49 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[36,1,37,38,39,40],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.228,0.6615],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"roof"},{"label":"Old","value":"0.60","tone":"second"},{"label":"Candidate","value":"0.12","tone":"third"},{"label":"New","value":"0.49","tone":"good"}]}]},{"frames":[{"caption":{"en":"Old 0.00, candidate 0.20. The update gate is 0.50, so the new memory is 0.10.","hi-Latn":"Purani 0.00, candidate 0.20. Update gate 0.50 hai, isliye nayi memory 0.10 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[0,1,41,3,4,42],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.5,0.7311],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"oh"},{"label":"Old","value":"0.00","tone":"second"},{"label":"Candidate","value":"0.20","tone":"third"},{"label":"New","value":"0.10","tone":"good"}]},{"caption":{"en":"Old 0.10, candidate -0.82. The update gate is 0.88, so the new memory is -0.72.","hi-Latn":"Purani 0.10, candidate -0.82. Update gate 0.88 hai, isliye nayi memory -0.72 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[43,1,44,45,46,47],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.8839,0.3822],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"rain"},{"label":"Old","value":"0.10","tone":"second"},{"label":"Candidate","value":"-0.82","tone":"third"},{"label":"New","value":"-0.72","tone":"good"}]},{"caption":{"en":"Old -0.72, candidate -0.42. The update gate is 0.31, so the new memory is -0.63.","hi-Latn":"Purani -0.72, candidate -0.42. Update gate 0.31 hai, isliye nayi memory -0.63 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[48,1,49,50,51,52],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.3068,0.7869],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"of"},{"label":"Old","value":"-0.72","tone":"second"},{"label":"Candidate","value":"-0.42","tone":"third"},{"label":"New","value":"-0.63","tone":"good"}]},{"caption":{"en":"Old -0.63, candidate 0.96. The update gate is 0.98, so the new memory is 0.93.","hi-Latn":"Purani -0.63, candidate 0.96. Update gate 0.98 hai, isliye nayi memory 0.93 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[53,1,54,55,56,57],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.9784,0.1067],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"joy"},{"label":"Old","value":"-0.63","tone":"second"},{"label":"Candidate","value":"0.96","tone":"third"},{"label":"New","value":"0.93","tone":"good"}]},{"caption":{"en":"Old 0.93, candidate 0.56. The update gate is 0.37, so the new memory is 0.79.","hi-Latn":"Purani 0.93, candidate 0.56. Update gate 0.37 hai, isliye nayi memory 0.79 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[58,1,59,60,61,62],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.3723,0.8563],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"on"},{"label":"Old","value":"0.93","tone":"second"},{"label":"Candidate","value":"0.56","tone":"third"},{"label":"New","value":"0.79","tone":"good"}]},{"caption":{"en":"Old 0.79, candidate 0.62. The update gate is 0.41, so the new memory is 0.72.","hi-Latn":"Purani 0.79, candidate 0.62. Update gate 0.41 hai, isliye nayi memory 0.72 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[63,1,64,65,66,67],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.4102,0.8331],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"my"},{"label":"Old","value":"0.79","tone":"second"},{"label":"Candidate","value":"0.62","tone":"third"},{"label":"New","value":"0.72","tone":"good"}]},{"caption":{"en":"Old 0.72, candidate 0.00. The update gate is 0.65, so the new memory is 0.25.","hi-Latn":"Purani 0.72, candidate 0.00. Update gate 0.65 hai, isliye nayi memory 0.25 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[68,1,69,70,71,72],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.6493,0.6993],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"tin"},{"label":"Old","value":"0.72","tone":"second"},{"label":"Candidate","value":"0.00","tone":"third"},{"label":"New","value":"0.25","tone":"good"}]},{"caption":{"en":"Old 0.25, candidate -0.07. The update gate is 0.66, so the new memory is 0.04.","hi-Latn":"Purani 0.25, candidate -0.07. Update gate 0.66 hai, isliye nayi memory 0.04 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[73,1,74,75,76,77],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.6629,0.6459],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"roof"},{"label":"Old","value":"0.25","tone":"second"},{"label":"Candidate","value":"-0.07","tone":"third"},{"label":"New","value":"0.04","tone":"good"}]}]},{"frames":[{"caption":{"en":"Old 0.00, candidate 0.20. The update gate is 0.95, so the new memory is 0.19.","hi-Latn":"Purani 0.00, candidate 0.20. Update gate 0.95 hai, isliye nayi memory 0.19 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[0,1,78,3,4,79],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.9526,0.7311],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"oh"},{"label":"Old","value":"0.00","tone":"second"},{"label":"Candidate","value":"0.20","tone":"third"},{"label":"New","value":"0.19","tone":"good"}]},{"caption":{"en":"Old 0.19, candidate -0.82. The update gate is 0.99, so the new memory is -0.81.","hi-Latn":"Purani 0.19, candidate -0.82. Update gate 0.99 hai, isliye nayi memory -0.81 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[80,1,81,82,83,84],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.9937,0.3864],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"rain"},{"label":"Old","value":"0.19","tone":"second"},{"label":"Candidate","value":"-0.82","tone":"third"},{"label":"New","value":"-0.81","tone":"good"}]},{"caption":{"en":"Old -0.81, candidate -0.47. The update gate is 0.90, so the new memory is -0.50.","hi-Latn":"Purani -0.81, candidate -0.47. Update gate 0.90 hai, isliye nayi memory -0.50 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[85,1,86,87,88,89],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.8964,0.7839],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"of"},{"label":"Old","value":"-0.81","tone":"second"},{"label":"Candidate","value":"-0.47","tone":"third"},{"label":"New","value":"-0.50","tone":"good"}]},{"caption":{"en":"Old -0.50, candidate 0.96. The update gate is 1.00, so the new memory is 0.96.","hi-Latn":"Purani -0.50, candidate 0.96. Update gate 1.00 hai, isliye nayi memory 0.96 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[90,1,91,92,93,94],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.9989,0.109],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"joy"},{"label":"Old","value":"-0.50","tone":"second"},{"label":"Candidate","value":"0.96","tone":"third"},{"label":"New","value":"0.96","tone":"good"}]},{"caption":{"en":"Old 0.96, candidate 0.58. The update gate is 0.92, so the new memory is 0.61.","hi-Latn":"Purani 0.96, candidate 0.58. Update gate 0.92 hai, isliye nayi memory 0.61 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[95,1,96,97,98,99],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.9233,0.8572],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"on"},{"label":"Old","value":"0.96","tone":"second"},{"label":"Candidate","value":"0.58","tone":"third"},{"label":"New","value":"0.61","tone":"good"}]},{"caption":{"en":"Old 0.61, candidate 0.54. The update gate is 0.93, so the new memory is 0.54.","hi-Latn":"Purani 0.61, candidate 0.54. Update gate 0.93 hai, isliye nayi memory 0.54 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[100,1,101,102,103,104],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.9297,0.828],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"my"},{"label":"Old","value":"0.61","tone":"second"},{"label":"Candidate","value":"0.54","tone":"third"},{"label":"New","value":"0.54","tone":"good"}]},{"caption":{"en":"Old 0.54, candidate -0.10. The update gate is 0.97, so the new memory is -0.08.","hi-Latn":"Purani 0.54, candidate -0.10. Update gate 0.97 hai, isliye nayi memory -0.08 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[105,1,106,107,108,109],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.9724,0.6918],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"tin"},{"label":"Old","value":"0.54","tone":"second"},{"label":"Candidate","value":"-0.10","tone":"third"},{"label":"New","value":"-0.08","tone":"good"}]},{"caption":{"en":"Old -0.08, candidate -0.24. The update gate is 0.97, so the new memory is -0.23.","hi-Latn":"Purani -0.08, candidate -0.24. Update gate 0.97 hai, isliye nayi memory -0.23 hai."},"panels":[{"type":"plot","x":[-1.6,1.6],"y":[-0.4,2.5],"marks":[110,1,111,112,113,114],"xLabel":"value of the memory","title":{"en":"Full line stops at the new memory","hi-Latn":"Poori line nayi memory par rukti hai"}},{"type":"bars","names":["update","reset"],"values":[0.9728,0.6303],"range":[0,1],"tones":["main","second"],"title":{"en":"How open the gates are","hi-Latn":"Gates kitne khule hain"}}],"readouts":[{"label":"Word","value":"roof"},{"label":"Old","value":"-0.08","tone":"second"},{"label":"Candidate","value":"-0.24","tone":"third"},{"label":"New","value":"-0.23","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do the two gates of a GRU do?",
+    "back": "The reset gate scales the old state before it goes into the candidate. The update gate blends old state and candidate. Check the convention: here 1 takes the candidate."
+  },
+  "related": [
+    "ml-announcement-state-diary",
+    "ml-notebook-cell-three-gates",
+    "ml-padding-must-not-speak"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaane ke mood par pehra dete do gates",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `T`, `d` aur `k` ki hai; phir `n * T` lines mein words, pehle line 1 ke saare time ke kram mein, phir line 2 ke, aur aage bhi aise hi; `n` lines mein `h0` ki rows; `3 * d` lines mein `W` ki rows, update, phir reset, phir candidate; `3 * k` lines mein `U` ki rows usi kram mein; aur 3 lines mein `b`.",
+      "output_format": "Har case ke liye `n` lines: aakhri state ke `k` numbers aur phir update gate ka mean, sab 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`\n- `1 ≤ T ≤ 60`\n- `1 ≤ d, k ≤ 40`\n- `n * T * d ≤ 100000`\n- `-1000 ≤ every number in X ≤ 1000, at most 4 decimals`\n- `-10 ≤ every other number ≤ 10, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai, aur usme kam se kam ek word.",
+        "floating": "Numbers 0.00001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek step lo aur kram se chaar cheezon ke naam likho: do gates, ek candidate, ek nayi state. Kis kis ko purani state chahiye?",
+        "Dono gates purani state se seedhe bante hain. Sirf candidate purani state ko reset gate se guna hone ke baad dekhta hai, aur uske matrix ka product uske baad aata hai.",
+        "Loop time par chalao aur saari lines ko ek saath lo. Update gates ko state axis par saath saath jodte jao. Sigmoid ke liye aisi form lo jo infinity ko infinity se kabhi divide na kare, ya uske input ko pehle safe range mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gaane ki har line ko akele follow karo aur har gate value, candidate aur state ka number seedhe loops se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loop time par chalao aur har step sab lines ke liye matrix products se karo; sigmoid ke input ko limit karo taaki exp overflow na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono gates ko 0 milta hai, isliye dono 0.5 hain. Candidate tanh(1 + 0.5 guna 0.8) = tanh(1.4) = 0.885352 hai. Aadha purana 0.8 aur aadha candidate milkar 0.842676 dete hain."
+            },
+            {
+              "explanation": "Zor ka word pehla update gate poora kholta hai aur doosra band karta hai: state (1, 0.5) ho jaati hai. Chup word dono gates 0.5 par chhodta hai; candidate (0, tanh 0.5) hai, isliye state (0.5, 0.25 + 0.231059) hai. Gates 1, 0, 0.5, 0.5 ka mean 0.5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath words ki ek line padhte waqt memory ka ek number. Ek tirchha raasta purani state se candidate tak jaata hai, aur update gate tay karta hai ki nayi state us par kitna neeche rukegi. Bars dono gates dikhate hain. Choice update gate ka bias badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "GRU ke do gates kya karte hain?",
+        "back": "Reset gate purani state ko candidate mein jaane se pehle scale karta hai. Update gate purani state aur candidate ko milata hai. Convention dekh lo: yahan 1 ka matlab candidate lena hai."
+      }
+    }
+  }
+}

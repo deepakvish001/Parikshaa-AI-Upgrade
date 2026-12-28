@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tags-that-may-not-touch",
+  "version": 1,
+  "title": "Tags that may not stand side by side",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tagging",
+      "decoding",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "constrained-decoding",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, locks, tests and the place-of-failure rule; the classic idea of decoding tags under BIO rules.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Tagging and decoding",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n c`; then a line with the `n` values of `locked`, `K` lines with the rows of `move`, and `n` lines with the rows of `emit`, where `K = 2c + 1`.",
+  "output_format": "For every case two lines: the largest total with 6 decimals, then the `n` tags of its road. If nothing is possible, one line instead: `impossible p`. A difference up to `0.000001` in the total is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ c ≤ 40, K = 2c + 1`\n- `the sum of n · K + K · K over all cases ≤ 110000`\n- `-1 ≤ locked[i] < K`\n- `-100 ≤ score ≤ 100, a multiple of 0.25`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n * K + K * K over all cases is at most 110000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "locked",
+      "type": "int",
+      "min": -1,
+      "max": 80
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every announcement has at least one word.",
+    "ties": "Smallest last tag number, then smallest tag before it, and so on back to the first word.",
+    "no_answer": "Print impossible and the smallest p such that the words 0 to p have no allowed road.",
+    "floating": "The total is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-word-may-go-on.py"
+      },
+      "expect": "WA",
+      "why": "Checks only pairs of neighbours, so an I tag can stand on the first word, which has no neighbour before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-part-may-go-on.py"
+      },
+      "expect": "WA",
+      "why": "Allows I-x after a part of any type and forbids it only after O."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-locks-written-in-afterwards.py"
+      },
+      "expect": "WA",
+      "why": "Finds the best road without the locks and then writes the fixed tags over it, so the neighbours do not fit and the total is not theirs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ban-is-only-a-fine.py"
+      },
+      "expect": "WA",
+      "why": "Gives forbidden pairs a large but finite fine of 100, which strong scores can pay."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 1\n-1 -1 -1\n0.00 0.00 0.00\n0.00 0.00 1.00\n0.00 0.00 0.00\n1.00 0.00 5.00\n1.00 0.00 3.00\n2.00 0.00 0.00\n3 1\n-1 0 -1\n0.00 0.00 0.00\n0.00 0.00 1.00\n0.00 0.00 0.00\n1.00 0.00 5.00\n1.00 0.00 3.00\n2.00 0.00 0.00\n",
+          "expected": "6.000000\n1 2 0\n4.000000\n0 0 0\n",
+          "explanation": "Tag 2 would be best for words 0 and 1, but `I` cannot begin a line. The road 1 2 0 gives 0 + 3 + 2 and 1 for the step 1 to 2. In case 2 the clerk fixed word 1 as `O`, and 0 0 0 with 1 + 1 + 2 is the best left."
+        },
+        {
+          "input": "2\n3 2\n-1 1 4\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n1.00 1.00 1.00 1.00 1.00\n1.00 1.00 1.00 1.00 1.00\n1.00 1.00 1.00 1.00 1.00\n2 2\n-1 4\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n9.00 9.00 9.00 9.00 9.00\n1.00 1.00 1.00 1.00 1.00\n",
+          "expected": "impossible 2\n10.000000\n3 4\n",
+          "explanation": "In case 1 word 1 is fixed as `B-1` and word 2 as `I-2`: a part of type 2 cannot go on after type 1, so the roads break at word 2. In case 2 word 1 is `I-2`, so word 0 must be `B-2`, which is tag 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-1\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.25 0.50 90.00\n",
+          "note": "one open word, I is tempting"
+        },
+        {
+          "input": "1\n1 1\n2\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n",
+          "note": "one word fixed as I"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n-1 -1 -1\n-100.00 -100.00 100.00\n-100.00 -100.00 -100.00\n-100.00 -100.00 100.00\n100.00 -100.00 100.00\n-100.00 -100.00 100.00\n-100.00 -100.00 100.00\n",
+          "note": "largest scores against the rule"
+        },
+        {
+          "input": "1\n3 1\n-1 2 -1\n-100.00 -100.00 -100.00\n-100.00 -100.00 -100.00\n-100.00 -100.00 -100.00\n-100.00 -100.00 -100.00\n-100.00 -100.00 -100.00\n-100.00 -100.00 -100.00\n",
+          "note": "every score at the bottom"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n-1 -1 -1 -1\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n",
+          "note": "all zero: the road of O"
+        },
+        {
+          "input": "1\n3 1\n-1 -1 2\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n",
+          "note": "a tie before a fixed I: B is smaller than I"
+        },
+        {
+          "input": "1\n5 1\n2 0 2 0 2\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n1.00 1.00 1.00\n1.00 1.00 1.00\n1.00 1.00 1.00\n1.00 1.00 1.00\n1.00 1.00 1.00\n",
+          "note": "two mistakes of the clerk: the first one counts"
+        },
+        {
+          "input": "1\n3 2\n-1 -1 4\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 2.00\n0.00 0.00 0.00 0.00 9.00\n5.00 5.00 0.00 0.00 0.00\n5.00 0.00 5.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n",
+          "note": "a lock pulls two open words before it into its part"
+        },
+        {
+          "input": "1\n4 2\n3 4 1 0\n1.00 0.00 0.00 0.00 0.00\n2.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00 4.00\n0.00 8.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.25 0.00\n0.00 0.00 0.00 0.00 0.50\n0.00 1.00 0.00 0.00 0.00\n3.00 0.00 0.00 0.00 0.00\n",
+          "note": "every word fixed, all legal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          5,
+          2,
+          "tie"
+        ],
+        [
+          13,
+          60,
+          4,
+          2,
+          "wild"
+        ],
+        [
+          14,
+          40,
+          7,
+          1,
+          "free"
+        ],
+        [
+          15,
+          50,
+          6,
+          1,
+          "wild"
+        ],
+        [
+          16,
+          50,
+          4,
+          2,
+          "strong"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          40,
+          "full"
+        ],
+        [
+          22,
+          10,
+          800,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          10,
+          "tempt"
+        ],
+        [
+          32,
+          5,
+          2500,
+          3,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Leave the search for the best road as it is. Only change the scores it sees, so that a forbidden choice can never win.",
+    "What score loses against every sum, however large the scores of the model are? Give it to forbidden pairs, to the `I` tags of the first word, and to every tag a clerk's lock rules out.",
+    "Minus infinity plus any score stays minus infinity. So after each word look at the best totals: if all of them are minus infinity, this word is where every road broke."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K^n · n)",
+      "space": "O(K^n)",
+      "summary": "Grow the list of all allowed roads word by word; if it becomes empty, that word is the answer, else add up every total and compare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · K^2)",
+      "space": "O(n · K)",
+      "summary": "Put minus infinity on every forbidden pair, on the first word's I tags and on every tag a lock rules out, then search for the best road as usual and stop at the first word where all totals are minus infinity."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table with five tags down and six words of an announcement across. Column by column it fills with the best total of each tag, and cells no allowed road can reach are crossed. At the end the best road lights up. A choice sets which tag the clerk has fixed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"locks","kind":"choice","label":{"en":"The clerk fixed","hi-Latn":"Clerk ne tay kiya"},"values":["nothing","ganj = O","naya = I-place","O then I-time"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"bus: 2 of 5 tags cannot be reached. O leads with 2.","hi-Latn":"bus: 5 mein se 2 tags tak pahunch nahi. O 2 se aage hai."},"panels":[{"type":"cells","rows":[["2",null,null,null,null,null],["0",null,null,null,null,null],["x",null,null,null,null,null],["0",null,null,null,null,null],["x",null,null,null,null,null]],"tones":[["main",null,null,null,null,null],["main",null,null,null,null,null],["bad",null,null,null,null,null],["main",null,null,null,null,null],["bad",null,null,null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"bus","tone":"main"},{"label":"Closed tags","value":"2","tone":"bad"}]},{"caption":{"en":"to: 0 of 5 tags cannot be reached. O leads with 4.","hi-Latn":"to: 5 mein se 0 tags tak pahunch nahi. O 4 se aage hai."},"panels":[{"type":"cells","rows":[["2","4",null,null,null,null],["0","2",null,null,null,null],["x","1",null,null,null,null],["0","2",null,null,null,null],["x","0",null,null,null,null]],"tones":[["mute","main",null,null,null,null],["mute","main",null,null,null,null],["bad","main",null,null,null,null],["mute","main",null,null,null,null],["bad","main",null,null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"to","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"naya: 0 of 5 tags cannot be reached. B-place leads with 5.","hi-Latn":"naya: 5 mein se 0 tags tak pahunch nahi. B-place 5 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4",null,null,null],["0","2","5",null,null,null],["x","1","4",null,null,null],["0","2","4",null,null,null],["x","0","2",null,null,null]],"tones":[["mute","mute","main",null,null,null],["mute","mute","main",null,null,null],["bad","mute","main",null,null,null],["mute","mute","main",null,null,null],["bad","mute","main",null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"naya","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"ganj: 0 of 5 tags cannot be reached. I-place leads with 7.","hi-Latn":"ganj: 5 mein se 0 tags tak pahunch nahi. I-place 7 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4","5",null,null],["0","2","5","6.5",null,null],["x","1","4","7",null,null],["0","2","4","5",null,null],["x","0","2","5",null,null]],"tones":[["mute","mute","mute","main",null,null],["mute","mute","mute","main",null,null],["bad","mute","mute","main",null,null],["mute","mute","mute","main",null,null],["bad","mute","mute","main",null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"ganj","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"at: 0 of 5 tags cannot be reached. O leads with 8.","hi-Latn":"at: 5 mein se 0 tags tak pahunch nahi. O 8 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4","5","8",null],["0","2","5","6.5","7",null],["x","1","4","7","7",null],["0","2","4","5","8",null],["x","0","2","5","5.5",null]],"tones":[["mute","mute","mute","mute","main",null],["mute","mute","mute","mute","main",null],["bad","mute","mute","mute","main",null],["mute","mute","mute","mute","main",null],["bad","mute","mute","mute","main",null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"at","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"nine: 0 of 5 tags cannot be reached. I-time leads with 10.5.","hi-Latn":"nine: 5 mein se 0 tags tak pahunch nahi. I-time 10.5 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4","5","8","8"],["0","2","5","6.5","7","8"],["x","1","4","7","7","8"],["0","2","4","5","8","9"],["x","0","2","5","5.5","10.5"]],"tones":[["mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","main"],["bad","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","main"],["bad","mute","mute","mute","mute","main"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"nine","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"Best allowed road: O O B-place I-place B-time I-time. The best tag of each word alone would break the rule at 2 place(s).","hi-Latn":"Best allowed raasta: O O B-place I-place B-time I-time. Har word ka akela best tag 2 jagah rule todta."},"panels":[{"type":"cells","rows":[["2","4","4","5","8","8"],["0","2","5","6.5","7","8"],["x","1","4","7","7","8"],["0","2","4","5","8","9"],["x","0","2","5","5.5","10.5"]],"tones":[["good","good","mute","mute","mute","mute"],["mute","mute","good","mute","mute","mute"],["bad","mute","mute","good","mute","mute"],["mute","mute","mute","mute","good","mute"],["bad","mute","mute","mute","mute","good"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Total","value":"10.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"bus: 2 of 5 tags cannot be reached. O leads with 2.","hi-Latn":"bus: 5 mein se 2 tags tak pahunch nahi. O 2 se aage hai."},"panels":[{"type":"cells","rows":[["2",null,null,null,null,null],["0",null,null,null,null,null],["x",null,null,null,null,null],["0",null,null,null,null,null],["x",null,null,null,null,null]],"tones":[["main",null,null,"second",null,null],["main",null,null,null,null,null],["bad",null,null,null,null,null],["main",null,null,null,null,null],["bad",null,null,null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"bus","tone":"main"},{"label":"Closed tags","value":"2","tone":"bad"}]},{"caption":{"en":"to: 0 of 5 tags cannot be reached. O leads with 4.","hi-Latn":"to: 5 mein se 0 tags tak pahunch nahi. O 4 se aage hai."},"panels":[{"type":"cells","rows":[["2","4",null,null,null,null],["0","2",null,null,null,null],["x","1",null,null,null,null],["0","2",null,null,null,null],["x","0",null,null,null,null]],"tones":[["mute","main",null,"second",null,null],["mute","main",null,null,null,null],["bad","main",null,null,null,null],["mute","main",null,null,null,null],["bad","main",null,null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"to","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"naya: 0 of 5 tags cannot be reached. B-place leads with 5.","hi-Latn":"naya: 5 mein se 0 tags tak pahunch nahi. B-place 5 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4",null,null,null],["0","2","5",null,null,null],["x","1","4",null,null,null],["0","2","4",null,null,null],["x","0","2",null,null,null]],"tones":[["mute","mute","main","second",null,null],["mute","mute","main",null,null,null],["bad","mute","main",null,null,null],["mute","mute","main",null,null,null],["bad","mute","main",null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"naya","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"ganj: 4 of 5 tags cannot be reached (the clerk fixed O). O leads with 5.","hi-Latn":"ganj: 5 mein se 4 tags tak pahunch nahi (clerk ne O tay kiya). O 5 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4","5",null,null],["0","2","5","x",null,null],["x","1","4","x",null,null],["0","2","4","x",null,null],["x","0","2","x",null,null]],"tones":[["mute","mute","mute","second",null,null],["mute","mute","mute","bad",null,null],["bad","mute","mute","bad",null,null],["mute","mute","mute","bad",null,null],["bad","mute","mute","bad",null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"ganj","tone":"main"},{"label":"Closed tags","value":"4","tone":"bad"}]},{"caption":{"en":"at: 2 of 5 tags cannot be reached. O leads with 6.","hi-Latn":"at: 5 mein se 2 tags tak pahunch nahi. O 6 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4","5","6",null],["0","2","5","x","5",null],["x","1","4","x","x",null],["0","2","4","x","6",null],["x","0","2","x","x",null]],"tones":[["mute","mute","mute","second","main",null],["mute","mute","mute","bad","main",null],["bad","mute","mute","bad","bad",null],["mute","mute","mute","bad","main",null],["bad","mute","mute","bad","bad",null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"at","tone":"main"},{"label":"Closed tags","value":"2","tone":"bad"}]},{"caption":{"en":"nine: 0 of 5 tags cannot be reached. I-time leads with 8.5.","hi-Latn":"nine: 5 mein se 0 tags tak pahunch nahi. I-time 8.5 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4","5","6","6"],["0","2","5","x","5","6"],["x","1","4","x","x","6"],["0","2","4","x","6","7"],["x","0","2","x","x","8.5"]],"tones":[["mute","mute","mute","second","mute","main"],["mute","mute","mute","bad","mute","main"],["bad","mute","mute","bad","bad","main"],["mute","mute","mute","bad","mute","main"],["bad","mute","mute","bad","bad","main"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"nine","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"Best allowed road: O O B-place O B-time I-time. The best tag of each word alone would break the rule at 2 place(s).","hi-Latn":"Best allowed raasta: O O B-place O B-time I-time. Har word ka akela best tag 2 jagah rule todta."},"panels":[{"type":"cells","rows":[["2","4","4","5","6","6"],["0","2","5","x","5","6"],["x","1","4","x","x","6"],["0","2","4","x","6","7"],["x","0","2","x","x","8.5"]],"tones":[["good","good","mute","good","mute","mute"],["mute","mute","good","bad","mute","mute"],["bad","mute","mute","bad","bad","mute"],["mute","mute","mute","bad","good","mute"],["bad","mute","mute","bad","bad","good"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Total","value":"8.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"bus: 2 of 5 tags cannot be reached. O leads with 2.","hi-Latn":"bus: 5 mein se 2 tags tak pahunch nahi. O 2 se aage hai."},"panels":[{"type":"cells","rows":[["2",null,null,null,null,null],["0",null,null,null,null,null],["x",null,null,null,null,null],["0",null,null,null,null,null],["x",null,null,null,null,null]],"tones":[["main",null,null,null,null,null],["main",null,null,null,null,null],["bad",null,"second",null,null,null],["main",null,null,null,null,null],["bad",null,null,null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"bus","tone":"main"},{"label":"Closed tags","value":"2","tone":"bad"}]},{"caption":{"en":"to: 0 of 5 tags cannot be reached. O leads with 4.","hi-Latn":"to: 5 mein se 0 tags tak pahunch nahi. O 4 se aage hai."},"panels":[{"type":"cells","rows":[["2","4",null,null,null,null],["0","2",null,null,null,null],["x","1",null,null,null,null],["0","2",null,null,null,null],["x","0",null,null,null,null]],"tones":[["mute","main",null,null,null,null],["mute","main",null,null,null,null],["bad","main","second",null,null,null],["mute","main",null,null,null,null],["bad","main",null,null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"to","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"naya: 4 of 5 tags cannot be reached (the clerk fixed I-place). I-place leads with 4.","hi-Latn":"naya: 5 mein se 4 tags tak pahunch nahi (clerk ne I-place tay kiya). I-place 4 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","x",null,null,null],["0","2","x",null,null,null],["x","1","4",null,null,null],["0","2","x",null,null,null],["x","0","x",null,null,null]],"tones":[["mute","mute","bad",null,null,null],["mute","mute","bad",null,null,null],["bad","mute","second",null,null,null],["mute","mute","bad",null,null,null],["bad","mute","bad",null,null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"naya","tone":"main"},{"label":"Closed tags","value":"4","tone":"bad"}]},{"caption":{"en":"ganj: 1 of 5 tags cannot be reached. I-place leads with 6.","hi-Latn":"ganj: 5 mein se 1 tags tak pahunch nahi. I-place 6 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","x","4",null,null],["0","2","x","5.5",null,null],["x","1","4","6",null,null],["0","2","x","4",null,null],["x","0","x","x",null,null]],"tones":[["mute","mute","bad","main",null,null],["mute","mute","bad","main",null,null],["bad","mute","second","main",null,null],["mute","mute","bad","main",null,null],["bad","mute","bad","bad",null,null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"ganj","tone":"main"},{"label":"Closed tags","value":"1","tone":"bad"}]},{"caption":{"en":"at: 0 of 5 tags cannot be reached. O leads with 7.","hi-Latn":"at: 5 mein se 0 tags tak pahunch nahi. O 7 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","x","4","7",null],["0","2","x","5.5","6",null],["x","1","4","6","6",null],["0","2","x","4","7",null],["x","0","x","x","4.5",null]],"tones":[["mute","mute","bad","mute","main",null],["mute","mute","bad","mute","main",null],["bad","mute","second","mute","main",null],["mute","mute","bad","mute","main",null],["bad","mute","bad","bad","main",null]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"at","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"nine: 0 of 5 tags cannot be reached. I-time leads with 9.5.","hi-Latn":"nine: 5 mein se 0 tags tak pahunch nahi. I-time 9.5 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","x","4","7","7"],["0","2","x","5.5","6","7"],["x","1","4","6","6","7"],["0","2","x","4","7","8"],["x","0","x","x","4.5","9.5"]],"tones":[["mute","mute","bad","mute","mute","main"],["mute","mute","bad","mute","mute","main"],["bad","mute","second","mute","mute","main"],["mute","mute","bad","mute","mute","main"],["bad","mute","bad","bad","mute","main"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"nine","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"Best allowed road: O B-place I-place I-place B-time I-time. The best tag of each word alone would break the rule at 2 place(s).","hi-Latn":"Best allowed raasta: O B-place I-place I-place B-time I-time. Har word ka akela best tag 2 jagah rule todta."},"panels":[{"type":"cells","rows":[["2","4","x","4","7","7"],["0","2","x","5.5","6","7"],["x","1","4","6","6","7"],["0","2","x","4","7","8"],["x","0","x","x","4.5","9.5"]],"tones":[["good","mute","bad","mute","mute","mute"],["mute","good","bad","mute","mute","mute"],["bad","mute","good","good","mute","mute"],["mute","mute","bad","mute","good","mute"],["bad","mute","bad","bad","mute","good"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Total","value":"9.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"bus: 2 of 5 tags cannot be reached. O leads with 2.","hi-Latn":"bus: 5 mein se 2 tags tak pahunch nahi. O 2 se aage hai."},"panels":[{"type":"cells","rows":[["2",null,null,null,null,null],["0",null,null,null,null,null],["x",null,null,null,null,null],["0",null,null,null,null,null],["x",null,null,null,null,null]],"tones":[["main",null,null,null,"second",null],["main",null,null,null,null,null],["bad",null,null,null,null,null],["main",null,null,null,null,null],["bad",null,null,null,null,"second"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"bus","tone":"main"},{"label":"Closed tags","value":"2","tone":"bad"}]},{"caption":{"en":"to: 0 of 5 tags cannot be reached. O leads with 4.","hi-Latn":"to: 5 mein se 0 tags tak pahunch nahi. O 4 se aage hai."},"panels":[{"type":"cells","rows":[["2","4",null,null,null,null],["0","2",null,null,null,null],["x","1",null,null,null,null],["0","2",null,null,null,null],["x","0",null,null,null,null]],"tones":[["mute","main",null,null,"second",null],["mute","main",null,null,null,null],["bad","main",null,null,null,null],["mute","main",null,null,null,null],["bad","main",null,null,null,"second"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"to","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"naya: 0 of 5 tags cannot be reached. B-place leads with 5.","hi-Latn":"naya: 5 mein se 0 tags tak pahunch nahi. B-place 5 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4",null,null,null],["0","2","5",null,null,null],["x","1","4",null,null,null],["0","2","4",null,null,null],["x","0","2",null,null,null]],"tones":[["mute","mute","main",null,"second",null],["mute","mute","main",null,null,null],["bad","mute","main",null,null,null],["mute","mute","main",null,null,null],["bad","mute","main",null,null,"second"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"naya","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"ganj: 0 of 5 tags cannot be reached. I-place leads with 7.","hi-Latn":"ganj: 5 mein se 0 tags tak pahunch nahi. I-place 7 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4","5",null,null],["0","2","5","6.5",null,null],["x","1","4","7",null,null],["0","2","4","5",null,null],["x","0","2","5",null,null]],"tones":[["mute","mute","mute","main","second",null],["mute","mute","mute","main",null,null],["bad","mute","mute","main",null,null],["mute","mute","mute","main",null,null],["bad","mute","mute","main",null,"second"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"ganj","tone":"main"},{"label":"Closed tags","value":"0","tone":"bad"}]},{"caption":{"en":"at: 4 of 5 tags cannot be reached (the clerk fixed O). O leads with 8.","hi-Latn":"at: 5 mein se 4 tags tak pahunch nahi (clerk ne O tay kiya). O 8 se aage hai."},"panels":[{"type":"cells","rows":[["2","4","4","5","8",null],["0","2","5","6.5","x",null],["x","1","4","7","x",null],["0","2","4","5","x",null],["x","0","2","5","x",null]],"tones":[["mute","mute","mute","mute","second",null],["mute","mute","mute","mute","bad",null],["bad","mute","mute","mute","bad",null],["mute","mute","mute","mute","bad",null],["bad","mute","mute","mute","bad","second"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Word","value":"at","tone":"main"},{"label":"Closed tags","value":"4","tone":"bad"}]},{"caption":{"en":"nine: the clerk wants I-time here, but O before it does not allow that. No road is left.","hi-Latn":"nine: clerk yahan I-time chahta hai, par usse pehle O iski ijaazat nahi deta. Koi raasta nahi bacha."},"panels":[{"type":"cells","rows":[["2","4","4","5","8","x"],["0","2","5","6.5","x","x"],["x","1","4","7","x","x"],["0","2","4","5","x","x"],["x","0","2","5","x","x"]],"tones":[["mute","mute","mute","mute","second","bad"],["mute","mute","mute","mute","bad","bad"],["bad","mute","mute","mute","bad","bad"],["mute","mute","mute","mute","bad","bad"],["bad","mute","mute","mute","bad","bad"]],"rowNames":["O","B-place","I-place","B-time","I-time"],"colNames":["bus","to","naya","ganj","at","nine"],"title":{"en":"Best total that stops on each tag","hi-Latn":"Har tag par rukne wala best total"}}],"readouts":[{"label":"Broken at word","value":"5","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you force a tag decoder to keep hard rules and tags fixed by a person?",
+    "back": "Put minus infinity on forbidden steps, forbidden first tags and all tags a lock rules out, and leave the search as it is. If every total at some word is minus infinity, no road is allowed."
+  },
+  "related": [
+    "ml-best-tag-road",
+    "ml-address-label-pieces",
+    "ml-tagger-loss-and-push"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tags jo saath saath nahi aa sakte",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n c` se shuru hota hai; phir ek line mein `locked` ki `n` values, `K` lines mein `move` ki rows, aur `n` lines mein `emit` ki rows, jahan `K = 2c + 1`.",
+      "output_format": "Har case ke liye do lines: sabse bada total 6 decimals ke saath, phir uske raaste ke `n` tags. Agar kuch mumkin nahi, to inki jagah ek line: `impossible p`. Total mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ c ≤ 40, K = 2c + 1`\n- `the sum of n · K + K · K over all cases ≤ 110000`\n- `-1 ≤ locked[i] < K`\n- `-100 ≤ score ≤ 100, a multiple of 0.25`",
+      "statement_rules": {
+        "output_when_empty": "Har announcement mein kam se kam ek word hota hai.",
+        "ties": "Sabse chhota aakhri tag number, phir usse pehle ka sabse chhota tag, aise hi pehle word tak.",
+        "no_answer": "impossible aur sabse chhota p print karo jiske liye words 0 se p ka koi allowed raasta nahi.",
+        "floating": "Total 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Sabse achhe raaste ki khoj ko waisa hi rehne do. Sirf wo scores badlo jo use dikhte hain, taaki mana kiya hua chunaav kabhi na jeete.",
+        "Kaunsa score har sum se haarta hai, model ke scores kitne bhi bade hon? Wahi do mana ki hui jodiyon ko, pehle word ke `I` tags ko, aur har us tag ko jise clerk ka lock hata deta hai.",
+        "Minus infinity mein koi bhi score jodo, minus infinity hi rehta hai. Isliye har word ke baad best totals dekho: agar sab minus infinity hain, to isi word par har raasta toota."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare allowed raaston ki list word dar word badhao; khaali ho jaaye to wahi word jawab hai, warna har total jodo aur compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har mana jodi, pehle word ke I tags aur lock se hate har tag par minus infinity rakho, phir hamesha ki tarah best raasta dhundo aur us pehle word par ruko jahan saare totals minus infinity hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Words 0 aur 1 ke liye tag 2 sabse achha hota, par `I` se line shuru nahi ho sakti. Raasta 1 2 0 deta hai 0 + 3 + 2 aur kadam 1 se 2 ka 1. Case 2 mein clerk ne word 1 ko `O` tay kiya, aur 1 + 1 + 2 wala 0 0 0 sabse achha bachta hai."
+            },
+            {
+              "explanation": "Case 1 mein word 1 `B-1` aur word 2 `I-2` tay hai: type 1 ke baad type 2 ka hissa aage nahi chal sakta, isliye raaste word 2 par toot-te hain. Case 2 mein word 1 `I-2` hai, isliye word 0 ko `B-2` hona hi hai, yaani tag 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table jismein neeche paanch tags hain aur aage announcement ke chhe words. Column dar column har tag ka best total bharta hai, aur jin cells tak koi allowed raasta nahi jaata un par cross lagta hai. Ant mein best raasta chamakta hai. Choice batati hai ki clerk ne kaunsa tag tay kiya."
+        }
+      ],
+      "revision_card": {
+        "front": "Tag decoder se pakke rules aur insaan ke tay kiye tags kaise manwayein?",
+        "back": "Mana kadmon, mana pehle tags aur lock se hate saare tags par minus infinity rakho, aur khoj ko waisa hi chhodo. Kisi word par saare totals minus infinity hon to koi raasta allowed nahi."
+      }
+    }
+  }
+}

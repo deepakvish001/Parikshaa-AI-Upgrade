@@ -1,0 +1,548 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-handover-state-translator",
+  "version": 1,
+  "title": "One state handed across",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rnn",
+      "sequences",
+      "decoding"
+    ],
+    "patterns": [
+      "encoder-decoder",
+      "teacher-forcing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of an encoder and a decoder trained with teacher forcing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "RNN, GRU and LSTM",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line `N S M H`; a line `P D K G go`; `src_len`; `tgt_len`; `N` lines of `src`; `N` lines of `tgt`; `N` lines of `truth`; then the rows of the reader's `E`, `W`, `U`, `b` and of the writer's `E`, `W`, `U`, `b`, `V`, `c`, each vector on one line.",
+  "output_format": "For every case a line with the mean loss, 6 decimals, then `N` lines with the `M` picks of each row. A difference up to `0.000001` in the loss is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 400, 1 ≤ S, M ≤ 60, 1 ≤ H ≤ 80`\n- `1 ≤ P, K ≤ 60, 1 ≤ D, G ≤ 8, 0 ≤ go < K`\n- `1 ≤ src_len[i] ≤ S, 1 ≤ tgt_len[i] ≤ M`\n- `the sum of N*(S + M) over all cases ≤ 60000`\n- `every weight from -10 to 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "go",
+      "type": "int",
+      "min": 0,
+      "max": 59
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 59
+    },
+    {
+      "name": "truth",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every row has at least one real word on both sides, so the mean always exists.",
+    "ties": "The pick on equal scores is the smallest word number.",
+    "floating": "The loss is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-feeds-the-truth.py"
+      },
+      "expect": "WA",
+      "why": "Ignores the flag and always feeds the right word, so the writer never meets its own mistakes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-flag-one-place-early.py"
+      },
+      "expect": "WA",
+      "why": "Uses the flag of the place before and not of the place that is being written."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reader-runs-into-padding.py"
+      },
+      "expect": "WA",
+      "why": "Hands over the state after the last column, which short rows have filled with leftover words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-over-the-padding.py"
+      },
+      "expect": "WA",
+      "why": "Divides by N times M and so counts places that have no right word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-row-means.py"
+      },
+      "expect": "WA",
+      "why": "Averages each row first and then the rows, so a word in a short row weighs more than one in a long row."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1\n2 1 3 1 0\n2 1\n2 1\n0 1\n1 0\n1 1\n1 2\n1 0\n1 1\n1\n-1\n1\n0.5\n0\n0\n2\n1\n1\n1\n0\n1 0 -1\n0 0.5 0\n",
+          "expected": "0.873081\n2 1\n2 -1\n",
+          "explanation": "Row 1 picks 2 at place 0 while the right word is 1. Its next flag is 0, so that 2 is fed in, and then it picks 1. Row 2 reads one Hindi word and has one real target place. The loss is the mean over three places."
+        },
+        {
+          "input": "1\n1 1 3 1\n2 1 2 1 1\n1\n3\n0\n1 1 0\n1 0 1\n2\n0\n1\n0\n0\n-1\n1\n1\n0\n0\n1 -1\n0 0\n",
+          "expected": "0.704952\n0 1 0\n",
+          "explanation": "The writer first picks 0, but the right word is 1. The flag of place 1 is 0, so that wrong 0 is fed in. The flag of place 2 is 1, so the right word of place 1 is fed in there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1 1 2 1 0\n1\n1\n0\n1\n0\n1\n0.5\n0.5\n0.1\n1\n-1\n0.7\n0.9\n0\n1 -1\n0 0.2\n",
+          "note": "one word to one word"
+        },
+        {
+          "input": "1\n1 1 2 1\n1 1 1 1 0\n1\n2\n0\n0 0\n0 0\n1\n0.5\n0.5\n0.1\n1\n0.7\n0.9\n0\n3\n1\n",
+          "note": "only one word to write"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 1\n2 1 3 1 2\n2 1\n3 2\n0 1\n1 1\n0 1 2\n2 1 0\n0 0 1\n1 0 0\n1\n-1\n1\n0.5\n0\n1\n-1\n0.5\n1\n0.4\n0.1\n0 0 0\n0 0 0\n",
+          "note": "equal scores everywhere: the smallest word number wins"
+        },
+        {
+          "input": "1\n2 2 2 1\n2 1 2 1 1\n1 2\n2 1\n0 1\n1 0\n0 1\n1 0\n0 0\n1 1\n10\n-10\n10\n10\n0\n10\n-10\n10\n-10\n1\n10 -10\n0 3\n",
+          "note": "weights at the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 5 5 1\n3 2 5 1 4\n5 1\n4 3\n0 0 2 1 2\n2 1 1 2 0\n1 1 4 3 0\n0 1 4 0 2\n0 0 0 0 0\n0 0 0 0 0\n1.856 -1.463\n-0.538 -1.856\n-0.020 -0.968\n0.344\n0.558\n0.995\n-0.063\n1.334\n0.296\n0.136\n-0.370\n-1.070\n-0.326\n0.831\n-0.377\n-0.881 0.423 0.782 0.794 -0.694\n0.042 0.072 -0.396 0.156 0.133\n3 3 1 1\n4 2 2 2 1\n1 2 1\n1 1 1\n0 0 0\n3 2 2\n1 0 2\n0\n0\n0\n0\n0\n0\n-0.368 0.442\n-1.375 -1.830\n1.471 -0.745\n1.835 1.587\n-0.244\n-0.079\n0.056\n0.115\n0.383 0.237\n0.481 1.762\n0.014\n-0.138\n0.441\n-0.210\n-0.796 1.911\n0.021 0.048\n",
+          "note": "the writer only hears itself"
+        },
+        {
+          "input": "2\n2 3 1 3\n4 2 2 1 0\n1 1\n1 1\n1 2 2\n1 0 2\n0\n0\n1\n1\n1.202 -1.226\n-0.761 0.508\n0.928 1.419\n1.520 -1.653\n0.212 0.343 0.012\n-0.644 -0.053 -0.821\n0.703 0.591 0.077\n-0.323 0.661 0.117\n0.618 0.563 0.014\n-0.069 0.079 -0.055\n-1.355\n-0.780\n0.625 -0.914 -0.907\n0.146 -0.254 0.040\n-0.033 -0.181 0.574\n-0.352 -0.101 -0.343\n0.106 -0.179 -0.115\n0.988 -0.717\n0.234 1.617\n-1.596 -1.754\n-0.271 0.265\n2 1 3 1\n3 2 2 1 1\n1 1\n2 3\n0\n1\n1 1 0\n1 0 1\n1 1 1\n1 1 1\n0.292 -0.547\n-0.181 -0.539\n1.217 1.989\n0.143\n-0.121\n-0.820\n0.333\n-1.546\n-1.751\n0.474\n0.191\n0.376\n0.426 0.185\n0.083 -0.179\n",
+          "note": "the writer always hears the truth"
+        },
+        {
+          "input": "2\n3 3 5 1\n4 1 2 1 0\n3 3 3\n5 5 5\n1 0 1\n3 2 1\n3 1 0\n0 1 0 0 0\n0 0 0 0 0\n1 1 0 0 0\n0 0 0 0 1\n1 1 1 1 1\n0 1 0 1 1\n1.274\n-0.077\n-0.737\n-0.075\n0.409\n-1.240\n0.380\n-1.909\n0.999\n0.690\n-0.964\n0.230\n-0.535 0.314\n-0.491 -0.453\n2 2 1 1\n4 2 3 2 0\n2 2\n1 1\n3 0\n1 2\n2\n2\n1\n1\n-0.897 0.810\n-1.632 0.744\n-0.775 1.195\n0.507 0.885\n-0.381\n-0.032\n0.616\n-0.335\n0.403 1.694\n-1.873 0.962\n-0.625 -0.999\n0.302\n-0.709\n0.958\n0.111\n1.207 -0.663 -1.172\n0.481 0.064 -0.367\n",
+          "note": "no padding on either side"
+        },
+        {
+          "input": "2\n3 1 4 2\n1 1 1 2 0\n1 1 1\n3 4 2\n0\n0\n0\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 0 1 0\n1 0 0 0\n0 0 0 0\n-1.886\n-0.277 0.203\n-0.387 0.177\n-0.812 0.753\n0.020 -0.307\n0.651 -0.751\n-0.608 -0.033\n-0.724 -0.580\n0.517 0.280\n-0.689 0.393\n-0.386 -0.134\n1.618\n0.481\n-0.194\n2 4 3 1\n4 1 1 2 0\n4 1\n2 1\n3 3 3 0\n3 3 2 3\n0 0 0\n0 0 0\n1 0 1\n0 1 0\n-0.682\n0.067\n1.926\n1.708\n-0.157\n-0.041\n0.082\n0.625 -0.032\n0.443\n-0.007\n0.269\n-0.026\n-0.534\n-0.337\n",
+          "note": "one word in the English list"
+        },
+        {
+          "input": "2\n1 2 4 3\n1 1 5 1 4\n2\n1\n0 0\n0 3 3 0\n1 0 1 0\n1.790\n0.261 0.166 -0.876\n0.138 -0.728 -0.451\n0.092 -0.593 -0.131\n0.066 0.115 0.097\n0.146 -0.318 0.057\n-1.249\n-1.610\n0.848\n0.257\n0.476\n-0.007 0.063 0.554\n-0.040 0.489 -0.160\n-0.290 -0.370 0.323\n-0.483 -0.231 -0.006\n-0.125 -0.041 0.087\n-1.707 0.048 -1.340 -0.632 1.733\n-0.313 1.848 -1.690 0.232 1.156\n1.273 -0.640 -0.599 -0.013 1.188\n-0.431 -0.406 -0.230 0.197 -0.435\n1 6 5 3\n4 2 6 2 0\n6\n3\n3 2 1 0 3 0\n1 2 1 5 1\n1 0 1 1 1\n-0.889 -1.452\n-0.278 0.201\n0.826 1.946\n0.731 -0.478\n-0.538 -0.834 -0.697\n0.317 -0.976 0.662\n-0.514 -0.353 -0.573\n0.056 0.178 -0.293\n-0.605 0.581 0.728\n0.124 0.192 -0.035\n1.484 1.808\n0.722 0.237\n-0.408 -0.424\n-0.074 -0.398\n-1.238 1.939\n-0.237 -1.560\n0.201 -0.795 0.134\n0.073 0.898 0.227\n-0.496 -0.337 -0.143\n0.155 0.526 0.118\n-0.030 -0.444 -0.014\n0.382 -0.016 -0.151\n-1.424 0.999 0.961 -0.086 0.768 0.065\n-1.179 1.808 -0.553 0.760 1.657 1.033\n-0.808 0.572 -1.636 1.382 0.074 1.633\n-0.144 -0.277 0.042 0.003 0.136 0.113\n",
+          "note": "one row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          5,
+          3,
+          4,
+          3,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          5,
+          6,
+          3,
+          4,
+          2,
+          5,
+          3,
+          "own"
+        ],
+        [
+          13,
+          30,
+          4,
+          6,
+          5,
+          4,
+          5,
+          2,
+          4,
+          3,
+          "truth"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          4,
+          3,
+          4,
+          3,
+          4,
+          2,
+          "same"
+        ],
+        [
+          15,
+          15,
+          6,
+          8,
+          9,
+          5,
+          6,
+          4,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          3,
+          3,
+          4,
+          2,
+          3,
+          2,
+          3,
+          3,
+          "own"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          400,
+          50,
+          50,
+          80,
+          60,
+          6,
+          50,
+          8,
+          "full"
+        ],
+        [
+          22,
+          2,
+          200,
+          40,
+          60,
+          64,
+          50,
+          8,
+          60,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          400,
+          60,
+          60,
+          80,
+          40,
+          4,
+          60,
+          6,
+          "full"
+        ],
+        [
+          32,
+          30,
+          20,
+          30,
+          30,
+          30,
+          30,
+          6,
+          30,
+          4,
+          "own"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the two halves apart. First get the reader's state at each row's own last real word; that array is all the writer needs from the first half.",
+    "In the writer, keep the picks of the place before. At each place build one array of fed words: the right words where the flag is 1, the kept picks where it is 0.",
+    "The loss always looks at the right word of the same place, whatever was fed in. Add it only for rows whose target has not ended, and divide once by the sum of all target lengths."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N (S + M) H (D + G + H + K))",
+      "space": "O(H + K)",
+      "summary": "Handle one row at a time with plain lists: read its real words, then write its real places one by one, keeping the last pick."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N (S + M) H (D + G + H + K))",
+      "space": "O(N (H + K + M))",
+      "summary": "Freeze the reader's state on padding, hand it over, and at each writer place choose the fed words for all rows with one mask; add the loss of live rows only."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small translator: three reader steps, a handed-over state, and four writer steps. A table shows the right word, the word fed in and the word picked at each place. A control chooses who feeds the writer.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"What feeds the writer","hi-Latn":"Writer ko kya milta hai"},"values":["the right word","its own pick","a mix"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The reader takes \"agli\" into its state.","hi-Latn":"Reader \"agli\" ko apni state mein leta hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"main"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"mute"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"mute"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"The reader takes \"train\" into its state.","hi-Latn":"Reader \"train\" ko apni state mein leta hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"main"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"mute"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"The reader takes \"deri\". This last state is all the writer will get.","hi-Latn":"Reader \"deri\" leta hai. Writer ko bas yahi aakhri state milegi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"main"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"Fed the start word \"GO\", the writer picks \"next\". Right.","hi-Latn":"Writer ko start word \"GO\" mila, usne \"next\" chuna. Sahi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO",null,null,null],["next",null,null,null],["0.35",null,null,null]],"tones":[["second","second","second","second"],["mute",null,null,null],["good",null,null,null],["main",null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"1 of 1","tone":"good"},{"label":"Mean loss","value":"1.05","tone":"main"}]},{"caption":{"en":"Fed the right word \"next\", the writer picks \"is\". The right word was \"train\".","hi-Latn":"Writer ko sahi word \"next\" mila, usne \"is\" chuna. Sahi word \"train\" tha."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next",null,null],["next","is",null,null],["0.35","0.01",null,null]],"tones":[["second","second","second","second"],["mute","second",null,null],["good","bad",null,null],[null,"main",null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"1 of 2","tone":"good"},{"label":"Mean loss","value":"3.12","tone":"main"}]},{"caption":{"en":"Fed the right word \"train\", the writer picks \"is\". Right.","hi-Latn":"Writer ko sahi word \"train\" mila, usne \"is\" chuna. Sahi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"is","tone":"good"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"},{"from":"w1","to":"w2","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next","train",null],["next","is","is",null],["0.35","0.01","0.50",null]],"tones":[["second","second","second","second"],["mute","second","second",null],["good","bad","good",null],[null,null,"main",null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"2 of 3","tone":"good"},{"label":"Mean loss","value":"2.31","tone":"main"}]},{"caption":{"en":"Fed the right word \"is\", the writer picks \"late\". Right.","hi-Latn":"Writer ko sahi word \"is\" mila, usne \"late\" chuna. Sahi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"is","tone":"good"},{"id":"w3","x":0.93,"y":0.65,"text":"late","tone":"good"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"},{"from":"w1","to":"w2","tone":"main"},{"from":"w2","to":"w3","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next","train","is"],["next","is","is","late"],["0.35","0.01","0.50","0.38"]],"tones":[["second","second","second","second"],["mute","second","second","second"],["good","bad","good","good"],[null,null,null,"main"]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"3 of 4","tone":"good"},{"label":"Mean loss","value":"1.97","tone":"main"}]}]},{"frames":[{"caption":{"en":"The reader takes \"agli\" into its state.","hi-Latn":"Reader \"agli\" ko apni state mein leta hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"main"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"mute"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"mute"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"The reader takes \"train\" into its state.","hi-Latn":"Reader \"train\" ko apni state mein leta hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"main"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"mute"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"The reader takes \"deri\". This last state is all the writer will get.","hi-Latn":"Reader \"deri\" leta hai. Writer ko bas yahi aakhri state milegi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"main"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"Fed the start word \"GO\", the writer picks \"next\". Right.","hi-Latn":"Writer ko start word \"GO\" mila, usne \"next\" chuna. Sahi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO",null,null,null],["next",null,null,null],["0.35",null,null,null]],"tones":[["second","second","second","second"],["mute",null,null,null],["good",null,null,null],["main",null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"1 of 1","tone":"good"},{"label":"Mean loss","value":"1.05","tone":"main"}]},{"caption":{"en":"Fed its own pick \"next\", the writer picks \"is\". The right word was \"train\".","hi-Latn":"Writer ko apna pick \"next\" mila, usne \"is\" chuna. Sahi word \"train\" tha."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next",null,null],["next","is",null,null],["0.35","0.01",null,null]],"tones":[["second","second","second","second"],["mute","third",null,null],["good","bad",null,null],[null,"main",null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"1 of 2","tone":"good"},{"label":"Mean loss","value":"3.12","tone":"main"}]},{"caption":{"en":"Fed its own pick \"is\", the writer picks \"next\". The right word was \"is\".","hi-Latn":"Writer ko apna pick \"is\" mila, usne \"next\" chuna. Sahi word \"is\" tha."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"next","tone":"bad"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"},{"from":"w1","to":"w2","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next","is",null],["next","is","next",null],["0.35","0.01","0.24",null]],"tones":[["second","second","second","second"],["mute","third","third",null],["good","bad","bad",null],[null,null,"main",null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"1 of 3","tone":"good"},{"label":"Mean loss","value":"2.56","tone":"main"}]},{"caption":{"en":"Fed its own pick \"next\", the writer picks \"is\". The right word was \"late\".","hi-Latn":"Writer ko apna pick \"next\" mila, usne \"is\" chuna. Sahi word \"late\" tha."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"next","tone":"bad"},{"id":"w3","x":0.93,"y":0.65,"text":"is","tone":"bad"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"},{"from":"w1","to":"w2","tone":"main"},{"from":"w2","to":"w3","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next","is","next"],["next","is","next","is"],["0.35","0.01","0.24","0.10"]],"tones":[["second","second","second","second"],["mute","third","third","third"],["good","bad","bad","bad"],[null,null,null,"main"]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"1 of 4","tone":"good"},{"label":"Mean loss","value":"2.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"The reader takes \"agli\" into its state.","hi-Latn":"Reader \"agli\" ko apni state mein leta hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"main"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"mute"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"mute"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"The reader takes \"train\" into its state.","hi-Latn":"Reader \"train\" ko apni state mein leta hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"main"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"mute"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"The reader takes \"deri\". This last state is all the writer will get.","hi-Latn":"Reader \"deri\" leta hai. Writer ko bas yahi aakhri state milegi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"main"},{"id":"w0","x":0.51,"y":0.65,"text":"?","tone":"mute"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["second","second","second","second"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"0 of 0","tone":"good"},{"label":"Mean loss","value":"-","tone":"main"}]},{"caption":{"en":"Fed the start word \"GO\", the writer picks \"next\". Right.","hi-Latn":"Writer ko start word \"GO\" mila, usne \"next\" chuna. Sahi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"?","tone":"mute"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO",null,null,null],["next",null,null,null],["0.35",null,null,null]],"tones":[["second","second","second","second"],["mute",null,null,null],["good",null,null,null],["main",null,null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"1 of 1","tone":"good"},{"label":"Mean loss","value":"1.05","tone":"main"}]},{"caption":{"en":"Fed its own pick \"next\", the writer picks \"is\". The right word was \"train\".","hi-Latn":"Writer ko apna pick \"next\" mila, usne \"is\" chuna. Sahi word \"train\" tha."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"?","tone":"mute"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next",null,null],["next","is",null,null],["0.35","0.01",null,null]],"tones":[["second","second","second","second"],["mute","third",null,null],["good","bad",null,null],[null,"main",null,null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"1 of 2","tone":"good"},{"label":"Mean loss","value":"3.12","tone":"main"}]},{"caption":{"en":"Fed the right word \"train\", the writer picks \"is\". Right.","hi-Latn":"Writer ko sahi word \"train\" mila, usne \"is\" chuna. Sahi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"is","tone":"good"},{"id":"w3","x":0.93,"y":0.65,"text":"?","tone":"mute"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"},{"from":"w1","to":"w2","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next","train",null],["next","is","is",null],["0.35","0.01","0.50",null]],"tones":[["second","second","second","second"],["mute","third","second",null],["good","bad","good",null],[null,null,"main",null]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"2 of 3","tone":"good"},{"label":"Mean loss","value":"2.31","tone":"main"}]},{"caption":{"en":"Fed its own pick \"is\", the writer picks \"late\". Right.","hi-Latn":"Writer ko apna pick \"is\" mila, usne \"late\" chuna. Sahi."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.07,"y":0.35,"text":"agli","tone":"second"},{"id":"r1","x":0.21,"y":0.35,"text":"train","tone":"second"},{"id":"r2","x":0.35,"y":0.35,"text":"deri","tone":"second"},{"id":"w0","x":0.51,"y":0.65,"text":"next","tone":"good"},{"id":"w1","x":0.65,"y":0.65,"text":"is","tone":"bad"},{"id":"w2","x":0.79,"y":0.65,"text":"is","tone":"good"},{"id":"w3","x":0.93,"y":0.65,"text":"late","tone":"good"}],"edges":[{"from":"r0","to":"r1","tone":"second"},{"from":"r1","to":"r2","tone":"second"},{"from":"r2","to":"w0","text":"state","tone":"main"},{"from":"w0","to":"w1","tone":"main"},{"from":"w1","to":"w2","tone":"main"},{"from":"w2","to":"w3","tone":"main"}],"title":{"en":"Reader on the left, writer on the right","hi-Latn":"Baayein reader, daayein writer"}},{"type":"cells","rows":[["next","train","is","late"],["GO","next","train","is"],["next","is","is","late"],["0.35","0.01","0.50","0.38"]],"tones":[["second","second","second","second"],["mute","third","second","third"],["good","bad","good","good"],[null,null,null,"main"]],"rowNames":["right","fed in","picked","p(right)"],"colNames":["place 0","place 1","place 2","place 3"]}],"readouts":[{"label":"Right picks","value":"3 of 4","tone":"good"},{"label":"Mean loss","value":"1.97","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does teacher forcing change in a decoder, and what does it leave alone?",
+    "back": "Only the word that is fed in: the right previous word in place of the model's own pick. The loss compares with the right word of the same place in both cases."
+  },
+  "related": [
+    "ml-padding-must-not-speak",
+    "ml-blame-back-through-time",
+    "ml-song-line-few-roads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek state jo aage di jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: line `N S M H`; line `P D K G go`; `src_len`; `tgt_len`; `src` ki `N` lines; `tgt` ki `N` lines; `truth` ki `N` lines; phir reader ke `E`, `W`, `U`, `b` ki rows aur writer ke `E`, `W`, `U`, `b`, `V`, `c` ki rows, har vector ek line par.",
+      "output_format": "Har case ke liye mean loss ki ek line, 6 decimals, phir har row ke `M` picks ki `N` lines. Loss mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 400, 1 ≤ S, M ≤ 60, 1 ≤ H ≤ 80`\n- `1 ≤ P, K ≤ 60, 1 ≤ D, G ≤ 8, 0 ≤ go < K`\n- `1 ≤ src_len[i] ≤ S, 1 ≤ tgt_len[i] ≤ M`\n- `the sum of N*(S + M) over all cases ≤ 60000`\n- `every weight from -10 to 10`",
+      "statement_rules": {
+        "output_when_empty": "Har row mein dono taraf kam se kam ek asli word hai, isliye mean hamesha hota hai.",
+        "ties": "Barabar scores par pick sabse chhota word number hai.",
+        "floating": "Loss 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Dono hisse alag karo. Pehle har row ke apne aakhri asli word par reader ki state nikaalo; pehle hisse se writer ko bas yahi array chahiye.",
+        "Writer mein pichhli jagah ke picks sambhal kar rakho. Har jagah par diye jaane wale words ka ek array banao: jahan flag 1 hai wahan sahi words, jahan 0 hai wahan rakhe hue picks.",
+        "Loss hamesha usi jagah ka sahi word dekhta hai, andar kuch bhi diya gaya ho. Ise sirf un rows ke liye jodo jinka target khatam nahi hua, aur ant mein ek baar saari target lengths ke sum se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plain lists se ek baar mein ek row lo: uske asli words padho, phir uski asli jagahen ek ek karke likho, aur aakhri pick yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padding par reader ki state rok do, use aage do, aur writer ki har jagah par ek mask se saari rows ke liye diye jaane wale words chuno; sirf live rows ka loss jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 jagah 0 par 2 chunti hai jabki sahi word 1 hai. Uska agla flag 0 hai, isliye wahi 2 andar jaata hai, aur phir wo 1 chunti hai. Row 2 ek Hindi word padhti hai aur uski ek hi asli target jagah hai. Loss teen jagahon ka mean hai."
+            },
+            {
+              "explanation": "Writer pehle 0 chunta hai, par sahi word 1 hai. Jagah 1 ka flag 0 hai, isliye wahi galat 0 andar jaata hai. Jagah 2 ka flag 1 hai, isliye wahan jagah 1 ka sahi word andar jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota translator: reader ke teen steps, aage di gayi state, aur writer ke chaar steps. Table har jagah par sahi word, andar diya gaya word aur chuna hua word dikhati hai. Ek control chunta hai ki writer ko word kaun deta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Teacher forcing decoder mein kya badalta hai aur kya nahi?",
+        "back": "Sirf andar diya jaane wala word: model ke apne pick ki jagah pichhla sahi word. Loss dono mein usi jagah ke sahi word se tulna karta hai."
+      }
+    }
+  }
+}
