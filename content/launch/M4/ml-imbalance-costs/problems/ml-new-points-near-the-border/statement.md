@@ -10,6 +10,6 @@ $$x + \frac{g}{100}\,(y - x)$$
 
 A partner may be any sick row, seed or not.
 
-**Write `border_points(rows, sick, k, pick, gap)`.** `rows` has shape `(n, d)`, `sick` holds 0 and 1, `pick` and `gap` have length `m`. Return the array of seed indices and the new rows, shape `(m, d)`. If there is no seed, return no new rows: shape `(0, d)`. Do not change the inputs.
+**Write `border_points(rows, sick, k, pick, gap)`.** `rows` has shape `(n, d)`, `sick` holds 0 and 1, `pick` and `gap` have length `m`. Return the array of seed indices and the new rows, shape `(m, d)`. If there is no seed, return no new rows: shape `(0, d)`. Do not change the inputs. A case can have 10000 rows with 500 sick ones among them, so the function must be fast.
 
 The program around your function reads the cases and prints the results.
