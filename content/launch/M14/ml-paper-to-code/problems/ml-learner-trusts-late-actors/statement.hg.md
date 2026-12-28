@@ -1,4 +1,4 @@
-Kai actors policy ki thodi purani copy se khelte hain, jabki ek learner use lagataar behtar karta rehta hai. Neeche ka section actors ke jama kiye data ko theek karta hai. Text padhkar use banao.
+Kai actors policy ki thodi purani copy se khelte hain, jabki ek learner use lagataar behtar karta rehta hai. Neeche ka section, jo is problem ke liye likha gaya hai, actors ke jama kiye data ko theek karta hai. Text padhkar use banao.
 
 ### Setup
 
@@ -30,7 +30,7 @@ $$A_s = \rho_s \cdot (r_s + \gamma_s \cdot v_{s+1} - V_s)$$
 
 Loss $L = -\sum_s A_s \cdot \log \pi(a_s)$ hai, sab steps aur actors par joda hua, aur $A_s$ ko ek fixed number maana jaata hai.
 
-### What is reported
+### Kya report hota hai
 
 Targets $v$, advantages $A$, aur learner ke logits ke hisaab se $L$ ka gradient.
 

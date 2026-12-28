@@ -23,7 +23,7 @@ Pair apni purani speed ka 27 percent rakhta hai, isliye uski wave 1.57 guna lamb
 - Speeds ka mel hota hai; wavelength sirf report hoti hai.
 - $N \le L$ ho to layer nahi badalti.
 
-> **Note:** Bahut sa released code ramp ko pair number par banata hai aur uske do siron ko round karta hai. Usse yahan ke formula se alag speeds aati hain, isliye section ke hisaab se chalo.
+> **Note:** Ramp ko pair number par bhi banaya ja sakta hai, uske do siron ko round karke. Usse yahan ke formula se alag speeds aati hain, isliye section ke hisaab se chalo.
 
 ## Hal tak pahuncho
 

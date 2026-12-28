@@ -36,7 +36,7 @@ Query ki rows par do loops. 1000 rows ki list mein das lakh ordered pairs hain, 
 
 ### Optimal
 
-Ek baar sort karo, phir discounts ko wahan likho jahan se rows aayi thin. Adla-badli ki keemat ki square table behtar row ke mask ke saath banao, aur ek table p ki. Masked push table ko rows par padho to row ki jeet milti hai, columns par padho to haar. Bend dono taraf judte hain. Leaves ko saari queries par jodo, divide karo, scores chalao, aur agla round naye sort se shuru karo.
+Ek baar sort karo, phir discounts ko wahan likho jahan se rows aayi thin. Har grade ki rows ko saare chhote grades ki rows ke saamne rakho, aur adla-badli ki keemat ki ek table banao aur ek table p ki. Push table ko rows par padho to row ki jeet milti hai, columns par padho to haar. Bend dono taraf judte hain. Leaves ko saari queries par jodo, divide karo, scores chalao, aur agla round naye sort se shuru karo.
 
 ## Code likho
 

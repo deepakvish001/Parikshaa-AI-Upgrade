@@ -1,41 +1,37 @@
-Below is the method section of a short paper that compares three ways to clean up a detector's boxes. **Build all three and the score table that compares them.**
+A network draws a crowd of objects as masks, and it often draws one object several times. Below is a method section written for this problem. **Build it**: every score is lowered at most once, and all scores are lowered together. Comparing the masks pixel by pixel in plain loops is far too slow for the largest inputs.
 
 ### Setup
 
-For every image the detector gives $n$ boxes, and for every box one score for each of $C$ classes. A box is four whole numbers `x1 y1 x2 y2`, the first and the last pixel column and row that belong to it. So its width is $x_2 - x_1 + 1$, its height is $y_2 - y_1 + 1$, and its area is their product. The overlap of two boxes is the area they share divided by the area they cover together:
-
-$$o(A, B) = \frac{\text{area}(A \cap B)}{\text{area}(A) + \text{area}(B) - \text{area}(A \cap B)}$$
+A picture has $P$ pixels, laid out in one row. The network gives $n$ candidates, numbered from 0. Candidate $r$ has a class, a confidence $p_r$, and a map with one digit from 0 to 9 for every pixel. Its **mask** is the set of pixels whose digit is at least `cut`.
 
 ### Method
 
-Cleaning runs for each image and each class alone, always on all $n$ boxes with the scores of that class. First drop the boxes whose score is below `floor`. Then repeat until no box is left:
+**Score.** Let $m_r$ be the number of pixels in the mask of candidate $r$ and $D_r$ the sum of the digits on those pixels only. The score is
 
-1. Pick the box with the highest score **at this moment**. With equal scores the smaller row number wins. It is a detection with this score.
-2. Multiply the score of every box still waiting by $f(o)$, where $o$ is its overlap with the box just picked.
-3. Drop the waiting boxes whose score is now below `floor`.
+$$s_r = p_r \cdot \frac{D_r}{9 \cdot m_r}$$
 
-The three methods differ only in $f$. The number `value` is an overlap limit for the first two and a width for the third:
+A candidate with an empty mask gets the score 0 and leaves here.
 
-- `hard`: $f(o) = 0$ if $o \ge \text{value}$, otherwise 1.
-- `linear`: $f(o) = 1 - o$ if $o \ge \text{value}$, otherwise 1.
-- `gauss`: $f(o) = \exp(-o^2 / \text{value})$ for every box.
+**Order.** Sort the others by score, highest first; with equal scores the smaller candidate number comes first. From now on $i$ and $j$ are places in this order. "Before $j$" always means: an earlier place **and the same class**. Other classes never meet.
+
+**Overlap.** $o_{ij}$ is the number of pixels in both masks divided by the number of pixels in at least one of them.
+
+**Largest overlap.** $c_j$ is the largest $o_{ij}$ over all $i$ before $j$. If there is none, $c_j = 0$.
+
+**Decay.** A kernel $f$ turns an overlap into a factor. It is $f(o) = 1 - o$ for `linear` and $f(o) = \exp(-o^2 / \sigma)$ for `gauss`. The decay of $j$ is the smallest vote over all $i$ before $j$:
+
+$$d_j = \min_i \frac{f(o_{ij})}{f(c_i)}$$
+
+The divisor belongs to the earlier mask: a mask that is itself doubtful has a weaker vote. A mask $i$ with $c_i = 1$ is an exact copy of an earlier mask and has no vote, with either kernel. If nobody votes, $d_j = 1$. All decays use the overlaps above; no decay changes the order, an overlap or another decay.
 
 ### What is reported
 
-The **average precision** of a class at a match limit $\tau$ is computed over all images together:
-
-1. Put the detections of the class from all images in one list, highest score first. With equal scores the smaller image number comes first, then the smaller row number.
-2. Go down the list. A detection looks at the true boxes of its class in its own image that are **not taken yet**, and finds the one with the largest overlap (equal overlaps: the smaller truth number). If that overlap is at least $\tau$, the detection is a hit and the true box is taken. Otherwise it is a miss.
-3. After $r$ detections the precision $p_r$ is the number of hits so far divided by $r$. With $G$ true boxes of the class in all images,
-
-$$\text{AP} = \frac{1}{G} \sum_{r \text{ is a hit}} \ \max_{r' \ge r} p_{r'}$$
-
-Classes without any true box are left out. For each $\tau$ the table shows the mean of AP over the other classes.
+The new score is $s_j \cdot d_j$. Drop the candidates whose new score is below `floor`. Sort the rest by new score, highest first; with equal new scores the smaller candidate number comes first. Report the first `keep` of them.
 
 **Write three functions:**
 
-- `overlaps(A, B)`: shapes `(a, 4)` and `(b, 4)`, return the table of shape `(a, b)`.
-- `soft_nms(boxes, scores, method, value, floor)`: one image and one class, `scores` has shape `(n,)`. Return the picked row numbers in the order of picking and their scores.
-- `average_precision(found, truths, tau)`: one class. `found` is a list with a pair `(boxes, scores)` for each image, the picked boxes in the order of picking; `truths` is a list with an array of shape `(g, 4)` for each image, where `g` can be 0. Return the AP.
+- `mask_scores(digits, p, cut)`: `digits` has shape `(n, P)` and `p` has shape `(n,)`. Return the masks as a Boolean array of shape `(n, P)` and the scores of shape `(n,)`, 0 for an empty mask.
+- `overlap_table(masks)`: `masks` has shape `(m, P)` and no empty row. Return the overlaps of all pairs, shape `(m, m)`.
+- `decay(o, classes, kernel, sigma)`: the masks are already in the order above. `o` has shape `(m, m)`, `classes` has shape `(m,)`, and `m` can be 0. Return the arrays $c$ and $d$, each of shape `(m,)`.
 
-Do not change the inputs. The program around your functions reads the cases and prints the results.
+Do not change the inputs. The program around your functions reads the cases, sorts, and prints the report.

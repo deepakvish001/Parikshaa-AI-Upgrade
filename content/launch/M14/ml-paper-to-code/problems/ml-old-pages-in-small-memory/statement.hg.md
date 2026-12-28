@@ -1,4 +1,4 @@
-Ek model bahut lamba text chhote segments mein padhta hai. Seedha attention sirf abhi wala segment dekhta hai; jo bhi purana hai use fixed size ki memory mein aana hoga. Neeche ka section padhkar use banao.
+Ek model bahut lamba text chhote segments mein padhta hai. Seedha attention sirf abhi wala segment dekhta hai; jo bhi purana hai use fixed size ki memory mein aana hoga. Neeche is problem ke liye likha gaya section padhkar use banao.
 
 ### Setup
 
@@ -34,7 +34,7 @@ $$M_s = M_{s-1} + \sigma(K)^\top \cdot (V - \text{recall}(K)), \qquad z_s = z_{s
 
 Yahan bhi recall $M_{s-1}$ aur $z_{s-1}$ se hai, khaali memory par 0, aur sum segment ke tokens par chalta hai. $z$ poore sum se badhta hai, chahe kuch bhi pehle se pata ho.
 
-### What is reported
+### Kya report hota hai
 
 Har head ke liye har write ka size, yaani $M_s - M_{s-1}$ ke squares ke sum ka root; aakhri $z$; aur saare tokens ka $A$.
 

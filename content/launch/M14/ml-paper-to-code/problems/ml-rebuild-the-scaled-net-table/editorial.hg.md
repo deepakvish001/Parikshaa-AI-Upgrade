@@ -22,7 +22,7 @@ Pehli chhapi row ke baad sirf width rules 1 aur 2, depth rule 0 ke saath, bachte
 - Har channel number scale hota hai, stem aur head wale bhi.
 - Block ke andar badhi hui width round ki hui input width ka $e$ guna hai; use dobara round nahi karte.
 
-> **Note:** Chhape hue nets width ko 8 ke multiple tak round karte hain kyunki hardware ko wahi pasand hai. Guard rounding ko layer ka dasvein hisse se zyada kaatne se rokta hai.
+> **Note:** Nets scale karte waqt width ko 8 ke multiple tak round karna aam aadat hai. Guard rounding ko layer ka dasvein hisse se zyada kaatne se rokta hai.
 
 ## Hal tak pahuncho
 

@@ -27,7 +27,7 @@ The filler token gives document 0 another 0.8, so it wins with 1.4 although docu
 - Filler tokens are real query tokens here; at different places they have different vectors.
 - A document without stored vectors is skipped, it does not score 0.
 
-> **Note:** In the paper the filler tokens act as a soft query expansion: the model learns to put useful extra meaning there.
+> **Note:** The filler tokens act as a soft expansion of the query: a trained model can put useful extra meaning there.
 
 ## Coming Up With The Solution
 

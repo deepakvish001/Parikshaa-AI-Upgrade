@@ -26,7 +26,7 @@ Only patch 0 is hidden. Its guess uses `e` with weight 1 and the kept row with w
 - The loss is averaged over the hidden patches of the whole batch.
 - The mask row `e` stands in many places, in every image.
 
-> **Note:** The published code also uses the variance that divides by one less than the count, and adds the small number inside the root.
+> **Note:** The variance divides by one less than the count, while NumPy's `var` divides by the count unless told otherwise. The small number stands inside the root.
 
 ## Coming Up With The Solution
 

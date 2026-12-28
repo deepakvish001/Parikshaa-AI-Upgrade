@@ -1,4 +1,4 @@
-A model reads a very long text in short segments. Plain attention sees only the current segment; everything older must fit in a memory of fixed size. Build it from the section below.
+A model reads a very long text in short segments. Plain attention sees only the current segment; everything older must fit in a memory of fixed size. Build it from the section below, written for this problem.
 
 ### Setup
 

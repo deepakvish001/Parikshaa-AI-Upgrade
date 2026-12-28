@@ -23,7 +23,7 @@ The pair keeps 27 percent of its old speed, so its wave gets 1.57 times longer t
 - Speeds are blended; the wavelength is only what gets reported.
 - For $N \le L$ the layer is unchanged.
 
-> **Note:** Much released code draws the ramp over the pair number and rounds its two ends. That gives other speeds than the formula here, so follow the section.
+> **Note:** One can also draw the ramp over the pair number and round its two ends. That gives other speeds than the formula here, so follow the section.
 
 ## Coming Up With The Solution
 

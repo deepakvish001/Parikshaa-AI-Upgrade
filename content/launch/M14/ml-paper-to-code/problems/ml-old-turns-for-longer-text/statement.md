@@ -1,4 +1,4 @@
-Below is the method section of a short paper. **Build the attention layer from it.**
+Below is a method section written for this problem. **Build the attention layer from it.**
 
 ### Setup
 

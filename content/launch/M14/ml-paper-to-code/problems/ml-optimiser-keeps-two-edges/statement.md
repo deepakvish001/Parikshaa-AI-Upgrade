@@ -1,4 +1,4 @@
-Adam keeps one running average for every weight, which doubles the memory of a big model. The section below describes an optimiser that keeps far less. Build it from the text.
+Many optimisers keep a running average of the squared gradient for every weight, and for a big model this table is as large as the model itself. The section below, written for this problem, describes an optimiser that keeps far less. Build it from the text.
 
 ### Setup
 

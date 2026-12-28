@@ -1,4 +1,4 @@
-Below is the method section of a short paper. **Build one training step from it**: the loss and its gradients for the encoder.
+Below is a method section written for this problem. **Build one training step from it**: the loss and its gradients for the encoder.
 
 ### Setup
 

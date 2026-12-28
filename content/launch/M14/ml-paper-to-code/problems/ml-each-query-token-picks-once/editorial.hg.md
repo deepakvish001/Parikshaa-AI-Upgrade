@@ -27,7 +27,7 @@ Bhara hua token document 0 ko 0.8 aur deta hai, isliye wo 1.4 se jeetta hai, jab
 - Bhare hue tokens yahan asli query tokens hain; alag places par unke vectors alag hain.
 - Jis document mein kuch store nahi hua wo chhod diya jaata hai, uska score 0 nahi hota.
 
-> **Note:** Paper mein bhare hue tokens query ko halka sa badhate hain: model wahan kaam ka extra matlab rakhna seekhta hai.
+> **Note:** Bhare hue tokens query ko halka sa badhate hain: seekha hua model wahan kaam ka extra matlab rakh sakta hai.
 
 ## Hal tak pahuncho
 

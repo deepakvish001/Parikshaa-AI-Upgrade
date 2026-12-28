@@ -1,4 +1,4 @@
-Ek paper ek chhote image net ko kai sizes mein scale karta hai aur parameters aur multiply-adds ki table chhapta hai. Wo kehta hai ki scaled width aur depth "round kiye gaye hain", par kaise, ye nahi. Wo rounding dhoondo jisse chhapi hui table banti hai, phir wo rows nikalo jo table mein nahi hain.
+Neeche ki report is problem ke liye banayi gayi hai. Usmein ek chhota image net kai sizes mein scale hota hai aur parameters aur multiply-adds ki table chhapti hai. Report kehti hai ki scaled width aur depth round kiye gaye hain, par kaise, ye nahi. Wo rounding dhoondo jisse chhapi hui table banti hai, phir wo rows nikalo jo table mein nahi hain.
 
 ### Setup
 

@@ -1,4 +1,4 @@
-Neeche ek chhote paper ka method section hai. **Usse optimiser banao, aur wo number bhi jo batata hai ki wo kitni tezi se converge karta hai.**
+Neeche is problem ke liye likha gaya ek method section hai. **Usse optimiser banao, aur wo number bhi jo batata hai ki wo kitni tezi se converge karta hai.**
 
 ### Setup
 

@@ -1,4 +1,4 @@
-A search team wants better lists, but the quality of a list only changes when two rows swap places, so it has no useful slope. The section below makes a slope anyway. Build it from the text.
+A search team wants better lists, but the quality of a list only changes when two rows swap places, so it has no useful slope. The section below, written for this problem, makes a slope anyway. Build it from the text.
 
 ### Setup
 

@@ -1,4 +1,4 @@
-Below is the method section of a short paper. **Build the optimiser from it, and the number that says how fast it converges.**
+Below is a method section written for this problem. **Build the optimiser from it, and the number that says how fast it converges.**
 
 ### Setup
 

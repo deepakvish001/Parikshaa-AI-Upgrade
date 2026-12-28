@@ -18,12 +18,18 @@ def pushes(scores, labels, k, sigma):
     if Z == 0:
         return np.zeros(len(scores)), np.zeros(len(scores)), ndcg
     G = 2.0 ** labels
-    better = labels[:, None] > labels[None, :]
-    swap = better * (G[:, None] - G[None, :]) * np.abs(D[:, None] - D[None, :]) / Z
-    p = 1 / (1 + np.exp(np.clip(sigma * (scores[:, None] - scores[None, :]), -300, 300)))
-    push = sigma * p * swap
-    bend = sigma * (1 - p) * push
-    return push.sum(axis=1) - push.sum(axis=0), bend.sum(axis=1) + bend.sum(axis=0), ndcg
+    g, h = np.zeros(len(scores)), np.zeros(len(scores))
+    for grade in range(1, 5):
+        i, j = np.flatnonzero(labels == grade), np.flatnonzero(labels < grade)
+        swap = (G[i, None] - G[j]) * np.abs(D[i, None] - D[j]) / Z
+        p = 1 / (1 + np.exp(np.clip(sigma * (scores[i, None] - scores[j]), -300, 300)))
+        push = sigma * p * swap
+        bend = sigma * (1 - p) * push
+        g[i] += push.sum(axis=1)
+        g[j] -= push.sum(axis=0)
+        h[i] += bend.sum(axis=1)
+        h[j] += bend.sum(axis=0)
+    return g, h, ndcg
 
 
 def boost(scores, labels, sizes, leaves, M, k, sigma, rate, reg):

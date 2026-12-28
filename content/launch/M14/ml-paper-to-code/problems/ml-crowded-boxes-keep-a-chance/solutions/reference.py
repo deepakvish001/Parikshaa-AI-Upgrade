@@ -2,85 +2,57 @@ import sys
 import numpy as np
 
 
-def overlaps(A, B):
-    low = np.maximum(A[:, None, :2], B[None, :, :2])
-    high = np.minimum(A[:, None, 2:], B[None, :, 2:])
-    both = np.clip(high - low + 1, 0, None).prod(axis=2)
-    size_a = (A[:, 2:] - A[:, :2] + 1).prod(axis=1)
-    size_b = (B[:, 2:] - B[:, :2] + 1).prod(axis=1)
-    return both / (size_a[:, None] + size_b - both)
+def mask_scores(digits, p, cut):
+    masks = digits >= cut
+    size = masks.sum(axis=1)
+    total = (digits * masks).sum(axis=1)
+    return masks, p * total / (9 * np.maximum(size, 1))
 
 
-def soft_nms(boxes, scores, method, value, floor):
-    o = overlaps(boxes, boxes)
-    if method == "gauss":
-        fade = np.exp(-o * o / value)
-    else:
-        fade = np.where(o >= value, 1 - o if method == "linear" else 0.0, 1.0)
-    now = np.where(scores >= floor, scores, -1.0)
-    rows, noted = [], []
-    while True:
-        i = int(np.argmax(now))
-        if now[i] < 0:
-            break
-        rows.append(i)
-        noted.append(now[i])
-        now = now * fade[i]
-        now[i] = -1.0
-        now[now < floor] = -1.0
-    return np.array(rows, dtype=np.int64), np.array(noted, dtype=np.float64)
+def overlap_table(masks):
+    m = masks.astype(np.float32)
+    both = (m @ m.T).astype(np.float64)
+    size = np.diag(both)
+    return both / (size[:, None] + size - both)
 
 
-def average_precision(found, truths, tau):
-    total = sum(len(g) for g in truths)
-    image = np.concatenate([np.full(len(s), i) for i, (_, s) in enumerate(found)])
-    place = np.concatenate([np.arange(len(s)) for _, s in found])
-    scores = np.concatenate([s for _, s in found])
-    if len(scores) == 0:
-        return 0.0
-    tables = [overlaps(b, g) for (b, _), g in zip(found, truths)]
-    hits = np.zeros(len(scores))
-    for r, at in enumerate(np.argsort(-scores, kind="stable")):
-        table = tables[image[at]]
-        if table.shape[1] == 0:
-            continue
-        j = int(np.argmax(table[place[at]]))
-        if table[place[at], j] >= tau:
-            hits[r] = 1
-            table[:, j] = -1.0
-    precision = np.cumsum(hits) / np.arange(1, len(hits) + 1)
-    best_later = np.maximum.accumulate(precision[::-1])[::-1]
-    return float((hits * best_later).sum() / total)
+def decay(o, classes, kernel, sigma):
+    if len(o) == 0:
+        return np.zeros(0), np.zeros(0)
+    before = np.triu(classes[:, None] == classes, 1)
+    c = np.where(before, o, 0.0).max(axis=0)
+
+    def f(x):
+        return 1 - x if kernel == "linear" else np.exp(-x * x / sigma)
+
+    voters = c < 1
+    weight = f(np.where(voters, c, 0.0))
+    votes = np.where(before & voters[:, None], f(o) / weight[:, None], np.inf)
+    return c, np.minimum(votes.min(axis=0), 1.0)
 
 
 def main():
     data = sys.stdin.read().split()
     at = 1
-
-    def take(rows, cols):
-        nonlocal at
-        at += rows * cols
-        return np.array(data[at - rows * cols:at], dtype=np.float64).reshape(rows, cols)
-
     for _ in range(int(data[0])):
-        images, C, method = int(data[at]), int(data[at + 1]), data[at + 2]
-        value, floor, q = float(data[at + 3]), float(data[at + 4]), int(data[at + 5])
-        at += 6
-        taus = take(1, q)[0]
-        found, truths = [[] for _ in range(C)], [[] for _ in range(C)]
-        for _ in range(images):
-            n, g = int(data[at]), int(data[at + 1])
-            at += 2
-            rows, marks = take(n, 4 + C), take(g, 5).astype(np.int64)
-            boxes = rows[:, :4].astype(np.int64)
-            for c in range(C):
-                picked, noted = soft_nms(boxes, rows[:, 4 + c].copy(), method, value, floor)
-                found[c].append((boxes[picked], noted))
-                truths[c].append(marks[marks[:, 0] == c, 1:])
-        for c in range(C):
-            print(sum(len(s) for _, s in found[c]), "%.8f" % sum(float(s.sum()) for _, s in found[c]))
-        used = [c for c in range(C) if sum(map(len, truths[c]))]
-        print(" ".join("%.8f" % np.mean([average_precision(found[c], truths[c], tau) for c in used]) for tau in taus))
+        n, P, cut, kernel = int(data[at]), int(data[at + 1]), int(data[at + 2]), data[at + 3]
+        sigma, floor, keep = float(data[at + 4]), float(data[at + 5]), int(data[at + 6])
+        rows = data[at + 7:at + 7 + 3 * n]
+        at += 7 + 3 * n
+        classes = np.array(rows[0::3], dtype=np.int64)
+        p = np.array(rows[1::3], dtype=np.float64)
+        digits = np.frombuffer("".join(rows[2::3]).encode(), dtype=np.uint8).reshape(n, P).astype(np.int64) - 48
+        masks, scores = mask_scores(digits, p, cut)
+        order = np.argsort(-scores, kind="stable")
+        order = order[scores[order] > 0]
+        c, d = decay(overlap_table(masks[order]), classes[order], kernel, sigma)
+        new = scores[order] * d
+        kept = [(-s, int(r)) for s, r in zip(new.tolist(), order) if s >= floor]
+        kept = sorted(kept)[:keep]
+        print(len(order), "%.8f %.8f %.8f" % (scores[order].sum(), c.sum(), d.sum()))
+        print(len(kept))
+        for s, r in kept:
+            print(r, "%.8f" % -s)
 
 
 main()

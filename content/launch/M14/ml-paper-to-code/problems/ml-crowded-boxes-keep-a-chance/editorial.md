@@ -1,64 +1,53 @@
 ## Problem
 
-**Clean boxes with three fading rules and compare the rules by average precision over several match limits.**
+**Lower the scores of overlapping masks once, all together, and report the best ones.**
 
 ```text
-Input                  Output
-2                      2 1.50000000
-1 1 hard 0.3 0.1 1     0.50000000
-0.5                    3 2.03333333
-3 2                    0.83333333
-0 0 9 9 0.9
-5 0 14 9 0.8
-30 0 39 9 0.6
-0 0 0 9 9
-0 5 0 14 9
-1 1 linear 0.3 0.1 1
-0.5
-3 2
-0 0 9 9 0.9
-5 0 14 9 0.8
-30 0 39 9 0.6
-0 0 0 9 9
-0 5 0 14 9
+Input                   Output
+1                       4 3.00000000 0.56666667 3.60000000
+4 8 5 linear 1 0.2 10   4
+0 0.9 99990000          0 0.90000000
+0 0.8 04999000          2 0.70000000
+0 0.7 00019999          3 0.60000000
+1 0.6 99900000          1 0.48000000
 ```
 
-The hard rule loses the second person. The linear rule keeps it with a lower score, and AP rises from 0.5 to 0.8333.
+Candidate 1 repeats part of candidate 0 and falls to 0.48. Candidate 2 touches only candidate 1, which is doubtful itself, so its score stays 0.7.
 
 ## Understand The Problem
 
-- Both end pixels belong to a box, so widths and heights need the plus one.
-- A detection keeps the score of the moment it was picked, and the AP list is sorted by it.
-- An overlap equal to `value` counts as too much, and one equal to $\tau$ is a match.
+- The digits count twice: against `cut` they make the mask, and on the mask they make the score.
+- The largest overlap $c$ looks only at earlier masks of the same class.
+- The divisor uses the $c$ of the mask that votes, not of the mask that is judged.
 
-> **Note:** The linear rule jumps at the limit: a box just under it keeps its whole score. The Gaussian rule has no jump, which is why the paper proposes it.
+> **Note:** Leaving copies out loses nothing. The first of the equal masks has the same overlap with $j$, and its smaller $c$ makes its vote at least as strong.
 
 ## Coming Up With The Solution
 
-### Example 1: three detections, two true boxes
+### Example 1: a chain of three
 
-The list is hit, miss, hit. The precisions are 1, 1/2 and 2/3. The best later value is 1 at the first hit and 2/3 at the last: AP = (1 + 0.6667) / 2 = 0.8333.
+Three masks of one class have $o_{01} = 0.5$, $o_{12} = 0.5$ and $o_{02} = 0$, with the linear kernel. Then $c$ is 0, 0.5, 0.5. Mask 1 gets 0.5. Mask 2 hears 1 from mask 0 and 0.5 / 0.5 = 1 from mask 1, so it keeps its whole score.
 
-**Why this example?** The miss in the middle shows that the precision is read from this place to the end, not only here.
+**Why this example?** It shows what the divisor does: mask 1 is probably a repeat of mask 0, so it may not push mask 2 down.
 
 ### Brute force
 
-Rebuild the list of waiting boxes after each pick with fresh overlaps, and search all later precisions for each hit. Fine for small images, slow for many.
+Compare every pair of masks pixel by pixel. With 1500 masks of 580 pixels that is more than 600 million steps.
 
 ### Optimal
 
-One overlap table for an image gives one table of factors. Keep an array of current scores, take its maximum, multiply by the picked row, and mark picked and dropped boxes with -1. For the AP sort all detections of a class once with a stable sort. Take the best free truth from the overlap table and blank its column when it is used. A running maximum from the end gives the best later precision.
+With masks as rows of zeros and ones, M times its transpose counts the shared pixels of all pairs, and its diagonal holds the sizes. Keep the pairs above the diagonal with equal classes. The column maximum is $c$. Divide each row by $f(c)$ of that row, write infinity where nobody votes, and take the column minimum, at most 1.
 
 ## Writing The Solution
 
-Read the input, call `soft_nms`, and print what it returns.
+Read the input, call `decay`, and print what it returns.
 
 [[code-tabs]]
 
 ## Testing / Reflection
 
-The time complexity is O(images · C · n^2 + q · detections · g) and the extra space is O(n^2).
+The time complexity is O(n^2 · P), inside one matrix product and the extra space is O(n^2 + n · P).
 
-Common mistake: Sorting the boxes once. A faded box can fall behind a weaker one, and then it would be picked too early and fade others wrongly.
+Common mistake: Dividing along the wrong axis. The table is square, so nothing crashes; only a chain of masks shows the wrong numbers.
 
-**Do not throw a neighbour out at once: lower its score and let the ranking decide.**
+**When every step reads only the old overlaps, the whole loop over picks becomes one maximum and one minimum.**

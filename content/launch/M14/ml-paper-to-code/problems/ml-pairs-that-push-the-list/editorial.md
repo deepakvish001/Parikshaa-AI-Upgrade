@@ -36,7 +36,7 @@ Two loops over the rows of a query. A list of 1000 rows has a million ordered pa
 
 ### Optimal
 
-Sort once, then write the discounts back to the places the rows came from. Build a square table of swap values with a mask for the better row, and one of p. The masked push table read along rows gives what a row wins, read along columns what it loses. Bends are added in both directions. Add up the leaves over all queries, divide, move the scores, and start the next round from a new sort.
+Sort once, then write the discounts back to the places the rows came from. For each grade take its rows against all rows of lower grades, and build one table of swap values and one of p. The push table read along rows gives what a row wins, read along columns what it loses. Bends are added in both directions. Add up the leaves over all queries, divide, move the scores, and start the next round from a new sort.
 
 ## Writing The Solution
 

@@ -1,4 +1,4 @@
-Neeche ek chhote paper ka method section hai. **Usse search engine banao.** Saare tokens par seedha loop sabse bade inputs ke liye bahut dheema hai.
+Neeche is problem ke liye likha gaya ek method section hai. **Usse search engine banao.** Saare tokens par seedha loop sabse bade inputs ke liye bahut dheema hai.
 
 ### Setup
 

@@ -1,4 +1,4 @@
-Below is the method section of a short paper. **Build the search engine from it.** The plain loop over all tokens is far too slow for the largest inputs.
+Below is a method section written for this problem. **Build the search engine from it.** The plain loop over all tokens is far too slow for the largest inputs.
 
 ### Setup
 

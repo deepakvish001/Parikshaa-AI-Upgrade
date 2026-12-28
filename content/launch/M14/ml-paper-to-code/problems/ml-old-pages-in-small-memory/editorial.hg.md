@@ -20,7 +20,7 @@ Doosra token kuch naya nahi laata, isliye uske write ka size 0 hai. Teesri key k
 - Gate har head ka ek number hai aur pehle segment mein bhi lagta hai.
 - Aakhri vector z values par bilkul depend nahi karta.
 
-> **Note:** Recall store ki hui cheezon ka weighted mean hai. Saari values ek hi number hon to har recall wahi number hai aur baad ke saare writes ka size 0 hai.
+> **Note:** Memory ko wahi baat do baar batane se uska jawab pakka nahi hota. Doosra write M mein kuch nahi jodta, par z phir bhi badhta hai, isliye jawab chhota hota hai: sample mein wo 2 se 1 par aata hai.
 
 ## Hal tak pahuncho
 

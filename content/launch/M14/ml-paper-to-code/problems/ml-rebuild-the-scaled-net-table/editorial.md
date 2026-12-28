@@ -22,7 +22,7 @@ The first printed row leaves only the width rules 1 and 2 with depth rule 0; the
 - Every channel number is scaled, also those of the stem and the head.
 - The expanded width inside a block is $e$ times the rounded input width; it is not rounded again.
 
-> **Note:** Published nets round widths to multiples of 8 because hardware likes them. The guard keeps rounding from taking away more than a tenth of a layer.
+> **Note:** Rounding widths to a multiple of 8 is a common habit when nets are scaled. The guard keeps rounding from taking away more than a tenth of a layer.
 
 ## Coming Up With The Solution
 

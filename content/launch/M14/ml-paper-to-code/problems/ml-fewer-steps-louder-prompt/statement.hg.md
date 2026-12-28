@@ -1,4 +1,4 @@
-Ek image model kuch hi steps mein noise ko picture banata hai. Prompt par zyada zor dene se picture saaf hoti hai, par pixel values apni range se bahar bhaag jaati hain. Neeche ke section mein iska ilaaj hai. Text padhkar use banao.
+Ek image model kuch hi steps mein noise ko picture banata hai. Prompt par zyada zor dene se picture saaf hoti hai, par pixel values apni range se bahar bhaag jaati hain. Neeche is problem ke liye likhe gaye section mein iska ilaaj hai. Text padhkar use banao.
 
 ### Setup
 
@@ -38,7 +38,7 @@ $$x \leftarrow \sqrt{a'} \cdot \tilde x_0 + \sqrt{1 - a' - \sigma^2} \cdot \tild
 
 jahan $z_s$ diya hua noise hai, shape `(B, D)`. Aakhri step mein $a' = 1$ hai, isliye $\sigma = 0$ aur naya $x$ khud $\tilde x_0$ hai; $z_S$ hota hi nahi.
 
-### What is reported
+### Kya report hota hai
 
 Har step aur image ka $\tau$, aur aakhri images.
 

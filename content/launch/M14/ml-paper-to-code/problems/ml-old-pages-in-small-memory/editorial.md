@@ -20,7 +20,7 @@ The second token brings nothing new, so its write has size 0. The third key gets
 - The gate is one number per head and counts in the first segment too.
 - The last vector z does not depend on the values at all.
 
-> **Note:** A recall is a weighted mean of what was stored. If all values are the same number, every recall is that number and all later writes have size 0.
+> **Note:** Telling the memory the same thing twice does not make it surer. The second write adds nothing to M, but z still grows, so the answer shrinks: in the sample it falls from 2 to 1.
 
 ## Coming Up With The Solution
 

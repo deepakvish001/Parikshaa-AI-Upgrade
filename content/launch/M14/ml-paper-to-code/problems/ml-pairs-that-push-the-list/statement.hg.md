@@ -1,4 +1,4 @@
-Ek search team behtar lists chahti hai, par list ki quality tabhi badalti hai jab do rows jagah badlein, isliye uska koi kaam ka slope nahi hai. Neeche ka section phir bhi slope banata hai. Text padhkar use banao.
+Ek search team behtar lists chahti hai, par list ki quality tabhi badalti hai jab do rows jagah badlein, isliye uska koi kaam ka slope nahi hai. Neeche ka section, jo is problem ke liye likha gaya hai, phir bhi slope banata hai. Text padhkar use banao.
 
 ### Setup
 
@@ -34,7 +34,7 @@ $$\text{value} = \frac{\sum g_i}{\sum h_i + \text{reg}}$$
 
 aur har row ka score $\text{rate}$ guna apni leaf ki value se badhta hai. Khaali leaf ki value 0 hai. Agla round naye scores ke saath phir ranks se shuru hota hai.
 
-### What is reported
+### Kya report hota hai
 
 Round 1 ke pushes aur bends; har round mein leaves ki values; queries par mean NDCG, round 1 se pehle aur har round ke baad.
 

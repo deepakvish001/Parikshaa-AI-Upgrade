@@ -26,7 +26,7 @@ Sirf patch 0 chhupa hai. Uske andaaze mein `e` ka weight 1 aur rakhi row ka weig
 - Loss ka mean poore batch ke chhupe patches par hai.
 - Mask row `e` kai jagah lagti hai, har image mein.
 
-> **Note:** Paper ka code bhi wahi variance leta hai jo ginti se ek kam se bhaag deta hai, aur chhota number root ke andar jodta hai.
+> **Note:** Yahan variance mein ginti se ek kam se bhaag dete hain, jabki NumPy ka `var` bina bataye poori ginti se bhaag deta hai. Chhota number root ke andar hai.
 
 ## Hal tak pahuncho
 

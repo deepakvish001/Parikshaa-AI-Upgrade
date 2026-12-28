@@ -1,4 +1,4 @@
-Adam har weight ke liye ek running average rakhta hai, jisse bade model ki memory dugni ho jaati hai. Neeche ka section ek aisa optimiser batata hai jo bahut kam rakhta hai. Text padhkar use banao.
+Kai optimisers har weight ke liye squared gradient ka ek running average rakhte hain, aur bade model mein ye table khud model jitni badi hoti hai. Neeche ka section, jo is problem ke liye likha gaya hai, ek aisa optimiser batata hai jo bahut kam rakhta hai. Text padhkar use banao.
 
 ### Setup
 
@@ -32,7 +32,7 @@ $$\alpha_t = \min\left(\text{cap},\ \frac{1}{\sqrt t}\right) \cdot \max(\epsilon
 
 Na momentum hai, na bias correction.
 
-### What is reported
+### Kya report hota hai
 
 Har step ke liye $\alpha_t$ aur $\text{RMS}(U_t)$, yaani clipping se **pehle** ka RMS; aakhri step ke baad parameter.
 
