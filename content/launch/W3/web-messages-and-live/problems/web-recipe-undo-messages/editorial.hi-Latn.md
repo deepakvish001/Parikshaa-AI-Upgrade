@@ -40,7 +40,7 @@ Jo rows uske baad aati thi, unme se pehli wo lo jo abhi page me hai. `null` ke s
 
 **4. Chhupane se pehle focus hatao.** Chhupa button focus nahi rakh sakta. Lauti hui row ka `Delete` button achhi jagah hai, aur screen reader use padhta hai: `Delete Dal dhokli` bata deta hai ki row wapas hai.
 
-`#message` me sirf shabd hain aur wo shuru se HTML me hai, isliye har message sunaai deta hai. Buttons uske bagal me hain, live region ke andar nahi. Asli page par 1500 ms se zyada samay do, ya message ko rehne do.
+`#message` me sirf shabd hain aur wo shuru se HTML me hai, isliye har message sunaai deta hai. Buttons uske bagal me hain, live region ke andar nahi. Dheere padhne wale ke liye 8000 ms lamba nahi hai. Asli page par aur zyada samay do, ya message ko rehne do.
 
 ## Aam galtiyan
 
