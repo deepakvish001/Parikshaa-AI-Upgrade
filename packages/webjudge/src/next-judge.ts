@@ -47,24 +47,27 @@ export class NextRun {
   }
 
   /** Builds a project on a stage, which stays its caller's to close: the errors when it does not build. */
-  static async make(files: WebFiles, chromium: string, options: SandboxOptions, stage: Stage): Promise<NextRun | { readonly errors: string }> {
-    const site = new NextSite(stage);
+  static async make(files: WebFiles, chromium: string, options: SandboxOptions, stage: Stage, keeps = false): Promise<NextRun | { readonly errors: string }> {
+    const site = new NextSite(stage, keeps);
     const errors = await site.build(files);
     return errors === null ? new NextRun(site, files, chromium, options) : { errors };
   }
 
   async checks(tests: RunRequest["tests"], rule: RunRequest["stop"]): Promise<{ readonly tests: TestResult[]; readonly stop: StopTracker }> {
-    const done: TestResult[] = [];
+    const done: { readonly index: number; readonly result: TestResult }[] = [];
     const stop = new StopTracker({ ...rule, wallMs: Math.min(rule?.wallMs ?? WALL_MS, WALL_MS) }, () => performance.now(), { testMs: 3_000 });
-    for (const [index, test] of tests.entries()) {
-      const step = stop.next(index);
+    // Those marked `fresh` last: each start of the server is a second under gVisor, and one between two others would cost two.
+    const fresh = (index: number): boolean => readNextCheck(tests[index]!.input)?.fresh === true;
+    const order = [...tests.keys()];
+    for (const [at, index] of [...order.filter((i) => !fresh(i)), ...order.filter(fresh)].entries()) {
+      const step = stop.next(at);
       if (step === "stop") break;
       if (step === "skip") continue;
-      const result = await this.#check(test);
-      done.push(result);
-      stop.record(index, result.status);
+      const result = await this.#check(tests[index]!);
+      done.push({ index, result });
+      stop.record(at, result.status);
     }
-    return { tests: done, stop };
+    return { tests: done.sort((a, b) => a.index - b.index).map((d) => d.result), stop };
   }
 
   async #check(test: RunRequest["tests"][number]): Promise<TestResult> {

@@ -28,7 +28,7 @@ export async function checkNext(source: WebFiles, tests: RunRequest["tests"], op
   const stage = slot === null ? await localStage(workRoot, nextRoom({ dir: folder, keep: ".next/cache" })) : await sandboxStage({ workRoot, slot }, nextRoom());
   let made: NextRun | null = null;
   try {
-    const built = await NextRun.make(source, options.chromium, { workRoot, slot }, stage);
+    const built = await NextRun.make(source, options.chromium, { workRoot, slot }, stage, slot === null);
     if ("errors" in built) return { compiled: false, compileOutput: built.errors };
     made = built;
     const first = await made.checks(tests, stop);

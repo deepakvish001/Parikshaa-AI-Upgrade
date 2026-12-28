@@ -88,17 +88,20 @@ export function nextErrors(output: string, dir = DIR): string {
 /** A project on a stage: built, then served. */
 export class NextSite {
   readonly #stage: Stage;
+  readonly #keeps: boolean;
   #program: Program | null = null;
   #exit: number | null | undefined;
   #address = "127.0.0.1";
   #log = "";
 
-  constructor(stage: Stage) {
+  /** `keeps`: the compiler's cache is wanted by a later build (check-next.ts), so it is written: a judge's, never read again, costs two seconds. */
+  constructor(stage: Stage, keeps = false) {
     this.#stage = stage;
+    this.#keeps = keeps;
   }
 
   #run(...args: string[]): Program {
-    const program = this.#stage.spawn(command(...args), envOf(this.#stage.dir, this.#stage.port));
+    const program = this.#stage.spawn(command(...args), { ...envOf(this.#stage.dir, this.#stage.port), ...(this.#keeps ? {} : { TURBO_ENGINE_READ_ONLY: "1" }) });
     program.child.stdin?.on("error", () => undefined).end();
     for (const stream of [program.child.stdout, program.child.stderr]) stream?.on("data", (chunk: Buffer) => (this.#log = (this.#log + chunk.toString("utf8")).slice(-MAX_LOG)));
     return program;
