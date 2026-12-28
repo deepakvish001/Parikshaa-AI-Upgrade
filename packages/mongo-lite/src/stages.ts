@@ -548,8 +548,17 @@ function group(spec: Val, ctx: Context): Stage {
   if (!isDoc(spec)) throw bad(15947, "a group's fields must be specified in an object");
   if (!Object.hasOwn(spec, "_id")) throw bad(15955, "a group specification must include an _id");
   const acc = accumulators(spec, ctx, "$group");
+  // A field of the key that a document lacks counts as null.
+  const plain = isDoc(spec["_id"]) && !Object.keys(spec["_id"])[0]?.startsWith("$");
   const id = compile(spec["_id"], ctx.scope);
-  return groupBy((_d, e) => id(e), acc, ctx);
+  const names = plain ? Object.keys(spec["_id"]) : [];
+  return groupBy((_d, e) => {
+    const v = id(e);
+    if (!names.some((k) => own(v, k) === undefined)) return v;
+    const out: Doc = {};
+    for (const k of names) put(out, k, own(v, k) ?? null);
+    return out;
+  }, acc, ctx);
 }
 
 function groupBy(id: (d: Doc, e: Env) => Val, acc: Accumulator[], ctx: Context): Stage {
@@ -616,7 +625,7 @@ function lookup(spec: Val, ctx: Context): Stage {
         const wanted = new Set<string>();
         const v = at(d, local);
         // A list on this side joins by each of its elements.
-        for (const x of Array.isArray(v) ? v : [v ?? null]) wanted.add(keyOf(x ?? null, ctx.collated?.key));
+        for (const x of Array.isArray(v) && v.length ? v : Array.isArray(v) ? [null] : [v ?? null]) wanted.add(keyOf(x ?? null, ctx.collated?.key));
         const hits = new Set<number>();
         for (const k of wanted) for (const i of index!.get(k) ?? []) hits.add(i);
         found = [...hits].sort((a, b) => a - b).map((i) => others[i]!);

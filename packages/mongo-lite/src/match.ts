@@ -2,7 +2,7 @@ import { MongoError, notHere } from "./errors.js";
 import { compileRegex, toRegExp } from "./regex.js";
 import { schemaMatcher } from "./schema.js";
 import {
-  type Collate, type Doc, type Val, compare, compareNumbers, isBinary, isDoc, isNumber, isRegex, own, rank, same, show, TYPE_NUMBERS, typeName,
+  type Collate, type Doc, type Val, compare, compareNumbers, isBinary, isDoc, isLong, isNumber, isRegex, own, rank, same, show, TYPE_NUMBERS, typeName,
 } from "./values.js";
 
 // A filter, as MongoDB reads one: `parse` turns it into a function of a document, or fails with the server's own error.
@@ -257,7 +257,7 @@ function leaf(op: string, v: Val, spec: Doc, options: MatchOptions): Test | unde
       const left = Math.trunc(Number(v[1]));
       if (!Number.isFinite(by) || !Number.isFinite(left)) throw bad("malformed mod, divisor value is invalid :: caused by :: Unable to coerce NaN/Inf to integral type");
       if (by === 0) throw bad("divisor cannot be 0");
-      return (x) => isNumber(x) && Number.isFinite(Number(x)) && Math.trunc(Number(x)) % by === left;
+      return (x) => (isLong(x) ? Number(x.toBigInt() % BigInt(by)) === left : isNumber(x) && Number.isFinite(Number(x)) && Math.trunc(Number(x)) % by === left);
     }
     case "$bitsAllSet": case "$bitsAnySet": case "$bitsAllClear": case "$bitsAnyClear":
       return bits(op, v);
@@ -337,11 +337,8 @@ function elemMatch(v: Val, options: MatchOptions): (list: Val[], seen?: Seen) =>
   const ofValues = isOperators(v) && !["$and", "$or", "$nor", "$expr", "$where", "$jsonSchema"].includes(first!);
   let test: Match;
   if (ofValues) {
-    const parts = operators(["v"], v, options);
-    test = (x) => parts.every((m) => m({ v: x }));
-    // An element that is an array is one value here, not the values in it.
-    const direct = test;
-    test = (x) => (Array.isArray(x) ? parts.every((m) => m({ v: [x] })) || direct(x) : direct(x));
+    // Of the element itself: a list in the list is one value here, not the values in it.
+    test = allOf(operators([], v, options));
   } else {
     const inner = parse(v, options);
     test = (x) => (isDoc(x) || Array.isArray(x)) && inner(Array.isArray(x) ? { ...x } : x);

@@ -1,7 +1,7 @@
 # mongo-lite
 
 A small in-memory database that the official MongoDB driver talks to as to any server, for Code Studio's MongoDB problems
-([WEB-STUDIO.md](../../docs/learn/WEB-STUDIO.md), part three). Our own code, on `bson` (Apache 2.0) and `mingo` (MIT). Nothing of MongoDB's server is in it.
+([WEB-STUDIO.md](../../docs/learn/WEB-STUDIO.md), part three). Our own code; the one library in it is `bson` (Apache 2.0). Nothing of MongoDB's server is in it.
 
 ## Start it
 
