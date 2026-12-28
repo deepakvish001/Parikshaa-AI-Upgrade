@@ -1,0 +1,998 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-lost-phone-evening",
+  "version": 1,
+  "title": "The evening of the lost phone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "ending-sessions",
+      "one-use",
+      "race"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own clinic, API, files, checks and editorial; the common idea of ending sessions after a reset is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Reset links and codes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A new password stops the next login. Which thing in the store lets the phone go on without ever asking for a password?",
+    "Two requests with the same link can both ask \"is it there?\" before either of them has removed it. Look through `store.js` for a function that asks and removes in one step.",
+    "In `/forgot`, clear away what this person still has open before you keep the new link. In `/reset`: take the link, look at its end, set the password, then end every session with this person's number, and answer only when all of that is done."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser",
+      "zod"
+    ],
+    "env": {
+      "SITE_URL": "https://neemtreeclinic.example"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reset.js",
+        "content": {
+          "$file": "start/reset.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reset.js",
+      "content": {
+        "$file": "reference/reset.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-this-browser",
+      "why": "Ends only the session of the browser that sends the reset: the lost phone stays logged in.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/only-this-browser/reset.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "find-then-remove",
+      "why": "Looks for the link and removes it in two steps, so two requests at once both use it.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/find-then-remove/reset.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "older-link-lives",
+      "why": "Keeps a new link beside the older one, so the link in the older letter still works.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/older-link-lives/reset.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "everybody-out",
+      "why": "Ends the sessions of all people, not only of the one with the new password.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/everybody-out/reset.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "phone-is-out",
+      "hidden": false,
+      "title": {
+        "en": "After the reset the phone is logged out",
+        "hg": "Reset ke baad phone logout hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          },
+          "save": {
+            "desk": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "neem-tree-at-noon"
+          },
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The lost phone is still logged in after the reset.",
+            "hg": "Reset ke baad bhi khoya hua phone login hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "neem-tree-at-noon"
+          },
+          "save": {
+            "again": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{again}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.email",
+          "is": "farida@post.example"
+        }
+      ]
+    },
+    {
+      "id": "newest-link",
+      "hidden": false,
+      "title": {
+        "en": "A new link ends the older one",
+        "hg": "Naya link purane ko khatam karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "older": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "newer": "$[-1].token"
+          }
+        },
+        {
+          "expect": "json",
+          "count": 2
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].token",
+          "not": "{{older}}"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{older}}",
+            "password": "from-the-older-one"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{newer}}",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "works-once",
+      "hidden": false,
+      "title": {
+        "en": "A link works once, for 15 minutes",
+        "hg": "Link ek baar, 15 minute tak"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "joseph@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 899
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "too-short"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "first-new-password"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "second-new-password"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "first-new-password"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "same-moment",
+      "hidden": true,
+      "title": {
+        "en": "The same link three times at the same moment",
+        "hg": "Wahi link ek hi pal me teen baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "joseph@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/reset",
+              "json": {
+                "token": "{{t}}",
+                "password": "door-by-the-lake"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/reset",
+              "json": {
+                "token": "{{t}}",
+                "password": "door-by-the-well"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/reset",
+              "json": {
+                "token": "{{t}}",
+                "password": "door-by-the-road"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "times": 1,
+          "say": {
+            "en": "One link sent three times at once must change the password once: exactly one request gets 204.",
+            "hg": "Ek link ek saath teen baar aaye to password ek hi baar badle: theek ek request ko 204 milta hai."
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "times": 2
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "others-stay",
+      "hidden": true,
+      "title": {
+        "en": "Other people notice nothing",
+        "hg": "Doosron ko kuch pata nahi chalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          },
+          "save": {
+            "joseph": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          },
+          "save": {
+            "farida": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "joseph@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "his": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "hers": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{hers}}",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{farida}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{joseph}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Farida's reset has logged Joseph out.",
+            "hg": "Farida ke reset ne Joseph ko logout kar diya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Joseph D'Souza"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{his}}",
+            "password": "rain-on-the-pitch"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "say": {
+            "en": "Joseph's own link has stopped working because of Farida.",
+            "hg": "Joseph ka apna link Farida ki wajah se band ho gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{joseph}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "refused-reset",
+      "hidden": true,
+      "title": {
+        "en": "A reset that is refused ends no session",
+        "hg": "Jo reset mana hua, wo koi session khatam nahi karta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          },
+          "save": {
+            "one": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          },
+          "save": {
+            "two": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          },
+          "save": {
+            "three": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "nine-char"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{one}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 901
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{two}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "neem-tree",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{three}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "next": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{next}}",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{one}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{two}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{three}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone khone wali shaam",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Naya password agla login rokta hai. Store me wo kaun si cheez hai jo phone ko bina password poochhe chalne deti hai?",
+        "Ek hi link wali do requests dono pehle poochh sakti hain \"hai kya?\", isse pehle ki koi use hataaye. `store.js` me wo function dhoondho jo poochhna aur hatana ek hi kadam me karta hai.",
+        "`/forgot` me naya link rakhne se pehle is insaan ke khule links saaf karo. `/reset` me: link lo, uska ant dekho, password badlo, phir is insaan ke number wala har session khatam karo, aur sab ho jaane par hi jawab do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
