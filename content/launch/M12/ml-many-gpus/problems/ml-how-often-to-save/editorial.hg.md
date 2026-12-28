@@ -23,7 +23,7 @@ Job 1 mein slowdown ki dhalaan 9.34 hours par zero hai; 100 / 9.34 = 10.7 hai, a
 
 ### Example 1: save 6, fail 10
 
-c = 0.6 ke saath 1 − y = e^(−y − 0.6) chahiye. y = 0.7 par dono taraf 0.3 aur 0.273 hain; 0.8 par 0.2 aur 0.247. Root lagbhag 0.74 hai, isliye gap 7.4 hours. Root wala rule 11 deta hai, dedh guna lamba.
+c = 0.6 ke saath $1 - y = e^{-y - 0.6}$ chahiye. y = 0.7 par dono taraf 0.3 aur 0.273 hain; 0.8 par 0.2 aur 0.247. Root lagbhag 0.74 hai, isliye gap 7.4 hours. Root wala rule 11 deta hai, dedh guna lamba.
 
 **Kyun ye example?** Yahan ek save failure time ke aadhe se zyada leta hai, isliye chhota rule toot jaata hai.
 
@@ -33,7 +33,7 @@ Baareek grid par bahut saare gaps aazmao. Chhah sahi digits ke liye har job par 
 
 ### Optimal
 
-s hours ka piece e^(−s/fail) chance se bachta hai. Average e^(s/fail) − 1 failures pehle aate hain, aur chalne ka time aur restarts milkar E = (fail + restart)(e^(s/fail) − 1) dete hain. Pehla factor sabse achhe gap ko nahi hilaata. E/x ki dhalaan zero rakhne par 1 − y = e^(−y − c) bachta hai. Ise saare jobs ke liye ek saath solve karo. `n` pieces ke kharch mein ek hi ghaati hai, isliye work / gap ke aas paas ke do whole numbers compare karo.
+s hours ka piece $e^{-s/\text{fail}}$ chance se bachta hai. Average $e^{s/\text{fail}} - 1$ failures pehle aate hain, aur chalne ka time aur restarts milkar $E = (\text{fail} + \text{restart})(e^{s/\text{fail}} - 1)$ dete hain. Pehla factor sabse achhe gap ko nahi hilaata. E/x ki dhalaan zero rakhne par $1 - y = e^{-y - c}$ bachta hai. Ise saare jobs ke liye ek saath solve karo. `n` pieces ke kharch mein ek hi ghaati hai, isliye work / gap ke aas paas ke do whole numbers compare karo.
 
 ## Code likho
 

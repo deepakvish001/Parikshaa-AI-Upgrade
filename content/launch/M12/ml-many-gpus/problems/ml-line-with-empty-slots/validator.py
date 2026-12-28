@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
     S, m = ints(2, 1, 50000)
-    need(S <= 300, "at most 300 sheds")
+    need(S <= 450, "at most 450 sheds")
     total += m
     ints(m, 1, 1000)
     ints(S, 0, 1000000)

@@ -4,13 +4,14 @@ Step $k = 1, 2, \ldots, K$ mein har shed ke paas **saare** `N` weights ka apna g
 
 1. Shed `p` har shed ke gradient ki slice `p` jama karta hai aur `P` sheds ka seedha mean leta hai.
 2. Sheds **poore** mean gradient ki length $G$ nikaalte hain. $G$ agar `clip` se bada hai, to mean gradient ko $\text{clip} / G$ se guna kiya jaata hai.
-3. Shed `p` scaled gradient $g$ se apni slice update karta hai; $m$ aur $v$ 0 se shuru hote hain:
+3. Shed `p` scaled gradient $g$ se apni slice update karta hai, neeche wale rule se.
+4. Har shed ko `w` ki saari nayi slices milti hain.
+
+Step 3 ka rule Adam hai; notes $m$ aur $v$ 0 se shuru hote hain:
 
 $$m = \beta_1 m + (1 - \beta_1) g, \quad v = \beta_2 v + (1 - \beta_2) g^2$$
 
 $$w = w - \eta \cdot \frac{m / (1 - \beta_1^k)}{\sqrt{v / (1 - \beta_2^k)} + \epsilon}$$
-
-4. Har shed ko `w` ki saari nayi slices milti hain.
 
 Numbers seedhe shed se shed jaate hain, kabhi teesre ke raaste nahi. Ek step mein shed `p` bhejta hai: har doosre shed ko, apne gradient ki us shed wali slice; har doosre shed ko, step 2 ke liye **ek** number; aur har doosre shed ko, `w` ki apni nayi slice.
 

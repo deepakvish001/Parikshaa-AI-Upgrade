@@ -46,7 +46,7 @@ Input padho, `train_in_slices` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(K * P * N) hai aur extra space O(N / P) of notes in each shed hai.
+Time complexity O(K * P * N) hai aur extra space har shed mein O(N / P) notes hai.
 
 Aam galti: Har slice ko, ya har shed ke gradient ko, uski apni length se clip karna.
 
