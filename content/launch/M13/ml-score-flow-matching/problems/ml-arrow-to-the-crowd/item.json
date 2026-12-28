@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-arrow-to-the-crowd",
+  "version": 1,
+  "title": "The arrow back to the crowd",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "score-function",
+      "gaussian"
+    ],
+    "patterns": [
+      "linear-solve",
+      "log-determinant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the score, the gradient of a Gaussian's log density.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Score and flow matching",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n d`. Then come one line with the `d` numbers of `mu`, `d` lines with the rows of `cov`, and `n` lines with the points.",
+  "output_format": "For every point one line: its log density, then the `d` numbers of its arrow, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 60`\n- `the sum of n * d over all cases ≤ 20000`\n- `every number is between -1000000 and 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n * d is at most 20000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "mu",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "cov",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one point and one dimension.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-the-determinant.py"
+      },
+      "expect": "WA",
+      "why": "Forms the determinant and takes its log afterwards, so it is 0 or infinite in many dimensions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-variance-only.py"
+      },
+      "expect": "WA",
+      "why": "Divides each coordinate by its own variance and ignores how the coordinates move together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reshape-for-transpose.py"
+      },
+      "expect": "WA",
+      "why": "Turns the solution back with a reshape in place of a transpose, which mixes the numbers of different points."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n1 2\n2 1\n1 2\n3 3\n1 2\n",
+          "expected": "-3.387183 -1.000000 0.000000\n-2.387183 0.000000 0.000000\n",
+          "explanation": "The first point is (2, 1) away from the centre, yet its arrow points straight left: a grain further up is likely to be further right too. At the centre the arrow is zero."
+        },
+        {
+          "input": "1\n1 1\n0\n4\n-6\n",
+          "expected": "-6.112086 1.500000\n",
+          "explanation": "In one dimension the arrow is the distance 6 back to the centre divided by the variance 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n3\n0.25\n3\n",
+          "note": "one number at the centre"
+        },
+        {
+          "input": "1\n1 1\n0\n1\n1\n",
+          "note": "one number, one step away"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n0.5 -0.5\n0.000001 0\n0 0.000004\n0.501 -0.499\n0.5 -0.503\n",
+          "note": "very small spread"
+        },
+        {
+          "input": "1\n2 2\n1000 -1000\n1000000 200000\n200000 900000\n3000 -4000\n1000 -1000\n",
+          "note": "very large spread"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0 1 2\n2 0.5 0\n0.5 1 -0.3\n0 -0.3 3\n1 1 1\n-2 0 4\n0 5 2\n",
+          "note": "as many points as dimensions, so a wrong axis still fits"
+        },
+        {
+          "input": "1\n1 4\n0 0 0 0\n1 0.5 0.2 0\n0.5 2 0 0.1\n0.2 0 1 0\n0 0.1 0 4\n1 -1 2 -2\n",
+          "note": "one row, four columns"
+        },
+        {
+          "input": "1\n5 1\n-1\n9\n-1\n2\n5\n-4\n0\n",
+          "note": "one column, five points"
+        },
+        {
+          "input": "1\n3 2\n0 0\n1 0.99\n0.99 1\n1 1\n1 -1\n0.1 0\n",
+          "note": "strongly tied directions"
+        },
+        {
+          "input": "1\n4 2\n1 1\n1 -0.5\n-0.5 2\n2 2\n2 2\n0 3\n1 1\n",
+          "note": "equal points and a negative link"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          5,
+          2,
+          "line"
+        ],
+        [
+          14,
+          30,
+          3,
+          5,
+          "line"
+        ],
+        [
+          15,
+          30,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          7,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          10,
+          40,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          30,
+          60,
+          "tiny"
+        ],
+        [
+          32,
+          2,
+          30,
+          60,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Take the log of the density first. Which of its parts still depend on the point, and what is the gradient of a quadratic form with a symmetric matrix?",
+    "The arrow is minus the covariance's inverse times the distance from the centre. You never need the inverse itself: you need the solution of one linear system for each point.",
+    "Solve for all points at once, with the points as columns. The same solutions give the quadratic form, and there is a routine that returns the log of a determinant without the determinant."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d^3)",
+      "space": "O(d^2)",
+      "summary": "For every point run Gaussian elimination by hand on the covariance and that point's distance, and add up the logs of the pivots."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d^3 + n d^2)",
+      "space": "O(n d + d^2)",
+      "summary": "One linear solve with all the distances as columns gives every arrow; the same solutions give the quadratic form, and the log-determinant comes from a routine that never forms the determinant."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tilted cloud drawn as two rings, eight grains around it and the arrow of each. The slider changes how the two directions move together; the arrows turn away from the straight way to the centre.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rho","kind":"slider","label":{"en":"Link of x1 and x2","hi-Latn":"x1 aur x2 ka link"},"values":["-0.8","-0.6","-0.4","-0.2","0","0.2","0.4","0.6","0.8"],"start":4}],"marks":[{"type":"line","points":[[1,-0.8],[0.9914,-0.7148],[0.9659,-0.6174],[0.9239,-0.5095],[0.866,-0.3928],[0.7934,-0.2694],[0.7071,-0.1414],[0.6088,-0.011],[0.5,0.1196],[0.3827,0.2482],[0.2588,0.3725],[0.1305,0.4904],[6.123e-17,0.6],[-0.1305,0.6993],[-0.2588,0.7866],[-0.3827,0.8605],[-0.5,0.9196],[-0.6088,0.963],[-0.7071,0.9899],[-0.7934,0.9999],[-0.866,0.9928],[-0.9239,0.9687],[-0.9659,0.928],[-0.9914,0.8715],[-1,0.8],[-0.9914,0.7148],[-0.9659,0.6174],[-0.9239,0.5095],[-0.866,0.3928],[-0.7934,0.2694],[-0.7071,0.1414],[-0.6088,0.011],[-0.5,-0.1196],[-0.3827,-0.2482],[-0.2588,-0.3725],[-0.1305,-0.4904],[-1.837e-16,-0.6],[0.1305,-0.6993],[0.2588,-0.7866],[0.3827,-0.8605],[0.5,-0.9196],[0.6088,-0.963],[0.7071,-0.9899],[0.7934,-0.9999],[0.866,-0.9928],[0.9239,-0.9687],[0.9659,-0.928],[0.9914,-0.8715],[1,-0.8]],"tone":"mute"},{"type":"line","points":[[2,-1.6],[1.983,-1.43],[1.932,-1.235],[1.848,-1.019],[1.732,-0.7856],[1.587,-0.5389],[1.414,-0.2828],[1.218,-0.02199],[1,0.2392],[0.7654,0.4964],[0.5176,0.745],[0.2611,0.9809],[1.225e-16,1.2],[-0.2611,1.399],[-0.5176,1.573],[-0.7654,1.721],[-1,1.839],[-1.218,1.926],[-1.414,1.98],[-1.587,2],[-1.732,1.986],[-1.848,1.937],[-1.932,1.856],[-1.983,1.743],[-2,1.6],[-1.983,1.43],[-1.932,1.235],[-1.848,1.019],[-1.732,0.7856],[-1.587,0.5389],[-1.414,0.2828],[-1.218,0.02199],[-1,-0.2392],[-0.7654,-0.4964],[-0.5176,-0.745],[-0.2611,-0.9809],[-3.674e-16,-1.2],[0.2611,-1.399],[0.5176,-1.573],[0.7654,-1.721],[1,-1.839],[1.218,-1.926],[1.414,-1.98],[1.587,-2],[1.732,-1.986],[1.848,-1.937],[1.932,-1.856],[1.983,-1.743],[2,-1.6]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[1.911,0.591,0,0]],"tone":"third","dashed":true},{"type":"dots","points":[[0,0]],"tone":"mute"},{"type":"dots","points":[[0.9331,1.769],[-0.591,1.911],[-1.769,0.9331],[-1.911,-0.591],[-0.9331,-1.769],[0.591,-1.911],[1.769,-0.9331]],"tone":"second"},{"type":"dots","points":[[1.911,0.591]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.9331,1.769,-0.1758,0.5811],[-0.591,1.911,-1.034,1.232],[-1.769,0.9331,-1.286,1.161],[-1.911,-0.591,-0.7851,0.4099],[-0.9331,-1.769,0.1758,-0.5811],[0.591,-1.911,1.034,-1.232],[1.769,-0.9331,1.286,-1.161]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,0.7851,-0.4099]],"tone":"main"},{"type":"line","points":[[1,-0.6],[0.9914,-0.4904],[0.9659,-0.3725],[0.9239,-0.2482],[0.866,-0.1196],[0.7934,0.011],[0.7071,0.1414],[0.6088,0.2694],[0.5,0.3928],[0.3827,0.5095],[0.2588,0.6174],[0.1305,0.7148],[6.123e-17,0.8],[-0.1305,0.8715],[-0.2588,0.928],[-0.3827,0.9687],[-0.5,0.9928],[-0.6088,0.9999],[-0.7071,0.9899],[-0.7934,0.963],[-0.866,0.9196],[-0.9239,0.8605],[-0.9659,0.7866],[-0.9914,0.6993],[-1,0.6],[-0.9914,0.4904],[-0.9659,0.3725],[-0.9239,0.2482],[-0.866,0.1196],[-0.7934,-0.011],[-0.7071,-0.1414],[-0.6088,-0.2694],[-0.5,-0.3928],[-0.3827,-0.5095],[-0.2588,-0.6174],[-0.1305,-0.7148],[-1.837e-16,-0.8],[0.1305,-0.8715],[0.2588,-0.928],[0.3827,-0.9687],[0.5,-0.9928],[0.6088,-0.9999],[0.7071,-0.9899],[0.7934,-0.963],[0.866,-0.9196],[0.9239,-0.8605],[0.9659,-0.7866],[0.9914,-0.6993],[1,-0.6]],"tone":"mute"},{"type":"line","points":[[2,-1.2],[1.983,-0.9809],[1.932,-0.745],[1.848,-0.4964],[1.732,-0.2392],[1.587,0.02199],[1.414,0.2828],[1.218,0.5389],[1,0.7856],[0.7654,1.019],[0.5176,1.235],[0.2611,1.43],[1.225e-16,1.6],[-0.2611,1.743],[-0.5176,1.856],[-0.7654,1.937],[-1,1.986],[-1.218,2],[-1.414,1.98],[-1.587,1.926],[-1.732,1.839],[-1.848,1.721],[-1.932,1.573],[-1.983,1.399],[-2,1.2],[-1.983,0.9809],[-1.932,0.745],[-1.848,0.4964],[-1.732,0.2392],[-1.587,-0.02199],[-1.414,-0.2828],[-1.218,-0.5389],[-1,-0.7856],[-0.7654,-1.019],[-0.5176,-1.235],[-0.2611,-1.43],[-3.674e-16,-1.6],[0.2611,-1.743],[0.5176,-1.856],[0.7654,-1.937],[1,-1.986],[1.218,-2],[1.414,-1.98],[1.587,-1.926],[1.732,-1.839],[1.848,-1.721],[1.932,-1.573],[1.983,-1.399],[2,-1.2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9331,1.769,0.4033,1.15],[-0.591,1.911,-0.7386,1.497],[-1.769,0.9331,-1.448,0.9672],[-1.911,-0.591,-1.309,-0.1295],[-0.9331,-1.769,-0.4033,-1.15],[0.591,-1.911,0.7386,-1.497],[1.769,-0.9331,1.448,-0.9672]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,1.309,0.1295]],"tone":"main"},{"type":"line","points":[[1,-0.4],[0.9914,-0.2769],[0.9659,-0.1492],[0.9239,-0.01882],[0.866,0.1118],[0.7934,0.2406],[0.7071,0.3652],[0.6088,0.4836],[0.5,0.5937],[0.3827,0.6937],[0.2588,0.7818],[0.1305,0.8565],[6.123e-17,0.9165],[-0.1305,0.9609],[-0.2588,0.9888],[-0.3827,0.9998],[-0.5,0.9937],[-0.6088,0.9706],[-0.7071,0.9309],[-0.7934,0.8753],[-0.866,0.8047],[-0.9239,0.7203],[-0.9659,0.6236],[-0.9914,0.5162],[-1,0.4],[-0.9914,0.2769],[-0.9659,0.1492],[-0.9239,0.01882],[-0.866,-0.1118],[-0.7934,-0.2406],[-0.7071,-0.3652],[-0.6088,-0.4836],[-0.5,-0.5937],[-0.3827,-0.6937],[-0.2588,-0.7818],[-0.1305,-0.8565],[-1.837e-16,-0.9165],[0.1305,-0.9609],[0.2588,-0.9888],[0.3827,-0.9998],[0.5,-0.9937],[0.6088,-0.9706],[0.7071,-0.9309],[0.7934,-0.8753],[0.866,-0.8047],[0.9239,-0.7203],[0.9659,-0.6236],[0.9914,-0.5162],[1,-0.4]],"tone":"mute"},{"type":"line","points":[[2,-0.8],[1.983,-0.5539],[1.932,-0.2983],[1.848,-0.03763],[1.732,0.2237],[1.587,0.4812],[1.414,0.7305],[1.218,0.9672],[1,1.187],[0.7654,1.387],[0.5176,1.564],[0.2611,1.713],[1.225e-16,1.833],[-0.2611,1.922],[-0.5176,1.978],[-0.7654,2],[-1,1.987],[-1.218,1.941],[-1.414,1.862],[-1.587,1.751],[-1.732,1.609],[-1.848,1.441],[-1.932,1.247],[-1.983,1.032],[-2,0.8],[-1.983,0.5539],[-1.932,0.2983],[-1.848,0.03763],[-1.732,-0.2237],[-1.587,-0.4812],[-1.414,-0.7305],[-1.218,-0.9672],[-1,-1.187],[-0.7654,-1.387],[-0.5176,-1.564],[-0.2611,-1.713],[-3.674e-16,-1.833],[0.2611,-1.922],[0.5176,-1.978],[0.7654,-2],[1,-1.987],[1.218,-1.941],[1.414,-1.862],[1.587,-1.751],[1.732,-1.609],[1.848,-1.441],[1.932,-1.247],[1.983,-1.032],[2,-0.8]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9331,1.769,0.6011,1.335],[-0.591,1.911,-0.6261,1.572],[-1.769,0.9331,-1.487,0.8875],[-1.911,-0.591,-1.476,-0.3168],[-0.9331,-1.769,-0.6011,-1.335],[0.591,-1.911,0.6261,-1.572],[1.769,-0.9331,1.487,-0.8875]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,1.476,0.3168]],"tone":"main"},{"type":"line","points":[[1,-0.2],[0.9914,-0.0704],[0.9659,0.0604],[0.9239,0.1902],[0.866,0.3167],[0.7934,0.4378],[0.7071,0.5514],[0.6088,0.6556],[0.5,0.7485],[0.3827,0.8287],[0.2588,0.8946],[0.1305,0.9453],[6.123e-17,0.9798],[-0.1305,0.9975],[-0.2588,0.9982],[-0.3827,0.9818],[-0.5,0.9485],[-0.6088,0.8991],[-0.7071,0.8342],[-0.7934,0.7551],[-0.866,0.6631],[-0.9239,0.5597],[-0.9659,0.4468],[-0.9914,0.3262],[-1,0.2],[-0.9914,0.0704],[-0.9659,-0.0604],[-0.9239,-0.1902],[-0.866,-0.3167],[-0.7934,-0.4378],[-0.7071,-0.5514],[-0.6088,-0.6556],[-0.5,-0.7485],[-0.3827,-0.8287],[-0.2588,-0.8946],[-0.1305,-0.9453],[-1.837e-16,-0.9798],[0.1305,-0.9975],[0.2588,-0.9982],[0.3827,-0.9818],[0.5,-0.9485],[0.6088,-0.8991],[0.7071,-0.8342],[0.7934,-0.7551],[0.866,-0.6631],[0.9239,-0.5597],[0.9659,-0.4468],[0.9914,-0.3262],[1,-0.2]],"tone":"mute"},{"type":"line","points":[[2,-0.4],[1.983,-0.1408],[1.932,0.1208],[1.848,0.3804],[1.732,0.6334],[1.587,0.8756],[1.414,1.103],[1.218,1.311],[1,1.497],[0.7654,1.657],[0.5176,1.789],[0.2611,1.891],[1.225e-16,1.96],[-0.2611,1.995],[-0.5176,1.996],[-0.7654,1.964],[-1,1.897],[-1.218,1.798],[-1.414,1.668],[-1.587,1.51],[-1.732,1.326],[-1.848,1.119],[-1.932,0.8936],[-1.983,0.6524],[-2,0.4],[-1.983,0.1408],[-1.932,-0.1208],[-1.848,-0.3804],[-1.732,-0.6334],[-1.587,-0.8756],[-1.414,-1.103],[-1.218,-1.311],[-1,-1.497],[-0.7654,-1.657],[-0.5176,-1.789],[-0.2611,-1.891],[-3.674e-16,-1.96],[0.2611,-1.995],[0.5176,-1.996],[0.7654,-1.964],[1,-1.897],[1.218,-1.798],[1.414,-1.668],[1.587,-1.51],[1.732,-1.326],[1.848,-1.119],[1.932,-0.8936],[1.983,-0.6524],[2,-0.4]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9331,1.769,0.7052,1.423],[-0.591,1.911,-0.554,1.593],[-1.769,0.9331,-1.489,0.8305],[-1.911,-0.591,-1.551,-0.4187],[-0.9331,-1.769,-0.7052,-1.423],[0.591,-1.911,0.554,-1.593],[1.769,-0.9331,1.489,-0.8305]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,1.551,0.4187]],"tone":"main"},{"type":"line","points":[[1,0],[0.9914,0.1305],[0.9659,0.2588],[0.9239,0.3827],[0.866,0.5],[0.7934,0.6088],[0.7071,0.7071],[0.6088,0.7934],[0.5,0.866],[0.3827,0.9239],[0.2588,0.9659],[0.1305,0.9914],[6.123e-17,1],[-0.1305,0.9914],[-0.2588,0.9659],[-0.3827,0.9239],[-0.5,0.866],[-0.6088,0.7934],[-0.7071,0.7071],[-0.7934,0.6088],[-0.866,0.5],[-0.9239,0.3827],[-0.9659,0.2588],[-0.9914,0.1305],[-1,1.225e-16],[-0.9914,-0.1305],[-0.9659,-0.2588],[-0.9239,-0.3827],[-0.866,-0.5],[-0.7934,-0.6088],[-0.7071,-0.7071],[-0.6088,-0.7934],[-0.5,-0.866],[-0.3827,-0.9239],[-0.2588,-0.9659],[-0.1305,-0.9914],[-1.837e-16,-1],[0.1305,-0.9914],[0.2588,-0.9659],[0.3827,-0.9239],[0.5,-0.866],[0.6088,-0.7934],[0.7071,-0.7071],[0.7934,-0.6088],[0.866,-0.5],[0.9239,-0.3827],[0.9659,-0.2588],[0.9914,-0.1305],[1,-2.449e-16]],"tone":"mute"},{"type":"line","points":[[2,0],[1.983,0.2611],[1.932,0.5176],[1.848,0.7654],[1.732,1],[1.587,1.218],[1.414,1.414],[1.218,1.587],[1,1.732],[0.7654,1.848],[0.5176,1.932],[0.2611,1.983],[1.225e-16,2],[-0.2611,1.983],[-0.5176,1.932],[-0.7654,1.848],[-1,1.732],[-1.218,1.587],[-1.414,1.414],[-1.587,1.218],[-1.732,1],[-1.848,0.7654],[-1.932,0.5176],[-1.983,0.2611],[-2,2.449e-16],[-1.983,-0.2611],[-1.932,-0.5176],[-1.848,-0.7654],[-1.732,-1],[-1.587,-1.218],[-1.414,-1.414],[-1.218,-1.587],[-1,-1.732],[-0.7654,-1.848],[-0.5176,-1.932],[-0.2611,-1.983],[-3.674e-16,-2],[0.2611,-1.983],[0.5176,-1.932],[0.7654,-1.848],[1,-1.732],[1.218,-1.587],[1.414,-1.414],[1.587,-1.218],[1.732,-1],[1.848,-0.7654],[1.932,-0.5176],[1.983,-0.2611],[2,-4.899e-16]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9331,1.769,0.7745,1.468],[-0.591,1.911,-0.4906,1.586],[-1.769,0.9331,-1.468,0.7745],[-1.911,-0.591,-1.586,-0.4906],[-0.9331,-1.769,-0.7745,-1.468],[0.591,-1.911,0.4906,-1.586],[1.769,-0.9331,1.468,-0.7745]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,1.586,0.4906]],"tone":"main"},{"type":"line","points":[[1,0.2],[0.9914,0.3262],[0.9659,0.4468],[0.9239,0.5597],[0.866,0.6631],[0.7934,0.7551],[0.7071,0.8342],[0.6088,0.8991],[0.5,0.9485],[0.3827,0.9818],[0.2588,0.9982],[0.1305,0.9975],[6.123e-17,0.9798],[-0.1305,0.9453],[-0.2588,0.8946],[-0.3827,0.8287],[-0.5,0.7485],[-0.6088,0.6556],[-0.7071,0.5514],[-0.7934,0.4378],[-0.866,0.3167],[-0.9239,0.1902],[-0.9659,0.0604],[-0.9914,-0.0704],[-1,-0.2],[-0.9914,-0.3262],[-0.9659,-0.4468],[-0.9239,-0.5597],[-0.866,-0.6631],[-0.7934,-0.7551],[-0.7071,-0.8342],[-0.6088,-0.8991],[-0.5,-0.9485],[-0.3827,-0.9818],[-0.2588,-0.9982],[-0.1305,-0.9975],[-1.837e-16,-0.9798],[0.1305,-0.9453],[0.2588,-0.8946],[0.3827,-0.8287],[0.5,-0.7485],[0.6088,-0.6556],[0.7071,-0.5514],[0.7934,-0.4378],[0.866,-0.3167],[0.9239,-0.1902],[0.9659,-0.0604],[0.9914,0.0704],[1,0.2]],"tone":"mute"},{"type":"line","points":[[2,0.4],[1.983,0.6524],[1.932,0.8936],[1.848,1.119],[1.732,1.326],[1.587,1.51],[1.414,1.668],[1.218,1.798],[1,1.897],[0.7654,1.964],[0.5176,1.996],[0.2611,1.995],[1.225e-16,1.96],[-0.2611,1.891],[-0.5176,1.789],[-0.7654,1.657],[-1,1.497],[-1.218,1.311],[-1.414,1.103],[-1.587,0.8756],[-1.732,0.6334],[-1.848,0.3804],[-1.932,0.1208],[-1.983,-0.1408],[-2,-0.4],[-1.983,-0.6524],[-1.932,-0.8936],[-1.848,-1.119],[-1.732,-1.326],[-1.587,-1.51],[-1.414,-1.668],[-1.218,-1.798],[-1,-1.897],[-0.7654,-1.964],[-0.5176,-1.996],[-0.2611,-1.995],[-3.674e-16,-1.96],[0.2611,-1.891],[0.5176,-1.789],[0.7654,-1.657],[1,-1.497],[1.218,-1.311],[1.414,-1.103],[1.587,-0.8756],[1.732,-0.6334],[1.848,-0.3804],[1.932,-0.1208],[1.983,0.1408],[2,0.4]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9331,1.769,0.8305,1.489],[-0.591,1.911,-0.4187,1.551],[-1.769,0.9331,-1.423,0.7052],[-1.911,-0.591,-1.593,-0.554],[-0.9331,-1.769,-0.8305,-1.489],[0.591,-1.911,0.4187,-1.551],[1.769,-0.9331,1.423,-0.7052]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,1.593,0.554]],"tone":"main"},{"type":"line","points":[[1,0.4],[0.9914,0.5162],[0.9659,0.6236],[0.9239,0.7203],[0.866,0.8047],[0.7934,0.8753],[0.7071,0.9309],[0.6088,0.9706],[0.5,0.9937],[0.3827,0.9998],[0.2588,0.9888],[0.1305,0.9609],[6.123e-17,0.9165],[-0.1305,0.8565],[-0.2588,0.7818],[-0.3827,0.6937],[-0.5,0.5937],[-0.6088,0.4836],[-0.7071,0.3652],[-0.7934,0.2406],[-0.866,0.1118],[-0.9239,-0.01882],[-0.9659,-0.1492],[-0.9914,-0.2769],[-1,-0.4],[-0.9914,-0.5162],[-0.9659,-0.6236],[-0.9239,-0.7203],[-0.866,-0.8047],[-0.7934,-0.8753],[-0.7071,-0.9309],[-0.6088,-0.9706],[-0.5,-0.9937],[-0.3827,-0.9998],[-0.2588,-0.9888],[-0.1305,-0.9609],[-1.837e-16,-0.9165],[0.1305,-0.8565],[0.2588,-0.7818],[0.3827,-0.6937],[0.5,-0.5937],[0.6088,-0.4836],[0.7071,-0.3652],[0.7934,-0.2406],[0.866,-0.1118],[0.9239,0.01882],[0.9659,0.1492],[0.9914,0.2769],[1,0.4]],"tone":"mute"},{"type":"line","points":[[2,0.8],[1.983,1.032],[1.932,1.247],[1.848,1.441],[1.732,1.609],[1.587,1.751],[1.414,1.862],[1.218,1.941],[1,1.987],[0.7654,2],[0.5176,1.978],[0.2611,1.922],[1.225e-16,1.833],[-0.2611,1.713],[-0.5176,1.564],[-0.7654,1.387],[-1,1.187],[-1.218,0.9672],[-1.414,0.7305],[-1.587,0.4812],[-1.732,0.2237],[-1.848,-0.03763],[-1.932,-0.2983],[-1.983,-0.5539],[-2,-0.8],[-1.983,-1.032],[-1.932,-1.247],[-1.848,-1.441],[-1.732,-1.609],[-1.587,-1.751],[-1.414,-1.862],[-1.218,-1.941],[-1,-1.987],[-0.7654,-2],[-0.5176,-1.978],[-0.2611,-1.922],[-3.674e-16,-1.833],[0.2611,-1.713],[0.5176,-1.564],[0.7654,-1.387],[1,-1.187],[1.218,-0.9672],[1.414,-0.7305],[1.587,-0.4812],[1.732,-0.2237],[1.848,0.03763],[1.932,0.2983],[1.983,0.5539],[2,0.8]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9331,1.769,0.8875,1.487],[-0.591,1.911,-0.3168,1.476],[-1.769,0.9331,-1.335,0.6011],[-1.911,-0.591,-1.572,-0.6261],[-0.9331,-1.769,-0.8875,-1.487],[0.591,-1.911,0.3168,-1.476],[1.769,-0.9331,1.335,-0.6011]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,1.572,0.6261]],"tone":"main"},{"type":"line","points":[[1,0.6],[0.9914,0.6993],[0.9659,0.7866],[0.9239,0.8605],[0.866,0.9196],[0.7934,0.963],[0.7071,0.9899],[0.6088,0.9999],[0.5,0.9928],[0.3827,0.9687],[0.2588,0.928],[0.1305,0.8715],[6.123e-17,0.8],[-0.1305,0.7148],[-0.2588,0.6174],[-0.3827,0.5095],[-0.5,0.3928],[-0.6088,0.2694],[-0.7071,0.1414],[-0.7934,0.011],[-0.866,-0.1196],[-0.9239,-0.2482],[-0.9659,-0.3725],[-0.9914,-0.4904],[-1,-0.6],[-0.9914,-0.6993],[-0.9659,-0.7866],[-0.9239,-0.8605],[-0.866,-0.9196],[-0.7934,-0.963],[-0.7071,-0.9899],[-0.6088,-0.9999],[-0.5,-0.9928],[-0.3827,-0.9687],[-0.2588,-0.928],[-0.1305,-0.8715],[-1.837e-16,-0.8],[0.1305,-0.7148],[0.2588,-0.6174],[0.3827,-0.5095],[0.5,-0.3928],[0.6088,-0.2694],[0.7071,-0.1414],[0.7934,-0.011],[0.866,0.1196],[0.9239,0.2482],[0.9659,0.3725],[0.9914,0.4904],[1,0.6]],"tone":"mute"},{"type":"line","points":[[2,1.2],[1.983,1.399],[1.932,1.573],[1.848,1.721],[1.732,1.839],[1.587,1.926],[1.414,1.98],[1.218,2],[1,1.986],[0.7654,1.937],[0.5176,1.856],[0.2611,1.743],[1.225e-16,1.6],[-0.2611,1.43],[-0.5176,1.235],[-0.7654,1.019],[-1,0.7856],[-1.218,0.5389],[-1.414,0.2828],[-1.587,0.02199],[-1.732,-0.2392],[-1.848,-0.4964],[-1.932,-0.745],[-1.983,-0.9809],[-2,-1.2],[-1.983,-1.399],[-1.932,-1.573],[-1.848,-1.721],[-1.732,-1.839],[-1.587,-1.926],[-1.414,-1.98],[-1.218,-2],[-1,-1.986],[-0.7654,-1.937],[-0.5176,-1.856],[-0.2611,-1.743],[-3.674e-16,-1.6],[0.2611,-1.43],[0.5176,-1.235],[0.7654,-1.019],[1,-0.7856],[1.218,-0.5389],[1.414,-0.2828],[1.587,-0.02199],[1.732,0.2392],[1.848,0.4964],[1.932,0.745],[1.983,0.9809],[2,1.2]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9331,1.769,0.9672,1.448],[-0.591,1.911,-0.1295,1.309],[-1.769,0.9331,-1.15,0.4033],[-1.911,-0.591,-1.497,-0.7386],[-0.9331,-1.769,-0.9672,-1.448],[0.591,-1.911,0.1295,-1.309],[1.769,-0.9331,1.15,-0.4033]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,1.497,0.7386]],"tone":"main"},{"type":"line","points":[[1,0.8],[0.9914,0.8715],[0.9659,0.928],[0.9239,0.9687],[0.866,0.9928],[0.7934,0.9999],[0.7071,0.9899],[0.6088,0.963],[0.5,0.9196],[0.3827,0.8605],[0.2588,0.7866],[0.1305,0.6993],[6.123e-17,0.6],[-0.1305,0.4904],[-0.2588,0.3725],[-0.3827,0.2482],[-0.5,0.1196],[-0.6088,-0.011],[-0.7071,-0.1414],[-0.7934,-0.2694],[-0.866,-0.3928],[-0.9239,-0.5095],[-0.9659,-0.6174],[-0.9914,-0.7148],[-1,-0.8],[-0.9914,-0.8715],[-0.9659,-0.928],[-0.9239,-0.9687],[-0.866,-0.9928],[-0.7934,-0.9999],[-0.7071,-0.9899],[-0.6088,-0.963],[-0.5,-0.9196],[-0.3827,-0.8605],[-0.2588,-0.7866],[-0.1305,-0.6993],[-1.837e-16,-0.6],[0.1305,-0.4904],[0.2588,-0.3725],[0.3827,-0.2482],[0.5,-0.1196],[0.6088,0.011],[0.7071,0.1414],[0.7934,0.2694],[0.866,0.3928],[0.9239,0.5095],[0.9659,0.6174],[0.9914,0.7148],[1,0.8]],"tone":"mute"},{"type":"line","points":[[2,1.6],[1.983,1.743],[1.932,1.856],[1.848,1.937],[1.732,1.986],[1.587,2],[1.414,1.98],[1.218,1.926],[1,1.839],[0.7654,1.721],[0.5176,1.573],[0.2611,1.399],[1.225e-16,1.2],[-0.2611,0.9809],[-0.5176,0.745],[-0.7654,0.4964],[-1,0.2392],[-1.218,-0.02199],[-1.414,-0.2828],[-1.587,-0.5389],[-1.732,-0.7856],[-1.848,-1.019],[-1.932,-1.235],[-1.983,-1.43],[-2,-1.6],[-1.983,-1.743],[-1.932,-1.856],[-1.848,-1.937],[-1.732,-1.986],[-1.587,-2],[-1.414,-1.98],[-1.218,-1.926],[-1,-1.839],[-0.7654,-1.721],[-0.5176,-1.573],[-0.2611,-1.399],[-3.674e-16,-1.2],[0.2611,-0.9809],[0.5176,-0.745],[0.7654,-0.4964],[1,-0.2392],[1.218,0.02199],[1.414,0.2828],[1.587,0.5389],[1.732,0.7856],[1.848,1.019],[1.932,1.235],[1.983,1.43],[2,1.6]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9331,1.769,1.161,1.286],[-0.591,1.911,0.4099,0.7851],[-1.769,0.9331,-0.5811,-0.1758],[-1.911,-0.591,-1.232,-1.034],[-0.9331,-1.769,-1.161,-1.286],[0.591,-1.911,-0.4099,-0.7851],[1.769,-0.9331,0.5811,0.1758]],"tone":"second"},{"type":"arrows","pairs":[[1.911,0.591,1.232,1.034]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Link -0.8: the big grain's arrow turns 24 degrees from the dashed straight way. Across the thin side arrows are longer.","hi-Latn":"Link -0.8: bade kan ka teer dashed seedhe raaste se 24 degree mudta hai. Patli taraf ke teer lambe hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[0,1,2,3,4,5,6,7],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-6.62, -5.89)","tone":"main"},{"label":"Its length","value":"8.86"}]}]},{"frames":[{"caption":{"en":"Link -0.6: the big grain's arrow turns 20 degrees from the dashed straight way. Across the thin side arrows are longer.","hi-Latn":"Link -0.6: bade kan ka teer dashed seedhe raaste se 20 degree mudta hai. Patli taraf ke teer lambe hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[8,9,2,3,4,5,10,11],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-3.54, -2.71)","tone":"main"},{"label":"Its length","value":"4.461"}]}]},{"frames":[{"caption":{"en":"Link -0.4: the big grain's arrow turns 15 degrees from the dashed straight way. Across the thin side arrows are longer.","hi-Latn":"Link -0.4: bade kan ka teer dashed seedhe raaste se 15 degree mudta hai. Patli taraf ke teer lambe hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[12,13,2,3,4,5,14,15],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-2.56, -1.61)","tone":"main"},{"label":"Its length","value":"3.023"}]}]},{"frames":[{"caption":{"en":"Link -0.2: the big grain's arrow turns 8 degrees from the dashed straight way. Across the thin side arrows are longer.","hi-Latn":"Link -0.2: bade kan ka teer dashed seedhe raaste se 8 degree mudta hai. Patli taraf ke teer lambe hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[16,17,2,3,4,5,18,19],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-2.11, -1.01)","tone":"main"},{"label":"Its length","value":"2.344"}]}]},{"frames":[{"caption":{"en":"A round cloud: every arrow points straight at the centre. Arrows are drawn shortened.","hi-Latn":"Gol baadal: har teer seedha centre ki taraf hai. Teer chhote karke bane hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[20,21,2,3,4,5,22,23],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-1.91, -0.59)","tone":"main"},{"label":"Its length","value":"2"}]}]},{"frames":[{"caption":{"en":"Link 0.2: the big grain's arrow turns 11 degrees from the dashed straight way. Across the thin side arrows are longer.","hi-Latn":"Link 0.2: bade kan ka teer dashed seedhe raaste se 11 degree mudta hai. Patli taraf ke teer lambe hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[24,25,2,3,4,5,26,27],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-1.87, -0.22)","tone":"main"},{"label":"Its length","value":"1.88"}]}]},{"frames":[{"caption":{"en":"Link 0.4: the big grain's arrow turns 23 degrees from the dashed straight way. Across the thin side arrows are longer.","hi-Latn":"Link 0.4: bade kan ka teer dashed seedhe raaste se 23 degree mudta hai. Patli taraf ke teer lambe hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[28,29,2,3,4,5,30,31],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-1.99, 0.21)","tone":"main"},{"label":"Its length","value":"2.004"}]}]},{"frames":[{"caption":{"en":"Link 0.6: the big grain's arrow turns 37 degrees from the dashed straight way. Across the thin side arrows are longer.","hi-Latn":"Link 0.6: bade kan ka teer dashed seedhe raaste se 37 degree mudta hai. Patli taraf ke teer lambe hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[32,33,2,3,4,5,34,35],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-2.43, 0.87)","tone":"main"},{"label":"Its length","value":"2.582"}]}]},{"frames":[{"caption":{"en":"Link 0.8: the big grain's arrow turns 50 degrees from the dashed straight way. Across the thin side arrows are longer.","hi-Latn":"Link 0.8: bade kan ka teer dashed seedhe raaste se 50 degree mudta hai. Patli taraf ke teer lambe hain."},"panels":[{"type":"plot","x":[-3.2,3.2],"y":[-3.2,3.2],"marks":[36,37,2,3,4,5,38,39],"xLabel":"x1","yLabel":"x2","equal":true}],"readouts":[{"label":"Arrow of the big grain","value":"(-3.99, 2.60)","tone":"main"},{"label":"Its length","value":"4.768"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the score of a Gaussian, and how do you compute it safely?",
+    "back": "The gradient of the log density by the point: minus the inverse covariance times (x minus the centre). Solve a linear system for it, and take the log-determinant from a routine that never forms the determinant."
+  },
+  "related": [
+    "ml-shaken-walk-to-the-peaks",
+    "ml-learn-arrow-from-noise"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bheed ki taraf lautta teer",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n d` hai. Phir ek line mein `mu` ke `d` numbers, `d` lines mein `cov` ki rows, aur `n` lines mein points.",
+      "output_format": "Har point ke liye ek line: uski log density, phir uske teer ke `d` numbers, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 60`\n- `the sum of n * d over all cases ≤ 20000`\n- `every number is between -1000000 and 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek point aur ek dimension hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle density ka log lo. Uske kaunse hisse point par depend karte hain, aur symmetric matrix wale quadratic form ka gradient kya hota hai?",
+        "Teer hai minus covariance ka inverse guna centre se doori. Inverse khud kabhi nahi chahiye: har point ke liye ek linear system ka solution chahiye.",
+        "Saare points ko columns bana kar ek saath solve karo. Wahi solutions quadratic form bhi dete hain, aur ek routine hai jo determinant banaye bina uska log deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har point ke liye covariance aur us point ki doori par haath se Gaussian elimination chalao, aur pivots ke log jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari dooriyon ko columns bana kar ek linear solve har teer de deta hai; wahi solutions quadratic form dete hain, aur log-determinant aisi routine se aata hai jo determinant banati hi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla point centre se (2, 1) door hai, phir bhi uska teer seedha baayein jaata hai: jo kan upar hai wo aksar daayein bhi hota hai. Centre par teer zero hai."
+            },
+            {
+              "explanation": "Ek dimension mein teer centre tak ki doori 6 ko variance 4 se baant kar milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do rings se bana ek tedha baadal, uske aas paas aath kan aur har ek ka teer. Slider badalta hai ki do dishayein kitna saath chalti hain; teer centre ke seedhe raaste se mud jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Gaussian ka score kya hai, aur use surakshit tareeke se kaise nikalte hain?",
+        "back": "Log density ka point ke hisaab se gradient: minus inverse covariance guna (x minus centre). Iske liye linear system solve karo, aur log-determinant aisi routine se lo jo determinant banati hi nahi."
+      }
+    }
+  }
+}

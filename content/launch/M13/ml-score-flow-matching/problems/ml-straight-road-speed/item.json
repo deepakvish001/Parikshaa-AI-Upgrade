@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-straight-road-speed",
+  "version": 1,
+  "title": "The speed where the roads cross",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "flow-matching",
+      "gradients"
+    ],
+    "patterns": [
+      "log-sum-exp",
+      "linear-regression-gradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of flow matching along straight paths from noise to data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Score and flow matching",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n m d`. Then come `d` lines with the rows of `A`, one line with `b`, one with `c`, one with the `m` counts `q`, `m` lines with the points, one line with the `n` values of `pick`, one with the `n` times, and `n` lines with the starts.",
+  "output_format": "For every case one line with the loss, `d` lines with the rows of the gradient, and `n` lines with the average velocities. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ m ≤ 300`\n- `1 ≤ d ≤ 16`\n- `the sum of (n + m) * d over all cases ≤ 25000`\n- `0 ≤ tau ≤ 0.99`\n- `1 ≤ q ≤ 1000, whole numbers`\n- `every other number is between -100 and 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one drop, one point and one dimension.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes `exp` of the raw logs, so a drop that started far out divides 0 by 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gradient-on-its-side.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies places by errors, which is the transpose of the gradient."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distance-to-the-end-point.py"
+      },
+      "expect": "WA",
+      "why": "Measures the distance to the point itself; at time tau the drops of that point gather round tau times the point."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Treats all points of the pattern as equally likely."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1\n1\n0\n0\n1 1\n2\n-2\n0\n0.5\n1\n",
+          "expected": "0.250000\n1.500000\n0.999951\n",
+          "explanation": "The drop goes from 1 to 2 and is at 1.5 after half the time. Its velocity is 1, the model says 1.5: loss 0.25, gradient 2 * 0.5 * 1.5. A drop at 1.5 almost surely goes to 2, so the average velocity is just under 1."
+        },
+        {
+          "input": "1\n2 2 2\n1 0\n2 -1\n0 1\n0.5 0\n3 1\n1 0\n-1 1\n0 1\n0 0.5\n1 1\n-1 0\n",
+          "expected": "7.750000\n2.000000 1.250000\n5.000000 0.500000\n-0.500000 -0.750000\n0.129008 0.935496\n",
+          "explanation": "The first drop is still at its start, where the place says nothing yet: the average point is (0.5, 0.25) by the counts 3 and 1, so the average velocity is (-0.5, -0.75)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\n0\n0\n1\n2\n0\n0.5\n-1\n",
+          "note": "one point, model that always says 0"
+        },
+        {
+          "input": "1\n1 1 2\n1 0\n0 1\n0 0\n0 0\n7\n1 2\n0\n0\n0 0\n",
+          "note": "time 0 at the centre"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1\n0.1\n0.2\n0.3\n1 1 1\n-1\n0\n1\n1 2\n0.3 0.99\n60\n-45\n",
+          "note": "a very far start that empties every plain exp"
+        },
+        {
+          "input": "1\n2 2 2\n1 -1\n0.5 2\n100 -100\n-100 100\n1000 1\n100 100\n-100 -100\n0 1\n0.99 0.99\n100 -100\n-1 1\n",
+          "note": "latest time and largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 3\n1 2 3\n0 1 0\n-1 0 2\n0 0 1\n1 0 0\n1 2 3\n1 0 0\n0 1 0\n0 0 1\n2 0 1\n0.2 0.5 0.8\n1 0 -1\n0 0.5 1\n-1 2 0\n",
+          "note": "as many drops as points and dimensions"
+        },
+        {
+          "input": "1\n2 3 1\n0.5\n0\n0\n1 5 9\n2\n2\n2\n0 2\n0.1 0.9\n0\n1\n",
+          "note": "equal points"
+        },
+        {
+          "input": "1\n1 2 1\n0\n1\n1\n9 1\n-1\n1\n1\n0.5\n-1\n",
+          "note": "half way between two points with unequal counts"
+        },
+        {
+          "input": "1\n3 2 2\n0 1\n1 0\n1 1\n0 0\n1 3\n2 2\n-2 0\n0 1 0\n0 0 0\n0 0\n1 -1\n-2 3\n",
+          "note": "time 0 for every drop"
+        },
+        {
+          "input": "1\n1 1 3\n0 1 0\n0 0 1\n0 0 0\n0 0 0\n0 0 0\n1\n1 2 3\n0\n0.5\n3 -2 1\n",
+          "note": "one drop, a matrix that is not symmetric"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          4,
+          4,
+          2,
+          "far"
+        ],
+        [
+          14,
+          20,
+          4,
+          4,
+          3,
+          "start"
+        ],
+        [
+          15,
+          20,
+          5,
+          3,
+          3,
+          "late"
+        ],
+        [
+          16,
+          20,
+          4,
+          4,
+          3,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          300,
+          8,
+          "full"
+        ],
+        [
+          22,
+          5,
+          300,
+          100,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1500,
+          200,
+          10,
+          "farfull"
+        ],
+        [
+          32,
+          30,
+          40,
+          10,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The velocity of one road does not depend on the time. For the gradient, write the error of drop $i$ and ask how `A[r, k]` enters it.",
+    "Fix a place and a time. If the drop goes to $p_j$, only one start fits, and so only one velocity. How likely is that start?",
+    "Given the point, the place is Gaussian with centre $\\tau p_j$ and spread $1 - \\tau$. Weigh each point by its count times that density, using a softmax that takes off the largest log first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m d + n d^2)",
+      "space": "O(n d + d^2)",
+      "summary": "Take the drops one at a time; for every point of the pattern work out the only start that fits, its chance and its velocity."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m d + n d^2)",
+      "space": "O(n m d)",
+      "summary": "The gradient is one matrix product of errors and places; the average velocity is (average point minus place) divided by the time left, with the average taken by a stable softmax over the points."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Time runs to the right. Faint straight roads lead from starts on the left to three points on the right and cross on the way. One drop follows the average velocity and bends to a single point, while bars show where it is likely to go.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Start of the drop","hi-Latn":"Boond ki shuruaat"},"values":["-1.1","-0.5","1.1"],"start":1}],"marks":[{"type":"segments","pairs":[[0,-1.6,1,-2],[0,-1.6,1,0.4],[0,-1.6,1,2.2],[0,-0.5,1,-2],[0,-0.5,1,0.4],[0,-0.5,1,2.2],[0,0.5,1,-2],[0,0.5,1,0.4],[0,0.5,1,2.2],[0,1.6,1,-2],[0,1.6,1,0.4],[0,1.6,1,2.2]],"tone":"mute"},{"type":"dots","points":[[1,-2],[1,0.4],[1,2.2]],"tone":"second","shape":"square","big":true},{"type":"arrows","pairs":[[0,-1.1,0.16,-0.812]],"tone":"third"},{"type":"dots","points":[[0,-1.1]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432]],"tone":"main"},{"type":"arrows","pairs":[[0.096,-0.9432,0.256,-0.7143]],"tone":"third"},{"type":"dots","points":[[0.096,-0.9432]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281]],"tone":"main"},{"type":"arrows","pairs":[[0.192,-0.8281,0.352,-0.6817]],"tone":"third"},{"type":"dots","points":[[0.192,-0.8281]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281],[0.24,-0.7914],[0.288,-0.7725]],"tone":"main"},{"type":"arrows","pairs":[[0.288,-0.7725,0.448,-0.7458]],"tone":"third"},{"type":"dots","points":[[0.288,-0.7725]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281],[0.24,-0.7914],[0.288,-0.7725],[0.336,-0.7746],[0.384,-0.8001]],"tone":"main"},{"type":"arrows","pairs":[[0.384,-0.8001,0.544,-0.9277]],"tone":"third"},{"type":"dots","points":[[0.384,-0.8001]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281],[0.24,-0.7914],[0.288,-0.7725],[0.336,-0.7746],[0.384,-0.8001],[0.432,-0.8487],[0.48,-0.9177]],"tone":"main"},{"type":"arrows","pairs":[[0.48,-0.9177,0.64,-1.18]],"tone":"third"},{"type":"dots","points":[[0.48,-0.9177]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281],[0.24,-0.7914],[0.288,-0.7725],[0.336,-0.7746],[0.384,-0.8001],[0.432,-0.8487],[0.48,-0.9177],[0.528,-1.003],[0.576,-1.1]],"tone":"main"},{"type":"arrows","pairs":[[0.576,-1.1,0.736,-1.433]],"tone":"third"},{"type":"dots","points":[[0.576,-1.1]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281],[0.24,-0.7914],[0.288,-0.7725],[0.336,-0.7746],[0.384,-0.8001],[0.432,-0.8487],[0.48,-0.9177],[0.528,-1.003],[0.576,-1.1],[0.624,-1.201],[0.672,-1.303]],"tone":"main"},{"type":"arrows","pairs":[[0.672,-1.303,0.832,-1.643]],"tone":"third"},{"type":"dots","points":[[0.672,-1.303]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281],[0.24,-0.7914],[0.288,-0.7725],[0.336,-0.7746],[0.384,-0.8001],[0.432,-0.8487],[0.48,-0.9177],[0.528,-1.003],[0.576,-1.1],[0.624,-1.201],[0.672,-1.303],[0.72,-1.405],[0.768,-1.507]],"tone":"main"},{"type":"arrows","pairs":[[0.768,-1.507,0.928,-1.847]],"tone":"third"},{"type":"dots","points":[[0.768,-1.507]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281],[0.24,-0.7914],[0.288,-0.7725],[0.336,-0.7746],[0.384,-0.8001],[0.432,-0.8487],[0.48,-0.9177],[0.528,-1.003],[0.576,-1.1],[0.624,-1.201],[0.672,-1.303],[0.72,-1.405],[0.768,-1.507],[0.816,-1.609],[0.864,-1.711]],"tone":"main"},{"type":"arrows","pairs":[[0.864,-1.711,1,-2]],"tone":"third"},{"type":"dots","points":[[0.864,-1.711]],"tone":"main","big":true},{"type":"line","points":[[0,-1.1],[0.048,-1.017],[0.096,-0.9432],[0.144,-0.8796],[0.192,-0.8281],[0.24,-0.7914],[0.288,-0.7725],[0.336,-0.7746],[0.384,-0.8001],[0.432,-0.8487],[0.48,-0.9177],[0.528,-1.003],[0.576,-1.1],[0.624,-1.201],[0.672,-1.303],[0.72,-1.405],[0.768,-1.507],[0.816,-1.609],[0.864,-1.711],[0.912,-1.813],[0.96,-1.915]],"tone":"main"},{"type":"arrows","pairs":[[0.96,-1.915,1,-2]],"tone":"third"},{"type":"dots","points":[[0.96,-1.915]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,-0.5,0.16,-0.308]],"tone":"third"},{"type":"dots","points":[[0,-0.5]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916]],"tone":"main"},{"type":"arrows","pairs":[[0.096,-0.3916,0.256,-0.224]],"tone":"third"},{"type":"dots","points":[[0.096,-0.3916]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988]],"tone":"main"},{"type":"arrows","pairs":[[0.192,-0.2988,0.352,-0.1585]],"tone":"third"},{"type":"dots","points":[[0.192,-0.2988]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988],[0.24,-0.2587],[0.288,-0.2234]],"tone":"main"},{"type":"arrows","pairs":[[0.288,-0.2234,0.448,-0.1142]],"tone":"third"},{"type":"dots","points":[[0.288,-0.2234]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988],[0.24,-0.2587],[0.288,-0.2234],[0.336,-0.1929],[0.384,-0.1677]],"tone":"main"},{"type":"arrows","pairs":[[0.384,-0.1677,0.544,-0.0925]],"tone":"third"},{"type":"dots","points":[[0.384,-0.1677]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988],[0.24,-0.2587],[0.288,-0.2234],[0.336,-0.1929],[0.384,-0.1677],[0.432,-0.1471],[0.48,-0.1286]],"tone":"main"},{"type":"arrows","pairs":[[0.48,-0.1286,0.64,-0.06402]],"tone":"third"},{"type":"dots","points":[[0.48,-0.1286]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988],[0.24,-0.2587],[0.288,-0.2234],[0.336,-0.1929],[0.384,-0.1677],[0.432,-0.1471],[0.48,-0.1286],[0.528,-0.1057],[0.576,-0.06985]],"tone":"main"},{"type":"arrows","pairs":[[0.576,-0.06985,0.736,0.0768]],"tone":"third"},{"type":"dots","points":[[0.576,-0.06985]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988],[0.24,-0.2587],[0.288,-0.2234],[0.336,-0.1929],[0.384,-0.1677],[0.432,-0.1471],[0.48,-0.1286],[0.528,-0.1057],[0.576,-0.06985],[0.624,-0.02114],[0.672,0.03221]],"tone":"main"},{"type":"arrows","pairs":[[0.672,0.03221,0.832,0.2115]],"tone":"third"},{"type":"dots","points":[[0.672,0.03221]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988],[0.24,-0.2587],[0.288,-0.2234],[0.336,-0.1929],[0.384,-0.1677],[0.432,-0.1471],[0.48,-0.1286],[0.528,-0.1057],[0.576,-0.06985],[0.624,-0.02114],[0.672,0.03221],[0.72,0.08603],[0.768,0.1399]],"tone":"main"},{"type":"arrows","pairs":[[0.768,0.1399,0.928,0.3193]],"tone":"third"},{"type":"dots","points":[[0.768,0.1399]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988],[0.24,-0.2587],[0.288,-0.2234],[0.336,-0.1929],[0.384,-0.1677],[0.432,-0.1471],[0.48,-0.1286],[0.528,-0.1057],[0.576,-0.06985],[0.624,-0.02114],[0.672,0.03221],[0.72,0.08603],[0.768,0.1399],[0.816,0.1937],[0.864,0.2475]],"tone":"main"},{"type":"arrows","pairs":[[0.864,0.2475,1,0.4]],"tone":"third"},{"type":"dots","points":[[0.864,0.2475]],"tone":"main","big":true},{"type":"line","points":[[0,-0.5],[0.048,-0.444],[0.096,-0.3916],[0.144,-0.3432],[0.192,-0.2988],[0.24,-0.2587],[0.288,-0.2234],[0.336,-0.1929],[0.384,-0.1677],[0.432,-0.1471],[0.48,-0.1286],[0.528,-0.1057],[0.576,-0.06985],[0.624,-0.02114],[0.672,0.03221],[0.72,0.08603],[0.768,0.1399],[0.816,0.1937],[0.864,0.2475],[0.912,0.3013],[0.96,0.3551]],"tone":"main"},{"type":"arrows","pairs":[[0.96,0.3551,1,0.4]],"tone":"third"},{"type":"dots","points":[[0.96,0.3551]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,1.1,0.16,1.036]],"tone":"third"},{"type":"dots","points":[[0,1.1]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077]],"tone":"main"},{"type":"arrows","pairs":[[0.096,1.077,0.256,1.071]],"tone":"third"},{"type":"dots","points":[[0.096,1.077]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093]],"tone":"main"},{"type":"arrows","pairs":[[0.192,1.093,0.352,1.158]],"tone":"third"},{"type":"dots","points":[[0.192,1.093]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093],[0.24,1.118],[0.288,1.154]],"tone":"main"},{"type":"arrows","pairs":[[0.288,1.154,0.448,1.291]],"tone":"third"},{"type":"dots","points":[[0.288,1.154]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093],[0.24,1.118],[0.288,1.154],[0.336,1.199],[0.384,1.252]],"tone":"main"},{"type":"arrows","pairs":[[0.384,1.252,0.544,1.443]],"tone":"third"},{"type":"dots","points":[[0.384,1.252]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093],[0.24,1.118],[0.288,1.154],[0.336,1.199],[0.384,1.252],[0.432,1.313],[0.48,1.378]],"tone":"main"},{"type":"arrows","pairs":[[0.48,1.378,0.64,1.607]],"tone":"third"},{"type":"dots","points":[[0.48,1.378]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093],[0.24,1.118],[0.288,1.154],[0.336,1.199],[0.384,1.252],[0.432,1.313],[0.48,1.378],[0.528,1.449],[0.576,1.523]],"tone":"main"},{"type":"arrows","pairs":[[0.576,1.523,0.736,1.775]],"tone":"third"},{"type":"dots","points":[[0.576,1.523]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093],[0.24,1.118],[0.288,1.154],[0.336,1.199],[0.384,1.252],[0.432,1.313],[0.48,1.378],[0.528,1.449],[0.576,1.523],[0.624,1.599],[0.672,1.676]],"tone":"main"},{"type":"arrows","pairs":[[0.672,1.676,0.832,1.932]],"tone":"third"},{"type":"dots","points":[[0.672,1.676]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093],[0.24,1.118],[0.288,1.154],[0.336,1.199],[0.384,1.252],[0.432,1.313],[0.48,1.378],[0.528,1.449],[0.576,1.523],[0.624,1.599],[0.672,1.676],[0.72,1.753],[0.768,1.829]],"tone":"main"},{"type":"arrows","pairs":[[0.768,1.829,0.928,2.085]],"tone":"third"},{"type":"dots","points":[[0.768,1.829]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093],[0.24,1.118],[0.288,1.154],[0.336,1.199],[0.384,1.252],[0.432,1.313],[0.48,1.378],[0.528,1.449],[0.576,1.523],[0.624,1.599],[0.672,1.676],[0.72,1.753],[0.768,1.829],[0.816,1.906],[0.864,1.983]],"tone":"main"},{"type":"arrows","pairs":[[0.864,1.983,1,2.2]],"tone":"third"},{"type":"dots","points":[[0.864,1.983]],"tone":"main","big":true},{"type":"line","points":[[0,1.1],[0.048,1.084],[0.096,1.077],[0.144,1.08],[0.192,1.093],[0.24,1.118],[0.288,1.154],[0.336,1.199],[0.384,1.252],[0.432,1.313],[0.48,1.378],[0.528,1.449],[0.576,1.523],[0.624,1.599],[0.672,1.676],[0.72,1.753],[0.768,1.829],[0.816,1.906],[0.864,1.983],[0.912,2.059],[0.96,2.136]],"tone":"main"},{"type":"arrows","pairs":[[0.96,2.136,1,2.2]],"tone":"third"},{"type":"dots","points":[[0.96,2.136]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Time 0.00, place -1.10: the average velocity is 1.80. The likeliest point is 2.2 with chance 0.50.","hi-Latn":"Time 0.00, jagah -1.10: average velocity 1.80 hai. Sabse zyada chance 2.2 ka hai: 0.50."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,2,3],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.25,0.25,0.5],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.00"},{"label":"Place","value":"-1.10","tone":"main"},{"label":"Average velocity","value":"1.80","tone":"third"}]},{"caption":{"en":"Time 0.10, place -0.94: the average velocity is 1.43. The likeliest point is 2.2 with chance 0.41.","hi-Latn":"Time 0.10, jagah -0.94: average velocity 1.43 hai. Sabse zyada chance 2.2 ka hai: 0.41."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,4,5,6],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.3297,0.2582,0.4121],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.10"},{"label":"Place","value":"-0.94","tone":"main"},{"label":"Average velocity","value":"1.43","tone":"third"}]},{"caption":{"en":"Time 0.19, place -0.83: the average velocity is 0.91. The likeliest point is -2.0 with chance 0.43.","hi-Latn":"Time 0.19, jagah -0.83: average velocity 0.91 hai. Sabse zyada chance -2.0 ka hai: 0.43."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,7,8,9],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.4304,0.2674,0.3022],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.19"},{"label":"Place","value":"-0.83","tone":"main"},{"label":"Average velocity","value":"0.91","tone":"third"}]},{"caption":{"en":"Time 0.29, place -0.77: the average velocity is 0.17. The likeliest point is -2.0 with chance 0.56.","hi-Latn":"Time 0.29, jagah -0.77: average velocity 0.17 hai. Sabse zyada chance -2.0 ka hai: 0.56."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,10,11,12],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.564,0.2693,0.1667],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.29"},{"label":"Place","value":"-0.77","tone":"main"},{"label":"Average velocity","value":"0.17","tone":"third"}]},{"caption":{"en":"Time 0.38, place -0.80: the average velocity is -0.80. The likeliest point is -2.0 with chance 0.74.","hi-Latn":"Time 0.38, jagah -0.80: average velocity -0.80 hai. Sabse zyada chance -2.0 ka hai: 0.74."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,13,14,15],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.736,0.2223,0.0417],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.38"},{"label":"Place","value":"-0.80","tone":"main"},{"label":"Average velocity","value":"-0.80","tone":"third"}]},{"caption":{"en":"Time 0.48, place -0.92: the average velocity is -1.64. The likeliest point is -2.0 with chance 0.91.","hi-Latn":"Time 0.48, jagah -0.92: average velocity -1.64 hai. Sabse zyada chance -2.0 ka hai: 0.91."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,16,17,18],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.9054,0.09321,0.001352],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.48"},{"label":"Place","value":"-0.92","tone":"main"},{"label":"Average velocity","value":"-1.64","tone":"third"}]},{"caption":{"en":"Time 0.58, place -1.10: the average velocity is -2.08. The likeliest point is -2.0 with chance 0.99.","hi-Latn":"Time 0.58, jagah -1.10: average velocity -2.08 hai. Sabse zyada chance -2.0 ka hai: 0.99."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,19,20,21],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.9927,0.007289,3.415e-7],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.58"},{"label":"Place","value":"-1.10","tone":"main"},{"label":"Average velocity","value":"-2.08","tone":"third"}]},{"caption":{"en":"Time 0.67, place -1.30: the average velocity is -2.13. The likeliest point is -2.0 with chance 1.00.","hi-Latn":"Time 0.67, jagah -1.30: average velocity -2.13 hai. Sabse zyada chance -2.0 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,22,23,24],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[1,0.00001041,4.909e-16],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.67"},{"label":"Place","value":"-1.30","tone":"main"},{"label":"Average velocity","value":"-2.13","tone":"third"}]},{"caption":{"en":"Time 0.77, place -1.51: the average velocity is -2.13. The likeliest point is -2.0 with chance 1.00.","hi-Latn":"Time 0.77, jagah -1.51: average velocity -2.13 hai. Sabse zyada chance -2.0 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,25,26,27],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[1,5.322e-14,1.208e-41],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.77"},{"label":"Place","value":"-1.51","tone":"main"},{"label":"Average velocity","value":"-2.13","tone":"third"}]},{"caption":{"en":"Time 0.86, place -1.71: the average velocity is -2.13. The likeliest point is -2.0 with chance 1.00.","hi-Latn":"Time 0.86, jagah -1.71: average velocity -2.13 hai. Sabse zyada chance -2.0 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,28,29,30],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[1,2.234e-50,1.432e-153],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.86"},{"label":"Place","value":"-1.71","tone":"main"},{"label":"Average velocity","value":"-2.13","tone":"third"}]},{"caption":{"en":"Time 0.96, place -1.91: the average velocity is -2.13. The likeliest point is -2.0 with chance 1.00.","hi-Latn":"Time 0.96, jagah -1.91: average velocity -2.13 hai. Sabse zyada chance -2.0 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,31,32,33],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[1,0,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.96"},{"label":"Place","value":"-1.91","tone":"main"},{"label":"Average velocity","value":"-2.13","tone":"third"}]}]},{"frames":[{"caption":{"en":"Time 0.00, place -0.50: the average velocity is 1.20. The likeliest point is 2.2 with chance 0.50.","hi-Latn":"Time 0.00, jagah -0.50: average velocity 1.20 hai. Sabse zyada chance 2.2 ka hai: 0.50."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,34,35],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.25,0.25,0.5],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.00"},{"label":"Place","value":"-0.50","tone":"main"},{"label":"Average velocity","value":"1.20","tone":"third"}]},{"caption":{"en":"Time 0.10, place -0.39: the average velocity is 1.05. The likeliest point is 2.2 with chance 0.46.","hi-Latn":"Time 0.10, jagah -0.39: average velocity 1.05 hai. Sabse zyada chance 2.2 ka hai: 0.46."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,36,37,38],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.2812,0.2573,0.4614],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.10"},{"label":"Place","value":"-0.39","tone":"main"},{"label":"Average velocity","value":"1.05","tone":"third"}]},{"caption":{"en":"Time 0.19, place -0.30: the average velocity is 0.88. The likeliest point is 2.2 with chance 0.42.","hi-Latn":"Time 0.19, jagah -0.30: average velocity 0.88 hai. Sabse zyada chance 2.2 ka hai: 0.42."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,39,40,41],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.3074,0.2775,0.4151],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.19"},{"label":"Place","value":"-0.30","tone":"main"},{"label":"Average velocity","value":"0.88","tone":"third"}]},{"caption":{"en":"Time 0.29, place -0.22: the average velocity is 0.68. The likeliest point is 2.2 with chance 0.35.","hi-Latn":"Time 0.29, jagah -0.22: average velocity 0.68 hai. Sabse zyada chance 2.2 ka hai: 0.35."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,42,43,44],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.322,0.3251,0.3529],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.29"},{"label":"Place","value":"-0.22","tone":"main"},{"label":"Average velocity","value":"0.68","tone":"third"}]},{"caption":{"en":"Time 0.38, place -0.17: the average velocity is 0.47. The likeliest point is 0.4 with chance 0.43.","hi-Latn":"Time 0.38, jagah -0.17: average velocity 0.47 hai. Sabse zyada chance 0.4 ka hai: 0.43."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,45,46,47],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.309,0.4336,0.2574],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.38"},{"label":"Place","value":"-0.17","tone":"main"},{"label":"Average velocity","value":"0.47","tone":"third"}]},{"caption":{"en":"Time 0.48, place -0.13: the average velocity is 0.40. The likeliest point is 0.4 with chance 0.66.","hi-Latn":"Time 0.48, jagah -0.13: average velocity 0.40 hai. Sabse zyada chance 0.4 ka hai: 0.66."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,48,49,50],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.222,0.659,0.119],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.48"},{"label":"Place","value":"-0.13","tone":"main"},{"label":"Average velocity","value":"0.40","tone":"third"}]},{"caption":{"en":"Time 0.58, place -0.07: the average velocity is 0.92. The likeliest point is 0.4 with chance 0.94.","hi-Latn":"Time 0.58, jagah -0.07: average velocity 0.92 hai. Sabse zyada chance 0.4 ka hai: 0.94."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,51,52,53],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.04636,0.937,0.01668],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.58"},{"label":"Place","value":"-0.07","tone":"main"},{"label":"Average velocity","value":"0.92","tone":"third"}]},{"caption":{"en":"Time 0.67, place 0.03: the average velocity is 1.12. The likeliest point is 0.4 with chance 1.00.","hi-Latn":"Time 0.67, jagah 0.03: average velocity 1.12 hai. Sabse zyada chance 0.4 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,54,55,56],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.000195,0.9996,0.0001558],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.67"},{"label":"Place","value":"0.03","tone":"main"},{"label":"Average velocity","value":"1.12","tone":"third"}]},{"caption":{"en":"Time 0.77, place 0.14: the average velocity is 1.12. The likeliest point is 0.4 with chance 1.00.","hi-Latn":"Time 0.77, jagah 0.14: average velocity 1.12 hai. Sabse zyada chance 0.4 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,57,58,59],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[6.06e-12,1,5.303e-10],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.77"},{"label":"Place","value":"0.14","tone":"main"},{"label":"Average velocity","value":"1.12","tone":"third"}]},{"caption":{"en":"Time 0.86, place 0.25: the average velocity is 1.12. The likeliest point is 0.4 with chance 1.00.","hi-Latn":"Time 0.86, jagah 0.25: average velocity 1.12 hai. Sabse zyada chance 0.4 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,60,61,62],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[1.975e-46,1,2.105e-32],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.86"},{"label":"Place","value":"0.25","tone":"main"},{"label":"Average velocity","value":"1.12","tone":"third"}]},{"caption":{"en":"Time 0.96, place 0.36: the average velocity is 1.12. The likeliest point is 0.4 with chance 1.00.","hi-Latn":"Time 0.96, jagah 0.36: average velocity 1.12 hai. Sabse zyada chance 0.4 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,63,64,65],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0,1,0],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.96"},{"label":"Place","value":"0.36","tone":"main"},{"label":"Average velocity","value":"1.12","tone":"third"}]}]},{"frames":[{"caption":{"en":"Time 0.00, place 1.10: the average velocity is -0.40. The likeliest point is 2.2 with chance 0.50.","hi-Latn":"Time 0.00, jagah 1.10: average velocity -0.40 hai. Sabse zyada chance 2.2 ka hai: 0.50."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,66,67],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.25,0.25,0.5],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.00"},{"label":"Place","value":"1.10","tone":"main"},{"label":"Average velocity","value":"-0.40","tone":"third"}]},{"caption":{"en":"Time 0.10, place 1.08: the average velocity is -0.04. The likeliest point is 2.2 with chance 0.59.","hi-Latn":"Time 0.10, jagah 1.08: average velocity -0.04 hai. Sabse zyada chance 2.2 ka hai: 0.59."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,68,69,70],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.1733,0.2399,0.5868],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.10"},{"label":"Place","value":"1.08","tone":"main"},{"label":"Average velocity","value":"-0.04","tone":"third"}]},{"caption":{"en":"Time 0.19, place 1.09: the average velocity is 0.40. The likeliest point is 2.2 with chance 0.69.","hi-Latn":"Time 0.19, jagah 1.09: average velocity 0.40 hai. Sabse zyada chance 2.2 ka hai: 0.69."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,71,72,73],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.09133,0.2202,0.6885],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.19"},{"label":"Place","value":"1.09","tone":"main"},{"label":"Average velocity","value":"0.40","tone":"third"}]},{"caption":{"en":"Time 0.29, place 1.15: the average velocity is 0.86. The likeliest point is 2.2 with chance 0.79.","hi-Latn":"Time 0.29, jagah 1.15: average velocity 0.86 hai. Sabse zyada chance 2.2 ka hai: 0.79."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,74,75,76],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.02712,0.1789,0.7939],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.29"},{"label":"Place","value":"1.15","tone":"main"},{"label":"Average velocity","value":"0.86","tone":"third"}]},{"caption":{"en":"Time 0.38, place 1.25: the average velocity is 1.19. The likeliest point is 2.2 with chance 0.89.","hi-Latn":"Time 0.38, jagah 1.25: average velocity 1.19 hai. Sabse zyada chance 2.2 ka hai: 0.89."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,77,78,79],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.002541,0.1122,0.8852],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.38"},{"label":"Place","value":"1.25","tone":"main"},{"label":"Average velocity","value":"1.19","tone":"third"}]},{"caption":{"en":"Time 0.48, place 1.38: the average velocity is 1.43. The likeliest point is 2.2 with chance 0.96.","hi-Latn":"Time 0.48, jagah 1.38: average velocity 1.43 hai. Sabse zyada chance 2.2 ka hai: 0.96."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,80,81,82],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0.00002355,0.04295,0.957],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.48"},{"label":"Place","value":"1.38","tone":"main"},{"label":"Average velocity","value":"1.43","tone":"third"}]},{"caption":{"en":"Time 0.58, place 1.52: the average velocity is 1.57. The likeliest point is 2.2 with chance 0.99.","hi-Latn":"Time 0.58, jagah 1.52: average velocity 1.57 hai. Sabse zyada chance 2.2 ka hai: 0.99."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,83,84,85],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[1.35e-9,0.005708,0.9943],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.58"},{"label":"Place","value":"1.52","tone":"main"},{"label":"Average velocity","value":"1.57","tone":"third"}]},{"caption":{"en":"Time 0.67, place 1.68: the average velocity is 1.60. The likeliest point is 2.2 with chance 1.00.","hi-Latn":"Time 0.67, jagah 1.68: average velocity 1.60 hai. Sabse zyada chance 2.2 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,86,87,88],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[2.342e-19,0.00006041,0.9999],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.67"},{"label":"Place","value":"1.68","tone":"main"},{"label":"Average velocity","value":"1.60","tone":"third"}]},{"caption":{"en":"Time 0.77, place 1.83: the average velocity is 1.60. The likeliest point is 2.2 with chance 1.00.","hi-Latn":"Time 0.77, jagah 1.83: average velocity 1.60 hai. Sabse zyada chance 2.2 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,89,90,91],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[1.22e-46,2.695e-10,1],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.77"},{"label":"Place","value":"1.83","tone":"main"},{"label":"Average velocity","value":"1.60","tone":"third"}]},{"caption":{"en":"Time 0.86, place 1.98: the average velocity is 1.60. The likeliest point is 2.2 with chance 1.00.","hi-Latn":"Time 0.86, jagah 1.98: average velocity 1.60 hai. Sabse zyada chance 2.2 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,92,93,94],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[1.325e-162,2.053e-32,1],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.86"},{"label":"Place","value":"1.98","tone":"main"},{"label":"Average velocity","value":"1.60","tone":"third"}]},{"caption":{"en":"Time 0.96, place 2.14: the average velocity is 1.60. The likeliest point is 2.2 with chance 1.00.","hi-Latn":"Time 0.96, jagah 2.14: average velocity 1.60 hai. Sabse zyada chance 2.2 ka hai: 1.00."},"panels":[{"type":"plot","x":[-0.03,1.06],"y":[-2.9,2.9],"marks":[0,1,95,96,97],"xLabel":"time","yLabel":"place"},{"type":"bars","names":["to -2.0","to 0.4","to 2.2"],"values":[0,0,1],"range":[0,1],"tones":["second","second","second"],"title":{"en":"Chance of each point","hi-Latn":"Har point ka chance"}}],"readouts":[{"label":"Time","value":"0.96"},{"label":"Place","value":"2.14","tone":"main"},{"label":"Average velocity","value":"1.60","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In flow matching with straight paths, what is the target, and what does the best model answer at a place x and time t?",
+    "back": "The target of one path is end minus start. The best answer is the average over all paths through x: (average end point given x, minus x) divided by (1 - t), with chances from a softmax."
+  },
+  "related": [
+    "ml-learn-arrow-from-noise",
+    "ml-two-looks-each-step",
+    "ml-roads-made-straight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jahan raaste milte hain wahan ki speed",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n m d` hai. Phir `d` lines mein `A` ki rows, ek line mein `b`, ek mein `c`, ek mein `m` counts `q`, `m` lines mein points, ek line mein `pick` ki `n` values, ek mein `n` times, aur `n` lines mein shuruaatein.",
+      "output_format": "Har case ke liye ek line mein loss, `d` lines mein gradient ki rows, aur `n` lines mein average velocities. Saare numbers 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ m ≤ 300`\n- `1 ≤ d ≤ 16`\n- `the sum of (n + m) * d over all cases ≤ 25000`\n- `0 ≤ tau ≤ 0.99`\n- `1 ≤ q ≤ 1000, whole numbers`\n- `every other number is between -100 and 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek boond, ek point aur ek dimension hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek raaste ki velocity time par depend nahi karti. Gradient ke liye boond $i$ ka error likho aur dekho ki `A[r, k]` usme kaise aata hai.",
+        "Ek jagah aur time tay karo. Agar boond $p_j$ par ja rahi hai to sirf ek shuruaat fit hoti hai, yaani sirf ek velocity. Us shuruaat ka chance kitna hai?",
+        "Point pata ho to jagah Gaussian hai, centre $\\tau p_j$ aur spread $1 - \\tau$. Har point ko uske count guna us density se tolo, aise softmax se jo pehle sabse bada log ghata deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Boondein ek ek karke lo; pattern ke har point ke liye wo ek shuruaat nikalo jo fit hoti hai, uska chance aur uski velocity."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gradient errors aur jagahon ka ek matrix product hai; average velocity (average point minus jagah) bhaag bacha hua time hai, jahan average points par stable softmax se liya jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Boond 1 se 2 jaati hai aur aadhe time par 1.5 par hai. Uski velocity 1 hai, model 1.5 kehta hai: loss 0.25, gradient 2 * 0.5 * 1.5. 1.5 par khadi boond lagbhag pakka 2 par ja rahi hai, isliye average velocity 1 se zara kam hai."
+            },
+            {
+              "explanation": "Pehli boond abhi apni shuruaat par hai, jahan jagah kuch nahi batati: counts 3 aur 1 se average point (0.5, 0.25) hai, isliye average velocity (-0.5, -0.75) hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Time daayein chalta hai. Halke seedhe raaste baayein ki shuruaaton se daayein ke teen points tak jaate hain aur beech mein ek doosre ko kaatte hain. Ek boond average velocity par chalti hai aur mud kar ek point par pahunchti hai, aur bars dikhate hain ki wo kahan ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Straight paths wale flow matching mein target kya hai, aur sabse achha model jagah x aur time t par kya jawab deta hai?",
+        "back": "Ek path ka target hai end minus start. Sabse achha jawab x se guzarne wale saare paths ka average hai: (x dekh kar average end point, minus x) bhaag (1 - t), chances softmax se."
+      }
+    }
+  }
+}
