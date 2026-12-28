@@ -48,6 +48,7 @@ import {
   type SaveState,
   type Tool,
 } from "./components/Tools.tsx";
+import { useLook, usePageTheme } from "./look.ts";
 import { loadReview, loadVisited, saveReview, saveVisited } from "./review.ts";
 import { Countdown, ExamBar, kindLabel, SubmitDialog, Tally, TimeUpScreen, type PaperCounts } from "./components/Cbt.tsx";
 import { Figures, Palette, PassageCard } from "./components/Paper.tsx";
@@ -139,6 +140,8 @@ const isInviteCode = (value: string) => !value.startsWith("eyJ") && value.split(
 
 
 export function App(props: { client?: ParikshaaClient } = {}) {
+  useLook();
+  usePageTheme(true);
   const query = props.client === undefined ? new URLSearchParams(window.location.search) : null;
   const scorecard = query?.get("scorecard") ?? null;
   // The practice test: the exam screen on a sample paper, answered in the browser alone.
@@ -1629,7 +1632,7 @@ function SectionTabs({ parts }: { parts: readonly CandidatePart[] }) {
 function Announcements({ items, onDismiss }: { items: readonly Announcement[]; onDismiss: (id: string) => void }) {
   const { t } = usePreferences();
   return (
-    <section aria-label={t("announce.region")} aria-live="assertive">
+    <section className="announcements" aria-label={t("announce.region")} aria-live="assertive">
       {[...items].reverse().map((a) => (
         <div className="card announcement" key={a.id}>
           <p className="eyebrow">

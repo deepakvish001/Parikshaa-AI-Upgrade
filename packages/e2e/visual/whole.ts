@@ -114,3 +114,9 @@ export async function expectWindow(page: Page, name: string, options: { readonly
     await ownWords();
   }
 }
+
+/** The console's sign-in and sign-up (console SignIn.tsx): the dots beside the form never rest, and the foot says this year. */
+export async function stillSignIn(page: Page): Promise<void> {
+  await page.addStyleTag({ content: ".signin-brand > canvas { visibility: hidden !important; }" });
+  await page.locator(".signin-foot").evaluate((foot) => (foot.textContent = "© 2026 Parikshaa · Built for Indian institutions"));
+}
