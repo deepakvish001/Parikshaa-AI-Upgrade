@@ -61,7 +61,7 @@ const judge: typeof own = (request, options) => {
   if (next === null) throw new Error("This judge does not take Next.js projects");
   return next(request, options);
 };
-/** One small server started, asked and stopped in the sandbox, with a package of ours. */
+/** One small server started, asked and restarted in the sandbox with a package of ours, and one with a database of its own. */
 async function serversWork(): Promise<boolean> {
   const project = { "server.js": 'import express from "express";\nexpress().get("/", (req, res) => res.json({ uid: process.getuid() })).listen(process.env.PORT);\n' };
   const check: ServerCheck = { title: { en: "Self-test", hg: "Self-test" }, steps: [{ do: "request", path: "/" }, { expect: "json", is: { uid: slots[0]!.uid } }, { do: "restart" }, { do: "request", path: "/" }, { expect: "status", is: 200 }] };
@@ -70,7 +70,16 @@ async function serversWork(): Promise<boolean> {
     const source = encodeProject(project, { runs: "server", start: "node server.js", packages: ["express"] });
     const tried = await webJudge(() => chromium, sandboxStage)({ language: "web", source, tests: [{ id: "self", input: JSON.stringify(check), expected: "" }] }, { workRoot, slot: slots[0]! });
     if (!tried.compiled || tried.tests[0]?.status !== "passed") throw new Error(JSON.stringify(tried).slice(0, 2000));
-    process.stdout.write(`server self-test passed: a server was started, asked and restarted in ${Date.now() - began} ms\n`);
+    const kept = {
+      "server.js": 'import express from "express";\nimport { MongoClient } from "mongodb";\nconst db = (await new MongoClient(process.env.MONGO_URL).connect()).db();\nexpress().post("/", async (req, res) => { await db.collection("notes").insertOne({ n: 2 }); res.json(await db.collection("notes").countDocuments()); }).listen(process.env.PORT);\n',
+    };
+    const asked: ServerCheck = { title: check.title, steps: [{ do: "request", method: "POST", path: "/" }, { expect: "json", is: 2 }, { expect: "db", in: "notes", find: { n: 2 }, count: 1 }] };
+    const withDb = await webJudge(() => chromium, sandboxStage)(
+      { language: "web", source: encodeProject(kept, { runs: "server", start: "node server.js", packages: ["express", "mongodb"], seed: { notes: [{ n: 1 }] } }), tests: [{ id: "self", input: JSON.stringify(asked), expected: "" }] },
+      { workRoot, slot: slots[0]! },
+    );
+    if (!withDb.compiled || withDb.tests[0]?.status !== "passed") throw new Error(`with a database: ${JSON.stringify(withDb).slice(0, 2000)}`);
+    process.stdout.write(`server self-test passed: a server was started, asked and restarted, and one kept a note in a database of its own, in ${Date.now() - began} ms\n`);
     return true;
   } catch (error) {
     process.stderr.write(`WARNING: the server self-test failed, so this judge runs no servers (pages are judged as before): ${error instanceof Error ? error.message : String(error)}\n`);
@@ -94,7 +103,7 @@ const tried = await judge({ language: "web", source: encodeWebFiles({ "index.htm
 if (!tried.compiled || tried.tests[0]?.status !== "passed") fail(`The browser self-test failed: ${JSON.stringify(tried)}`);
 process.stdout.write(`browser self-test passed: a page was opened, clicked and read in ${Date.now() - began} ms\n`);
 
-const app = buildRunnerServer({ token, workRoot, slots, run: judge, languages: ["web"], maxQueue: 50 });
+const app = buildRunnerServer({ token, workRoot, slots, run: judge, languages: ["web"], maxQueue: 50, about: { servers: stage !== undefined } });
 const port = Number(process.env["PORT"] ?? "4100");
 await app.listen({ port, host: "0.0.0.0" });
 process.stdout.write(`web judge listening on :${port} with ${Math.max(slots.length, 1)} browser(s), servers ${stage === undefined ? "off" : "on"}, isolation=${isolation}\n`);

@@ -691,6 +691,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "potd-fill": "learn-potd-cli.js --site 'demo'",
     "web-judge-on": "web-judge-vm.sh on",
     "web-judge-off": "web-judge-vm.sh off",
+    "web-judge-servers-on": "web-judge-vm.sh servers-on",
+    "web-judge-servers-off": "web-judge-vm.sh servers-off",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {

@@ -195,6 +195,9 @@ done
 [[ "$WEB_JUDGE" == "" || "$WEB_JUDGE" == on || "$WEB_JUDGE" == off ]] || die "WEB_JUDGE is on or off, not $WEB_JUDGE."
 # Whether that judge also runs learners' servers (docs/content/SERVER-PROBLEM.md): off unless on.
 [[ "$WEB_JUDGE_SERVERS" == "" || "$WEB_JUDGE_SERVERS" == on || "$WEB_JUDGE_SERVERS" == off ]] || die "WEB_JUDGE_SERVERS is on or off, not $WEB_JUDGE_SERVERS."
+# With servers a submission may hold a browser, a program and a database at once: more than the 1 GB pages alone need.
+WEB_JUDGE_MEMORY=1g
+[[ "$WEB_JUDGE_SERVERS" != on ]] || WEB_JUDGE_MEMORY=1536m
 [[ "$STUDIO_PREVIEW_ORIGIN" =~ ^(https://[a-z0-9.-]+)?$ ]] || die "STUDIO_PREVIEW_ORIGIN should be https:// and a domain, with nothing after it, not $STUDIO_PREVIEW_ORIGIN."
 WEB_RUNNER_URL=""
 [[ "$WEB_JUDGE" != on ]] || WEB_RUNNER_URL="http://webjudge:4000"
@@ -250,6 +253,7 @@ umask 077
   echo
   echo "# Code Studio's web judge: WEB_JUDGE=on starts it, and its address follows"
   echo "WEB_RUNNER_URL='$WEB_RUNNER_URL'"
+  echo "WEB_JUDGE_MEMORY='$WEB_JUDGE_MEMORY'"
   echo
   echo "# The model"
   echo "ANTHROPIC_API_KEY='$ANTHROPIC_API_KEY'"
