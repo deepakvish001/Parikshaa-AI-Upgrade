@@ -106,7 +106,7 @@ Jodne se pehle: `node scripts/content-maths.mjs content/launch/M*` me 0, toleran
 Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kram zaroori hai. Import ke niyam: [STAGING.md](../STAGING.md) 2a.
 
 1. **Merge.** PR #210 ka CI hara, phir `main` me merge. Import sirf `main` se chalta hai.
-2. **Deploy apne aap.** Merge par *Deploy API (VM)* (migrations 0121, 0122, aur Studio juda ho to 0123; phir API) aur *Deploy pages (Vercel)* chalte hain. **Dono
+2. **Deploy apne aap.** Merge par *Deploy API (VM)* (migrations 0121, 0122, 0123, phir API) aur *Deploy pages (Vercel)* chalte hain. **Dono
    hare hone tak ruko**; deploy chal raha ho to import khud mana karta hai. Is waqt learner ko kuch naya nahi dikhta siwa "DSA Problems" naam ke.
 3. **Chhoti jaanch, bina publish.** Actions → *Content import (VM)* → Run workflow, branch `main`:
 
@@ -127,10 +127,15 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
    Ek run khatam hone par hi agla. Sirf wahi folder do jo `main` par hain. Dobara chalana surakshit hai: jo pehle se hai wo `SKIP`.
    **Dhyan:** Courses screen on hai, isliye `publish` on hote hi us stage ka course Courses me aur problems search me dikhne lagte hain, neeche ke
    switch se pehle bhi. Pehle khud dekhna ho to `publish` off rakho aur console → Content → Content me drafts dekho.
-5. **Do switch.** Console → Site settings → Learn settings → Screens: **ML Problems** → On, Save. **Web Problems** → On tabhi jab Studio ke web
-   problems live hon (ya khaali page dikhana manzoor ho: wo saaf kehta hai ki abhi problems nahi hain). Learner ko kareeb 30 second me dikhta hai.
-   *Staging admin → open-for-review* ye do switch **nahi** badalta.
-6. **Dekhna** (light, dark, phone): side bar me teen page; ML Problems me har import hui stage par ginti, baaki par "Coming"; ek chapter ka filter;
+5. **ML ka switch.** Console → Site settings → Learn settings → Screens: **ML Problems** → On, Save. Learner ko kareeb 30 second me dikhta hai.
+   *Staging admin → open-for-review* `ml` aur `web` screens ko **nahi** chhoota.
+6. **Web, alag se, ML ke baad** ([WEB-STUDIO.md](WEB-STUDIO.md)). Iske bina Submit judge nahi hota:
+   1. VM par ek baar: `cd ~/parikshaa && sudo WEB_JUDGE=on ./scripts/setup-server.sh` (agle deploy yaad rakhte hain). Container apni jaanch khud karta hai;
+      ye step asli VM par abhi tak kisi ne nahi chalaya.
+   2. *Content import (VM)*: kadam 3 ke inputs, `stages` `W0 W1 W2 W3`; pehle `publish` off, phir on.
+   3. Learn settings → Features → **Web problems (Code Studio)** On, aur Screens → **Web Problems** On, dono ek Save me. Feature band ho to web problem kahin
+      nahi dikhta (list, search, seedha link: 404), aur page kehta hai ki abhi problems nahi hain.
+7. **Dekhna** (light, dark, phone): side bar me teen page; ML Problems me har import hui stage par ginti, baaki par "Coming"; ek chapter ka filter;
    ek problem khol kar picture chale, Run aur Submit chale; DSA Problems me koi `ml-` problem na ho; problem of the day DSA ka hi ho.
 
 ### Wapas lena
@@ -138,6 +143,7 @@ Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kra
 | Kya | Kaise | Asar |
 |---|---|---|
 | Page chhupana | Site settings → Learn settings → Screens → ML Problems (ya Web Problems) → Off, Save | link aur page turant gayab; data waisa hi. Problem ka seedha link, Courses aur search phir bhi khulte hain |
+| Web poora band | Learn settings → Features → Web problems (Code Studio) → Off; judge: `sudo WEB_JUDGE=off ./scripts/setup-server.sh` | har web problem turant gayab, seedhe link se bhi |
 | Course chhupana | Console → Content → Catalog → us course par Unpublish | Courses se gaya |
 | Ek problem hatana | Console → Content → Problems → us problem par "Shown to learners" hatao, Save | list, search aur seedhe link se gaya; learner ke submissions rehte hain |
 | Pura stage | upar ke dono, har problem par: **ek saath hatane ka koi button ya command nahi hai** | isliye kadam 3 aur chhote run |
