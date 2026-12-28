@@ -124,6 +124,24 @@ import STAGES="$folders" ENV_FILE="$work/one.env"
 check "every folder of content/launch reaches the CLI, the tracks and SQL too" \
   '[[ "$(grep " run " "$work/docker.log")" == *" --publish$(printf " /content/%s" $folders)" && "$folders" == *SQL* && "$folders" == *COMPANIES* ]]'
 
+# --- every track of the curriculum, before its content is there -----------------------
+# A repository whose content/launch has each folder language-tracks.json names (M0 to M14 of ML among them).
+mkdir -p "$work/tracks/parikshaa/content/launch"
+cp -r "$REPO/scripts" "$work/tracks/parikshaa/scripts"
+tracks="$(node -e 'console.log(require(process.argv[1]).tracks.map((t) => t.folder).join(" "))' "$REPO/docs/content/curriculum/language-tracks.json")"
+for t in $tracks; do
+  mkdir -p "$work/tracks/parikshaa/content/launch/$t"
+  echo '{}' >"$work/tracks/parikshaa/content/launch/$t/manifest.json"
+done
+import HOME="$work/tracks" STAGES="$tracks" ENV_FILE="$work/one.env" || true
+check "every track of language-tracks.json is a stage it takes, M0 to M14 in order" \
+  '[[ "$(grep " run " "$work/docker.log")" == *" --publish$(printf " /content/%s" $tracks)" && " $tracks " == *" M0 M1 M2 M3 M4 M5 M6 M7 M8 M9 M10 M11 M12 M13 M14 "* ]]'
+for bad in M15 M00 M ML; do
+  if import HOME="$work/tracks" STAGES="$bad" ENV_FILE="$work/one.env"; then fail "$bad is no stage"; else
+    check "$bad is no stage" 'grep -q "a stage is S0, S1, .* M0 to M14 of Machine Learning.* not $bad$" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
+  fi
+done
+
 # --- what a cut-off run left working on the machine --------------------------------
 for left in content-import-cli.js content-reproject-cli.js content-visuals-cli.js; do
   import FAKE_LEFT="$left" ENV_FILE="$work/one.env"
