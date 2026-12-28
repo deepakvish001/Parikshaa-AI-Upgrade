@@ -101,6 +101,17 @@ QA 4 `session_01MiRzQ6GLfsMjjkZ25KjtF3` M11 · QA 5 `session_01MiRzQ5eSg3KNjp31d
 QA 7 `session_01MiRzQ6MSzNT9sifa7twAPj` M8. M1, M2, M13a apni branch par khud. M14c `session_01MiRzQ6AoHMjtCZpBYmta1a` (paper se code, 22; M14a se nikla).
 Jodne se pehle: `node scripts/content-maths.mjs content/launch/M*` me 0, tolerance lane ki asli se milao, poora gate.
 
+## Seekhne wale tak kya nahi jaata (lane V, 28 Dec)
+
+- **Raaz:** `packages/api/src/learner-secrets.test.ts` OpenAPI se har learner GET route padhta hai aur unhe asli ML aur web problems par chalata hai
+  (bina login, hal se pehle, hal ke baad), phir Run aur Submit: checker, gen, validator, brute, wrong solutions, hidden tests kahin nahi. Judge me
+  `packages/runner/src/execute.test.ts` ("what a question keeps from the program it judges"): program ko checker ya expected output kisi file ya process me nahi milta.
+- **Patterns:** `ml-` aur `web-` problem ke `tags` me publish hi nahi hote (`problemTags`, content-publish.ts); staff ke liye item aur `extras` me hain. DSA pehle jaisa.
+  Ye publish ke waqt hota hai: pehle API deploy, phir `M*`/`W*` ka import. Jo item usse pehle live hua ho, us par naya version chahiye.
+- **5 purane problems** (tolerance 0.000002, version +1; poora gate paas): merge aur deploy ke baad *Content import (VM)*, `stages: S9 S12 CLASSICS`, `gates: produce`,
+  `publish: on`. Baaki items ka version aur hash wahi hai, isliye skip honge. S9: `kth-best-training-stretch-average` v3, `kth-fastest-stretch-of-a-long-run` v3;
+  S12: `jeeps-within-walkie-talkie-range` v2; CLASSICS: `classic-travel-card-average-times` v2, `classic-extra-toppers-best-average-pass` v2.
+
 ## Coordinator ka agla kaam
 
 1. Lanes ke message aate hi branch jodna (`claude/ml-*` me sirf `content/launch/M*`); ruki hui 4 sessions ko jagah khulte hi message.
