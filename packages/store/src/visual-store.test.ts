@@ -224,7 +224,7 @@ describe("VisualStore (migration 0081)", () => {
   it("is held by the database to what F2 allows: the lock its owner has, the kinds, the caps, the alt's languages", async () => {
     const refused = (owner: VisualOwner, v: VisualInput, constraint: RegExp, item = ITEM) => expect(store.replaceFor(sql, A, owner, item, [v], at())).rejects.toThrow(constraint);
 
-    // F2-A1: a problem's visual opens with its editorial, a lesson's with the lesson; only a scene with the statement (0121).
+    // F2-A1: a problem's visual opens with its editorial, a lesson's with the lesson; only a scene with the statement (0122).
     await refused(PROBLEM, visual("walk", { lockedWith: "lesson" }), /content_visuals_lock_of_owner/);
     await refused(LESSON, visual("walk", { lockedWith: "editorial" }), /content_visuals_lock_of_owner/);
     await refused(PROBLEM, visual("walk", { lockedWith: "statement" }), /content_visuals_statement_is_scene/);

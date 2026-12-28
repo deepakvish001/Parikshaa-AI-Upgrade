@@ -376,7 +376,7 @@ describe("publishing dry runs (lane 3A)", () => {
     const again = () => reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
     await again();
     expect(await visualRows()).toEqual([row]);
-    // As a problem published before 0121 stands: without its row.
+    // As a problem published before 0122 stands: without its row.
     await asOwner(`DELETE FROM content_visuals`);
     await again();
     expect(await visualRows()).toEqual([row]);

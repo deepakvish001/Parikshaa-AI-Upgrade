@@ -695,6 +695,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         email_taken: 409,
         slug_taken: 409,
         language_not_offered: 409,
+        not_yet: 409,
         sign_in_failed: 401,
         too_many_runs: 429,
         contest_not_started: 403,
