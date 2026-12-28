@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-four-eyes-on-one-photo",
+  "version": 1,
+  "title": "Four checkers on one answer sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "convolution"
+    ],
+    "patterns": [
+      "parallel-branches",
+      "gradient-split",
+      "max-pool-backward"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the inception block of the GoogLeNet paper, in its plain form without narrowing layers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Building a CNN",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `N C H W A B D E`; the last four are the output channels of the branches 1 to 4. Then come, one row of the last axis a line: `x`, `K1`, `K3`, `K5`, `KP` and `g`, each in the order of its axes.",
+  "output_format": "For every case the joined output and then the gradient for `x`, both as whole numbers, one row of `W` numbers a line, in the order of the axes.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N, C, H, W ≤ 64, 1 ≤ A, B, D, E ≤ 32`\n- `the sum of N · C · H · W over all cases ≤ 40000`\n- `the sum of N · (A + B + D + E) · H · W over all cases ≤ 60000`\n- `the sum of the sizes of all kernels over all cases ≤ 60000`\n- `-9 ≤ every given number ≤ 9, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one scan, and every branch has at least one output channel.",
+    "ties": "The first largest number of a window in row order gets the gradient.",
+    "floating": "Results are whole numbers and are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zeros-win-at-the-border.py"
+      },
+      "expect": "WA",
+      "why": "Puts zeros around the scan for the pooling branch too, so a place outside wins where all numbers are negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-winner-takes-it.py"
+      },
+      "expect": "WA",
+      "why": "Gives the gradient to the last of several equal largest numbers instead of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-kernel-not-turned-back.py"
+      },
+      "expect": "WA",
+      "why": "Uses the kernel the same way round on the way back, which sends the gradient to the opposite neighbour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-cut.py"
+      },
+      "expect": "WA",
+      "why": "Sends gradient back through output numbers that were cut to 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 1 1 1 1\n1 3\n2\n0 0 0\n1 0 -1\n0 0 0\n0 0 0 0 0\n0 0 0 0 0\n1 0 0 1 0\n0 0 0 0 0\n0 0 0 0 0\n1\n1 1\n5 1\n1 4\n2 1\n",
+          "expected": "2 6\n0 1\n3 0\n3 3\n3 6\n",
+          "explanation": "Branch 1 doubles. Branch 2 gives 0 − 3 = −3, cut to 0, and 1 − 0 = 1. Branch 3 reads the right neighbour: 3 and 0. Branch 4 finds 3 twice. Back: branch 1 sends 2 and 2, branch 2 sends 1 to the first place, branch 3 sends 1 to the second, branch 4 sends 2 + 1 = 3 to the second. Together 3 and 6."
+        },
+        {
+          "input": "1\n1 1 2 2 1 1 1 1\n-1 -1\n-1 -1\n-1\n0 0 0\n0 0 0\n0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n-2\n1 2\n3 4\n1 1\n1 1\n1 1\n1 1\n1 1\n1 1\n",
+          "expected": "1 1\n1 1\n0 0\n0 0\n0 0\n0 0\n2 2\n2 2\n-9 -2\n-3 -4\n",
+          "explanation": "All numbers are −1, and the places outside do not count, so the largest is −1 everywhere and branch 4 gives 2. Each of its four windows sends 1 · (−2) to the first place in row order, −8 in all. Branch 1 adds −1 there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1 1\n2\n3\n9 9 9\n9 1 9\n9 9 9\n9 9 9 9 9\n9 9 9 9 9\n9 9 -1 9 9\n9 9 9 9 9\n9 9 9 9 9\n4\n1\n2\n3\n4\n",
+          "note": "one dot: every branch sees only that dot"
+        },
+        {
+          "input": "1\n1 1 1 2 1 1 1 1\n0 0\n5\n1 1 1\n1 1 1\n1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n5\n9 9\n9 9\n9 9\n9 9\n",
+          "note": "a scan of zeros: nothing is above 0, no gradient at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 3 1 1 1 1\n9 9 9\n9 9 9\n9\n9 9 9\n9 9 9\n9 9 9\n9 9 9 9 9\n9 9 9 9 9\n9 9 9 9 9\n9 9 9 9 9\n9 9 9 9 9\n9\n9 9 9\n9 9 9\n-9 -9 -9\n9 9 9\n9 9 9\n9 9 9\n9 9 -9\n9 9 9\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n1 1 4 1 1 1 1 1\n1\n-2\n3\n3\n-1\n0 1 0\n0 0 0\n0 2 0\n0 0 1 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 3 0 0\n1\n1\n2\n3\n4\n1\n2\n3\n4\n1\n2\n3\n4\n1\n2\n3\n4\n",
+          "note": "a tall scan of one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3 3 1 1 1 1\n5 1 5\n1 1 1\n5 1 5\n-1\n0 0 0\n0 -1 0\n0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 -1 0 0\n0 0 0 0 0\n0 0 0 0 0\n1\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n1 2 3\n4 5 6\n7 8 9\n",
+          "note": "only the pooling branch lets something through: equal largest numbers"
+        },
+        {
+          "input": "1\n1 2 2 2 1 1 1 1\n1 4\n2 3\n-5 -1\n-2 -3\n0\n0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n3\n-2\n1 1\n1 1\n1 1\n1 1\n1 1\n1 1\n1 2\n3 4\n",
+          "note": "each channel has its own winner, and one weight is negative"
+        },
+        {
+          "input": "1\n1 1 1 2 1 2 1 3\n2 -1\n1\n0 0 0\n0 1 0\n0 0 0\n0 0 0\n0 -1 0\n0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 1 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n1\n2\n-1\n1 2\n3 4\n5 6\n7 8\n1 3\n5 7\n2 4\n",
+          "note": "branches with different numbers of channels"
+        },
+        {
+          "input": "1\n2 1 1 3 1 1 1 1\n1 2 3\n-3 -2 -1\n1\n0 0 0\n1 0 0\n0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 1\n0 0 0 0 0\n0 0 0 0 0\n-1\n1 0 2\n2 1 0\n0 3 1\n1 1 1\n1 1 1\n3 2 1\n2 2 2\n1 2 4\n",
+          "note": "two scans must not mix"
+        },
+        {
+          "input": "1\n1 1 1 3 1 1 1 1\n2 2 2\n0\n0 0 0\n1 0 -1\n0 0 0\n0 0 0 0 0\n0 0 0 0 0\n1 0 -1 0 1\n0 0 0 0 0\n0 0 0 0 0\n0\n9 9 9\n9 9 9\n9 9 9\n9 9 9\n",
+          "note": "a sum that is exactly 0 has slope 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "ties"
+        ],
+        [
+          13,
+          25,
+          "dark"
+        ],
+        [
+          14,
+          30,
+          "line"
+        ],
+        [
+          15,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "pile"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "large"
+        ],
+        [
+          32,
+          40,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All four branches read the same `x`. What has to happen with the four gradients that come back to it, and which part of `g` belongs to which branch?",
+    "In a sliding layer that keeps the size, output place p uses input place p + d with weight K[d]. Seen from the input, which output places used it, and with which weights?",
+    "The way back through a kernel is again `look`: swap its two channel axes and turn its rows and columns round. For the pooling branch, stack the nine shifted copies of the scan, note which copy wins first, and send each gradient back with the same shift."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N C H W (A + 9 B + 25 D + E))",
+      "space": "O(size of the scans and of the output)",
+      "summary": "Compute each output number alone with loops, and if it is above 0, send its gradient at once to every input number it used."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N C H W (A + 9 B + 25 D + E)), as whole-array sums",
+      "space": "O(9 N C H W + size of the output)",
+      "summary": "Run the branches, cut and join; then split g by the branches' channel counts, clear the places that were cut, send each part back with turned kernels or the winner's shift, and add the four results."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small scan with a tick mark on it. The slider picks a place, and Play goes through the four checkers: the part of the scan that each one sees lights up, and its note joins the row of bars.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"place","kind":"slider","label":{"en":"Place on the scan","hi-Latn":"Scan par jagah"},"values":["1","2","3","4","5","6"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Checker 1 reads the dot itself at row 5, column 3. It sees 1 of 63 places. Its note is 9.","hi-Latn":"Checker 1 row 5, column 3 par dot ko hi padhta hai. Use 63 mein se 1 jagah dikhti hain. Uska note 9 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[9,0,0,0],"range":[0,40],"tones":["main","mute","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"9","tone":"main"}]},{"caption":{"en":"Checker 2 compares right with left at row 5, column 3. It sees 9 of 63 places. Its note is 1.","hi-Latn":"Checker 2 row 5, column 3 par daayein ko baayein se compare karta hai. Use 63 mein se 9 jagah dikhti hain. Uska note 1 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"second","second","second",null,null,null,null],[null,null,"second","main","second",null,null,null,null],[null,null,"second","second","second",null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[9,1,0,0],"range":[0,40],"tones":["second","main","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"9 1","tone":"main"}]},{"caption":{"en":"Checker 3 compares the middle with the ring around it at row 5, column 3. It sees 20 of 63 places. Its note is 40.","hi-Latn":"Checker 3 row 5, column 3 par beech ko aas paas ki ring se compare karta hai. Use 63 mein se 20 jagah dikhti hain. Uska note 40 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,"second","second","second","second","second",null,null,null],[null,"second","second","second","second","second",null,null,null],[null,"second","second","main","second","second",null,null,null],[null,"second","second","second","second","second",null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[9,1,40,0],"range":[0,40],"tones":["second","second","main","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"9 1 40","tone":"main"}]},{"caption":{"en":"Checker 4 takes the strongest mark at row 5, column 3. It sees 9 of 63 places. Its note is 9.","hi-Latn":"Checker 4 row 5, column 3 par sabse tez nishaan leta hai. Use 63 mein se 9 jagah dikhti hain. Uska note 9 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"second","second","second",null,null,null,null],[null,null,"second","good","second",null,null,null,null],[null,null,"second","second","second",null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[9,1,40,9],"range":[0,40],"tones":["second","second","second","main"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"9 1 40 9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Checker 1 reads the dot itself at row 4, column 3. It sees 1 of 63 places. Its note is 3.","hi-Latn":"Checker 1 row 4, column 3 par dot ko hi padhta hai. Use 63 mein se 1 jagah dikhti hain. Uska note 3 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[3,0,0,0],"range":[0,46],"tones":["main","mute","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"3","tone":"main"}]},{"caption":{"en":"Checker 2 compares right with left at row 4, column 3. It sees 9 of 63 places. Its note is 3.","hi-Latn":"Checker 2 row 4, column 3 par daayein ko baayein se compare karta hai. Use 63 mein se 9 jagah dikhti hain. Uska note 3 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"second","second","second",null,null,null,null],[null,null,"second","main","second",null,null,null,null],[null,null,"second","second","second",null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[3,3,0,0],"range":[0,46],"tones":["second","main","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"3 3","tone":"main"}]},{"caption":{"en":"Checker 3 compares the middle with the ring around it at row 4, column 3. It sees 25 of 63 places. Its note is 46.","hi-Latn":"Checker 3 row 4, column 3 par beech ko aas paas ki ring se compare karta hai. Use 63 mein se 25 jagah dikhti hain. Uska note 46 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,"second","second","second","second","second",null,null,null],[null,"second","second","second","second","second",null,null,null],[null,"second","second","main","second","second",null,null,null],[null,"second","second","second","second","second",null,null,null],[null,"second","second","second","second","second",null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[3,3,46,0],"range":[0,46],"tones":["second","second","main","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"3 3 46","tone":"main"}]},{"caption":{"en":"Checker 4 takes the strongest mark at row 4, column 3. It sees 9 of 63 places. Its note is 9.","hi-Latn":"Checker 4 row 4, column 3 par sabse tez nishaan leta hai. Use 63 mein se 9 jagah dikhti hain. Uska note 9 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,"second","second","second",null,null,null,null],[null,null,"second","main","second",null,null,null,null],[null,null,"second","good","second",null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[3,3,46,9],"range":[0,46],"tones":["second","second","second","main"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"3 3 46 9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Checker 1 reads the dot itself at row 3, column 4. It sees 1 of 63 places. Its note is 2.","hi-Latn":"Checker 1 row 3, column 4 par dot ko hi padhta hai. Use 63 mein se 1 jagah dikhti hain. Uska note 2 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[2,0,0,0],"range":[0,18],"tones":["main","mute","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"2","tone":"main"}]},{"caption":{"en":"Checker 2 compares right with left at row 3, column 4. It sees 9 of 63 places. Its note is 4.","hi-Latn":"Checker 2 row 3, column 4 par daayein ko baayein se compare karta hai. Use 63 mein se 9 jagah dikhti hain. Uska note 4 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","main","second",null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[2,4,0,0],"range":[0,18],"tones":["second","main","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"2 4","tone":"main"}]},{"caption":{"en":"Checker 3 compares the middle with the ring around it at row 3, column 4. It sees 25 of 63 places. Its note is 18.","hi-Latn":"Checker 3 row 3, column 4 par beech ko aas paas ki ring se compare karta hai. Use 63 mein se 25 jagah dikhti hain. Uska note 18 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","main","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,"second","second","second","second","second",null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[2,4,18,0],"range":[0,18],"tones":["second","second","main","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"2 4 18","tone":"main"}]},{"caption":{"en":"Checker 4 takes the strongest mark at row 3, column 4. It sees 9 of 63 places. Its note is 8.","hi-Latn":"Checker 4 row 3, column 4 par sabse tez nishaan leta hai. Use 63 mein se 9 jagah dikhti hain. Uska note 8 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,"second","second","second",null,null,null],[null,null,null,"second","main","second",null,null,null],[null,null,null,"second","good","second",null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[2,4,18,8],"range":[0,18],"tones":["second","second","second","main"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"2 4 18 8","tone":"main"}]}]},{"frames":[{"caption":{"en":"Checker 1 reads the dot itself at row 2, column 6. It sees 1 of 63 places. Its note is 6.","hi-Latn":"Checker 1 row 2, column 6 par dot ko hi padhta hai. Use 63 mein se 1 jagah dikhti hain. Uska note 6 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,"main",null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[6,0,0,0],"range":[0,24],"tones":["main","mute","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"6","tone":"main"}]},{"caption":{"en":"Checker 2 compares right with left at row 2, column 6. It sees 9 of 63 places. -3 is cut to 0.","hi-Latn":"Checker 2 row 2, column 6 par daayein ko baayein se compare karta hai. Use 63 mein se 9 jagah dikhti hain. -3 ko 0 par kaata jaata hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,"second","main","second",null],[null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[6,0,0,0],"range":[0,24],"tones":["second","main","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"6 0","tone":"main"}]},{"caption":{"en":"Checker 3 compares the middle with the ring around it at row 2, column 6. It sees 25 of 63 places. Its note is 24.","hi-Latn":"Checker 3 row 2, column 6 par beech ko aas paas ki ring se compare karta hai. Use 63 mein se 25 jagah dikhti hain. Uska note 24 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,"second","second","second","second","second"],[null,null,null,null,"second","second","second","second","second"],[null,null,null,null,"second","second","main","second","second"],[null,null,null,null,"second","second","second","second","second"],[null,null,null,null,"second","second","second","second","second"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[6,0,24,0],"range":[0,24],"tones":["second","second","main","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"6 0 24","tone":"main"}]},{"caption":{"en":"Checker 4 takes the strongest mark at row 2, column 6. It sees 9 of 63 places. Its note is 7.","hi-Latn":"Checker 4 row 2, column 6 par sabse tez nishaan leta hai. Use 63 mein se 9 jagah dikhti hain. Uska note 7 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,"second","second","second",null],[null,null,null,null,null,"second","main","second",null],[null,null,null,null,null,"good","second","second",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[6,0,24,7],"range":[0,24],"tones":["second","second","second","main"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"6 0 24 7","tone":"main"}]}]},{"frames":[{"caption":{"en":"Checker 1 reads the dot itself at row 0, column 7. It sees 1 of 63 places. Its note is 0.","hi-Latn":"Checker 1 row 0, column 7 par dot ko hi padhta hai. Use 63 mein se 1 jagah dikhti hain. Uska note 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,"main",null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[0,0,0,0],"range":[0,4],"tones":["main","mute","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"0","tone":"main"}]},{"caption":{"en":"Checker 2 compares right with left at row 0, column 7. It sees 6 of 63 places. Its note is 0.","hi-Latn":"Checker 2 row 0, column 7 par daayein ko baayein se compare karta hai. Use 63 mein se 6 jagah dikhti hain. Uska note 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,"second","main","second"],[null,null,null,null,null,null,"second","second","second"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[0,0,0,0],"range":[0,4],"tones":["second","main","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"0 0","tone":"main"}]},{"caption":{"en":"Checker 3 compares the middle with the ring around it at row 0, column 7. It sees 12 of 63 places. Its note is 2.","hi-Latn":"Checker 3 row 0, column 7 par beech ko aas paas ki ring se compare karta hai. Use 63 mein se 12 jagah dikhti hain. Uska note 2 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,"second","second","main","second"],[null,null,null,null,null,"second","second","second","second"],[null,null,null,null,null,"second","second","second","second"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[0,0,2,0],"range":[0,4],"tones":["second","second","main","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"0 0 2","tone":"main"}]},{"caption":{"en":"Checker 4 takes the strongest mark at row 0, column 7. It sees 6 of 63 places. Its note is 4.","hi-Latn":"Checker 4 row 0, column 7 par sabse tez nishaan leta hai. Use 63 mein se 6 jagah dikhti hain. Uska note 4 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,"second","main","second"],[null,null,null,null,null,null,"second","good","second"],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[0,0,2,4],"range":[0,4],"tones":["second","second","second","main"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"0 0 2 4","tone":"main"}]}]},{"frames":[{"caption":{"en":"Checker 1 reads the dot itself at row 6, column 0. It sees 1 of 63 places. Its note is 0.","hi-Latn":"Checker 1 row 6, column 0 par dot ko hi padhta hai. Use 63 mein se 1 jagah dikhti hain. Uska note 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"0","tone":"main"}]},{"caption":{"en":"Checker 2 compares right with left at row 6, column 0. It sees 4 of 63 places. Its note is 0.","hi-Latn":"Checker 2 row 6, column 0 par daayein ko baayein se compare karta hai. Use 63 mein se 4 jagah dikhti hain. Uska note 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["second","second",null,null,null,null,null,null,null],["main","second",null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[0,0,0,0],"range":[0,1],"tones":["second","main","mute","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"0 0","tone":"main"}]},{"caption":{"en":"Checker 3 compares the middle with the ring around it at row 6, column 0. It sees 9 of 63 places. -7 is cut to 0.","hi-Latn":"Checker 3 row 6, column 0 par beech ko aas paas ki ring se compare karta hai. Use 63 mein se 9 jagah dikhti hain. -7 ko 0 par kaata jaata hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],["second","second","second",null,null,null,null,null,null],["main","second","second",null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[0,0,0,0],"range":[0,1],"tones":["second","second","main","mute"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"0 0 0","tone":"main"}]},{"caption":{"en":"Checker 4 takes the strongest mark at row 6, column 0. It sees 4 of 63 places. Its note is 0.","hi-Latn":"Checker 4 row 6, column 0 par sabse tez nishaan leta hai. Use 63 mein se 4 jagah dikhti hain. Uska note 0 hai."},"panels":[{"type":"cells","rows":[[1,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,4,0],[0,0,0,0,0,0,6,0,0],[0,5,0,0,2,7,0,0,0],[0,0,7,3,8,0,0,0,0],[0,0,0,9,0,0,0,0,0],[0,0,0,0,0,0,0,0,2]],"tones":[[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null],["good","second",null,null,null,null,null,null,null],["main","second",null,null,null,null,null,null,null]],"title":{"en":"The scan","hi-Latn":"Scan"}},{"type":"bars","names":["1 by 1","3 by 3","5 by 5","strongest"],"values":[0,0,0,0],"range":[0,1],"tones":["second","second","second","main"],"title":{"en":"Notes side by side","hi-Latn":"Notes saath saath"}}],"readouts":[{"label":"Joined so far","value":"0 0 0 0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does the gradient go back through branches that are joined by channel?",
+    "back": "Cut the gradient at the same channel borders, send each part back through its own branch, and add the results at the shared input. A same-size kernel goes back as a kernel with swapped channel axes and turned rows and columns."
+  },
+  "related": [
+    "ml-every-layer-keeps-its-copy",
+    "ml-one-stencil-per-channel",
+    "ml-trace-the-photo-shape"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek answer sheet par chaar checkers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `N C H W A B D E` se shuru hota hai; aakhri chaar branches 1 se 4 ke output channels hain. Phir, ek line mein aakhri axis ki ek row: `x`, `K1`, `K3`, `K5`, `KP` aur `g`, har ek apne axes ke kram mein.",
+      "output_format": "Har case ke liye juda hua output aur phir `x` ka gradient, dono poore numbers mein, ek line mein `W` numbers ki ek row, axes ke kram mein.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N, C, H, W ≤ 64, 1 ≤ A, B, D, E ≤ 32`\n- `the sum of N · C · H · W over all cases ≤ 40000`\n- `the sum of N · (A + B + D + E) · H · W over all cases ≤ 60000`\n- `the sum of the sizes of all kernels over all cases ≤ 60000`\n- `-9 ≤ every given number ≤ 9, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek scan hamesha hota hai, aur har branch ka kam se kam ek output channel.",
+        "ties": "Row ke kram mein window ka pehla sabse bada number gradient paata hai.",
+        "floating": "Results poore numbers hain aur 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Chaaron branches wahi `x` padhti hain. Uske paas wapas aane wale chaar gradients ka kya hona chahiye, aur `g` ka kaunsa hissa kis branch ka hai?",
+        "Size bachane wali sliding layer mein output jagah p, input jagah p + d ko weight K[d] ke saath leti hai. Input ki taraf se dekho: use kin output jagahon ne liya, aur kin weights ke saath?",
+        "Kernel se wapas jaana phir se `look` hi hai: uske do channel axes badlo aur rows aur columns ulta do. Pooling branch ke liye scan ki nau khiski hui copies ka stack banao, dekho kaunsi copy pehle jeetti hai, aur har gradient ko usi khiskav ke saath wapas bhejo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har output number ko loops se akela nikaalo, aur agar wo 0 se upar hai to uska gradient turant har us input number ko bhejo jo usme laga."
+        },
+        {
+          "name": "optimal",
+          "summary": "Branches chalao, kaato aur jodo; phir g ko branches ke channel counts se baanto, kaati hui jagah saaf karo, har hisse ko ulte kernels ya jeetne wale ke khiskav se wapas bhejo, aur chaaron results jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Branch 1 dugna karti hai. Branch 2 se 0 − 3 = −3, jo 0 par kat jaata hai, aur 1 − 0 = 1 milta hai. Branch 3 daayein padosi ko padhti hai: 3 aur 0. Branch 4 ko 3 do baar milta hai. Wapas: branch 1 se 2 aur 2, branch 2 se pehli jagah ko 1, branch 3 se doosri ko 1, branch 4 se doosri ko 2 + 1 = 3. Kul 3 aur 6."
+            },
+            {
+              "explanation": "Saare numbers −1 hain, aur bahar ki jagah nahi gini jaati, isliye har jagah sabse bada −1 hai aur branch 4 se 2 milta hai. Uski chaaron windows row ke kram mein pehli jagah ko 1 · (−2) bhejti hain, kul −8. Branch 1 wahan −1 jodti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota scan jis par tick ka nishaan hai. Slider ek jagah chunta hai, aur Play chaaron checkers se guzarta hai: har ek scan ka jo hissa dekhta hai wo chamakta hai, aur uska note bars ki line mein judta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Channel se jodi gayi branches mein gradient wapas kaise jaata hai?",
+        "back": "Gradient ko unhi channel borders par kaato, har hisse ko uski apni branch se wapas bhejo, aur saanjhe input par results jodo. Size bachane wala kernel badle hue channel axes aur ulti rows aur columns ke saath wapas jaata hai."
+      }
+    }
+  }
+}
