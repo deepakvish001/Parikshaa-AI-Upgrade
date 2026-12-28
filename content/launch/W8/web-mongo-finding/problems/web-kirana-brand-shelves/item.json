@@ -1,0 +1,488 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-kirana-brand-shelves",
+  "version": 1,
+  "title": "Shelves by brand",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "express"
+    ],
+    "patterns": [
+      "in-and-not-in",
+      "missing-field"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own kirana shop, routes, data, checks and editorial; the common idea of matching a field against a list is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Finding documents",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read the table of filters again and put brand in the place of category. Two of the three functions need just one line of it.",
+    "Think of the loose sugar. It has no brand, so it is surely not Tata. In which of the three lists does it belong?",
+    "For the packets of other brands, two things must be true of the same field: it is not this brand, and it is there. One object can hold both."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "products": [
+        {
+          "_id": "0301",
+          "name": "Loose sugar 1 kg"
+        },
+        {
+          "_id": "0302",
+          "name": "Amul butter 100 g",
+          "brand": "Amul"
+        },
+        {
+          "_id": "0303",
+          "name": "Tata salt 1 kg",
+          "brand": "Tata"
+        },
+        {
+          "_id": "0304",
+          "name": "Parle-G 100 g",
+          "brand": "Parle"
+        },
+        {
+          "_id": "0305",
+          "name": "Loose poha 500 g"
+        },
+        {
+          "_id": "0306",
+          "name": "Tata tea 250 g",
+          "brand": "Tata"
+        },
+        {
+          "_id": "0307",
+          "name": "Fortune oil 1 l",
+          "brand": "Fortune"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "brands.js",
+        "content": {
+          "$file": "start/brands.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "brands.js",
+      "content": {
+        "$file": "reference/brands.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "loose-let-in",
+      "why": "Asks only for another brand, so loose items without a brand come among the packets.",
+      "files": [
+        {
+          "path": "brands.js",
+          "content": {
+            "$file": "wrong/loose-let-in/brands.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "loose-lost",
+      "why": "Asks for the field to be there in the list of everything else, so the loose items are missing.",
+      "files": [
+        {
+          "path": "brands.js",
+          "content": {
+            "$file": "wrong/loose-lost/brands.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-as-value",
+      "why": "Compares brand with the whole list instead of asking whether it is one of its names.",
+      "files": [
+        {
+          "path": "brands.js",
+          "content": {
+            "$file": "wrong/list-as-value/brands.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-means-all",
+      "why": "Leaves the filter out when no brand is asked for, and so gives the whole shop.",
+      "files": [
+        {
+          "path": "brands.js",
+          "content": {
+            "$file": "wrong/none-means-all/brands.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "some-brands",
+      "hidden": false,
+      "title": {
+        "en": "Items of Tata and Amul",
+        "hg": "Tata aur Amul ke items"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/brands?names=Tata,Amul"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Tata salt 1 kg",
+            "Tata tea 250 g",
+            "Amul butter 100 g"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "all-the-rest",
+      "hidden": false,
+      "title": {
+        "en": "Everything but Tata and Amul, loose items too",
+        "hg": "Tata aur Amul ke alawa sab kuch, khula saamaan bhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/except?names=Tata,Amul"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Loose sugar 1 kg",
+            "Loose poha 500 g",
+            "Parle-G 100 g",
+            "Fortune oil 1 l"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Everything but Tata and Amul: Parle-G, Fortune oil and also the loose sugar and the loose poha.",
+            "hg": "Tata aur Amul ke alawa sab: Parle-G, Fortune oil, aur khuli cheeni (Loose sugar) aur khula poha (Loose poha) bhi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-packets",
+      "hidden": false,
+      "title": {
+        "en": "Packets of other brands than Tata",
+        "hg": "Tata ke alawa doosre brands ke packets"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/others/Tata"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "anyOrder": true,
+          "is": [
+            {
+              "_id": "0302",
+              "name": "Amul butter 100 g",
+              "brand": "Amul"
+            },
+            {
+              "_id": "0304",
+              "name": "Parle-G 100 g",
+              "brand": "Parle"
+            },
+            {
+              "_id": "0307",
+              "name": "Fortune oil 1 l",
+              "brand": "Fortune"
+            }
+          ],
+          "say": {
+            "en": "/others/Tata should give the whole documents of the butter, Parle-G and Fortune oil. Loose items are no packets.",
+            "hg": "/others/Tata ko butter, Parle-G aur Fortune oil ke poore documents dene chahiye. Khula saamaan packet nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-names",
+      "hidden": true,
+      "title": {
+        "en": "An empty list of brands",
+        "hg": "Brands ki khaali list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/brands?names="
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "No brand was asked for, so ofBrands finds nothing: [].",
+            "hg": "Koi brand maanga hi nahi gaya, isliye ofBrands ko kuch nahi milta: []."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/except?names="
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 7,
+          "say": {
+            "en": "With an empty list exceptBrands finds the whole shop, all 7 items.",
+            "hg": "Khaali list ke saath exceptBrands ko poori dukaan milti hai, saaton (7) items."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-shop",
+      "hidden": true,
+      "title": {
+        "en": "Another shop, three brands, and one it does not have",
+        "hg": "Doosri dukaan, teen brands, aur ek jo wahan hai hi nahi"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "1",
+            "name": "Dabur honey 250 g",
+            "brand": "Dabur"
+          },
+          {
+            "_id": "2",
+            "name": "Loose jaggery 1 kg"
+          },
+          {
+            "_id": "3",
+            "name": "Everest garam masala",
+            "brand": "Everest"
+          },
+          {
+            "_id": "4",
+            "name": "Dabur Red paste",
+            "brand": "Dabur"
+          },
+          {
+            "_id": "5",
+            "name": "Nirma 1 kg",
+            "brand": "Nirma"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/brands?names=Nirma,Maggi,Everest"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Everest garam masala",
+            "Nirma 1 kg"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/brands?names=Maggi"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "The shop has nothing of Maggi, so the answer is [].",
+            "hg": "Dukaan me Maggi ka kuch nahi, isliye jawab [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/except?names=Dabur,Everest,Nirma"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Loose jaggery 1 kg"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/others/Maggi"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Dabur honey 250 g",
+            "Dabur Red paste",
+            "Everest garam masala",
+            "Nirma 1 kg"
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "only-loose",
+      "hidden": true,
+      "title": {
+        "en": "A shop with loose items only",
+        "hg": "Aisi dukaan jisme sirf khula saamaan hai"
+      },
+      "seed": {
+        "products": [
+          {
+            "_id": "1",
+            "name": "Loose rajma 1 kg"
+          },
+          {
+            "_id": "2",
+            "name": "Loose suji 500 g"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/others/Tata"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "There is no packet in this shop, so the answer is [].",
+            "hg": "Is dukaan me ek bhi packet nahi, isliye jawab [] hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/except?names=Tata"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Loose rajma 1 kg",
+            "Loose suji 500 g"
+          ],
+          "anyOrder": true
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Which documents without the field `brand` does `{ brand: { $ne: \"Tata\" } }` find?",
+    "back": "All of them. `$ne` and `$nin` also match a missing field. Add `$exists: true` to want only documents that have it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Brand ke hisaab se shelves",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Filters wala table phir se padho aur category ki jagah brand rakho. Teen me se do functions ko uski bas ek line chahiye.",
+        "Khuli cheeni ke baare me socho. Uska koi brand nahi, isliye wo Tata to pakka nahi hai. Teeno lists me se wo kisme aani chahiye?",
+        "Doosre brands ke packets ke liye ek hi field ke baare me do baatein sach honi chahiye: wo ye brand nahi hai, aur wo field maujood hai. Ek object me dono aa sakti hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`{ brand: { $ne: \"Tata\" } }` bina `brand` field wale kaunse documents dhoondhta hai?",
+        "back": "Saare. `$ne` aur `$nin` un documents ko bhi lete hain jinme field nahi hai. Sirf field wale chahiye to `$exists: true` jodo."
+      }
+    }
+  }
+}
