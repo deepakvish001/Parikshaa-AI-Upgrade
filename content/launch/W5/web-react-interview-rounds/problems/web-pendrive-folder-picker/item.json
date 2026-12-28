@@ -1,0 +1,1882 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pendrive-folder-picker",
+  "version": 1,
+  "title": "The school office fills a pen drive",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "accessibility"
+    ],
+    "patterns": [
+      "tree-view",
+      "derived-state",
+      "roving-tabindex",
+      "recursion"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, folders, rules, checks and editorial; the public keyboard pattern of a tree is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Interview rounds",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Before any key or tick, decide what must be remembered and what can be worked out. A folder's mark, its size and the total can all be worked out from very little.",
+    "Remember four things: the ids of the ticked files, the ids of the opened folders, the text of the field and the last item that had the focus. Then write one function that gives the shown rows as a flat list, each with its level and the folder around it.",
+    "With that flat list every key is one line: next row, row before, first, last, the folder around it. While Find holds a text, the list treats each folder as open without touching the opened ids. And take care with a test for \"all of them\" on a folder that has none."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.ts",
+        "content": {
+          "$file": "start/office.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "drive.ts",
+        "content": {
+          "$file": "start/drive.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "row-face.tsx",
+        "content": {
+          "$file": "start/row-face.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "tree.ts",
+        "content": {
+          "$file": "start/tree.ts"
+        }
+      },
+      {
+        "path": "picker.tsx",
+        "content": {
+          "$file": "start/picker.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "tree.ts",
+      "content": {
+        "$file": "reference/tree.ts"
+      }
+    },
+    {
+      "path": "picker.tsx",
+      "content": {
+        "$file": "reference/picker.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "empty-folder-is-full",
+      "why": "Asks whether every file of the folder is ticked, which is also true for a folder without files.",
+      "files": [
+        {
+          "path": "tree.ts",
+          "content": {
+            "$file": "wrong/empty-folder-is-full/tree.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "find-takes-hidden-files",
+      "why": "While finding, a tick on a folder also takes the files that are not shown.",
+      "files": [
+        {
+          "path": "tree.ts",
+          "content": {
+            "$file": "wrong/find-takes-hidden-files/tree.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "find-opens-for-good",
+      "why": "Find writes its folders into the opened ones, so they stay open when the field is empty again.",
+      "files": [
+        {
+          "path": "picker.tsx",
+          "content": {
+            "$file": "wrong/find-opens-for-good/picker.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tab-stop-hidden",
+      "why": "The item with tabindex 0 can be one that Find has hidden, and the Tab key then jumps past the whole tree.",
+      "files": [
+        {
+          "path": "picker.tsx",
+          "content": {
+            "$file": "wrong/tab-stop-hidden/picker.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "at-first",
+      "hidden": false,
+      "title": {
+        "en": "The office at first",
+        "hg": "Shuru me office"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Exams",
+            "Annual day",
+            "Old scans",
+            "fees list.xlsx",
+            "holiday list.pdf"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Exams, Annual day, Old scans, fees list.xlsx, holiday list.pdf.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Exams, Annual day, Old scans, fees list.xlsx, holiday list.pdf."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-level",
+          "is": "1"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#annual-day"
+          },
+          "name": "aria-checked",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#fees"
+          },
+          "name": "aria-expanded",
+          "absent": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#exams .note",
+            "nth": 0
+          },
+          "is": "23 MB"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#annual-day .note",
+            "nth": 0
+          },
+          "is": "61 MB"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#old-scans .note",
+            "nth": 0
+          },
+          "is": "empty"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fees .note",
+            "nth": 0
+          },
+          "is": "2 MB"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=treeitem][tabindex='0']"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one item should have tabindex 0.",
+            "hg": "Theek ek item ka tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "tabindex",
+          "is": "0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 0 files, 0 MB of 64 MB"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Copy to pen drive"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#over"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "hidden": false,
+      "title": {
+        "en": "Open and walk with the keys",
+        "hg": "Keys se kholo aur chalo"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "ArrowRight",
+          "on": {
+            "css": "#exams"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#exams"
+          },
+          "say": {
+            "en": "The focus should stand on the item #exams.",
+            "hg": "Focus item #exams par hona chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Exams",
+            "Class 10",
+            "Class 8",
+            "seating plan.xlsx",
+            "Annual day",
+            "Old scans",
+            "fees list.xlsx",
+            "holiday list.pdf"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Exams, Class 10, Class 8, seating plan.xlsx, Annual day, Old scans, fees list.xlsx, holiday list.pdf.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Exams, Class 10, Class 8, seating plan.xlsx, Annual day, Old scans, fees list.xlsx, holiday list.pdf."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#class-10"
+          },
+          "say": {
+            "en": "The focus should stand on the item #class-10.",
+            "hg": "Focus item #class-10 par hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-10"
+          },
+          "name": "aria-level",
+          "is": "2"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-10"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#science-10"
+          },
+          "say": {
+            "en": "The focus should stand on the item #science-10.",
+            "hg": "Focus item #science-10 par hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#science-10"
+          },
+          "name": "aria-level",
+          "is": "3"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=treeitem][tabindex='0']"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one item should have tabindex 0.",
+            "hg": "Theek ek item ka tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#science-10"
+          },
+          "name": "tabindex",
+          "is": "0"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#class-10"
+          },
+          "say": {
+            "en": "The focus should stand on the item #class-10.",
+            "hg": "Focus item #class-10 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-10"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#class-10"
+          },
+          "say": {
+            "en": "The focus should stand on the item #class-10.",
+            "hg": "Focus item #class-10 par hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#maths-10"
+          },
+          "is": 0
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#exams"
+          },
+          "say": {
+            "en": "The focus should stand on the item #exams.",
+            "hg": "Focus item #exams par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#holidays"
+          },
+          "say": {
+            "en": "The focus should stand on the item #holidays.",
+            "hg": "Focus item #holidays par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#exams"
+          },
+          "say": {
+            "en": "The focus should stand on the item #exams.",
+            "hg": "Focus item #exams par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Exams",
+            "Annual day",
+            "Old scans",
+            "fees list.xlsx",
+            "holiday list.pdf"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Exams, Annual day, Old scans, fees list.xlsx, holiday list.pdf.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Exams, Annual day, Old scans, fees list.xlsx, holiday list.pdf."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ticks",
+      "hidden": false,
+      "title": {
+        "en": "All, some and none",
+        "hg": "Saari, kuch aur ek bhi nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#exams .arrow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#class-8 .arrow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#maths-8 .rest"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#maths-8"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-8"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-10"
+          },
+          "name": "aria-checked",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 1 file, 5 MB of 64 MB"
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "css": "#exams"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-8"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-10"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#english-8"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 6 files, 23 MB of 64 MB"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#english-8 .rest"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-8"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 5 files, 20 MB of 64 MB"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#class-8 .rest"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-8"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#class-8 .rest"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-8"
+          },
+          "name": "aria-checked",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 4 files, 15 MB of 64 MB"
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "hidden": false,
+      "title": {
+        "en": "Find the maths papers",
+        "hg": "Maths ke papers dhoondho"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "maths",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Exams",
+            "Class 10",
+            "maths paper.pdf",
+            "Class 8",
+            "maths paper.pdf"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Exams, Class 10, maths paper.pdf, Class 8, maths paper.pdf.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Exams, Class 10, maths paper.pdf, Class 8, maths paper.pdf."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-8"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#exams .rest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 2 files, 9 MB of 64 MB"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#maths-10"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-10"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#exams .note",
+            "nth": 0
+          },
+          "is": "23 MB"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "physics",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#none"
+          },
+          "is": "No such file"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=treeitem]"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 2 files, 9 MB of 64 MB"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Exams",
+            "Annual day",
+            "Old scans",
+            "fees list.xlsx",
+            "holiday list.pdf"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Exams, Annual day, Old scans, fees list.xlsx, holiday list.pdf.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Exams, Annual day, Old scans, fees list.xlsx, holiday list.pdf."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#none"
+          },
+          "is": 0
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "hidden": false,
+      "title": {
+        "en": "What the drive can hold",
+        "hg": "Drive me kitna aata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#annual-day .rest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 5 files, 61 MB of 64 MB"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#fees .rest"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#holidays .rest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 7 files, 64 MB of 64 MB"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#over"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Copy to pen drive"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#exams .rest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 13 files, 87 MB of 64 MB"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#over"
+          },
+          "is": "23 MB too much"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Copy to pen drive"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#exams .rest"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Copy to pen drive"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Copy to pen drive"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#drive li"
+          },
+          "are": [
+            "stage.jpg",
+            "dance.jpg",
+            "prizes.jpg",
+            "welcome song.mp3",
+            "class 8 play.mp4",
+            "fees list.xlsx",
+            "holiday list.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty-and-ends",
+      "hidden": true,
+      "title": {
+        "en": "The empty folder and the ends of the tree",
+        "hg": "Khaali folder aur tree ke sire"
+      },
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#old-scans"
+          },
+          "name": "aria-checked",
+          "is": "false"
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "css": "#old-scans"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#old-scans"
+          },
+          "name": "aria-checked",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 0 files, 0 MB of 64 MB"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#old-scans"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#old-scans"
+          },
+          "say": {
+            "en": "The focus should stand on the item #old-scans.",
+            "hg": "Focus item #old-scans par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#old-scans"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#old-scans"
+          },
+          "say": {
+            "en": "The focus should stand on the item #old-scans.",
+            "hg": "Focus item #old-scans par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#holidays"
+          },
+          "say": {
+            "en": "The focus should stand on the item #holidays.",
+            "hg": "Focus item #holidays par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowRight"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#holidays"
+          },
+          "say": {
+            "en": "The focus should stand on the item #holidays.",
+            "hg": "Focus item #holidays par hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 0 files, 0 MB of 64 MB"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 1 file, 1 MB of 64 MB"
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#exams"
+          },
+          "say": {
+            "en": "The focus should stand on the item #exams.",
+            "hg": "Focus item #exams par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#old-scans"
+          },
+          "name": "aria-checked",
+          "is": "false"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 7 files, 24 MB of 64 MB"
+        }
+      ]
+    },
+    {
+      "id": "find-and-tab",
+      "hidden": true,
+      "title": {
+        "en": "The Tab key while finding",
+        "hg": "Find ke waqt Tab key"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "End",
+          "on": {
+            "css": "#exams"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#holidays"
+          },
+          "say": {
+            "en": "The focus should stand on the item #holidays.",
+            "hg": "Focus item #holidays par hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=treeitem][tabindex='0']"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one item should have tabindex 0.",
+            "hg": "Theek ek item ka tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#holidays"
+          },
+          "name": "tabindex",
+          "is": "0"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "  PAPER ",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=treeitem]"
+          },
+          "is": 8
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=treeitem][tabindex='0']"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one item should have tabindex 0.",
+            "hg": "Theek ek item ka tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "tabindex",
+          "is": "0"
+        },
+        {
+          "do": "press",
+          "key": "Tab",
+          "on": {
+            "label": "Find a file"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#exams"
+          },
+          "say": {
+            "en": "The focus should stand on the item #exams.",
+            "hg": "Focus item #exams par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#class-10"
+          },
+          "say": {
+            "en": "The focus should stand on the item #class-10.",
+            "hg": "Focus item #class-10 par hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-10"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#exams"
+          },
+          "say": {
+            "en": "The focus should stand on the item #exams.",
+            "hg": "Focus item #exams par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#exams"
+          },
+          "say": {
+            "en": "The focus should stand on the item #exams.",
+            "hg": "Focus item #exams par hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "do": "press",
+          "key": "End"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#english-8"
+          },
+          "say": {
+            "en": "The focus should stand on the item #english-8.",
+            "hg": "Focus item #english-8 par hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#class-8"
+          },
+          "say": {
+            "en": "The focus should stand on the item #class-8.",
+            "hg": "Focus item #class-8 par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#class-8 .arrow"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-8"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=treeitem]"
+          },
+          "is": 8
+        }
+      ]
+    },
+    {
+      "id": "find-and-ticks",
+      "hidden": true,
+      "title": {
+        "en": "Ticks while finding, folders as before",
+        "hg": "Find ke waqt ticks, folders pehle jaise"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#annual-day .arrow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#photos .rest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 3 files, 24 MB of 64 MB"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "e",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "stage",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Annual day",
+            "Photos",
+            "stage.jpg"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Annual day, Photos, stage.jpg.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Annual day, Photos, stage.jpg."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#photos"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#annual-day .rest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 2 files, 17 MB of 64 MB"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#photos"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#photos .rest"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 3 files, 24 MB of 64 MB"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#photos"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#annual-day"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "class",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Annual day",
+            "class 8 play.mp4"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Annual day, class 8 play.mp4.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Annual day, class 8 play.mp4."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Exams",
+            "Annual day",
+            "Photos",
+            "welcome song.mp3",
+            "class 8 play.mp4",
+            "Old scans",
+            "fees list.xlsx",
+            "holiday list.pdf"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Exams, Annual day, Photos, welcome song.mp3, class 8 play.mp4, Old scans, fees list.xlsx, holiday list.pdf.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Exams, Annual day, Photos, welcome song.mp3, class 8 play.mp4, Old scans, fees list.xlsx, holiday list.pdf."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#photos"
+          },
+          "name": "aria-expanded",
+          "is": "false"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#photos"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "closed-from-outside",
+      "hidden": true,
+      "title": {
+        "en": "A folder closes around the focus",
+        "hg": "Focus ke bahar ka folder band hota hai"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#exams .arrow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#class-10 .arrow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#hindi-10 .rest"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#hindi-10"
+          },
+          "say": {
+            "en": "The focus should stand on the item #hindi-10.",
+            "hg": "Focus item #hindi-10 par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#exams .arrow"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "[role=treeitem] .name"
+          },
+          "are": [
+            "Exams",
+            "Annual day",
+            "Old scans",
+            "fees list.xlsx",
+            "holiday list.pdf"
+          ],
+          "say": {
+            "en": "These rows should be shown, in this order: Exams, Annual day, Old scans, fees list.xlsx, holiday list.pdf.",
+            "hg": "Ye rows dikhni chahiye, isi order me: Exams, Annual day, Old scans, fees list.xlsx, holiday list.pdf."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#exams"
+          },
+          "say": {
+            "en": "The focus should stand on the item #exams.",
+            "hg": "Focus item #exams par hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[role=treeitem][tabindex='0']"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exactly one item should have tabindex 0.",
+            "hg": "Theek ek item ka tabindex 0 hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "tabindex",
+          "is": "0"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#exams"
+          },
+          "name": "aria-checked",
+          "is": "mixed"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 1 file, 3 MB of 64 MB"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#annual-day"
+          },
+          "say": {
+            "en": "The focus should stand on the item #annual-day.",
+            "hg": "Focus item #annual-day par hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#exams .arrow"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#class-10"
+          },
+          "name": "aria-expanded",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#hindi-10"
+          },
+          "name": "aria-checked",
+          "is": "true"
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels"
+        }
+      ]
+    },
+    {
+      "id": "copy-in-order",
+      "hidden": true,
+      "title": {
+        "en": "Copied in the tree's order",
+        "hg": "Tree ke order me copy"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "#holidays .rest"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "english",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#english-8 .rest"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "song",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#song .rest"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Find a file"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#exams .arrow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#class-10 .arrow"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#maths-10 .rest"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Copy to pen drive"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#drive li"
+          },
+          "are": [
+            "maths paper.pdf",
+            "english paper.pdf",
+            "welcome song.mp3",
+            "holiday list.pdf"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#chosen"
+          },
+          "is": "Chosen: 4 files, 17 MB of 64 MB"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#class-10 .rest"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#class-10 .rest"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Copy to pen drive"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#drive li"
+          },
+          "are": [
+            "english paper.pdf",
+            "welcome song.mp3",
+            "holiday list.pdf"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A tree of folders with ticks, half ticks and a search: what do you keep in state?",
+    "back": "The ids of the ticked files, the ids of the opened folders, the text and the last focused item. Marks, sizes, totals and the flat list of shown rows are worked out, so they can never disagree."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School office pen drive bharta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kisi key ya tick se pehle tay karo ki kya yaad rakhna hai aur kya nikaala ja sakta hai. Folder ka mark, uska size aur total, sab bahut kam cheezon se nikal aate hain.",
+        "Chaar cheezein yaad rakho: ticked files ki ids, khule folders ki ids, field ka text aur wo item jis par aakhri baar focus tha. Phir ek function likho jo dikhne wali rows ki seedhi list de, har row ke saath uska level aur uske bahar wala folder.",
+        "Us seedhi list ke saath har key ek line hai: agli row, pichhli row, pehli, aakhri, bahar wala folder. Jab tak Find me text hai, list har folder ko khula maanti hai, bina khuli ids ko chhede. Aur jis folder me ek bhi file nahi, us par \"saari\" wale test se sambhalna."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Folders ka tree jisme ticks, aadhe ticks aur search hai: state me kya rakhoge?",
+        "back": "Ticked files ki ids, khule folders ki ids, text aur aakhri focus wala item. Marks, sizes, totals aur dikhne wali rows ki seedhi list nikaali jaati hai, isliye wo kabhi ek doosre se alag nahi bolte."
+      }
+    }
+  }
+}

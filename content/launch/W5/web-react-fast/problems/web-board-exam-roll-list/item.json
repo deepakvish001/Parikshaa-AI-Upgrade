@@ -1,0 +1,1014 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-board-exam-roll-list",
+  "version": 1,
+  "title": "Ten thousand roll numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "performance"
+    ],
+    "patterns": [
+      "windowed-list",
+      "scroll-position",
+      "aria-set-position"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own exam board, names, page, rules, checks and editorial; the public idea of drawing only the rows in view is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Drawing less",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "How many rows can anybody see at one time? Work out from the box's scroll place which ones they are; every row is 40 px high.",
+    "Keep `#sheet` at its full height with only a few rows on it. Each row then needs its place on the sheet, which comes from its number in the whole list, not from its number among the few.",
+    "The box may begin and end in the middle of a row, so one more row is needed than fits exactly. And a new division has to set back two things: the number you keep and the box itself."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "results.ts",
+        "content": {
+          "$file": "start/results.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "result-row.tsx",
+        "content": {
+          "$file": "start/result-row.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "go-to.tsx",
+        "content": {
+          "$file": "start/go-to.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "roll-list.tsx",
+        "content": {
+          "$file": "start/roll-list.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "roll-list.tsx",
+      "content": {
+        "$file": "reference/roll-list.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "half-row-missing",
+      "why": "Puts exactly 400 / 40 rows in the page, so a gap stays at the bottom when the box begins in the middle of a row.",
+      "files": [
+        {
+          "path": "roll-list.tsx",
+          "content": {
+            "$file": "wrong/half-row-missing/roll-list.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sheet-for-all",
+      "why": "The sheet keeps the height of all 10,000 rows, so a division ends in a long empty part.",
+      "files": [
+        {
+          "path": "roll-list.tsx",
+          "content": {
+            "$file": "wrong/sheet-for-all/roll-list.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "box-stays-down",
+      "why": "A new division sets back the number it keeps, but not the box, which goes on looking at an empty part of the sheet.",
+      "files": [
+        {
+          "path": "roll-list.tsx",
+          "content": {
+            "$file": "wrong/box-stays-down/roll-list.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "place-in-the-slice",
+      "why": "A row's place is counted among the few rows in the page, so every screenful begins at 1.",
+      "files": [
+        {
+          "path": "roll-list.tsx",
+          "content": {
+            "$file": "wrong/place-in-the-slice/roll-list.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "few-rows",
+      "hidden": false,
+      "title": {
+        "en": "Only some rows are in the page",
+        "hg": "Page me kuch hi rows hain"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "10000 results"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2600001"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "alignedTop",
+          "within": 2,
+          "say": {
+            "en": "The row 2600001 should stand at the top of the box.",
+            "hg": "Row 2600001 box ke top par honi chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "go-to",
+      "hidden": false,
+      "title": {
+        "en": "The wanted row stands in the middle",
+        "hg": "Maangi hui row beech me khadi hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Roll number"
+          },
+          "text": "2604321",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2604321"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "centeredY",
+          "within": 2,
+          "say": {
+            "en": "The row 2604321 should stand in the middle of the box.",
+            "hg": "Row 2604321 box ke beech me honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".row",
+            "text": "2604321"
+          },
+          "name": "aria-posinset",
+          "is": "4321"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".row",
+            "text": "2604321"
+          },
+          "name": "aria-setsize",
+          "is": "10000"
+        }
+      ]
+    },
+    {
+      "id": "division",
+      "hidden": false,
+      "title": {
+        "en": "A division starts at the top",
+        "hg": "Division top se shuru hota hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Roll number"
+          },
+          "text": "2604000",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2604000"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "centeredY",
+          "within": 2,
+          "say": {
+            "en": "The row 2604000 should stand in the middle of the box.",
+            "hg": "Row 2604000 box ke beech me honi chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Division"
+          },
+          "value": "Second"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "2084 results"
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2600002"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "alignedTop",
+          "within": 2,
+          "say": {
+            "en": "The row 2600002 should stand at the top of the box.",
+            "hg": "Row 2600002 box ke top par honi chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".row .division",
+            "nth": 0
+          },
+          "are": [
+            "Second"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "edges",
+      "hidden": true,
+      "title": {
+        "en": "The box is full from edge to edge",
+        "hg": "Box ek kinaare se doosre tak bhara hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Roll number"
+          },
+          "text": "2607531",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2607531"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "centeredY",
+          "within": 2,
+          "say": {
+            "en": "The row 2607531 should stand in the middle of the box.",
+            "hg": "Row 2607531 box ke beech me honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row",
+            "text": "2607526"
+          },
+          "is": 1,
+          "say": {
+            "en": "Half of row 2607526 belongs in the box, so it has to be in the page.",
+            "hg": "Row 2607526 ka aadha hissa box me aata hai, isliye use page me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row",
+            "text": "2607536"
+          },
+          "is": 1,
+          "say": {
+            "en": "Half of row 2607536 belongs in the box, so it has to be in the page.",
+            "hg": "Row 2607536 ka aadha hissa box me aata hai, isliye use page me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Roll number"
+          },
+          "text": "2601200",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2601200"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "centeredY",
+          "within": 2,
+          "say": {
+            "en": "The row 2601200 should stand in the middle of the box.",
+            "hg": "Row 2601200 box ke beech me honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row",
+            "text": "2601195"
+          },
+          "is": 1,
+          "say": {
+            "en": "Half of row 2601195 belongs in the box, so it has to be in the page.",
+            "hg": "Row 2601195 ka aadha hissa box me aata hai, isliye use page me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row",
+            "text": "2601205"
+          },
+          "is": 1,
+          "say": {
+            "en": "Half of row 2601205 belongs in the box, so it has to be in the page.",
+            "hg": "Row 2601205 ka aadha hissa box me aata hai, isliye use page me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "true-length",
+      "hidden": true,
+      "title": {
+        "en": "The sheet is as long as the list",
+        "hg": "Sheet utni hi lambi hai jitni list"
+      },
+      "steps": [
+        {
+          "expect": "size",
+          "on": {
+            "css": "#sheet"
+          },
+          "minHeight": 400000,
+          "maxHeight": 400000,
+          "say": {
+            "en": "#sheet should be 400000 px high: 40 px for each row of the chosen list.",
+            "hg": "#sheet 400000 px ooncha hona chahiye: chuni hui list ki har row ke 40 px."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Division"
+          },
+          "value": "Not passed"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1249 results"
+        },
+        {
+          "expect": "size",
+          "on": {
+            "css": "#sheet"
+          },
+          "minHeight": 49960,
+          "maxHeight": 49960,
+          "say": {
+            "en": "#sheet should be 49960 px high: 40 px for each row of the chosen list.",
+            "hg": "#sheet 49960 px ooncha hona chahiye: chuni hui list ki har row ke 40 px."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-row",
+      "hidden": true,
+      "title": {
+        "en": "The last row can be reached",
+        "hg": "Aakhri row tak pahunch sakte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Last row"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2610000"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "alignedBottom",
+          "within": 2,
+          "say": {
+            "en": "The row 2610000 should stand at the bottom of the box.",
+            "hg": "Row 2610000 box ke bilkul neeche honi chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".row",
+            "text": "2610000"
+          },
+          "name": "aria-posinset",
+          "is": "10000"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Division"
+          },
+          "value": "Third"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1666 results"
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2600004"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "alignedTop",
+          "within": 2,
+          "say": {
+            "en": "The row 2600004 should stand at the top of the box.",
+            "hg": "Row 2600004 box ke top par honi chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Last row"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2609996"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "alignedBottom",
+          "within": 2,
+          "say": {
+            "en": "The row 2609996 should stand at the bottom of the box.",
+            "hg": "Row 2609996 box ke bilkul neeche honi chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".row",
+            "text": "2609996"
+          },
+          "name": "aria-setsize",
+          "is": "1666"
+        }
+      ]
+    },
+    {
+      "id": "place-in-division",
+      "hidden": true,
+      "title": {
+        "en": "A row's place is its place in the division",
+        "hg": "Row ki jagah uske division ke andar ki hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Division"
+          },
+          "value": "Third"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "1666 results"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Roll number"
+          },
+          "text": "2603008",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2603008"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "centeredY",
+          "within": 2,
+          "say": {
+            "en": "The row 2603008 should stand in the middle of the box.",
+            "hg": "Row 2603008 box ke beech me honi chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".row",
+            "text": "2603008"
+          },
+          "name": "aria-posinset",
+          "is": "501"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".row",
+            "text": "2603008"
+          },
+          "name": "aria-setsize",
+          "is": "1666"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".row",
+            "text": "2603003"
+          },
+          "name": "aria-posinset",
+          "is": "500"
+        }
+      ]
+    },
+    {
+      "id": "nobody",
+      "hidden": true,
+      "title": {
+        "en": "An empty list, then all again",
+        "hg": "Khaali list, phir se saari"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Roll number"
+          },
+          "text": "2605000",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2605000"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "centeredY",
+          "within": 2,
+          "say": {
+            "en": "The row 2605000 should stand in the middle of the box.",
+            "hg": "Row 2605000 box ke beech me honi chahiye."
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Division"
+          },
+          "value": "Withheld"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "0 results"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "is": 0
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Nobody is in this list"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Division"
+          },
+          "value": "All"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#count"
+          },
+          "is": "10000 results"
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2600001"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "alignedTop",
+          "within": 2,
+          "say": {
+            "en": "The row 2600001 should stand at the top of the box.",
+            "hg": "Row 2600001 box ke top par honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "Nobody is in this list"
+          },
+          "is": 0
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "The lower box of a phone",
+        "hg": "Phone ka chhota box"
+      },
+      "width": 375,
+      "steps": [
+        {
+          "expect": "size",
+          "on": {
+            "css": "#list"
+          },
+          "minHeight": 320,
+          "maxHeight": 320
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Roll number"
+          },
+          "text": "2607777",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Go"
+          }
+        },
+        {
+          "expect": "placed",
+          "on": {
+            "css": ".row",
+            "text": "2607777"
+          },
+          "to": {
+            "css": "#list"
+          },
+          "as": "centeredY",
+          "within": 2,
+          "say": {
+            "en": "The row 2607777 should stand in the middle of the box.",
+            "hg": "Row 2607777 box ke beech me honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row",
+            "text": "2607773"
+          },
+          "is": 1,
+          "say": {
+            "en": "Half of row 2607773 belongs in the box, so it has to be in the page.",
+            "hg": "Row 2607773 ka aadha hissa box me aata hai, isliye use page me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row",
+            "text": "2607781"
+          },
+          "is": 1,
+          "say": {
+            "en": "Half of row 2607781 belongs in the box, so it has to be in the page.",
+            "hg": "Row 2607781 ka aadha hissa box me aata hai, isliye use page me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".row"
+          },
+          "min": 1,
+          "max": 40,
+          "say": {
+            "en": "The page should hold at least one row and never more than 40.",
+            "hg": "Page me kam se kam ek row ho aur 40 se zyada kabhi nahi."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A list of 10,000 rows of one height: what do you put in the page?",
+    "back": "A sheet of the full height, and on it only the rows from `scrollTop / height`, one more than fits, each at its place in the whole list."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Das hazaar roll numbers",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Ek samay me koi kitni rows dekh sakta hai? Box kitna scroll hua hai usse nikalo ki wo kaun si hain; har row 40 px oonchi hai.",
+        "`#sheet` ko poori oonchai par rakho aur us par kuch hi rows. Phir har row ko sheet par apni jagah chahiye, jo poori list me uske number se aati hai, un kuch rows ke beech ke number se nahi.",
+        "Box ek row ke beech se shuru aur beech me khatam ho sakta hai, isliye jitni theek theek aati hain usse ek row zyada chahiye. Aur naya division do cheezein wapas laata hai: tumhara rakha number aur khud box."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek hi oonchai ki 10,000 rows ki list: page me kya rakhoge?",
+        "back": "Poori oonchai ki sheet, aur us par sirf `scrollTop / height` se shuru hone wali rows, jitni aati hain usse ek zyada, har ek poori list ki apni jagah par."
+      }
+    }
+  },
+  "related": [
+    "web-town-phone-book"
+  ]
+}

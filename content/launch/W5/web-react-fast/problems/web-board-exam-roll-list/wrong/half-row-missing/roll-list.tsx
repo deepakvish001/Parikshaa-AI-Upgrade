@@ -1,0 +1,55 @@
+import { useMemo, useRef, useState } from "react";
+import GoTo from "./go-to";
+import ResultRow from "./result-row";
+import { divisions, results } from "./results";
+
+const ROW = 40;
+/** The box is 400 px high. */
+const SCREEN = 400 / ROW;
+
+export default function RollList() {
+  const [division, setDivision] = useState("All");
+  // How many rows are scrolled away above the box.
+  const [above, setAbove] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+
+  const shown = useMemo(() => (division === "All" ? results : results.filter((result) => result.division === division)), [division]);
+  const from = above;
+  const rows = shown.slice(from, from + SCREEN);
+
+  function choose(name: string) {
+    setDivision(name);
+    setAbove(0);
+    box.current!.scrollTop = 0;
+  }
+
+  return (
+    <div className="sheet">
+      <div className="tools">
+        <GoTo rows={shown} />
+        <label>
+          Division
+          <select value={division} onChange={(event) => choose(event.target.value)}>
+            <option>All</option>
+            {divisions.map((name) => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="count" id="count" aria-live="polite">{shown.length} results</p>
+      <div id="list" role="list" aria-label="Results" tabIndex={0} ref={box} onScroll={(event) => setAbove(Math.floor(event.currentTarget.scrollTop / ROW))}>
+        <div id="sheet" style={{ position: "relative", height: shown.length * ROW }}>
+          {rows.map((result, i) => (
+            <ResultRow
+              key={result.roll}
+              result={result}
+              style={{ position: "absolute", top: (from + i) * ROW, width: "100%" }}
+              aria-posinset={from + i + 1}
+              aria-setsize={shown.length}
+            />
+          ))}
+        </div>
+        {shown.length === 0 && <p className="none">Nobody is in this list</p>}
+      </div>
+    </div>
+  );
+}
