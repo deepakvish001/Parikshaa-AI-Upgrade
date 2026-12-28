@@ -1,0 +1,905 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-menu-saved-they-said",
+  "version": 1,
+  "title": "Saved, said the page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "fetch",
+      "debugging"
+    ],
+    "patterns": [
+      "error-with-status-200",
+      "response-ok"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Following a request",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Add Kesar Phirni for ₹0 with the network panel open, and then Paneer Tikka. For each of the two, write down the status and the body, and only then what the page says.",
+    "Two of these three do not agree with each other, and not the same two both times. Ask who can believe whom: what does the kitchen's tablet go by, and what does the page go by?",
+    "One refusal leaves the server looking like a success. And the page writes its good news without having looked at any answer, for a new dish and for a changed rate."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/menu.js",
+        "content": {
+          "$file": "start/routes/menu.js"
+        }
+      },
+      {
+        "path": "lib/rules.js",
+        "content": {
+          "$file": "start/lib/rules.js"
+        }
+      },
+      {
+        "path": "data/menu.js",
+        "content": {
+          "$file": "start/data/menu.js"
+        }
+      },
+      {
+        "path": "data/menu.json",
+        "content": {
+          "$file": "start/data/menu.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/menu.js",
+        "content": {
+          "$file": "start/public/menu.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "public/menu.js",
+      "content": {
+        "$file": "reference/public/menu.js"
+      }
+    },
+    {
+      "path": "routes/menu.js",
+      "content": {
+        "$file": "reference/routes/menu.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "error-in-the-body",
+      "why": "The page now searches every answer for an error text. The server still says 200, so the tablet goes on ticking.",
+      "files": [
+        {
+          "path": "public/menu.js",
+          "content": {
+            "$file": "wrong/error-in-the-body/public/menu.js"
+          }
+        },
+        {
+          "path": "routes/menu.js",
+          "content": {
+            "$file": "wrong/error-in-the-body/routes/menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-the-page",
+      "why": "The page looks at the status, but one refusal still comes with 200: a dish without a rate is \"Saved\" as before.",
+      "files": [
+        {
+          "path": "routes/menu.js",
+          "content": {
+            "$file": "wrong/only-the-page/routes/menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-new-dishes",
+      "why": "Repairs the form for a new dish. A changed rate that is refused is still \"Saved\".",
+      "files": [
+        {
+          "path": "public/menu.js",
+          "content": {
+            "$file": "wrong/only-new-dishes/public/menu.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "form-emptied",
+      "why": "Shows the refusal and empties the form all the same, so everything has to be typed again.",
+      "files": [
+        {
+          "path": "public/menu.js",
+          "content": {
+            "$file": "wrong/form-emptied/public/menu.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "shabnams-saturday",
+      "hidden": false,
+      "title": {
+        "en": "Kesar Phirni for ₹0 and a second Paneer Tikka: the page says why not",
+        "hg": "Kesar Phirni ₹0 par aur doosra Paneer Tikka: page wajah batata hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Dish"
+          },
+          "text": "Kesar Phirni",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Kind"
+          },
+          "value": "Sweet"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Rate a plate, ₹"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add to menu"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "The rate is a whole number from 1 to 2000"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Dish"
+          },
+          "is": "Kesar Phirni"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Dish"
+          },
+          "text": "Paneer Tikka",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Kind"
+          },
+          "value": "Starter"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Rate a plate, ₹"
+          },
+          "text": "110",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add to menu"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Paneer Tikka is on the menu already"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "saved-means-saved",
+      "hidden": false,
+      "title": {
+        "en": "A good dish is saved, stands in the list, and the form is empty",
+        "hg": "Sahi dish save hoti hai, list me aati hai, aur form khaali hota hai"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Dish"
+          },
+          "text": "Kesar Phirni",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Kind"
+          },
+          "value": "Sweet"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Rate a plate, ₹"
+          },
+          "text": "55",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add to menu"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Saved: Kesar Phirni, ₹55 a plate"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": ""
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Change Kesar Phirni"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Dish"
+          },
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "count": 6
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "tablet-goes-by-status",
+      "hidden": false,
+      "title": {
+        "en": "A dish for ₹0 is refused with 400",
+        "hg": "₹0 wali dish ko 400 milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": "Kesar Phirni",
+            "kind": "Sweet",
+            "rate": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The rate is a whole number from 1 to 2000"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "good-dish",
+      "hidden": false,
+      "title": {
+        "en": "A dish with a rate is saved",
+        "hg": "Rate wali dish save hoti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": " Kesar Phirni ",
+            "kind": "Sweet",
+            "rate": 55
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 6,
+            "dish": "Kesar Phirni",
+            "kind": "Sweet",
+            "rate": 55
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "count": 6
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].dish",
+          "is": "Kesar Phirni"
+        }
+      ]
+    },
+    {
+      "id": "twice-on-the-menu",
+      "hidden": false,
+      "title": {
+        "en": "A dish that is there already: 409",
+        "hg": "Jo dish pehle se hai: 409"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": "Paneer Tikka",
+            "kind": "Starter",
+            "rate": 110
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Paneer Tikka is on the menu already"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": "gulab jamun",
+            "kind": "Sweet",
+            "rate": 45
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "count": 5
+        },
+        {
+          "expect": "json",
+          "at": "$[0].rate",
+          "is": 95
+        }
+      ]
+    },
+    {
+      "id": "a-changed-rate",
+      "hidden": true,
+      "title": {
+        "en": "On the page, a rate that is refused, then a good one",
+        "hg": "Page par pehle galat rate, phir sahi"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Rate of Dal Makhani"
+          },
+          "text": "2500",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change Dal Makhani"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "The rate is a whole number from 1 to 2000"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Rate of Dal Makhani"
+          },
+          "is": "2500"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Rate of Dal Makhani"
+          },
+          "text": "75",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Change Dal Makhani"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Saved: Dal Makhani, ₹75 a plate"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "at": "$[1].rate",
+          "is": 75
+        }
+      ]
+    },
+    {
+      "id": "refused-then-repaired",
+      "hidden": true,
+      "title": {
+        "en": "Refused, only the name is changed, saved",
+        "hg": "Mana hua, sirf naam badla, save hua"
+      },
+      "steps": [
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Dish"
+          },
+          "text": "Dahi Kebab",
+          "clear": true
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Kind"
+          },
+          "value": "Starter"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Rate a plate, ₹"
+          },
+          "text": "90",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add to menu"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Dahi Kebab is on the menu already"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Dish"
+          },
+          "text": "Hara Bhara Kebab",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add to menu"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Saved: Hara Bhara Kebab, ₹90 a plate"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": ""
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "at": "$[-1]",
+          "is": {
+            "id": 6,
+            "dish": "Hara Bhara Kebab",
+            "kind": "Starter",
+            "rate": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-refusals",
+      "hidden": true,
+      "title": {
+        "en": "No name, no such kind, a rate of 2001 or 49.5: 400",
+        "hg": "Naam nahi, aisa kind nahi, rate 2001 ya 49.5: 400"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": "  ",
+            "kind": "Sweet",
+            "rate": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The dish needs a name"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": "Malai Kofta",
+            "kind": "Soup",
+            "rate": 90
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The kind is one of Starter, Main course, Sweet"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": "Malai Kofta",
+            "kind": "Main course",
+            "rate": 2001
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The rate is a whole number from 1 to 2000"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": "Malai Kofta",
+            "kind": "Main course",
+            "rate": 49.5
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/menu",
+          "json": {
+            "dish": "Malai Kofta",
+            "kind": "Main course",
+            "rate": 2000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "rates-change",
+      "hidden": true,
+      "title": {
+        "en": "A rate changes, and a wrong one does not",
+        "hg": "Rate badalta hai, galat rate nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/menu/4",
+          "json": {
+            "rate": 90
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 4,
+            "dish": "Veg Biryani",
+            "kind": "Main course",
+            "rate": 90
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/menu/4",
+          "json": {
+            "rate": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The rate is a whole number from 1 to 2000"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/api/menu/40",
+          "json": {
+            "rate": 90
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].rate",
+          "is": [
+            95,
+            70,
+            40,
+            90,
+            80
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Page ne kaha Saved",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Network panel kholkar Kesar Phirni ₹0 par add karo, phir Paneer Tikka. Dono ke liye status aur body likho, aur uske baad hi ye ki page kya kehta hai.",
+        "In teen me se do ek-doosre se mel nahi khaate, aur dono baar wahi do nahi. Poochho ki kaun kis par bharosa karta hai: kitchen ka tablet kya dekhta hai, aur page kya dekhta hai?",
+        "Ek inkaar server se aise nikalta hai jaise kaam ho gaya ho. Aur page apni khush-khabri kisi bhi jawab ko dekhe bina likh deta hai, nayi dish ke liye bhi aur badle hue rate ke liye bhi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
