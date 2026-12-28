@@ -4,7 +4,7 @@ import { encodeWebFiles, isNextSource, type WebCheck } from "@parikshaa/core";
 import { buildRunnerServer, explainSelfTest, sandboxSelfTest } from "@parikshaa/runner";
 import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
-import { nextInstalled } from "./next.js";
+import { nextInstalled, nextRoom } from "./next.js";
 import { nextJudge } from "./next-judge.js";
 import { localStage } from "./server/stage.js";
 
@@ -45,9 +45,9 @@ if (isolation === "gvisor") {
 }
 
 const chromium = chromiumPath();
-const own = webJudge(() => chromium, isolation === "unsafe-none" ? localStage : undefined);
+const own = webJudge(() => chromium, isolation === "unsafe-none" ? () => localStage(workRoot) : undefined);
 // Next.js on a developer's machine alone, for our own content: its judge for learners is a container of its own.
-const next = isolation === "unsafe-none" && nextInstalled() ? nextJudge(chromium) : null;
+const next = isolation === "unsafe-none" && nextInstalled() ? nextJudge(chromium, (o) => localStage(o.workRoot, nextRoom())) : null;
 const judge: typeof own = (request, options) => {
   if (!isNextSource(request.source)) return own(request, options);
   if (next === null) throw new Error("This judge does not take Next.js projects");

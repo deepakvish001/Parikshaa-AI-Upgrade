@@ -4,6 +4,7 @@ import { encodeProject, nextCheckProblems, readNextCheck, readServerCheck, readW
 import { chromiumPath } from "./browser.js";
 import { checkNext, doneNext, installNext } from "./check-next.js";
 import { webJudge } from "./judge.js";
+import { sandboxStage } from "./server/sandbox.js";
 import { localStage } from "./server/stage.js";
 
 /**
@@ -24,6 +25,8 @@ const files = async (dir: string, list: readonly FileEntry[]): Promise<WebFiles>
 
 const verbose = process.argv.includes("--verbose");
 const local = process.argv.includes("--unsafe-local");
+/** The judge's own sandbox: as root in a gVisor container alone, where it is timed and tried. */
+const sandbox = process.argv.includes("--sandbox");
 const onlyAt = process.argv.indexOf("--only");
 const only = onlyAt < 0 ? null : (process.argv[onlyAt + 1] ?? "").split(",");
 const folders = process.argv.slice(2).filter((a, i) => !a.startsWith("--") && (onlyAt < 0 || i + 2 !== onlyAt + 1));
@@ -31,8 +34,8 @@ if (folders.length === 0) {
   process.stderr.write("usage: check-cli.js [--unsafe-local] [--verbose] [--only check,check] <item folder or item.json>…\n");
   process.exit(2);
 }
-const judge = webJudge(chromiumPath, local ? localStage : undefined);
 const workRoot = "/tmp/parikshaa-web-cli";
+const judge = webJudge(chromiumPath, sandbox ? sandboxStage : local ? () => localStage(workRoot) : undefined);
 await mkdir(workRoot, { recursive: true, mode: 0o711 });
 const slot = process.getuid?.() === 0 ? { uid: 63000 + (process.pid % 900), gid: 63000 + (process.pid % 900) } : null;
 
@@ -73,7 +76,7 @@ for (const folder of folders) {
   if (wrongSetup.length > 0) continue;
   const server = serverRunOf(setup);
   const next = item.setup.runs === "next";
-  if ((server !== null || next) && !local) {
+  if ((server !== null || next) && !local && !sandbox) {
     bad("it runs a server or a program: give --unsafe-local, and only for code of our own");
     continue;
   }
@@ -88,7 +91,7 @@ for (const folder of folders) {
     const began = Date.now();
     const some = (part: typeof tests) => judge({ language: "web", source: encodeProject(project, server), tests: part, stop: { wallMs: 90_000, timeLimits: 99 } }, { workRoot, slot });
     // A server's checks share nothing, so here (the judge does one at a time) some run beside each other.
-    const parts = await Promise.all(next ? [checkNext(project, tests, { chromium: chromiumPath(), workRoot, twice: mustPass, bad })] : server === null ? [some(tests)] : Array.from({ length: AT_ONCE }, (_, n) => some(tests.filter((_t, i) => i % AT_ONCE === n))));
+    const parts = await Promise.all(next ? [checkNext(project, tests, { chromium: chromiumPath(), workRoot, slot: sandbox ? slot : null, twice: mustPass, bad })] : server === null || sandbox ? [some(tests)] : Array.from({ length: AT_ONCE }, (_, n) => some(tests.filter((_t, i) => i % AT_ONCE === n))));
     const result = parts.reduce((all, one) => (all.compiled && one.compiled ? { ...all, tests: [...all.tests, ...one.tests] } : all));
     if (!result.compiled) {
       // A wrong answer (or a starter) with a type error is caught by the build.

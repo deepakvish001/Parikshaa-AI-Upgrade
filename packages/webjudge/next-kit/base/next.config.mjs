@@ -1,13 +1,8 @@
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-
-// The project stands in <kit>/work/<name>, and finds its packages in <kit>/node_modules.
-const kit = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-
 /** @type {import("next").NextConfig} */
 export default {
-  turbopack: { root: kit },
-  outputFileTracingRoot: kit,
+  // The packages stand outside the project's folder, behind a link: the root has to hold both.
+  turbopack: { root: "/" },
+  outputFileTracingRoot: "/",
   poweredByHeader: false,
   // Pictures are the project's own small files: nothing resizes them.
   images: { unoptimized: true },
