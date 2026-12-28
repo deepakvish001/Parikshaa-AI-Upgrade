@@ -127,4 +127,27 @@ const JUMPY: SceneDoc = {
   ],
 };
 
-export const SCENE_FIXTURES = { plot: PLOT, cells: CELLS, net: NET, sweep: SWEEP, jumpy: JUMPY } as const;
+/** Nine boxes in a row, wider than half the player: they stay in their half, and the panel beside them in its own. */
+const WIDE: SceneDoc = {
+  schema: "parikshaa.visual/scene@1",
+  controls: [],
+  marks: [],
+  scenes: [
+    {
+      frames: [0, 1, 2].map((i) => ({
+        caption: { en: `Stage ${i} is done.` },
+        panels: [
+          {
+            type: "net" as const,
+            title: { en: "Pipeline" },
+            nodes: Array.from({ length: 9 }, (_x, k) => ({ id: `n${k}`, x: k / 8, y: 0.5, text: `long stage ${k}`, tone: k === i ? ("main" as const) : ("mute" as const) })),
+            edges: Array.from({ length: 8 }, (_x, k) => ({ from: `n${k}`, to: `n${k + 1}` })),
+          },
+          { type: "bars" as const, title: { en: "Time" }, names: ["a", "b"], values: [i, 2], range: [0, 3] as const },
+        ],
+      })),
+    },
+  ],
+};
+
+export const SCENE_FIXTURES = { plot: PLOT, cells: CELLS, net: NET, sweep: SWEEP, jumpy: JUMPY, wide: WIDE } as const;
