@@ -7,12 +7,12 @@
 /**
  * The first process of the namespaces, root in there and nowhere else: it brings the loopback up, starts the caller, and
  * starts and stops the learner's program when the judge says so. Orders come on fd 0 and news goes out on fd 1, a line
- * of JSON each. fd 3 is the program's output and 6 its errors; 4 and 5 are the caller's. The program is given those two and nothing else.
+ * of JSON each. fd 3 is the program's log; 4 and 5 are the caller's. The program is given its log and nothing else.
  */
 export const SUPERVISOR = String.raw`
 import fcntl, json, os, signal, socket, struct, sys, threading, time
 conf = json.loads(sys.argv[1])
-for fd in (3, 4, 5, 6):
+for fd in (3, 4, 5):
     os.set_inheritable(fd, False)
 # A new network namespace has its loopback down. gVisor's is up already, and it has no such ioctl.
 if conf["up"]:
@@ -101,18 +101,10 @@ for line in sys.stdin:
     order = json.loads(line)
     if order["do"] == "start":
         with turn:
-            given = os.memfd_create("stdin", os.MFD_CLOEXEC)
-            os.write(given, order["stdin"].encode())
-            os.lseek(given, 0, 0)
-            program = start(conf["program"] + order["args"], {**conf["env"], **order["env"]}, [(os.POSIX_SPAWN_DUP2, given, 0), (os.POSIX_SPAWN_DUP2, 3, 1), (os.POSIX_SPAWN_DUP2, 6, 2)])
-            os.close(given)
+            program = start(conf["program"], {**conf["env"], **order["env"]}, [(os.POSIX_SPAWN_DUP2, null, 0), (os.POSIX_SPAWN_DUP2, 3, 1), (os.POSIX_SPAWN_DUP2, 3, 2)])
         say(news="started")
     elif order["do"] == "stop":
         say(news="stopped", clean=stop())
-    elif order["do"] == "mark":
-        # After all that has been written so far. The word is the judge's own, new each time, and never shown to the program.
-        os.write(3, order["word"].encode())
-        os.write(6, order["word"].encode())
 stop()
 `;
 

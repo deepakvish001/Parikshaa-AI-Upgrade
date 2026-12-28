@@ -1,10 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { mkdir } from "node:fs/promises";
-import { encodeWebFiles, SERVER_ENTRY, SERVER_LANGUAGE, WEB_LANGUAGE, type ServerCheck, type WebCheck } from "@parikshaa/core";
+import { encodeWebFiles, type WebCheck } from "@parikshaa/core";
 import { buildRunnerServer, explainSelfTest, sandboxSelfTest } from "@parikshaa/runner";
 import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
-import { judgeServer } from "./server/judge.js";
 
 /**
  * Start the web judge, by the code runner's own rules (packages/runner/src/main.ts): `RUNNER_ISOLATION` says where it
@@ -59,27 +58,7 @@ const tried = await judge({ language: "web", source: encodeWebFiles({ "index.htm
 if (!tried.compiled || tried.tests[0]?.status !== "passed") fail(`The browser self-test failed: ${JSON.stringify(tried)}`);
 process.stdout.write(`browser self-test passed: a page was opened, clicked and read in ${Date.now() - began} ms\n`);
 
-/** Node and Express problems (`server/`): a switch of their own, off unless said. Pages are judged the same either way. */
-const servers = process.env["SERVER_JUDGE"] === "on";
-if (servers) {
-  const asked: ServerCheck = { title: { en: "Self-test", hg: "Self-test" }, steps: [{ do: "request", method: "GET", path: "/" }, { expect: "json", is: { up: true } }] };
-  const source = encodeWebFiles({ [SERVER_ENTRY]: 'const app = require("express")();\napp.get("/", (req, res) => res.json({ up: true }));\napp.listen(process.env.PORT);\n' });
-  const from = Date.now();
-  const said = await judgeServer({ language: SERVER_LANGUAGE, source, tests: [{ id: "self", input: JSON.stringify(asked), expected: "" }] }, { workRoot, slot: slots[0] ?? null }).catch((error: unknown) =>
-    fail(`The server self-test failed: ${error instanceof Error ? error.message : String(error)}`),
-  );
-  if (!said.compiled || said.tests[0]?.status !== "passed") fail(`The server self-test failed: ${JSON.stringify(said)}`);
-  process.stdout.write(`server self-test passed: Express was started, asked and ended in ${Date.now() - from} ms\n`);
-}
-
-const app = buildRunnerServer({
-  token,
-  workRoot,
-  slots,
-  run: (request, options) => (request.language === SERVER_LANGUAGE ? judgeServer : judge)(request, options),
-  languages: servers ? [WEB_LANGUAGE, SERVER_LANGUAGE] : [WEB_LANGUAGE],
-  maxQueue: 50,
-});
+const app = buildRunnerServer({ token, workRoot, slots, run: judge, languages: ["web"], maxQueue: 50 });
 const port = Number(process.env["PORT"] ?? "4100");
 await app.listen({ port, host: "0.0.0.0" });
 process.stdout.write(`web judge listening on :${port} with ${Math.max(slots.length, 1)} browser(s), isolation=${isolation}\n`);

@@ -5,7 +5,7 @@ import { constants as osConstants } from "node:os";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { accepts, EXACT, splitResult, type Checker } from "./judge.js";
-import { SERVER, SPECS, WEB, type Language } from "./languages.js";
+import { SPECS, WEB, type Language } from "./languages.js";
 
 /**
  * Running untrusted code (ROADMAP §4).
@@ -80,7 +80,7 @@ export interface Limits {
 
 export interface RunRequest {
   /** `web` is the web judge's alone (packages/webjudge, `WebRoutedRunner`): this runner refuses it. */
-  readonly language: Language | typeof WEB | typeof SERVER;
+  readonly language: Language | typeof WEB;
   readonly source: string;
   readonly tests: readonly TestCase[];
   readonly limits?: Partial<Limits>;
@@ -1038,7 +1038,7 @@ async function check(
 export async function execute(request: RunRequest, options: SandboxOptions): Promise<RunResult> {
   // `stop.wallMs` counts from here: the compile is part of what the learner waits for.
   const began = process.hrtime.bigint();
-  if (request.language === WEB || request.language === SERVER) throw new Error("The code runner does not run web projects: the web judge does");
+  if (request.language === WEB) throw new Error("The code runner does not run web projects: the web judge does");
   const spec = SPECS[request.language];
   const limits = clampLimits(request.limits);
   if (options.slot !== null) {

@@ -67,7 +67,7 @@ describe("a learner's server in its box", { timeout: 60_000 }, () => {
         if ("error" in made) throw new Error(made.error);
         expect([made.status, made.headers.find(([n]) => n.toLowerCase() === "location")?.[1], made.body.toString()]).toEqual([201, "/notes/1", '{"text":"chai"}']);
         expect((await box.ask([post("/notes", {}), get("/notes"), get("/nowhere")])).map((a) => ("error" in a ? a.error : a.status))).toEqual([400, 200, 404]);
-        expect(await box.log()).toContain("up");
+        expect(box.log()).toContain("up");
         // Started again, its memory is empty and its files are there.
         await box.stop();
         expect(text(await one(box, get("/notes")))).toBe("refused");
@@ -80,33 +80,13 @@ describe("a learner's server in its box", { timeout: 60_000 }, () => {
   it("tells a program that ends, one that never listens, and what it said", async () => {
     await within(`console.error("no port"); process.exit(3);`, async (box) => {
       expect(await box.start()).toEqual({ code: 3 });
-      expect(await box.log()).toContain("no port");
+      expect(box.log()).toContain("no port");
     });
     await within(`import nothing from "left-pad";`, async (box) => {
       expect(await box.start()).toEqual({ code: 1 });
-      expect(await box.log()).toContain("Cannot find package 'left-pad'");
+      expect(box.log()).toContain("Cannot find package 'left-pad'");
     }, PACKAGE);
     await within(`setInterval(() => {}, 1000);`, async (box) => expect(await box.start()).toBe("silent"));
-  });
-});
-
-describe("a program run to its end", { timeout: 60_000 }, () => {
-  it("is given its arguments and its input, and its output is told from its errors", async () => {
-    const source = `let all = ""; process.stdin.on("data", (d) => (all += d)).on("end", () => { console.log(process.argv.slice(2).join("|") + ":" + all.trim()); console.error("aside"); require("fs").writeFileSync("out.txt", process.env.WHO); process.exitCode = 4; });`;
-    await within(source, async (box) => {
-      expect(await box.run(["a b", "--c"], "in\n", { WHO: "Asha" })).toEqual({ end: { code: 4 }, output: "a b|--c:in\n" });
-      expect(await box.file("out.txt")).toBe("Asha");
-      expect(await box.file("nothing.txt")).toBeNull();
-      expect(await box.run([], "", { WHO: "" })).toEqual({ end: { code: 4 }, output: ":\n" });
-      expect((await box.log()).match(/aside/g)?.length).toBe(2);
-    });
-    await within(`setInterval(() => {}, 1000); console.log("on")`, async (box) => expect(await box.run([], "")).toEqual({ end: null, output: "on\n" }));
-  });
-  it.skipIf(!isRoot)("has no file of ours read for it by a link, nor one that never ends", async () => {
-    await within(`const fs = require("fs"); fs.symlinkSync("/etc/shadow", "a.txt"); fs.symlinkSync("/proc/1/environ", "b.txt"); fs.symlinkSync("/dev/zero", "c.txt"); require("child_process").execSync("mkfifo d.txt");`, async (box) => {
-      expect((await box.run([], "")).end).toEqual({ code: 0 });
-      expect([await box.file("a.txt"), await box.file("b.txt"), (await box.file("c.txt"))?.length, await box.file("d.txt")]).toEqual([null, null, 256 * 1024, null]);
-    });
   });
 });
 
@@ -232,7 +212,7 @@ describe.skipIf(!isRoot)("what a hostile server cannot do", { timeout: 60_000 },
     await within(says(`"still here"`, `const line = "x".repeat(65536); let n = 0; const go = () => { if (n++ < 400) process.stdout.write(line, go); }; go();`), async (box) => {
       expect(await box.start()).toBe("up");
       expect(text(await one(box, get("/")))).toBe("still here");
-      expect((await box.log()).length).toBeLessThanOrEqual(LOG_MOST);
+      expect(box.log().length).toBeLessThanOrEqual(LOG_MOST);
     });
   });
   it("speak in the supervisor's or the caller's name by what it prints", async () => {
