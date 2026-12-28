@@ -1,0 +1,848 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tiffin-kitchen-notebook",
+  "version": 1,
+  "title": "The cook's notebook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "routes",
+      "urls",
+      "objects"
+    ],
+    "patterns": [
+      "optional-param",
+      "wildcard-param",
+      "nested-lookup"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, notebook, API, checks and editorial; the common ideas of an optional part, the rest of an address and a walk through nested objects are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Params and query",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A route with `:section` and `:page` always fits two names. Look for a way to write one route that takes all names after `/notes`, however many there are.",
+    "Express 5 writes an optional part in braces, `{/:day}`, and the rest of an address with a star and a name, `*path`. Print `req.params.path`: it is a list.",
+    "Begin at `notes` and go one step in for each name of the list. Stop with 404 when you stand on a text, or when `Object.hasOwn` says that the name is not there. At the end, a text is a page and an object is a section."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "notebook.js",
+        "content": {
+          "$file": "start/notebook.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "borrowed-names",
+      "why": "Tests only for `undefined`, so `constructor`, which every object has, is found in the notebook.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/borrowed-names/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inside-a-page",
+      "why": "Does not stop at a page, so `length` below a page is found.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/inside-a-page/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-page-lost",
+      "why": "Takes an empty page for a missing one and answers 404.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-page-lost/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-names-deep",
+      "why": "Has a route for three names at most, so a page further in is not found.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/three-names-deep/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "menus",
+      "hidden": false,
+      "title": {
+        "en": "The week, one day, and a day without a menu",
+        "hg": "Hafta, ek din, aur bina menu wala din"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/menus/monday"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "Batata bhaji",
+            "Toor dal",
+            "Rice",
+            "Roti"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/menus"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.friday",
+          "is": [
+            "Pav bhaji",
+            "Kanda",
+            "Tak"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.monday",
+          "type": "array"
+        },
+        {
+          "do": "request",
+          "path": "/menus/sunday"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such day"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sections",
+      "hidden": false,
+      "title": {
+        "en": "The names in the sections",
+        "hg": "Sections ke andar ke naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "masala",
+              "portions",
+              "gas"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala/garam"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "ratio",
+              "roasting"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "garam",
+              "goda"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "hidden": false,
+      "title": {
+        "en": "Pages one, two and three names deep",
+        "hg": "Ek, do aur teen naam gehre pages"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notes/portions/rice"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "120 g dry for one tiffin"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/gas"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "Two cylinders at the back. Book a new one when the first is empty."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala/garam/roasting"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "Low flame, 6 minutes. Clove goes in last."
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-there",
+      "hidden": false,
+      "title": {
+        "en": "Names that are not there",
+        "hg": "Naam jo wahan nahi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notes/pickles"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala/pav"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala/pav/ratio"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/gas/price"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala/goda/ratio"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "5 parts coriander seed, 2 dry coconut, 2 sesame, 1 stone flower"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-wrote-it",
+      "hidden": true,
+      "title": {
+        "en": "Names that nobody wrote",
+        "hg": "Naam jo kisi ne likhe nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notes/constructor"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "GET /notes/constructor must be 404: Vandana wrote no such name.",
+            "hg": "GET /notes/constructor par 404 hona chahiye: Vandana ne aisa koi naam nahi likha."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala/__proto__"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala/garam/toString"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/constructor/name"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/menus/constructor"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such day"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/menus/__proto__"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such day"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "masala",
+              "portions",
+              "gas"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "below-a-page",
+      "hidden": true,
+      "title": {
+        "en": "Below a page there is nothing",
+        "hg": "Page ke neeche kuch nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notes/gas/length"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/portions/rice/0"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala/garam/ratio/length"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/portions"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "rice",
+              "1/2 plate"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-signs",
+      "hidden": true,
+      "title": {
+        "en": "A name with a slash and a space",
+        "hg": "Slash aur space wala naam"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notes/portions/1%2F2%20plate"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "2 rotis, 60 g rice, the same bhaji"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/portions/1/2%20plate"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/masala%2Fgaram"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/Masala"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/menus/Monday"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such day"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-notebook",
+      "hidden": true,
+      "title": {
+        "en": "Another notebook: deeper, with empty places",
+        "hg": "Doosri notebook: aur gehri, khaali jagahon ke saath"
+      },
+      "files": {
+        "notebook.js": "export const menus = {\n  saturday: [\"Misal\", \"Pav\"],\n  sunday: [],\n};\n\nexport const notes = {\n  \"to buy\": \"\",\n  festivals: {\n    ganpati: {\n      day1: { sweets: { modak: \"Steam 12 minutes\", karanji: \"\" }, thali: \"No onion, no garlic\" },\n      day2: {},\n    },\n    diwali: {},\n  },\n  length: { spoon: \"15 cm\" },\n};\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/notes/festivals/ganpati/day1/sweets/modak"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "Steam 12 minutes"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/festivals/ganpati/day1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "sweets",
+              "thali"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/festivals/ganpati/day2"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/festivals/ganpati/day1/sweets/karanji"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/to%20buy"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": ""
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/length/spoon"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "15 cm"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes/festivals/ganpati/day3/thali"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not in the notebook"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "names": [
+              "to buy",
+              "festivals",
+              "length"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/menus/sunday"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/menus"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "saturday": [
+              "Misal",
+              "Pav"
+            ],
+            "sunday": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/menus/monday"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such day"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cook ki notebook",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`:section` aur `:page` wala route hamesha do naam par match karta hai. Aisa tareeka dhoondho ki ek hi route `/notes` ke baad ke saare naam le, chahe wo kitne bhi hon.",
+        "Express 5 me jo hissa ho ya na ho use braces me likhte hain, `{/:day}`, aur baaki poore address ko star aur ek naam se, `*path`. `req.params.path` print karo: wo ek list hai.",
+        "`notes` se shuru karo aur list ke har naam par ek kadam andar jao. 404 ke saath ruk jao jab aap text par khade ho, ya jab `Object.hasOwn` bataye ki wo naam wahan nahi hai. Aakhir me text matlab page aur object matlab section."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
