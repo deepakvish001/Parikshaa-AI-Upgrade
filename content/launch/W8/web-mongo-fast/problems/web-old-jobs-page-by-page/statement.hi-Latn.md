@@ -15,7 +15,7 @@ Ek insurance wala repair shop ke band ho chuke jobs ke pages palat raha hai. Wo 
 
 Documents `closed` me hain, `{closedOn: -1, _id: -1}` par index ke saath.
 
-`GET /walk` saare pages palatta hai, aur batata hai ki kya dikha:
+`GET /walk` saare pages palatta hai, aur batata hai ki kya dikha. Wo har dasve page aur aakhri page ko naapta hai:
 
 | `/walk` me | Matlab | Kya chahiye |
 |---|---|---|

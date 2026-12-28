@@ -15,7 +15,7 @@ An insurance man turns the pages of a repair shop's closed jobs. The deeper he g
 
 The documents are in `closed`, with an index on `{closedOn: -1, _id: -1}`.
 
-`GET /walk` turns all pages, from the first to the last, and tells what it saw:
+`GET /walk` turns all pages, from the first to the last, and tells what it saw. It measures every tenth page and the last one:
 
 | In `/walk` | Means | Wanted |
 |---|---|---|

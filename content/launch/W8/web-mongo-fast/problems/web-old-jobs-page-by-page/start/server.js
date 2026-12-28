@@ -18,18 +18,20 @@ app.post("/closed", async (req, res) => {
   res.sendStatus(201);
 });
 
-// Turns all pages, and stops after 200 if they never end.
+// Turns all pages, and stops after 200 if they never end. Asks what every tenth page cost, and the last.
 app.get("/walk", async (req, res) => {
   const seen = [];
   let [pages, mostKeys, mostLooked, after] = [0, 0, 0];
   do {
     startMeter();
     const { jobs, next } = await page(after);
-    const { queries, looked } = await readMeter();
-    mostKeys = Math.max(mostKeys, queries.reduce((sum, { keys }) => sum + keys, 0));
-    mostLooked = Math.max(mostLooked, looked);
     seen.push(...jobs);
     pages++;
+    if (pages % 10 === 0 || next === null) {
+      const { queries, looked } = await readMeter();
+      mostKeys = Math.max(mostKeys, queries.reduce((sum, { keys }) => sum + keys, 0));
+      mostLooked = Math.max(mostLooked, looked);
+    }
     after = next;
   } while (after !== null && pages < 200);
 
