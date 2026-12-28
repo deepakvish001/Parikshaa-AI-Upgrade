@@ -1,0 +1,17 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { addNotice, removeNotice } from "@/lib/notices";
+
+export async function putUp(formData: FormData): Promise<void> {
+  const ward = String(formData.get("ward"));
+  const text = String(formData.get("text") ?? "").trim();
+  if (text === "") return;
+  await addNotice(ward, text);
+  revalidatePath("/desk");
+}
+
+export async function takeDown(id: number): Promise<void> {
+  await removeNotice(id);
+  revalidatePath("/desk");
+}
