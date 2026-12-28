@@ -13,6 +13,6 @@ $$r_i = \frac{S + m \cdot \mu}{C + m}$$
 
 If shop $s$ has no row outside fold $f$, then $r_i = \mu$, also when `m` is 0.
 
-**Write `fold_rates(shop, back, fold, m)`.** The first three are 1-D integer arrays of equal length. Return a 1-D float array with the rate of every row, in the order of the rows. At least two different folds occur, but some fold numbers may have no row. Do not change the inputs.
+**Write `fold_rates(shop, back, fold, m)`.** The first three are 1-D integer arrays of equal length. Return a 1-D float array with the rate of every row, in the order of the rows. At least two different folds occur, but some fold numbers may have no row. There may be 50000 rows, so going over all of them again for each row takes too long. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

@@ -6,7 +6,7 @@ $$\max(P,\ 1 - P)$$
 
 and it is `0.5` if one of the two groups is empty.
 
-For every column find
+For every column of `train` find
 
 - the **value strength**: from the rows where the column is not empty;
 - the **gap strength**: from all rows, with the number 1 where the cell is empty and 0 where it is not;
@@ -16,6 +16,6 @@ A strength that is less than `bar` by no more than $10^{-9}$ counts as reaching 
 
 Last, count the **shared rows**: the test rows that are equal to some train row in every column, where an empty cell equals an empty cell. Two equal test rows count as two.
 
-**Write `leak_report(train, y, test, bar)`.** `train` has shape `(n, d)`, `y` has length `n`, `test` has shape `(u, d)`. Return four things: the `d` value strengths, the `d` gap strengths, the `d` codes and the number of shared rows. Do not change the inputs.
+**Write `leak_report(train, y, test, bar)`.** `train` has shape `(n, d)`, `y` has length `n`, `test` has shape `(u, d)`. Return four things: the `d` value strengths, the `d` gap strengths, the `d` codes and the number of shared rows. There may be 20000 train rows, so comparing every pair of rows takes too long. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

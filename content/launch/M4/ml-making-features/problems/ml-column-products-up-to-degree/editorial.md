@@ -33,7 +33,7 @@ Up to degree 3 with repeats: 2, 3, then 4, 6, 9, then 8, 12, 18, 27. That is 2 +
 
 ### Brute force
 
-For every room and every product multiply up to 8 numbers one by one. With 15,500 rooms and 1,286 products that is about 133 million multiplications in Python.
+For every room and every product multiply up to 8 numbers one by one. With 20,000 rooms and 1,286 products that is about 171 million multiplications in Python.
 
 ### Optimal
 

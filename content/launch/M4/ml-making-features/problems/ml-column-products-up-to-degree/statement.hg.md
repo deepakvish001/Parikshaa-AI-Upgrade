@@ -10,7 +10,7 @@ Agar switch `once` 1 ho, to ek product mein har column **zyada se zyada ek baar*
 
 **Do functions likho.**
 
-- `column_products(X, degree, once)`: `X` shape `(n, d)` ka float array hai. Shape `(n, D)` ka array return karo jismein degree 1 se `degree` tak ke $D$ products columns hon, upar wale kram mein. `X` ko mat badalna.
+- `column_products(X, degree, once)`: `X` shape `(n, d)` ka float array hai. Shape `(n, D)` ka array return karo jismein degree 1 se `degree` tak ke $D$ products columns hon, upar wale kram mein. Table mein 20000 rooms aur 1000 se zyada products ho sakte hain, isliye plain Python loop mein ek ek number guna karna bahut dheema hai. `X` ko mat badalna.
 - `how_many(d, degree, once)`: $D$ ko whole number ki tarah return karo. Yahan `d` 1000 bhi ho sakta hai, isliye columns ki list nahi ban sakti.
 
 Functions ke aas paas ka program cases padhta hai. Har table ke columns ki ginti, har column ka mean aur aakhri row print karta hai.
