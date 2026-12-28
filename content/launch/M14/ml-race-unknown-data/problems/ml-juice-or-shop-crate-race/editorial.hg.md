@@ -1,6 +1,6 @@
 ## Samasya
 
-**Dekhi hui petiyon se Ramdin ka chhupa rule seekho aur nayi petiyon ke liye unka shabd batao, kam se kam 88 percent baar sahi.**
+**Dekhi hui petiyon se Ramdin ka chhupa rule seekho aur nayi petiyon ke liye unka shabd batao, kam se kam 85 percent baar sahi.**
 
 ```text
 Input              Output

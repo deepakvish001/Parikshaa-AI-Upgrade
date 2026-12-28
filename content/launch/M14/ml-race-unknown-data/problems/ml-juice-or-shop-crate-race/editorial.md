@@ -1,6 +1,6 @@
 ## Problem
 
-**Learn Ramdin's hidden rule from judged crates and say his word for the fresh ones, right at least 88 percent of the time.**
+**Learn Ramdin's hidden rule from judged crates and say his word for the fresh ones, right at least 85 percent of the time.**
 
 ```text
 Input              Output

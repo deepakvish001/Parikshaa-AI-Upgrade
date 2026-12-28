@@ -15,6 +15,6 @@ The judge takes all cases of a test file together. It leaves out the marked lamp
 
 $$\text{score} = \frac{\text{counted lamps named right}}{\text{all counted lamps}}$$
 
-A file is accepted when the score is **at least 0.88**. The answers shown in the samples are those of our own solution; yours may differ.
+A file is accepted when the score is **at least 0.80**. The answers shown in the samples are those of our own solution; yours may differ.
 
 The first line of a case is a ticket. Its first two numbers are only a receipt for the judge and carry no clue.

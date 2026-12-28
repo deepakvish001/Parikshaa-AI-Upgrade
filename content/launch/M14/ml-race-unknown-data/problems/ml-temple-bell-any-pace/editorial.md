@@ -20,7 +20,7 @@ Both new rows follow the strike order of the tune printed for them. Only the num
 - All tunes of a case hold the same strikes; only the order tells them apart.
 - A far phone makes the whole recording softer, not the tune different.
 
-> **Note:** One pair of recordings needs a table of about 60 by 60 cells. With 100 recordings and 32 named ones, that is over ten million cells, too slow in plain Python.
+> **Note:** One pair of recordings needs a table of about 60 by 60 cells. With 100 recordings and 32 named ones, that is over ten million cells, more than a second of plain Python for one case.
 
 ## Coming Up With The Solution
 
@@ -32,7 +32,7 @@ Take a = 1, 5, 2 and b = 1, 1, 5, 2. Moment by moment, 5 meets 1 and the gap is 
 
 ### Brute force
 
-Take one pair at a time and fill its table with two Python loops. It finds the same names, but large files take far too long.
+Take one pair at a time and fill its table with two Python loops. It names nearly every recording the same way, but the largest files take almost the whole time limit.
 
 ### Optimal
 

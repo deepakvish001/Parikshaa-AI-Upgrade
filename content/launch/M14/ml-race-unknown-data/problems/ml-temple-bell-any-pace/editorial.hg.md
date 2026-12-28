@@ -20,7 +20,7 @@ Dono nayi rows usi dhun ki choton ke kram mein hain jo unke liye print hui hai. 
 - Ek case ki saari dhunon mein wahi chotein hain; sirf kram unhe alag karta hai.
 - Phone door ho to poori recording halki hoti hai, dhun alag nahi hoti.
 
-> **Note:** Recordings ki ek jodi ko kareeb 60 by 60 cells ki table chahiye. 100 recordings aur 32 naam wali hon to ye ek crore se zyada cells hain, plain Python ke liye bahut dheema.
+> **Note:** Recordings ki ek jodi ko kareeb 60 by 60 cells ki table chahiye. 100 recordings aur 32 naam wali hon to ye ek crore se zyada cells hain, yaani ek hi case par plain Python ka ek second se zyada.
 
 ## Hal tak pahuncho
 
@@ -32,7 +32,7 @@ a = 1, 5, 2 aur b = 1, 1, 5, 2 lo. Pal pal milao to 5 ke saamne 1 aata hai aur f
 
 ### Brute force
 
-Ek baar mein ek jodi lo aur uski table do Python loops se bharo. Naam wahi milte hain, par badi files mein bahut zyada samay lagta hai.
+Ek baar mein ek jodi lo aur uski table do Python loops se bharo. Lagbhag har recording ka naam wahi milta hai, par sabse badi files mein lagbhag poori time limit lag jaati hai.
 
 ### Optimal
 

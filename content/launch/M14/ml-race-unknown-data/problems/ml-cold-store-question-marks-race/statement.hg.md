@@ -1,6 +1,6 @@
 Ek cold store fruit ke har lot ko andar rakhne se pehle `d` readings se jaanchta hai. Ek hafte baad maalik ko pata chalta hai ki lot kharaab hua (`1`) ya theek raha (`0`). Naye lots ke liye use kharaab hone ka **chance** chahiye.
 
-Sheets question marks se bhari hain: kai columns mein ek tihaai ya usse zyada readings gaayab hain, aur shaayad hi kisi lot ki row poori hai. Clerk kehta hai: "Kabhi meter vyast tha. Kabhi maine fruit dekha aur zaroorat nahi samjhi. Kabhi reading ajeeb lagi to chhod di." Kaunsa column kaisa hai, kisi ko nahi pata.
+Sheets question marks se bhari hain: kai columns mein ek tihaai ya usse zyada readings gaayab hain, aur shaayad hi kisi lot ki row poori hai. Koi column upar se neeche tak poora khaali bhi ho sakta hai. Clerk kehta hai: "Kabhi meter vyast tha. Kabhi maine fruit dekha aur zaroorat nahi samjhi. Kabhi reading ajeeb lagi to chhod di." Kaunsa column kaisa hai, kisi ko nahi pata.
 
 Maalik ke bhatije ne har column ke question marks ki jagah us column ka mean rakha aur ek theek-thaak model train kiya. Uske chances kharaab nikle, aur zyada data se bhi fayda nahi hua.
 

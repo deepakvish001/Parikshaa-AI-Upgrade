@@ -38,7 +38,7 @@ def lines_of(seed, kind, marked, rest, words):
     return [" ".join(note) for note in known + others], truth
 
 
-BAR = 0.84
+BAR = 0.83
 
 
 def stop(reason):

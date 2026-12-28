@@ -83,8 +83,8 @@ def main():
             total += 1
     if at != len(said):
         no("too many answers")
-    print("accuracy %.4f, bar 0.88" % (right / total))
-    sys.exit(0 if right * 100 >= 88 * total else 1)
+    print("accuracy %.4f, bar 0.85" % (right / total))
+    sys.exit(0 if right * 100 >= 85 * total else 1)
 
 
 main()

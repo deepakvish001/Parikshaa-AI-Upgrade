@@ -15,6 +15,6 @@ Judge ek test file ke saare cases ko ek saath leta hai. $TP$ wo kaam ki parchiya
 
 $$F_1 = \frac{2 \cdot TP}{2 \cdot TP + FP + FN}$$
 
-File tab accept hoti hai jab $F_1$ **kam se kam 0.84** ho. Samples mein dikhaye jawab hamare apne solution ke hain; tumhare alag ho sakte hain.
+File tab accept hoti hai jab $F_1$ **kam se kam 0.83** ho. Samples mein dikhaye jawab hamare apne solution ke hain; tumhare alag ho sakte hain.
 
 Case ki pehli line ek ticket hai. Uske pehle do numbers judge ki raseed hain aur unmein koi ishaara nahi hai.

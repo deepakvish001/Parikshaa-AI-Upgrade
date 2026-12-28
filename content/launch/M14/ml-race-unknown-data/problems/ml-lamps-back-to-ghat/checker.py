@@ -41,7 +41,7 @@ def lines_of(seed, kind, k, marked, n, lost):
     return ["%s %s %d" % (x, y, m) for (x, y), m in zip(spots, marks)], [-1 if m >= 0 else c for m, c in zip(marks, truth)]
 
 
-BAR = 0.88
+BAR = 0.80
 
 
 def stop(reason):

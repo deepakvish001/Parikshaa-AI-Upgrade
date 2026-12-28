@@ -15,6 +15,6 @@ The judge takes all cases of a test file together. Let $TP$ be the wanted notes 
 
 $$F_1 = \frac{2 \cdot TP}{2 \cdot TP + FP + FN}$$
 
-A file is accepted when $F_1$ is **at least 0.84**. The answers shown in the samples are those of our own solution; yours may differ.
+A file is accepted when $F_1$ is **at least 0.83**. The answers shown in the samples are those of our own solution; yours may differ.
 
 The first line of a case is a ticket. Its first two numbers are only a receipt for the judge and carry no clue.

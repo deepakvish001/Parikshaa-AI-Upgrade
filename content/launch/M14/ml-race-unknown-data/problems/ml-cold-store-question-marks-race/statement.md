@@ -1,6 +1,6 @@
 A cold store checks each lot of fruit with `d` readings before it goes in. A week later the owner knows whether the lot spoiled (`1`) or stayed fine (`0`). For new lots he wants the **chance** that they will spoil.
 
-The sheets are full of question marks: in many columns a third of the readings or more are missing, and hardly any lot has a full row. The clerk says: "Sometimes the meter was busy. Sometimes I looked at the fruit and did not bother. Sometimes the reading looked odd and I left it out." Nobody knows which column is which.
+The sheets are full of question marks: in many columns a third of the readings or more are missing, and hardly any lot has a full row. A column may even be empty from top to bottom. The clerk says: "Sometimes the meter was busy. Sometimes I looked at the fruit and did not bother. Sometimes the reading looked odd and I left it out." Nobody knows which column is which.
 
 The owner's nephew put each column's mean in place of its question marks and trained a sound model. The chances it gave were poor, and more data did not help.
 

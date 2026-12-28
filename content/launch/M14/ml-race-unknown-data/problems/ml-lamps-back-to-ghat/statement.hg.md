@@ -15,6 +15,6 @@ Judge ek test file ke saare cases ko ek saath leta hai. Nishaan wale aur ude hue
 
 $$\text{score} = \frac{\text{counted lamps named right}}{\text{all counted lamps}}$$
 
-File tab accept hoti hai jab score **kam se kam 0.88** ho. Samples mein dikhaye jawab hamare apne solution ke hain; tumhare alag ho sakte hain.
+File tab accept hoti hai jab score **kam se kam 0.80** ho. Samples mein dikhaye jawab hamare apne solution ke hain; tumhare alag ho sakte hain.
 
 Case ki pehli line ek ticket hai. Uske pehle do numbers judge ki raseed hain aur unmein koi ishaara nahi hai.
