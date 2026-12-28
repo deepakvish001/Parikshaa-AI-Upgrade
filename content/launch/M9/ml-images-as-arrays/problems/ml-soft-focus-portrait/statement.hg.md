@@ -4,7 +4,7 @@ Shaadi ka photographer portrait ko naram karta hai: photo ki ek copy blur karo, 
 
 $$r = ⌈3\sigma⌉, \quad g_k = \frac{e^{-k^2 / (2\sigma^2)}}{\sum_{j=-r}^{r} e^{-j^2 / (2\sigma^2)}}$$
 
-Yaani $\sigma$ (`sigma`) tay karta hai ki blur kitna chauda hai, aur weights `g` ka sum theek 1 hai.
+Pahunch $r$, $3\sigma$ ko upar ke whole number tak round karke milti hai. Yaani $\sigma$ (`sigma`) tay karta hai ki blur kitna chauda hai, aur weights `g` ka sum theek 1 hai.
 
 **Photo ke bahar** pixels border pixel mein mirror hote hain, aur khud border pixel **dobara nahi** aata. Row `a b c` aage aise chalti hai: `... c b | a b c | b a b c ...`. Jab `r` photo se bada ho to mirror isi tarah aage peeche chalta rehta hai. Jis axis par ek hi pixel ho, wahan wahi pixel dohraya jaata hai.
 

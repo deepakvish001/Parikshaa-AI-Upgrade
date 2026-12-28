@@ -8,7 +8,7 @@ Ek photo shop raat ki shaadi ki andheri photos theek karti hai. Ek helper ne pro
 
 1. **Brightness:** `bright` jodo, jo 0 ya usse bada whole number hai: $a = x + \text{bright}$.
 2. **Contrast**, beech ke grey 128 ke aas paas: $b = 128 + \text{contrast} \cdot (a - 128)$. 1 se zyada contrast values ko 128 se door le jaata hai, 1 se kam unhe paas laata hai.
-3. **Allowed range mein kaatna, sirf ek baar aur sirf yahan:** $c = 0$ agar $b < 0$, $c = 255$ agar $b > 255$, aur warna $c = b$.
+3. **Allowed range mein kaatna:** $c = 0$ agar $b < 0$, $c = 255$ agar $b > 255$, aur warna $c = b$.
 4. **Gamma:** ek mod jo 0 aur 255 ko apni jagah rakhta hai:
 
 $$y = 255 \cdot \left(\frac{c}{255}\right)^{\text{gamma}}$$

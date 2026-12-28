@@ -4,7 +4,7 @@ A wedding photographer softens a portrait: blur a copy of the photo, then mix th
 
 $$r = ⌈3\sigma⌉, \quad g_k = \frac{e^{-k^2 / (2\sigma^2)}}{\sum_{j=-r}^{r} e^{-j^2 / (2\sigma^2)}}$$
 
-So $\sigma$ (`sigma`) sets how wide the blur is, and the weights `g` add up to exactly 1.
+The reach $r$ is $3\sigma$ rounded up to a whole number. So $\sigma$ (`sigma`) sets how wide the blur is, and the weights `g` add up to exactly 1.
 
 **Outside the photo** the pixels are mirrored in the border pixel, and the border pixel itself is **not** repeated. The row `a b c` goes on as `... c b | a b c | b a b c ...`. When `r` is larger than the photo the mirror keeps going to and fro in this way. An axis with a single pixel repeats that pixel.
 

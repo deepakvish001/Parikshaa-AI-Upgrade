@@ -8,7 +8,7 @@ A photo shop repairs dark photos of a night wedding. A helper wrote the program,
 
 1. **Brightness:** add `bright`, a whole number that is 0 or more: $a = x + \text{bright}$.
 2. **Contrast** about the middle grey 128: $b = 128 + \text{contrast} \cdot (a - 128)$. A contrast above 1 moves values away from 128, below 1 moves them closer to it.
-3. **Cut to the allowed range, only once and only here:** $c = 0$ if $b < 0$, $c = 255$ if $b > 255$, and $c = b$ otherwise.
+3. **Cut to the allowed range:** $c = 0$ if $b < 0$, $c = 255$ if $b > 255$, and $c = b$ otherwise.
 4. **Gamma:** a bend that keeps 0 and 255 in place:
 
 $$y = 255 \cdot \left(\frac{c}{255}\right)^{\text{gamma}}$$

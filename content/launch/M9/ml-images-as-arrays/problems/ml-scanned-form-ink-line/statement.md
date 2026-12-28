@@ -6,7 +6,7 @@ $$B(T) = w_0 \cdot w_1 \cdot (m_0 - m_1)^2$$
 
 Only a line with **both groups non-empty** counts. The best line has the largest $B$. A line whose $B$ is less than $10^{-9}$ below the largest counts as equally good, and among equally good lines the **smallest `T`** is taken.
 
-The clearness of the split compares $B$ with the variance $V$ of all pixels (the mean squared distance from the mean of all, divided by the number of pixels):
+The clearness of the split compares $B$ with the variance $V$ of all pixels (the squared distances of all pixels from their common mean, added up and divided by the number of pixels):
 
 $$\text{clear} = \frac{B(T)}{V}$$
 

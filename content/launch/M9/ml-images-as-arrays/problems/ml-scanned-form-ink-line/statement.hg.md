@@ -6,7 +6,7 @@ $$B(T) = w_0 \cdot w_1 \cdot (m_0 - m_1)^2$$
 
 Sirf wahi line gini jaati hai jismein **dono groups khaali na hon**. Sabse achhi line ka $B$ sabse bada hai. Jis line ka $B$ sabse bade se $10^{-9}$ se kam neeche ho, wo barabar achhi maani jaati hai, aur barabar achhi lines mein se **sabse chhota `T`** liya jaata hai.
 
-Split kitna saaf hai, ye $B$ ko saare pixels ke variance $V$ se milakar dekhte hain (sabke mean se doori ke square ka mean, pixels ki ginti se divide karke):
+Split kitna saaf hai, ye $B$ ko saare pixels ke variance $V$ se milakar dekhte hain (saare pixels ki apne common mean se doori ke squares ka sum, pixels ki ginti se divide karke):
 
 $$\text{clear} = \frac{B(T)}{V}$$
 
