@@ -1,0 +1,835 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-sugarcane-weighbridge",
+  "version": 1,
+  "title": "The weighbridge at the sugar mill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript"
+    ],
+    "patterns": [
+      "use-sync-external-store",
+      "outside-value",
+      "effect-cleanup"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, scale, weights, checks and editorial; the public idea of a store outside React that is subscribed to and read by snapshot is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Effects",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Drawing a part reads the scale once. Who tells the part that there is something new to read?",
+    "Each part has to listen to the scale while it is on the page, and stop when it leaves. And the scale may change after the first drawing but before the listening begins, so one more look is needed at that point.",
+    "React has a hook for a value that lives outside it: you give it the function to subscribe and a function that reads. Let the second one return a number or a text, because `read()` gives a new object each time and looks like a change for ever."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "scale.ts",
+        "content": {
+          "$file": "start/scale.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "weighbridge.tsx",
+        "content": {
+          "$file": "start/weighbridge.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "weighbridge.tsx",
+      "content": {
+        "$file": "reference/weighbridge.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-second-look",
+      "why": "Listens in an effect but does not read again there, so the change in between is lost and the dust stays on the display.",
+      "files": [
+        {
+          "path": "weighbridge.tsx",
+          "content": {
+            "$file": "wrong/no-second-look/weighbridge.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-unsubscribes",
+      "why": "The parts look again and listen, but never stop, so the scale keeps calling a display that is gone.",
+      "files": [
+        {
+          "path": "weighbridge.tsx",
+          "content": {
+            "$file": "wrong/never-unsubscribes/weighbridge.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slips-do-not-listen",
+      "why": "The slip desk reads the state while it is drawn but does not listen, so its button also works while the load moves.",
+      "files": [
+        {
+          "path": "weighbridge.tsx",
+          "content": {
+            "$file": "wrong/slips-do-not-listen/weighbridge.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-object",
+      "why": "The snapshot is the new object from `read()`, which looks changed at every look, so React gives up.",
+      "files": [
+        {
+          "path": "weighbridge.tsx",
+          "content": {
+            "$file": "wrong/whole-object/weighbridge.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "One trolley, from moving to steady",
+        "hg": "Ek trolley, moving se steady tak"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A trolley drives on"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "3200 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "32 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "moving"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "6100 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "61 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "moving"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "5860 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "58.6 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "steady"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slips li"
+          },
+          "are": [
+            "Slip 1: 5860 kg"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "opening",
+      "hidden": false,
+      "title": {
+        "en": "The dust is gone as the page opens",
+        "hg": "Page khulte hi dhool ka weight gayab"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "0 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "0 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "empty"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "No slips yet"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "drives-off",
+      "hidden": false,
+      "title": {
+        "en": "The trolley leaves, the slip stays",
+        "hg": "Trolley jaati hai, slip rehti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A trolley drives on"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The trolley drives off"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "0 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "0 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "empty"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slips li"
+          },
+          "are": [
+            "Slip 1: 5860 kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-weight",
+      "hidden": true,
+      "title": {
+        "en": "Steady with the same weight as before",
+        "hg": "Wahi weight, ab steady"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A trolley drives on"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The trolley drives off"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A trolley drives on"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "9120 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "91.2 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "moving"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "9120 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "91.2 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "steady"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slips li"
+          },
+          "are": [
+            "Slip 1: 9120 kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "put-away",
+      "hidden": true,
+      "title": {
+        "en": "Nobody listens after the display is away",
+        "hg": "Display hatne ke baad koi nahi sunta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A trolley drives on"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put the display away"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#listeners"
+          },
+          "is": "Listeners: 0",
+          "say": {
+            "en": "The display is away, but the scale still has listeners.",
+            "hg": "Display hat chuka hai, par scale ke paas ab bhi listeners hain."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Bring the display back"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "6100 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "61 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "moving"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "5860 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "58.6 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "steady"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slips li"
+          },
+          "are": [
+            "Slip 1: 5860 kg"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Put the display away"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#listeners"
+          },
+          "is": "Listeners: 0",
+          "say": {
+            "en": "The display is away, but the scale still has listeners.",
+            "hg": "Display hat chuka hai, par scale ke paas ab bhi listeners hain."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "two-slips",
+      "hidden": true,
+      "title": {
+        "en": "Two trolleys, three slips",
+        "hg": "Do trolleys, teen slips"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A trolley drives on"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The trolley drives off"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A trolley drives on"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The load settles"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "The trolley drives off"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A trolley drives on"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#kg"
+          },
+          "is": "2500 kg"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#quintals"
+          },
+          "is": "25 quintals"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#state"
+          },
+          "is": "moving"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#slips li"
+          },
+          "are": [
+            "Slip 1: 5860 kg",
+            "Slip 2: 5860 kg",
+            "Slip 3: 9120 kg"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Take the weight"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Several parts show one value that lives outside React. How do they stay right?",
+    "back": "`useSyncExternalStore(subscribe, getSnapshot)` in each part. It listens, looks once more after subscribing, and stops at the end. The snapshot must be the same as long as nothing changed: a number, a text, or a kept object."
+  },
+  "related": [
+    "web-auto-waiting-fare",
+    "web-cable-car-control",
+    "web-quiz-buzzer-keys"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sugar mill ka weighbridge",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Draw hote waqt hissa scale ko ek baar padhta hai. Use kaun batata hai ki padhne ko kuch naya hai?",
+        "Har hisse ko page par rehte hue scale ko sunna hai, aur jaate waqt sunna band karna hai. Aur scale pehli drawing ke baad par sunna shuru hone se pehle bhi badal sakta hai, isliye us waqt ek baar aur dekhna zaroori hai.",
+        "Jo value React ke bahar rehti hai uske liye React me ek hook hai: use subscribe karne wala function do aur padhne wala function. Doosra function number ya text lautaye, kyunki `read()` har baar naya object deta hai jo hamesha badlav jaisa lagta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Kai hisse ek hi value dikhate hain jo React ke bahar rehti hai. Wo sahi kaise rahein?",
+        "back": "Har hisse me `useSyncExternalStore(subscribe, getSnapshot)`. Ye sunta hai, subscribe ke baad ek baar aur dekhta hai, aur ant me sunna band karta hai. Jab tak kuch na badle, snapshot wahi rahe: number, text, ya sambhala hua object."
+      }
+    }
+  }
+}
