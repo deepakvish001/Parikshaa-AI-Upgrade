@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-commentary-forgets-after-lunch",
+  "version": 1,
+  "title": "The commentary goes wrong after a while",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1820,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "debugging"
+    ],
+    "patterns": [
+      "ring-buffer",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic idea is a rolling key-value cache with a distance bias.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 19
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `m`, `r`, `W`: the number of words, the size of a word, of a question or key, and of a value, and the size of the memory. Then come `n` rows of `x`, `d` rows of `wq`, `d` rows of `wk`, `d` rows of `wv` and one line with `fade`.",
+  "output_format": "For every case `n` lines, one for each word, with the `r` numbers of its output with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, the sum of n over all cases ≤ 3000`\n- `1 ≤ d, m ≤ 32`\n- `1 ≤ r ≤ 8`\n- `1 ≤ W ≤ 500`\n- `-100 ≤ every number ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and room for one word.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-count-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Looks at all the words in the memory again, but still takes the places for the order of time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-order-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Counts the steps well but looks only at the places up to the newest word, so older words are forgotten at every new lap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-steps-counted-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the wrong way round, so after the first lap the oldest word gets the fade of a new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-words-share-the-last-fade.py"
+      },
+      "expect": "WA",
+      "why": "Takes the place for the word number and cuts the steps at W - 1, so after the first lap nearly all words get the last fade."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 1 1 2\n1\n2\n3\n4\n0\n0\n10\n0 1\n",
+          "expected": "10.000000\n12.689414\n22.689414\n32.689414\n",
+          "explanation": "Questions and keys are 0, so only fade counts: the word before gets exp(1) / (1 + exp(1)) = 0.7311 and the word itself 0.2689. Word 2 gives 0.7311 * 20 + 0.2689 * 30 = 22.689414."
+        },
+        {
+          "input": "1\n3 2 1 2 1\n1 0\n0 1\n2 3\n1\n1\n1\n1\n1 0\n0 1\n5\n",
+          "expected": "1.000000 0.000000\n0.000000 1.000000\n2.000000 3.000000\n",
+          "explanation": "There is room for one word only, so every word looks at itself alone and its output is its own value, whatever the scores are."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n2\n1\n1\n3\n0\n",
+          "note": "one word"
+        },
+        {
+          "input": "1\n2 1 1 1 1\n2\n-1\n1\n1\n3\n0\n",
+          "note": "two words, room for one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 1 3\n100\n-100\n50\n100\n100\n100\n1\n100 -100 0\n",
+          "note": "large scores: only the softmax with the largest score taken away survives"
+        },
+        {
+          "input": "1\n3 1 1 2 8\n1\n2\n3\n1\n0.5\n1 -1\n0 -1 -2 -3 -4 -5 -6 -7\n",
+          "note": "more room than words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1 1 3\n1\n-1\n2\n1\n1\n2\n0 1 2\n",
+          "note": "as many words as places: nothing is thrown away yet"
+        },
+        {
+          "input": "1\n4 1 1 1 3\n1\n-1\n2\n3\n0.5\n0.5\n2\n0 1 2\n",
+          "note": "one word more than places"
+        },
+        {
+          "input": "1\n7 1 1 1 3\n1\n2\n3\n4\n5\n6\n7\n0\n0\n1\n0 0 0\n",
+          "note": "no fade: only the number of words looked at can go wrong"
+        },
+        {
+          "input": "1\n8 1 1 1 4\n1\n2\n3\n4\n5\n6\n7\n8\n0\n0\n1\n-3 -1 1 3\n",
+          "note": "an old word is liked more than a new one"
+        },
+        {
+          "input": "1\n6 2 4 1 2\n1 0\n0 1\n1 1\n-1 2\n2 -1\n0.5 0.5\n1 0 1 2\n0 1 -1 1\n1 1 0 0\n0 1 2 -1\n1\n-2\n0.5 -0.5\n",
+          "note": "keys wider than words and values"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          10,
+          3,
+          4,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          12,
+          3,
+          4,
+          3,
+          4,
+          "laps"
+        ],
+        [
+          13,
+          30,
+          10,
+          3,
+          3,
+          2,
+          6,
+          "slope"
+        ],
+        [
+          14,
+          30,
+          10,
+          3,
+          3,
+          2,
+          5,
+          "flat"
+        ],
+        [
+          15,
+          30,
+          9,
+          4,
+          3,
+          2,
+          9,
+          "short"
+        ],
+        [
+          16,
+          25,
+          12,
+          3,
+          4,
+          2,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          32,
+          32,
+          8,
+          500,
+          "full"
+        ],
+        [
+          22,
+          3,
+          1000,
+          16,
+          24,
+          8,
+          64,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          20,
+          2,
+          3,
+          2,
+          3,
+          "laps"
+        ],
+        [
+          32,
+          20,
+          30,
+          2,
+          3,
+          2,
+          12,
+          "slope"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take `W` = 3 and write on paper which word sits in which place of the memory after words 0, 1, 2, 3 and 4.",
+    "After word 3, how many words are in the memory, and how many does the program look at? Repair that first. The outputs will still be wrong, but in another way.",
+    "The places are in the order of time only until the memory is full once. For each place, ask how many steps ago its word came."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * W * (m + r))",
+      "space": "O(n * (m + r))",
+      "summary": "Keep every key and value of the whole day and let each word walk back over the newest W of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * W * (m + r))",
+      "space": "O(W * (m + r))",
+      "summary": "Keep the ring of W places, look at min(t + 1, W) of them, and give each place its fade by the number of steps since it was written."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The memory is drawn as a ring of places. At every step a new word is written into the next place, over the oldest one when the ring is full, and arrows show where it looks. Bars show how much of its attention each kept word gets. You choose the number of places.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"room","kind":"choice","label":{"en":"Places in the memory","hi-Latn":"Memory mein jagahein"},"values":["3","5","7"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Word 0, 'ball', takes a free place. Words in view: 1. It looks most at 'ball': 100 percent.","hi-Latn":"Word 0, 'ball', khaali jagah leta hai. Dikhne wale words: 1. Sabse zyada dhyaan 'ball': 100 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"main"},{"id":"p1","x":0.8291,"y":0.69,"text":"-","tone":"mute"},{"id":"p2","x":0.1709,"y":0.69,"text":"-","tone":"mute"}],"edges":[],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball"],"values":[100],"range":[0,100],"tones":["main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"0","tone":"main"},{"label":"Kept","value":"1 of 3","tone":"second"}]},{"caption":{"en":"Word 1, 'to', takes a free place. Words in view: 2. It looks most at 'ball': 54 percent.","hi-Latn":"Word 1, 'to', khaali jagah leta hai. Dikhne wale words: 2. Sabse zyada dhyaan 'ball': 54 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.8291,"y":0.69,"text":"to","tone":"main"},{"id":"p2","x":0.1709,"y":0.69,"text":"-","tone":"mute"}],"edges":[{"from":"p1","to":"p0","text":"54","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to"],"values":[53.86,46.14],"range":[0,100],"tones":["second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"1","tone":"main"},{"label":"Kept","value":"2 of 3","tone":"second"}]},{"caption":{"en":"Word 2, 'Ravi', takes a free place. Words in view: 3. It looks most at 'Ravi': 97 percent.","hi-Latn":"Word 2, 'Ravi', khaali jagah leta hai. Dikhne wale words: 3. Sabse zyada dhyaan 'Ravi': 97 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.8291,"y":0.69,"text":"to","tone":"second"},{"id":"p2","x":0.1709,"y":0.69,"text":"Ravi","tone":"main"}],"edges":[{"from":"p2","to":"p0","text":"2","tone":"second"},{"from":"p2","to":"p1","text":"1","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi"],"values":[2.156,0.6141,97.23],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"2","tone":"main"},{"label":"Kept","value":"3 of 3","tone":"second"}]},{"caption":{"en":"Word 3, 'and', is written over 'ball', the oldest. It looks at 3 words, most at 'to': 97 percent.","hi-Latn":"Word 3, 'and', sabse purane 'ball' ke upar likha gaya. Wo 3 words dekhta hai, sabse zyada 'to': 97 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"and","tone":"main"},{"id":"p1","x":0.8291,"y":0.69,"text":"to","tone":"second"},{"id":"p2","x":0.1709,"y":0.69,"text":"Ravi","tone":"second"}],"edges":[{"from":"p0","to":"p1","text":"97","tone":"second"},{"from":"p0","to":"p2","text":"0","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["to","Ravi","and"],"values":[96.74,0.3281,2.931],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"3","tone":"main"},{"label":"Kept","value":"3 of 3","tone":"second"}]},{"caption":{"en":"Word 4, 'he', is written over 'to', the oldest. It looks at 3 words, most at 'he': 54 percent.","hi-Latn":"Word 4, 'he', sabse purane 'to' ke upar likha gaya. Wo 3 words dekhta hai, sabse zyada 'he': 54 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"and","tone":"second"},{"id":"p1","x":0.8291,"y":0.69,"text":"he","tone":"main"},{"id":"p2","x":0.1709,"y":0.69,"text":"Ravi","tone":"second"}],"edges":[{"from":"p1","to":"p0","text":"17","tone":"second"},{"from":"p1","to":"p2","text":"29","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["Ravi","and","he"],"values":[28.9,17.31,53.79],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"4","tone":"main"},{"label":"Kept","value":"3 of 3","tone":"second"}]},{"caption":{"en":"Word 5, 'hits', is written over 'Ravi', the oldest. It looks at 3 words, most at 'hits': 53 percent.","hi-Latn":"Word 5, 'hits', sabse purane 'Ravi' ke upar likha gaya. Wo 3 words dekhta hai, sabse zyada 'hits': 53 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"and","tone":"second"},{"id":"p1","x":0.8291,"y":0.69,"text":"he","tone":"second"},{"id":"p2","x":0.1709,"y":0.69,"text":"hits","tone":"main"}],"edges":[{"from":"p2","to":"p0","text":"25","tone":"second"},{"from":"p2","to":"p1","text":"22","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["and","he","hits"],"values":[25.28,21.55,53.16],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"5","tone":"main"},{"label":"Kept","value":"3 of 3","tone":"second"}]},{"caption":{"en":"Word 6, 'it', is written over 'and', the oldest. It looks at 3 words, most at 'it': 50 percent.","hi-Latn":"Word 6, 'it', sabse purane 'and' ke upar likha gaya. Wo 3 words dekhta hai, sabse zyada 'it': 50 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"it","tone":"main"},{"id":"p1","x":0.8291,"y":0.69,"text":"he","tone":"second"},{"id":"p2","x":0.1709,"y":0.69,"text":"hits","tone":"second"}],"edges":[{"from":"p0","to":"p1","text":"21","tone":"second"},{"from":"p0","to":"p2","text":"29","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["he","hits","it"],"values":[20.58,28.93,50.49],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"6","tone":"main"},{"label":"Kept","value":"3 of 3","tone":"second"}]},{"caption":{"en":"Word 7, 'high', is written over 'he', the oldest. It looks at 3 words, most at 'it': 55 percent.","hi-Latn":"Word 7, 'high', sabse purane 'he' ke upar likha gaya. Wo 3 words dekhta hai, sabse zyada 'it': 55 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"it","tone":"second"},{"id":"p1","x":0.8291,"y":0.69,"text":"high","tone":"main"},{"id":"p2","x":0.1709,"y":0.69,"text":"hits","tone":"second"}],"edges":[{"from":"p1","to":"p0","text":"55","tone":"second"},{"from":"p1","to":"p2","text":"25","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["hits","it","high"],"values":[24.6,55.05,20.35],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"7","tone":"main"},{"label":"Kept","value":"3 of 3","tone":"second"}]},{"caption":{"en":"Word 8, 'over', is written over 'hits', the oldest. It looks at 3 words, most at 'high': 53 percent.","hi-Latn":"Word 8, 'over', sabse purane 'hits' ke upar likha gaya. Wo 3 words dekhta hai, sabse zyada 'high': 53 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"it","tone":"second"},{"id":"p1","x":0.8291,"y":0.69,"text":"high","tone":"second"},{"id":"p2","x":0.1709,"y":0.69,"text":"over","tone":"main"}],"edges":[{"from":"p2","to":"p0","text":"15","tone":"second"},{"from":"p2","to":"p1","text":"53","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["it","high","over"],"values":[15.32,52.64,32.04],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"8","tone":"main"},{"label":"Kept","value":"3 of 3","tone":"second"}]},{"caption":{"en":"Word 9, 'deep', is written over 'it', the oldest. It looks at 3 words, most at 'deep': 53 percent.","hi-Latn":"Word 9, 'deep', sabse purane 'it' ke upar likha gaya. Wo 3 words dekhta hai, sabse zyada 'deep': 53 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"deep","tone":"main"},{"id":"p1","x":0.8291,"y":0.69,"text":"high","tone":"second"},{"id":"p2","x":0.1709,"y":0.69,"text":"over","tone":"second"}],"edges":[{"from":"p0","to":"p1","text":"20","tone":"second"},{"from":"p0","to":"p2","text":"27","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["high","over","deep"],"values":[20.1,26.52,53.37],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"9","tone":"main"},{"label":"Kept","value":"3 of 3","tone":"second"}]}]},{"frames":[{"caption":{"en":"Word 0, 'ball', takes a free place. Words in view: 1. It looks most at 'ball': 100 percent.","hi-Latn":"Word 0, 'ball', khaali jagah leta hai. Dikhne wale words: 1. Sabse zyada dhyaan 'ball': 100 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"main"},{"id":"p1","x":0.8614,"y":0.3826,"text":"-","tone":"mute"},{"id":"p2","x":0.7234,"y":0.8074,"text":"-","tone":"mute"},{"id":"p3","x":0.2766,"y":0.8074,"text":"-","tone":"mute"},{"id":"p4","x":0.1386,"y":0.3826,"text":"-","tone":"mute"}],"edges":[],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball"],"values":[100],"range":[0,100],"tones":["main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"0","tone":"main"},{"label":"Kept","value":"1 of 5","tone":"second"}]},{"caption":{"en":"Word 1, 'to', takes a free place. Words in view: 2. It looks most at 'ball': 54 percent.","hi-Latn":"Word 1, 'to', khaali jagah leta hai. Dikhne wale words: 2. Sabse zyada dhyaan 'ball': 54 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.8614,"y":0.3826,"text":"to","tone":"main"},{"id":"p2","x":0.7234,"y":0.8074,"text":"-","tone":"mute"},{"id":"p3","x":0.2766,"y":0.8074,"text":"-","tone":"mute"},{"id":"p4","x":0.1386,"y":0.3826,"text":"-","tone":"mute"}],"edges":[{"from":"p1","to":"p0","text":"54","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to"],"values":[53.86,46.14],"range":[0,100],"tones":["second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"1","tone":"main"},{"label":"Kept","value":"2 of 5","tone":"second"}]},{"caption":{"en":"Word 2, 'Ravi', takes a free place. Words in view: 3. It looks most at 'Ravi': 97 percent.","hi-Latn":"Word 2, 'Ravi', khaali jagah leta hai. Dikhne wale words: 3. Sabse zyada dhyaan 'Ravi': 97 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.8614,"y":0.3826,"text":"to","tone":"second"},{"id":"p2","x":0.7234,"y":0.8074,"text":"Ravi","tone":"main"},{"id":"p3","x":0.2766,"y":0.8074,"text":"-","tone":"mute"},{"id":"p4","x":0.1386,"y":0.3826,"text":"-","tone":"mute"}],"edges":[{"from":"p2","to":"p0","text":"2","tone":"second"},{"from":"p2","to":"p1","text":"1","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi"],"values":[2.156,0.6141,97.23],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"2","tone":"main"},{"label":"Kept","value":"3 of 5","tone":"second"}]},{"caption":{"en":"Word 3, 'and', takes a free place. Words in view: 4. It looks most at 'to': 93 percent.","hi-Latn":"Word 3, 'and', khaali jagah leta hai. Dikhne wale words: 4. Sabse zyada dhyaan 'to': 93 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.8614,"y":0.3826,"text":"to","tone":"second"},{"id":"p2","x":0.7234,"y":0.8074,"text":"Ravi","tone":"second"},{"id":"p3","x":0.2766,"y":0.8074,"text":"and","tone":"main"},{"id":"p4","x":0.1386,"y":0.3826,"text":"-","tone":"mute"}],"edges":[{"from":"p3","to":"p0","text":"3","tone":"second"},{"from":"p3","to":"p1","text":"93","tone":"second"},{"from":"p3","to":"p2","text":"0","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi","and"],"values":[3.421,93.43,0.3169,2.83],"range":[0,100],"tones":["second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"3","tone":"main"},{"label":"Kept","value":"4 of 5","tone":"second"}]},{"caption":{"en":"Word 4, 'he', takes a free place. Words in view: 5. It looks most at 'he': 48 percent.","hi-Latn":"Word 4, 'he', khaali jagah leta hai. Dikhne wale words: 5. Sabse zyada dhyaan 'he': 48 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.8614,"y":0.3826,"text":"to","tone":"second"},{"id":"p2","x":0.7234,"y":0.8074,"text":"Ravi","tone":"second"},{"id":"p3","x":0.2766,"y":0.8074,"text":"and","tone":"second"},{"id":"p4","x":0.1386,"y":0.3826,"text":"he","tone":"main"}],"edges":[{"from":"p4","to":"p0","text":"5","tone":"second"},{"from":"p4","to":"p1","text":"5","tone":"second"},{"from":"p4","to":"p2","text":"26","tone":"second"},{"from":"p4","to":"p3","text":"16","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi","and","he"],"values":[4.609,5.319,26.03,15.59,48.45],"range":[0,100],"tones":["second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"4","tone":"main"},{"label":"Kept","value":"5 of 5","tone":"second"}]},{"caption":{"en":"Word 5, 'hits', is written over 'ball', the oldest. It looks at 5 words, most at 'hits': 38 percent.","hi-Latn":"Word 5, 'hits', sabse purane 'ball' ke upar likha gaya. Wo 5 words dekhta hai, sabse zyada 'hits': 38 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"hits","tone":"main"},{"id":"p1","x":0.8614,"y":0.3826,"text":"to","tone":"second"},{"id":"p2","x":0.7234,"y":0.8074,"text":"Ravi","tone":"second"},{"id":"p3","x":0.2766,"y":0.8074,"text":"and","tone":"second"},{"id":"p4","x":0.1386,"y":0.3826,"text":"he","tone":"second"}],"edges":[{"from":"p0","to":"p1","text":"5","tone":"second"},{"from":"p0","to":"p2","text":"24","tone":"second"},{"from":"p0","to":"p3","text":"18","tone":"second"},{"from":"p0","to":"p4","text":"15","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["to","Ravi","and","he","hits"],"values":[4.641,24.22,17.99,15.33,37.82],"range":[0,100],"tones":["second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"5","tone":"main"},{"label":"Kept","value":"5 of 5","tone":"second"}]},{"caption":{"en":"Word 6, 'it', is written over 'to', the oldest. It looks at 5 words, most at 'it': 47 percent.","hi-Latn":"Word 6, 'it', sabse purane 'to' ke upar likha gaya. Wo 5 words dekhta hai, sabse zyada 'it': 47 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"hits","tone":"second"},{"id":"p1","x":0.8614,"y":0.3826,"text":"it","tone":"main"},{"id":"p2","x":0.7234,"y":0.8074,"text":"Ravi","tone":"second"},{"id":"p3","x":0.2766,"y":0.8074,"text":"and","tone":"second"},{"id":"p4","x":0.1386,"y":0.3826,"text":"he","tone":"second"}],"edges":[{"from":"p1","to":"p0","text":"27","tone":"second"},{"from":"p1","to":"p2","text":"2","tone":"second"},{"from":"p1","to":"p3","text":"6","tone":"second"},{"from":"p1","to":"p4","text":"19","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["Ravi","and","he","hits","it"],"values":[1.775,5.608,19.06,26.79,46.76],"range":[0,100],"tones":["second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"6","tone":"main"},{"label":"Kept","value":"5 of 5","tone":"second"}]},{"caption":{"en":"Word 7, 'high', is written over 'Ravi', the oldest. It looks at 5 words, most at 'it': 51 percent.","hi-Latn":"Word 7, 'high', sabse purane 'Ravi' ke upar likha gaya. Wo 5 words dekhta hai, sabse zyada 'it': 51 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"hits","tone":"second"},{"id":"p1","x":0.8614,"y":0.3826,"text":"it","tone":"second"},{"id":"p2","x":0.7234,"y":0.8074,"text":"high","tone":"main"},{"id":"p3","x":0.2766,"y":0.8074,"text":"and","tone":"second"},{"id":"p4","x":0.1386,"y":0.3826,"text":"he","tone":"second"}],"edges":[{"from":"p2","to":"p0","text":"23","tone":"second"},{"from":"p2","to":"p1","text":"51","tone":"second"},{"from":"p2","to":"p3","text":"2","tone":"second"},{"from":"p2","to":"p4","text":"6","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["and","he","hits","it","high"],"values":[1.713,6.057,22.69,50.77,18.77],"range":[0,100],"tones":["second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"7","tone":"main"},{"label":"Kept","value":"5 of 5","tone":"second"}]},{"caption":{"en":"Word 8, 'over', is written over 'and', the oldest. It looks at 5 words, most at 'high': 38 percent.","hi-Latn":"Word 8, 'over', sabse purane 'and' ke upar likha gaya. Wo 5 words dekhta hai, sabse zyada 'high': 38 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"hits","tone":"second"},{"id":"p1","x":0.8614,"y":0.3826,"text":"it","tone":"second"},{"id":"p2","x":0.7234,"y":0.8074,"text":"high","tone":"second"},{"id":"p3","x":0.2766,"y":0.8074,"text":"over","tone":"main"},{"id":"p4","x":0.1386,"y":0.3826,"text":"he","tone":"second"}],"edges":[{"from":"p3","to":"p0","text":"24","tone":"second"},{"from":"p3","to":"p1","text":"11","tone":"second"},{"from":"p3","to":"p2","text":"38","tone":"second"},{"from":"p3","to":"p4","text":"3","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["he","hits","it","high","over"],"values":[3.485,24.22,11.08,38.05,23.16],"range":[0,100],"tones":["second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"8","tone":"main"},{"label":"Kept","value":"5 of 5","tone":"second"}]},{"caption":{"en":"Word 9, 'deep', is written over 'he', the oldest. It looks at 5 words, most at 'deep': 47 percent.","hi-Latn":"Word 9, 'deep', sabse purane 'he' ke upar likha gaya. Wo 5 words dekhta hai, sabse zyada 'deep': 47 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"hits","tone":"second"},{"id":"p1","x":0.8614,"y":0.3826,"text":"it","tone":"second"},{"id":"p2","x":0.7234,"y":0.8074,"text":"high","tone":"second"},{"id":"p3","x":0.2766,"y":0.8074,"text":"over","tone":"second"},{"id":"p4","x":0.1386,"y":0.3826,"text":"deep","tone":"main"}],"edges":[{"from":"p4","to":"p0","text":"7","tone":"second"},{"from":"p4","to":"p1","text":"6","tone":"second"},{"from":"p4","to":"p2","text":"18","tone":"second"},{"from":"p4","to":"p3","text":"23","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["hits","it","high","over","deep"],"values":[6.756,5.824,17.58,23.18,46.66],"range":[0,100],"tones":["second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"9","tone":"main"},{"label":"Kept","value":"5 of 5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Word 0, 'ball', takes a free place. Words in view: 1. It looks most at 'ball': 100 percent.","hi-Latn":"Word 0, 'ball', khaali jagah leta hai. Dikhne wale words: 1. Sabse zyada dhyaan 'ball': 100 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"main"},{"id":"p1","x":0.7971,"y":0.2631,"text":"-","tone":"mute"},{"id":"p2","x":0.8705,"y":0.5846,"text":"-","tone":"mute"},{"id":"p3","x":0.6649,"y":0.8424,"text":"-","tone":"mute"},{"id":"p4","x":0.3351,"y":0.8424,"text":"-","tone":"mute"},{"id":"p5","x":0.1295,"y":0.5846,"text":"-","tone":"mute"},{"id":"p6","x":0.2029,"y":0.2631,"text":"-","tone":"mute"}],"edges":[],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball"],"values":[100],"range":[0,100],"tones":["main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"0","tone":"main"},{"label":"Kept","value":"1 of 7","tone":"second"}]},{"caption":{"en":"Word 1, 'to', takes a free place. Words in view: 2. It looks most at 'ball': 54 percent.","hi-Latn":"Word 1, 'to', khaali jagah leta hai. Dikhne wale words: 2. Sabse zyada dhyaan 'ball': 54 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.7971,"y":0.2631,"text":"to","tone":"main"},{"id":"p2","x":0.8705,"y":0.5846,"text":"-","tone":"mute"},{"id":"p3","x":0.6649,"y":0.8424,"text":"-","tone":"mute"},{"id":"p4","x":0.3351,"y":0.8424,"text":"-","tone":"mute"},{"id":"p5","x":0.1295,"y":0.5846,"text":"-","tone":"mute"},{"id":"p6","x":0.2029,"y":0.2631,"text":"-","tone":"mute"}],"edges":[{"from":"p1","to":"p0","text":"54","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to"],"values":[53.86,46.14],"range":[0,100],"tones":["second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"1","tone":"main"},{"label":"Kept","value":"2 of 7","tone":"second"}]},{"caption":{"en":"Word 2, 'Ravi', takes a free place. Words in view: 3. It looks most at 'Ravi': 97 percent.","hi-Latn":"Word 2, 'Ravi', khaali jagah leta hai. Dikhne wale words: 3. Sabse zyada dhyaan 'Ravi': 97 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.7971,"y":0.2631,"text":"to","tone":"second"},{"id":"p2","x":0.8705,"y":0.5846,"text":"Ravi","tone":"main"},{"id":"p3","x":0.6649,"y":0.8424,"text":"-","tone":"mute"},{"id":"p4","x":0.3351,"y":0.8424,"text":"-","tone":"mute"},{"id":"p5","x":0.1295,"y":0.5846,"text":"-","tone":"mute"},{"id":"p6","x":0.2029,"y":0.2631,"text":"-","tone":"mute"}],"edges":[{"from":"p2","to":"p0","text":"2","tone":"second"},{"from":"p2","to":"p1","text":"1","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi"],"values":[2.156,0.6141,97.23],"range":[0,100],"tones":["second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"2","tone":"main"},{"label":"Kept","value":"3 of 7","tone":"second"}]},{"caption":{"en":"Word 3, 'and', takes a free place. Words in view: 4. It looks most at 'to': 93 percent.","hi-Latn":"Word 3, 'and', khaali jagah leta hai. Dikhne wale words: 4. Sabse zyada dhyaan 'to': 93 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.7971,"y":0.2631,"text":"to","tone":"second"},{"id":"p2","x":0.8705,"y":0.5846,"text":"Ravi","tone":"second"},{"id":"p3","x":0.6649,"y":0.8424,"text":"and","tone":"main"},{"id":"p4","x":0.3351,"y":0.8424,"text":"-","tone":"mute"},{"id":"p5","x":0.1295,"y":0.5846,"text":"-","tone":"mute"},{"id":"p6","x":0.2029,"y":0.2631,"text":"-","tone":"mute"}],"edges":[{"from":"p3","to":"p0","text":"3","tone":"second"},{"from":"p3","to":"p1","text":"93","tone":"second"},{"from":"p3","to":"p2","text":"0","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi","and"],"values":[3.421,93.43,0.3169,2.83],"range":[0,100],"tones":["second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"3","tone":"main"},{"label":"Kept","value":"4 of 7","tone":"second"}]},{"caption":{"en":"Word 4, 'he', takes a free place. Words in view: 5. It looks most at 'he': 48 percent.","hi-Latn":"Word 4, 'he', khaali jagah leta hai. Dikhne wale words: 5. Sabse zyada dhyaan 'he': 48 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.7971,"y":0.2631,"text":"to","tone":"second"},{"id":"p2","x":0.8705,"y":0.5846,"text":"Ravi","tone":"second"},{"id":"p3","x":0.6649,"y":0.8424,"text":"and","tone":"second"},{"id":"p4","x":0.3351,"y":0.8424,"text":"he","tone":"main"},{"id":"p5","x":0.1295,"y":0.5846,"text":"-","tone":"mute"},{"id":"p6","x":0.2029,"y":0.2631,"text":"-","tone":"mute"}],"edges":[{"from":"p4","to":"p0","text":"5","tone":"second"},{"from":"p4","to":"p1","text":"5","tone":"second"},{"from":"p4","to":"p2","text":"26","tone":"second"},{"from":"p4","to":"p3","text":"16","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi","and","he"],"values":[4.609,5.319,26.03,15.59,48.45],"range":[0,100],"tones":["second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"4","tone":"main"},{"label":"Kept","value":"5 of 7","tone":"second"}]},{"caption":{"en":"Word 5, 'hits', takes a free place. Words in view: 6. It looks most at 'hits': 36 percent.","hi-Latn":"Word 5, 'hits', khaali jagah leta hai. Dikhne wale words: 6. Sabse zyada dhyaan 'hits': 36 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.7971,"y":0.2631,"text":"to","tone":"second"},{"id":"p2","x":0.8705,"y":0.5846,"text":"Ravi","tone":"second"},{"id":"p3","x":0.6649,"y":0.8424,"text":"and","tone":"second"},{"id":"p4","x":0.3351,"y":0.8424,"text":"he","tone":"second"},{"id":"p5","x":0.1295,"y":0.5846,"text":"hits","tone":"main"},{"id":"p6","x":0.2029,"y":0.2631,"text":"-","tone":"mute"}],"edges":[{"from":"p5","to":"p0","text":"4","tone":"second"},{"from":"p5","to":"p1","text":"4","tone":"second"},{"from":"p5","to":"p2","text":"23","tone":"second"},{"from":"p5","to":"p3","text":"17","tone":"second"},{"from":"p5","to":"p4","text":"15","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi","and","he","hits"],"values":[3.643,4.472,23.34,17.33,14.77,36.44],"range":[0,100],"tones":["second","second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"5","tone":"main"},{"label":"Kept","value":"6 of 7","tone":"second"}]},{"caption":{"en":"Word 6, 'it', takes a free place. Words in view: 7. It looks most at 'it': 42 percent.","hi-Latn":"Word 6, 'it', khaali jagah leta hai. Dikhne wale words: 7. Sabse zyada dhyaan 'it': 42 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"ball","tone":"second"},{"id":"p1","x":0.7971,"y":0.2631,"text":"to","tone":"second"},{"id":"p2","x":0.8705,"y":0.5846,"text":"Ravi","tone":"second"},{"id":"p3","x":0.6649,"y":0.8424,"text":"and","tone":"second"},{"id":"p4","x":0.3351,"y":0.8424,"text":"he","tone":"second"},{"id":"p5","x":0.1295,"y":0.5846,"text":"hits","tone":"second"},{"id":"p6","x":0.2029,"y":0.2631,"text":"it","tone":"main"}],"edges":[{"from":"p6","to":"p0","text":"2","tone":"second"},{"from":"p6","to":"p1","text":"8","tone":"second"},{"from":"p6","to":"p2","text":"2","tone":"second"},{"from":"p6","to":"p3","text":"5","tone":"second"},{"from":"p6","to":"p4","text":"17","tone":"second"},{"from":"p6","to":"p5","text":"24","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["ball","to","Ravi","and","he","hits","it"],"values":[2.495,7.989,1.589,5.02,17.06,23.99,41.86],"range":[0,100],"tones":["second","second","second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"6","tone":"main"},{"label":"Kept","value":"7 of 7","tone":"second"}]},{"caption":{"en":"Word 7, 'high', is written over 'ball', the oldest. It looks at 7 words, most at 'it': 48 percent.","hi-Latn":"Word 7, 'high', sabse purane 'ball' ke upar likha gaya. Wo 7 words dekhta hai, sabse zyada 'it': 48 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"high","tone":"main"},{"id":"p1","x":0.7971,"y":0.2631,"text":"to","tone":"second"},{"id":"p2","x":0.8705,"y":0.5846,"text":"Ravi","tone":"second"},{"id":"p3","x":0.6649,"y":0.8424,"text":"and","tone":"second"},{"id":"p4","x":0.3351,"y":0.8424,"text":"he","tone":"second"},{"id":"p5","x":0.1295,"y":0.5846,"text":"hits","tone":"second"},{"id":"p6","x":0.2029,"y":0.2631,"text":"it","tone":"second"}],"edges":[{"from":"p0","to":"p1","text":"5","tone":"second"},{"from":"p0","to":"p2","text":"1","tone":"second"},{"from":"p0","to":"p3","text":"2","tone":"second"},{"from":"p0","to":"p4","text":"6","tone":"second"},{"from":"p0","to":"p5","text":"21","tone":"second"},{"from":"p0","to":"p6","text":"48","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["to","Ravi","and","he","hits","it","high"],"values":[5.129,0.7873,1.611,5.699,21.35,47.77,17.66],"range":[0,100],"tones":["second","second","second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"7","tone":"main"},{"label":"Kept","value":"7 of 7","tone":"second"}]},{"caption":{"en":"Word 8, 'over', is written over 'to', the oldest. It looks at 7 words, most at 'high': 35 percent.","hi-Latn":"Word 8, 'over', sabse purane 'to' ke upar likha gaya. Wo 7 words dekhta hai, sabse zyada 'high': 35 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"high","tone":"second"},{"id":"p1","x":0.7971,"y":0.2631,"text":"over","tone":"main"},{"id":"p2","x":0.8705,"y":0.5846,"text":"Ravi","tone":"second"},{"id":"p3","x":0.6649,"y":0.8424,"text":"and","tone":"second"},{"id":"p4","x":0.3351,"y":0.8424,"text":"he","tone":"second"},{"id":"p5","x":0.1295,"y":0.5846,"text":"hits","tone":"second"},{"id":"p6","x":0.2029,"y":0.2631,"text":"it","tone":"second"}],"edges":[{"from":"p1","to":"p0","text":"35","tone":"second"},{"from":"p1","to":"p2","text":"1","tone":"second"},{"from":"p1","to":"p3","text":"8","tone":"second"},{"from":"p1","to":"p4","text":"3","tone":"second"},{"from":"p1","to":"p5","text":"22","tone":"second"},{"from":"p1","to":"p6","text":"10","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["Ravi","and","he","hits","it","high","over"],"values":[1.172,7.836,3.171,22.04,10.08,34.62,21.08],"range":[0,100],"tones":["second","second","second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"8","tone":"main"},{"label":"Kept","value":"7 of 7","tone":"second"}]},{"caption":{"en":"Word 9, 'deep', is written over 'Ravi', the oldest. It looks at 7 words, most at 'deep': 43 percent.","hi-Latn":"Word 9, 'deep', sabse purane 'Ravi' ke upar likha gaya. Wo 7 words dekhta hai, sabse zyada 'deep': 43 percent."},"panels":[{"type":"net","nodes":[{"id":"p0","x":0.5,"y":0.12,"text":"high","tone":"second"},{"id":"p1","x":0.7971,"y":0.2631,"text":"over","tone":"second"},{"id":"p2","x":0.8705,"y":0.5846,"text":"deep","tone":"main"},{"id":"p3","x":0.6649,"y":0.8424,"text":"and","tone":"second"},{"id":"p4","x":0.3351,"y":0.8424,"text":"he","tone":"second"},{"id":"p5","x":0.1295,"y":0.5846,"text":"hits","tone":"second"},{"id":"p6","x":0.2029,"y":0.2631,"text":"it","tone":"second"}],"edges":[{"from":"p2","to":"p0","text":"16","tone":"second"},{"from":"p2","to":"p1","text":"21","tone":"second"},{"from":"p2","to":"p3","text":"4","tone":"second"},{"from":"p2","to":"p4","text":"4","tone":"second"},{"from":"p2","to":"p5","text":"6","tone":"second"},{"from":"p2","to":"p6","text":"5","tone":"second"}],"title":{"en":"The ring of places","hi-Latn":"Jagahon ka ring"}},{"type":"bars","names":["and","he","hits","it","high","over","deep"],"values":[4.088,4.126,6.201,5.345,16.13,21.28,42.83],"range":[0,100],"tones":["second","second","second","second","second","second","main"],"title":{"en":"Attention, percent, oldest word first","hi-Latn":"Dhyaan, percent, sabse purana pehle"}}],"readouts":[{"label":"Word","value":"9","tone":"main"},{"label":"Kept","value":"7 of 7","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What two things must a rolling memory of the last W words get right once it is full?",
+    "back": "All W places hold a word, so look at `min(t + 1, W)` of them. And the place is no longer the order in time: the word in place `p` is `(t - p) mod W` steps old."
+  },
+  "related": [
+    "ml-look-back-skip-blanks",
+    "ml-story-kiosk-reads-again",
+    "ml-readers-peek-other-columns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Commentary thodi der baad bigad jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `m`, `r`, `W` hain: words ki ginti, ek word ka size, question ya key ka size, value ka size, aur memory ka size. Phir `x` ki `n` rows, `wq` ki `d` rows, `wk` ki `d` rows, `wv` ki `d` rows aur `fade` ki ek line.",
+      "output_format": "Har case ke liye `n` lines, har word ki ek, jisme uske output ke `r` numbers 6 decimals ke saath hain. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, the sum of n over all cases ≤ 3000`\n- `1 ≤ d, m ≤ 32`\n- `1 ≤ r ≤ 8`\n- `1 ≤ W ≤ 500`\n- `-100 ≤ every number ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word aur ek word ki jagah hamesha hoti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`W` = 3 lo aur kaagaz par likho ki words 0, 1, 2, 3 aur 4 ke baad memory ki kis jagah kaunsa word baitha hai.",
+        "Word 3 ke baad memory mein kitne words hain, aur program kitne dekhta hai? Pehle ise theek karo. Outputs phir bhi galat honge, par doosri tarah se.",
+        "Jagahein time ke order mein sirf tab tak hain jab tak memory ek baar bhar na jaaye. Har jagah ke liye poocho ki uska word kitne steps pehle aaya tha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore din ki har key aur value rakho aur har word ko unmein se sabse naye W par peeche chalne do."
+        },
+        {
+          "name": "optimal",
+          "summary": "W jagahon ka ring rakho, unmein se min(t + 1, W) dekho, aur har jagah ko uska fade is hisaab se do ki wo kitne steps pehle likhi gayi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Questions aur keys 0 hain, isliye sirf fade ka asar hai: pehle wale word ko exp(1) / (1 + exp(1)) = 0.7311 aur khud word ko 0.2689 milta hai. Word 2 deta hai 0.7311 * 20 + 0.2689 * 30 = 22.689414."
+            },
+            {
+              "explanation": "Sirf ek word ki jagah hai, isliye har word akela khud ko dekhta hai aur uska output uski apni value hai, scores kuch bhi hon."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Memory jagahon ke ek ring ki tarah bani hai. Har step par naya word agli jagah likha jaata hai, ring bhara ho to sabse purane ke upar, aur arrows dikhate hain ki wo kahan dekhta hai. Bars batate hain ki har rakhe hue word ko kitna dhyaan milta hai. Jagahon ki ginti tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Aakhri W words ki ghoomti memory bhar jaane par kaunsi do cheezein sahi honi chahiye?",
+        "back": "Saari W jagahon mein word hai, isliye unmein se `min(t + 1, W)` dekho. Aur jagah ab time ka order nahi hai: jagah `p` ka word `(t - p) mod W` steps purana hai."
+      }
+    }
+  }
+}

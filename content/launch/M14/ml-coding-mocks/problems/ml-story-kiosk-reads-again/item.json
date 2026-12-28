@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-story-kiosk-reads-again",
+  "version": 1,
+  "title": "The story kiosk that reads everything again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1590,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "cost"
+    ],
+    "patterns": [
+      "counting-operations",
+      "closed-form-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the cost of generating text with and without a key-value cache.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with nine whole numbers: `L`, `d`, `h`, `g`, `f`, `v`, `size`, `p`, `T`.",
+  "output_format": "For every case one line with the five answers in the order of the statement. They must match exactly.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 200`\n- `1 ≤ d ≤ 20000`\n- `1 ≤ g ≤ h ≤ 200, and h divides d`\n- `1 ≤ f ≤ 100000`\n- `1 ≤ v ≤ 500000`\n- `1 ≤ size ≤ 8`\n- `1 ≤ p, T ≤ 10000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 500000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word to begin with and one word to write.",
+    "ties": "Among equal parts take the first in the order tables, looks, wide, guess.",
+    "floating": "All numbers are whole and are compared exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-the-last-word-too.py"
+      },
+      "expect": "WA",
+      "why": "Counts the last written word as read and kept, although nothing is written after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sixty-four-bits-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses NumPy's 64-bit whole numbers, which turn over silently above about 9.2 * 10^18."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-turn-looks-once.py"
+      },
+      "expect": "WA",
+      "why": "Without memory it lets only the newest word look back, and forgets that all the older words look again too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-head-keeps-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Keeps full width keys and values, as if no head borrowed them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 3 5 2 2 2\n",
+          "expected": "128 196 24 tables tables\n",
+          "explanation": "With memory 3 words are read: tables 3 * 16, looks 4 * (1 + 2 + 3), wide 3 * 12, guess 2 * 10. Without, the turns read 2 and then 3 words: 80 + 36 + 60 + 20. Memory: 3 words, 4 numbers each, 2 bytes."
+        },
+        {
+          "input": "2\n2 4 2 1 1 10 1 3 1\n1 2 2 1 1 3 4 1 20\n",
+          "expected": "472 472 24 tables tables\n1280 9640 160 looks looks\n",
+          "explanation": "In case 1 one word is written, so there is one turn and both ways cost the same: 288 + 96 + 48 + 40. In case 2 the 20 turns read 210 words and look at 1540 pairs; with memory it is 20 words and 210 pairs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1 1 1\n",
+          "note": "everything is 1"
+        },
+        {
+          "input": "1\n1 1 1 1 1 1 1 1 2\n",
+          "note": "one word to begin with, two to write"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n200 20000 200 200 100000 500000 8 10000000 10000000\n",
+          "note": "every number at its largest"
+        },
+        {
+          "input": "1\n1 1 1 1 1 1 1 1 10000000\n",
+          "note": "the longest writing by the smallest model"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 8 4 2 16 50 2 40 1\n",
+          "note": "only one word is written: both ways cost the same"
+        },
+        {
+          "input": "1\n2 6 2 1 9 1 2 2 2\n",
+          "note": "tables and wide are equal and the largest"
+        },
+        {
+          "input": "1\n1 1 1 1 2 4 1 7 1\n",
+          "note": "all four parts are equal"
+        },
+        {
+          "input": "1\n2 8 2 2 60 10 2 4 80\n",
+          "note": "the largest part changes from wide to looks when the memory is taken away"
+        },
+        {
+          "input": "1\n4 64 8 1 128 1000 2 10 20\n",
+          "note": "one head keeps, seven borrow"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "small"
+        ],
+        [
+          12,
+          40,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          30,
+          "one"
+        ],
+        [
+          14,
+          40,
+          10,
+          "words"
+        ],
+        [
+          15,
+          40,
+          25,
+          "small"
+        ],
+        [
+          16,
+          30,
+          40,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          10000000,
+          "real"
+        ],
+        [
+          22,
+          60,
+          100000,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10000000,
+          "real"
+        ],
+        [
+          32,
+          60,
+          10000000,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take `p` = 2 and `T` = 3 and write down, for both ways, which words are read in which turn. How many words are read in all?",
+    "With memory `p + T - 1` words are read, and word number `i` sees `i` words. Without memory one turn over `n` words looks at 1 + 2 + ... + `n` words.",
+    "The turns without memory have `p`, `p + 1`, ..., `p + T - 1` words. The sums 1 + 2 + ... + `n`, added up over `n`, have a short formula too: `n(n + 1)(n + 2) / 6`. Take the difference of two of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((p + T) * T)",
+      "space": "O(1)",
+      "summary": "Play every turn: walk over each word that is read, and add its cost to the four parts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Count the words read and the pairs of words that look at each other with short sums, then multiply by the price of one of each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two curves show the multiplications so far, with memory and without, while a small kiosk writes from 1 to 256 words. Four bars beside them show which part of the work without memory is the largest. You choose how many words it gets to begin with.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Words to begin with","hi-Latn":"Shuru ke words"},"values":["4","64","512"],"start":0}],"marks":[{"type":"dots","points":[[1,0.6518]],"tone":"bad"},{"type":"dots","points":[[1,0.6518]],"tone":"good"},{"type":"dots","points":[[1,0.6518]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,0.6518]],"tone":"good","big":true},{"type":"line","points":[[1,0.6518],[16,22.52]],"tone":"bad"},{"type":"line","points":[[1,0.6518],[16,6.012]],"tone":"good"},{"type":"dots","points":[[16,22.52]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[16,6.012]],"tone":"good","big":true},{"type":"line","points":[[1,0.6518],[16,22.52],[32,71.52]],"tone":"bad"},{"type":"line","points":[[1,0.6518],[16,6.012],[32,11.79]],"tone":"good"},{"type":"dots","points":[[32,71.52]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[32,11.79]],"tone":"good","big":true},{"type":"line","points":[[1,0.6518],[16,22.52],[32,71.52],[64,253.1]],"tone":"bad"},{"type":"line","points":[[1,0.6518],[16,6.012],[32,11.79],[64,23.55]],"tone":"good"},{"type":"dots","points":[[64,253.1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[64,23.55]],"tone":"good","big":true},{"type":"line","points":[[1,0.6518],[16,22.52],[32,71.52],[64,253.1],[96,553.3]],"tone":"bad"},{"type":"line","points":[[1,0.6518],[16,6.012],[32,11.79],[64,23.55],[96,35.58]],"tone":"good"},{"type":"dots","points":[[96,553.3]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[96,35.58]],"tone":"good","big":true},{"type":"line","points":[[1,0.6518],[16,22.52],[32,71.52],[64,253.1],[96,553.3],[128,980.2]],"tone":"bad"},{"type":"line","points":[[1,0.6518],[16,6.012],[32,11.79],[64,23.55],[96,35.58],[128,47.86]],"tone":"good"},{"type":"dots","points":[[128,980.2]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[128,47.86]],"tone":"good","big":true},{"type":"line","points":[[1,0.6518],[16,22.52],[32,71.52],[64,253.1],[96,553.3],[128,980.2],[192,2248]],"tone":"bad"},{"type":"line","points":[[1,0.6518],[16,6.012],[32,11.79],[64,23.55],[96,35.58],[128,47.86],[192,73.21]],"tone":"good"},{"type":"dots","points":[[192,2248]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[192,73.21]],"tone":"good","big":true},{"type":"line","points":[[1,0.6518],[16,22.52],[32,71.52],[64,253.1],[96,553.3],[128,980.2],[192,2248],[256,4125]],"tone":"bad"},{"type":"line","points":[[1,0.6518],[16,6.012],[32,11.79],[64,23.55],[96,35.58],[128,47.86],[192,73.21],[256,99.62]],"tone":"good"},{"type":"dots","points":[[256,4125]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[256,99.62]],"tone":"good","big":true},{"type":"dots","points":[[1,7.08]],"tone":"bad"},{"type":"dots","points":[[1,7.08]],"tone":"good"},{"type":"dots","points":[[1,7.08]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,7.08]],"tone":"good","big":true},{"type":"line","points":[[1,7.08],[16,127.2]],"tone":"bad"},{"type":"line","points":[[1,7.08],[16,12.67]],"tone":"good"},{"type":"dots","points":[[16,127.2]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[16,12.67]],"tone":"good","big":true},{"type":"line","points":[[1,7.08],[16,127.2],[32,284.8]],"tone":"bad"},{"type":"line","points":[[1,7.08],[16,12.67],[32,18.7]],"tone":"good"},{"type":"dots","points":[[32,284.8]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[32,18.7]],"tone":"good","big":true},{"type":"line","points":[[1,7.08],[16,127.2],[32,284.8],[64,695.5]],"tone":"bad"},{"type":"line","points":[[1,7.08],[16,12.67],[32,18.7],[64,30.95]],"tone":"good"},{"type":"dots","points":[[64,695.5]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[64,30.95]],"tone":"good","big":true},{"type":"line","points":[[1,7.08],[16,127.2],[32,284.8],[64,695.5],[96,1240]],"tone":"bad"},{"type":"line","points":[[1,7.08],[16,12.67],[32,18.7],[64,30.95],[96,43.46]],"tone":"good"},{"type":"dots","points":[[96,1240]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[96,43.46]],"tone":"good","big":true},{"type":"line","points":[[1,7.08],[16,127.2],[32,284.8],[64,695.5],[96,1240],[128,1928]],"tone":"bad"},{"type":"line","points":[[1,7.08],[16,12.67],[32,18.7],[64,30.95],[96,43.46],[128,56.24]],"tone":"good"},{"type":"dots","points":[[128,1928]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[128,56.24]],"tone":"good","big":true},{"type":"line","points":[[1,7.08],[16,127.2],[32,284.8],[64,695.5],[96,1240],[128,1928],[192,3764]],"tone":"bad"},{"type":"line","points":[[1,7.08],[16,12.67],[32,18.7],[64,30.95],[96,43.46],[128,56.24],[192,82.58]],"tone":"good"},{"type":"dots","points":[[192,3764]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[192,82.58]],"tone":"good","big":true},{"type":"line","points":[[1,7.08],[16,127.2],[32,284.8],[64,695.5],[96,1240],[128,1928],[192,3764],[256,6272]],"tone":"bad"},{"type":"line","points":[[1,7.08],[16,12.67],[32,18.7],[64,30.95],[96,43.46],[128,56.24],[192,82.58],[256,110]],"tone":"good"},{"type":"dots","points":[[256,6272]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[256,110]],"tone":"good","big":true},{"type":"dots","points":[[1,84.21]],"tone":"bad"},{"type":"dots","points":[[1,84.21]],"tone":"good"},{"type":"dots","points":[[1,84.21]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,84.21]],"tone":"good","big":true},{"type":"line","points":[[1,84.21],[16,1375]],"tone":"bad"},{"type":"line","points":[[1,84.21],[16,91.52]],"tone":"good"},{"type":"dots","points":[[16,1375]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[16,91.52]],"tone":"good","big":true},{"type":"line","points":[[1,84.21],[16,1375],[32,2810]],"tone":"bad"},{"type":"line","points":[[1,84.21],[16,91.52],[32,99.38]],"tone":"good"},{"type":"dots","points":[[32,2810]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[32,99.38]],"tone":"good","big":true},{"type":"line","points":[[1,84.21],[16,1375],[32,2810],[64,5863]],"tone":"bad"},{"type":"line","points":[[1,84.21],[16,91.52],[32,99.38],[64,115.3]],"tone":"good"},{"type":"dots","points":[[64,5863]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[64,115.3]],"tone":"good","big":true},{"type":"line","points":[[1,84.21],[16,1375],[32,2810],[64,5863],[96,9168]],"tone":"bad"},{"type":"line","points":[[1,84.21],[16,91.52],[32,99.38],[64,115.3],[96,131.5]],"tone":"good"},{"type":"dots","points":[[96,9168]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[96,131.5]],"tone":"good","big":true},{"type":"line","points":[[1,84.21],[16,1375],[32,2810],[64,5863],[96,9168],[128,12730]],"tone":"bad"},{"type":"line","points":[[1,84.21],[16,91.52],[32,99.38],[64,115.3],[96,131.5],[128,147.9]],"tone":"good"},{"type":"dots","points":[[128,12730]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[128,147.9]],"tone":"good","big":true},{"type":"line","points":[[1,84.21],[16,1375],[32,2810],[64,5863],[96,9168],[128,12730],[192,20680]],"tone":"bad"},{"type":"line","points":[[1,84.21],[16,91.52],[32,99.38],[64,115.3],[96,131.5],[128,147.9],[192,181.6]],"tone":"good"},{"type":"dots","points":[[192,20680]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[192,181.6]],"tone":"good","big":true},{"type":"line","points":[[1,84.21],[16,1375],[32,2810],[64,5863],[96,9168],[128,12730],[192,20680],[256,29760]],"tone":"bad"},{"type":"line","points":[[1,84.21],[16,91.52],[32,99.38],[64,115.3],[96,131.5],[128,147.9],[192,181.6],[256,216.3]],"tone":"good"},{"type":"dots","points":[[256,29760]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[256,216.3]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Words written: 1. So far 0.7 million with memory, 0.7 million without. Largest part without: wide, 40 percent.","hi-Latn":"Likhe gaye words: 1. Ab tak memory ke saath 0.7 million, bina memory 0.7 million. Bina memory sabse bada: wide, 40 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,4331],"marks":[0,1,2,3],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[20.11,0.3928,40.22,39.28],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"1.0","tone":"bad"},{"label":"Numbers kept","value":"1024","tone":"second"}]},{"caption":{"en":"Words written: 16. So far 6.0 million with memory, 22.5 million without. Largest part without: wide, 54 percent.","hi-Latn":"Likhe gaye words: 16. Ab tak memory ke saath 6.0 million, bina memory 22.5 million. Bina memory sabse bada: wide, 54 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,4331],"marks":[4,5,6,7],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[26.77,1.5,53.54,18.19],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"3.7","tone":"bad"},{"label":"Numbers kept","value":"4864","tone":"second"}]},{"caption":{"en":"Words written: 32. So far 11.8 million with memory, 71.5 million without. Largest part without: wide, 57 percent.","hi-Latn":"Likhe gaye words: 32. Ab tak memory ke saath 11.8 million, bina memory 71.5 million. Bina memory sabse bada: wide, 57 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,4331],"marks":[8,9,10,11],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[28.59,2.778,57.18,11.45],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"6.1","tone":"bad"},{"label":"Numbers kept","value":"8960","tone":"second"}]},{"caption":{"en":"Words written: 64. So far 23.6 million with memory, 253.1 million without. Largest part without: wide, 59 percent.","hi-Latn":"Likhe gaye words: 64. Ab tak memory ke saath 23.6 million, bina memory 253.1 million. Bina memory sabse bada: wide, 59 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,4331],"marks":[12,13,14,15],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[29.41,5.298,58.82,6.472],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"10.7","tone":"bad"},{"label":"Numbers kept","value":"17152","tone":"second"}]},{"caption":{"en":"Words written: 96. So far 35.6 million with memory, 553.3 million without. Largest part without: wide, 59 percent.","hi-Latn":"Likhe gaye words: 96. Ab tak memory ke saath 35.6 million, bina memory 553.3 million. Bina memory sabse bada: wide, 59 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,4331],"marks":[16,17,18,19],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[29.28,7.711,58.56,4.442],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"15.6","tone":"bad"},{"label":"Numbers kept","value":"25344","tone":"second"}]},{"caption":{"en":"Words written: 128. So far 47.9 million with memory, 980.2 million without. Largest part without: wide, 58 percent.","hi-Latn":"Likhe gaye words: 128. Ab tak memory ke saath 47.9 million, bina memory 980.2 million. Bina memory sabse bada: wide, 58 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,4331],"marks":[20,21,22,23],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[28.88,10.01,57.76,3.343],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"20.5","tone":"bad"},{"label":"Numbers kept","value":"33536","tone":"second"}]},{"caption":{"en":"Words written: 192. So far 73.2 million with memory, 2248.4 million without. Largest part without: wide, 56 percent.","hi-Latn":"Likhe gaye words: 192. Ab tak memory ke saath 73.2 million, bina memory 2248.4 million. Bina memory sabse bada: wide, 56 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,4331],"marks":[24,25,26,27],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[27.84,14.29,55.68,2.186],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"30.7","tone":"bad"},{"label":"Numbers kept","value":"49920","tone":"second"}]},{"caption":{"en":"Words written: 256. So far 99.6 million with memory, 4124.7 million without. Largest part without: wide, 53 percent.","hi-Latn":"Likhe gaye words: 256. Ab tak memory ke saath 99.6 million, bina memory 4124.7 million. Bina memory sabse bada: wide, 53 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,4331],"marks":[28,29,30,31],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[26.74,18.18,53.49,1.589],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"41.4","tone":"bad"},{"label":"Numbers kept","value":"66304","tone":"second"}]}]},{"frames":[{"caption":{"en":"Words written: 1. So far 7.1 million with memory, 7.1 million without. Largest part without: wide, 59 percent.","hi-Latn":"Likhe gaye words: 1. Ab tak memory ke saath 7.1 million, bina memory 7.1 million. Bina memory sabse bada: wide, 59 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,6585],"marks":[32,33,34,35],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[29.62,7.521,59.24,3.616],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"1.0","tone":"bad"},{"label":"Numbers kept","value":"16384","tone":"second"}]},{"caption":{"en":"Words written: 16. So far 12.7 million with memory, 127.2 million without. Largest part without: wide, 59 percent.","hi-Latn":"Likhe gaye words: 16. Ab tak memory ke saath 12.7 million, bina memory 127.2 million. Bina memory sabse bada: wide, 59 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,6585],"marks":[36,37,38,39],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[29.47,8.379,58.93,3.22],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"10.0","tone":"bad"},{"label":"Numbers kept","value":"20224","tone":"second"}]},{"caption":{"en":"Words written: 32. So far 18.7 million with memory, 284.8 million without. Largest part without: wide, 59 percent.","hi-Latn":"Likhe gaye words: 32. Ab tak memory ke saath 18.7 million, bina memory 284.8 million. Bina memory sabse bada: wide, 59 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,6585],"marks":[40,41,42,43],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[29.27,9.325,58.53,2.876],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"15.2","tone":"bad"},{"label":"Numbers kept","value":"24320","tone":"second"}]},{"caption":{"en":"Words written: 64. So far 30.9 million with memory, 695.5 million without. Largest part without: wide, 58 percent.","hi-Latn":"Likhe gaye words: 64. Ab tak memory ke saath 30.9 million, bina memory 695.5 million. Bina memory sabse bada: wide, 58 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,6585],"marks":[44,45,46,47],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[28.8,11.26,57.59,2.356],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"22.5","tone":"bad"},{"label":"Numbers kept","value":"32512","tone":"second"}]},{"caption":{"en":"Words written: 96. So far 43.5 million with memory, 1240.4 million without. Largest part without: wide, 57 percent.","hi-Latn":"Likhe gaye words: 96. Ab tak memory ke saath 43.5 million, bina memory 1240.4 million. Bina memory sabse bada: wide, 57 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,6585],"marks":[48,49,50,51],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[28.28,13.19,56.55,1.981],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"28.5","tone":"bad"},{"label":"Numbers kept","value":"40704","tone":"second"}]},{"caption":{"en":"Words written: 128. So far 56.2 million with memory, 1927.9 million without. Largest part without: wide, 55 percent.","hi-Latn":"Likhe gaye words: 128. Ab tak memory ke saath 56.2 million, bina memory 1927.9 million. Bina memory sabse bada: wide, 55 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,6585],"marks":[52,53,54,55],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[27.74,15.08,55.48,1.7],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"34.3","tone":"bad"},{"label":"Numbers kept","value":"48896","tone":"second"}]},{"caption":{"en":"Words written: 192. So far 82.6 million with memory, 3764.2 million without. Largest part without: wide, 53 percent.","hi-Latn":"Likhe gaye words: 192. Ab tak memory ke saath 82.6 million, bina memory 3764.2 million. Bina memory sabse bada: wide, 53 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,6585],"marks":[56,57,58,59],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[26.66,18.72,53.32,1.306],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"45.6","tone":"bad"},{"label":"Numbers kept","value":"65280","tone":"second"}]},{"caption":{"en":"Words written: 256. So far 110.0 million with memory, 6271.7 million without. Largest part without: wide, 51 percent.","hi-Latn":"Likhe gaye words: 256. Ab tak memory ke saath 110.0 million, bina memory 6271.7 million. Bina memory sabse bada: wide, 51 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,6585],"marks":[60,61,62,63],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[25.61,22.11,51.23,1.045],"range":[0,100],"tones":["mute","mute","main","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"57.0","tone":"bad"},{"label":"Numbers kept","value":"81664","tone":"second"}]}]},{"frames":[{"caption":{"en":"Words written: 1. So far 84.2 million with memory, 84.2 million without. Largest part without: looks, 40 percent.","hi-Latn":"Likhe gaye words: 1. Ab tak memory ke saath 84.2 million, bina memory 84.2 million. Bina memory sabse bada: looks, 40 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,31250],"marks":[64,65,66,67],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[19.92,39.93,39.85,0.304],"range":[0,100],"tones":["mute","main","mute","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"1.0","tone":"bad"},{"label":"Numbers kept","value":"131072","tone":"second"}]},{"caption":{"en":"Words written: 16. So far 91.5 million with memory, 1375.0 million without. Largest part without: looks, 40 percent.","hi-Latn":"Likhe gaye words: 16. Ab tak memory ke saath 91.5 million, bina memory 1375.0 million. Bina memory sabse bada: looks, 40 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,31250],"marks":[68,69,70,71],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[19.81,40.28,39.62,0.2979],"range":[0,100],"tones":["mute","main","mute","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"15.0","tone":"bad"},{"label":"Numbers kept","value":"134912","tone":"second"}]},{"caption":{"en":"Words written: 32. So far 99.4 million with memory, 2809.8 million without. Largest part without: looks, 41 percent.","hi-Latn":"Likhe gaye words: 32. Ab tak memory ke saath 99.4 million, bina memory 2809.8 million. Bina memory sabse bada: looks, 41 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,31250],"marks":[72,73,74,75],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[19.69,40.65,39.37,0.2915],"range":[0,100],"tones":["mute","main","mute","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"28.3","tone":"bad"},{"label":"Numbers kept","value":"139008","tone":"second"}]},{"caption":{"en":"Words written: 64. So far 115.3 million with memory, 5862.9 million without. Largest part without: looks, 41 percent.","hi-Latn":"Likhe gaye words: 64. Ab tak memory ke saath 115.3 million, bina memory 5862.9 million. Bina memory sabse bada: looks, 41 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,31250],"marks":[76,77,78,79],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[19.44,41.4,38.88,0.2795],"range":[0,100],"tones":["mute","main","mute","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"50.8","tone":"bad"},{"label":"Numbers kept","value":"147200","tone":"second"}]},{"caption":{"en":"Words written: 96. So far 131.5 million with memory, 9167.6 million without. Largest part without: looks, 42 percent.","hi-Latn":"Likhe gaye words: 96. Ab tak memory ke saath 131.5 million, bina memory 9167.6 million. Bina memory sabse bada: looks, 42 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,31250],"marks":[80,81,82,83],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[19.2,42.14,38.4,0.2681],"range":[0,100],"tones":["mute","main","mute","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"69.7","tone":"bad"},{"label":"Numbers kept","value":"155392","tone":"second"}]},{"caption":{"en":"Words written: 128. So far 147.9 million with memory, 12732.4 million without. Largest part without: looks, 43 percent.","hi-Latn":"Likhe gaye words: 128. Ab tak memory ke saath 147.9 million, bina memory 12732.4 million. Bina memory sabse bada: looks, 43 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,31250],"marks":[84,85,86,87],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[18.96,42.87,37.92,0.2574],"range":[0,100],"tones":["mute","main","mute","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"86.1","tone":"bad"},{"label":"Numbers kept","value":"163584","tone":"second"}]},{"caption":{"en":"Words written: 192. So far 181.6 million with memory, 20675.7 million without. Largest part without: looks, 44 percent.","hi-Latn":"Likhe gaye words: 192. Ab tak memory ke saath 181.6 million, bina memory 20675.7 million. Bina memory sabse bada: looks, 44 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,31250],"marks":[88,89,90,91],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[18.49,44.3,36.97,0.2377],"range":[0,100],"tones":["mute","main","mute","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"113.8","tone":"bad"},{"label":"Numbers kept","value":"179968","tone":"second"}]},{"caption":{"en":"Words written: 256. So far 216.3 million with memory, 29759.8 million without. Largest part without: looks, 46 percent.","hi-Latn":"Likhe gaye words: 256. Ab tak memory ke saath 216.3 million, bina memory 29759.8 million. Bina memory sabse bada: looks, 46 percent."},"panels":[{"type":"plot","x":[0,260],"y":[0,31250],"marks":[92,93,94,95],"xLabel":"words written","yLabel":"million multiplications","title":{"en":"Cross: no memory. Circle: memory","hi-Latn":"Cross: bina memory. Gol: memory"}},{"type":"bars","names":["tables","looks","wide","guess"],"values":[18.03,45.7,36.05,0.2202],"range":[0,100],"tones":["mute","main","mute","mute"],"title":{"en":"Without memory: percent of the work","hi-Latn":"Bina memory: kaam ka percent"}}],"readouts":[{"label":"Times more","value":"137.6","tone":"bad"},{"label":"Numbers kept","value":"196352","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a key-value memory save when a model writes `T` words, and what does it cost?",
+    "back": "Each word is read once and not again in every turn, so the reading falls from about `T^2` words to `T`, and the looking back from about `T^3` to `T^2`. It costs bytes: 2 x layers x key width x words read x bytes per number."
+  },
+  "related": [
+    "ml-commentary-forgets-after-lunch",
+    "ml-dal-seeds-learn-by-hand"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kahani wala kiosk jo sab kuch dobara padhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme nau poore numbers hain: `L`, `d`, `h`, `g`, `f`, `v`, `size`, `p`, `T`.",
+      "output_format": "Har case ke liye ek line, jisme paancho jawab statement ke order mein hain. Wo theek theek milne chahiye.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 200`\n- `1 ≤ d ≤ 20000`\n- `1 ≤ g ≤ h ≤ 200, and h divides d`\n- `1 ≤ f ≤ 100000`\n- `1 ≤ v ≤ 500000`\n- `1 ≤ size ≤ 8`\n- `1 ≤ p, T ≤ 10000000`",
+      "statement_rules": {
+        "output_when_empty": "Shuru ka kam se kam ek word aur likhne ke liye kam se kam ek word hamesha hota hai.",
+        "ties": "Barabar hisson mein tables, looks, wide, guess ke order mein jo pehla hai wo lo.",
+        "floating": "Saare numbers poore hain aur exact milaye jaate hain."
+      },
+      "hints": [
+        "`p` = 2 aur `T` = 3 lo aur dono tareekon ke liye likho ki kis baari mein kaunse words padhe jaate hain. Kul kitne words padhe gaye?",
+        "Memory ke saath `p + T - 1` words padhe jaate hain, aur word number `i` ko `i` words dikhte hain. Bina memory `n` words ki ek baari 1 + 2 + ... + `n` words dekhti hai.",
+        "Bina memory ki baariyon mein `p`, `p + 1`, ..., `p + T - 1` words hain. 1 + 2 + ... + `n` ke sums ko `n` par jodne ka bhi chhota formula hai: `n(n + 1)(n + 2) / 6`. Aise do ka difference lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har baari ko chalao: har padhe gaye word par jao aur uska kharch chaaron hisson mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padhe gaye words aur ek doosre ko dekhne wale words ke jode chhote sums se gino, phir har ek ke daam se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Memory ke saath 3 words padhe jaate hain: tables 3 * 16, looks 4 * (1 + 2 + 3), wide 3 * 12, guess 2 * 10. Bina memory baariyan 2 aur phir 3 words padhti hain: 80 + 36 + 60 + 20. Memory: 3 words, har ek ke 4 numbers, 2 bytes."
+            },
+            {
+              "explanation": "Case 1 mein ek hi word likha jaata hai, isliye ek hi baari hai aur dono tareeke barabar hain: 288 + 96 + 48 + 40. Case 2 mein 20 baariyan 210 words padhti hain aur 1540 jode dekhti hain; memory ke saath 20 words aur 210 jode."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do curves dikhate hain ki ab tak kitni multiplications hui, memory ke saath aur bina memory, jab chhota kiosk 1 se 256 words likhta hai. Paas ke chaar bars batate hain ki bina memory kaam ka kaunsa hissa sabse bada hai. Shuru ke words tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Model `T` words likhe to key-value memory kya bachati hai, aur uska kharch kya hai?",
+        "back": "Har word ek baar padha jaata hai, har baari mein dobara nahi. Isliye padhna lagbhag `T^2` words se `T` ho jaata hai, aur peeche dekhna `T^3` se `T^2`. Kharch bytes mein hai: 2 x layers x key ki chaudai x padhe gaye words x ek number ke bytes."
+      }
+    }
+  }
+}
