@@ -10,13 +10,13 @@ const DOCS = Array.from({ length: 24 }, (_, i) => ({
 /** The stages of a plan from the top, with the index of each scan. */
 function chain(p: Any): Any[] {
   if (!p) return [];
-  const here = { stage: p.stage, ...(p.indexName ? { index: p.indexName, dir: p.direction, multi: p.isMultiKey } : {}), ...(p.stage === "COLLSCAN" ? { dir: p.direction } : {}) };
+  const here = { stage: p.stage, ...(p.strategy ? { by: p.strategy } : {}), ...(p.indexName ? { index: p.indexName, dir: p.direction, multi: p.isMultiKey } : {}), ...(p.stage === "COLLSCAN" ? { dir: p.direction } : {}) };
   return [here, ...(p.inputStages ? [p.inputStages.map(chain)] : chain(p.inputStage))];
 }
 export function brief(e: Any): Any {
   const s = e.stages?.[0]?.$cursor ?? e;
   const x = s.executionStats;
-  return { plan: chain(s.queryPlanner.winningPlan.queryPlan ?? s.queryPlanner.winningPlan), ns: s.queryPlanner.namespace, stats: x && { n: x.nReturned, keys: x.totalKeysExamined, docs: x.totalDocsExamined, ok: x.executionSuccess }, rest: e.stages?.slice(1).map((y: Any) => Object.keys(y)[0]) };
+  return { version: e.explainVersion, nested: s.queryPlanner.winningPlan.queryPlan !== undefined, plan: chain(s.queryPlanner.winningPlan.queryPlan ?? s.queryPlanner.winningPlan), ns: s.queryPlanner.namespace, stats: x && { n: x.nReturned, keys: x.totalKeysExamined, docs: x.totalDocsExamined, ok: x.executionSuccess }, rest: e.stages?.slice(1).map((y: Any) => Object.keys(y)[0]) };
 }
 
 export function indexes(c: Cases): void {
@@ -36,6 +36,7 @@ export function indexes(c: Cases): void {
   const a = (t: Any): Promise<unknown> => t.createIndex({ a: 1 });
   set("a", a, [[{ a: 3 }], [{ a: { $gt: 3 } }], [{ a: { $in: [6, 2] } }], [{ a: { $gte: 5 }, b: "x" }], [{}, { sort: { a: 1 } }], [{}, { sort: { a: -1 } }], [{ b: "x" }, { sort: { a: 1 } }], [{ a: { $ne: 3 } }], [{ a: { $exists: true } }], [{ a: { $not: { $gt: 3 } } }], [{ $or: [{ a: 1 }, { a: 7 }] }], [{ $or: [{ a: 1 }, { b: "x" }] }], [{ a: 3 }, { projection: { a: 1, _id: 0 } }], [{ a: { $gt: 2 } }, { limit: 2 }], [{ a: { $lt: 4 } }, { sort: { b: 1 } }], [{ $and: [{ a: { $gt: 1 } }, { a: { $lt: 4 } }] }], [{ a: 1, _id: { $gt: 3 } }], [{}, { hint: { a: 1 } }], [{ a: { $type: "int" } }], [{ a: { $mod: [2, 0] } }], [{ a: 99 }], [{ $expr: { $eq: ["$a", 3] } }], [{ a: null }], [{ a: { $gt: 1 } }, { hint: { $natural: 1 } }], [{ a: 3 }, { hint: "_id_" }]]);
   set("a, b", (t) => t.createIndex({ a: 1, b: -1 }), [[{ a: 3 }], [{ b: "x" }], [{ a: 3, b: "x" }], [{ a: { $gt: 5 } }, { sort: { a: 1, b: -1 } }], [{ a: { $gt: 5 } }, { sort: { a: -1, b: 1 } }], [{ a: { $gt: 5 } }, { sort: { a: 1, b: 1 } }], [{ a: 3 }, { sort: { b: 1 } }], [{ a: { $in: [5, 1] } }, { sort: { b: 1 } }], [{ a: { $gt: 5 }, b: { $gt: "x" } }], [{ a: 3 }, { projection: { b: 1, _id: 0 } }], [{ a: 3 }, { projection: { b: 1 } }], [{}, { sort: { a: 1 } }]]);
+  set("b, a, c", (t) => t.createIndex({ b: 1, a: 1, c: 1 }), [[{ b: "x", c: { $lte: 5 } }], [{ b: "x", c: { $gt: 5 } }], [{ b: "y", c: { $lte: 5 } }, { sort: { a: 1 }, limit: 3 }], [{ b: "z", c: 4 }], [{ b: { $gt: "x" }, a: { $gt: 5 } }], [{ b: { $in: ["x", "z"] }, a: 2 }], [{ b: "x", a: { $in: [1, 4, 6] } }], [{ b: { $in: ["x", "z"] }, a: { $gt: 3 }, c: { $lt: 9 } }], [{ b: { $gte: "x" }, c: 3 }], [{ b: "x", a: { $ne: 3 }, c: { $lt: 6 } }], [{ b: "x", a: { $gt: 1 } }, { sort: { c: 1, a: 1 }, limit: 2 }], [{ b: "x", a: { $gt: 1 } }, { sort: { c: 1, a: 1 }, skip: 1, limit: 2 }], [{ b: "x", a: { $gt: 1 } }, { sort: { c: -1, a: 1 }, skip: 2 }], [{ b: "x" }, { sort: { d: 1, a: 1 }, limit: 2 }]]);
   set("l", (t) => t.createIndex({ l: 1 }), [[{ l: 2 }], [{ l: { $gt: 2 } }], [{ l: { $all: [1, 3] } }], [{}, { sort: { l: 1 } }], [{ l: { $elemMatch: { $gt: 1, $lt: 3 } } }], [{ l: [1, 3] }]]);
   set("d.e", (t) => t.createIndex({ "d.e": 1 }), [[{ "d.e": { $gte: 4 } }], [{ d: { e: 3 } }], [{}, { sort: { "d.e": -1 } }]]);
   set("s, sparse", (t) => t.createIndex({ s: 1 }, { sparse: true }), [[{ s: { $gt: 15 } }], [{}, { sort: { s: 1 } }], [{ s: null }], [{ s: { $exists: true } }], [{ s: { $exists: false } }], [{}, { hint: { s: 1 } }]]);
@@ -50,7 +51,7 @@ export function indexes(c: Cases): void {
     const t = db.collection("t");
     await t.insertMany(DOCS as Any[]);
     await t.createIndex({ a: 1 });
-    return run(t);
+    return run(Object.assign(t, { db }));
   });
   const ids = (r: Any[]): Any[] => r.map((x) => x._id);
   more("aggregate begins with a match", async (t) => [ids(await t.aggregate([{ $match: { a: { $gt: 4 } } }]).toArray()), brief(await t.aggregate([{ $match: { a: { $gt: 4 } } }, { $group: { _id: "$b" } }]).explain("executionStats"))]);
@@ -98,6 +99,23 @@ export function indexes(c: Cases): void {
     out.push(await outcome(u.createIndex({ e: 1 }, { name: "plain" })), (await u.indexes()).map((i) => i.name));
     return out;
   });
+
+  const join = { $lookup: { from: "o", localField: "a", foreignField: "_id", as: "j" } };
+  const plainJoin = { $lookup: { from: "o", localField: "a", foreignField: "k", as: "j" } };
+  const n = { $group: { _id: "$b", n: { $sum: 1 } } };
+  for (const p of [[join], [plainJoin], [{ $lookup: { from: "none", localField: "a", foreignField: "k", as: "j" } }], [{ $match: { a: { $gt: 3 } } }, join], [{ $match: { a: 99 } }, plainJoin], [join, plainJoin], [join, { $match: { a: 3 } }], [join, { $match: { "j.k": 1 } }],
+    [join, { $sort: { a: 1 } }], [join, { $sort: { a: 1 } }, { $limit: 2 }], [join, { $sort: { "j.k": 1, _id: 1 } }], [join, { $limit: 3 }], [join, { $skip: 20 }], [join, { $unwind: "$j" }], [join, { $unwind: "$l" }], [join, { $set: { z: 1 } }], [join, { $set: { z: { $size: "$j" } } }],
+    [join, { $project: { a: 1, j: 1 } }], [join, { $project: { z: { $first: "$j.k" } } }], [join, n], [join, { $group: { _id: "$b", n: { $sum: { $size: "$j" } } } }], [join, { $count: "n" }], [join, { $unset: "j" }], [join, { $replaceWith: { _id: "$_id", a: "$a" } }],
+    [{ $sort: { c: 1, _id: 1 } }, join], [{ $match: { a: { $gt: 3 } } }, { $sort: { a: 1, _id: 1 } }, join, { $set: { z: { $ifNull: [{ $first: "$j.k" }, null] } } }], [{ $lookup: { from: "o", localField: "l", foreignField: "_id", as: "j" } }, { $set: { j: { $size: "$j" } } }],
+    [n], [n, { $sort: { n: 1 } }], [n, { $sort: { _id: 1 } }, { $limit: 2 }], [n, { $match: { n: 8 } }], [n, { $project: { n: 1 } }], [n, { $set: { z: 1 } }], [n, n], [n, { $limit: 1 }], [n, { $sort: { _id: 1 } }, { $lookup: { from: "o", localField: "n", foreignField: "_id", as: "j" } }],
+    [{ $group: { _id: "$b", n: { $sum: { $size: "$l" } } } }], [{ $group: { _id: { $cond: [{ $gt: ["$c", 3] }, "$b", null] }, n: { $avg: "$c" } } }], [{ $sort: { c: 1 } }, n], [{ $limit: 5 }, n], [{ $match: { a: 3 } }, { $count: "n" }], [{ $match: { a: 3 } }, { $set: { z: 1 } }], [{ $unwind: "$l" }, n],
+  ] as Any[][]) {
+    more(`explain of ${JSON.stringify(p)}`, async (t) => {
+      const o = t.db.collection("o");
+      await o.insertMany([1, 2, 3, 4, 5, 6].map((i) => ({ _id: i, k: i % 4 })));
+      return [brief(await t.aggregate(p).explain("executionStats")), await t.aggregate([...p, { $sort: { _id: 1 } }]).toArray(), await outcome(t.aggregate(p).toArray().then((r: Any[]) => (p.some((s) => "$group" in s) ? r.length : r.map((x) => x._id))))];
+    });
+  }
 
   more("explain of update, delete and count", async (t) => [await t.find({ a: 3 }).explain("allPlansExecution").then(brief), await t.find({ a: 3 }).explain().then((e: Any) => brief(e).plan)]);
 }

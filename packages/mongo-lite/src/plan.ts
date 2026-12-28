@@ -19,12 +19,22 @@ interface Bound {
   run: boolean;
   /** It takes missing fields too, which a sparse index does not hold. */
   missing: boolean;
+  /** The ends of a run, where they are given, and whether the end itself is in it. */
+  lo?: End | undefined;
+  hi?: End | undefined;
+  /** No key can be right: `{$gt: 5, $lt: 2}`. */
+  empty?: boolean;
   /** The keys alone cannot settle it: `true` when the document must be read, "key" when the key itself can be asked. */
   more?: boolean | "key";
   /** For "key": whether this key is right. */
   right?: (key: Val) => boolean;
   /** Everything but some values: the scan stops at each of those. */
   holes?: boolean;
+}
+
+interface End {
+  v: Val;
+  in: boolean;
 }
 
 export interface Ordered {
@@ -297,8 +307,74 @@ function sorted(coll: Collection, found: Doc[], p: IndexPlan): Doc[] {
   return entries.sort(by).map((e) => e.d);
 }
 
+/**
+ * Where a scan of several runs goes on from a key that is out of its bounds: the place of the first key, from `from` on, that is
+ * not before the next one that could be right. The server looks at that key too, whether or not it is.
+ */
+function jumps(p: IndexPlan, entries: Entry[]): (key: Val[] | undefined, from: number) => number {
+  const fields = Object.keys(p.index.key);
+  const way = fields.map((f) => (Number(p.index.key[f]) < 0 ? -1 : 1) * (p.backward ? -1 : 1));
+  const order = (i: number, a: Val, b: Val): number => way[i]! * compare(a, b, p.index.collated?.compare);
+  const points = p.bounds.map((b) => (b?.holes ? undefined : b?.points?.flatMap((v) => (Array.isArray(v) ? [v[0], v] : [v])).filter((v) => b.has(v))));
+  /** Whether something right still comes after this value. */
+  const comes = (i: number, v: Val): boolean => {
+    const b = p.bounds[i]!;
+    if (points[i]) return points[i].some((x) => order(i, x, v) > 0);
+    if (b.holes) return true;
+    return !b.has(v) && way[i]! * (b.lo && compare(v, b.lo.v) <= 0 ? 1 : b.hi && compare(v, b.hi.v) >= 0 ? -1 : b.lo ? -1 : 1) > 0;
+  };
+  /** Whether a value is the last right one of its field. */
+  const final = (i: number, v: Val): boolean => {
+    const b = p.bounds[i];
+    if (!b || b.holes) return false;
+    if (points[i]) return !comes(i, v);
+    const end = way[i]! > 0 ? b.hi : b.lo;
+    return end !== undefined && end.in && compare(end.v, v) === 0;
+  };
+  /** Whether a key stands before the first right place, from this field on. */
+  const early = (key: Val[], i: number): boolean => {
+    const b = p.bounds[i];
+    if (!b || b.holes) return false;
+    const start = points[i]?.reduce((m, x) => (order(i, x, m) < 0 ? x : m));
+    if (start !== undefined) {
+      const c = order(i, key[i], start);
+      return c < 0 || (c === 0 && i + 1 < fields.length && early(key, i + 1));
+    }
+    if (!b.has(key[i])) return comes(i, key[i]);
+    const end = way[i]! > 0 ? b.lo : b.hi;
+    return end !== undefined && end.in && compare(end.v, key[i]) === 0 && i + 1 < fields.length && early(key, i + 1);
+  };
+  const alike = (a: Val[], b: Val[], n: number): boolean => a.slice(0, n).every((v, i) => order(i, v, b[i]) === 0);
+  return (key, from) => {
+    let i = from;
+    if (!key) {
+      while (i < entries.length && early(entries[i]!.key, 0)) i++;
+      return i;
+    }
+    const at = p.bounds.findIndex((b, n) => b && !b.has(key[n]));
+    if (!comes(at, key[at])) {
+      // Nothing more with these values before it: past them, unless they were the last that could be right.
+      if (key.slice(0, at).every((v, n) => final(n, v))) return entries.length;
+      while (i < entries.length && alike(entries[i]!.key, key, at)) i++;
+      return i;
+    }
+    const next = points[at]?.filter((x) => order(at, x, key[at]) > 0).reduce((m, x) => (order(at, x, m) < 0 ? x : m));
+    const { holes } = p.bounds[at]!;
+    for (; i < entries.length; i++) {
+      const k = entries[i]!.key;
+      if (!alike(k, key, at)) break;
+      if (next !== undefined) {
+        const c = order(at, k[at], next);
+        if (c > 0 || (c === 0 && !(at + 1 < fields.length && early(k, at + 1)))) break;
+      } else if (holes ? order(at, k[at], key[at]) > 0 : !early(k, at)) break;
+    }
+    return i;
+  };
+}
+
 /** How many keys and documents the scan would look at, until it has given `limit` of them. */
 export function count(coll: Collection, p: IndexPlan, _found: number, limit: number | undefined, match: Match): { keys: number; docs: number; single: boolean } {
+  if (p.bounds.some((b) => b?.empty)) return { keys: 0, docs: 0, single: true };
   const entries = entriesOf(coll, p);
   // One run of keys has its end set beforehand; several are walked, with a look at the key after each.
   const real = p.bounds.map((b, i) => ({ b, i })).filter((x) => x.b);
@@ -308,19 +384,20 @@ export function count(coll: Collection, p: IndexPlan, _found: number, limit: num
   let keys = 0;
   let given = 0;
   const seen = new Set<Doc>();
-  let started = false;
-  let out = false;
-  let gap: string | undefined;
-  for (const e of entries) {
+  const land = single || p.merge ? undefined : jumps(p, entries);
+  let i = land ? land(undefined, 0) : 0;
+  while (i < entries.length) {
+    const e = entries[i]!;
     if (!inside(p, e.key)) {
-      const id = keyOf(e.key[0]);
-      if (started && !single && !p.merge && (!out || (p.bounds[0]?.holes && id !== gap))) keys++;
-      gap = id;
-      out = true;
+      if (!land) {
+        i++;
+        continue;
+      }
+      keys++;
+      i = land(e.key, i + 1);
       continue;
     }
-    started = true;
-    out = false;
+    i++;
     keys++;
     if (seen.has(e.d)) continue;
     if (askKey.length && !p.multi && !match(e.d)) continue;
@@ -394,12 +471,12 @@ function ofField(path: string, v: Val, by?: Collated): Bound[] {
       case "$in": if (x.some(isRegex)) return []; out.push(points(path, x, by)); break;
       case "$gt": case "$gte": case "$lt": case "$lte": {
         if (nothing(x)) {
-          out.push(op === "$gte" || op === "$lte" ? points(path, [null], by) : { path, run: true, missing: false, has: () => false });
+          out.push(op === "$gte" || op === "$lte" ? points(path, [null], by) : { path, run: true, missing: false, has: () => false, empty: true });
           break;
         }
         const r = rank(x);
         const holds = op === "$gt" ? (c: number) => c > 0 : op === "$gte" ? (c: number) => c >= 0 : op === "$lt" ? (c: number) => c < 0 : (c: number) => c <= 0;
-        out.push({ path, run: true, missing: false, has: (key) => rank(key) === r && !(Number.isNaN(key) && !Number.isNaN(x)) && holds(compare(key, x, by?.compare)), ...(Array.isArray(x) ? { more: true } : {}) });
+        out.push({ path, run: true, missing: false, has: (key) => rank(key) === r && !(Number.isNaN(key) && !Number.isNaN(x)) && holds(compare(key, x, by?.compare)), ...(Array.isArray(x) ? { more: true } : {}), [op.startsWith("$g") ? "lo" : "hi"]: { v: x, in: op.length === 4 } });
         break;
       }
       case "$ne": if (!Array.isArray(x)) out.push(not(points(path, [x], by))); break;
@@ -455,8 +532,14 @@ function both(list: Bound[]): Bound {
   if (list.length === 1) return list[0]!;
   const fixed = list.find((b) => b.points);
   const more = list.find((b) => b.more)?.more;
+  const end = (side: "lo" | "hi", way: number): End | undefined =>
+    list.map((b) => b[side]).reduce((m, e) => (!m || (e && (way * compare(e.v, m.v) > 0 || (compare(e.v, m.v) === 0 && !e.in))) ? e : m), undefined);
+  const [lo, hi] = [end("lo", 1), end("hi", -1)];
+  const has = (key: Val): boolean => list.every((b) => b.has(key));
+  const gap = lo && hi ? compare(lo.v, hi.v) : -1;
   return {
-    path: list[0]!.path, run: list.every((b) => b.run), missing: list.every((b) => b.missing), has: (key) => list.every((b) => b.has(key)),
+    ...(lo ? { lo } : {}), ...(hi ? { hi } : {}), ...(gap > 0 || (gap === 0 && !(lo!.in && hi!.in)) || list.some((b) => b.empty) || (fixed && !fixed.points!.some(has)) ? { empty: true } : {}),
+    path: list[0]!.path, run: list.every((b) => b.run), missing: list.every((b) => b.missing), has,
     ...(fixed ? { points: fixed.points! } : {}), ...(more ? { more } : {}), right: (key) => list.every((b) => !b.right || b.right(key)),
   };
 }
@@ -562,10 +645,11 @@ export function explainRead(t: Told): Explained {
     if (early) {
       top = sort(top);
       sorted = true;
+      if (upTo !== undefined) docs = Math.min(docs, upTo);
     }
     if (covered) docs = 0;
     else {
-      if (t.skip && enough && !plan.sort) {
+      if (t.skip && enough && (!plan.sort || early)) {
         // What is skipped need not be read either.
         top = skip(top);
         docs = Math.max(0, docs - t.skip);
@@ -664,6 +748,29 @@ export function needsOf(op: string, spec: Val): { needs: string[] | undefined; s
 }
 
 /** What a `$lookup` by one field would look at in the other collection, for these documents. */
+/** The operators with which an expression can stand in a plan of the newer kind; with any other the stage is left out of it. */
+const INSIDE = new Set(`add subtract multiply divide mod abs ceil floor round trunc sqrt pow exp ln eq ne gt gte lt lte cmp and or not cond ifNull switch concat toUpper toLower substrCP strLenCP
+  trim ltrim rtrim indexOfCP regexMatch dateToString year month dayOfMonth dayOfWeek dayOfYear hour minute second dateTrunc dateDiff dateAdd dateSubtract in concatArrays setUnion isArray objectToArray literal
+  sortArray range reverseArray let`.split(/\s+/).map((o) => `$${o}`));
+export function plain(v: Val): boolean {
+  if (Array.isArray(v)) return v.every(plain);
+  if (!isDoc(v)) return true;
+  if ("$literal" in v) return true;
+  return Object.keys(v).every((k) => (!k.startsWith("$") || INSIDE.has(k)) && plain(v[k]));
+}
+/** A `$group` whose accumulators are given nothing but such expressions. */
+export const plainGroup = (spec: Doc): boolean =>
+  plain(spec["_id"]) && Object.keys(spec).every((k) => k === "_id" || (isDoc(spec[k]) && Object.values(spec[k]).every((x) => plain(x))));
+
+/** A join by two fields, inside the reading of the collection: the plan of the other side, and what is looked at there. */
+export function joinPlan(from: Collection | undefined, spec: Doc, docs: Doc[]): { strategy: string; other: Doc; keys: number; docs: number } {
+  if (!from) return { strategy: "NonExistentForeignCollection", other: { stage: "EOF" }, keys: 0, docs: 0 };
+  const s = lookupStats(from, spec, docs)!;
+  const index = from.indexes.find((i) => i.name === s["indexesUsed"][0]);
+  if (!index) return { strategy: "HashJoin", other: { stage: "COLLSCAN", direction: "forward" }, keys: 0, docs: from.docs.size };
+  return { strategy: "IndexedLoopJoin", other: { stage: "FETCH", inputStage: { stage: "IXSCAN", ...about(index, false, false) } }, keys: s["totalKeysExamined"], docs: s["totalDocsExamined"] };
+}
+
 export function lookupStats(from: Collection | undefined, spec: Doc, docs: Doc[]): Doc | undefined {
   let [local, foreign] = [spec["localField"], spec["foreignField"]] as (string | undefined)[];
   if (spec["pipeline"] !== undefined) {
