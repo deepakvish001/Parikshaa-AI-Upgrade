@@ -37,7 +37,7 @@ Fill a table with every pair of weights and multiply. With 12000 weights it need
 
 ### Optimal
 
-Each record sees the push as one number, $x_i \cdot v$. Its own slope then changes by $c_i \, p_i(1-p_i)$ times that number over the sum of the counts, in the direction $x_i$. So one trip through `X` and one trip back give the answer. Write $p$ and $1-p$ and the loss through `np.logaddexp`, which stays finite for any score.
+Each record sees the push as one number, $x_i \cdot v$. Its own slope then changes by $c_i p_i(1-p_i)$ times that number over the sum of the counts, in the direction $x_i$. So one trip through `X` and one trip back give the answer. Write $p$ and $1-p$ and the loss through `np.logaddexp`, which stays finite for any score.
 
 ## Writing The Solution
 

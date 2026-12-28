@@ -37,7 +37,7 @@ Weights ke har pair ki table bharo aur multiply karo. 12000 weights par 144 mill
 
 ### Optimal
 
-Har record dhakke ko ek number $x_i \cdot v$ ki tarah dekhta hai. Phir uska slope us number times $c_i \, p_i(1-p_i)$ bata counts ka sum se badalta hai, disha $x_i$ mein. Isliye `X` se ek baar jaana aur ek baar wapas aana jawab de deta hai. $p$, $1-p$ aur loss ko `np.logaddexp` se likho, jo kisi bhi score par finite rehta hai.
+Har record dhakke ko ek number $x_i \cdot v$ ki tarah dekhta hai. Phir uska slope us number times $c_i p_i(1-p_i)$ bata counts ka sum se badalta hai, disha $x_i$ mein. Isliye `X` se ek baar jaana aur ek baar wapas aana jawab de deta hai. $p$, $1-p$ aur loss ko `np.logaddexp` se likho, jo kisi bhi score par finite rehta hai.
 
 ## Code likho
 

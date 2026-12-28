@@ -14,4 +14,4 @@ $$f(A + \epsilon D) = f(A) + \epsilon \sum_{i,j} S_{ij} D_{ij} + (\text{terms wi
 
 for every symmetric $D$. The sum goes over all `n * n` cells, so a cell off the diagonal and its mirror cell each carry half of their common effect.
 
-**Write `value_and_slope(A, W)`.** Return the number $f(A)$ and the table $S$, a float array of shape `(n, n)`. Do not change the inputs. `n` goes up to 150: there are 11325 ways to nudge $A$, so making $L$ again for each of them is too slow. NumPy is available, SciPy is not.
+**Write `value_and_slope(A, W)`.** Return the number $f(A)$ and the table $S$, a float array of shape `(n, n)`. Do not change the inputs. `n` goes up to 200: there are 20100 ways to nudge $A$, so making $L$ again for each of them is too slow. NumPy is available, SciPy is not.

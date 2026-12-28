@@ -38,7 +38,7 @@ Compute each diagonal entry from the definition, and do it again for every moved
 
 ### Optimal
 
-Bring `C` to the front and compute S = CA, which is small. The trace of $S X B X^\top$ is the sum of $SXB$ times `X`, entry by entry. For the slope, let only the last `X` move: the table is $SXB$. Let only the first one move: transposing the trace gives $S^\top X B^\top$. Add both.
+Bring `C` to the front and compute S = CA, which is small. The trace of $S X B X^\top$ is the sum of $S X B$ times `X`, entry by entry. For the slope, let only the last `X` move: the table is $S X B$. Let only the first one move: transposing the trace gives $S^\top X B^\top$. Add both.
 
 ## Writing The Solution
 

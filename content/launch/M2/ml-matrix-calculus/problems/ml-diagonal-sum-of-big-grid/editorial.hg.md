@@ -38,7 +38,7 @@ Definition se har diagonal entry nikalo, aur `X` ki har hili hui entry ke liye p
 
 ### Optimal
 
-`C` ko aage lao aur S = CA nikalo, jo chhota hai. $S X B X^\top$ ka trace hai $SXB$ times `X`, entry by entry, ka sum. Slope ke liye pehle sirf aakhri `X` ko hilne do: table $SXB$ hai. Phir sirf pehle ko hilne do: trace ko transpose karne se $S^\top X B^\top$ milta hai. Dono jodo.
+`C` ko aage lao aur S = CA nikalo, jo chhota hai. $S X B X^\top$ ka trace hai $S X B$ times `X`, entry by entry, ka sum. Slope ke liye pehle sirf aakhri `X` ko hilne do: table $S X B$ hai. Phir sirf pehle ko hilne do: trace ko transpose karne se $S^\top X B^\top$ milta hai. Dono jodo.
 
 ## Code likho
 

@@ -35,9 +35,9 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
-    n = ints(1, 1, 150)[0]
+    n = ints(1, 1, 200)[0]
     total += n * n
-    need(total <= 25000, "the sum of n * n is at most 25000")
+    need(total <= 45000, "the sum of n * n is at most 45000")
     T = [[float(v) for v in line().split()] for _ in range(n)]
     need(all(len(row) == n and all(-10000 <= v <= 10000 for v in row) for row in T), "a row of A has a wrong length or a value out of range")
     need(all(T[i][j] == T[j][i] for i in range(n) for j in range(i)), "A is symmetric")

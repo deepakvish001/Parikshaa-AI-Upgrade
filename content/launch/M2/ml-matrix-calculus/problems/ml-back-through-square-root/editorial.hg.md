@@ -30,7 +30,7 @@ A lo jisme diagonal par 1 aur baaki 0 hai, W = [[2, 0], [6, 4]]. L bhi A jaisa h
 
 ### Brute force
 
-11325 pairs mein se har ek ko hilao aur todne ke loop mein speeds ka peecha karo. Har ek mein lagbhag das lakh steps hain, isliye total das billion ke paar jaata hai.
+20100 pairs mein se har ek ko hilao aur todne ke loop mein speeds ka peecha karo. Har ek mein lagbhag tees lakh steps hain, isliye total pachaas billion ke paar jaata hai.
 
 ### Optimal
 

@@ -30,7 +30,7 @@ Take A with 1 on the diagonal and 0 elsewhere, W = [[2, 0], [6, 4]]. L is the sa
 
 ### Brute force
 
-Nudge each of the 11325 pairs and follow the speeds through the splitting. Each costs about a million steps, so the total passes ten billion.
+Nudge each of the 20100 pairs and follow the speeds through the splitting. Each costs almost three million steps, so the total passes fifty billion.
 
 ### Optimal
 
