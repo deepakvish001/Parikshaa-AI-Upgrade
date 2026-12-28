@@ -32,7 +32,8 @@ import type { KnownCode } from "./code-view.tsx";
 type Block =
   | { kind: "heading"; level: number; text: string }
   | { kind: "code"; language: string; text: string }
-  | { kind: "list"; ordered: boolean; items: string[] }
+  /** `from`: the number an ordered list begins at, for one that goes on after a formula or a picture. */
+  | { kind: "list"; ordered: boolean; from: number; items: string[] }
   | { kind: "quote"; text: string }
   | { kind: "rule" }
   | { kind: "table"; head: string[]; cls: string[]; rows: string[][] }
@@ -125,7 +126,8 @@ function blocks(source: string): Block[] {
     // A line that starts another block: it ends a paragraph or a table.
     const opens = (l: string) => bullet.test(l) || /^\s*(```|~~~|#{1,4}\s|>)/.test(l);
     if (bullet.test(line)) {
-      const ordered = /^\s*\d/.test(line);
+      const first = /^\s*(\d{1,9})/.exec(line);
+      const ordered = first !== null;
       const items: string[] = [];
       while (i < lines.length && bullet.test(lines[i]!)) {
         let item = lines[i]!.replace(bullet, "");
@@ -134,7 +136,7 @@ function blocks(source: string): Block[] {
         while (i < lines.length && /^\s{2,}\S/.test(lines[i]!) && !bullet.test(lines[i]!)) item += ` ${lines[i++]!.trim()}`;
         items.push(item);
       }
-      out.push({ kind: "list", ordered, items });
+      out.push({ kind: "list", ordered, from: first === null ? 1 : Number(first[1]), items });
       continue;
     }
     if (/^\s*>/.test(line)) {
@@ -864,11 +866,12 @@ function draw(list: readonly Block[], r: Reading, depth: number, prefix: string,
         break;
       }
       case "list": {
-        const items = block.items.map((item, j) => (steps && block.ordered ? <Step key={j} item={item} n={j + 1} k={`${key}-${j}`} embeds={r.embeds} /> : <li key={j}>{inline(item, `${key}-${j}`, r.embeds)}</li>));
+        const items = block.items.map((item, j) => (steps && block.ordered ? <Step key={j} item={item} n={block.from + j} k={`${key}-${j}`} embeds={r.embeds} /> : <li key={j}>{inline(item, `${key}-${j}`, r.embeds)}</li>));
+        const from = block.from === 1 ? {} : { start: block.from };
         out.push(
           !block.ordered ? <ul key={key}>{items}</ul>
-          : steps ? <ol key={key} className="md-steps" role="list">{items}</ol>
-          : <ol key={key}>{items}</ol>,
+          : steps ? <ol key={key} className="md-steps" role="list" {...from}>{items}</ol>
+          : <ol key={key} {...from}>{items}</ol>,
         );
         break;
       }

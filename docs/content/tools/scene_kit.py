@@ -84,9 +84,10 @@ def words(x, y, en, hg=None, tone=MUTE):
     return _mark({"type": "words", "at": [_r(x), _r(y)], "text": _t(en, hg), "tone": tone})
 
 
-def plot(x, y, marks, x_label=None, y_label=None, equal=False, title=None):
-    """Axes from x = (lo, hi), y = (lo, hi), with marks made by line, curve, area, dots, arrows, segments, rects, words."""
-    return _opt({"type": "plot", "x": [_r(x[0]), _r(x[1])], "y": [_r(y[0]), _r(y[1])], "marks": list(marks)}, xLabel=x_label, yLabel=y_label, equal=equal, title=title and _t(*title))
+def plot(x, y, marks, x_label=None, y_label=None, equal=False, title=None, y_down=False):
+    """Axes from x = (lo, hi), y = (lo, hi), with marks made by line, curve, area, dots, arrows, segments, rects, words.
+    y_down: y grows downwards, so row 0 of a photo stands at the top (give y and the marks as they are: rows, not H - row)."""
+    return _opt({"type": "plot", "x": [_r(x[0]), _r(x[1])], "y": [_r(y[0]), _r(y[1])], "marks": list(marks)}, xLabel=x_label, yLabel=y_label, equal=equal, yDown=y_down, title=title and _t(*title))
 
 
 def cells(rows, tones=None, heat=None, row_names=None, col_names=None, title=None):

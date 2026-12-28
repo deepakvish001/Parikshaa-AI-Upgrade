@@ -31,8 +31,8 @@ export type SceneMark =
   | { readonly type: "words"; readonly at: ScenePoint; readonly text: SceneText; readonly tone: SceneTone };
 
 export type ScenePanel =
-  /** Marks on axes. `equal`: one unit is as long on both. `marks` are places in the doc's `marks`. */
-  | { readonly type: "plot"; readonly title?: SceneText; readonly x: readonly [lo: number, hi: number]; readonly y: readonly [lo: number, hi: number]; readonly xLabel?: string; readonly yLabel?: string; readonly equal?: boolean; readonly marks: readonly number[] }
+  /** Marks on axes. `equal`: one unit is as long on both. `yDown`: y grows downwards, as the rows of a photo or a matrix do. `marks` are places in the doc's `marks`. */
+  | { readonly type: "plot"; readonly title?: SceneText; readonly x: readonly [lo: number, hi: number]; readonly y: readonly [lo: number, hi: number]; readonly xLabel?: string; readonly yLabel?: string; readonly equal?: boolean; readonly yDown?: boolean; readonly marks: readonly number[] }
   /** A table of cells: numbers or short words. `heat` colours by value; `tones` colours cells by hand. */
   | { readonly type: "cells"; readonly title?: SceneText; readonly rows: readonly (readonly (string | number | null)[])[]; readonly rowNames?: readonly string[]; readonly colNames?: readonly string[]; readonly tones?: readonly (readonly (SceneTone | null)[])[]; readonly heat?: readonly [lo: number, hi: number] }
   | { readonly type: "bars"; readonly title?: SceneText; readonly names: readonly string[]; readonly values: readonly number[]; readonly range: readonly [lo: number, hi: number]; readonly tones?: readonly SceneTone[] }
@@ -138,12 +138,13 @@ function panel(v: unknown, path: string, marks: number): void {
   const type = (v as Rec | null)?.type;
   const title = (p: Rec): void => void (p.title === undefined || text(p.title, `${path}.title`, L.label));
   if (type === "plot") {
-    const p = rec(v, path, ["type", "title", "x", "y", "xLabel", "yLabel", "equal", "marks"]);
+    const p = rec(v, path, ["type", "title", "x", "y", "xLabel", "yLabel", "equal", "yDown", "marks"]);
     title(p);
     range(p.x, `${path}.x`);
     range(p.y, `${path}.y`);
     for (const key of ["xLabel", "yLabel"]) if (p[key] !== undefined) str(p[key], `${path}.${key}`, L.label);
     flag(p.equal, `${path}.equal`);
+    flag(p.yDown, `${path}.yDown`);
     arr(p.marks, `${path}.marks`, 1, L.marksInPanel).forEach((m, i) => (Number.isInteger(m) && (m as number) >= 0 && (m as number) < marks) || refuse(`${path}.marks[${i}]`, "names no mark"));
   } else if (type === "cells") {
     const p = rec(v, path, ["type", "title", "rows", "rowNames", "colNames", "tones", "heat"]);

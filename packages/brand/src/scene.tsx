@@ -44,6 +44,8 @@ export interface SceneWords {
   readonly from: string;
   readonly to: string;
   readonly boxes: string;
+  /** Beside a y axis that grows downwards. */
+  readonly down: string;
 }
 
 export const SCENE_WORDS: SceneWords = {
@@ -67,6 +69,7 @@ export const SCENE_WORDS: SceneWords = {
   from: "From",
   to: "To",
   boxes: "Box",
+  down: "from the top down",
 };
 
 export interface SceneProps {
@@ -471,7 +474,7 @@ function FrameTable({ panels, lang, words }: { readonly panels: readonly DrawnPa
     <>
       {panels.map((p, k) => {
         const name = say(p.title, lang) || `${words.values} ${k + 1}`;
-        if (p.type === "plot") return sheet(k, name, [words.what, p.xLabel === undefined && p.yLabel === undefined ? words.values : `(${p.xLabel ?? "x"}, ${p.yLabel ?? "y"})`], p.marks.map((m) => [`${MARK_NAMES[m.type]}${toned(m.tone)}`, markWords(m, lang)]));
+        if (p.type === "plot") return sheet(k, name, [words.what, p.xLabel === undefined && p.yLabel === undefined && p.yDown !== true ? words.values : `(${p.xLabel ?? "x"}, ${p.yLabel ?? "y"}${p.yDown === true ? ` ${words.down}` : ""})`], p.marks.map((m) => [`${MARK_NAMES[m.type]}${toned(m.tone)}`, markWords(m, lang)]));
         if (p.type === "bars") return sheet(k, name, [words.what, words.values], p.values.map((v, i) => [`${p.names[i]}${toned(p.tones?.[i])}`, short(v)]));
         if (p.type === "net") {
           const text = new Map(p.nodes.map((x) => [x.id, `${x.text}${toned(x.tone)}`]));

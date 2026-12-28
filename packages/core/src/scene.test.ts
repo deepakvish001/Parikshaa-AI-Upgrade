@@ -24,6 +24,12 @@ describe("guardScene", () => {
     for (const panel of panels) expect(error(doc({ scenes: [{ frames: [{ ...frame(1), panels: [panel] }, frame(2)] }] }))).toBeNull();
   });
 
+  it("takes a plot whose y grows downwards, and only yes or no for it", () => {
+    const down = (yDown: unknown) => doc({ scenes: [{ frames: [{ ...frame(1), panels: [{ ...frame(1).panels[0], yDown }] }, frame(2)] }] });
+    expect(error(down(true))).toBeNull();
+    expect(error(down("yes"))).toMatch(/yDown must be true or false/);
+  });
+
   it("refuses what the page could not draw or should not trust", () => {
     expect(error(doc({ scenes: [{ frames: [frame(1)] }] }))).toMatch(/nothing to move/);
     expect(error(doc({ script: "alert(1)" }))).toMatch(/scene\.script is not known/);

@@ -97,7 +97,9 @@ function Plot({ p, room, w, h, lang, uid }: { readonly p: DrawnPlot; readonly ro
     y1 += spareY / 2;
   }
   const X = (v: number) => r1(x0 + ((v - p.x[0]) / (p.x[1] - p.x[0])) * (x1 - x0));
-  const Y = (v: number) => r1(y0 - ((v - p.y[0]) / (p.y[1] - p.y[0])) * (y0 - y1));
+  // With `yDown` the smallest value, row 0, stands at the top; the x axis stays under the drawing.
+  const [yLo, yHi] = p.yDown === true ? [y1, y0] : [y0, y1];
+  const Y = (v: number) => r1(yLo + ((v - p.y[0]) / (p.y[1] - p.y[0])) * (yHi - yLo));
   const tx = ticks(p.x[0], p.x[1], clamp((x1 - x0) / 64, 2, 8));
   const ty = strip ? [] : ticks(p.y[0], p.y[1], clamp((y0 - y1) / 40, 2, 6));
   const inX = (v: number) => p.x[0] < v && v < p.x[1];
@@ -127,7 +129,7 @@ function Plot({ p, room, w, h, lang, uid }: { readonly p: DrawnPlot; readonly ro
     if (k.type === "area") {
       const first = k.points[0]!;
       const end = k.points[k.points.length - 1]!;
-      return <path key={i} {...g} d={`${path(k.points)}L${X(end[0])} ${y0}L${X(first[0])} ${y0}Z`} />;
+      return <path key={i} {...g} d={`${path(k.points)}L${X(end[0])} ${yLo}L${X(first[0])} ${yLo}Z`} />;
     }
     if (k.type === "segments")
       return <path key={i} {...g} className={`sc-mk sc-segment${k.dashed === true ? " sc-dash" : ""}`} d={k.pairs.map((s) => `M${X(s[0])} ${Y(s[1])}L${X(s[2])} ${Y(s[3])}`).join("")} />;
@@ -256,13 +258,17 @@ interface CellRoom {
   readonly heads: number;
   readonly names: number;
   readonly rows: number;
+  /** The columns without a name that are empty in every frame: they keep two tables apart, and have no boxes. */
+  readonly gaps: ReadonlySet<number>;
 }
+const cellsEmpty = (p: Cells, i: number): boolean => (p.colNames?.[i] ?? "") === "" && p.rows.every((row, r) => cellWords(row[i] ?? null) === "" && (p.tones?.[r]?.[i] ?? null) === null);
 const most = (texts: readonly string[] | undefined): number => Math.max(...(texts ?? []).map((t) => t.length), 0);
 const cellRoom = (all: readonly Cells[]): CellRoom => ({
   longest: Math.max(...all.map((p) => most(p.rows.flat().map(cellWords))), 0),
   heads: Math.max(...all.map((p) => most(p.colNames)), 0),
   names: Math.max(...all.map((p) => most(p.rowNames)), 0),
   rows: Math.max(...all.map((p) => p.rows.length), 0),
+  gaps: new Set((all[0]?.rows[0] ?? []).map((_c, i) => i).filter((i) => all.every((p) => cellsEmpty(p, i)))),
 });
 
 function cellSizes(p: Cells, room: CellRoom, w: number) {
@@ -299,9 +305,7 @@ function heatOf(value: string | number | null, heat: readonly [number, number] |
 function CellsPanel({ p, room, w, title, words }: { readonly p: Cells; readonly room: CellRoom; readonly w: number; readonly title: string; readonly words: { readonly scrolls: string } }) {
   const s = cellSizes(p, room, w);
   const scrolls = s.total > w + 1;
-  const plain = p.rows.every((row) => row.every((c) => cellWords(c) === ""));
-  // An empty column without a name keeps two tables apart: no boxes in it.
-  const gap = p.rows[0]!.map((_c, i) => !plain && (p.colNames?.[i] ?? "") === "" && p.rows.every((row, r) => cellWords(row[i]!) === "" && (p.tones?.[r]?.[i] ?? null) === null));
+  const plain = room.longest === 0;
   return (
     <div className="sc-cells" style={{ "--cw": `${r1(s.cell)}px`, "--ch": `${s.high}px`, "--cf": `${s.font}px`, "--cn": `${s.names}px` } as CSSProperties} {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": `${title} ${words.scrolls}`.trim() } : {})}>
       <table className={plain ? "sc-plain" : undefined} style={{ width: s.total }}>
@@ -324,7 +328,7 @@ function CellsPanel({ p, room, w, title, words }: { readonly p: Cells; readonly 
                 return (
                   <td
                     key={i}
-                    className={`sc-cell${gap[i] === true ? " sc-gap" : c === null ? " sc-none" : ""}${heat === null ? "" : " sc-heat"}`}
+                    className={`sc-cell${!plain && room.gaps.has(i) ? " sc-gap" : c === null ? " sc-none" : ""}${heat === null ? "" : " sc-heat"}`}
                     data-tone={tone ?? (heat?.low === true ? "second" : heat === null ? undefined : "main")}
                     data-toned={tone === null ? undefined : ""}
                     style={heat === null ? undefined : ({ "--p": `${Math.round(heat.p * 100)}` } as CSSProperties)}
