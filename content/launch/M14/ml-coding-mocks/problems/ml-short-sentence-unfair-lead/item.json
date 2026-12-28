@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-short-sentence-unfair-lead",
+  "version": 1,
+  "title": "The short sentence with an unfair lead",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1910,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decoding",
+      "language-models"
+    ],
+    "patterns": [
+      "beam-search",
+      "length-normalisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tie rules, numbers and tests; the classic idea is beam search with a length rule for finished lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 23
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `V`, `beam`, `longest`, `alpha`. Then come the `V` rows of the table with `V` numbers each.",
+  "output_format": "For every case: one line with the number of kept lines, then for each of them one line with its score with 6 decimals and its words. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ V ≤ 200, the sum of V * V over all cases ≤ 40000`\n- `1 ≤ beam ≤ 50`\n- `1 ≤ longest ≤ 40`\n- `0 ≤ alpha ≤ 2, at most 2 decimals`\n- `-20 ≤ table[a][b] ≤ 0, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 200,
+      "note": "the sum of V * V over all cases is at most 40000"
+    },
+    {
+      "name": "beam",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "longest",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "table",
+      "type": "float",
+      "min": -20,
+      "max": 0
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one line is always kept, since there is at least one step.",
+    "ties": "Scores equal after rounding to 9 decimals are ordered by the words, the smaller word at the first difference is better.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-length-rule-only-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Chooses by the plain sum in every step and divides by the length only at the end, so good longer lines are already lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finished-line-ages.py"
+      },
+      "expect": "WA",
+      "why": "Divides a finished line by the length of the present step, so its score gets better just by waiting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-winner.py"
+      },
+      "expect": "WA",
+      "why": "Stops as soon as the best line is finished, although open lines behind it could still pass it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-word-is-only-a-word.py"
+      },
+      "expect": "WA",
+      "why": "Never treats a line as finished and goes on writing words after the end word."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2 3 1\n-3 -1 -1.5\n-0.4 -2 -0.8\n-0.3 -1 -3\n3 1 3 0\n-3 -1 -1.5\n-0.4 -2 -0.8\n-0.3 -1 -3\n",
+          "expected": "2\n-0.700000 1 0\n-0.700000 1 2 0\n1\n-1.400000 1 0\n",
+          "explanation": "In case 1 step 2 keeps `1 0` with -1.4 / 2, and `1 2` wins the tie at -0.9 against `2 0`. In step 3 `1 2 0` reaches -2.1 / 3, equal to `1 0`, which comes first by its second word."
+        },
+        {
+          "input": "1\n2 3 2 0.5\n-2 -1\n-3 -0.5\n",
+          "expected": "3\n-1.060660 1 1\n-2.000000 0\n-2.828427 1 0\n",
+          "explanation": "After step 1 both lines are kept. After step 2 there are three: -1.5 and -4 are divided by the root of 2, and the finished line `0` keeps its -2. The line `1 1` is still open and counts as it is."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1\n-0.5 -1\n-1 -1\n",
+          "note": "one step, one line, the end word is best"
+        },
+        {
+          "input": "1\n2 2 1 0\n-3 -2\n0 0\n",
+          "note": "one step, both lines kept"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 3 2\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "all zeros: every score ties and the words decide"
+        },
+        {
+          "input": "1\n2 50 3 2\n-20 -20\n-20 -20\n",
+          "note": "the lowest values and the largest power, more places than lines"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 5 1\n-1 -1.2 -9\n-9 -9 -0.1\n-0.1 -9 -9\n",
+          "note": "a longer line passes a finished one only later"
+        },
+        {
+          "input": "1\n3 2 5 0\n-1 -1.2 -9\n-9 -9 -0.1\n-0.1 -9 -9\n",
+          "note": "without the length rule the finished line stays in front"
+        },
+        {
+          "input": "1\n3 2 6 0.5\n-20 -1 -2\n-20 -1 -0.5\n-20 -0.25 -3\n",
+          "note": "the end word is never worth it: open lines to the last step"
+        },
+        {
+          "input": "1\n3 2 9 0\n-0.1 -0.2 -5\n-0.1 -4 -4\n-0.1 -4 -4\n",
+          "note": "finished lines fill all places and the search stops early"
+        },
+        {
+          "input": "1\n3 3 6 2\n-2 -3 -3.5\n-6 -0.4 -0.6\n-6 -0.5 -0.3\n",
+          "note": "a finished line must not improve while it waits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          4,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          5,
+          3,
+          8,
+          "long"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          8,
+          "short"
+        ],
+        [
+          15,
+          30,
+          6,
+          8,
+          4,
+          "tie"
+        ],
+        [
+          16,
+          20,
+          7,
+          6,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          50,
+          40,
+          "full"
+        ],
+        [
+          22,
+          4,
+          100,
+          50,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          8,
+          5,
+          12,
+          "long"
+        ],
+        [
+          32,
+          40,
+          8,
+          5,
+          10,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you remember about a line to make it longer by one word? And what about a finished line?",
+    "Put finished lines and new lines in one common list in every step. Which length belongs to each of them when you divide?",
+    "Hold for each line its words, its plain sum and whether it is finished. Work out the score from the sum and the line's own length, sort by rounded score and then by words, cut at `beam`. Of one open line at most `beam` longer lines can survive."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(longest * beam * V * log(beam * V))",
+      "space": "O(beam * V * longest)",
+      "summary": "In each step write down every longer line in full, add its score from the first word again, sort the whole list and cut it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(longest * beam * V log V)",
+      "space": "O(beam * (beam + longest))",
+      "summary": "Carry the plain sum of each line, let NumPy score all next words of a line at once, pass only its best few to the common list, and sort that short list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tree of announcements that grows word by word. In each step a table ranks the finished and the longer lines together, and only the best few stay in the tree. You choose how many lines are carried along.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"beam","kind":"choice","label":{"en":"Lines carried along","hi-Latn":"Saath chalti lines"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Only the start is there. In every step the best 1 go on; the score is the sum divided by the length.","hi-Latn":"Abhi sirf start hai. Har step mein sabse achhi 1 aage jaati hain; score hai sum divided by lambai."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"}],"edges":[],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}}],"readouts":[{"label":"Step","value":"0","tone":"mute"}]},{"caption":{"en":"Step 1: 0 finished and 5 longer lines are ranked together. Places: 1.","hi-Latn":"Step 1: 0 poori aur 5 lambi lines saath mein rank hoti hain. Jagah: 1."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"}],"edges":[],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","1","-0.70"],["platform","1","-0.90"],["late","1","-1.40"],["two","1","-3.00"]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"1","tone":"mute"},{"label":"Best score","value":"-0.70","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 1, finished: 0. Best: train, -0.70.","hi-Latn":"Tree mein ab lines: 1, poori: 0. Sabse achhi: train, -0.70."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.5,"text":"train","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","1","-0.70"],["platform","1","-0.90"],["late","1","-1.40"],["two","1","-3.00"]],"tones":[["main","main","main"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"1","tone":"mute"},{"label":"Best score","value":"-0.70","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 2: 0 finished and 5 longer lines are ranked together. Places: 1.","hi-Latn":"Step 2: 0 poori aur 5 lambi lines saath mein rank hoti hain. Jagah: 1."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.5,"text":"train","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","late","2","-0.90"],["train","platform","2","-1.15"],["train","END","2","-1.30"],["train","two","2","-1.55"]],"tones":[["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"2","tone":"mute"},{"label":"Best score","value":"-0.90","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 1, finished: 0. Best: train late, -0.90.","hi-Latn":"Tree mein ab lines: 1, poori: 0. Sabse achhi: train late, -0.90."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.5,"text":"train","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","late","2","-0.90"],["train","platform","2","-1.15"],["train","END","2","-1.30"],["train","two","2","-1.55"]],"tones":[["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"2","tone":"mute"},{"label":"Best score","value":"-0.90","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 3: 0 finished and 5 longer lines are ranked together. Places: 1.","hi-Latn":"Step 3: 0 poori aur 5 lambi lines saath mein rank hoti hain. Jagah: 1."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.5,"text":"train","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","late","END","3","-0.90"],["train","late","platform","3","-1.27"],["train","late","train","3","-1.33"],["train","late","two","3","-1.60"]],"tones":[["good","good","good","good","good"],["mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"3","tone":"mute"},{"label":"Best score","value":"-0.90","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 1, finished: 1. Best: train late END, -0.90.","hi-Latn":"Tree mein ab lines: 1, poori: 1. Sabse achhi: train late END, -0.90."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.5,"text":"train","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"main"},{"id":"120","x":0.72,"y":0.5,"text":"END","tone":"good"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"main"},{"from":"12","to":"120","text":"-0.9","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","late","END","3","-0.90"],["train","late","platform","3","-1.27"],["train","late","train","3","-1.33"],["train","late","two","3","-1.60"]],"tones":[["good","good","good","good","good"],["mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"3","tone":"mute"},{"label":"Best score","value":"-0.90","tone":"main"},{"label":"Finished","value":"1","tone":"good"}]},{"caption":{"en":"Every place holds a finished line. The answer is: train late END, with -0.90.","hi-Latn":"Har jagah par poori line hai. Jawab hai: train late END, score -0.90."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.5,"text":"train","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"main"},{"id":"120","x":0.72,"y":0.5,"text":"END","tone":"good"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"main"},{"from":"12","to":"120","text":"-0.9","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}}],"readouts":[{"label":"Best score","value":"-0.90","tone":"good"}]}]},{"frames":[{"caption":{"en":"Only the start is there. In every step the best 2 go on; the score is the sum divided by the length.","hi-Latn":"Abhi sirf start hai. Har step mein sabse achhi 2 aage jaati hain; score hai sum divided by lambai."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"}],"edges":[],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}}],"readouts":[{"label":"Step","value":"0","tone":"mute"}]},{"caption":{"en":"Step 1: 0 finished and 5 longer lines are ranked together. Places: 2.","hi-Latn":"Step 1: 0 poori aur 5 lambi lines saath mein rank hoti hain. Jagah: 2."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"}],"edges":[],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","1","-0.70"],["platform","1","-0.90"],["late","1","-1.40"],["two","1","-3.00"]],"tones":[["main","main","main"],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"1","tone":"mute"},{"label":"Best score","value":"-0.70","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 2, finished: 0. Best: train, -0.70.","hi-Latn":"Tree mein ab lines: 2, poori: 0. Sabse achhi: train, -0.70."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.25,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.75,"text":"platform","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","1","-0.70"],["platform","1","-0.90"],["late","1","-1.40"],["two","1","-3.00"]],"tones":[["main","main","main"],["main","main","main"],["mute","mute","mute"],["mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"1","tone":"mute"},{"label":"Best score","value":"-0.70","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 2: 0 finished and 10 longer lines are ranked together. Places: 2.","hi-Latn":"Step 2: 0 poori aur 10 lambi lines saath mein rank hoti hain. Jagah: 2."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.25,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.75,"text":"platform","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","2","-0.55"],["train","late","2","-0.90"],["train","platform","2","-1.15"],["train","END","2","-1.30"]],"tones":[["main","main","main","main"],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","length","score"],"title":{"en":"Best 4 of 10 lines","hi-Latn":"10 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"2","tone":"mute"},{"label":"Best score","value":"-0.55","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 2, finished: 0. Best: platform two, -0.55.","hi-Latn":"Tree mein ab lines: 2, poori: 0. Sabse achhi: platform two, -0.55."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.25,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.75,"text":"platform","tone":"main"},{"id":"34","x":0.5,"y":0.25,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.75,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","2","-0.55"],["train","late","2","-0.90"],["train","platform","2","-1.15"],["train","END","2","-1.30"]],"tones":[["main","main","main","main"],["main","main","main","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","length","score"],"title":{"en":"Best 4 of 10 lines","hi-Latn":"10 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"2","tone":"mute"},{"label":"Best score","value":"-0.55","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 3: 0 finished and 10 longer lines are ranked together. Places: 2.","hi-Latn":"Step 3: 0 poori aur 10 lambi lines saath mein rank hoti hain. Jagah: 2."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.25,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.75,"text":"platform","tone":"main"},{"id":"34","x":0.5,"y":0.25,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.75,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","END","3","-0.43"],["platform","two","late","3","-0.87"],["train","late","END","3","-0.90"],["platform","two","train","3","-0.97"]],"tones":[["good","good","good","good","good"],["main","main","main","main","main"],["mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","length","score"],"title":{"en":"Best 4 of 10 lines","hi-Latn":"10 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"3","tone":"mute"},{"label":"Best score","value":"-0.43","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 2, finished: 1. Best: platform two END, -0.43.","hi-Latn":"Tree mein ab lines: 2, poori: 1. Sabse achhi: platform two END, -0.43."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.25,"text":"train","tone":"mute"},{"id":"3","x":0.28,"y":0.75,"text":"platform","tone":"main"},{"id":"34","x":0.5,"y":0.25,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.75,"text":"late","tone":"mute"},{"id":"340","x":0.72,"y":0.25,"text":"END","tone":"good"},{"id":"342","x":0.72,"y":0.75,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"mute"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"mute"},{"from":"34","to":"340","text":"-0.2","tone":"main"},{"from":"34","to":"342","text":"-1.5","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","END","3","-0.43"],["platform","two","late","3","-0.87"],["train","late","END","3","-0.90"],["platform","two","train","3","-0.97"]],"tones":[["good","good","good","good","good"],["main","main","main","main","main"],["mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","length","score"],"title":{"en":"Best 4 of 10 lines","hi-Latn":"10 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"3","tone":"mute"},{"label":"Best score","value":"-0.43","tone":"main"},{"label":"Finished","value":"1","tone":"good"}]},{"caption":{"en":"Step 4: 1 finished and 5 longer lines are ranked together. Places: 2.","hi-Latn":"Step 4: 1 poori aur 5 lambi lines saath mein rank hoti hain. Jagah: 2."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.25,"text":"train","tone":"mute"},{"id":"3","x":0.28,"y":0.75,"text":"platform","tone":"main"},{"id":"34","x":0.5,"y":0.25,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.75,"text":"late","tone":"mute"},{"id":"340","x":0.72,"y":0.25,"text":"END","tone":"good"},{"id":"342","x":0.72,"y":0.75,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"mute"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"mute"},{"from":"34","to":"340","text":"-0.2","tone":"main"},{"from":"34","to":"342","text":"-1.5","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","END",null,"3","-0.43"],["platform","two","late","END","4","-0.88"],["platform","two","late","platform","4","-1.15"],["platform","two","late","train","4","-1.20"]],"tones":[["good","good","good","good","good","good"],["good","good","good","good","good","good"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","w4","length","score"],"title":{"en":"Best 4 of 6 lines","hi-Latn":"6 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"4","tone":"mute"},{"label":"Best score","value":"-0.43","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 2, finished: 2. Best: platform two END, -0.43.","hi-Latn":"Tree mein ab lines: 2, poori: 2. Sabse achhi: platform two END, -0.43."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.25,"text":"train","tone":"mute"},{"id":"3","x":0.28,"y":0.75,"text":"platform","tone":"main"},{"id":"34","x":0.5,"y":0.25,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.75,"text":"late","tone":"mute"},{"id":"340","x":0.72,"y":0.25,"text":"END","tone":"good"},{"id":"342","x":0.72,"y":0.75,"text":"late","tone":"main"},{"id":"3420","x":0.94,"y":0.75,"text":"END","tone":"good"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"mute"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"mute"},{"from":"34","to":"340","text":"-0.2","tone":"main"},{"from":"34","to":"342","text":"-1.5","tone":"main"},{"from":"342","to":"3420","text":"-0.9","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","END",null,"3","-0.43"],["platform","two","late","END","4","-0.88"],["platform","two","late","platform","4","-1.15"],["platform","two","late","train","4","-1.20"]],"tones":[["good","good","good","good","good","good"],["good","good","good","good","good","good"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","w4","length","score"],"title":{"en":"Best 4 of 6 lines","hi-Latn":"6 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"4","tone":"mute"},{"label":"Best score","value":"-0.43","tone":"main"},{"label":"Finished","value":"2","tone":"good"}]},{"caption":{"en":"Every place holds a finished line. The answer is: platform two END, with -0.43.","hi-Latn":"Har jagah par poori line hai. Jawab hai: platform two END, score -0.43."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.25,"text":"train","tone":"mute"},{"id":"3","x":0.28,"y":0.75,"text":"platform","tone":"main"},{"id":"34","x":0.5,"y":0.25,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.75,"text":"late","tone":"mute"},{"id":"340","x":0.72,"y":0.25,"text":"END","tone":"good"},{"id":"342","x":0.72,"y":0.75,"text":"late","tone":"mute"},{"id":"3420","x":0.94,"y":0.75,"text":"END","tone":"mute"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"mute"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"mute"},{"from":"34","to":"340","text":"-0.2","tone":"main"},{"from":"34","to":"342","text":"-1.5","tone":"mute"},{"from":"342","to":"3420","text":"-0.9","tone":"mute"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}}],"readouts":[{"label":"Best score","value":"-0.43","tone":"good"}]}]},{"frames":[{"caption":{"en":"Only the start is there. In every step the best 3 go on; the score is the sum divided by the length.","hi-Latn":"Abhi sirf start hai. Har step mein sabse achhi 3 aage jaati hain; score hai sum divided by lambai."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"}],"edges":[],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}}],"readouts":[{"label":"Step","value":"0","tone":"mute"}]},{"caption":{"en":"Step 1: 0 finished and 5 longer lines are ranked together. Places: 3.","hi-Latn":"Step 1: 0 poori aur 5 lambi lines saath mein rank hoti hain. Jagah: 3."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"}],"edges":[],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","1","-0.70"],["platform","1","-0.90"],["late","1","-1.40"],["two","1","-3.00"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"1","tone":"mute"},{"label":"Best score","value":"-0.70","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 3, finished: 0. Best: train, -0.70.","hi-Latn":"Tree mein ab lines: 3, poori: 0. Sabse achhi: train, -0.70."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.1667,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.5,"text":"platform","tone":"main"},{"id":"2","x":0.28,"y":0.8333,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"s","to":"2","text":"-1.4","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["train","1","-0.70"],["platform","1","-0.90"],["late","1","-1.40"],["two","1","-3.00"]],"tones":[["main","main","main"],["main","main","main"],["main","main","main"],["mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","length","score"],"title":{"en":"Best 4 of 5 lines","hi-Latn":"5 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"1","tone":"mute"},{"label":"Best score","value":"-0.70","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 2: 0 finished and 15 longer lines are ranked together. Places: 3.","hi-Latn":"Step 2: 0 poori aur 15 lambi lines saath mein rank hoti hain. Jagah: 3."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.1667,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.5,"text":"platform","tone":"main"},{"id":"2","x":0.28,"y":0.8333,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"s","to":"2","text":"-1.4","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","2","-0.55"],["train","late","2","-0.90"],["train","platform","2","-1.15"],["late","END","2","-1.15"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","length","score"],"title":{"en":"Best 4 of 15 lines","hi-Latn":"15 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"2","tone":"mute"},{"label":"Best score","value":"-0.55","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 3, finished: 0. Best: platform two, -0.55.","hi-Latn":"Tree mein ab lines: 3, poori: 0. Sabse achhi: platform two, -0.55."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.1667,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.5,"text":"platform","tone":"main"},{"id":"2","x":0.28,"y":0.8333,"text":"late","tone":"mute"},{"id":"34","x":0.5,"y":0.1667,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"main"},{"id":"13","x":0.5,"y":0.8333,"text":"platform","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"s","to":"2","text":"-1.4","tone":"mute"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"main"},{"from":"1","to":"13","text":"-1.6","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","2","-0.55"],["train","late","2","-0.90"],["train","platform","2","-1.15"],["late","END","2","-1.15"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","length","score"],"title":{"en":"Best 4 of 15 lines","hi-Latn":"15 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"2","tone":"mute"},{"label":"Best score","value":"-0.55","tone":"main"},{"label":"Finished","value":"0","tone":"good"}]},{"caption":{"en":"Step 3: 0 finished and 15 longer lines are ranked together. Places: 3.","hi-Latn":"Step 3: 0 poori aur 15 lambi lines saath mein rank hoti hain. Jagah: 3."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.1667,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.5,"text":"platform","tone":"main"},{"id":"2","x":0.28,"y":0.8333,"text":"late","tone":"mute"},{"id":"34","x":0.5,"y":0.1667,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"main"},{"id":"13","x":0.5,"y":0.8333,"text":"platform","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"s","to":"2","text":"-1.4","tone":"mute"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"main"},{"from":"1","to":"13","text":"-1.6","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","END","3","-0.43"],["train","platform","two","3","-0.83"],["platform","two","late","3","-0.87"],["train","late","END","3","-0.90"]],"tones":[["good","good","good","good","good"],["main","main","main","main","main"],["main","main","main","main","main"],["mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","length","score"],"title":{"en":"Best 4 of 15 lines","hi-Latn":"15 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"3","tone":"mute"},{"label":"Best score","value":"-0.43","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 3, finished: 1. Best: platform two END, -0.43.","hi-Latn":"Tree mein ab lines: 3, poori: 1. Sabse achhi: platform two END, -0.43."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.1667,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.5,"text":"platform","tone":"main"},{"id":"2","x":0.28,"y":0.8333,"text":"late","tone":"mute"},{"id":"34","x":0.5,"y":0.1667,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"mute"},{"id":"13","x":0.5,"y":0.8333,"text":"platform","tone":"main"},{"id":"340","x":0.72,"y":0.1667,"text":"END","tone":"good"},{"id":"134","x":0.72,"y":0.5,"text":"two","tone":"main"},{"id":"342","x":0.72,"y":0.8333,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"s","to":"2","text":"-1.4","tone":"mute"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"mute"},{"from":"1","to":"13","text":"-1.6","tone":"main"},{"from":"34","to":"340","text":"-0.2","tone":"main"},{"from":"13","to":"134","text":"-0.2","tone":"main"},{"from":"34","to":"342","text":"-1.5","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","END","3","-0.43"],["train","platform","two","3","-0.83"],["platform","two","late","3","-0.87"],["train","late","END","3","-0.90"]],"tones":[["good","good","good","good","good"],["main","main","main","main","main"],["main","main","main","main","main"],["mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","length","score"],"title":{"en":"Best 4 of 15 lines","hi-Latn":"15 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"3","tone":"mute"},{"label":"Best score","value":"-0.43","tone":"main"},{"label":"Finished","value":"1","tone":"good"}]},{"caption":{"en":"Step 4: 1 finished and 10 longer lines are ranked together. Places: 3.","hi-Latn":"Step 4: 1 poori aur 10 lambi lines saath mein rank hoti hain. Jagah: 3."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.1667,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.5,"text":"platform","tone":"main"},{"id":"2","x":0.28,"y":0.8333,"text":"late","tone":"mute"},{"id":"34","x":0.5,"y":0.1667,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"mute"},{"id":"13","x":0.5,"y":0.8333,"text":"platform","tone":"main"},{"id":"340","x":0.72,"y":0.1667,"text":"END","tone":"good"},{"id":"134","x":0.72,"y":0.5,"text":"two","tone":"main"},{"id":"342","x":0.72,"y":0.8333,"text":"late","tone":"main"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"s","to":"2","text":"-1.4","tone":"mute"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"mute"},{"from":"1","to":"13","text":"-1.6","tone":"main"},{"from":"34","to":"340","text":"-0.2","tone":"main"},{"from":"13","to":"134","text":"-0.2","tone":"main"},{"from":"34","to":"342","text":"-1.5","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","END",null,"3","-0.43"],["train","platform","two","END","4","-0.68"],["platform","two","late","END","4","-0.88"],["train","platform","two","late","4","-1.00"]],"tones":[["good","good","good","good","good","good"],["good","good","good","good","good","good"],["good","good","good","good","good","good"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","w4","length","score"],"title":{"en":"Best 4 of 11 lines","hi-Latn":"11 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"4","tone":"mute"},{"label":"Best score","value":"-0.43","tone":"main"}]},{"caption":{"en":"Lines in the tree now: 3, finished: 3. Best: platform two END, -0.43.","hi-Latn":"Tree mein ab lines: 3, poori: 3. Sabse achhi: platform two END, -0.43."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.1667,"text":"train","tone":"main"},{"id":"3","x":0.28,"y":0.5,"text":"platform","tone":"main"},{"id":"2","x":0.28,"y":0.8333,"text":"late","tone":"mute"},{"id":"34","x":0.5,"y":0.1667,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"mute"},{"id":"13","x":0.5,"y":0.8333,"text":"platform","tone":"main"},{"id":"340","x":0.72,"y":0.1667,"text":"END","tone":"good"},{"id":"134","x":0.72,"y":0.5,"text":"two","tone":"main"},{"id":"342","x":0.72,"y":0.8333,"text":"late","tone":"main"},{"id":"1340","x":0.94,"y":0.5,"text":"END","tone":"good"},{"id":"3420","x":0.94,"y":0.8333,"text":"END","tone":"good"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"main"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"s","to":"2","text":"-1.4","tone":"mute"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"mute"},{"from":"1","to":"13","text":"-1.6","tone":"main"},{"from":"34","to":"340","text":"-0.2","tone":"main"},{"from":"13","to":"134","text":"-0.2","tone":"main"},{"from":"34","to":"342","text":"-1.5","tone":"main"},{"from":"134","to":"1340","text":"-0.2","tone":"main"},{"from":"342","to":"3420","text":"-0.9","tone":"main"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}},{"type":"cells","rows":[["platform","two","END",null,"3","-0.43"],["train","platform","two","END","4","-0.68"],["platform","two","late","END","4","-0.88"],["train","platform","two","late","4","-1.00"]],"tones":[["good","good","good","good","good","good"],["good","good","good","good","good","good"],["good","good","good","good","good","good"],["mute","mute","mute","mute","mute","mute"]],"rowNames":["1","2","3","4"],"colNames":["w1","w2","w3","w4","length","score"],"title":{"en":"Best 4 of 11 lines","hi-Latn":"11 mein se sabse achhi 4 lines"}}],"readouts":[{"label":"Step","value":"4","tone":"mute"},{"label":"Best score","value":"-0.43","tone":"main"},{"label":"Finished","value":"3","tone":"good"}]},{"caption":{"en":"Every place holds a finished line. The answer is: platform two END, with -0.43.","hi-Latn":"Har jagah par poori line hai. Jawab hai: platform two END, score -0.43."},"panels":[{"type":"net","nodes":[{"id":"s","x":0.06,"y":0.5,"text":"start","tone":"main"},{"id":"1","x":0.28,"y":0.1667,"text":"train","tone":"mute"},{"id":"3","x":0.28,"y":0.5,"text":"platform","tone":"main"},{"id":"2","x":0.28,"y":0.8333,"text":"late","tone":"mute"},{"id":"34","x":0.5,"y":0.1667,"text":"two","tone":"main"},{"id":"12","x":0.5,"y":0.5,"text":"late","tone":"mute"},{"id":"13","x":0.5,"y":0.8333,"text":"platform","tone":"mute"},{"id":"340","x":0.72,"y":0.1667,"text":"END","tone":"good"},{"id":"134","x":0.72,"y":0.5,"text":"two","tone":"mute"},{"id":"342","x":0.72,"y":0.8333,"text":"late","tone":"mute"},{"id":"1340","x":0.94,"y":0.5,"text":"END","tone":"mute"},{"id":"3420","x":0.94,"y":0.8333,"text":"END","tone":"mute"}],"edges":[{"from":"s","to":"1","text":"-0.7","tone":"mute"},{"from":"s","to":"3","text":"-0.9","tone":"main"},{"from":"s","to":"2","text":"-1.4","tone":"mute"},{"from":"3","to":"34","text":"-0.2","tone":"main"},{"from":"1","to":"12","text":"-1.1","tone":"mute"},{"from":"1","to":"13","text":"-1.6","tone":"mute"},{"from":"34","to":"340","text":"-0.2","tone":"main"},{"from":"13","to":"134","text":"-0.2","tone":"mute"},{"from":"34","to":"342","text":"-1.5","tone":"mute"},{"from":"134","to":"1340","text":"-0.2","tone":"mute"},{"from":"342","to":"3420","text":"-0.9","tone":"mute"}],"title":{"en":"Lines kept so far","hi-Latn":"Ab tak rakhi hui lines"}}],"readouts":[{"label":"Best score","value":"-0.43","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a search that carries several lines of words, how do finished lines and open lines compete?",
+    "back": "They stand in one list in every step, each scored by its own sum and its own length. A finished line holds its place and its score; the search stops when every place is held by one."
+  },
+  "related": [
+    "ml-saree-search-few-shelves",
+    "ml-boosted-guess-walks-too-far",
+    "ml-scooter-boxes-scores-fade"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote vaakya ki bina haq ki badhat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `V`, `beam`, `longest`, `alpha` hain. Phir table ki `V` rows aati hain, har ek mein `V` numbers.",
+      "output_format": "Har case ke liye: ek line mein rakhi hui lines ki ginti, phir har ek ke liye ek line jisme uska score 6 decimals ke saath aur uske words hon. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ V ≤ 200, the sum of V * V over all cases ≤ 40000`\n- `1 ≤ beam ≤ 50`\n- `1 ≤ longest ≤ 40`\n- `0 ≤ alpha ≤ 2, at most 2 decimals`\n- `-20 ≤ table[a][b] ≤ 0, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha rakhi jaati hai, kyunki kam se kam ek step hota hai.",
+        "ties": "9 decimals tak round karne par barabar scores words se order hote hain, pehle farq par chhota word behtar hai.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Kisi line ko ek word lamba karne ke liye uske baare mein kya yaad rakhna hai? Aur poori ho chuki line ke baare mein?",
+        "Har step mein poori lines aur nayi lines ko ek hi saajhi list mein rakho. Divide karte samay har ek ki lambai kya hai?",
+        "Har line ke liye uske words, uska seedha sum aur wo poori hai ya nahi, ye rakho. Score sum aur line ki apni lambai se nikalo, rounded score aur phir words se sort karo, `beam` par kaato. Ek khuli line ki zyada se zyada `beam` lambi lines bach sakti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step mein har lambi line poori likho, uska score pehle word se phir se jodo, poori list sort karo aur use kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har line ka seedha sum saath rakho, NumPy se ek line ke saare agle words ek saath score karo, unmein se sirf sabse achhe kuch saajhi list mein daalo, aur us chhoti list ko sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein step 2 `1 0` ko -1.4 / 2 ke saath rakhta hai, aur -0.9 ki barabari mein `1 2` `2 0` se jeetta hai. Step 3 mein `1 2 0` ko -2.1 / 3 milta hai, `1 0` ke barabar, jo apne doosre word se pehle aata hai."
+            },
+            {
+              "explanation": "Step 1 ke baad dono lines rakhi jaati hain. Step 2 ke baad teen hain: -1.5 aur -4 ko 2 ke root se divide kiya jaata hai, aur poori line `0` apna -2 rakhti hai. Line `1 1` ab bhi khuli hai aur jaisi hai waise hi gini jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Announcements ka ek tree jo word dar word badhta hai. Har step mein ek table poori ho chuki aur lambi lines ko saath mein rank karti hai, aur sirf sabse achhi kuch tree mein rehti hain. Tum chunte ho ki kitni lines saath chalein."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai word lines saath lekar chalne wali search mein poori aur khuli lines ka muqabla kaise hota hai?",
+        "back": "Har step mein sab ek hi list mein hoti hain, har ek apne sum aur apni lambai se score paati hai. Poori line apni jagah aur score rakhti hai; search tab rukti hai jab har jagah par poori line ho."
+      }
+    }
+  }
+}

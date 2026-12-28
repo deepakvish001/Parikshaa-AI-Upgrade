@@ -1,0 +1,452 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-scooter-boxes-scores-fade",
+  "version": 1,
+  "title": "The neighbour fades, it does not vanish",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1840,
+  "tags": {
+    "topics": [
+      "numpy",
+      "object-detection",
+      "box-overlap"
+    ],
+    "patterns": [
+      "greedy-rerank",
+      "score-decay"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tie rules, numbers and tests; the classic idea is soft non-maximum suppression (Bodla and others, 2017).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 21
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `mode`, `value`, `floor`, `keep`. Then come `n` lines, each with `x1`, `y1`, `x2`, `y2` and the score of one box.",
+  "output_format": "For every case: one line with the number of picked boxes, then one line for each picked box with its row number and its noted score with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, the sum of n over all cases ≤ 3000`\n- `0 ≤ x1 < x2 ≤ 1000 and 0 ≤ y1 < y2 ≤ 1000, whole numbers`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `0.01 ≤ value ≤ 2`\n- `0.001 ≤ floor ≤ 1`\n- `1 ≤ keep ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "x1",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "y1",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "x2",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "y2",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": 0,
+      "max": 2,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "floor",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every score is below the floor, no box is picked and only the line 0 is printed.",
+    "ties": "Scores within 1e-9 of the highest are equal, and the smallest row number is taken.",
+    "floating": "Scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-fixed-at-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Sorts once by the first scores and walks down that list, so a faded box is still taken before a better one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-last-pick-counts.py"
+      },
+      "expect": "WA",
+      "why": "Lowers the first score again each round, so a box forgets the picks that lowered it before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-neighbour.py"
+      },
+      "expect": "WA",
+      "why": "Throws an overlapping box away as the old program did and does not only lower its score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overlap-not-squared.py"
+      },
+      "expect": "WA",
+      "why": "Uses the overlap itself in the exponent and not its square, so small overlaps are punished too much."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 cut 0.3 0.1 3\n0 0 10 10 0.9000\n0 0 10 5 0.8000\n20 20 30 30 0.5000\n2 smooth 0.5 0.05 2\n0 0 4 4 0.5000\n0 0 4 4 0.6000\n",
+          "expected": "3\n0 0.900000\n2 0.500000\n1 0.400000\n2\n1 0.600000\n0 0.067668\n",
+          "explanation": "In case 1 box 1 shares half of the area with box 0 and falls from 0.8 to 0.4, so box 2 is picked before it. In case 2 the overlap is 1, and 0.5 times exp(-2) is still above the floor."
+        },
+        {
+          "input": "2\n2 cut 0.5 0.6 2\n0 0 10 10 0.7000\n0 0 10 5 0.6000\n2 smooth 1 0.9 2\n0 0 1 1 0.2000\n5 5 6 6 0.8000\n",
+          "expected": "2\n0 0.700000\n1 0.600000\n0\n",
+          "explanation": "In case 1 the overlap is exactly 0.5, which is not above the value, and 0.6 is not below the floor 0.6. In case 2 every score is below the floor."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 cut 0.5 0.5 1\n0 0 1 1 0.5000\n",
+          "note": "one box is picked"
+        },
+        {
+          "input": "1\n1 smooth 0.5 0.001 1\n0 0 1 1 0.0000\n",
+          "note": "one box, score 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 smooth 0.01 0.001 3\n0 0 1000 1000 1.0000\n0 0 1000 100 1.0000\n999 999 1000 1000 1.0000\n",
+          "note": "the largest boxes and the smallest value"
+        },
+        {
+          "input": "1\n4 cut 2 0.001 2\n0 0 10 10 0.3000\n0 0 10 9 0.4000\n0 0 10 8 0.4000\n0 0 10 7 0.2000\n",
+          "note": "the largest value, keep stops first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 cut 0.2 0.1 4\n0 0 4 4 0.5000\n2 0 6 4 0.5000\n4 0 8 4 0.5000\n20 0 24 4 0.5000\n",
+          "note": "equal scores: the smallest row number each time"
+        },
+        {
+          "input": "1\n3 cut 0.1 0.01 3\n0 0 10 10 0.9000\n10 0 20 10 0.8000\n5 0 15 10 0.7000\n",
+          "note": "one box lowered by two picks"
+        },
+        {
+          "input": "1\n3 smooth 0.1 0.1 3\n0 0 5 5 0.9000\n5 0 10 5 0.8000\n0 5 5 10 0.7000\n",
+          "note": "boxes that touch at an edge do not overlap"
+        },
+        {
+          "input": "1\n4 cut 0.5 0.001 4\n1 1 3 3 0.4000\n1 1 3 3 0.9000\n1 1 3 3 0.9000\n1 1 3 3 0.8000\n",
+          "note": "the same box four times with the cut rule: the others fall to 0"
+        },
+        {
+          "input": "1\n4 smooth 0.5 0.3 4\n0 0 100 100 0.6000\n40 40 50 50 0.5900\n200 300 210 310 0.5950\n300 200 310 210 0.2999\n",
+          "note": "a small box inside a big one, and boxes apart on both axes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          6,
+          "twin"
+        ],
+        [
+          14,
+          30,
+          8,
+          "row"
+        ],
+        [
+          15,
+          30,
+          6,
+          "far"
+        ],
+        [
+          16,
+          30,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          750,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          60,
+          "mix"
+        ],
+        [
+          32,
+          30,
+          60,
+          "twin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After the first pick, is the box that was second still second? Work out three boxes by hand before you decide when to sort.",
+    "A box can be lowered by several picked boxes. Think about what must be remembered from one round to the next.",
+    "Keep one array of present scores. Each round finds its highest value, notes it, works out the overlaps of that box with all others in one go and multiplies the whole array. Give a picked box a score that can never win again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * keep)",
+      "space": "O(n)",
+      "summary": "Keep a list of the boxes that are left; each round looks for the best one in it, takes it out and lowers the others one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * keep)",
+      "space": "O(n)",
+      "summary": "Keep the present scores in one array; each round takes the highest, then lowers all scores at once with the overlaps of the picked box."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six boxes on two groups of scooters, with a bar for the present score of each. In every round one box is picked and the bars of its neighbours sink. You choose between dropping a neighbour, cutting its score and lowering it smoothly.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"Rule for a neighbour","hi-Latn":"Padosi ke liye rule"},"values":["drop","cut","smooth"],"start":0}],"marks":[{"type":"rects","boxes":[[1,2,5,8],[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6],[10,3,14,9],[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["A","B","C","D","E","F"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6],[10,3,14,9],[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["B","C","D","E","F"]},{"type":"rects","boxes":[[1,2,5,8]],"tone":"main","labels":["A"]},{"type":"rects","boxes":[[3.6,1.6,7.6,7.6],[10,3,14,9],[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["C","D","E","F"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4]],"tone":"bad","labels":["B"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4]],"tone":"mute","labels":["B"]},{"type":"rects","boxes":[[10,3,14,9],[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["D","E","F"]},{"type":"rects","boxes":[[3.6,1.6,7.6,7.6]],"tone":"bad","labels":["C"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6]],"tone":"mute","labels":["B","C"]},{"type":"rects","boxes":[[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["E","F"]},{"type":"rects","boxes":[[1,2,5,8]],"tone":"good","labels":["A"]},{"type":"rects","boxes":[[10,3,14,9]],"tone":"main","labels":["D"]},{"type":"rects","boxes":[[12.4,3.4,16.4,9.2]],"tone":"second","labels":["F"]},{"type":"rects","boxes":[[10.3,2.6,14.2,8.7]],"tone":"bad","labels":["E"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6],[10.3,2.6,14.2,8.7]],"tone":"mute","labels":["B","C","E"]},{"type":"rects","boxes":[[12.4,3.4,16.4,9.2]],"tone":"bad","labels":["F"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6],[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"mute","labels":["B","C","E","F"]},{"type":"rects","boxes":[[1,2,5,8],[10,3,14,9]],"tone":"good","labels":["A","D"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[10,3,14,9],[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["B","D","E","F"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6],[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["B","C","E","F"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["B","C","F"]},{"type":"rects","boxes":[[10.3,2.6,14.2,8.7]],"tone":"mute","labels":["E"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6]],"tone":"second","labels":["B","C"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["B","F"]},{"type":"rects","boxes":[[3.6,1.6,7.6,7.6]],"tone":"main","labels":["C"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4]],"tone":"second","labels":["B"]},{"type":"rects","boxes":[[1,2,5,8],[10,3,14,9],[3.6,1.6,7.6,7.6]],"tone":"good","labels":["A","D","C"]},{"type":"rects","boxes":[[12.4,3.4,16.4,9.2]],"tone":"main","labels":["F"]},{"type":"rects","boxes":[[1,2,5,8],[10,3,14,9],[3.6,1.6,7.6,7.6],[12.4,3.4,16.4,9.2]],"tone":"good","labels":["A","D","C","F"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4]],"tone":"main","labels":["B"]},{"type":"rects","boxes":[[1,2,5,8],[10,3,14,9],[3.6,1.6,7.6,7.6],[12.4,3.4,16.4,9.2],[1.4,2.3,5.5,8.4]],"tone":"good","labels":["A","D","C","F","B"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[3.6,1.6,7.6,7.6],[10.3,2.6,14.2,8.7]],"tone":"second","labels":["B","C","E"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[10.3,2.6,14.2,8.7],[12.4,3.4,16.4,9.2]],"tone":"second","labels":["B","E","F"]},{"type":"rects","boxes":[[1.4,2.3,5.5,8.4],[10.3,2.6,14.2,8.7]],"tone":"second","labels":["B","E"]},{"type":"rects","boxes":[[10.3,2.6,14.2,8.7]],"tone":"second","labels":["E"]},{"type":"rects","boxes":[[10.3,2.6,14.2,8.7]],"tone":"main","labels":["E"]},{"type":"rects","boxes":[[1,2,5,8],[10,3,14,9],[3.6,1.6,7.6,7.6],[12.4,3.4,16.4,9.2],[1.4,2.3,5.5,8.4],[10.3,2.6,14.2,8.7]],"tone":"good","labels":["A","D","C","F","B","E"]}],"scenes":[{"frames":[{"caption":{"en":"Six boxes, nothing picked yet. The floor is 0.15.","hi-Latn":"Chhah boxes, abhi kuch nahi chuna. Floor 0.15 hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[0],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["second","second","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"0","tone":"good"}]},{"caption":{"en":"Highest now: A with 0.92. It is picked.","hi-Latn":"Abhi sabse bada: A, score 0.92. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[1,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["main","second","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"A and B overlap by 0.72. The score of B goes from 0.80 to 0.00.","hi-Latn":"A aur B ka overlap 0.72 hai. B ka score 0.80 se 0.00 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[3,4,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["main","bad","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"A and C overlap by 0.20. The score of C goes from 0.74 to 0.00.","hi-Latn":"A aur C ka overlap 0.20 hai. C ka score 0.74 se 0.00 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[5,6,7,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.88,0.61,0.7],"range":[0,1],"tones":["main","mute","bad","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"Highest now: D with 0.88. It is picked.","hi-Latn":"Abhi sabse bada: D, score 0.88. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[8,9,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.88,0.61,0.7],"range":[0,1],"tones":["good","mute","mute","main","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"D and E overlap by 0.79. The score of E goes from 0.61 to 0.00.","hi-Latn":"D aur E ka overlap 0.79 hai. E ka score 0.61 se 0.00 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[8,12,13,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.88,0,0.7],"range":[0,1],"tones":["good","mute","mute","main","bad","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"D and F overlap by 0.23. The score of F goes from 0.70 to 0.00.","hi-Latn":"D aur F ka overlap 0.23 hai. F ka score 0.70 se 0.00 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[14,15,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.88,0,0],"range":[0,1],"tones":["good","mute","mute","main","mute","bad"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"Done: 2 boxes picked, left out: B, C, E, F.","hi-Latn":"Khatam: 2 boxes chune, baahar: B, C, E, F."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[16,17],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0,0,0.88,0,0],"range":[0,1],"tones":["good","mute","mute","good","mute","mute"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Left out","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Six boxes, nothing picked yet. The floor is 0.15.","hi-Latn":"Chhah boxes, abhi kuch nahi chuna. Floor 0.15 hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[0],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["second","second","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"0","tone":"good"}]},{"caption":{"en":"Highest now: A with 0.92. It is picked.","hi-Latn":"Abhi sabse bada: A, score 0.92. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[1,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["main","second","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"A and B overlap by 0.72. The score of B goes from 0.80 to 0.22.","hi-Latn":"A aur B ka overlap 0.72 hai. B ka score 0.80 se 0.22 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[3,4,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2238,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["main","bad","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"A and C overlap by 0.20. The score of C goes from 0.74 to 0.60.","hi-Latn":"A aur C ka overlap 0.20 hai. C ka score 0.74 se 0.60 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[18,7,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2238,0.5955,0.88,0.61,0.7],"range":[0,1],"tones":["main","second","bad","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"Highest now: D with 0.88. It is picked.","hi-Latn":"Abhi sabse bada: D, score 0.88. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[19,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2238,0.5955,0.88,0.61,0.7],"range":[0,1],"tones":["good","second","second","main","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"D and E overlap by 0.79. The score of E goes from 0.61 to 0.13.","hi-Latn":"D aur E ka overlap 0.79 hai. E ka score 0.61 se 0.13 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[20,13,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2238,0.5955,0.88,0.1282,0.7],"range":[0,1],"tones":["good","second","second","main","bad","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"D and F overlap by 0.23. The score of F goes from 0.70 to 0.54.","hi-Latn":"D aur F ka overlap 0.23 hai. F ka score 0.70 se 0.54 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[21,22,15,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2238,0.5955,0.88,0.1282,0.536],"range":[0,1],"tones":["good","second","second","main","mute","bad"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"Highest now: C with 0.60. It is picked.","hi-Latn":"Abhi sabse bada: C, score 0.60. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[21,23,17,24],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2238,0.5955,0.88,0.1282,0.536],"range":[0,1],"tones":["good","second","main","good","mute","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"3","tone":"good"},{"label":"Its score","value":"0.60","tone":"main"}]},{"caption":{"en":"C and B overlap by 0.26. The score of B goes from 0.22 to 0.17.","hi-Latn":"C aur B ka overlap 0.26 hai. B ka score 0.22 se 0.17 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[21,12,4,17,24],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1659,0.5955,0.88,0.1282,0.536],"range":[0,1],"tones":["good","bad","main","good","mute","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"3","tone":"good"},{"label":"Its score","value":"0.60","tone":"main"}]},{"caption":{"en":"Highest now: F with 0.54. It is picked.","hi-Latn":"Abhi sabse bada: F, score 0.54. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[21,25,26,27],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1659,0.5955,0.88,0.1282,0.536],"range":[0,1],"tones":["good","second","good","good","mute","main"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"4","tone":"good"},{"label":"Its score","value":"0.54","tone":"main"}]},{"caption":{"en":"F and E overlap by 0.25. The score of E goes from 0.13 to 0.10.","hi-Latn":"F aur E ka overlap 0.25 hai. E ka score 0.13 se 0.10 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[25,13,26,27],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1659,0.5955,0.88,0.09552,0.536],"range":[0,1],"tones":["good","second","good","good","bad","main"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"4","tone":"good"},{"label":"Its score","value":"0.54","tone":"main"}]},{"caption":{"en":"Highest now: B with 0.17. It is picked.","hi-Latn":"Abhi sabse bada: B, score 0.17. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[21,28,29],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1659,0.5955,0.88,0.09552,0.536],"range":[0,1],"tones":["good","main","good","good","mute","good"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"5","tone":"good"},{"label":"Its score","value":"0.17","tone":"main"}]},{"caption":{"en":"Done: 5 boxes picked, left out: E.","hi-Latn":"Khatam: 5 boxes chune, baahar: E."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[21,30],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.1659,0.5955,0.88,0.09552,0.536],"range":[0,1],"tones":["good","good","good","good","mute","good"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"5","tone":"good"},{"label":"Left out","value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Six boxes, nothing picked yet. The floor is 0.15.","hi-Latn":"Chhah boxes, abhi kuch nahi chuna. Floor 0.15 hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[0],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["second","second","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"0","tone":"good"}]},{"caption":{"en":"Highest now: A with 0.92. It is picked.","hi-Latn":"Abhi sabse bada: A, score 0.92. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[1,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.8,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["main","second","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"A and B overlap by 0.72. The score of B goes from 0.80 to 0.28.","hi-Latn":"A aur B ka overlap 0.72 hai. B ka score 0.80 se 0.28 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[3,4,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2835,0.74,0.88,0.61,0.7],"range":[0,1],"tones":["main","bad","second","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"A and C overlap by 0.20. The score of C goes from 0.74 to 0.69.","hi-Latn":"A aur C ka overlap 0.20 hai. C ka score 0.74 se 0.69 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[18,7,2],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2835,0.6857,0.88,0.61,0.7],"range":[0,1],"tones":["main","second","bad","second","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"1","tone":"good"},{"label":"Its score","value":"0.92","tone":"main"}]},{"caption":{"en":"Highest now: D with 0.88. It is picked.","hi-Latn":"Abhi sabse bada: D, score 0.88. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[19,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2835,0.6857,0.88,0.61,0.7],"range":[0,1],"tones":["good","second","second","main","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"D and E overlap by 0.79. The score of E goes from 0.61 to 0.18.","hi-Latn":"D aur E ka overlap 0.79 hai. E ka score 0.61 se 0.18 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[20,13,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2835,0.6857,0.88,0.1751,0.7],"range":[0,1],"tones":["good","second","second","main","bad","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"D and F overlap by 0.23. The score of F goes from 0.70 to 0.63.","hi-Latn":"D aur F ka overlap 0.23 hai. F ka score 0.70 se 0.63 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[31,15,10,11],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2835,0.6857,0.88,0.1751,0.6272],"range":[0,1],"tones":["good","second","second","main","second","bad"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"2","tone":"good"},{"label":"Its score","value":"0.88","tone":"main"}]},{"caption":{"en":"Highest now: C with 0.69. It is picked.","hi-Latn":"Abhi sabse bada: C, score 0.69. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[32,17,24],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.2835,0.6857,0.88,0.1751,0.6272],"range":[0,1],"tones":["good","second","main","good","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"3","tone":"good"},{"label":"Its score","value":"0.69","tone":"main"}]},{"caption":{"en":"C and B overlap by 0.26. The score of B goes from 0.28 to 0.25.","hi-Latn":"C aur B ka overlap 0.26 hai. B ka score 0.28 se 0.25 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[9,4,17,24],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.248,0.6857,0.88,0.1751,0.6272],"range":[0,1],"tones":["good","bad","main","good","second","second"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"3","tone":"good"},{"label":"Its score","value":"0.69","tone":"main"}]},{"caption":{"en":"Highest now: F with 0.63. It is picked.","hi-Latn":"Abhi sabse bada: F, score 0.63. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[33,26,27],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.248,0.6857,0.88,0.1751,0.6272],"range":[0,1],"tones":["good","second","good","good","second","main"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"4","tone":"good"},{"label":"Its score","value":"0.63","tone":"main"}]},{"caption":{"en":"F and E overlap by 0.25. The score of E goes from 0.18 to 0.15.","hi-Latn":"F aur E ka overlap 0.25 hai. E ka score 0.18 se 0.15 par aata hai."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[25,13,26,27],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.248,0.6857,0.88,0.1538,0.6272],"range":[0,1],"tones":["good","second","good","good","bad","main"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"4","tone":"good"},{"label":"Its score","value":"0.63","tone":"main"}]},{"caption":{"en":"Highest now: B with 0.25. It is picked.","hi-Latn":"Abhi sabse bada: B, score 0.25. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[34,28,29],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.248,0.6857,0.88,0.1538,0.6272],"range":[0,1],"tones":["good","main","good","good","second","good"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"5","tone":"good"},{"label":"Its score","value":"0.25","tone":"main"}]},{"caption":{"en":"Highest now: E with 0.15. It is picked.","hi-Latn":"Abhi sabse bada: E, score 0.15. Ise chun liya."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[30,35],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.248,0.6857,0.88,0.1538,0.6272],"range":[0,1],"tones":["good","good","good","good","main","good"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"6","tone":"good"},{"label":"Its score","value":"0.15","tone":"main"}]},{"caption":{"en":"Done: 6 boxes picked, left out: none.","hi-Latn":"Khatam: 6 boxes chune, baahar: koi nahi."},"panels":[{"type":"plot","x":[0,17],"y":[0,10],"marks":[36],"title":{"en":"The scooter stand","hi-Latn":"Scooter stand"}},{"type":"bars","names":["A","B","C","D","E","F"],"values":[0.92,0.248,0.6857,0.88,0.1538,0.6272],"range":[0,1],"tones":["good","good","good","good","good","good"],"title":{"en":"Score now (picked: fixed)","hi-Latn":"Abhi ka score (chuna hua: fixed)"}}],"readouts":[{"label":"Picked","value":"6","tone":"good"},{"label":"Left out","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When overlapping boxes are not dropped but only lose score, why is one sort at the start not enough?",
+    "back": "Every pick changes the scores of the boxes around it, so the order changes too. Find the highest present score again in every round, and let the factors of all picks multiply."
+  },
+  "related": [
+    "ml-boosted-guess-walks-too-far",
+    "ml-short-sentence-unfair-lead",
+    "ml-saree-search-few-shelves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Padosi halka hota hai, gayab nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `mode`, `value`, `floor`, `keep` hain. Phir `n` lines aati hain, har ek mein ek box ke `x1`, `y1`, `x2`, `y2` aur score.",
+      "output_format": "Har case ke liye: ek line mein chune gaye boxes ki ginti, phir har chune gaye box ki ek line jisme uska row number aur likha hua score 6 decimals ke saath ho. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000, the sum of n over all cases ≤ 3000`\n- `0 ≤ x1 < x2 ≤ 1000 and 0 ≤ y1 < y2 ≤ 1000, whole numbers`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `0.01 ≤ value ≤ 2`\n- `0.001 ≤ floor ≤ 1`\n- `1 ≤ keep ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar har score floor se neeche ho to koi box nahi chuna jaata aur sirf line 0 print hoti hai.",
+        "ties": "Sabse bade score se 1e-9 ke andar wale scores barabar hain, aur sabse chhota row number liya jaata hai.",
+        "floating": "Scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle pick ke baad, jo box doosre number par tha kya wo ab bhi doosre number par hai? Sort kab karna hai ye tay karne se pehle teen boxes haath se karke dekho.",
+        "Ek box ko kai chune gaye boxes halka kar sakte hain. Socho ki ek round se agle round tak kya yaad rakhna hai.",
+        "Abhi ke scores ka ek array rakho. Har round uski sabse badi value dhoondhta hai, use likhta hai, us box ke sabse overlaps ek saath nikalta hai aur poore array ko guna karta hai. Chune gaye box ko aisa score do jo phir kabhi na jeete."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bache hue boxes ki list rakho; har round usme sabse achha dhoondhta hai, use nikalta hai aur baaki ko ek ek karke ghatata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Abhi ke scores ek array mein rakho; har round sabse bada leta hai, phir chune gaye box ke overlaps se saare scores ek saath ghatata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein box 1 ka box 0 se overlap aadha hai aur wo 0.8 se 0.4 par aata hai, isliye box 2 usse pehle chuna jaata hai. Case 2 mein overlap 1 hai, aur 0.5 guna exp(-2) ab bhi floor se upar hai."
+            },
+            {
+              "explanation": "Case 1 mein overlap theek 0.5 hai, jo value se upar nahi hai, aur 0.6 floor 0.6 se neeche nahi hai. Case 2 mein har score floor se neeche hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Scooters ke do groups par chhah boxes hain, aur har box ke abhi ke score ka ek bar. Har round mein ek box chuna jaata hai aur uske padosiyon ke bars neeche jaate hain. Tum chunte ho: padosi ko phenkna, score kaatna, ya dheere se ghatana."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab overlap wale boxes phenke nahi jaate, sirf unka score ghatta hai, to shuru ka ek sort kaafi kyun nahi?",
+        "back": "Har pick apne aas paas ke scores badalta hai, isliye order bhi badalta hai. Har round mein abhi ka sabse bada score phir se dhoondho, aur saare picks ke factors guna hone do."
+      }
+    }
+  }
+}

@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-saree-search-few-shelves",
+  "version": 1,
+  "title": "Open a few shelves, miss a few sarees",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vector-search",
+      "retrieval"
+    ],
+    "patterns": [
+      "inverted-file-index",
+      "recall-against-exact"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, rules, numbers and tests; the classic idea is an inverted-file vector index with several probed buckets.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 24
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `c`, `d`, `ops`, then come `c` rows with the centres and `ops` lines with one operation each: `A number vector`, `D number`, `S k probe question` or `R k probe question`. They call `add`, `remove`, `search` and `recall`.",
+  "output_format": "For every `S` one line: the count of distances, then the numbers found, nearest first. For every `R` one line: the recall with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ c ≤ 100`\n- `1 ≤ d ≤ 16`\n- `1 ≤ ops, the sum of ops over all cases ≤ 12000`\n- `at most 2000 operations S and R together, at least one in every case`\n- `1 ≤ number ≤ 1000000000`\n- `1 ≤ k ≤ 100 and 1 ≤ probe ≤ c`\n- `-99 ≤ every coordinate ≤ 99, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "ops",
+      "type": "int",
+      "min": 1,
+      "max": 12000,
+      "note": "the sum over all cases is at most 12000"
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "probe",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "coordinate",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the opened shelves are empty, search finds no number and only the count is printed. In an empty shop the recall is 1.",
+    "ties": "Equal distances are ordered by the smaller saree number, and among shelves by the smaller shelf.",
+    "floating": "The recall is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-place-stays.py"
+      },
+      "expect": "WA",
+      "why": "A saree that is added again keeps its old shelf, although its new vector may belong to another one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-shelves-skipped.py"
+      },
+      "expect": "WA",
+      "why": "Opens the nearest shelves that hold something, but an empty shelf must use up one of the openings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recall-over-k.py"
+      },
+      "expect": "WA",
+      "why": "Divides by k even when the shop holds fewer than k sarees, so a perfect answer looks poor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-centres-are-free.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the sarees that were compared and forgets the distances to the centres."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Leaves equal distances in the order in which the sarees came, not by their number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 7\n0 0\n10 0\nA 7 1 0\nA 3 4 0\nA 5 6 0\nS 2 1 5 0\nR 2 1 5 0\nA 3 9 0\nS 2 2 5 0\n",
+          "expected": "4 3 7\n0.500000\n5 5 3\n",
+          "explanation": "Both centres are 25 away, so shelf 0 is opened: 2 centres and 2 sarees are 4 distances. The true nearest two are 3 and 5, and 5 lies on shelf 1. Later saree 3 moves to shelf 1; it and 7 are both 16 away and 3 is the smaller number."
+        },
+        {
+          "input": "1\n1 1 6\n0\nD 4\nS 3 1 5\nR 3 1 5\nA 4 5\nR 3 1 5\nS 3 1 5\n",
+          "expected": "1\n1.000000\n1.000000\n2 4\n",
+          "explanation": "Removing a missing saree does nothing. In the empty shop only the centre is compared and the recall is 1. With one saree in the shop, finding it is a perfect answer although `k` is 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n0\nS 1 1 0\n",
+          "note": "one search in an empty shop"
+        },
+        {
+          "input": "1\n1 1 2\n3\nA 1 -3\nR 1 1 3\n",
+          "note": "one saree, one recall"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 4\n-99 -99 -99\n99 99 99\nA 1000000000 99 99 99\nA 1 -99 -99 -99\nS 100 1 99 99 99\nS 100 2 -99 -99 -99\n",
+          "note": "the largest coordinates and the largest number"
+        },
+        {
+          "input": "1\n3 1 6\n0\n5\n10\nA 1 0\nA 2 5\nA 3 10\nS 2 3 6\nR 2 3 6\nR 3 1 6\n",
+          "note": "as many shelves opened as there are"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 5\n0\n10\n20\nA 8 1\nA 9 19\nS 1 1 11\nR 1 1 11\nS 1 2 11\n",
+          "note": "the nearest shelf is empty but still counts"
+        },
+        {
+          "input": "1\n1 2 6\n0 0\nA 9 1 0\nA 4 0 1\nA 6 -1 0\nA 2 0 -1\nS 3 1 0 0\nS 4 1 0 0\n",
+          "note": "equal distances: smaller numbers first, whatever came first"
+        },
+        {
+          "input": "1\n2 1 8\n0\n10\nA 5 1\nD 5\nS 1 2 0\nA 5 9\nS 1 1 0\nS 1 1 10\nD 5\nR 1 1 10\n",
+          "note": "a saree goes, comes back on another shelf and goes for good"
+        },
+        {
+          "input": "1\n2 2 4\n3 3\n3 3\nA 1 3 3\nA 2 0 0\nS 5 1 3 3\nR 5 1 9 9\n",
+          "note": "equal centres: the smaller shelf gets everything"
+        },
+        {
+          "input": "1\n2 1 6\n0\n10\nA 1 -9\nA 2 6\nA 3 7\nS 2 1 4\nR 2 1 4\nR 3 1 4\n",
+          "note": "none of the true nearest is on the opened shelf"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          3,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          2,
+          20,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          5,
+          2,
+          25,
+          8,
+          "leave"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          1,
+          3,
+          20,
+          8,
+          "tie"
+        ],
+        [
+          16,
+          25,
+          8,
+          2,
+          40,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          16,
+          12000,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          3,
+          40,
+          16,
+          4000,
+          300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          6,
+          2,
+          60,
+          15,
+          "tie"
+        ],
+        [
+          32,
+          30,
+          8,
+          3,
+          60,
+          15,
+          "leave"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you need to know about a saree number so that a second `add` or a `remove` leaves nothing behind?",
+    "One place for each number is enough: its vector and its present shelf. Which sarees lie on the opened shelves is then a question about one array.",
+    "Keep big arrays for vectors, numbers and shelf, and a dictionary from number to row. A removed saree gets a shelf that is never opened. Opening all shelves gives exactly the whole shop, so one helper serves both `search` and `recall`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(ops * (c + items) * d)",
+      "space": "O(items * d)",
+      "summary": "Keep a plain dictionary of vectors and work out the shelf of every saree again in each question, then sort all of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c * d) an add, O(c * d + items * d) a search",
+      "space": "O(items * d)",
+      "summary": "One row for each number with its vector and shelf; a search marks the opened shelves, takes the rows that lie on them and cuts at the k-th smallest distance before sorting."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Forty sarees as dots around eight shelf centres, and one question. Shelves are opened one after the other from the nearest on, and a second plot shows how many of the five true nearest sarees are found against the distances computed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"place","kind":"choice","label":{"en":"Where the question lies","hi-Latn":"Question kahan hai"},"values":["near a centre","between two","between four"],"start":1}],"marks":[{"type":"segments","pairs":[[5.2,5,5,5.2]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[5.8,1.7],[5.9,3.3],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[6.5,3.8],[3.5,3.9]],"tone":"second"},{"type":"dots","points":[[5,5.2],[4.1,5],[6.2,4.4],[5.9,6.2],[6.4,6.2]],"tone":"good","big":true},{"type":"dots","points":[[2,2],[5,1.8],[8.3,2.2],[1.8,5],[5,5.2],[8,5.3],[3.2,8.2],[7,8.3]],"tone":"third","shape":"square","big":true,"labels":["0","1","2","3","4","5","6","7"]},{"type":"dots","points":[[5.2,5]],"tone":"main","big":true,"labels":["?"]},{"type":"segments","pairs":[[48,0,48,1.1]],"tone":"mute","dashed":true},{"type":"dots","points":[[15,1]],"tone":"main","big":true},{"type":"segments","pairs":[[5.2,5,5,5.2],[5.2,5,8,5.3]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[5.8,1.7],[5.9,3.3],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[8.6,7.8],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[6.5,3.8],[3.5,3.9],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.8,5.2]],"tone":"second"},{"type":"line","points":[[15,1],[19,1]],"tone":"main"},{"type":"dots","points":[[19,1]],"tone":"main","big":true},{"type":"segments","pairs":[[5.2,5,5,5.2],[5.2,5,8,5.3],[5.2,5,5,1.8]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[8.6,7.8],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[5.9,3.3],[4.3,2.4],[5,3.2],[4.2,1.5],[6.5,3.8],[3.5,3.9],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.8,5.2]],"tone":"second"},{"type":"line","points":[[15,1],[19,1],[24,1]],"tone":"main"},{"type":"dots","points":[[24,1]],"tone":"main","big":true},{"type":"segments","pairs":[[5.2,5,5,5.2],[5.2,5,8,5.3],[5.2,5,5,1.8],[5.2,5,1.8,5]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[0.9,2.8],[8.6,7.8],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[5.9,3.3],[4.3,2.4],[5,3.2],[4.2,1.5],[6.5,3.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.8,5.2]],"tone":"second"},{"type":"line","points":[[15,1],[19,1],[24,1],[28,1]],"tone":"main"},{"type":"dots","points":[[28,1]],"tone":"main","big":true},{"type":"segments","pairs":[[5.2,5,5,5.2],[5.2,5,8,5.3],[5.2,5,5,1.8],[5.2,5,1.8,5],[5.2,5,7,8.3]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[0.9,2.8],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[5.9,3.3],[4.3,2.4],[5,3.2],[4.2,1.5],[6.5,3.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"second"},{"type":"line","points":[[15,1],[19,1],[24,1],[28,1],[33,1]],"tone":"main"},{"type":"dots","points":[[33,1]],"tone":"main","big":true},{"type":"segments","pairs":[[5.2,5,5,5.2],[5.2,5,8,5.3],[5.2,5,5,1.8],[5.2,5,1.8,5],[5.2,5,7,8.3],[5.2,5,3.2,8.2]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[0.9,2.8]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[5.9,3.3],[4.3,2.4],[5,3.2],[4.2,1.5],[6.5,3.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"second"},{"type":"line","points":[[15,1],[19,1],[24,1],[28,1],[33,1],[38,1]],"tone":"main"},{"type":"dots","points":[[38,1]],"tone":"main","big":true},{"type":"segments","pairs":[[5.2,5,5,5.2],[5.2,5,8,5.3],[5.2,5,5,1.8],[5.2,5,1.8,5],[5.2,5,7,8.3],[5.2,5,3.2,8.2],[5.2,5,8.3,2.2]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[0.9,2.8]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[5.9,3.3],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"second"},{"type":"line","points":[[15,1],[19,1],[24,1],[28,1],[33,1],[38,1],[42,1]],"tone":"main"},{"type":"dots","points":[[42,1]],"tone":"main","big":true},{"type":"segments","pairs":[[5.2,5,5,5.2],[5.2,5,8,5.3],[5.2,5,5,1.8],[5.2,5,1.8,5],[5.2,5,7,8.3],[5.2,5,3.2,8.2],[5.2,5,8.3,2.2],[5.2,5,2,2]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[5.8,1.7],[5.9,3.3],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"second"},{"type":"line","points":[[15,1],[19,1],[24,1],[28,1],[33,1],[38,1],[42,1],[48,1]],"tone":"main"},{"type":"dots","points":[[48,1]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,1.9,5,1.8]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.2,4.4],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[5.9,3.3]],"tone":"second"},{"type":"dots","points":[[4.2,1.5],[4.3,2.4],[5,3.2]],"tone":"good","big":true},{"type":"dots","points":[[3,3.4],[3.5,3.9]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[3.5,1.9]],"tone":"main","big":true,"labels":["?"]},{"type":"dots","points":[[13,0.6]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,1.9,5,1.8],[3.5,1.9,2,2]],"tone":"second","dashed":true},{"type":"dots","points":[[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.2,4.4],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[5.8,1.7],[5.9,3.3],[0.9,2.8]],"tone":"second"},{"type":"dots","points":[[4.2,1.5],[4.3,2.4],[3,3.4],[5,3.2]],"tone":"good","big":true},{"type":"dots","points":[[3.5,3.9]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[13,0.6],[19,0.8]],"tone":"main"},{"type":"dots","points":[[19,0.8]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,1.9,5,1.8],[3.5,1.9,2,2],[3.5,1.9,1.8,5]],"tone":"second","dashed":true},{"type":"dots","points":[[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[6.2,4.4],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[5.8,1.7],[5.9,3.3],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8]],"tone":"second"},{"type":"line","points":[[13,0.6],[19,0.8],[23,0.8]],"tone":"main"},{"type":"dots","points":[[23,0.8]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,1.9,5,1.8],[3.5,1.9,2,2],[3.5,1.9,1.8,5],[3.5,1.9,5,5.2]],"tone":"second","dashed":true},{"type":"dots","points":[[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[5.8,1.7],[5.9,3.3],[6.5,3.8],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.2,4.4],[5,5.2],[5.9,6.2],[4.1,5],[6.4,6.2]],"tone":"second"},{"type":"dots","points":[[4.2,1.5],[4.3,2.4],[3,3.4],[5,3.2],[3.5,3.9]],"tone":"good","big":true},{"type":"line","points":[[13,0.6],[19,0.8],[23,0.8],[30,1]],"tone":"main"},{"type":"dots","points":[[30,1]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,1.9,5,1.8],[3.5,1.9,2,2],[3.5,1.9,1.8,5],[3.5,1.9,5,5.2],[3.5,1.9,8.3,2.2]],"tone":"second","dashed":true},{"type":"dots","points":[[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[5.8,1.7],[5.9,3.3],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.2,4.4],[5,5.2],[5.9,6.2],[4.1,5],[6.4,6.2]],"tone":"second"},{"type":"line","points":[[13,0.6],[19,0.8],[23,0.8],[30,1],[34,1]],"tone":"main"},{"type":"dots","points":[[34,1]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,1.9,5,1.8],[3.5,1.9,2,2],[3.5,1.9,1.8,5],[3.5,1.9,5,5.2],[3.5,1.9,8.3,2.2],[3.5,1.9,8,5.3]],"tone":"second","dashed":true},{"type":"dots","points":[[8.6,7.8],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[5.8,1.7],[5.9,3.3],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.2,4.4],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.8,5.2],[6.4,6.2]],"tone":"second"},{"type":"line","points":[[13,0.6],[19,0.8],[23,0.8],[30,1],[34,1],[38,1]],"tone":"main"},{"type":"segments","pairs":[[3.5,1.9,5,1.8],[3.5,1.9,2,2],[3.5,1.9,1.8,5],[3.5,1.9,5,5.2],[3.5,1.9,8.3,2.2],[3.5,1.9,8,5.3],[3.5,1.9,3.2,8.2]],"tone":"second","dashed":true},{"type":"dots","points":[[8.6,7.8],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[5.8,1.7],[5.9,3.3],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.2,4.4],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[6.4,6.2]],"tone":"second"},{"type":"line","points":[[13,0.6],[19,0.8],[23,0.8],[30,1],[34,1],[38,1],[43,1]],"tone":"main"},{"type":"dots","points":[[43,1]],"tone":"main","big":true},{"type":"segments","pairs":[[3.5,1.9,5,1.8],[3.5,1.9,2,2],[3.5,1.9,1.8,5],[3.5,1.9,5,5.2],[3.5,1.9,8.3,2.2],[3.5,1.9,8,5.3],[3.5,1.9,3.2,8.2],[3.5,1.9,7,8.3]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[5.8,1.7],[5.9,3.3],[8.7,2.5],[6.7,2.6],[8.2,2],[8.1,2.4],[6.5,3.8],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.2,4.4],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[6.8,4.1],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"second"},{"type":"line","points":[[13,0.6],[19,0.8],[23,0.8],[30,1],[34,1],[38,1],[43,1],[48,1]],"tone":"main"},{"type":"segments","pairs":[[6.5,3.5,8.3,2.2]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[5.8,1.7],[4.3,2.4],[5,3.2],[4.2,1.5],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"mute"},{"type":"dots","points":[[8.7,2.5],[8.2,2],[8.1,2.4]],"tone":"second"},{"type":"dots","points":[[6.7,2.6]],"tone":"good","big":true},{"type":"dots","points":[[6.5,3.8],[5.9,3.3],[6.8,4.1],[6.2,4.4]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[6.5,3.5]],"tone":"main","big":true,"labels":["?"]},{"type":"dots","points":[[12,0.2]],"tone":"main","big":true},{"type":"segments","pairs":[[6.5,3.5,8.3,2.2],[6.5,3.5,5,1.8]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[8.2,2],[8.1,2.4]],"tone":"second"},{"type":"dots","points":[[5.9,3.3],[6.7,2.6]],"tone":"good","big":true},{"type":"dots","points":[[6.5,3.8],[6.8,4.1],[6.2,4.4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[12,0.2],[17,0.4]],"tone":"main"},{"type":"dots","points":[[17,0.4]],"tone":"main","big":true},{"type":"segments","pairs":[[6.5,3.5,8.3,2.2],[6.5,3.5,5,1.8],[6.5,3.5,5,5.2]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[6.9,5.4],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[8.2,2],[8.1,2.4],[3.5,3.9],[5,5.2],[5.9,6.2],[4.1,5],[6.4,6.2]],"tone":"second"},{"type":"dots","points":[[6.5,3.8],[5.9,3.3],[6.7,2.6],[6.2,4.4]],"tone":"good","big":true},{"type":"dots","points":[[6.8,4.1]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[12,0.2],[17,0.4],[24,0.8]],"tone":"main"},{"type":"dots","points":[[24,0.8]],"tone":"main","big":true},{"type":"segments","pairs":[[6.5,3.5,8.3,2.2],[6.5,3.5,5,1.8],[6.5,3.5,5,5.2],[6.5,3.5,8,5.3]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[8.6,7.8],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[5.8,1.7],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[8.2,2],[8.1,2.4],[3.5,3.9],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[9.8,5.3],[8.8,5.2],[6.4,6.2]],"tone":"second"},{"type":"dots","points":[[6.5,3.8],[5.9,3.3],[6.8,4.1],[6.7,2.6],[6.2,4.4]],"tone":"good","big":true},{"type":"line","points":[[12,0.2],[17,0.4],[24,0.8],[28,1]],"tone":"main"},{"type":"segments","pairs":[[6.5,3.5,8.3,2.2],[6.5,3.5,5,1.8],[6.5,3.5,5,5.2],[6.5,3.5,8,5.3],[6.5,3.5,2,2]],"tone":"second","dashed":true},{"type":"dots","points":[[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[8.6,7.8],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[5.8,1.7],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[8.2,2],[8.1,2.4],[0.9,2.8],[3.5,3.9],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[9.8,5.3],[8.8,5.2],[6.4,6.2]],"tone":"second"},{"type":"line","points":[[12,0.2],[17,0.4],[24,0.8],[28,1],[34,1]],"tone":"main"},{"type":"segments","pairs":[[6.5,3.5,8.3,2.2],[6.5,3.5,5,1.8],[6.5,3.5,5,5.2],[6.5,3.5,8,5.3],[6.5,3.5,2,2],[6.5,3.5,7,8.3]],"tone":"second","dashed":true},{"type":"dots","points":[[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[5.8,1.7],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[8.2,2],[8.1,2.4],[0.9,2.8],[3.5,3.9],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[9.8,5.3],[8.6,7.8],[8.8,5.2],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"second"},{"type":"line","points":[[12,0.2],[17,0.4],[24,0.8],[28,1],[34,1],[39,1]],"tone":"main"},{"type":"dots","points":[[39,1]],"tone":"main","big":true},{"type":"segments","pairs":[[6.5,3.5,8.3,2.2],[6.5,3.5,5,1.8],[6.5,3.5,5,5.2],[6.5,3.5,8,5.3],[6.5,3.5,2,2],[6.5,3.5,7,8.3],[6.5,3.5,1.8,5]],"tone":"second","dashed":true},{"type":"dots","points":[[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4]],"tone":"mute"},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[5.8,1.7],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[8.2,2],[8.1,2.4],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[9.8,5.3],[8.6,7.8],[8.8,5.2],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"second"},{"type":"line","points":[[12,0.2],[17,0.4],[24,0.8],[28,1],[34,1],[39,1],[43,1]],"tone":"main"},{"type":"segments","pairs":[[6.5,3.5,8.3,2.2],[6.5,3.5,5,1.8],[6.5,3.5,5,5.2],[6.5,3.5,8,5.3],[6.5,3.5,2,2],[6.5,3.5,7,8.3],[6.5,3.5,1.8,5],[6.5,3.5,3.2,8.2]],"tone":"second","dashed":true},{"type":"dots","points":[[0.3,0.7],[0.6,1.6],[0.2,1.8],[1,2.9],[3,3.4],[5.8,1.7],[4.3,2.4],[5,3.2],[4.2,1.5],[8.7,2.5],[8.2,2],[8.1,2.4],[0.9,2.8],[1.7,6.5],[1.3,6.6],[3.4,4.1],[0.2,3.8],[3.5,3.9],[5,5.2],[5.9,6.2],[4.1,5],[6.9,5.4],[9.8,5.3],[8.6,7.8],[8.8,5.2],[3.3,7.5],[4.3,7.9],[5,7.9],[2.8,7.8],[3.8,8.4],[8.4,7.7],[7.3,9.8],[6.8,8.8],[8.6,8.9],[6.4,6.2]],"tone":"second"},{"type":"line","points":[[12,0.2],[17,0.4],[24,0.8],[28,1],[34,1],[39,1],[43,1],[48,1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Shelf 4 opened, 1 open now: 15 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 4 khuli, ab 1 khuli hain: 15 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[0,1,2,3,4,5],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,7],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"1","tone":"second"},{"label":"Distances","value":"15","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 5 opened, 2 open now: 19 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 5 khuli, ab 2 khuli hain: 19 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[8,9,10,3,4,5],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,11,12],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"2","tone":"second"},{"label":"Distances","value":"19","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 1 opened, 3 open now: 24 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 1 khuli, ab 3 khuli hain: 24 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[13,14,15,3,4,5],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,16,17],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"3","tone":"second"},{"label":"Distances","value":"24","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 3 opened, 4 open now: 28 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 3 khuli, ab 4 khuli hain: 28 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[18,19,20,3,4,5],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,21,22],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"4","tone":"second"},{"label":"Distances","value":"28","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 7 opened, 5 open now: 33 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 7 khuli, ab 5 khuli hain: 33 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[23,24,25,3,4,5],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,26,27],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"5","tone":"second"},{"label":"Distances","value":"33","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 6 opened, 6 open now: 38 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 6 khuli, ab 6 khuli hain: 38 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[28,29,30,3,4,5],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,31,32],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"6","tone":"second"},{"label":"Distances","value":"38","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 2 opened, 7 open now: 42 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 2 khuli, ab 7 khuli hain: 42 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[33,34,35,3,4,5],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,36,37],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"7","tone":"second"},{"label":"Distances","value":"42","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 0 opened, 8 open now: 48 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 0 khuli, ab 8 khuli hain: 48 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[38,39,3,4,5],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,40,41],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"8","tone":"second"},{"label":"Distances","value":"48","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Shelf 1 opened, 1 open now: 13 distances, 3 of the 5 nearest found, 2 missed.","hi-Latn":"Shelf 1 khuli, ab 1 khuli hain: 13 distances, 5 sabse paas mein se 3 mili, 2 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[42,43,44,45,46,4,47],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,48],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"1","tone":"second"},{"label":"Distances","value":"13","tone":"main"},{"label":"Recall","value":"0.6","tone":"bad"}]},{"caption":{"en":"Shelf 0 opened, 2 open now: 19 distances, 4 of the 5 nearest found, 1 missed.","hi-Latn":"Shelf 0 khuli, ab 2 khuli hain: 19 distances, 5 sabse paas mein se 4 mili, 1 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[49,50,51,52,53,4,47],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,54,55],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"2","tone":"second"},{"label":"Distances","value":"19","tone":"main"},{"label":"Recall","value":"0.8","tone":"bad"}]},{"caption":{"en":"Shelf 3 opened, 3 open now: 23 distances, 4 of the 5 nearest found, 1 missed.","hi-Latn":"Shelf 3 khuli, ab 3 khuli hain: 23 distances, 5 sabse paas mein se 4 mili, 1 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[56,57,58,52,53,4,47],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,59,60],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"3","tone":"second"},{"label":"Distances","value":"23","tone":"main"},{"label":"Recall","value":"0.8","tone":"bad"}]},{"caption":{"en":"Shelf 4 opened, 4 open now: 30 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 4 khuli, ab 4 khuli hain: 30 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[61,62,63,64,4,47],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,65,66],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"4","tone":"second"},{"label":"Distances","value":"30","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 2 opened, 5 open now: 34 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 2 khuli, ab 5 khuli hain: 34 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[67,68,69,64,4,47],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,70,71],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"5","tone":"second"},{"label":"Distances","value":"34","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 5 opened, 6 open now: 38 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 5 khuli, ab 6 khuli hain: 38 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[72,73,74,64,4,47],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,75,32],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"6","tone":"second"},{"label":"Distances","value":"38","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 6 opened, 7 open now: 43 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 6 khuli, ab 7 khuli hain: 43 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[76,77,78,64,4,47],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,79,80],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"7","tone":"second"},{"label":"Distances","value":"43","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 7 opened, 8 open now: 48 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 7 khuli, ab 8 khuli hain: 48 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[81,82,64,4,47],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,83,41],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"8","tone":"second"},{"label":"Distances","value":"48","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]}]},{"frames":[{"caption":{"en":"Shelf 2 opened, 1 open now: 12 distances, 1 of the 5 nearest found, 4 missed.","hi-Latn":"Shelf 2 khuli, ab 1 khuli hain: 12 distances, 5 sabse paas mein se 1 mili, 4 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[84,85,86,87,88,4,89],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,90],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"1","tone":"second"},{"label":"Distances","value":"12","tone":"main"},{"label":"Recall","value":"0.2","tone":"bad"}]},{"caption":{"en":"Shelf 1 opened, 2 open now: 17 distances, 2 of the 5 nearest found, 3 missed.","hi-Latn":"Shelf 1 khuli, ab 2 khuli hain: 17 distances, 5 sabse paas mein se 2 mili, 3 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[91,92,93,94,95,4,89],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,96,97],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"2","tone":"second"},{"label":"Distances","value":"17","tone":"main"},{"label":"Recall","value":"0.4","tone":"bad"}]},{"caption":{"en":"Shelf 4 opened, 3 open now: 24 distances, 4 of the 5 nearest found, 1 missed.","hi-Latn":"Shelf 4 khuli, ab 3 khuli hain: 24 distances, 5 sabse paas mein se 4 mili, 1 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[98,99,100,101,102,4,89],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,103,104],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"3","tone":"second"},{"label":"Distances","value":"24","tone":"main"},{"label":"Recall","value":"0.8","tone":"bad"}]},{"caption":{"en":"Shelf 5 opened, 4 open now: 28 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 5 khuli, ab 4 khuli hain: 28 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[105,106,107,108,4,89],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,109,22],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"4","tone":"second"},{"label":"Distances","value":"28","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 0 opened, 5 open now: 34 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 0 khuli, ab 5 khuli hain: 34 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[110,111,112,108,4,89],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,113,71],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"5","tone":"second"},{"label":"Distances","value":"34","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 7 opened, 6 open now: 39 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 7 khuli, ab 6 khuli hain: 39 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[114,115,116,108,4,89],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,117,118],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"6","tone":"second"},{"label":"Distances","value":"39","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 3 opened, 7 open now: 43 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 3 khuli, ab 7 khuli hain: 43 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[119,120,121,108,4,89],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,122,80],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"7","tone":"second"},{"label":"Distances","value":"43","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]},{"caption":{"en":"Shelf 6 opened, 8 open now: 48 distances, 5 of the 5 nearest found, 0 missed.","hi-Latn":"Shelf 6 khuli, ab 8 khuli hain: 48 distances, 5 sabse paas mein se 5 mili, 0 chhooti."},"panels":[{"type":"plot","x":[0,10],"y":[0,10],"marks":[123,124,108,4,89],"equal":true,"title":{"en":"Squares: centres. Cross: missed","hi-Latn":"Square: centres. Cross: chhooti"}},{"type":"plot","x":[0,50],"y":[0,1.1],"marks":[6,125,41],"xLabel":"distances computed","yLabel":"recall"}],"readouts":[{"label":"Shelves open","value":"8","tone":"second"},{"label":"Distances","value":"48","tone":"main"},{"label":"Recall","value":"1.0","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a vector index with buckets save, and how do you measure its price?",
+    "back": "It compares the question with the centres and with the items of a few opened buckets only. The price is the share of the true nearest items it misses: measure recall against a full search on the same data."
+  },
+  "related": [
+    "ml-short-sentence-unfair-lead",
+    "ml-scooter-boxes-scores-fade",
+    "ml-boosted-guess-walks-too-far"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch shelf kholo, kuch saree chhoot jaayengi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `c`, `d`, `ops` hain, phir centres ki `c` rows aur `ops` lines aati hain, har ek mein ek operation: `A number vector`, `D number`, `S k probe question` ya `R k probe question`. Ye `add`, `remove`, `search` aur `recall` ko bulate hain.",
+      "output_format": "Har `S` ke liye ek line: distances ki ginti, phir mile hue numbers, sabse paas wala pehle. Har `R` ke liye ek line: recall 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ c ≤ 100`\n- `1 ≤ d ≤ 16`\n- `1 ≤ ops, the sum of ops over all cases ≤ 12000`\n- `at most 2000 operations S and R together, at least one in every case`\n- `1 ≤ number ≤ 1000000000`\n- `1 ≤ k ≤ 100 and 1 ≤ probe ≤ c`\n- `-99 ≤ every coordinate ≤ 99, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Agar khuli shelves khaali hon to search ko koi number nahi milta aur sirf ginti print hoti hai. Khaali dukaan mein recall 1 hai.",
+        "ties": "Barabar distances chhote saree number se order hoti hain, aur shelves mein chhoti shelf pehle.",
+        "floating": "Recall 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Kisi saree number ke baare mein kya pata hona chahiye taaki doosra `add` ya `remove` peeche kuch na chhode?",
+        "Har number ke liye ek jagah kaafi hai: uska vector aur uski abhi ki shelf. Khuli shelves par kaunsi sarees hain, ye phir ek hi array ka sawaal hai.",
+        "Vectors, numbers aur shelf ke bade arrays rakho, aur number se row tak ek dictionary. Hatayi gayi saree ko aisi shelf do jo kabhi nahi khulti. Saari shelves kholna theek poori dukaan hai, isliye ek hi helper `search` aur `recall` dono ka kaam karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Vectors ki seedhi dictionary rakho aur har question mein har saree ki shelf phir se nikalo, phir sabko sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har number ki ek row, vector aur shelf ke saath; search khuli shelves par nishaan lagata hai, un par padi rows leta hai aur sort se pehle k-th sabse chhoti distance par kaatta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono centres 25 door hain, isliye shelf 0 khulti hai: 2 centres aur 2 sarees, yaani 4 distances. Asli sabse paas wali do 3 aur 5 hain, aur 5 shelf 1 par hai. Baad mein saree 3 shelf 1 par jaati hai; wo aur 7 dono 16 door hain aur 3 chhota number hai."
+            },
+            {
+              "explanation": "Jo saree nahi hai use hatane se kuch nahi hota. Khaali dukaan mein sirf centre se tulna hoti hai aur recall 1 hai. Dukaan mein ek hi saree ho to use pa lena poora sahi jawab hai, chahe `k` 3 ho."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath shelf centres ke aas paas chaalis sarees dots hain, aur ek question hai. Shelves paas se shuru hokar ek ek karke khulti hain, aur doosra plot dikhata hai ki paanch asli sabse paas wali sarees mein se kitni mili, kitni distances lagane par."
+        }
+      ],
+      "revision_card": {
+        "front": "Buckets wala vector index kya bachata hai, aur uski keemat kaise naapte ho?",
+        "back": "Wo question ko sirf centres se aur kuch khule buckets ke items se milata hai. Keemat asli sabse paas wale items ka wo hissa hai jo chhoot jaata hai: usi data par poori search ke saamne recall naapo."
+      }
+    }
+  }
+}
