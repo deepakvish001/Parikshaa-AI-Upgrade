@@ -12,4 +12,4 @@ $$\frac{1}{2}\sum_{i=1}^{n} c_i\,(a_i - v_i)^2$$
 
 The same step keeps the multipliers of a classifier legal while it is trained: they must stay in a box, and their signed sum must stay 0.
 
-`n` can be 40000, so a method that looks at all families again for each possible answer is too slow. A step-by-step method that only comes near the answer must come within `0.000001` for every family.
+`n` can be 40000, so a method whose work grows like $n^2$ is too slow. A step-by-step method that only comes near the answer must come within `0.000001` for every family.

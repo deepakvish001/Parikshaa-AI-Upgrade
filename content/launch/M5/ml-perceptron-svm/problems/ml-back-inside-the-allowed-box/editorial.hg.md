@@ -23,13 +23,13 @@ Case 1 mein 0.5 ka ek zor balance bana deta hai. Weight 0.5 wala lene wala weigh
 - Weights ginte hain: jise kam bura lagta hai wo zyada badalta hai.
 - Taraazu diya aur liya dono ginta hai, isliye har taraf ko zyada se zyada $B / 2$ milta hai.
 
-> **Note:** Sabse achhe jawab par do parivaaron ke beech koi chhota len-den fayda nahi deta. Isliye jo parivaar limit par nahi hain, wo sab ek hi zor $c_i (v_i - a_i)\,y_i = u$ mehsoos karte hain.
+> **Note:** Sabse achhe jawab par do parivaaron ke beech koi chhota len-den fayda nahi deta. Isliye jo parivaar limit par nahi hain, wo sab ek hi zor $c_i (v_i - a_i) \cdot y_i = u$ mehsoos karte hain.
 
 ## Hal tak pahuncho
 
 ### Example 1: do dene wale, ek lene wala, aur chhota taraazu
 
-Dene ki ichchha 4 aur 2, lene ki 6, saare weights 1, limits 10, $B$ 8 hai. Balance pehle se hai: 6 = 6, par taraazu par 12 hai. Isliye har taraf ka sum 4 hona chahiye. Dene wale 1 1 kam hokar 3 aur 1 hote hain, lene wala 2 kam hokar 4.
+Dene ki ichchha 4 aur 2, lene ki 6, saare weights 1, limits 10, $B$ 8 hai. Balance pehle se hai: 6 = 6, par taraazu par 12 hai. Isliye har taraf ka sum 4 hona chahiye. Har dene wala 1 kam deta hai, yaani 3 aur 1, lene wala 2 kam hokar 4.
 
 **Kyun ye example?** Dono taraf alag zor chahiye, 1 aur 2, isliye sabke liye ek zor se kaam nahi chalta.
 

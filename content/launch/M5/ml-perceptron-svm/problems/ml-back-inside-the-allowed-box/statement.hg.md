@@ -12,4 +12,4 @@ $$\frac{1}{2}\sum_{i=1}^{n} c_i\,(a_i - v_i)^2$$
 
 Yahi step training ke waqt classifier ke multipliers ko niyam mein rakhta hai: unhe ek box mein rehna hota hai, aur unka sign wala sum 0 rehna chahiye.
 
-`n` 40000 ho sakta hai, isliye jo tareeka har possible jawab ke liye saare parivaar dobara dekhe, wo bahut dheema hai. Jo tareeka step by step sirf jawab ke paas pahunchta hai, use har parivaar ke liye `0.000001` ke andar aana hoga.
+`n` 40000 ho sakta hai, isliye jis tareeke ka kaam $n^2$ ki tarah badhe, wo bahut dheema hai. Jo tareeka step by step sirf jawab ke paas pahunchta hai, use har parivaar ke liye `0.000001` ke andar aana hoga.

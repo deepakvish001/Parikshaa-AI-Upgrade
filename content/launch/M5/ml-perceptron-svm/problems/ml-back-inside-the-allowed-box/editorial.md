@@ -23,7 +23,7 @@ One push of 0.5 balances case 1. A taker with weight 0.5 gives way twice as far 
 - Weights count: who minds less changes more.
 - The scale counts given and taken grain, so each side gets $B / 2$ at most.
 
-> **Note:** At the best answer no small trade between two families helps. So all families that are not at a limit feel the same push $c_i (v_i - a_i)\,y_i = u$.
+> **Note:** At the best answer no small trade between two families helps. So all families that are not at a limit feel the same push $c_i (v_i - a_i) \cdot y_i = u$.
 
 ## Coming Up With The Solution
 

@@ -4,7 +4,7 @@ $$P(w) = \frac{1}{2}\,\|w\|^2 + \sum_{i=1}^{n} C_i \max(0,\ 1 - y_i\,(w \cdot x_
 
 Iske peeche ek doosri problem hai. Usme har row ka ek number $a_i$ hai, jahan $0 \le a_i \le C_i$, aur use ye **bada** chahiye
 
-$$D(a) = \sum_{i=1}^{n} a_i - \frac{1}{2}\,\|w(a)\|^2 \quad \text{with} \quad w(a) = \sum_{i=1}^{n} a_i\, y_i\, x_i$$
+$$D(a) = \sum_{i=1}^{n} a_i - \frac{1}{2}\,\|w(a)\|^2 \quad \text{jahan} \quad w(a) = \sum_{i=1}^{n} a_i\, y_i\, x_i$$
 
 Har allowed $a$ aur har $w$ ke liye $D(a)$ kabhi $P(w)$ se upar nahi hota. Isliye sabse kam cost in dono ke beech hai, aur inki doori batati hai ki ab aur kitna bach sakta hai.
 

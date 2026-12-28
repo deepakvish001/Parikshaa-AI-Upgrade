@@ -1,4 +1,4 @@
-**Find the bug.** A fruit seller learns to tell sweet mangoes (`1`) from sour ones (`-1`) by a few whole numbers of each mango. A rule has weights $w$ and a bias $b$, all 0 at the start. The mangoes are shown in the order of the rows, and the whole list is shown `passes` times. For each shown mango:
+**Find the bug.** A fruit seller learns to tell sweet mangoes (`1`) from sour ones (`-1`) by a few whole numbers of each mango. Let $x$ be the numbers of one mango and $y$ its label. A rule has weights $w$, one for each number, and a bias $b$, all 0 at the start; $w \cdot x$ is the sum of weight times number. The mangoes are shown in the order of the rows, and the whole list is shown `passes` times. For each shown mango:
 
 - if $y\,(w \cdot x + b) \le 0$ the guess is a mistake, and then $w_{\text{new}} = w + y\,x$ and $b_{\text{new}} = b + y$;
 - otherwise $w$ and $b$ stay as they are.
