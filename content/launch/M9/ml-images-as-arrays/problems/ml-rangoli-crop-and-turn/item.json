@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rangoli-crop-and-turn",
+  "version": 1,
+  "title": "Get the rangoli photo ready",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 980,
+  "tags": {
+    "topics": [
+      "numpy",
+      "images",
+      "arrays"
+    ],
+    "patterns": [
+      "slicing",
+      "rot90",
+      "flip",
+      "padding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are cropping, flipping, rotating and padding an image array.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "An image is an array",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W C s`, where `s` is the number of steps. Then come `H` lines, one for each row, with `W * C` numbers: pixel after pixel, all channels of a pixel together. Then come `s` lines, one for each step: `crop top left h w`, `mirror`, `turn k` or `pad p v`.",
+  "output_format": "For every case first the shape of the final photo, `H W C`. Then one line for each of its rows with `W * C` numbers, in the same order as in the input.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 150, C is 1 or 3`\n- `the sum of H · W · C over all cases ≤ 60000`\n- `0 ≤ s ≤ 8`\n- `-9 ≤ k ≤ 9, 0 ≤ p ≤ 5, and all p of one case add up to at most 10`\n- `v and every photo number are from 0 to 255`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 5,
+      "note": "all p of one case add up to at most 10"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no steps the photo comes back as it is. A photo always has at least one pixel."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Calls np.rot90 with k as it is, but that function turns against the clock."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-length-taken-as-end.py"
+      },
+      "expect": "FAIL",
+      "why": "Uses the height and width of the crop box as the end of the slice, which is only right when the box starts at 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mirror-upside-down.py"
+      },
+      "expect": "WA",
+      "why": "Reverses the rows, which swaps top and bottom and not left and right."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 1 2\n1 2 3\n4 5 6\nturn 1\ncrop 0 1 2 1\n1 2 3 2\n10 20 30 40 50 60\nmirror\npad 1 0\n",
+          "expected": "2 1 1\n1\n2\n3 4 3\n0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 40 50 60 10 20 30 0 0 0\n0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "explanation": "Turned clockwise, the first photo has the rows 4 1, 5 2 and 6 3; the crop keeps column 1 of the first two rows. In the second photo the two pixels change places, but the three numbers of a pixel stay in order."
+        },
+        {
+          "input": "2\n2 3 1 2\n1 2 3\n4 5 6\ncrop 0 1 2 1\nturn 1\n2 2 1 1\n7 8\n9 5\nturn -1\n",
+          "expected": "1 2 1\n5 2\n2 2 1\n8 5\n7 9\n",
+          "explanation": "The same two steps as before in the other order give another photo: the crop leaves the column 2, 5, and the turn lays it down as 5 2. In case 2 the photo turns against the clock, so the right column 8, 5 becomes the top row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0\n42\n",
+          "note": "one pixel, no steps"
+        },
+        {
+          "input": "1\n1 1 3 4\n1 2 3\nmirror\nturn 3\ncrop 0 0 1 1\npad 1 9\n",
+          "note": "one colour pixel, every kind of step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 4\n5 6\npad 5 255\nturn 9\npad 5 0\nturn -9\n",
+          "note": "the largest frame and the largest turns"
+        },
+        {
+          "input": "4\n1 3 1 1\n1 2 3\nturn 0\n1 3 1 1\n1 2 3\nturn 4\n1 3 1 1\n1 2 3\nturn -8\n1 3 1 1\n1 2 3\npad 0 7\n",
+          "note": "turns that change nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 1 1\n1 2 3\n4 5 6\nturn 1\n2 3 1 1\n1 2 3\n4 5 6\nturn -1\n",
+          "note": "one quarter each way on a photo that is not square"
+        },
+        {
+          "input": "1\n4 5 1 1\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n16 17 18 19 20\ncrop 2 3 2 2\n",
+          "note": "a crop that touches the lower right corner"
+        },
+        {
+          "input": "1\n4 4 1 2\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\ncrop 1 1 3 3\ncrop 1 0 1 2\n",
+          "note": "the second crop counts inside the first one"
+        },
+        {
+          "input": "2\n2 2 3 2\n1 2 3 4 5 6\n7 8 9 10 11 12\nmirror\nturn 1\n2 2 3 2\n1 2 3 4 5 6\n7 8 9 10 11 12\nturn 1\nmirror\n",
+          "note": "mirror then turn is not turn then mirror"
+        },
+        {
+          "input": "1\n3 3 3 3\n1 2 3 4 5 6 7 8 9\n11 12 13 14 15 16 17 18 19\n21 22 23 24 25 26 27 28 29\nturn 1\nmirror\ncrop 0 1 3 2\n",
+          "note": "a colour photo with 3 rows, 3 columns and 3 channels"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "turns"
+        ],
+        [
+          13,
+          30,
+          6,
+          "crops"
+        ],
+        [
+          14,
+          20,
+          6,
+          "long"
+        ],
+        [
+          15,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150,
+          "full"
+        ],
+        [
+          22,
+          1,
+          140,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          "turns"
+        ],
+        [
+          32,
+          60,
+          12,
+          "crops"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the steps one at a time and keep the current photo in one variable. For each kind ask: which axis does it touch, rows (0) or columns (1)?",
+    "A crop is a slice on both axes, and a slice needs the end, not the length. A mirror reads the columns backwards. A frame is a bigger array filled with `v`, with the photo put in its middle.",
+    "NumPy has `np.rot90`, but look up which way it turns, and tell it that only the first two axes take part. Then test it on a photo of 1 row and 3 columns."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sHWC)",
+      "space": "O(HWC)",
+      "summary": "Keep the photo as a list of rows of pixels and build a new list pixel by pixel for every step; a turn is done as one to three single clockwise turns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sHWC)",
+      "space": "O(HWC)",
+      "summary": "Each step is one array operation on axes 0 and 1: a slice, a reversed column axis, np.rot90 with the sign changed, or a copy into a bigger filled array."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small tile pattern on squared paper, shaped like a flag with one red corner tile. Each step cuts, mirrors or turns it, with the old place drawn faintly. Choices change the order of the steps and the number of quarter turns.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of the steps","hi-Latn":"Steps ka order"},"values":["crop-turn-mirror","turn-crop-mirror","mirror-crop-turn"],"start":0},{"id":"turns","kind":"slider","label":{"en":"Quarter turns","hi-Latn":"Quarter turns"},"values":["1","2","3"],"start":0}],"marks":[{"type":"rects","boxes":[[0,3,6,7]],"tone":"mute"},{"type":"rects","boxes":[[1,6,2,7],[2,6,3,7],[3,6,4,7],[0,5,1,6],[3,5,4,6],[0,4,1,5],[1,4,2,5],[2,4,3,5],[0,3,1,4]],"tone":"second"},{"type":"rects","boxes":[[3,4,4,5],[5,3,6,4]],"tone":"third"},{"type":"rects","boxes":[[0,6,1,7]],"tone":"bad"},{"type":"segments","pairs":[[0,7,3,7],[3,7,3,4],[3,4,0,4],[0,4,0,7]],"tone":"main"},{"type":"rects","boxes":[[0,4,3,7]],"tone":"mute"},{"type":"rects","boxes":[[1,6,2,7],[2,6,3,7],[0,5,1,6],[0,4,1,5],[1,4,2,5],[2,4,3,5]],"tone":"second"},{"type":"rects","boxes":[[0,6,1,7],[1,6,2,7],[0,5,1,6],[2,5,3,6],[0,4,1,5],[2,4,3,5]],"tone":"second"},{"type":"rects","boxes":[[2,6,3,7]],"tone":"bad"},{"type":"rects","boxes":[[1,6,2,7],[2,6,3,7],[0,5,1,6],[2,5,3,6],[0,4,1,5],[2,4,3,5]],"tone":"second"},{"type":"rects","boxes":[[0,6,1,7],[1,6,2,7],[2,6,3,7],[2,5,3,6],[0,4,1,5],[1,4,2,5]],"tone":"second"},{"type":"rects","boxes":[[2,4,3,5]],"tone":"bad"},{"type":"rects","boxes":[[0,6,1,7],[1,6,2,7],[2,6,3,7],[0,5,1,6],[1,4,2,5],[2,4,3,5]],"tone":"second"},{"type":"rects","boxes":[[0,4,1,5]],"tone":"bad"},{"type":"rects","boxes":[[0,6,1,7],[2,6,3,7],[0,5,1,6],[2,5,3,6],[1,4,2,5],[2,4,3,5]],"tone":"second"},{"type":"rects","boxes":[[0,6,1,7],[2,6,3,7],[0,5,1,6],[2,5,3,6],[0,4,1,5],[1,4,2,5]],"tone":"second"},{"type":"rects","boxes":[[0,1,4,7]],"tone":"mute"},{"type":"rects","boxes":[[0,6,1,7],[1,6,2,7],[2,6,3,7],[1,5,2,6],[3,5,4,6],[1,4,2,5],[3,4,4,5],[2,3,3,4],[3,3,4,4]],"tone":"second"},{"type":"rects","boxes":[[1,3,2,4],[0,1,1,2]],"tone":"third"},{"type":"rects","boxes":[[3,6,4,7]],"tone":"bad"},{"type":"rects","boxes":[[0,6,1,7],[1,6,2,7],[2,6,3,7],[1,5,2,6],[1,4,2,5]],"tone":"second"},{"type":"rects","boxes":[[5,6,6,7],[3,5,4,6],[4,5,5,6],[5,5,6,6],[2,4,3,5],[5,4,6,5],[2,3,3,4],[3,3,4,4],[4,3,5,4]],"tone":"second"},{"type":"rects","boxes":[[0,6,1,7],[2,5,3,6]],"tone":"third"},{"type":"rects","boxes":[[5,3,6,4]],"tone":"bad"},{"type":"rects","boxes":[[2,4,3,5]],"tone":"second"},{"type":"rects","boxes":[[0,4,1,5]],"tone":"second"},{"type":"rects","boxes":[[2,6,3,7],[0,5,1,6]],"tone":"third"},{"type":"rects","boxes":[[0,4,1,5],[1,4,2,5],[0,3,1,4],[2,3,3,4],[0,2,1,3],[2,2,3,3],[1,1,2,2],[2,1,3,2],[3,1,4,2]],"tone":"second"},{"type":"rects","boxes":[[3,6,4,7],[2,4,3,5]],"tone":"third"},{"type":"rects","boxes":[[0,1,1,2]],"tone":"bad"},{"type":"rects","boxes":[[0,4,1,5],[1,4,2,5]],"tone":"second"},{"type":"rects","boxes":[[2,4,3,5]],"tone":"third"},{"type":"rects","boxes":[[1,4,2,5],[2,4,3,5]],"tone":"second"},{"type":"rects","boxes":[[0,4,1,5]],"tone":"third"},{"type":"rects","boxes":[[2,6,3,7],[3,6,4,7],[4,6,5,7],[2,5,3,6],[5,5,6,6],[3,4,4,5],[4,4,5,5],[5,4,6,5],[5,3,6,4]],"tone":"second"},{"type":"rects","boxes":[[2,4,3,5],[0,3,1,4]],"tone":"third"},{"type":"rects","boxes":[[5,6,6,7]],"tone":"bad"},{"type":"rects","boxes":[[2,6,3,7],[2,5,3,6]],"tone":"second"},{"type":"rects","boxes":[[0,5,1,6],[0,4,1,5]],"tone":"second"},{"type":"rects","boxes":[[0,6,1,7]],"tone":"third"},{"type":"rects","boxes":[[0,6,1,7],[1,6,2,7]],"tone":"second"},{"type":"rects","boxes":[[2,6,3,7]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,6,3],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Turn: 1 quarter turn clockwise. The size is now 3 x 3.","hi-Latn":"Turn: 1 quarter turn clockwise. Size ab 3 x 3 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,6,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,7,8],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"0, 2","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,7,8],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,9,3],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,6,3],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Turn: 2 quarter turns clockwise. The size is now 3 x 3.","hi-Latn":"Turn: 2 quarter turns clockwise. Size ab 3 x 3 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,6,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,10,11],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"2, 2","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,10,11],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,12,13],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"2, 0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,6,3],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Turn: 3 quarter turns clockwise. The size is now 3 x 3.","hi-Latn":"Turn: 3 quarter turns clockwise. Size ab 3 x 3 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,6,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,14,13],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"2, 0","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,14,13],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,15,11],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"2, 2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Turn: 1 quarter turn clockwise. The size is now 6 x 4.","hi-Latn":"Turn: 1 quarter turn clockwise. Size ab 6 x 4 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[16,17,18,19],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"6 x 4","tone":"main"},{"label":"Red tile","value":"0, 3","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[16,17,18,19,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,20],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,20],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,20],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Turn: 2 quarter turns clockwise. The size is now 4 x 6.","hi-Latn":"Turn: 2 quarter turns clockwise. Size ab 4 x 6 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,21,22,23],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"3, 5","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,21,22,23,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,24,22],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,24,22],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,25,26],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Turn: 3 quarter turns clockwise. The size is now 6 x 4.","hi-Latn":"Turn: 3 quarter turns clockwise. Size ab 6 x 4 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[16,27,28,29],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"6 x 4","tone":"main"},{"label":"Red tile","value":"5, 0","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[16,27,28,29,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,30,31],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,30,31],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,32,33],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,34,35,36],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 5","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,34,35,36,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,37,31],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]},{"caption":{"en":"Turn: 1 quarter turn clockwise. The size is now 3 x 3.","hi-Latn":"Turn: 1 quarter turn clockwise. Size ab 3 x 3 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,37,31],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,32,33],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,34,35,36],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 5","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,34,35,36,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,37,31],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]},{"caption":{"en":"Turn: 2 quarter turns clockwise. The size is now 3 x 3.","hi-Latn":"Turn: 2 quarter turns clockwise. Size ab 3 x 3 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,37,31],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,38,39],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The photo has 4 rows and 6 columns. The red tile sits at row 0, column 0.","hi-Latn":"Photo mein 4 rows aur 6 columns hain. Laal tile row 0, column 0 par hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Start","hi-Latn":"Shuruaat"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 0","tone":"bad"}]},{"caption":{"en":"Mirror: every row is read backwards, so left and right change places.","hi-Latn":"Mirror: har row ulti padhi jaati hai, isliye left aur right badal jaate hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,1,2,3],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,34,35,36],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"4 x 6","tone":"main"},{"label":"Red tile","value":"0, 5","tone":"bad"}]},{"caption":{"en":"Crop: only 3 rows and 3 columns from the upper left corner stay.","hi-Latn":"Crop: upar baayein kone se sirf 3 rows aur 3 columns bachte hain."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[0,34,35,36,4],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,37,31],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]},{"caption":{"en":"Turn: 3 quarter turns clockwise. The size is now 3 x 3.","hi-Latn":"Turn: 3 quarter turns clockwise. Size ab 3 x 3 hai."},"panels":[{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,37,31],"xLabel":"column","equal":true,"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"plot","x":[0,7],"y":[0,7],"marks":[5,40,41],"xLabel":"column","equal":true,"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Size","value":"3 x 3","tone":"main"},{"label":"Red tile","value":"cut off","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do crop, mirror and a clockwise quarter turn look on an array `(H, W, C)`?",
+    "back": "Crop: `a[top:top+h, left:left+w]`. Mirror: `a[:, ::-1]`. Clockwise turn: `np.rot90(a, -1)`, because `np.rot90` turns against the clock."
+  },
+  "related": [
+    "ml-photo-strip-to-grid",
+    "ml-grey-copy-for-xerox"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangoli ki photo taiyaar karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `H W C s` line se shuru hota hai, jahan `s` steps ki ginti hai. Phir `H` lines hain, har row ke liye ek, jisme `W * C` numbers hain: ek ke baad ek pixel, har pixel ke saare channels saath. Phir `s` lines hain, har step ke liye ek: `crop top left h w`, `mirror`, `turn k` ya `pad p v`.",
+      "output_format": "Har case ke liye pehle aakhri photo ki shape, `H W C`. Phir uski har row ke liye ek line, jisme `W * C` numbers hain, input wale order mein hi.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 150, C is 1 or 3`\n- `the sum of H · W · C over all cases ≤ 60000`\n- `0 ≤ s ≤ 8`\n- `-9 ≤ k ≤ 9, 0 ≤ p ≤ 5, and all p of one case add up to at most 10`\n- `v and every photo number are from 0 to 255`",
+      "statement_rules": {
+        "output_when_empty": "Koi step na ho to photo waise hi wapas aati hai. Photo mein kam se kam ek pixel hamesha hota hai."
+      },
+      "hints": [
+        "Steps ko ek ek karke lo aur abhi ki photo ko ek variable mein rakho. Har step ke liye poochho: ye kaunse axis ko chhoota hai, rows (0) ya columns (1)?",
+        "Crop dono axes par slice hai, aur slice ko end chahiye, length nahi. Mirror columns ko ulta padhta hai. Frame `v` se bhara ek bada array hai jiske beech mein photo rakhi jaati hai.",
+        "NumPy mein `np.rot90` hai, par dekho ki wo kis taraf ghumata hai, aur use batao ki sirf pehle do axes hisse lete hain. Phir use 1 row aur 3 columns ki photo par test karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Photo ko pixels ki rows ki list mein rakho aur har step ke liye pixel by pixel nayi list banao; turn ko ek se teen akele clockwise turns ki tarah karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step axes 0 aur 1 par ek array operation hai: slice, ulta column axis, sign badal kar np.rot90, ya bade bhare hue array mein copy."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Clockwise ghumne par pehli photo ki rows 4 1, 5 2 aur 6 3 hain; crop pehli do rows ka column 1 rakhta hai. Doosri photo mein dono pixels jagah badalte hain, par ek pixel ke teen numbers apne order mein rehte hain."
+            },
+            {
+              "explanation": "Wahi do steps ulte order mein doosri photo dete hain: crop se column 2, 5 bachta hai, aur turn use 5 2 ki tarah lita deta hai. Case 2 mein photo ghadi ki ulti disha mein ghoomti hai, isliye daayein ka column 8, 5 sabse upar ki row banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaukor khaanon par tiles ka ek chhota pattern, jhande jaisa, jiske ek kone par laal tile hai. Har step use kaatta, mirror karta ya ghumata hai, aur purani jagah halki dikhti hai. Choices se steps ka order aur quarter turns badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "`(H, W, C)` array par crop, mirror aur ek clockwise quarter turn kaise likhte hain?",
+        "back": "Crop: `a[top:top+h, left:left+w]`. Mirror: `a[:, ::-1]`. Clockwise turn: `np.rot90(a, -1)`, kyunki `np.rot90` ghadi ki ulti disha mein ghumata hai."
+      }
+    }
+  }
+}

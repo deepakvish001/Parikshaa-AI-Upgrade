@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-photo-strip-to-grid",
+  "version": 1,
+  "title": "One long strip becomes a photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "images",
+      "arrays"
+    ],
+    "patterns": [
+      "reshape",
+      "mean-over-axes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the row by row layout of an image in memory.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "An image is an array",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines. The first has `H`, `W`, `m`, `row` and `col`: the size of the photo, the length of the strip, and the pixel to print. The second has the `m` numbers of the strip.",
+  "output_format": "Three lines for every case: the shape of `grid` as `H W C`; the `C` means with 6 decimals; the `C` numbers of the pixel `grid[row, col]`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 50000`\n- `C is 1, 3 or 4, and m = H · W · C`\n- `the sum of m over all cases ≤ 200000`\n- `0 ≤ row < H, 0 ≤ col < W`\n- `every number of the strip is from 0 to 255`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "the sum over all cases is at most 200000"
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": 0,
+      "max": 49999
+    },
+    {
+      "name": "col",
+      "type": "int",
+      "min": 0,
+      "max": 49999
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A photo always has at least one pixel.",
+    "floating": "The means are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-channels-as-three-sheets.py"
+      },
+      "expect": "WA",
+      "why": "Reads the strip as one whole sheet of red, then green, then blue, but the camera sends the channels of a pixel together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-width-before-height.py"
+      },
+      "expect": "FAIL",
+      "why": "Folds the strip as (W, H, C), so the rows and columns of every photo that is not square are mixed up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-in-small-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Adds the channel values in uint8, where the sum starts again from 0 after 255."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2 6 0 1\n200 40 10 100 60 30\n3 2 6 1 1\n5 10 15 20 25 45\n",
+          "expected": "1 2 3\n150.000000 50.000000 20.000000\n100 60 30\n3 2 1\n20.000000\n20\n",
+          "explanation": "Case 1 has 2 pixels and 6 numbers, so 3 channels: the red mean is (200 + 100) / 2 = 150. Case 2 has 6 pixels and 6 numbers, so it is grey; row 1 holds 15 and 20, and column 1 is 20."
+        },
+        {
+          "input": "1\n2 3 18 1 0\n255 0 0 0 255 0 0 0 255 10 20 30 0 0 0 255 255 255\n",
+          "expected": "2 3 3\n86.666667 88.333333 90.000000\n10 20 30\n",
+          "explanation": "The first 9 numbers are row 0: a red, a green and a blue pixel. Row 1 starts with the pixel 10, 20, 30. The red values add up to 255 + 10 + 255 = 520, and 520 / 6 is 86.666667."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 0\n0\n",
+          "note": "one black grey pixel"
+        },
+        {
+          "input": "1\n1 1 3 0 0\n7 80 255\n",
+          "note": "one colour pixel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 16 1 1\n255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255\n",
+          "note": "four channels, all at the largest value"
+        },
+        {
+          "input": "2\n1 5 15 0 4\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n5 1 15 4 0\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n",
+          "note": "one row, then one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 6 1 0\n10 20 30 40 50 60\n2 1 6 1 0\n10 20 30 40 50 60\n",
+          "note": "three columns of grey are not one colour column"
+        },
+        {
+          "input": "4\n3 4 12 2 1\n1 2 3 4 5 6 7 8 9 10 11 12\n4 3 12 2 1\n1 2 3 4 5 6 7 8 9 10 11 12\n2 2 12 0 1\n1 2 3 4 5 6 7 8 9 10 11 12\n1 3 12 0 2\n1 2 3 4 5 6 7 8 9 10 11 12\n",
+          "note": "twelve numbers folded in four ways"
+        },
+        {
+          "input": "2\n2 2 12 0 1\n9 8 7 6 5 4 3 2 1 0 11 12\n2 4 8 1 0\n9 8 7 6 5 4 3 2\n",
+          "note": "a square photo hides swapped rows and columns, a long one does not"
+        },
+        {
+          "input": "1\n3 2 18 2 0\n0 255 100 0 255 101 0 255 102 0 255 103 0 255 104 0 255 105\n",
+          "note": "one channel is empty, one is full"
+        },
+        {
+          "input": "1\n2 3 24 1 2\n10 20 30 255 40 50 60 255 70 80 90 255 11 21 31 255 41 51 61 255 71 81 91 255\n",
+          "note": "four channels, the last one always solid"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          "tint"
+        ],
+        [
+          14,
+          40,
+          5,
+          "bright"
+        ],
+        [
+          15,
+          60,
+          3,
+          "tint"
+        ],
+        [
+          16,
+          20,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200000,
+          "full"
+        ],
+        [
+          22,
+          4,
+          50000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "tall"
+        ],
+        [
+          32,
+          1,
+          50000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The strip holds `C` numbers for each of the `H * W` pixels. What do you get when you divide its length by the number of pixels?",
+    "`reshape` folds an array into a new shape without changing the order. It fills the last index fastest: first all channels of a pixel, then the next column, then the next row.",
+    "That is exactly the order the camera sends. For the means, ask NumPy for the mean over the rows and the columns, axes 0 and 1, so that only the channels stay."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(HWC)",
+      "space": "O(HWC)",
+      "summary": "Walk through rows, columns and channels with three loops, take the next number of the strip each time and add it to its channel's sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(HWC)",
+      "space": "O(HWC)",
+      "summary": "Divide the length by the number of pixels to get C, reshape the strip to (H, W, C), and take the mean over the first two axes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A strip of twelve numbers above and a photo of pixels below. In each step the next number of the strip lights up and lands in its row, column and channel. A choice folds the same strip into photos of other shapes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"shape","kind":"choice","label":{"en":"Photo shape H x W x C","hi-Latn":"Photo ki shape H x W x C"},"values":["2 x 2 x 3","3 x 4 x 1","4 x 3 x 1"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Number 0 of the strip is 210. It goes to row 0, column 0, as the red value.","hi-Latn":"Strip ka number 0 hai 210. Wo row 0, column 0 mein red value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210",null],[null,null]],"tones":[["main",null],[null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 1 of the strip is 60. It goes to row 0, column 0, as the green value.","hi-Latn":"Strip ka number 1 hai 60. Wo row 0, column 0 mein green value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,"main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60",null],[null,null]],"tones":[["main",null],[null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"0"},{"label":"Channel","value":"1","tone":"main"}]},{"caption":{"en":"Number 2 of the strip is 20. It goes to row 0, column 0, as the blue value.","hi-Latn":"Strip ka number 2 hai 20. Wo row 0, column 0 mein blue value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,"main","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20",null],[null,null]],"tones":[["main",null],[null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"0"},{"label":"Channel","value":"2","tone":"main"}]},{"caption":{"en":"Number 3 of the strip is 250. It goes to row 0, column 1, as the red value.","hi-Latn":"Strip ka number 3 hai 250. Wo row 0, column 1 mein red value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,"main","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250"],[null,null]],"tones":[[null,"main"],[null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 4 of the strip is 180. It goes to row 0, column 1, as the green value.","hi-Latn":"Strip ka number 4 hai 180. Wo row 0, column 1 mein green value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,"main","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250 180"],[null,null]],"tones":[[null,"main"],[null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"1"},{"label":"Channel","value":"1","tone":"main"}]},{"caption":{"en":"Number 5 of the strip is 40. It goes to row 0, column 1, as the blue value.","hi-Latn":"Strip ka number 5 hai 40. Wo row 0, column 1 mein blue value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,"main","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250 180 40"],[null,null]],"tones":[[null,"main"],[null,null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"1"},{"label":"Channel","value":"2","tone":"main"}]},{"caption":{"en":"Number 6 of the strip is 30. It goes to row 1, column 0, as the red value.","hi-Latn":"Strip ka number 6 hai 30. Wo row 1, column 0 mein red value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,"main","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250 180 40"],["30",null]],"tones":[[null,null],["main",null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 7 of the strip is 120. It goes to row 1, column 0, as the green value.","hi-Latn":"Strip ka number 7 hai 120. Wo row 1, column 0 mein green value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,"main","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250 180 40"],["30 120",null]],"tones":[[null,null],["main",null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"0"},{"label":"Channel","value":"1","tone":"main"}]},{"caption":{"en":"Number 8 of the strip is 70. It goes to row 1, column 0, as the blue value.","hi-Latn":"Strip ka number 8 hai 70. Wo row 1, column 0 mein blue value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,"main","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250 180 40"],["30 120 70",null]],"tones":[[null,null],["main",null]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"0"},{"label":"Channel","value":"2","tone":"main"}]},{"caption":{"en":"Number 9 of the strip is 90. It goes to row 1, column 1, as the red value.","hi-Latn":"Strip ka number 9 hai 90. Wo row 1, column 1 mein red value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,"main","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250 180 40"],["30 120 70","90"]],"tones":[[null,null],[null,"main"]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 10 of the strip is 160. It goes to row 1, column 1, as the green value.","hi-Latn":"Strip ka number 10 hai 160. Wo row 1, column 1 mein green value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,null,"main","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250 180 40"],["30 120 70","90 160"]],"tones":[[null,null],[null,"main"]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"1"},{"label":"Channel","value":"1","tone":"main"}]},{"caption":{"en":"Number 11 of the strip is 230. It goes to row 1, column 1, as the blue value.","hi-Latn":"Strip ka number 11 hai 230. Wo row 1, column 1 mein blue value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,"main"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210 60 20","250 180 40"],["30 120 70","90 160 230"]],"tones":[[null,null],[null,"main"]],"rowNames":["row 0","row 1"],"colNames":["col 0","col 1"],"title":{"en":"The photo, 2 x 2 x 3","hi-Latn":"Photo, 2 x 2 x 3"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"1"},{"label":"Channel","value":"2","tone":"main"}]}]},{"frames":[{"caption":{"en":"Number 0 of the strip is 210. It goes to row 0, column 0, as the grey value.","hi-Latn":"Strip ka number 0 hai 210. Wo row 0, column 0 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210",null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 1 of the strip is 60. It goes to row 0, column 1, as the grey value.","hi-Latn":"Strip ka number 1 hai 60. Wo row 0, column 1 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,"main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60",null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 2 of the strip is 20. It goes to row 0, column 2, as the grey value.","hi-Latn":"Strip ka number 2 hai 20. Wo row 0, column 2 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,"main","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20",null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"2"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 3 of the strip is 250. It goes to row 0, column 3, as the grey value.","hi-Latn":"Strip ka number 3 hai 250. Wo row 0, column 3 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,"main","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"3"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 4 of the strip is 180. It goes to row 1, column 0, as the grey value.","hi-Latn":"Strip ka number 4 hai 180. Wo row 1, column 0 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,"main","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],["180",null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 5 of the strip is 40. It goes to row 1, column 1, as the grey value.","hi-Latn":"Strip ka number 5 hai 40. Wo row 1, column 1 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,"main","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],["180","40",null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 6 of the strip is 30. It goes to row 1, column 2, as the grey value.","hi-Latn":"Strip ka number 6 hai 30. Wo row 1, column 2 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,"main","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],["180","40","30",null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"2"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 7 of the strip is 120. It goes to row 1, column 3, as the grey value.","hi-Latn":"Strip ka number 7 hai 120. Wo row 1, column 3 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,"main","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],["180","40","30","120"],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"3"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 8 of the strip is 70. It goes to row 2, column 0, as the grey value.","hi-Latn":"Strip ka number 8 hai 70. Wo row 2, column 0 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,"main","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],["180","40","30","120"],["70",null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"2"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 9 of the strip is 90. It goes to row 2, column 1, as the grey value.","hi-Latn":"Strip ka number 9 hai 90. Wo row 2, column 1 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,"main","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],["180","40","30","120"],["70","90",null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"2"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 10 of the strip is 160. It goes to row 2, column 2, as the grey value.","hi-Latn":"Strip ka number 10 hai 160. Wo row 2, column 2 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,null,"main","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],["180","40","30","120"],["70","90","160",null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"2"},{"label":"Column","value":"2"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 11 of the strip is 230. It goes to row 2, column 3, as the grey value.","hi-Latn":"Strip ka number 11 hai 230. Wo row 2, column 3 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,"main"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20","250"],["180","40","30","120"],["70","90","160","230"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"rowNames":["row 0","row 1","row 2"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"The photo, 3 x 4 x 1","hi-Latn":"Photo, 3 x 4 x 1"}}],"readouts":[{"label":"Row","value":"2"},{"label":"Column","value":"3"},{"label":"Channel","value":"0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Number 0 of the strip is 210. It goes to row 0, column 0, as the grey value.","hi-Latn":"Strip ka number 0 hai 210. Wo row 0, column 0 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210",null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["main",null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 1 of the strip is 60. It goes to row 0, column 1, as the grey value.","hi-Latn":"Strip ka number 1 hai 60. Wo row 0, column 1 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,"main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60",null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"main",null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 2 of the strip is 20. It goes to row 0, column 2, as the grey value.","hi-Latn":"Strip ka number 2 hai 20. Wo row 0, column 2 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,"main","mute","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,"main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"0"},{"label":"Column","value":"2"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 3 of the strip is 250. It goes to row 1, column 0, as the grey value.","hi-Latn":"Strip ka number 3 hai 250. Wo row 1, column 0 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,"main","mute","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250",null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],["main",null,null],[null,null,null],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 4 of the strip is 180. It goes to row 1, column 1, as the grey value.","hi-Latn":"Strip ka number 4 hai 180. Wo row 1, column 1 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,"main","mute","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250","180",null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,"main",null],[null,null,null],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 5 of the strip is 40. It goes to row 1, column 2, as the grey value.","hi-Latn":"Strip ka number 5 hai 40. Wo row 1, column 2 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,"main","mute","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250","180","40"],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,"main"],[null,null,null],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"1"},{"label":"Column","value":"2"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 6 of the strip is 30. It goes to row 2, column 0, as the grey value.","hi-Latn":"Strip ka number 6 hai 30. Wo row 2, column 0 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,"main","mute","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250","180","40"],["30",null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],["main",null,null],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"2"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 7 of the strip is 120. It goes to row 2, column 1, as the grey value.","hi-Latn":"Strip ka number 7 hai 120. Wo row 2, column 1 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,"main","mute","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250","180","40"],["30","120",null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,"main",null],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"2"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 8 of the strip is 70. It goes to row 2, column 2, as the grey value.","hi-Latn":"Strip ka number 8 hai 70. Wo row 2, column 2 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,"main","mute","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250","180","40"],["30","120","70"],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,"main"],[null,null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"2"},{"label":"Column","value":"2"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 9 of the strip is 90. It goes to row 3, column 0, as the grey value.","hi-Latn":"Strip ka number 9 hai 90. Wo row 3, column 0 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,"main","mute","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250","180","40"],["30","120","70"],["90",null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main",null,null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"3"},{"label":"Column","value":"0"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 10 of the strip is 160. It goes to row 3, column 1, as the grey value.","hi-Latn":"Strip ka number 10 hai 160. Wo row 3, column 1 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,null,"main","mute"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250","180","40"],["30","120","70"],["90","160",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,"main",null]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"3"},{"label":"Column","value":"1"},{"label":"Channel","value":"0","tone":"main"}]},{"caption":{"en":"Number 11 of the strip is 230. It goes to row 3, column 2, as the grey value.","hi-Latn":"Strip ka number 11 hai 230. Wo row 3, column 2 mein grey value ban kar jaata hai."},"panels":[{"type":"cells","rows":[[210,60,20,250,180,40,30,120,70,90,160,230]],"tones":[[null,null,null,null,null,null,null,null,null,null,null,"main"]],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"The strip","hi-Latn":"Strip"}},{"type":"cells","rows":[["210","60","20"],["250","180","40"],["30","120","70"],["90","160","230"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,"main"]],"rowNames":["row 0","row 1","row 2","row 3"],"colNames":["col 0","col 1","col 2"],"title":{"en":"The photo, 4 x 3 x 1","hi-Latn":"Photo, 4 x 3 x 1"}}],"readouts":[{"label":"Row","value":"3"},{"label":"Column","value":"2"},{"label":"Channel","value":"0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A strip R, G, B, R, G, B, ... holds a photo row by row. How do you get the photo array?",
+    "back": "Reshape it to `(H, W, C)`. The last index moves fastest, so the channels come last. The mean of each channel is the mean over axes 0 and 1."
+  },
+  "related": [
+    "ml-grey-copy-for-xerox",
+    "ml-rangoli-crop-and-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek lambi patti se photo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain. Pehli mein `H`, `W`, `m`, `row` aur `col` hain: photo ka size, strip ki length, aur wo pixel jo print hoga. Doosri mein strip ke `m` numbers hain.",
+      "output_format": "Har case ke liye teen lines: `grid` ki shape `H W C` ke roop mein; `C` means 6 decimals ke saath; pixel `grid[row, col]` ke `C` numbers. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 50000`\n- `C is 1, 3 or 4, and m = H · W · C`\n- `the sum of m over all cases ≤ 200000`\n- `0 ≤ row < H, 0 ≤ col < W`\n- `every number of the strip is from 0 to 255`",
+      "statement_rules": {
+        "output_when_empty": "Photo mein kam se kam ek pixel hamesha hota hai.",
+        "floating": "Means 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Strip mein `H * W` pixels mein se har ek ke `C` numbers hain. Uski length ko pixels ki ginti se divide karo to kya milta hai?",
+        "`reshape` array ko nayi shape mein mod deta hai, order badle bina. Wo aakhri index ko sabse tez bharta hai: pehle ek pixel ke saare channels, phir agla column, phir agli row.",
+        "Camera bilkul isi order mein bhejta hai. Means ke liye NumPy se rows aur columns par, yaani axes 0 aur 1 par, mean maango, taaki sirf channels bachen."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows, columns aur channels par teen loops chalao, har baar strip ka agla number lo aur use uske channel ke sum mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Length ko pixels ki ginti se divide karke C nikalo, strip ko (H, W, C) mein reshape karo, aur pehle do axes par mean lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein 2 pixels aur 6 numbers hain, yaani 3 channels: red ka mean (200 + 100) / 2 = 150 hai. Case 2 mein 6 pixels aur 6 numbers hain, isliye wo grey hai; row 1 mein 15 aur 20 hain, aur column 1 par 20 hai."
+            },
+            {
+              "explanation": "Pehle 9 numbers row 0 hain: ek red, ek green aur ek blue pixel. Row 1 pixel 10, 20, 30 se shuru hoti hai. Red values ka sum 255 + 10 + 255 = 520 hai, aur 520 / 6 = 86.666667."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar barah numbers ki strip hai aur neeche pixels ki photo. Har step mein strip ka agla number chamakta hai aur apni row, column aur channel mein jaata hai. Ek choice usi strip ko doosri shape ki photo mein modti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Strip R, G, B, R, G, B, ... mein photo row by row rakhi hai. Photo ka array kaise milega?",
+        "back": "Use `(H, W, C)` mein reshape karo. Aakhri index sabse tez chalta hai, isliye channels aakhir mein aate hain. Har channel ka mean axes 0 aur 1 par mean hai."
+      }
+    }
+  }
+}

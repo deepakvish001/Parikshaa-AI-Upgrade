@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-grey-copy-for-xerox",
+  "version": 1,
+  "title": "A grey copy for the xerox shop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 880,
+  "tags": {
+    "topics": [
+      "numpy",
+      "images",
+      "arrays"
+    ],
+    "patterns": [
+      "weighted-sum",
+      "last-axis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a weighted sum of the colour channels.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "An image is an array",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W C`; `C` is 3 for a colour photo and 1 for a grey one. The next line has the three weights. Then come `H` lines, one for each row of the photo, with `W * C` numbers: pixel after pixel, and in a colour photo red, green, blue for each pixel.",
+  "output_format": "For every case `H` lines with `W` grey values each, with 4 decimals. A difference up to `0.000001` is accepted, so do not round inside your function.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 40000`\n- `the sum of H · W over all cases ≤ 40000`\n- `C is 1 or 3`\n- `every photo number is from 0 to 255`\n- `each weight is from 0 to 1 with 4 decimals, and the three add up to 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of H times W over all cases is at most 40000"
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A photo always has at least one pixel.",
+    "floating": "The values are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-average.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain mean of red, green and blue and forgets the weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blue-comes-first.py"
+      },
+      "expect": "WA",
+      "why": "Gives the red weight to blue and the blue weight to red, as if the photo were stored blue first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-decimals.py"
+      },
+      "expect": "WA",
+      "why": "Puts the grey values back into uint8, which throws the decimals away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 2 3\n0.2500 0.6500 0.1000\n200 100 40 0 255 10\n2 2 1\n0.2500 0.6500 0.1000\n12 200\n0 77\n",
+          "expected": "119.0000 166.7500\n12.0000 200.0000\n0.0000 77.0000\n",
+          "explanation": "The first pixel gives 0.25 · 200 + 0.65 · 100 + 0.1 · 40 = 50 + 65 + 4 = 119, the second 0 + 165.75 + 1 = 166.75. The second photo is grey already, so its numbers stay."
+        },
+        {
+          "input": "1\n3 1 3\n0.5000 0.3000 0.2000\n255 255 255\n10 20 30\n0 0 255\n",
+          "expected": "255.0000\n17.0000\n51.0000\n",
+          "explanation": "White stays 255, because the weights add up to 1. The second pixel is 5 + 6 + 6 = 17. Pure blue is only 0.2 · 255 = 51, quite dark."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 3\n0.2000 0.7000 0.1000\n10 100 200\n",
+          "note": "one colour pixel"
+        },
+        {
+          "input": "1\n1 1 1\n0.2000 0.7000 0.1000\n99\n",
+          "note": "one grey pixel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 3\n0.3333 0.3333 0.3334\n0 0 0 255 255 255\n",
+          "note": "black and white"
+        },
+        {
+          "input": "3\n1 1 3\n1.0000 0.0000 0.0000\n11 22 33\n1 1 3\n0.0000 1.0000 0.0000\n11 22 33\n1 1 3\n0.0000 0.0000 1.0000\n11 22 33\n",
+          "note": "all the weight on one colour, in turn"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1\n0.5000 0.4000 0.1000\n10 20 30\n40 50 60\n",
+          "note": "a grey photo with 3 columns is not a colour photo"
+        },
+        {
+          "input": "1\n3 3 3\n0.6000 0.3000 0.1000\n1 2 3 4 5 6 7 8 9\n10 20 30 40 50 60 70 80 90\n100 0 0 0 100 0 0 0 100\n",
+          "note": "a colour photo with 3 rows and 3 columns: three axes of the same length"
+        },
+        {
+          "input": "1\n1 3 3\n0.2126 0.7152 0.0722\n255 0 0 0 255 0 0 0 255\n",
+          "note": "pure colours are not equally bright"
+        },
+        {
+          "input": "1\n2 1 3\n0.1000 0.8000 0.1000\n50 200 50\n200 50 200\n",
+          "note": "red equals blue, so only green tells"
+        },
+        {
+          "input": "1\n1 3 3\n0.1234 0.4321 0.4445\n1 1 2 254 253 251 7 77 177\n",
+          "note": "values that end in many decimals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "colour"
+        ],
+        [
+          13,
+          30,
+          5,
+          "grey"
+        ],
+        [
+          14,
+          30,
+          4,
+          "one"
+        ],
+        [
+          15,
+          30,
+          5,
+          "eye"
+        ],
+        [
+          16,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          2,
+          20000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          39999,
+          "long"
+        ],
+        [
+          32,
+          60,
+          25,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out one pixel by hand first: three products and one sum. Which axis of the array does that sum run along?",
+    "`photo[:, :, 0]` is the red number of every pixel, an array of shape `(H, W)`. You can multiply a whole such array by one weight.",
+    "Add the three weighted sheets, red, green and blue. For the grey case look at `photo.ndim`, the number of axes, before you touch a third axis."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(HW)",
+      "space": "O(HW)",
+      "summary": "Visit every pixel with two loops and work out its three products and their sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(HW)",
+      "space": "O(HW)",
+      "summary": "If the photo has two axes, return it as floats; else multiply its last axis by the weights and add, one matrix product for all pixels."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three circles hold the red, green and blue numbers of one pixel, with arrows that carry the weights to a grey circle. Beside them a bar grows part by part to the grey value. Choices change the pixel and the weights.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pixel","kind":"choice","label":{"en":"Pixel","hi-Latn":"Pixel"},"values":["leaf","marigold","sky"],"start":0},{"id":"weights","kind":"choice","label":{"en":"Weights","hi-Latn":"Weights"},"values":["all equal","like the eye","red only"],"start":1}],"marks":[{"type":"rects","boxes":[[0.3,0,0.7,13.6]],"tone":"bad"},{"type":"segments","pairs":[[0.1,13.6,0.9,13.6]],"tone":"main"},{"type":"rects","boxes":[[0.3,13.6,0.7,66.4]],"tone":"good"},{"type":"segments","pairs":[[0.1,66.4,0.9,66.4]],"tone":"main"},{"type":"rects","boxes":[[0.3,66.4,0.7,82.9]],"tone":"second"},{"type":"segments","pairs":[[0.1,82.9,0.9,82.9]],"tone":"main"},{"type":"rects","boxes":[[0.3,0,0.7,12]],"tone":"bad"},{"type":"segments","pairs":[[0.1,12,0.9,12]],"tone":"main"},{"type":"rects","boxes":[[0.3,12,0.7,106.4]],"tone":"good"},{"type":"segments","pairs":[[0.1,106.4,0.9,106.4]],"tone":"main"},{"type":"rects","boxes":[[0.3,106.4,0.7,111.9]],"tone":"second"},{"type":"segments","pairs":[[0.1,111.9,0.9,111.9]],"tone":"main"},{"type":"rects","boxes":[[0.3,0,0.7,40]],"tone":"bad"},{"type":"segments","pairs":[[0.1,40,0.9,40]],"tone":"main"},{"type":"rects","boxes":[[0.3,0,0.7,85]],"tone":"bad"},{"type":"segments","pairs":[[0.1,85,0.9,85]],"tone":"main"},{"type":"rects","boxes":[[0.3,85,0.7,141.1]],"tone":"good"},{"type":"segments","pairs":[[0.1,141.1,0.9,141.1]],"tone":"main"},{"type":"rects","boxes":[[0.3,141.1,0.7,147.7]],"tone":"second"},{"type":"segments","pairs":[[0.1,147.7,0.9,147.7]],"tone":"main"},{"type":"rects","boxes":[[0.3,0,0.7,75]],"tone":"bad"},{"type":"segments","pairs":[[0.1,75,0.9,75]],"tone":"main"},{"type":"rects","boxes":[[0.3,75,0.7,175.3]],"tone":"good"},{"type":"segments","pairs":[[0.1,175.3,0.9,175.3]],"tone":"main"},{"type":"rects","boxes":[[0.3,175.3,0.7,177.5]],"tone":"second"},{"type":"segments","pairs":[[0.1,177.5,0.9,177.5]],"tone":"main"},{"type":"rects","boxes":[[0.3,0,0.7,250]],"tone":"bad"},{"type":"segments","pairs":[[0.1,250,0.9,250]],"tone":"main"},{"type":"rects","boxes":[[0.3,0,0.7,30.6]],"tone":"bad"},{"type":"segments","pairs":[[0.1,30.6,0.9,30.6]],"tone":"main"},{"type":"rects","boxes":[[0.3,30.6,0.7,86.7]],"tone":"good"},{"type":"segments","pairs":[[0.1,86.7,0.9,86.7]],"tone":"main"},{"type":"rects","boxes":[[0.3,86.7,0.7,165.9]],"tone":"second"},{"type":"segments","pairs":[[0.1,165.9,0.9,165.9]],"tone":"main"},{"type":"rects","boxes":[[0.3,0,0.7,27]],"tone":"bad"},{"type":"segments","pairs":[[0.1,27,0.9,27]],"tone":"main"},{"type":"rects","boxes":[[0.3,27,0.7,127.3]],"tone":"good"},{"type":"segments","pairs":[[0.1,127.3,0.9,127.3]],"tone":"main"},{"type":"rects","boxes":[[0.3,127.3,0.7,153.7]],"tone":"second"},{"type":"segments","pairs":[[0.1,153.7,0.9,153.7]],"tone":"main"},{"type":"rects","boxes":[[0.3,0,0.7,90]],"tone":"bad"},{"type":"segments","pairs":[[0.1,90,0.9,90]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Red: 40 x 0.34 = 13.6. The sum so far is 13.6.","hi-Latn":"Red: 40 x 0.34 = 13.6. Ab tak ka sum 13.6 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"13.6","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"bad"},{"from":"c1","to":"g","text":"x 0.33","tone":"mute"},{"from":"c2","to":"g","text":"x 0.33","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[0,1],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"13.6","tone":"main"}]},{"caption":{"en":"Green: 160 x 0.33 = 52.8. The sum so far is 66.4.","hi-Latn":"Green: 160 x 0.33 = 52.8. Ab tak ka sum 66.4 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"66.4","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"mute"},{"from":"c1","to":"g","text":"x 0.33","tone":"good"},{"from":"c2","to":"g","text":"x 0.33","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[0,2,3],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"66.4","tone":"main"}]},{"caption":{"en":"Blue: 50 x 0.33 = 16.5. The sum so far is 82.9.","hi-Latn":"Blue: 50 x 0.33 = 16.5. Ab tak ka sum 82.9 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"82.9","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"mute"},{"from":"c1","to":"g","text":"x 0.33","tone":"mute"},{"from":"c2","to":"g","text":"x 0.33","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[0,2,4,5],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"82.9","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 82.9 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 82.9 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"82.9","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"bad"},{"from":"c1","to":"g","text":"x 0.33","tone":"good"},{"from":"c2","to":"g","text":"x 0.33","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[0,2,4,5],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"82.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Red: 40 x 0.30 = 12.0. The sum so far is 12.0.","hi-Latn":"Red: 40 x 0.30 = 12.0. Ab tak ka sum 12.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"12.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"bad"},{"from":"c1","to":"g","text":"x 0.59","tone":"mute"},{"from":"c2","to":"g","text":"x 0.11","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[6,7],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"12.0","tone":"main"}]},{"caption":{"en":"Green: 160 x 0.59 = 94.4. The sum so far is 106.4.","hi-Latn":"Green: 160 x 0.59 = 94.4. Ab tak ka sum 106.4 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"106.4","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"mute"},{"from":"c1","to":"g","text":"x 0.59","tone":"good"},{"from":"c2","to":"g","text":"x 0.11","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[6,8,9],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"106.4","tone":"main"}]},{"caption":{"en":"Blue: 50 x 0.11 = 5.5. The sum so far is 111.9.","hi-Latn":"Blue: 50 x 0.11 = 5.5. Ab tak ka sum 111.9 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"111.9","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"mute"},{"from":"c1","to":"g","text":"x 0.59","tone":"mute"},{"from":"c2","to":"g","text":"x 0.11","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[6,8,10,11],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"111.9","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 111.9 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 111.9 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"111.9","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"bad"},{"from":"c1","to":"g","text":"x 0.59","tone":"good"},{"from":"c2","to":"g","text":"x 0.11","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[6,8,10,11],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"111.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Red: 40 x 1.00 = 40.0. The sum so far is 40.0.","hi-Latn":"Red: 40 x 1.00 = 40.0. Ab tak ka sum 40.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"40.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"bad"},{"from":"c1","to":"g","text":"x 0.00","tone":"mute"},{"from":"c2","to":"g","text":"x 0.00","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[12,13],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"40.0","tone":"main"}]},{"caption":{"en":"Green: 160 x 0.00 = 0.0. The sum so far is 40.0.","hi-Latn":"Green: 160 x 0.00 = 0.0. Ab tak ka sum 40.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"40.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"mute"},{"from":"c1","to":"g","text":"x 0.00","tone":"good"},{"from":"c2","to":"g","text":"x 0.00","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[12,13],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"40.0","tone":"main"}]},{"caption":{"en":"Blue: 50 x 0.00 = 0.0. The sum so far is 40.0.","hi-Latn":"Blue: 50 x 0.00 = 0.0. Ab tak ka sum 40.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"40.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"mute"},{"from":"c1","to":"g","text":"x 0.00","tone":"mute"},{"from":"c2","to":"g","text":"x 0.00","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[12,13],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"40.0","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 40.0 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 40.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 40","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 160","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 50","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"40.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"bad"},{"from":"c1","to":"g","text":"x 0.00","tone":"good"},{"from":"c2","to":"g","text":"x 0.00","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[12,13],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"40.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Red: 250 x 0.34 = 85.0. The sum so far is 85.0.","hi-Latn":"Red: 250 x 0.34 = 85.0. Ab tak ka sum 85.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"85.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"bad"},{"from":"c1","to":"g","text":"x 0.33","tone":"mute"},{"from":"c2","to":"g","text":"x 0.33","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[14,15],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"85.0","tone":"main"}]},{"caption":{"en":"Green: 170 x 0.33 = 56.1. The sum so far is 141.1.","hi-Latn":"Green: 170 x 0.33 = 56.1. Ab tak ka sum 141.1 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"141.1","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"mute"},{"from":"c1","to":"g","text":"x 0.33","tone":"good"},{"from":"c2","to":"g","text":"x 0.33","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[14,16,17],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"141.1","tone":"main"}]},{"caption":{"en":"Blue: 20 x 0.33 = 6.6. The sum so far is 147.7.","hi-Latn":"Blue: 20 x 0.33 = 6.6. Ab tak ka sum 147.7 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"147.7","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"mute"},{"from":"c1","to":"g","text":"x 0.33","tone":"mute"},{"from":"c2","to":"g","text":"x 0.33","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[14,16,18,19],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"147.7","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 147.7 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 147.7 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"147.7","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"bad"},{"from":"c1","to":"g","text":"x 0.33","tone":"good"},{"from":"c2","to":"g","text":"x 0.33","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[14,16,18,19],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"147.7","tone":"main"}]}]},{"frames":[{"caption":{"en":"Red: 250 x 0.30 = 75.0. The sum so far is 75.0.","hi-Latn":"Red: 250 x 0.30 = 75.0. Ab tak ka sum 75.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"75.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"bad"},{"from":"c1","to":"g","text":"x 0.59","tone":"mute"},{"from":"c2","to":"g","text":"x 0.11","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[20,21],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"75.0","tone":"main"}]},{"caption":{"en":"Green: 170 x 0.59 = 100.3. The sum so far is 175.3.","hi-Latn":"Green: 170 x 0.59 = 100.3. Ab tak ka sum 175.3 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"175.3","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"mute"},{"from":"c1","to":"g","text":"x 0.59","tone":"good"},{"from":"c2","to":"g","text":"x 0.11","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[20,22,23],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"175.3","tone":"main"}]},{"caption":{"en":"Blue: 20 x 0.11 = 2.2. The sum so far is 177.5.","hi-Latn":"Blue: 20 x 0.11 = 2.2. Ab tak ka sum 177.5 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"177.5","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"mute"},{"from":"c1","to":"g","text":"x 0.59","tone":"mute"},{"from":"c2","to":"g","text":"x 0.11","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[20,22,24,25],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"177.5","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 177.5 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 177.5 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"177.5","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"bad"},{"from":"c1","to":"g","text":"x 0.59","tone":"good"},{"from":"c2","to":"g","text":"x 0.11","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[20,22,24,25],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"177.5","tone":"main"}]}]},{"frames":[{"caption":{"en":"Red: 250 x 1.00 = 250.0. The sum so far is 250.0.","hi-Latn":"Red: 250 x 1.00 = 250.0. Ab tak ka sum 250.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"250.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"bad"},{"from":"c1","to":"g","text":"x 0.00","tone":"mute"},{"from":"c2","to":"g","text":"x 0.00","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[26,27],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"250.0","tone":"main"}]},{"caption":{"en":"Green: 170 x 0.00 = 0.0. The sum so far is 250.0.","hi-Latn":"Green: 170 x 0.00 = 0.0. Ab tak ka sum 250.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"250.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"mute"},{"from":"c1","to":"g","text":"x 0.00","tone":"good"},{"from":"c2","to":"g","text":"x 0.00","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[26,27],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"250.0","tone":"main"}]},{"caption":{"en":"Blue: 20 x 0.00 = 0.0. The sum so far is 250.0.","hi-Latn":"Blue: 20 x 0.00 = 0.0. Ab tak ka sum 250.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"250.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"mute"},{"from":"c1","to":"g","text":"x 0.00","tone":"mute"},{"from":"c2","to":"g","text":"x 0.00","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[26,27],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"250.0","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 250.0 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 250.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 250","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 20","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"250.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"bad"},{"from":"c1","to":"g","text":"x 0.00","tone":"good"},{"from":"c2","to":"g","text":"x 0.00","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[26,27],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"250.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Red: 90 x 0.34 = 30.6. The sum so far is 30.6.","hi-Latn":"Red: 90 x 0.34 = 30.6. Ab tak ka sum 30.6 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"30.6","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"bad"},{"from":"c1","to":"g","text":"x 0.33","tone":"mute"},{"from":"c2","to":"g","text":"x 0.33","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[28,29],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"30.6","tone":"main"}]},{"caption":{"en":"Green: 170 x 0.33 = 56.1. The sum so far is 86.7.","hi-Latn":"Green: 170 x 0.33 = 56.1. Ab tak ka sum 86.7 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"86.7","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"mute"},{"from":"c1","to":"g","text":"x 0.33","tone":"good"},{"from":"c2","to":"g","text":"x 0.33","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[28,30,31],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"86.7","tone":"main"}]},{"caption":{"en":"Blue: 240 x 0.33 = 79.2. The sum so far is 165.9.","hi-Latn":"Blue: 240 x 0.33 = 79.2. Ab tak ka sum 165.9 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"165.9","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"mute"},{"from":"c1","to":"g","text":"x 0.33","tone":"mute"},{"from":"c2","to":"g","text":"x 0.33","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[28,30,32,33],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"165.9","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 165.9 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 165.9 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"165.9","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.34","tone":"bad"},{"from":"c1","to":"g","text":"x 0.33","tone":"good"},{"from":"c2","to":"g","text":"x 0.33","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[28,30,32,33],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"165.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"Red: 90 x 0.30 = 27.0. The sum so far is 27.0.","hi-Latn":"Red: 90 x 0.30 = 27.0. Ab tak ka sum 27.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"27.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"bad"},{"from":"c1","to":"g","text":"x 0.59","tone":"mute"},{"from":"c2","to":"g","text":"x 0.11","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[34,35],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"27.0","tone":"main"}]},{"caption":{"en":"Green: 170 x 0.59 = 100.3. The sum so far is 127.3.","hi-Latn":"Green: 170 x 0.59 = 100.3. Ab tak ka sum 127.3 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"127.3","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"mute"},{"from":"c1","to":"g","text":"x 0.59","tone":"good"},{"from":"c2","to":"g","text":"x 0.11","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[34,36,37],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"127.3","tone":"main"}]},{"caption":{"en":"Blue: 240 x 0.11 = 26.4. The sum so far is 153.7.","hi-Latn":"Blue: 240 x 0.11 = 26.4. Ab tak ka sum 153.7 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"153.7","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"mute"},{"from":"c1","to":"g","text":"x 0.59","tone":"mute"},{"from":"c2","to":"g","text":"x 0.11","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[34,36,38,39],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"153.7","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 153.7 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 153.7 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"153.7","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 0.30","tone":"bad"},{"from":"c1","to":"g","text":"x 0.59","tone":"good"},{"from":"c2","to":"g","text":"x 0.11","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[34,36,38,39],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"153.7","tone":"main"}]}]},{"frames":[{"caption":{"en":"Red: 90 x 1.00 = 90.0. The sum so far is 90.0.","hi-Latn":"Red: 90 x 1.00 = 90.0. Ab tak ka sum 90.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"mute"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"90.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"bad"},{"from":"c1","to":"g","text":"x 0.00","tone":"mute"},{"from":"c2","to":"g","text":"x 0.00","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[40,41],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"90.0","tone":"main"}]},{"caption":{"en":"Green: 170 x 0.00 = 0.0. The sum so far is 90.0.","hi-Latn":"Green: 170 x 0.00 = 0.0. Ab tak ka sum 90.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"mute"},{"id":"g","x":0.85,"y":0.5,"text":"90.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"mute"},{"from":"c1","to":"g","text":"x 0.00","tone":"good"},{"from":"c2","to":"g","text":"x 0.00","tone":"mute"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[40,41],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"90.0","tone":"main"}]},{"caption":{"en":"Blue: 240 x 0.00 = 0.0. The sum so far is 90.0.","hi-Latn":"Blue: 240 x 0.00 = 0.0. Ab tak ka sum 90.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"90.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"mute"},{"from":"c1","to":"g","text":"x 0.00","tone":"mute"},{"from":"c2","to":"g","text":"x 0.00","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[40,41],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"90.0","tone":"main"}]},{"caption":{"en":"Three numbers became one: this pixel is 90.0 in the grey copy.","hi-Latn":"Teen numbers se ek number bana: grey copy mein ye pixel 90.0 hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.14,"y":0.15,"text":"red 90","tone":"bad"},{"id":"c1","x":0.14,"y":0.5,"text":"green 170","tone":"good"},{"id":"c2","x":0.14,"y":0.85,"text":"blue 240","tone":"second"},{"id":"g","x":0.85,"y":0.5,"text":"90.0","tone":"main"}],"edges":[{"from":"c0","to":"g","text":"x 1.00","tone":"bad"},{"from":"c1","to":"g","text":"x 0.00","tone":"good"},{"from":"c2","to":"g","text":"x 0.00","tone":"second"}]},{"type":"plot","x":[0,1],"y":[0,255],"marks":[40,41],"yLabel":"grey value","title":{"en":"The parts, one on top of the other","hi-Latn":"Hisse, ek ke upar ek"}}],"readouts":[{"label":"Grey so far","value":"90.0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a colour photo of shape `(H, W, 3)` become a grey one of shape `(H, W)`?",
+    "back": "Each pixel becomes a weighted sum of its red, green and blue: a sum along the last axis. Green gets the largest weight, because the eye sees it brightest."
+  },
+  "related": [
+    "ml-photo-strip-to-grid",
+    "ml-rangoli-crop-and-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Xerox dukaan ke liye grey copy",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `H W C` line se shuru hota hai; colour photo ke liye `C` 3 hai aur grey ke liye 1. Agli line mein teen weights hain. Phir `H` lines hain, photo ki har row ke liye ek, jisme `W * C` numbers hain: ek ke baad ek pixel, aur colour photo mein har pixel ke red, green, blue.",
+      "output_format": "Har case ke liye `H` lines, har ek mein `W` grey values, 4 decimals ke saath. `0.000001` tak ka farq chalega, isliye apne function mein round mat karna.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ H, W ≤ 40000`\n- `the sum of H · W over all cases ≤ 40000`\n- `C is 1 or 3`\n- `every photo number is from 0 to 255`\n- `each weight is from 0 to 1 with 4 decimals, and the three add up to 1`",
+      "statement_rules": {
+        "output_when_empty": "Photo mein kam se kam ek pixel hamesha hota hai.",
+        "floating": "Values 0.000001 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Pehle ek pixel haath se nikalo: teen products aur ek sum. Ye sum array ke kaunse axis par chalta hai?",
+        "`photo[:, :, 0]` har pixel ka red number hai, `(H, W)` shape ka array. Aise poore array ko ek weight se multiply kar sakte ho.",
+        "Red, green aur blue ki teen weighted sheets jod do. Grey case ke liye teesre axis ko chhoone se pehle `photo.ndim`, yaani axes ki ginti, dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do loops se har pixel par jao aur uske teen products aur unka sum nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Photo mein do axes hon to use float mein return karo; warna aakhri axis ko weights se multiply karke jodo, saare pixels ke liye ek matrix product."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla pixel 0.25 · 200 + 0.65 · 100 + 0.1 · 40 = 50 + 65 + 4 = 119 deta hai, doosra 0 + 165.75 + 1 = 166.75. Doosri photo pehle se grey hai, isliye uske numbers wahi rehte hain."
+            },
+            {
+              "explanation": "Safed 255 hi rehta hai, kyunki weights ka sum 1 hai. Doosra pixel 5 + 6 + 6 = 17 hai. Pura blue sirf 0.2 · 255 = 51 hai, kaafi gehra."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen circles mein ek pixel ke red, green aur blue numbers hain, aur arrows weights ke saath grey circle tak jaate hain. Saath mein ek bar hissa hissa karke grey value tak badhta hai. Choices se pixel aur weights badalte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "`(H, W, 3)` shape ki colour photo `(H, W)` shape ki grey photo kaise banti hai?",
+        "back": "Har pixel apne red, green aur blue ka weighted sum ban jaata hai: aakhri axis par sum. Green ka weight sabse bada hota hai, kyunki aankh ko wo sabse chamakdar lagta hai."
+      }
+    }
+  }
+}
