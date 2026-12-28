@@ -19,7 +19,7 @@ const LearnLists = lazy(() => import("./LearnPromos.tsx").then((m) => ({ default
  */
 
 /** Learn's screens as staff know them (web `screens.ts` LEARN_SCREENS, in English): name and side-bar group. */
-const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: string]>> = {
+const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: string, note?: string]>> = {
   aaj: ["Today (Aaj)", "Today"],
   plan: ["My plan", "Today"],
   revision: ["Revision", "Today"],
@@ -29,7 +29,9 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   "core-cs": ["Core CS", "Learn"],
   "ai-track": ["Working with AI", "Learn"],
   blog: ["Blog", "Learn"],
-  practice: ["Practice", "Practice"],
+  practice: ["DSA Problems", "Practice"],
+  ml: ["ML Problems", "Practice", "Machine learning and AI, stage by stage. Turn it on once its first problems are published."],
+  web: ["Web Problems", "Practice", "HTML, CSS and JavaScript pages to build. Until it has problems, it says so and points to JavaScript."],
   "study-plans": ["Study plans", "Practice"],
   sheet: ["DSA sheet", "Practice"],
   sql: ["SQL", "Practice"],
@@ -98,11 +100,14 @@ type SetScreen = (id: LearnScreenId, change: Partial<{ state: ScreenState; signI
 
 /** One screen's row; drawn again only when it changed. */
 const ScreenRow = memo(function ScreenRow({ screen, index, last, onSet, onMove }: { readonly screen: LearnScreenSetting; readonly index: number; readonly last: boolean; readonly onSet: SetScreen; readonly onMove: (index: number, by: -1 | 1) => void }) {
-  const [name, group] = SCREENS[screen.id];
+  const [name, group, note] = SCREENS[screen.id];
   return (
     <tr>
       <th scope="row">{name}</th>
-      <td>{group}</td>
+      <td>
+        {group}
+        {note === undefined ? null : <p className="notice">{note}</p>}
+      </td>
       <td>
         <select aria-label={`${name}: shown`} value={screen.state} onChange={(e) => onSet(screen.id, { state: e.target.value as ScreenState })}>
           {(["on", "soon", "off"] as const).map((state) => (

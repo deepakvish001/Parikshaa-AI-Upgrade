@@ -130,7 +130,7 @@ hon). Ise staging ki site par laane ke liye console me ZIP upload nahi karna pad
 
 | Input | Default | Matlab |
 |---|---|---|
-| `stages` | `S0 S1 S2` | `content/launch` ke stage folders, isi kram me |
+| `stages` | `S0 S1 S2` | `content/launch` ke stage folders, isi kram me; ML ke 15 hisse `M0` se `M14` (`M0 M1 M2`) |
 | `publish` | on | jo item paas hua, wo seedha Learn par live. Off: sirf jaanch, draft rakhe jaate hain |
 | `gates` | `produce` | `produce`: runner sirf tests aur expected outputs banata hai (generators + Python reference). Baaki references, brute, wrong solutions, starters aur validator dobara nahi chalte: lane ka validator unhe chala chuka hai. `full`: har gate (VM ke 2 CPU par bahut der lagti hai) |
 | `concurrency` | `settings` | ek saath kitne item runner par jaanchein. `settings`: VM ki apni setting (learners wale runner par 1, apne runner par `CONTENT_GATE_CONCURRENCY` ya 2; neeche 10). `1`-`4`: sirf is run ke liye, dono runner par. **2 ya zyada sirf shaant samay par**: import learners ka hi runner leta hai, unke slot ke saath (neeche 10, "Concurrency") |

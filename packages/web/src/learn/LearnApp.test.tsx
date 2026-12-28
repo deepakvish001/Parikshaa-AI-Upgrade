@@ -275,7 +275,7 @@ describe("Learn v2's shell", () => {
     renderLearn();
     expect(screen.queryByRole("navigation", { name: en(T.nav) })).not.toBeInTheDocument();
     const tabs = screen.getByRole("navigation", { name: en(T.phoneNav) });
-    expect(within(tabs).getAllByRole("link").map((c) => c.textContent)).toEqual(["Today", "My Prep", "Problems", "Courses", "Contests"]);
+    expect(within(tabs).getAllByRole("link").map((c) => c.textContent)).toEqual(["Today", "My Prep", "DSA", "Courses", "Contests"]);
     expect(within(tabs).queryByRole("button")).not.toBeInTheDocument();
     const openMore = () => userEvent.click(screen.getByRole("button", { name: en(T.menu) }));
     expect(within(tabs).getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
@@ -288,9 +288,9 @@ describe("Learn v2's shell", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "2 cards before you forget." })).toBeInTheDocument();
     expect(within(tabs).getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
 
-    await userEvent.click(within(tabs).getByRole("link", { name: "Problems" }));
+    await userEvent.click(within(tabs).getByRole("link", { name: "DSA" }));
     expect(window.location.pathname).toBe(`/practice/${SITE}/practice`);
-    expect(within(tabs).getByRole("link", { name: "Problems" })).toHaveAttribute("aria-current", "page");
+    expect(within(tabs).getByRole("link", { name: "DSA" })).toHaveAttribute("aria-current", "page");
 
     // Sahayak is asked from the sheet: one tap more than a tab, on every page.
     await openMore();

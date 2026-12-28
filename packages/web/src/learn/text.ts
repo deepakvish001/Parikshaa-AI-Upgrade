@@ -77,7 +77,7 @@ export const T = {
   openOld: ["Open on the current site"],
   tabToday: ["Today"],
   tabPlan: ["My Prep"],
-  tabPractice: ["Problems"],
+  tabPractice: ["DSA"],
   tabContests: ["Contests"],
   tabCourses: ["Courses"],
   signedIn: ["Signed in"],

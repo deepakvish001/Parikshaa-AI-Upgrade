@@ -14,6 +14,7 @@ import type {
   SearchType,
   SheetView,
   NoticeKind,
+  ProblemFamily,
 } from "@parikshaa/core/browser";
 import { ApiError, stoppedByHost, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
@@ -78,6 +79,16 @@ export interface CoursePart {
   /** Its stage's name; null for a module outside the course's stages. */
   readonly stage: string | null;
   readonly lang: TextLanguage;
+  /** On ML and Web Problems: its stage's short name (`M4`). */
+  readonly id?: string;
+  /** On ML and Web Problems: the track its stage is. */
+  readonly track?: string;
+}
+
+/** A page's problems with the headings of their order, those that hold no problem yet too. */
+export interface ProblemSet {
+  readonly problems: readonly ProblemSummary[];
+  readonly parts: readonly CoursePart[];
 }
 
 export interface ProblemSummary {
@@ -367,14 +378,14 @@ interface Counts {
   readonly total: number;
 }
 
-/** Problems by subject: code but SQL, SQL, and the rest (multiple choice, short and numeric answers). */
-export type ProgressSubject = "dsa" | "sql" | "mcq";
+/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers), and those of ML Problems and Web Problems. */
+export type ProgressSubject = "dsa" | "sql" | "mcq" | "ml" | "web";
 
 export interface Progress {
   readonly solved: Counts;
   readonly available: Counts;
   /** The same split by subject (the dashboard's donut shows DSA alone). Absent from a server before TP1. */
-  readonly bySubject?: { readonly [S in ProgressSubject]: { readonly solved: Counts; readonly available: Counts } };
+  readonly bySubject?: { readonly [S in ProgressSubject as S extends "ml" | "web" ? never : S]: { readonly solved: Counts; readonly available: Counts } } & { readonly [S in "ml" | "web"]?: { readonly solved: Counts; readonly available: Counts } };
   readonly streak: number;
   readonly longestStreak: number;
   readonly activeDays: number;
@@ -591,18 +602,26 @@ export class PracticeClient {
     await this.#request("/me", { method: "DELETE" });
   }
 
-  async problems(options: ReadingOptions = {}): Promise<readonly ProblemSummary[]> {
+  async problems(options: ReadingOptions & { readonly family?: ProblemFamily | undefined } = {}): Promise<readonly ProblemSummary[]> {
+    return (await this.problemSet(options)).problems;
+  }
+
+  /** `family`: one page's problems alone (DSA, ML or Web Problems); without, every problem of the site. */
+  async problemSet(options: ReadingOptions & { readonly family?: ProblemFamily | undefined } = {}): Promise<ProblemSet> {
     const { problems, course } = await this.#request<{
       problems: (Omit<ProblemSummary, "part"> & { module?: number })[];
       course?: { modules: Omit<CoursePart, "index">[] };
-    }>(`/problems${query({ textLang: options.textLang })}`);
-    if (course === undefined) return problems;
+    }>(`/problems${query({ family: options.family, textLang: options.textLang })}`);
+    if (course === undefined) return { problems, parts: [] };
     // Each heading comes once, beside the list; a problem names it by its place.
     const parts = course.modules.map((m, index): CoursePart => ({ ...m, index }));
-    return problems.map(({ module, ...p }) => {
-      const part = module === undefined ? undefined : parts[module];
-      return part === undefined ? p : { ...p, part };
-    });
+    return {
+      parts,
+      problems: problems.map(({ module, ...p }) => {
+        const part = module === undefined ? undefined : parts[module];
+        return part === undefined ? p : { ...p, part };
+      }),
+    };
   }
 
   problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {
