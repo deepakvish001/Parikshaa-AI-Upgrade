@@ -1,9 +1,11 @@
 import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { constants } from "node:fs";
-import { mkdir, mkdtemp, open, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, open, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { SERVER_PACKAGES, type ServerPackage, type ServerSeed, type ServerSent, type WebFiles } from "@parikshaa/core";
 import { start } from "@parikshaa/mongo-lite";
@@ -32,7 +34,7 @@ export interface Database {
 
 /** Where a submission's processes run: in a sandbox of their own (sandbox.ts), or, for our own code alone, on this machine. */
 export interface Stage {
-  /** The port the program is told to listen on. */
+  /** The port the program is told to listen on; known once `fresh` has run. */
   readonly port: number;
   /** The project's folder, as the program sees it. */
   readonly dir: string;
@@ -68,35 +70,79 @@ export const packageLinks = (packages: readonly ServerPackage[]): Record<string,
 /** The name of a problem's database, which its address holds: a program says `client.db()`. */
 export const DATABASE = "app";
 
-const freePort = (): Promise<number> =>
-  new Promise((resolve, reject) => {
-    const server = createServer().once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address() as { port: number };
-      server.close(() => resolve(port));
-    });
+/** Below the ports the system gives to outgoing connections, so none of those can take one in between. */
+const PORTS = { from: 20_000, count: 12_000 } as const;
+const PORT_CLAIMS = join(tmpdir(), "parikshaa-ports");
+const alive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+};
+const bindable = (port: number): Promise<boolean> =>
+  new Promise((resolve) => {
+    const server = createServer().once("error", () => resolve(false));
+    // As a learner's server binds: every address.
+    server.listen(port, () => server.close(() => resolve(true)));
   });
+/**
+ * A port nobody has, claimed by a file while it is ours: many runs share a writer's machine, and a port that is only
+ * looked at may be another run's by the time the program listens on it. `free` gives it back.
+ */
+async function claimPort(): Promise<{ readonly port: number; free(): Promise<void> }> {
+  await mkdir(PORT_CLAIMS, { recursive: true });
+  for (let i = 0; i < 500; i++) {
+    const port = PORTS.from + Math.floor(Math.random() * PORTS.count);
+    const claim = join(PORT_CLAIMS, String(port));
+    try {
+      await writeFile(claim, String(process.pid), { flag: "wx" });
+    } catch {
+      // Another's, unless the run that claimed it is gone without giving it back.
+      const owner = Number(await readFile(claim, "utf8").catch(() => ""));
+      if (owner > 0 && !alive(owner)) await rm(claim, { force: true });
+      continue;
+    }
+    if (await bindable(port)) return { port, free: () => rm(claim, { force: true }) };
+    await rm(claim, { force: true });
+  }
+  throw new Error("There is no free port on this machine");
+}
 
 /** On this machine, with no sandbox: for whoever writes a problem, and their own code alone. */
 export async function localStage(workRoot: string): Promise<Stage> {
-  const port = await freePort();
+  let claimed: Awaited<ReturnType<typeof claimPort>> | null = null;
   let dir = "";
   let running: Program[] = [];
   let db: Awaited<ReturnType<typeof start>> | null = null;
   const clear = async () => {
-    for (const p of running) p.kill();
+    // Killed is not yet gone: until it is, the next check's requests could still reach it.
+    await Promise.all(
+      running.map(async ({ child, kill }) => {
+        const gone = child.exitCode !== null || child.signalCode !== null || child.pid === undefined ? null : once(child, "exit");
+        kill();
+        await gone;
+      }),
+    );
     running = [];
+    await claimed?.free();
+    claimed = null;
     await db?.close();
     db = null;
     if (dir !== "") await rm(dir, { recursive: true, force: true, maxRetries: 3 });
   };
+  const port = () => claimed?.port ?? 0;
   return {
-    port,
+    get port() {
+      return port();
+    },
     get dir() {
       return dir;
     },
     async fresh(files, packages) {
       await clear();
+      claimed = await claimPort();
       dir = await mkdtemp(join(workRoot, "server-"));
       for (const [path, text] of Object.entries(files)) {
         if (path.includes("/")) await mkdir(join(dir, dirname(path)), { recursive: true });
@@ -140,8 +186,8 @@ export async function localStage(workRoot: string): Promise<Stage> {
       running.push(program);
       return program;
     },
-    listening: () => listening(port),
-    send: (host, requests) => Promise.all(requests.map((r) => call(host, port, r))),
+    listening: () => listening(port()),
+    send: (host, requests) => Promise.all(requests.map((r) => call(host, port(), r))),
     database: async (seed) => (db = await start({ port: 0, db: DATABASE, seed: JSON.stringify(seed) })),
     close: clear,
   };
