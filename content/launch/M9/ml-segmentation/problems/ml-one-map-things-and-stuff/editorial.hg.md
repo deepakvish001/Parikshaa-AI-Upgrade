@@ -54,13 +54,13 @@ Kram se paint karo; map ke zeros hi khaali pixels hain. Score ke liye har pixel 
 
 ## Code likho
 
-Input padho, `merge_map` ko call karo, aur jo wo lautaye use print karo.
+Input padho, `merge_map` ko call karo, uska result `map_quality` ko do, aur dono jawab print karo.
 
 [[code-tabs]]
 
 ## Jaancho aur seekho
 
-Time complexity O(N * H * W + M * S), M the painted pieces hai aur extra space O(H * W + M * S) hai.
+Time complexity O(N * H * W + M * S) hai, jahan M paint kiye tukdon ki ginti hai, aur extra space O(H * W + M * S) hai.
 
 Aam galti: Union mein poora paint kiya area lena. Tab void mein jaane wale tukde ko un pixels ki saza milti hai jinhe kisi ne label nahi kiya.
 

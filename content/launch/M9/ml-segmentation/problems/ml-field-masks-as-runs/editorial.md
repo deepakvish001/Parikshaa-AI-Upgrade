@@ -43,7 +43,7 @@ To encode, flatten the turned mask, find where neighbours differ and take the ga
 
 ## Writing The Solution
 
-Read the input, call `compare_runs`, and print what it returns.
+Read each question, call the one of the three functions it asks for, and print what it returns.
 
 [[code-tabs]]
 

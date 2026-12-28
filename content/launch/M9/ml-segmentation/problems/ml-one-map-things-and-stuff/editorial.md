@@ -54,7 +54,7 @@ Paint in order; the zeros of the map are the free pixels. For the score, turn th
 
 ## Writing The Solution
 
-Read the input, call `merge_map`, and print what it returns.
+Read the input, call `merge_map`, give its result to `map_quality`, and print both answers.
 
 [[code-tabs]]
 

@@ -43,7 +43,7 @@ Encode ke liye palte hue mask ko flatten karo, dekho padosi kahan alag hain, aur
 
 ## Code likho
 
-Input padho, `compare_runs` ko call karo, aur jo wo lautaye use print karo.
+Har sawaal padho, teeno functions mein se jo chahiye use call karo, aur jo wo lautaye use print karo.
 
 [[code-tabs]]
 
