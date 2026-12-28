@@ -6,7 +6,7 @@ $$\text{mean}_{i,j} = \frac{1}{|N_{i,j}|} \sum_{(a,b) \in N_{i,j}} \text{img}_{a
 
 Yahan $N_{i,j}$ pixel $(i, j)$ ki window hai aur $|N_{i,j}|$ usmein pixels ki ginti. Pixel **ink** hai jab uska grey, mean minus `c` se **sakhti se kam** ho:
 
-$$\text{ink}_{i,j} \iff \text{img}_{i,j} < \text{mean}_{i,j} - c$$
+$$\text{ink}_{i,j} ⇔ \text{img}_{i,j} < \text{mean}_{i,j} - c$$
 
 **`ledger_ink(img, r, c)` likho.** `(mean, ink)` return karo: ek float array aur ek boolean array, dono ka shape `(H, W)`. `r` 0 ho sakta hai aur poori photo se bada bhi. `img` ko mat badalna.
 

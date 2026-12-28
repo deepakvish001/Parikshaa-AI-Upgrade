@@ -2,7 +2,7 @@ Ek block printing workshop ke paas ek layer `A` hai jo kapde ki badi photo se ch
 
 $$(A v)[c, i, j] = \sum_{b} \sum_{e=0}^{kh-1} \sum_{f=0}^{kw-1} w[c, b, e, f] \cdot v[b,\ i \cdot sh - ph + e,\ j \cdot sw - pw + f]$$
 
-Sketch mein $\lfloor (HB + 2ph - kh)/sh \rfloor + 1$ rows aur $\lfloor (WB + 2pw - kw)/sw \rfloor + 1$ columns hote hain.
+Sketch mein $⌊(HB + 2ph - kh)/sh⌋ + 1$ rows aur $⌊(WB + 2pw - kw)/sw⌋ + 1$ columns hote hain.
 
 Ab workshop ko ulti taraf jaane wali layer chahiye, `(C, H, W)` shape ke sketch `x` se `(B, HB, WB)` shape ki photo `y` tak, **unhi** stencils ke saath. `y` ek rule se tay hota hai: us shape ki **har** photo `v` ke liye,
 

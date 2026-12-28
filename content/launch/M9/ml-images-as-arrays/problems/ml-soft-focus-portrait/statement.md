@@ -2,7 +2,7 @@ A wedding photographer softens a portrait: blur a copy of the photo, then mix th
 
 `img` is a grey photo, a float array of shape `(H, W)`. The blur gives every pixel a weighted mean of the pixels around it. A neighbour `u` rows and `v` columns away gets the weight $g_u \cdot g_v$, where `u` and `v` run from `-r` to `r` and
 
-$$r = \lceil 3\sigma \rceil, \quad g_k = \frac{e^{-k^2 / (2\sigma^2)}}{\sum_{j=-r}^{r} e^{-j^2 / (2\sigma^2)}}$$
+$$r = ⌈3\sigma⌉, \quad g_k = \frac{e^{-k^2 / (2\sigma^2)}}{\sum_{j=-r}^{r} e^{-j^2 / (2\sigma^2)}}$$
 
 So $\sigma$ (`sigma`) sets how wide the blur is, and the weights `g` add up to exactly 1.
 

@@ -2,7 +2,7 @@ A farmer has a map of how damp the field is, one number for each square of land.
 
 The map `x` has the shape `(C, H, W)`: channels, rows, columns. The window has `kh` rows and `kw` columns and moves `sh` rows down and `sw` columns right. Before that, `ph` empty rows are put above and below the map, and `pw` empty columns on its left and right. The result has the shape `(C, Ho, Wo)` with
 
-$$Ho = \lfloor (H + 2ph - kh) / sh \rfloor + 1, \qquad Wo = \lfloor (W + 2pw - kw) / sw \rfloor + 1$$
+$$Ho = ⌊(H + 2ph - kh) / sh⌋ + 1, \qquad Wo = ⌊(W + 2pw - kw) / sw⌋ + 1$$
 
 There is no land in the empty border, so it must not pull the average down: divide the sum by the number of **real** squares in the window, not by `kh · kw`. Every window holds at least one real square.
 

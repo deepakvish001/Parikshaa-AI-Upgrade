@@ -12,7 +12,7 @@ $$Y[r, c] = \sum_{i=0}^{k_h - 1} \sum_{j=0}^{k_w - 1} K[i, j] \cdot P[r s_h + i 
 
 for every $r$ and $c$ where all holes lie inside $P$. Along a side of $n$ dots that gives this many values:
 
-$$\left\lfloor \frac{n + 2p - d(k - 1) - 1}{s} \right\rfloor + 1$$
+$$\left⌊\frac{n + 2p - d(k - 1) - 1}{s} \right⌋ + 1$$
 
 **Write `stencil_pass(grid, weights, stride, pad, dilation, fill)`.** `grid` and `weights` are 2-D integer arrays, rows first. `stride`, `pad` and `dilation` are pairs (rows, columns) and `fill` is a whole number. Return the 2-D array $Y$. The stencil always fits at least once. Do not change the inputs.
 

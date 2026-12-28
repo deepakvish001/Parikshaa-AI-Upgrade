@@ -2,7 +2,7 @@ Shaadi ka photographer portrait ko naram karta hai: photo ki ek copy blur karo, 
 
 `img` ek grey photo hai, `(H, W)` shape ka float array. Blur har pixel ko uske aas paas ke pixels ka weighted mean deta hai. Jo padosi `u` rows aur `v` columns door hai uska weight $g_u \cdot g_v$ hai, jahan `u` aur `v`, `-r` se `r` tak chalte hain aur
 
-$$r = \lceil 3\sigma \rceil, \quad g_k = \frac{e^{-k^2 / (2\sigma^2)}}{\sum_{j=-r}^{r} e^{-j^2 / (2\sigma^2)}}$$
+$$r = ⌈3\sigma⌉, \quad g_k = \frac{e^{-k^2 / (2\sigma^2)}}{\sum_{j=-r}^{r} e^{-j^2 / (2\sigma^2)}}$$
 
 Yaani $\sigma$ (`sigma`) tay karta hai ki blur kitna chauda hai, aur weights `g` ka sum theek 1 hai.
 

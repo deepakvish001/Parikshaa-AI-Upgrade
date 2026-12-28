@@ -12,7 +12,7 @@ $$Y[r, c] = \sum_{i=0}^{k_h - 1} \sum_{j=0}^{k_w - 1} K[i, j] \cdot P[r s_h + i 
 
 har us $r$ aur $c$ ke liye jahan saare chhed $P$ ke andar hon. $n$ dots ki side par itni values milti hain:
 
-$$\left\lfloor \frac{n + 2p - d(k - 1) - 1}{s} \right\rfloor + 1$$
+$$\left⌊\frac{n + 2p - d(k - 1) - 1}{s} \right⌋ + 1$$
 
 **`stencil_pass(grid, weights, stride, pad, dilation, fill)` likho.** `grid` aur `weights` 2-D integer arrays hain, pehle rows. `stride`, `pad` aur `dilation` jode hain (rows, columns) aur `fill` ek poora number hai. 2-D array $Y$ return karo. Stencil kam se kam ek baar hamesha aati hai. Inputs ko mat badalna.
 

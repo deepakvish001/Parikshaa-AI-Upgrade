@@ -4,7 +4,7 @@ Pictures `x` ka shape `(N, C, H, W)` hai: pictures, channels, rows, columns. Ker
 
 $$y[n, o, i, j] = \text{bias}[o] + \sum_{c, a, b} w[o, c, a, b] \cdot X[n, c, s \cdot i + a, s \cdot j + b]$$
 
-Result mein $Ho = \lfloor (H + 2p - kh)/s \rfloor + 1$ rows aur $Wo = \lfloor (W + 2p - kw)/s \rfloor + 1$ columns hain. Jab kadam theek nahi baithta, to `X` ki aakhri rows ya columns kabhi nahi padhi jaati.
+Result mein $Ho = ⌊(H + 2p - kh)/s⌋ + 1$ rows aur $Wo = ⌊(W + 2p - kw)/s⌋ + 1$ columns hain. Jab kadam theek nahi baithta, to `X` ki aakhri rows ya columns kabhi nahi padhi jaati.
 
 Loss $L$ poore batch ke liye ek number hai. Aage ki layers tumhe $g = \partial L / \partial y$ deti hain, jiska shape `(N, O, Ho, Wo)` hai.
 

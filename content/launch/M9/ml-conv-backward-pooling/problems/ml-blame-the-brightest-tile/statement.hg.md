@@ -2,7 +2,7 @@ Diwali ki raat ek drone diyon se bhare maidan ki photo leta hai. Ek chhota netwo
 
 Photo `x` ka shape `(C, H, W)` hai: channels, rows, columns. Har channel alag se dekha jaata hai. Result `out` ka shape `(C, Ho, Wo)` hai, jahan
 
-$$Ho = \lfloor (H - k) / s \rfloor + 1, \qquad Wo = \lfloor (W - k) / s \rfloor + 1$$
+$$Ho = ⌊(H - k) / s⌋ + 1, \qquad Wo = ⌊(W - k) / s⌋ + 1$$
 
 Aage ki layers `g` wapas bhejti hain, jiska shape `out` jaisa hai: $g = \partial L / \partial out$, yaani har rakhi hui value ke saath loss $L$ kitni tezi se badalta hai. Window apna `g` ka poora number usi **ek** pixel ko deti hai jise usne rakha. Agar window ke kai pixels ki value sabse badi ho, to usne **row order mein pehla** rakha: sabse chhoti row, phir sabse chhota column. Jis pixel ko kai windows ne rakha, use un sabke numbers ka **sum** milta hai. Baaki sab pixels ko 0 milta hai.
 

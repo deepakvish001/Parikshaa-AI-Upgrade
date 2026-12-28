@@ -8,7 +8,7 @@ $$Y[n, o, r, c] = b_o + \sum_{m=0}^{C-1} \sum_{i=0}^{k_h - 1} \sum_{j=0}^{k_w - 
 
 Output ka shape $(N, O, A, B)$ hai, jahan
 
-$$A = \left\lfloor \frac{H + 2 \cdot \text{pad} - k_h}{s} \right\rfloor + 1, \quad B = \left\lfloor \frac{W + 2 \cdot \text{pad} - k_w}{s} \right\rfloor + 1$$
+$$A = \left⌊\frac{H + 2 \cdot \text{pad} - k_h}{s} \right⌋ + 1, \quad B = \left⌊\frac{W + 2 \cdot \text{pad} - k_w}{s} \right⌋ + 1$$
 
 **`filter_photos(photos, kernels, bias, stride, pad)` likho.** `photos` aur `kernels` 4-D float arrays hain, `bias` $O$ lambai ka 1-D float array hai, `stride` aur `pad` poore numbers hain. 4-D output return karo. Kernels hamesha aate hain. Inputs ko mat badalna.
 

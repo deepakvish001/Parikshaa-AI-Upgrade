@@ -8,7 +8,7 @@ $$Y[n, o, r, c] = b_o + \sum_{m=0}^{C-1} \sum_{i=0}^{k_h - 1} \sum_{j=0}^{k_w - 
 
 The output has shape $(N, O, A, B)$, where
 
-$$A = \left\lfloor \frac{H + 2 \cdot \text{pad} - k_h}{s} \right\rfloor + 1, \quad B = \left\lfloor \frac{W + 2 \cdot \text{pad} - k_w}{s} \right\rfloor + 1$$
+$$A = \left⌊\frac{H + 2 \cdot \text{pad} - k_h}{s} \right⌋ + 1, \quad B = \left⌊\frac{W + 2 \cdot \text{pad} - k_w}{s} \right⌋ + 1$$
 
 **Write `filter_photos(photos, kernels, bias, stride, pad)`.** `photos` and `kernels` are 4-D float arrays, `bias` is a 1-D float array of length $O$, `stride` and `pad` are whole numbers. Return the 4-D output. The kernels always fit. Do not change the inputs.
 

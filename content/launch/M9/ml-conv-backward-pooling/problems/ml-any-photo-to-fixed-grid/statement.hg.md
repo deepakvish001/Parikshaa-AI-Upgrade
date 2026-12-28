@@ -1,6 +1,6 @@
 Ek school apne students ki photos bahut se phones se leta hai, isliye har photo ka size alag hai. Network ki aakhri layer ko theek `a` rows aur `b` columns ka grid chahiye. Isliye hum har photo ko, size kuch bhi ho, `a · b` boxes mein kaatte hain aur har box ka **average** lete hain.
 
-Photo `x` ka shape `(C, H, W)` hai: channels, rows, columns. Box row `i` (0 se) photo ki rows $\lfloor iH/a \rfloor$ se shuru karke $\lceil (i+1)H/a \rceil$ se pehle tak leti hai. Box column `j` photo ke columns $\lfloor jW/b \rfloor$ se shuru karke $\lceil (j+1)W/b \rceil$ se pehle tak leta hai. Yahan $\lfloor \cdot \rfloor$ neeche round karta hai aur $\lceil \cdot \rceil$ upar. Jab size barabar nahi bantta, to paas paas ke boxes ek row ya column **share** karte hain. Grid photo se bada bhi ho sakta hai. `a = b = 1` ho to akela box poori photo hai.
+Photo `x` ka shape `(C, H, W)` hai: channels, rows, columns. Box row `i` (0 se) photo ki rows $⌊iH/a⌋$ se shuru karke $⌈(i+1)H/a⌉$ se pehle tak leti hai. Box column `j` photo ke columns $⌊jW/b⌋$ se shuru karke $⌈(j+1)W/b⌉$ se pehle tak leta hai. Yahan $⌊\cdot⌋$ neeche round karta hai aur $⌈\cdot⌉$ upar. Jab size barabar nahi bantta, to paas paas ke boxes ek row ya column **share** karte hain. Grid photo se bada bhi ho sakta hai. `a = b = 1` ho to akela box poori photo hai.
 
 Aage ki layers `(C, a, b)` shape ka `g` wapas bhejti hain: $g = \partial L / \partial out$, yaani har average ke saath loss $L$ kitni tezi se badalta hai.
 

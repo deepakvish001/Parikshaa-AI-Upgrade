@@ -4,7 +4,7 @@ The pictures `x` have the shape `(N, C, H, W)`: pictures, channels, rows, column
 
 $$y[n, o, i, j] = \text{bias}[o] + \sum_{c, a, b} w[o, c, a, b] \cdot X[n, c, s \cdot i + a, s \cdot j + b]$$
 
-The result has $Ho = \lfloor (H + 2p - kh)/s \rfloor + 1$ rows and $Wo = \lfloor (W + 2p - kw)/s \rfloor + 1$ columns. When the step does not fit, the last rows or columns of `X` are never read.
+The result has $Ho = ⌊(H + 2p - kh)/s⌋ + 1$ rows and $Wo = ⌊(W + 2p - kw)/s⌋ + 1$ columns. When the step does not fit, the last rows or columns of `X` are never read.
 
 The loss $L$ is one number for the whole batch. Later layers give you $g = \partial L / \partial y$ of shape `(N, O, Ho, Wo)`.
 

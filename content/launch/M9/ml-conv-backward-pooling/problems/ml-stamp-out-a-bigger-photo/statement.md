@@ -2,7 +2,7 @@ A block printing workshop has a layer `A` that makes a small sketch out of a lar
 
 $$(A v)[c, i, j] = \sum_{b} \sum_{e=0}^{kh-1} \sum_{f=0}^{kw-1} w[c, b, e, f] \cdot v[b,\ i \cdot sh - ph + e,\ j \cdot sw - pw + f]$$
 
-The sketch has $\lfloor (HB + 2ph - kh)/sh \rfloor + 1$ rows and $\lfloor (WB + 2pw - kw)/sw \rfloor + 1$ columns.
+The sketch has $⌊(HB + 2ph - kh)/sh⌋ + 1$ rows and $⌊(WB + 2pw - kw)/sw⌋ + 1$ columns.
 
 Now the workshop needs a layer that goes the other way, from a sketch `x` of shape `(C, H, W)` to a photo `y` of shape `(B, HB, WB)`, with the **same** stencils. `y` is fixed by one rule: for **every** photo `v` of that shape,
 

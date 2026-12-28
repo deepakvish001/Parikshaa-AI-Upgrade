@@ -6,7 +6,7 @@ $$\text{mean}_{i,j} = \frac{1}{|N_{i,j}|} \sum_{(a,b) \in N_{i,j}} \text{img}_{a
 
 Here $N_{i,j}$ is the window of pixel $(i, j)$ and $|N_{i,j}|$ is its number of pixels. The pixel is **ink** when its grey is **strictly less** than the mean minus `c`:
 
-$$\text{ink}_{i,j} \iff \text{img}_{i,j} < \text{mean}_{i,j} - c$$
+$$\text{ink}_{i,j} ⇔ \text{img}_{i,j} < \text{mean}_{i,j} - c$$
 
 **Write `ledger_ink(img, r, c)`.** Return `(mean, ink)`: a float array and a boolean array, both of shape `(H, W)`. `r` can be 0 and can be larger than the whole photo. Do not change `img`.
 
