@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ferry-counter-that-misses",
+  "version": 1,
+  "title": "The counter at the jetty that misses days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "state-space",
+      "forecasting",
+      "uncertainty"
+    ],
+    "patterns": [
+      "predict-and-correct",
+      "covariance-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic Kalman filter (1960) for a local linear trend, with missing readings and the log likelihood.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Time series",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `level0`, `trend0`, `spread`, `shake`, `bend`, `noise`; then the `n` readings, with `-` for a broken day. The program turns `-` into `np.nan`.",
+  "output_format": "For every case three lines: the levels, their variances, and the log likelihood. All numbers have 7 decimals; a difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `the sum of n over all cases ≤ 10000`\n- `0 ≤ reading, level0 ≤ 5000`\n- `-100 ≤ trend0 ≤ 100`\n- `0 ≤ spread, shake, bend ≤ 10000`\n- `1 ≤ noise ≤ 10000`\n- `all of these have at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "level0",
+      "type": "float",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "trend0",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "spread",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "shake",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "bend",
+      "type": "float",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "noise",
+      "type": "float",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "reading",
+      "type": "float",
+      "min": 0,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day; without any reading the log likelihood is 0.",
+    "floating": "Every number is compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-broken-day-counts-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Takes a broken day for a reading of 0 people, which drags the level down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-broken-day-stands-still.py"
+      },
+      "expect": "WA",
+      "why": "Skips a broken day completely, so the level does not follow the trend and the doubt does not grow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-before-day-zero.py"
+      },
+      "expect": "WA",
+      "why": "Moves the belief once before the reading of day 0, although the start already belongs to that day."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turned-table.py"
+      },
+      "expect": "WA",
+      "why": "Uses the turned table on the wrong side, so the doubt about the trend never reaches the level."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fit-forgets-the-counter-error.py"
+      },
+      "expect": "WA",
+      "why": "Scores the surprise with the variance of the level alone and forgets the error of the counter itself."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 10 0 4 0 0 4\n14 - 20\n",
+          "expected": "12.0000000 12.0000000 18.5454545\n2.0000000 6.0000000 3.2727273\n-6.8776645\n",
+          "explanation": "Day 0: surprise 4, variance 8, gain 0.5, so the level is 12. Day 1 is broken: the level stays at 12 (trend 0) but its variance grows from 2 to 6. Day 2 expects 12 with variance 18 and reads 20; the gain 18/22 takes the level to 18.545455."
+        },
+        {
+          "input": "2\n2 50 -2 9 1 0.5 1\n- -\n2 8 1 0 0 0 1\n9 8\n",
+          "expected": "50.0000000 48.0000000\n9.0000000 19.0000000\n0.0000000\n8.0000000 9.0000000\n0.0000000 0.0000000\n-2.8378771\n",
+          "explanation": "Case 1 has no reading: day 1 has the level 50 - 2 and the variance 9 + 9 + 1 = 19. Case 2 is sure of itself (all variances 0), so no reading moves it; only the log likelihood notices the surprises 1 and -1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 1 2 1 1 3\n9\n",
+          "note": "one day with a reading"
+        },
+        {
+          "input": "1\n1 5 1 2 1 1 3\n-\n",
+          "note": "one broken day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0 100 10000 10000 10000 10000\n5000 0 - 5000\n",
+          "note": "the largest variances"
+        },
+        {
+          "input": "1\n5 100 -7.5 0 0 0 1\n120 90 - 70 75\n",
+          "note": "no doubt at the start and no shocks: the readings change nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 200 3 16 2 0.25 5\n- - - 215 214 222\n",
+          "note": "the first days are broken"
+        },
+        {
+          "input": "1\n6 200 3 16 2 0.25 5\n203 201 208 - - -\n",
+          "note": "the last days are broken: the doubt only grows"
+        },
+        {
+          "input": "1\n5 12 -3 4 1 0.1 2\n11 8 0 - 0\n",
+          "note": "a real reading of 0 is not a broken day"
+        },
+        {
+          "input": "1\n7 30 0 1 0 4 1\n30 31 34 39 - 55 66\n",
+          "note": "only the trend is shaken"
+        },
+        {
+          "input": "1\n5 0 0 10000 1 1 1\n4000 4010 - 4033 4040\n",
+          "note": "a start far from the readings, very unsure"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "gaps"
+        ],
+        [
+          13,
+          30,
+          6,
+          "none"
+        ],
+        [
+          14,
+          30,
+          7,
+          "sure"
+        ],
+        [
+          15,
+          40,
+          8,
+          "first"
+        ],
+        [
+          16,
+          30,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          10000,
+          "holes"
+        ],
+        [
+          32,
+          50,
+          200,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow only the variance first. What does a day without a reading do to it, and what does a reading do?",
+    "Each day has two separate parts. The first one moves the belief and runs on every day after day 0; the second one uses the reading and is skipped when there is none.",
+    "Work out $v$, $s$ and $k$ from the moved belief, before you change $\\mu$ or $P$. The log likelihood uses the same $v$ and $s$. Test for a broken day with `np.isnan`, because `nan == nan` is false."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4)",
+      "space": "O(n^2)",
+      "summary": "Never move day by day: write the covariance of all true levels at once, and for every day solve the linear system of all readings so far to get the mean and the variance of that day's level."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "The mean and the 2 by 2 covariance hold everything the past can tell, so each day needs one small move and, if there is a reading, one small correction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Readings of ten days with three broken days in the middle. A box around the believed level grows on the broken days and shrinks again when a reading comes; bars show the doubt of each day. The control sets how noisy the counter is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"noise","kind":"choice","label":{"en":"Noise of the counter","hi-Latn":"Counter ka noise"},"values":["4","25","100"],"start":1}],"marks":[{"type":"segments","pairs":[[-0.42,30,-0.42,54]],"tone":"third"},{"type":"rects","boxes":[[-0.35,42.71,0.35,50.29]],"tone":"main"},{"type":"dots","points":[[0,47]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[0,46.5]],"tone":"main"},{"type":"segments","pairs":[[0.58,44.3,0.58,56.7]],"tone":"third"},{"type":"rects","boxes":[[0.65,52.43,1.35,59.15]],"tone":"main"},{"type":"dots","points":[[0,47],[1,58]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[0,46.5],[1,55.79]],"tone":"main"},{"type":"segments","pairs":[[1.58,55.52,1.58,68.48]],"tone":"third"},{"type":"rects","boxes":[[1.65,54.98,2.35,61.78]],"tone":"main"},{"type":"dots","points":[[0,47],[1,58],[2,57]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[0,46.5],[1,55.79],[2,58.38]],"tone":"main"},{"type":"segments","pairs":[[2.58,56.77,2.58,69.3]],"tone":"third"},{"type":"rects","boxes":[[2.65,61.77,3.35,68.51]],"tone":"main"},{"type":"dots","points":[[0,47],[1,58],[2,57],[3,66]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[0,46.5],[1,55.79],[2,58.38],[3,65.14]],"tone":"main"},{"type":"rects","boxes":[[3.65,64.61,4.35,76.56]],"tone":"bad"},{"type":"dots","points":[[0,46.5],[1,55.79],[2,58.38],[3,65.14],[4,70.58]],"tone":"main"},{"type":"rects","boxes":[[4.65,67.22,5.35,84.83]],"tone":"bad"},{"type":"dots","points":[[0,46.5],[1,55.79],[2,58.38],[3,65.14],[4,70.58],[5,76.03]],"tone":"main"},{"type":"rects","boxes":[[5.65,69.59,6.35,93.35]],"tone":"bad"},{"type":"dots","points":[[0,46.5],[1,55.79],[2,58.38],[3,65.14],[4,70.58],[5,76.03],[6,81.47]],"tone":"main"},{"type":"segments","pairs":[[6.58,71.73,6.58,102.1]],"tone":"third"},{"type":"rects","boxes":[[6.65,90.61,7.35,98.34]],"tone":"main"},{"type":"dots","points":[[0,47],[1,58],[2,57],[3,66],[7,95]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[0,46.5],[1,55.79],[2,58.38],[3,65.14],[4,70.58],[5,76.03],[6,81.47],[7,94.47]],"tone":"main"},{"type":"segments","pairs":[[7.58,95.49,7.58,107.5]],"tone":"third"},{"type":"rects","boxes":[[7.65,92.29,8.35,98.94]],"tone":"main"},{"type":"dots","points":[[0,47],[1,58],[2,57],[3,66],[7,95],[8,93]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[0,46.5],[1,55.79],[2,58.38],[3,65.14],[4,70.58],[5,76.03],[6,81.47],[7,94.47],[8,95.62]],"tone":"main"},{"type":"segments","pairs":[[8.58,95.38,8.58,106.7]],"tone":"third"},{"type":"rects","boxes":[[8.65,99.74,9.35,106.3]],"tone":"main"},{"type":"dots","points":[[0,47],[1,58],[2,57],[3,66],[7,95],[8,93],[9,104]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[0,46.5],[1,55.79],[2,58.38],[3,65.14],[4,70.58],[5,76.03],[6,81.47],[7,94.47],[8,95.62],[9,103]],"tone":"main"},{"type":"rects","boxes":[[-0.35,37.27,0.35,52.63]],"tone":"main"},{"type":"dots","points":[[0,44.95]],"tone":"main"},{"type":"segments","pairs":[[0.58,39.84,0.58,58.06]],"tone":"third"},{"type":"rects","boxes":[[0.65,46.32,1.35,59.79]],"tone":"main"},{"type":"dots","points":[[0,44.95],[1,53.06]],"tone":"main"},{"type":"segments","pairs":[[1.58,48.5,1.58,67.2]],"tone":"third"},{"type":"rects","boxes":[[1.65,50.62,2.35,64.28]],"tone":"main"},{"type":"dots","points":[[0,44.95],[1,53.06],[2,57.45]],"tone":"main"},{"type":"segments","pairs":[[2.58,52.29,2.58,71.97]],"tone":"third"},{"type":"rects","boxes":[[2.65,57.02,3.35,71.05]],"tone":"main"},{"type":"dots","points":[[0,44.95],[1,53.06],[2,57.45],[3,64.03]],"tone":"main"},{"type":"rects","boxes":[[3.65,59.31,4.35,79.24]],"tone":"bad"},{"type":"dots","points":[[0,44.95],[1,53.06],[2,57.45],[3,64.03],[4,69.27]],"tone":"main"},{"type":"rects","boxes":[[4.65,61.19,5.35,87.84]],"tone":"bad"},{"type":"dots","points":[[0,44.95],[1,53.06],[2,57.45],[3,64.03],[4,69.27],[5,74.52]],"tone":"main"},{"type":"rects","boxes":[[5.65,62.8,6.35,96.71]],"tone":"bad"},{"type":"dots","points":[[0,44.95],[1,53.06],[2,57.45],[3,64.03],[4,69.27],[5,74.52],[6,79.76]],"tone":"main"},{"type":"segments","pairs":[[6.58,64.17,6.58,105.8]],"tone":"third"},{"type":"rects","boxes":[[6.65,84.11,7.35,102.1]],"tone":"main"},{"type":"dots","points":[[0,44.95],[1,53.06],[2,57.45],[3,64.03],[4,69.27],[5,74.52],[6,79.76],[7,93.13]],"tone":"main"},{"type":"segments","pairs":[[7.58,88.52,7.58,111.2]],"tone":"third"},{"type":"rects","boxes":[[7.65,88.5,8.35,103.5]],"tone":"main"},{"type":"dots","points":[[0,44.95],[1,53.06],[2,57.45],[3,64.03],[4,69.27],[5,74.52],[6,79.76],[7,93.13],[8,96]],"tone":"main"},{"type":"segments","pairs":[[8.58,92.28,8.58,111.7]],"tone":"third"},{"type":"rects","boxes":[[8.65,96,9.35,109.9]],"tone":"main"},{"type":"dots","points":[[0,44.95],[1,53.06],[2,57.45],[3,64.03],[4,69.27],[5,74.52],[6,79.76],[7,93.13],[8,96],[9,103]],"tone":"main"},{"type":"rects","boxes":[[-0.35,33.03,0.35,53.61]],"tone":"main"},{"type":"dots","points":[[0,43.32]],"tone":"main"},{"type":"segments","pairs":[[0.58,35.93,0.58,58.72]],"tone":"third"},{"type":"rects","boxes":[[0.65,40.04,1.35,59.84]],"tone":"main"},{"type":"dots","points":[[0,43.32],[1,49.94]],"tone":"main"},{"type":"segments","pairs":[[1.58,42.11,1.58,66.42]],"tone":"third"},{"type":"rects","boxes":[[1.65,44.61,2.35,65.39]],"tone":"main"},{"type":"dots","points":[[0,43.32],[1,49.94],[2,55]],"tone":"main"},{"type":"segments","pairs":[[2.58,46.17,2.58,72.78]],"tone":"third"},{"type":"rects","boxes":[[2.65,50.4,3.35,72.55]],"tone":"main"},{"type":"dots","points":[[0,43.32],[1,49.94],[2,55],[3,61.47]],"tone":"main"},{"type":"rects","boxes":[[3.65,52.15,4.35,80.63]],"tone":"bad"},{"type":"dots","points":[[0,43.32],[1,49.94],[2,55],[3,61.47],[4,66.39]],"tone":"main"},{"type":"rects","boxes":[[4.65,53.44,5.35,89.17]],"tone":"bad"},{"type":"dots","points":[[0,43.32],[1,49.94],[2,55],[3,61.47],[4,66.39],[5,71.31]],"tone":"main"},{"type":"rects","boxes":[[5.65,54.41,6.35,98.04]],"tone":"bad"},{"type":"dots","points":[[0,43.32],[1,49.94],[2,55],[3,61.47],[4,66.39],[5,71.31],[6,76.23]],"tone":"main"},{"type":"segments","pairs":[[6.58,55.12,6.58,107.2]],"tone":"third"},{"type":"rects","boxes":[[6.65,74,7.35,105.7]],"tone":"main"},{"type":"dots","points":[[0,43.32],[1,49.94],[2,55],[3,61.47],[4,66.39],[5,71.31],[6,76.23],[7,89.86]],"tone":"main"},{"type":"segments","pairs":[[7.58,77.35,7.58,115]],"tone":"third"},{"type":"rects","boxes":[[7.65,80.97,8.35,108.4]],"tone":"main"},{"type":"dots","points":[[0,43.32],[1,49.94],[2,55],[3,61.47],[4,66.39],[5,71.31],[6,76.23],[7,89.86],[8,94.68]],"tone":"main"},{"type":"segments","pairs":[[8.58,84.45,8.58,117.1]],"tone":"third"},{"type":"rects","boxes":[[8.65,89.41,9.35,114.7]],"tone":"main"},{"type":"dots","points":[[0,43.32],[1,49.94],[2,55],[3,61.47],[4,66.39],[5,71.31],[6,76.23],[7,89.86],[8,94.68],[9,102.1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Day 0: expected 42.0, read 47. The level moves 90% of the way, to 46.5; the doubt falls from 12.0 to 3.8.","hi-Latn":"Din 0: ummeed 42.0, reading 47. Level raaste ka 90% chalkar 46.5 par aata hai; shak 12.0 se 3.8 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,0,2,3],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,0,0,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","mute","mute","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"46.5","tone":"main"},{"label":"Trend","value":"+4.00","tone":"third"},{"label":"Doubt","value":"3.8","tone":"main"}]},{"caption":{"en":"Day 1: expected 50.5, read 58. The level moves 71% of the way, to 55.8; the doubt falls from 6.2 to 3.4.","hi-Latn":"Din 1: ummeed 50.5, reading 58. Level raaste ka 71% chalkar 55.8 par aata hai; shak 6.2 se 3.4 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,4,6,7],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,0,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","mute","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"55.8","tone":"main"},{"label":"Trend","value":"+6.21","tone":"third"},{"label":"Doubt","value":"3.4","tone":"main"}]},{"caption":{"en":"Day 2: expected 62.0, read 57. The level moves 72% of the way, to 58.4; the doubt falls from 6.5 to 3.4.","hi-Latn":"Din 2: ummeed 62.0, reading 57. Level raaste ka 72% chalkar 58.4 par aata hai; shak 6.5 se 3.4 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,9,8,10,11],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,3.404,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"58.4","tone":"main"},{"label":"Trend","value":"+4.65","tone":"third"},{"label":"Doubt","value":"3.4","tone":"main"}]},{"caption":{"en":"Day 3: expected 63.0, read 66. The level moves 71% of the way, to 65.1; the doubt falls from 6.3 to 3.4.","hi-Latn":"Din 3: ummeed 63.0, reading 66. Level raaste ka 71% chalkar 65.1 par aata hai; shak 6.3 se 3.4 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,9,13,12,14,15],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,3.404,3.371,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"65.1","tone":"main"},{"label":"Trend","value":"+5.44","tone":"third"},{"label":"Doubt","value":"3.4","tone":"main"}]},{"caption":{"en":"Day 4: the counter is broken. The level moves on by the trend to 70.6 and the doubt grows to 6.0.","hi-Latn":"Din 4: counter kharab hai. Level trend ke saath 70.6 par jaata hai aur shak badhkar 6.0 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,9,13,16,14,17],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,3.404,3.371,5.973,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"70.6","tone":"main"},{"label":"Trend","value":"+5.44","tone":"third"},{"label":"Doubt","value":"6.0","tone":"bad"}]},{"caption":{"en":"Day 5: the counter is broken. The level moves on by the trend to 76.0 and the doubt grows to 8.8.","hi-Latn":"Din 5: counter kharab hai. Level trend ke saath 76.0 par jaata hai aur shak badhkar 8.8 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,9,13,16,18,14,19],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,3.404,3.371,5.973,8.809,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"76.0","tone":"main"},{"label":"Trend","value":"+5.44","tone":"third"},{"label":"Doubt","value":"8.8","tone":"bad"}]},{"caption":{"en":"Day 6: the counter is broken. The level moves on by the trend to 81.5 and the doubt grows to 11.9.","hi-Latn":"Din 6: counter kharab hai. Level trend ke saath 81.5 par jaata hai aur shak badhkar 11.9 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,9,13,16,18,20,14,21],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,3.404,3.371,5.973,8.809,11.88,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"81.5","tone":"main"},{"label":"Trend","value":"+5.44","tone":"third"},{"label":"Doubt","value":"11.9","tone":"bad"}]},{"caption":{"en":"Day 7: expected 86.9, read 95. The level moves 94% of the way, to 94.5; the doubt falls from 15.2 to 3.9.","hi-Latn":"Din 7: ummeed 86.9, reading 95. Level raaste ka 94% chalkar 94.5 par aata hai; shak 15.2 se 3.9 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,9,13,16,18,20,23,22,24,25],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,3.404,3.371,5.973,8.809,11.88,3.868,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"94.5","tone":"main"},{"label":"Trend","value":"+7.00","tone":"third"},{"label":"Doubt","value":"3.9","tone":"main"}]},{"caption":{"en":"Day 8: expected 101.5, read 93. The level moves 69% of the way, to 95.6; the doubt falls from 6.0 to 3.3.","hi-Latn":"Din 8: ummeed 101.5, reading 93. Level raaste ka 69% chalkar 95.6 par aata hai; shak 6.0 se 3.3 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,9,13,16,18,20,23,27,26,28,29],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,3.404,3.371,5.973,8.809,11.88,3.868,3.325,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","main","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"95.6","tone":"main"},{"label":"Trend","value":"+5.41","tone":"third"},{"label":"Doubt","value":"3.3","tone":"main"}]},{"caption":{"en":"Day 9: expected 101.0, read 104. The level moves 67% of the way, to 103.0; the doubt falls from 5.6 to 3.3.","hi-Latn":"Din 9: ummeed 101.0, reading 104. Level raaste ka 67% chalkar 103.0 par aata hai; shak 5.6 se 3.3 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[1,5,9,13,16,18,20,23,27,31,30,32,33],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[3.795,3.361,3.404,3.371,5.973,8.809,11.88,3.868,3.325,3.264],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","main","main"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"103.0","tone":"main"},{"label":"Trend","value":"+6.02","tone":"third"},{"label":"Doubt","value":"3.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Day 0: expected 42.0, read 47. The level moves 59% of the way, to 45.0; the doubt falls from 12.0 to 7.7.","hi-Latn":"Din 0: ummeed 42.0, reading 47. Level raaste ka 59% chalkar 45.0 par aata hai; shak 12.0 se 7.7 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,0,2,35],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,0,0,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","mute","mute","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"45.0","tone":"main"},{"label":"Trend","value":"+4.00","tone":"third"},{"label":"Doubt","value":"7.7","tone":"main"}]},{"caption":{"en":"Day 1: expected 49.0, read 58. The level moves 45% of the way, to 53.1; the doubt falls from 9.1 to 6.7.","hi-Latn":"Din 1: ummeed 49.0, reading 58. Level raaste ka 45% chalkar 53.1 par aata hai; shak 9.1 se 6.7 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,36,6,38],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,0,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","mute","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"53.1","tone":"main"},{"label":"Trend","value":"+4.79","tone":"third"},{"label":"Doubt","value":"6.7","tone":"main"}]},{"caption":{"en":"Day 2: expected 57.8, read 57. The level moves 47% of the way, to 57.5; the doubt falls from 9.4 to 6.8.","hi-Latn":"Din 2: ummeed 57.8, reading 57. Level raaste ka 47% chalkar 57.5 par aata hai; shak 9.4 se 6.8 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,40,39,10,41],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,6.83,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"57.5","tone":"main"},{"label":"Trend","value":"+4.68","tone":"third"},{"label":"Doubt","value":"6.8","tone":"main"}]},{"caption":{"en":"Day 3: expected 62.1, read 66. The level moves 49% of the way, to 64.0; the doubt falls from 9.8 to 7.0.","hi-Latn":"Din 3: ummeed 62.1, reading 66. Level raaste ka 49% chalkar 64.0 par aata hai; shak 9.8 se 7.0 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,40,43,42,14,44],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,6.83,7.015,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"64.0","tone":"main"},{"label":"Trend","value":"+5.24","tone":"third"},{"label":"Doubt","value":"7.0","tone":"main"}]},{"caption":{"en":"Day 4: the counter is broken. The level moves on by the trend to 69.3 and the doubt grows to 10.0.","hi-Latn":"Din 4: counter kharab hai. Level trend ke saath 69.3 par jaata hai aur shak badhkar 10.0 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,40,43,45,14,46],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,6.83,7.015,9.967,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"69.3","tone":"main"},{"label":"Trend","value":"+5.24","tone":"third"},{"label":"Doubt","value":"10.0","tone":"bad"}]},{"caption":{"en":"Day 5: the counter is broken. The level moves on by the trend to 74.5 and the doubt grows to 13.3.","hi-Latn":"Din 5: counter kharab hai. Level trend ke saath 74.5 par jaata hai aur shak badhkar 13.3 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,40,43,45,47,14,48],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,6.83,7.015,9.967,13.32,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"74.5","tone":"main"},{"label":"Trend","value":"+5.24","tone":"third"},{"label":"Doubt","value":"13.3","tone":"bad"}]},{"caption":{"en":"Day 6: the counter is broken. The level moves on by the trend to 79.8 and the doubt grows to 17.0.","hi-Latn":"Din 6: counter kharab hai. Level trend ke saath 79.8 par jaata hai aur shak badhkar 17.0 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,40,43,45,47,49,14,50],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,6.83,7.015,9.967,13.32,16.96,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"79.8","tone":"main"},{"label":"Trend","value":"+5.24","tone":"third"},{"label":"Doubt","value":"17.0","tone":"bad"}]},{"caption":{"en":"Day 7: expected 85.0, read 95. The level moves 81% of the way, to 93.1; the doubt falls from 20.8 to 9.0.","hi-Latn":"Din 7: ummeed 85.0, reading 95. Level raaste ka 81% chalkar 93.1 par aata hai; shak 20.8 se 9.0 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,40,43,45,47,49,52,51,24,53],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,6.83,7.015,9.967,13.32,16.96,9.015,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"93.1","tone":"main"},{"label":"Trend","value":"+6.71","tone":"third"},{"label":"Doubt","value":"9.0","tone":"main"}]},{"caption":{"en":"Day 8: expected 99.8, read 93. The level moves 56% of the way, to 96.0; the doubt falls from 11.3 to 7.5.","hi-Latn":"Din 8: ummeed 99.8, reading 93. Level raaste ka 56% chalkar 96.0 par aata hai; shak 11.3 se 7.5 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,40,43,45,47,49,52,55,54,28,56],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,6.83,7.015,9.967,13.32,16.96,9.015,7.494,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","main","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"96.0","tone":"main"},{"label":"Trend","value":"+5.99","tone":"third"},{"label":"Doubt","value":"7.5","tone":"main"}]},{"caption":{"en":"Day 9: expected 102.0, read 104. The level moves 49% of the way, to 103.0; the doubt falls from 9.7 to 7.0.","hi-Latn":"Din 9: ummeed 102.0, reading 104. Level raaste ka 49% chalkar 103.0 par aata hai; shak 9.7 se 7.0 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[34,37,40,43,45,47,49,52,55,58,57,32,59],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[7.682,6.735,6.83,7.015,9.967,13.32,16.96,9.015,7.494,6.965],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","main","main"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"103.0","tone":"main"},{"label":"Trend","value":"+6.19","tone":"third"},{"label":"Doubt","value":"7.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"Day 0: expected 42.0, read 47. The level moves 26% of the way, to 43.3; the doubt falls from 12.0 to 10.3.","hi-Latn":"Din 0: ummeed 42.0, reading 47. Level raaste ka 26% chalkar 43.3 par aata hai; shak 12.0 se 10.3 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,0,2,61],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,0,0,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","mute","mute","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"43.3","tone":"main"},{"label":"Trend","value":"+4.00","tone":"third"},{"label":"Doubt","value":"10.3","tone":"main"}]},{"caption":{"en":"Day 1: expected 47.3, read 58. The level moves 25% of the way, to 49.9; the doubt falls from 11.4 to 9.9.","hi-Latn":"Din 1: ummeed 47.3, reading 58. Level raaste ka 25% chalkar 49.9 par aata hai; shak 11.4 se 9.9 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,62,6,64],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,0,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","mute","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"49.9","tone":"main"},{"label":"Trend","value":"+4.32","tone":"third"},{"label":"Doubt","value":"9.9","tone":"main"}]},{"caption":{"en":"Day 2: expected 54.3, read 57. The level moves 27% of the way, to 55.0; the doubt falls from 12.2 to 10.4.","hi-Latn":"Din 2: ummeed 54.3, reading 57. Level raaste ka 27% chalkar 55.0 par aata hai; shak 12.2 se 10.4 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,66,65,10,67],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,10.39,0,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","mute","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"55.0","tone":"main"},{"label":"Trend","value":"+4.47","tone":"third"},{"label":"Doubt","value":"10.4","tone":"main"}]},{"caption":{"en":"Day 3: expected 59.5, read 66. The level moves 31% of the way, to 61.5; the doubt falls from 13.3 to 11.1.","hi-Latn":"Din 3: ummeed 59.5, reading 66. Level raaste ka 31% chalkar 61.5 par aata hai; shak 13.3 se 11.1 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,66,69,68,14,70],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,10.39,11.08,0,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"61.5","tone":"main"},{"label":"Trend","value":"+4.92","tone":"third"},{"label":"Doubt","value":"11.1","tone":"main"}]},{"caption":{"en":"Day 4: the counter is broken. The level moves on by the trend to 66.4 and the doubt grows to 14.2.","hi-Latn":"Din 4: counter kharab hai. Level trend ke saath 66.4 par jaata hai aur shak badhkar 14.2 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,66,69,71,14,72],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,10.39,11.08,14.24,0,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"66.4","tone":"main"},{"label":"Trend","value":"+4.92","tone":"third"},{"label":"Doubt","value":"14.2","tone":"bad"}]},{"caption":{"en":"Day 5: the counter is broken. The level moves on by the trend to 71.3 and the doubt grows to 17.9.","hi-Latn":"Din 5: counter kharab hai. Level trend ke saath 71.3 par jaata hai aur shak badhkar 17.9 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,66,69,71,73,14,74],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,10.39,11.08,14.24,17.87,0,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"71.3","tone":"main"},{"label":"Trend","value":"+4.92","tone":"third"},{"label":"Doubt","value":"17.9","tone":"bad"}]},{"caption":{"en":"Day 6: the counter is broken. The level moves on by the trend to 76.2 and the doubt grows to 21.8.","hi-Latn":"Din 6: counter kharab hai. Level trend ke saath 76.2 par jaata hai aur shak badhkar 21.8 ho jaata hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,66,69,71,73,75,14,76],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,10.39,11.08,14.24,17.87,21.82,0,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","mute","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"76.2","tone":"main"},{"label":"Trend","value":"+4.92","tone":"third"},{"label":"Doubt","value":"21.8","tone":"bad"}]},{"caption":{"en":"Day 7: expected 81.1, read 95. The level moves 63% of the way, to 89.9; the doubt falls from 26.0 to 15.9.","hi-Latn":"Din 7: ummeed 81.1, reading 95. Level raaste ka 63% chalkar 89.9 par aata hai; shak 26.0 se 15.9 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,66,69,71,73,75,78,77,24,79],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,10.39,11.08,14.24,17.87,21.82,15.86,0,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","mute","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"89.9","tone":"main"},{"label":"Trend","value":"+6.31","tone":"third"},{"label":"Doubt","value":"15.9","tone":"main"}]},{"caption":{"en":"Day 8: expected 96.2, read 93. The level moves 47% of the way, to 94.7; the doubt falls from 18.8 to 13.7.","hi-Latn":"Din 8: ummeed 96.2, reading 93. Level raaste ka 47% chalkar 94.7 par aata hai; shak 18.8 se 13.7 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,66,69,71,73,75,78,81,80,28,82],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,10.39,11.08,14.24,17.87,21.82,15.86,13.71,0],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","main","mute"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"94.7","tone":"main"},{"label":"Trend","value":"+6.08","tone":"third"},{"label":"Doubt","value":"13.7","tone":"main"}]},{"caption":{"en":"Day 9: expected 100.8, read 104. The level moves 40% of the way, to 102.1; the doubt falls from 16.3 to 12.6.","hi-Latn":"Din 9: ummeed 100.8, reading 104. Level raaste ka 40% chalkar 102.1 par aata hai; shak 16.3 se 12.6 hota hai."},"panels":[{"type":"plot","x":[-0.6,9.6],"y":[10,140],"marks":[60,63,66,69,71,73,75,78,81,84,83,32,85],"xLabel":"day","yLabel":"people"},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9"],"values":[10.29,9.902,10.39,11.08,14.24,17.87,21.82,15.86,13.71,12.64],"range":[0,40],"tones":["main","main","main","main","bad","bad","bad","main","main","main"],"title":{"en":"Doubt (2 sd)","hi-Latn":"Shak (2 sd)"}}],"readouts":[{"label":"Level","value":"102.1","tone":"main"},{"label":"Trend","value":"+6.28","tone":"third"},{"label":"Doubt","value":"12.6","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a Kalman filter do on a day without a reading?",
+    "back": "Only the move: mean = F mean, P = F P F^T + Q, so the doubt grows. The correction and the log likelihood are skipped. On a day with a reading, the gain k = P[:, 0] / (P[0, 0] + noise) decides how far the belief moves toward it."
+  },
+  "related": [
+    "ml-ferry-season-keeps-growing",
+    "ml-calmer-ferry-line",
+    "ml-days-the-habit-changed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghat ka counter jo din chhod deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `level0`, `trend0`, `spread`, `shake`, `bend`, `noise`; phir `n` readings, kharab din ke liye `-`. Program `-` ko `np.nan` bana deta hai.",
+      "output_format": "Har case ke liye teen lines: levels, unke variances, aur log likelihood. Saare numbers 7 decimals ke saath; `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000`\n- `the sum of n over all cases ≤ 10000`\n- `0 ≤ reading, level0 ≤ 5000`\n- `-100 ≤ trend0 ≤ 100`\n- `0 ≤ spread, shake, bend ≤ 10000`\n- `1 ≤ noise ≤ 10000`\n- `all of these have at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek din hota hai; ek bhi reading na ho to log likelihood 0 hai.",
+        "floating": "Har number 0.00001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle sirf variance ko dekho. Bina reading wala din uske saath kya karta hai, aur reading kya karti hai?",
+        "Har din ke do alag hisse hain. Pehla bharose ko aage badhata hai aur din 0 ke baad har din chalta hai; doosra reading leta hai aur reading na ho to chhoot jaata hai.",
+        "$v$, $s$ aur $k$ ko aage badhe hue bharose se nikalo, $\\mu$ ya $P$ badalne se pehle. Log likelihood mein wahi $v$ aur $s$ lagte hain. Kharab din `np.isnan` se pehchaano, kyunki `nan == nan` false hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Din dar din mat chalo: saare asli levels ka covariance ek saath likho, aur har din ke liye ab tak ki saari readings ka linear system solve karke us din ke level ka mean aur variance nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mean aur 2 by 2 covariance mein wo sab hai jo beeta samay bata sakta hai, isliye har din ek chhota kadam aage aur, reading ho to, ek chhota sudhaar kaafi hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 0: hairani 4, variance 8, gain 0.5, isliye level 12. Din 1 kharab hai: level 12 par rehta hai (trend 0) par uska variance 2 se 6 ho jaata hai. Din 2 par ummeed 12, variance 18, reading 20; gain 18/22 level ko 18.545455 par le jaata hai."
+            },
+            {
+              "explanation": "Case 1 mein koi reading nahi: din 1 ka level 50 - 2 aur variance 9 + 9 + 1 = 19 hai. Case 2 ko khud par poora yakeen hai (saare variance 0), isliye koi reading use nahi khiskati; sirf log likelihood hairani 1 aur -1 ko dekhta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das din ki readings, beech ke teen din kharab. Maane hue level ke aas paas ka dabba kharab dinon mein badhta hai aur reading aane par phir sikudta hai; bars har din ka shak dikhate hain. Control batata hai ki counter kitna galat ho sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Bina reading wale din Kalman filter kya karta hai?",
+        "back": "Sirf aage badhna: mean = F mean, P = F P F^T + Q, isliye shak badhta hai. Sudhaar aur log likelihood chhoot jaate hain. Reading wale din gain k = P[:, 0] / (P[0, 0] + noise) batata hai ki bharosa uski taraf kitna khiske."
+      }
+    }
+  }
+}
