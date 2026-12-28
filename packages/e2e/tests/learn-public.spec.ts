@@ -372,7 +372,7 @@ async function standIns(browser: Browser, at: string): Promise<void> {
     const answer = await route.fetch();
     const body = (await answer.text())
       // Ours are in the page itself: taken out, as before they were.
-      .replace(/@font-face\{font-family:"Instrument (?:Sans|Headline)"[^}]*\}/g, "")
+      .replace(/<script type="application\/json" id="faces">[^<]*<\/script>/, "")
       .replaceAll('"Instrument near Arial",', "")
       .replaceAll('"Headline near Arial",', "")
       .replace(/local\("Roboto"\)[^;]*/, 'url("/site/-/fonts/stand-in-400.woff2")')
@@ -468,8 +468,13 @@ async function finish(browser: Browser, at: string): Promise<void> {
         for (const entry of list.getEntries()) if ((entry as unknown as { url: string }).url === "") seen.largest = entry.startTime; // the words: the scene is a picture
       }).observe({ type: "largest-contentful-paint", buffered: true });
     });
-    await page.goto(at);
+    const asked: string[] = [];
+    page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+    await page.goto(at, { waitUntil: "commit" });
+    // As soon as there is anything to see, it is in our own face, and neither of its files was asked for.
+    await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
     expect(await inInstrument(page), `${width}: in our own face`).toBe(true);
+    expect(asked.filter((path) => /\/fonts\/(instrument-sans|headline)\./.test(path)), `${width}: its faces came with it`).toEqual([]);
     // The late files have come by now: whatever they could move, they have.
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready.then(() => undefined));

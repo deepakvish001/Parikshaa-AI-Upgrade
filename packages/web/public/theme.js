@@ -6,3 +6,10 @@ try {
 } catch {
   // No storage: dark, as Learn opens.
 }
+// The home page carries its own typefaces (packages/api/src/public-fonts.ts `CARRIED`): made here, they are in the first paint.
+try {
+  for (const [family, weight, unicodeRange, file] of JSON.parse(document.getElementById("faces")?.textContent ?? "[]"))
+    document.fonts.add(new FontFace(family, Uint8Array.from(atob(file), (c) => c.charCodeAt(0)), { weight, unicodeRange }));
+} catch {
+  // The stylesheet has them too, a moment later.
+}
