@@ -1,0 +1,573 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-meet-office-addresses",
+  "version": 1,
+  "title": "The meet office's addresses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "resource-addresses"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, register, API, files, checks and editorial; the common idea of naming things in addresses is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "REST and status codes",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Read the wanted addresses aloud: each part after a slash is a list, or one thing out of the list before it. Which part does Express hand you by name?",
+    "The register gives an empty list for an event without athletes and for an event that does not exist. Only another question to the register tells the two apart.",
+    "Let every address with an event in it look up that event first, and stop with 404 there. For one athlete, compare too: is the event written on the athlete the one in the address?"
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "register.js",
+        "content": {
+          "$file": "start/register.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "empty-is-404",
+      "why": "Answers 404 when an event has no athletes yet, as if the event were not there.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-is-404/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "event-not-asked",
+      "why": "Never asks whether the event exists before giving its athletes, so an unknown event has an empty list.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/event-not-asked/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-athlete",
+      "why": "Looks only at the bib, so an athlete is found under every event.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/any-athlete/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-still-there",
+      "why": "Adds the new addresses but keeps the old ones alive as redirects.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/old-still-there/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "events",
+      "hidden": false,
+      "title": {
+        "en": "All the events, and one",
+        "hg": "Saare events, aur ek"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/events"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 4
+        },
+        {
+          "expect": "json",
+          "at": "$[0].id",
+          "is": "shot-put-boys"
+        },
+        {
+          "do": "request",
+          "path": "/events/shot-put-boys"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": "shot-put-boys",
+            "name": "Shot put, boys under 17",
+            "ground": "Karnatak College ground"
+          }
+        }
+      ]
+    },
+    {
+      "id": "athletes",
+      "hidden": false,
+      "title": {
+        "en": "The athletes of one event",
+        "hg": "Ek event ke athletes"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/events/shot-put-boys/athletes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].bib",
+          "is": [
+            41,
+            45
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/events/shot-put-boys/athletes/41"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bib": 41,
+            "eventId": "shot-put-boys",
+            "name": "Basavaraj Hosamani",
+            "school": "Government High School, Kalghatgi"
+          }
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "hidden": false,
+      "title": {
+        "en": "A new athlete, and where to find them",
+        "hg": "Naya athlete, aur wo kahan milega"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events/shot-put-boys/athletes",
+          "json": {
+            "name": "Irfan Nadaf",
+            "school": "Town School, Navalgund"
+          },
+          "save": {
+            "bib": "$.bib"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/events/shot-put-boys/athletes/{{bib}}"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bib": "{{bib}}",
+            "eventId": "shot-put-boys",
+            "name": "Irfan Nadaf",
+            "school": "Town School, Navalgund"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/events/shot-put-boys/athletes/{{bib}}"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The address in Location must open the new athlete.",
+            "hg": "Location wala address naye athlete ko kholna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Irfan Nadaf"
+        },
+        {
+          "do": "request",
+          "path": "/events/shot-put-boys/athletes"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].bib",
+          "is": [
+            41,
+            45,
+            "{{bib}}"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-gone",
+      "hidden": false,
+      "title": {
+        "en": "The old addresses are gone",
+        "hg": "Purane address band"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/getEvents"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/getEvent?id=shot-put-boys"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/getAthletes?event=shot-put-boys"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/getAthlete?bib=41"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/addAthlete?event=shot-put-boys",
+          "json": {
+            "name": "Irfan Nadaf",
+            "school": "Town School, Navalgund"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/events"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "nobody-yet",
+      "hidden": true,
+      "title": {
+        "en": "Nobody has entered, or no such event",
+        "hg": "Kisi ne naam nahi diya, ya event hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/events/javelin-girls/athletes"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The event is there and nobody has entered it yet: that is 200 and an empty list.",
+            "hg": "Event hai, bas kisi ne naam nahi diya: ye 200 aur khaali list hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events/javelin-girls/athletes",
+          "json": {
+            "name": "Rosy Lalrinpuii",
+            "school": "Kendriya Vidyalaya, Dharwad"
+          },
+          "save": {
+            "bib": "$.bib"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/events/javelin-girls/athletes/{{bib}}"
+        },
+        {
+          "do": "request",
+          "path": "/events/javelin-girls/athletes"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].name",
+          "is": "Rosy Lalrinpuii"
+        },
+        {
+          "do": "request",
+          "path": "/events/high-jump-boys/athletes"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "There is no such event, so there is no such list: 404, not an empty list.",
+            "hg": "Aisa event hi nahi, to aisi list bhi nahi: 404, khaali list nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "no-such-event",
+      "hidden": true,
+      "title": {
+        "en": "An event that is not in the register",
+        "hg": "Jo event register me nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/events/kabaddi-boys"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/events/kabaddi-boys/athletes",
+          "json": {
+            "name": "Tenzin Dorje",
+            "school": "Model School, Mundgod"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "Nobody can be added to an event that does not exist.",
+            "hg": "Jo event hai hi nahi, usme kisi ko joda nahi ja sakta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/events/kabaddi-boys/athletes/41"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/events/relay-mixed"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "whose-bib",
+      "hidden": true,
+      "title": {
+        "en": "A bib of nobody, and of another event",
+        "hg": "Bib kisi ka nahi, ya doosre event ka"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/events/long-jump-girls/athletes/42"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Fatima Mulla"
+        },
+        {
+          "do": "request",
+          "path": "/events/long-jump-girls/athletes/48"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "Bib 48 runs in the relay. Under the long jump there is no such athlete.",
+            "hg": "Bib 48 relay me hai. Long jump ke neeche aisa koi athlete nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/events/relay-mixed/athletes/48"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/events/relay-mixed/athletes/900"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-stall-number-plates",
+    "web-judge-score-slips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meet office ke addresses",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Chahiye wale addresses zor se padho: har slash ke baad ya to ek list hai, ya us list ki ek cheez. Express kaun sa hissa aapko naam ke saath deta hai?",
+        "Jis event me athlete nahi aur jo event hai hi nahi, dono par register khaali list deta hai. Register se ek aur sawaal poochne par hi fark pata chalega.",
+        "Jis bhi address me event hai, wo pehle us event ko dhoondhe, aur na mile to wahin 404 par ruk jaaye. Ek athlete ke liye ye bhi milao: athlete par likha event wahi hai jo address me hai?"
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+import express from "express";
+import { z } from "zod";
+
+const app = express();
+app.use(express.json());
+
+const squads = [];
+
+const Runner = z.object({
+  name: z.string().min(1, "A runner needs a name"),
+  bib: z.int("A bib is a whole number").min(1, "Bibs begin at 1").max(999, "Bibs end at 999"),
+});
+
+const Squad = z.strictObject({
+  school: z.string().min(1, "Which school is it?"),
+  runners: z.array(Runner).min(4, "A squad has at least 4 runners").max(6, "A squad has at most 6 runners").superRefine(noBibTwice),
+});
+
+function noBibTwice(runners, ctx) {
+  runners.forEach(({ bib }, i, all) => {
+    if (i > 0 && all[i - 1].bib === bib) ctx.addIssue({ code: "custom", path: [i, "bib"], message: `Bib ${bib} is already in this squad` });
+  });
+}
+
+// ["runners", 2, "bib"] becomes "runners[2].bib"
+function place(path) {
+  const text = path.map((step) => (typeof step === "number" ? `[${step}]` : `.${step}`)).join("");
+  return text.replace(/^\./, "") || "body";
+}
+
+function faults(error) {
+  return error.issues.flatMap((issue) =>
+    issue.code === "unrecognized_keys"
+      ? issue.keys.map((key) => ({ at: key, message: "The sheet has no such field" }))
+      : [{ at: place(issue.path), message: issue.message }],
+  );
+}
+
+app.get("/squads", (req, res) => {
+  res.json(squads);
+});
+
+app.post("/squads", (req, res) => {
+  const sent = Squad.safeParse(req.body);
+  if (!sent.success) return res.status(400).json({ errors: faults(sent.error) });
+  const squad = { id: squads.length + 1, ...sent.data };
+  squads.push(squad);
+  res.status(201).json(squad);
+});
+
+app.listen(process.env.PORT, () => console.log("The relay desk is open"));
