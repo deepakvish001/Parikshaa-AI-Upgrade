@@ -1,6 +1,6 @@
 import type { ContentType } from "@parikshaa/store";
 import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem, WebItem } from "./content/types.js";
-import { encodeWebFiles, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
+import { encodeWebFiles, familyOf, webCheckProblems, webFilesProblems, webSetupProblems, type WebFiles } from "@parikshaa/core";
 import { extrasRules } from "./content-extras.js";
 import { starterRules } from "./content-starters.js";
 import { mediaRefProblems } from "./content-media-refs.js";
@@ -424,6 +424,8 @@ const WEB_HIDDEN_CHECKS = 2;
 
 function web(item: WebItem, r: RuleReport) {
   for (const m of webSetupProblems(webSetup(item))) r.errors.push(`setup.${m}`);
+  // Its address is its family: without the prefix it would stand among DSA Problems (core problem-families.ts).
+  if (familyOf(item.slug) !== "web") r.errors.push("slug: a web problem's starts with web-");
   // The web judge opens index.html.
   if (item.setup.entry !== "index.html") r.errors.push("setup.entry: index.html");
   const start = new Map(item.setup.files.map((f) => [f.path, f]));

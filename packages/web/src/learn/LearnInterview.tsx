@@ -29,7 +29,7 @@ const IV = {
   soon: "Timed rounds in the style of company tests, scored by our judge.",
   soonTitle: "Mock interviews open here soon",
   soonBody: "The first rounds are being written. Until then, the problems companies ask most are in Problems.",
-  toProblems: "Open Problems",
+  toProblems: "Open DSA Problems",
   sub: "{rounds} in the style of {companies}, with the same length and number of problems as the real ones.",
   first: "Good first mock",
   firstLine: "{title}: {minutes} minutes, {problems}",

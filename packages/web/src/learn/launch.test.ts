@@ -156,6 +156,16 @@ describe("the screens it offers", () => {
     expect([...LEARN_SCREEN_IDS].sort()).toEqual(LEARN_SCREENS.map((s) => s.id as string).sort());
   });
 
+  it("has ML and Web Problems after DSA's, and a problem's workspace and editorial under the page its problem is on", () => {
+    expect(LEARN_SCREENS.map((s) => s.id).slice(2, 5)).toEqual(["practice", "ml", "web"]);
+    expect(["practice", "ml", "web"].map((id) => screenOfRoute(id)?.title[0])).toEqual(["DSA Problems", "ML Problems", "Web Problems"]);
+    const under = (slug: string) => [`problems/${slug}`, `problems/${slug}/editorial`].map((route) => screenOfRoute(route)?.under);
+    expect([under("two-sum"), under("ml-dot-product"), under("web-login-form")]).toEqual([["practice", "practice"], ["ml", "ml"], ["web", "web"]]);
+    // Off until staff turn them on: their addresses go home, and nothing offers them.
+    expect([launchRoute("ml"), launchRoute("web")]).toEqual([LAUNCH_HOME, LAUNCH_HOME]);
+    expect(navScreens(DEFAULT_LEARN_CONFIG).some((s) => s.id === "ml" || s.id === "web")).toBe(false);
+  });
+
   it("a course's page has an address of its own, under Courses", () => {
     expect(screenOfRoute("course")).toBe(COURSE_SCREEN);
     expect(screenOfRoute("course/cpp")).toBe(COURSE_SCREEN);

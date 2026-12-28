@@ -4,7 +4,7 @@ import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink, type PaneDef } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
-import { limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
+import { FAMILY_SCREEN, familyOf, limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome } from "../api.ts";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "../components/code-meta.ts";
 import type { CodeEditor as TheEditor } from "../components/CodeEditor.tsx";
@@ -23,7 +23,7 @@ import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
 import { useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
 import { art } from "./page-head.tsx";
-import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
+import { PROBLEM_SCREEN, screenById, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
@@ -212,8 +212,7 @@ export const LW = {
   correct: ["Correct"],
   incorrect: ["Not correct"],
   notFoundTitle: ["No problem at this address"],
-  notFoundBody: ["It may have been moved or taken down. Practice has every problem."],
-  toProblems: ["Open Practice"],
+  notFoundBody: ["It may have been moved or taken down. The list has every problem."],
   // SQL (K2-7)
   query: ["Query"],
   queryEditor: ["Your query"],
@@ -428,8 +427,8 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
           title={t(LW.notFoundTitle)}
           body={t(LW.notFoundBody)}
           action={
-            <ScreenLink to="practice" className="ln-btn ln-btn-pri">
-              {t(LW.toProblems)}
+            <ScreenLink to={FAMILY_SCREEN[familyOf(slug)]} className="ln-btn ln-btn-pri">
+              {t(screenById(FAMILY_SCREEN[familyOf(slug)])!.title)}
             </ScreenLink>
           }
         />

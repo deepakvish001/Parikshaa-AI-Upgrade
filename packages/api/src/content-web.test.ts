@@ -100,7 +100,7 @@ describe("a web problem published", () => {
 
 describe("a web problem on a site", () => {
   const S = "/practice/nit-practice";
-  const P = `${S}/problems/mess-menu-card`;
+  const P = `${S}/problems/web-mess-menu-card`;
   const good = webVersions(item()).reference;
   const seen: RunRequest[] = [];
   let db: PGlite;
@@ -149,7 +149,7 @@ describe("a web problem on a site", () => {
 
   it("opens once it is on, with the shown checks and nothing of the hidden ones", async () => {
     await turn(true);
-    expect(await list()).toEqual(["mess-menu-card"]);
+    expect(await list()).toEqual(["web-mess-menu-card"]);
     const res = await call("GET", asha, P);
     expect(res.statusCode, res.payload).toBe(200);
     const { question, editorial } = res.json();

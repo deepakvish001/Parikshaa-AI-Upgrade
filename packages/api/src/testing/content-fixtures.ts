@@ -424,7 +424,7 @@ export function webItem(over: Record<string, unknown> = {}) {
   const text = "## The idea\n\n" + "Put the day in the heading and each dish in the list, so the page reads in order. ".repeat(5) + "\n\n## The files\n\n[[code-tabs]]\n\n" + "The heading names the page, and the list holds the dishes one by one. ".repeat(6);
   return {
     schema: "parikshaa.content/web-problem@1",
-    slug: "mess-menu-card",
+    slug: "web-mess-menu-card",
     version: 1,
     title: "The mess menu card",
     tier: "public",
@@ -433,7 +433,7 @@ export function webItem(over: Record<string, unknown> = {}) {
     level: "L1",
     tags: { topics: ["html"], patterns: ["semantic-html"] },
     authoring: AUTHORING,
-    placement: [{ track: "web", module: "HTML pages", position: 1 }],
+    placement: [{ track: "web-w0", module: "Forms and labels", position: 1 }],
     statement: "The hostel mess prints a menu every morning. **Build the page** for Monday: a heading that says `Monday`, a list of the two dishes, and the colour `teal` for the heading.",
     setup: {
       entry: "index.html",

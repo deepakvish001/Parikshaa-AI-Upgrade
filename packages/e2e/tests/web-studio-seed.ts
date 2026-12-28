@@ -43,7 +43,7 @@ export async function seedWebSite(request: APIRequestContext, stage: string, onl
   const owner = await seedPrepOrganisation(hashPassword);
   const ok = async (response: Awaited<ReturnType<APIRequestContext["get"]>>) => {
     expect(response.ok(), `${response.url()} ${response.status()} ${await response.text()}`).toBe(true);
-    return response.json();
+    return (await response.json()) as Record<string, any>;
   };
   const signed = await ok(await request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
   const headers = { authorization: `Bearer ${signed.token as string}` };
@@ -67,7 +67,7 @@ export async function seedWebSite(request: APIRequestContext, stage: string, onl
 
   const turn = async (request: APIRequestContext, on: boolean) => {
     const { config, version } = await ok(await request.get("/api/practice-admin/learn-config", { headers }));
-    const screens = config.screens.map((s: { id: string }) => (s.id === "practice" ? { ...s, state: "on" } : s));
+    const screens = config.screens.map((s: { id: string }) => (["practice", "web"].includes(s.id) ? { ...s, state: "on" } : s));
     await ok(await request.put("/api/practice-admin/learn-config", { headers, data: { version, config: { ...config, launch: false, screens, features: { ...config.features, webStudio: on } } } }));
   };
   const signup = await ok(await request.post(`/api/practice/${site}/signup`, { data: { name: "Asha Verma", email: `asha.${site}@learners.e2e.test`, password: "a long enough password" } }));

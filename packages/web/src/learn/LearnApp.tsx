@@ -7,9 +7,10 @@ import { EDGE_FADE, moreEdges } from "@parikshaa/brand/edges";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { Broken } from "../Broken.tsx";
+import { useLook } from "../look.ts";
 import { isPracticeContestPage } from "../practice/contest-path.ts";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
-import { DEFAULT_LEARN_CONFIG, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
+import { DEFAULT_LEARN_CONFIG, FAMILY_SCREEN, familyOf, LEARN_FEATURE_IDS, type LearnConfig, type LearnFeatureId } from "@parikshaa/core/browser";
 import { ForcedConfig, LearnDataProvider, learnKey, Loading, safeNext, SignedOut, SoonTag, useLearnConfig, useLearnData, useMe, useReadingGate, useSettings, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { CodeXml, Search, Sparkles } from "./icons.tsx";
@@ -91,7 +92,9 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
   revision: () => <Revision />,
   sheet: () => <Sheet track={null} />,
   practice: () => <Problems />,
-  sql: () => <Problems sql />,
+  ml: () => <Problems page="ml" />,
+  web: () => <Problems page="web" />,
+  sql: () => <Problems page="sql" />,
   potd: () => <Potd />,
   roadmap: () => <Hub hub={null} />,
 };
@@ -148,7 +151,7 @@ const SIDE_KEY = "parikshaa.learn.side";
 
 /**
  * Learn is dark unless the learner chose paper (DESIGN-SYSTEM §3); the brand's tokens follow `data-theme`, and Learn's
- * own look is on the page only while Learn is (`data-look`, learn-look.css).
+ * look is on the page while Learn is (look.ts, brand/src/look.css).
  */
 function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] {
   const [theme, setThemeState] = useState<"dark" | "light">(() => {
@@ -163,11 +166,7 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
     root.setAttribute("data-theme", theme);
     return () => root.removeAttribute("data-theme");
   }, [theme]);
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute("data-look", "v7");
-    return () => root.removeAttribute("data-look");
-  }, []);
+  useLook();
   const setTheme = useCallback((next: "dark" | "light") => {
     setThemeState(next);
     try {
@@ -253,7 +252,7 @@ function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arr
 function FocusWorkspace({ slug, from, launch, ai, setAi }: { readonly slug: string; readonly from: string | null; readonly launch: boolean; readonly ai: boolean; readonly setAi: (open: boolean) => void }) {
   const [inCourse] = useState(courseFromAddress);
   const inCourseOk = useCourseIdValid(inCourse);
-  const back = from ?? (inCourseOk && inCourse !== null ? `course/${inCourse}` : launch ? LAUNCH_HOME : "practice");
+  const back = from ?? (inCourseOk && inCourse !== null ? `course/${inCourse}` : launch ? LAUNCH_HOME : FAMILY_SCREEN[familyOf(slug)]);
   return <Workspace slug={slug} more={<FocusMore />} back={back} ai={ai} setAi={setAi} />;
 }
 

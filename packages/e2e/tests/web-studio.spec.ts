@@ -10,7 +10,7 @@ import { itemsOf, seedWebSite, type WebSite } from "./web-studio-seed.js";
 test.skip(({ browserName }) => browserName !== "chromium", "The judge is the server's, alike for every browser; once is enough.");
 test.describe.configure({ mode: "serial" });
 
-const SLUG = "tea-bill-split";
+const SLUG = "web-tea-bill-split";
 const ITEM = itemsOf("W2").find((i) => i["slug"] === SLUG)!;
 const SCRIPT = (ITEM["reference"] as { path: string; content: string }[]).find((f) => f.path.endsWith(".js"))!;
 const WRONG = (ITEM["wrong"] as { id: string; files: { path: string; content: string }[] }[]).find((w) => w.id === "empty-is-zero")!.files[0]!;
@@ -77,6 +77,18 @@ test("open, edit, preview, run, submit wrong, submit right", async ({ page, cont
   await expect(page.getByText("Accepted", { exact: true })).toBeVisible({ timeout: 60_000 });
   const mine = await (await request.get(`/api/practice/${web.site}/problems/${SLUG}/submissions`, { headers: web.learner })).json();
   expect((mine.submissions as { status: string; language: string }[]).map((s) => [s.status, s.language])).toEqual([["passed", "web"], ["wrong_answer", "web"]]);
+});
+
+test("Web Problems lists it, DSA Problems does not, and it opens in Studio", async ({ page, request }) => {
+  const list = async (family: string) => ((await (await request.get(`/api/practice/${web.site}/problems?family=${family}`, { headers: web.learner })).json()).problems as { slug: string }[]).map((p) => p.slug);
+  expect(await list("web")).toEqual([SLUG]);
+  expect(await list("dsa")).toEqual([]);
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/web?learn_v2=1&learn_full=1`);
+  await expect(page.getByRole("heading", { level: 1, name: "Web Problems" })).toBeVisible();
+  if (process.env["SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["SHOTS"]}/list.png` });
+  await page.getByRole("main").getByRole("link", { name: new RegExp(ITEM["title"] as string) }).first().click();
+  await expect(page.locator("iframe[sandbox]").first()).toBeVisible();
 });
 
 test("the files are with the account: another device opens them", async ({ browser }) => {

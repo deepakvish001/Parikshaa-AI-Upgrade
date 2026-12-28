@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 
 /**
@@ -19,13 +19,25 @@ const stored = (): Theme => {
   }
 };
 
-/** Puts the chosen theme on the page. Call once, as the console starts. */
+const DARK = "(prefers-color-scheme: dark)";
+const systemDark = (): MediaQueryList | null => (typeof matchMedia === "function" ? matchMedia(DARK) : null);
+
+/** Puts the chosen theme on the page, always by name (the v7 look needs it: brand look.css). Call once, as the console starts. */
 export function useTheme(): [Theme, (next: Theme) => void] {
   const [theme, setTheme] = useState<Theme>(stored);
+  const [dark, setDark] = useState(() => systemDark()?.matches === true);
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", theme);
+    const system = systemDark();
+    const heard = () => setDark(system?.matches === true);
+    system?.addEventListener?.("change", heard);
+    return () => system?.removeEventListener?.("change", heard);
+  }, []);
+  const shown = theme === "system" ? (dark ? "dark" : "light") : theme;
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute("data-look", "v7");
+    document.documentElement.setAttribute("data-theme", shown);
+  }, [shown]);
+  useEffect(() => {
     try {
       if (theme === "system") localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, theme);

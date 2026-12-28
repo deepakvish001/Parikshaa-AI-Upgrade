@@ -16,8 +16,9 @@ What was built from [CODE-STUDIO.md](CODE-STUDIO.md) sections 1, 2, 3.2, 4 and 6
 - **Switch:** `features.webStudio` in Learn settings, **off** until staff turn it on (console → Learn settings → Features). Row-level security holds it (the
   policy `practice_problems_web_switch`): while it is off no query in a learner's scope reads a web problem, so lists, search, home, progress and the page
   itself say nothing of one (404). The kept lists move with it at once: their stamp counts the rows the scope may read.
-- **Counts:** a web problem is in no `bySubject` count and in none of the public headline numbers ("N problems").
-- **Import:** folders `W0`-`W3` of `content/launch`, one track `web` whose four modules every folder's manifest names. Stage names `W0 W1 …` are taken by
+- **Counts:** a web problem is counted as `web` in `bySubject`, by its family, and in none of the public headline numbers ("N problems").
+- **Import:** folders `W0`-`W3` of `content/launch`, each a track of its own (`web-w0` to `web-w3`, family `web` in `language-tracks.json`) with its chapters
+  as modules, as ML's are. Every slug starts with `web-`: that is what puts a problem on the Web Problems page. Stage names `W0 W1 …` are taken by
   `content-import-vm.sh`. `gates: produce` needs no judge.
 
 ## The web judge

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from "react";
 import { Building2, Eye, EyeOff, Languages, MessageCircleQuestion, ShieldCheck } from "lucide-react";
-import { Wordmark } from "@parikshaa/brand/react";
+import { BrandName } from "@parikshaa/brand/react";
+import { Dots } from "./dots.tsx";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ConsoleClient, ConsoleError } from "../api.ts";
 
@@ -85,29 +86,9 @@ export function SignIn({
 
   return (
     <div className="signin">
-      <aside className="signin-brand" aria-hidden="true">
-        <Wordmark size={34} product="Console" />
-        <div className="signin-pitch">
-          <p className="signin-headline">Assessment you can prove.</p>
-          <ul>
-            <li>
-              <ShieldCheck /> Every answer sealed in a hash-chained ledger, checkable by anyone.
-            </li>
-            <li>
-              <MessageCircleQuestion /> A short follow-up on answers that need one — asked, never accused.
-            </li>
-            <li>
-              <Languages /> Hindi and ten Indian languages, on a phone or a lab machine.
-            </li>
-          </ul>
-        </div>
-        <p className="signin-foot">परीक्षा · Built for Indian institutions</p>
-      </aside>
       <main className="signin-form">
+        <BrandName product="Console" className="signin-name" />
         <div className="signin-card">
-          <span className="signin-mark">
-            <Wordmark size={28} />
-          </span>
           {emailVerified === null || emailVerified === "pending" ? null : emailVerified === "done" ? (
             <p className="banner success signin-verified" role="status">
               Your email address is confirmed. Sign in to carry on.
@@ -131,7 +112,25 @@ export function SignIn({
             <SsoForm onBack={() => setMode("password")} />
           )}
         </div>
+        <p className="signin-foot">© {new Date().getFullYear()} Parikshaa · Built for Indian institutions</p>
       </main>
+      <aside className="signin-brand" aria-hidden="true">
+        <Dots />
+        <p className="signin-headline">
+          <span>Assessment</span> <span>you can</span> <span>prove.</span>
+        </p>
+        <ul>
+          <li>
+            <ShieldCheck /> Every answer sealed in a hash-chained ledger, checkable by anyone.
+          </li>
+          <li>
+            <MessageCircleQuestion /> A short follow-up on answers that need one — asked, never accused.
+          </li>
+          <li>
+            <Languages /> Hindi and ten Indian languages, on a phone or a lab machine.
+          </li>
+        </ul>
+      </aside>
     </div>
   );
 }

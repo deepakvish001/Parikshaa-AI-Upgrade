@@ -20,6 +20,7 @@ export * from "./contest-mcq.js";
 // ---- end contest CB ----
 export * from "./integrity.js";
 export * from "./learn-config.js";
+export * from "./problem-families.js";
 export * from "./learn-catalog.js";
 export * from "./learn-catalog-default.js";
 export * from "./learn-plans.js";

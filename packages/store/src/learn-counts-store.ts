@@ -1,4 +1,4 @@
-import type { OrgId } from "@parikshaa/core";
+import { familySql, type OrgId } from "@parikshaa/core";
 import { CODE_PROBLEM_SQL, learnScoped } from "./learn-catalog-store.js";
 import type { SqlExecutor } from "./sql.js";
 
@@ -68,8 +68,8 @@ export class LearnCountsStore {
         // Each distinct tag is turned into its slug once, not once a problem it is on (MATERIALIZED keeps it so: inlined,
         // the expression would be worked out again for every row and every filter).
         `WITH raw AS (
-           SELECT p.id, t.tag FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag) WHERE p.org_id = $1 AND p.published AND p.question_language IS DISTINCT FROM 'web'
-              -- As the list they open: code problems; quiz questions only of a site that has nothing else.
+           SELECT p.id, t.tag FROM practice_problems p CROSS JOIN LATERAL unnest(p.tags) AS t(tag) WHERE p.org_id = $1 AND p.published AND ${familySql("p.slug")} = 'dsa'
+              -- As the list they open: DSA Problems (core problem-families.ts), so code problems; quiz questions only of a site that has nothing else.
               AND (p.question_kind = 'code' OR NOT EXISTS (SELECT 1 FROM practice_problems c WHERE c.org_id = $1 AND c.published AND c.question_kind = 'code'))
          ), slugs AS MATERIALIZED (
            SELECT every_tag.tag, trim(both '-' from regexp_replace(lower(trim(every_tag.tag)), '[^a-z0-9]+', '-', 'g')) AS slug

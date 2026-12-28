@@ -201,7 +201,7 @@ describe("aptitude by topic", () => {
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
     fireEvent.keyDown(window, { key: "j", ctrlKey: true });
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
-    await userEvent.click(within(await screen.findByRole("navigation", { name: "Learn menu" })).getByRole("link", { name: "Problems" }));
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Learn menu" })).getByRole("link", { name: "DSA Problems" }));
     await waitFor(() => expect(ways()).toHaveLength(1));
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
   });

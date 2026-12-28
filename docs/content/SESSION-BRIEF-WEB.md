@@ -11,9 +11,9 @@ memory game, calculator, stopwatch, modal as such) are not set as they are: keep
 **The form** is [WEB-PROBLEM.md](WEB-PROBLEM.md): read all of it, it lists every action and expectation. Words follow "What makes a good problem here" in
 [COMPACT-PROBLEM.md](COMPACT-PROBLEM.md).
 
-**The whole example** is a live item, always valid: [tea-bill-split](../../content/launch/W2/reading-inputs/problems/tea-bill-split) (statement, start, reference, four wrong
-solutions, three shown and three hidden checks, both editorials). For layout see [canteen-price-board](../../content/launch/W1/grid-and-breakpoints/problems/canteen-price-board),
-for the keyboard [hostel-block-tabs](../../content/launch/W3/tabs/problems/hostel-block-tabs), for pure HTML [campus-bus-timetable](../../content/launch/W0/tables/problems/campus-bus-timetable).
+**The whole example** is a live item, always valid: [web-tea-bill-split](../../content/launch/W2/web-reading-inputs/problems/web-tea-bill-split) (statement, start, reference, four wrong
+solutions, three shown and three hidden checks, both editorials). For layout see [web-canteen-price-board](../../content/launch/W1/web-grid-and-breakpoints/problems/web-canteen-price-board),
+for the keyboard [web-hostel-block-tabs](../../content/launch/W3/web-tabs/problems/web-hostel-block-tabs), for pure HTML [campus-bus-timetable](../../content/launch/W0/tables/problems/campus-bus-timetable).
 
 **Setup (once).** `npm ci && npm run build`. Chromium: found by itself on a cloud session; else `CHROMIUM_PATH`.
 
@@ -25,12 +25,13 @@ for the keyboard [hostel-block-tabs](../../content/launch/W3/tabs/problems/hoste
   `node packages/webjudge/dist/check-cli.js <item folder>`: it says which check caught what, in seconds. At the end
   `node scripts/content-validate.mjs --unsafe-local <item.json ...>` until all say PASS, reading only lines with error or FAIL. Every command stays under 4 minutes.
 - **Look at it.** Screenshot the starter and the reference at 1280 and 375 px and open the pictures. A page that looks poor is not done.
-- After each chapter: count its levels, commit (`Content W1: flex-rows (8 problems)`) and push. Push at least every 30 minutes, items that PASS only.
+- After each chapter: count its levels, commit (`Content W1: web-flex-rows (8 problems)`) and push. Push at least every 30 minutes, items that PASS only.
 - Never print whole files or logs. Never use an API key from the environment. Nothing goes to staging or a database.
 - At the end: `send_message` to the session that created you in at most 5 lines: counts per level, topics not covered, what you trust least.
 
 ## The problem
 
+- **Names:** a chapter's folder and every slug start with `web-`; chapters, their titles, counts and `cover` points are in `docs/content/curriculum/language-tracks.json`; a folder's manifest comes from `node scripts/content-compact.mjs manifest <folder>`.
 - **One thing taught**, named in `tags.patterns`, never in the title or statement. L0: one new thing, said plainly. L1: that thing in a real page. L2: two things together, or an edge case that
   matters. L3: a component with keyboard, focus and states. L4: the difficulty is the design of the state, not the length.
 - **The statement says everything a check holds**: ids, classes, labels, exact texts, sizes, widths, and each case (empty, none found, second use). In bold, what to write and in which file. End with an example. 90 to 220 words.

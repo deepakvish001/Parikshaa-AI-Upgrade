@@ -9,6 +9,7 @@ import { CATALOG, PROGRESS, SHEET_CARD } from "./fixtures-tp1.ts";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
 import type { CompanyCard } from "../practice/client.ts";
 import { byAcceptance, filterProblems, groupProblems, sameTopic, mostAsked, PB, PV, readParams, stagesOf, topicsOf, withPatterns, writeParams } from "./LearnProblems.tsx";
+import { FP, stageAt, stagesOfParts } from "./family-path.tsx";
 import { pagesToName } from "./page-kit.tsx";
 import { PC } from "./plan-cards.tsx";
 import { PR } from "./problems-rail.tsx";
@@ -128,7 +129,7 @@ describe("the problems bank", () => {
   it("lists the sheets and the problems with the learner's standing in words, 50 to a page", async () => {
     at("/practice");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: "Problems" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "DSA Problems" })).toBeInTheDocument();
     expect(await screen.findByRole("searchbox", { name: en(PB.search) })).toHaveAttribute("placeholder", "Search 63 problems");
     expect(screen.getByRole("link", { name: "DSA for placements 2 of 5 done" })).toHaveAttribute("href", `/practice/${SITE}/sheet/dsa`);
     const row = screen.getByRole("link", { name: "Pair with target sum" }).closest("tr")!;
@@ -666,5 +667,124 @@ describe("practice views, the address, the ring and the company panel (TP1 L5b)"
     expect(screen.queryByRole("button", { name: PV.moreFilters })).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: PC.plans })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^joins/ })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("ML Problems and Web Problems", () => {
+  const PARTS = [
+    { title: "Reading shapes", stage: "Python and NumPy for ML", lang: "en", id: "M0", track: "ml-m0" },
+    { title: "Floating point traps", stage: "Python and NumPy for ML", lang: "en", id: "M0", track: "ml-m0" },
+    { title: "Vectors and distance", stage: "Maths 1: vectors and matrices", lang: "en", id: "M1", track: "ml-m1" },
+    { title: "Tokenizers", stage: "Transformers and LLMs", lang: "en", id: "M11", track: "ml-m11" },
+  ];
+  const { patterns: _, ...plain } = problem("x", "x");
+  const ml = (slug: string, title: string, no: number, module: number, extra: object = {}) => ({ ...plain, patterns: [], slug, title, no, module, languages: ["python"], tags: ["numpy", "linear-algebra"], ...extra });
+  const LIST = [
+    ml("ml-shape", "Shape of a mess bill", 1, 0, { status: "solved" }),
+    ml("ml-average", "Average without a loop", 2, 0),
+    ml("ml-tiny", "Too small to add", 3, 1, { tags: ["pca"], difficulty: "hard" }),
+    ml("ml-nearest", "Nearest bus stop", 4, 2),
+  ];
+  beforeEach(() => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: LIST, course: { track: "ml", total: LIST.length, modules: PARTS } } });
+  });
+
+  it("shows the path in order above its own list, with what is solved and where to go on, and no plan, sheet or problem of the day", async () => {
+    at("/ml");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "ML Problems" })).toBeInTheDocument();
+    const path = await screen.findByRole("region", { name: FP.title });
+    expect(within(path).getAllByRole("button", { name: /^M\d+ / }).map((b) => b.textContent)).toEqual([
+      `M0 Python and NumPy for ML 1 of 3 solved · ${FP.here}`,
+      "M1 Maths 1: vectors and matrices 1 problem",
+      `M11 Transformers and LLMs ${FP.soon}`,
+    ]);
+    // Where the learner is stands open.
+    expect(within(path).getByRole("list", { name: /Python and NumPy for ML/ })).toHaveTextContent("Reading shapes 1/2 solvedFloating point traps1 problems".replace("shapes 1", "shapes1"));
+    expect(screen.getByRole("link", { name: "Continue: #2 Average without a loop" })).toHaveAttribute("href", `/practice/${SITE}/problems/ml-average?order=ml`);
+    expect(screen.queryByRole("list", { name: PC.plans })).toBeNull();
+    expect(screen.queryByText(PR.prep)).toBeNull();
+    expect(screen.queryByRole("button", { name: PV.moreFilters })).toBeNull();
+    // Each opens in the page's own order.
+    expect(within(screen.getByRole("table")).getAllByRole("link")[0]).toHaveAttribute("href", `/practice/${SITE}/problems/ml-shape?order=ml`);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("filters the list by a stage and a chapter, in the address, and gives it back", async () => {
+    at("/ml");
+    renderLearn();
+    const path = await screen.findByRole("region", { name: FP.title });
+    const rows = () => within(screen.getByRole("table")).getAllByRole("link").length;
+    expect(rows()).toBe(4);
+    await userEvent.click(within(path).getByRole("button", { name: /^M0 / }));
+    expect(rows()).toBe(3);
+    expect(window.location.search).toContain("stage=m0");
+    await userEvent.click(within(path).getByRole("button", { name: /Floating point traps/ }));
+    expect(rows()).toBe(1);
+    expect(window.location.search).toContain("chapter=2");
+    // A topic of a few problems has no chip; a row says its chapter, and the search finds chapters and topics.
+    expect(screen.queryByRole("group", { name: TT.topics })).toBeNull();
+    expect(screen.getByRole("columnheader", { name: PV.colChapter })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /Too small to add.*Floating point traps/ })).toBeInTheDocument();
+    await userEvent.click(within(path).getByRole("button", { name: FP.all }));
+    expect(rows()).toBe(4);
+    expect(window.location.search).not.toContain("stage");
+  });
+
+  it("searches chapters and topics too, and gives a chip only to a topic of eight problems", async () => {
+    const many = Array.from({ length: 8 }, (_, i) => ml(`ml-many-${i}`, `Story ${i}`, 5 + i, 2, { tags: ["numpy", "dot-product"] }));
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [...LIST, ...many], course: { track: "ml", total: 12, modules: PARTS } } });
+    at("/ml");
+    renderLearn();
+    const search = await screen.findByRole("searchbox", { name: en(PB.search) });
+    expect(within(screen.getByRole("group", { name: TT.topics })).getAllByRole("button").map((b) => b.textContent)).toEqual([TT.all, "Dot product8"]);
+    await userEvent.type(search, "floating");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 12 problems");
+    await userEvent.clear(search);
+    await userEvent.type(search, "pca");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 12 problems");
+  });
+
+  it("opens a stage from a link, one with no problem yet too, and says it is being written", async () => {
+    at("/ml?stage=m11");
+    renderLearn();
+    const path = await screen.findByRole("region", { name: FP.title });
+    expect(within(path).getByRole("button", { name: /^M11 / })).toHaveAttribute("aria-pressed", "true");
+    expect(within(path).getByText(FP.soonStage)).toBeInTheDocument();
+    expect(within(path).getByText("Tokenizers").closest("button")).toBeNull();
+    expect(screen.getByText(en(PB.unwritten))).toBeInTheDocument();
+  });
+
+  it("names the whole path before the first problem is there, with no count", async () => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [], course: { track: "ml", total: 0, modules: PARTS } } });
+    at("/ml");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { name: en(PB.mlNoneTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: FP.title })).not.toHaveTextContent(/\d+ problems/);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("says that there are no web problems yet and leads to the JavaScript ones", async () => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [], course: { track: "web", total: 0, modules: [] } } });
+    at("/web?learn_full=1");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Web Problems" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: en(PB.webNoneTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(PB.toJavaScript) })).toHaveAttribute("href", `/practice/${SITE}/practice?lang=javascript`);
+    expect(screen.queryByRole("region", { name: FP.title })).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("counts a stage's problems from the list alone, and reads and writes the stage in the address", () => {
+    const parts = PARTS.map((p, index) => ({ ...p, lang: "en" as const, index }));
+    const all = LIST.map((p) => ({ ...p, part: parts[p.module]! })) as unknown as ProblemSummary[];
+    const stages = stagesOfParts(parts, all);
+    expect(stages.map((s) => [s.key, s.n, s.done, s.chapters.map((c) => c.n)])).toEqual([["m0", 3, 1, [2, 1]], ["m1", 1, 0, [1]], ["m11", 0, 0, [0]]]);
+    expect(stageAt(stages, null)).toBeNull();
+    const params = readParams("?stage=m4&chapter=2");
+    expect([params.stage, params.chapter]).toEqual(["m4", 2]);
+    expect(writeParams("", params)).toBe("?stage=m4&chapter=2");
+    expect(readParams("?chapter=2").chapter).toBeUndefined();
+    expect(readParams("?stage=../x").stage).toBeUndefined();
   });
 });

@@ -8,7 +8,7 @@ good problem here"): our own story, simple English, simple Hinglish in Latin scr
 ## Folder
 
 ```
-content/launch/W0/manifest.json                          the track "web" (all four modules, in every W folder)
+content/launch/W0/manifest.json                          the folder's own track, web-w0, with its chapters as modules
 content/launch/W0/<chapter>/problems/<slug>/item.json
                                     statement.en.md, statement.hi-Latn.md, editorial.en.md, editorial.hi-Latn.md
                                     start/…, reference/…, wrong/<id>/…
@@ -27,7 +27,7 @@ layout, W2 DOM and events, W3 Small components.
   "tags": {"topics": ["html"], "patterns": ["semantic-html"]},
   "authoring": {"author": "Parikshaa content team", "generated_with": "ai+human",
     "originality": "Our own story, files, checks and editorial; no other site's problem was read.", "review": {"state": "self-checked"}},
-  "placement": [{"track": "web", "module": "HTML pages", "position": 101}],
+  "placement": [{"track": "web-w0", "module": "Forms and labels", "position": 1}],
   "statement": {"$file": "statement.en.md"},
   "setup": {"entry": "index.html", "allow_new": false, "files": [
     {"path": "index.html", "content": {"$file": "start/index.html"}},
@@ -48,7 +48,8 @@ layout, W2 DOM and events, W3 Small components.
 | Field | Rule |
 |---|---|
 | `level`, `difficulty` | L0 and L1 are `easy`, L2 `medium`, L3 and L4 `hard` |
-| `placement` | `module` is the module's **title** ("HTML pages", "CSS layout", "DOM and events", "Small components"); `position` is chapter × 100 + n, never twice in a module |
+| `slug` | Starts with `web-` (that is what puts it on the Web Problems page), then 3 to 5 plain words; its folder has the same name |
+| `placement` | `track` is the folder's (`web-w0` for W0), `module` is its chapter's **title** in `docs/content/curriculum/language-tracks.json`; `position` is 1, 2, … in the chapter, easiest first |
 | `setup.files` | At most 12 files, 60 KB each, 180 KB together. Names: lowercase, one folder at most, ending `.html .css .js .json .svg .txt`. The entry is `index.html`. No address outside the project works: no CDN, font or picture from the net |
 | `read_only` | The learner sees it and cannot change it; the judge puts it back. Not in `reference` or `wrong` |
 | `reference` | Only the files that differ; laid over `setup.files`. Passes every check |
