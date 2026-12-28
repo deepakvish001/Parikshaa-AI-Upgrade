@@ -302,7 +302,7 @@ describe("the program beside its question", () => {
 
 describe("the typefaces", () => {
   it("are the files Learn is built with, in the same ranges, with something of the same size to stand in", () => {
-    const learn = ["fonts.css", "learn-look.css"].map((name) => readFileSync(join(__dirname, "../../brand/src", name), "utf8")).join("");
+    const learn = ["fonts.css", "look.css", "learn-look.css"].map((name) => readFileSync(join(__dirname, "../../brand/src", name), "utf8")).join("");
     for (const face of PUBLIC_FACES) {
       expect(learn).toContain(`url("${face.file.replace("@parikshaa/brand/", "../")}")`);
       expect(learn).toContain(`unicode-range: ${face.range};`);
@@ -489,7 +489,7 @@ describe("the other pages", () => {
   });
 
   it("take their colours from the brand's tokens", () => {
-    const brand = ["tokens.css", "learn.css", "learn-look.css"].map((name) => readFileSync(join(__dirname, "../../brand/src", name), "utf8").toLowerCase()).join("");
+    const brand = ["tokens.css", "learn.css", "look.css", "learn-look.css"].map((name) => readFileSync(join(__dirname, "../../brand/src", name), "utf8").toLowerCase()).join("");
     for (const hex of new Set(PUBLIC_CSS.match(/#[0-9a-f]{6}/g))) expect(brand, hex).toContain(hex);
   });
 });

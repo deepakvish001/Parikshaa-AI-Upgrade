@@ -22,8 +22,12 @@ dikhein, **mock sahi hai** aur is file ko theek karo.
 Namoona: [mock-v7](mock-v7/README.md). **Jahan ye hissa aur neeche ka v6 ya §2–§5 alag kahein, ye hissa sahi hai.** Bartav (haalatein,
 keyboard, accessibility) neeche waala hi hai.
 
-**Kahan lagta hai:** sirf Learn me. `packages/brand/src/learn-look.css` tokens.css aur learn.css ke hi naamon ko nayi value deta hai, jab
-`<html data-look="v7">` ho (`LearnApp.tsx` lagata aur hatata hai). Exam app, contest aur console ka roop nahi badla, sirf logo.
+**Kahan lagta hai:** Learn, exam app, contest aur phone camera page (28 Dec 2026 se). `packages/brand/src/look.css` tokens.css aur learn.css ke
+hi naamon ko nayi value deta hai, jab `<html data-look="v7">` ho; `packages/web/src/look.ts` (`useLook`) lagata aur hatata hai, `data-theme` hamesha saath.
+Section ke rang aur Learn ke hisse `learn-look.css` me (contest bhi use laata hai). Exam ka theme device ka, jab tak candidate khud na chune. Console aur purane practice page ka roop nahi badla, sirf logo.
+
+**Exam aur contest me:** "Save & next" neela, "Submit" hara (`--go`), khatam karne ka button saada. Palette ke rang aur shakal computer wale exam jaise hi
+(hara jawab diya, laal nahi diya, baingani review), ye na badlein. Contest ka apna rang gulabi (brief, board, result ka sar).
 
 | Cheez | v7 | Code |
 |---|---|---|

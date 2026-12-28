@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Clock3 } from "lucide-react";
-import { Wordmark } from "@parikshaa/brand/react";
 import { usePreferences } from "../i18n.tsx";
 import type { CandidateState } from "../api.ts";
+import { Name } from "./Chrome.tsx";
 
 type CandidateQuestion = CandidateState["exam"]["questions"][number];
 
@@ -10,8 +10,7 @@ type CandidateQuestion = CandidateState["exam"]["questions"][number];
  * The bar across the top of a sitting, the way a computer-based test hall
  * lays it out: the name and the paper on the left, the clock in the middle
  * where the eye finds it, how the page reads and the way out on the right.
- * Only what changes during the test lives here. Ink in both themes, so the
- * paper below it is the brightest thing on the screen.
+ * Only what changes during the test lives here.
  */
 export function ExamBar({
   title,
@@ -33,7 +32,7 @@ export function ExamBar({
     <header className="exambar">
       <div className="exambar-inner">
         <div className="exambar-start">
-          <Wordmark size={26} />
+          <Name />
           <span className="divider" aria-hidden="true" />
           <h1 className="exam-name" title={title}>
             {title}

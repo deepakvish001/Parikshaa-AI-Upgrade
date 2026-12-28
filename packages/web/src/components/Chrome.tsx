@@ -1,7 +1,17 @@
 import type { ReactNode } from "react";
 import { Check, FileCheck2, MessageCircleQuestion, Video } from "lucide-react";
-import { Wordmark } from "@parikshaa/brand/react";
+import { MarkP } from "@parikshaa/brand/react";
 import { PreferencesBar, usePreferences, type Language } from "../i18n.tsx";
+
+/** The mark and the name, as Learn has them (DESIGN-SYSTEM §0). */
+export function Name() {
+  return (
+    <span className="brand-mark exam-name-mark">
+      <MarkP />
+      <span>Parikshaa</span>
+    </span>
+  );
+}
 
 /** How wide a gate page reads: a card, the privacy notice, or the instructions. */
 export type GateWidth = "narrow" | "reading" | "full";
@@ -24,7 +34,7 @@ export function GateShell({ children, width = "narrow", steps }: { readonly chil
     <div className="gate-screen">
       <header className="gate-bar">
         <div className={`gate-bar-inner ${width}`}>
-          <Wordmark size={28} />
+          <Name />
           <PreferencesBar />
         </div>
       </header>
@@ -86,7 +96,7 @@ export function TopBar({ title, offered = [], children }: { readonly title: stri
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <Wordmark size={26} />
+        <Name />
         <span className="divider" aria-hidden="true" />
         <span className="exam-name">{title}</span>
         <span className="spacer" />

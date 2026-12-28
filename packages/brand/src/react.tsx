@@ -20,7 +20,7 @@ export function LogoMark({ size = 28, className }: { readonly size?: number; rea
 /**
  * Learn's mark (DESIGN-SYSTEM §0; owner, 27 Dec 2026): a P whose foot is a
  * tick, for an answer accepted. Drawn on a 100 grid, two flat colours
- * (learn-look.css; kit.css draws them).
+ * (look.css; kit.css draws them).
  */
 export function MarkP({ size }: { readonly size?: number }) {
   return (
