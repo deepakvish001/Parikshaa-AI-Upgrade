@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Donut, Empty, Seg } from "@parikshaa/brand/kit";
 import type { CompanyWindow } from "@parikshaa/core/browser";
 import { refusal, SpaceApi, useSpaceCompanies, useSpaceCompany, type CompaniesPage, type CompanyItem, type CompanyView } from "./api-space.ts";
+import { Box } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Offline, SignedOut, useLearnData, useOnline, useSettings } from "./data.tsx";
 import { ArrowRight, MessagesSquare, Target } from "./icons.tsx";
@@ -26,7 +27,7 @@ const SHOWN = 24;
 
 function All() {
   const query = useSpaceCompanies();
-  const wait = pending(query, { title: "Companies", head: <Head title="Companies" tone="orange" picture="bag" />, shape: "cards" });
+  const wait = pending(query, { title: "Companies", head: <Head title="Companies" tone="orange" />, shape: "cards" });
   return wait !== null || query.data === undefined ? wait : <Directory page={query.data} />;
 }
 
@@ -48,7 +49,7 @@ function Directory({ page }: { readonly page: CompaniesPage }) {
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title={page.title} sub={page.intro} tone="orange" picture="bag" />
+      <Head title={page.title} sub={page.intro} tone="orange" />
       {page.companies.length === 0 ? (
         <Nothing of="folder" title="No companies yet" body="They show here once the site's team adds what they were reported asking." />
       ) : (
@@ -107,7 +108,7 @@ function Directory({ page }: { readonly page: CompaniesPage }) {
               {found.slice(here * SHOWN, (here + 1) * SHOWN).map((c) => (
                 <li key={c.slug}>
                   <ScreenLink to={`companies/${c.slug}`} className={`lds-co ln-tone ln-t-${toneOf(c.name)}`}>
-                    <Logo name={c.name} logo={c.logo} size={64} />
+                    <Logo name={c.name} logo={c.logo} size={42} />
                     <b>{c.name}</b>
                     <span className="lds-co-n">
                       <span>{count(asked(c), "problem", "problems")}</span> {c.experiences === 0 ? null : <span>{count(c.experiences, "write-up", "write-ups")}</span>}
@@ -129,7 +130,7 @@ function One({ slug }: { readonly slug: string }) {
   const query = useSpaceCompany(slug, window);
   const wait = pending(query, {
     title: "Companies",
-    head: <Head title="Companies" back={{ to: "companies", label: "All companies" }} tone="orange" picture="bag" />,
+    head: <Head title="Companies" back={{ to: "companies", label: "All companies" }} tone="orange" />,
     missing: (
       <Nothing of="folder" title="No such company" body="It may have been renamed.">
         <ScreenLink to="companies" className="ln-btn ln-btn-pri">
@@ -165,7 +166,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title={c.name} content sub={c.about} back={{ to: "companies", label: "All companies" }} tone={toneOf(c.name)} picture="bag">
+      <Head title={c.name} content sub={c.about} back={{ to: "companies", label: "All companies" }} tone={toneOf(c.name)}>
         <button type="button" className="ln-btn" aria-pressed={c.target} disabled={!online || aim.isPending} onClick={() => (signedIn ? aim.mutate() : setAsk(true))}>
           <Target aria-hidden="true" />
           {c.target ? "Aiming for it" : "Aim for it"}
@@ -221,12 +222,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
         </div>
         <aside className="lds-col" aria-label="At a glance">
           {total === 0 ? null : (
-            <section className="pk-box" aria-labelledby="lds-levels">
-              <div className="lds-sec-h">
-                <h2 className="ln-h3" id="lds-levels">
-                  By level
-                </h2>
-              </div>
+            <Box title="By level" id="lds-levels">
               <Donut
                 label="Problems by level"
                 parts={[
@@ -237,15 +233,10 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
               >
                 <b>{total}</b>
               </Donut>
-            </section>
+            </Box>
           )}
           {c.topics.length === 0 ? null : (
-            <section className="pk-box" aria-labelledby="lds-topics">
-              <div className="lds-sec-h">
-                <h2 className="ln-h3" id="lds-topics">
-                  By topic
-                </h2>
-              </div>
+            <Box title="By topic" id="lds-topics">
               <ul className="lds-entries">
                 {c.topics.map((t) => (
                   <li key={t.tag} className="lds-topic">
@@ -256,7 +247,7 @@ function Company({ c, window, setWindow }: { readonly c: CompanyView; readonly w
                   </li>
                 ))}
               </ul>
-            </section>
+            </Box>
           )}
         </aside>
       </div>

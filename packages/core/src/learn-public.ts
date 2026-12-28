@@ -32,7 +32,7 @@ export const LEGAL_PAGE_IDS = Object.keys(LEGAL_PAGES) as readonly LegalPageId[]
 
 /** The sections each page has; staff turn them on and off, order and write them, and cannot add another kind. */
 export const PUBLIC_SECTIONS = {
-  landing: ["hero", "proof", "features", "demo", "sheets", "free", "companies", "compare", "stories", "note", "faq", "cta"],
+  landing: ["hero", "numbers", "proof", "plan", "moves", "courses", "sahayak", "rounds", "subjects", "contest", "stages", "features", "demo", "sheets", "free", "companies", "compare", "stories", "note", "faq", "cta"],
   blog: ["hero", "promo"],
   pricing: ["plans", "compare", "faq", "callback", "cta"],
   "hall-of-fame": ["hero"],

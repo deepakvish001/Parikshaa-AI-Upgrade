@@ -32,10 +32,10 @@ const node = (over: Partial<StoredCatalogNode> & Pick<StoredCatalogNode, "id" | 
 });
 
 const BRIEFS: readonly CatalogItemBrief[] = [
-  { kind: "problem", id: "p-1", slug: "two-sum", title: "Two sum", difficulty: "easy", estMinutes: 20, status: "done", languages: ["cpp"], quiz: 0 },
+  { kind: "problem", id: "p-1", slug: "two-sum", title: "Two sum", difficulty: "easy", estMinutes: 20, status: "done", languages: ["cpp"], quiz: 0, tags: ["s4", "two-pointers"], doneAt: "2026-12-10T20:00:00.000Z" },
   // An MCQ (no code languages): a quiz, never a problem (owner, 17 Dec 2026).
-  { kind: "problem", id: "p-2", slug: "lru", title: "LRU cache", difficulty: "hard", estMinutes: 60, status: null, languages: [], quiz: 0 },
-  { kind: "lesson", id: "l-1", slug: "hashing", title: "Hashing", difficulty: null, estMinutes: 15, status: null, languages: [], quiz: 3 },
+  { kind: "problem", id: "p-2", slug: "lru", title: "LRU cache", difficulty: "hard", estMinutes: 60, status: null, languages: [], quiz: 0, tags: [], doneAt: null },
+  { kind: "lesson", id: "l-1", slug: "hashing", title: "Hashing", difficulty: null, estMinutes: 15, status: null, languages: [], quiz: 3, tags: [], doneAt: null },
 ];
 
 /** A site whose rows are one hand-picked sheet (published) with a section and its items; a draft course. */
@@ -99,6 +99,8 @@ describe("LearnCatalog", () => {
     expect(sub.items.map((i) => i.slug)).toEqual(["two-sum", "hashing", "lru"]);
     // Tiers: easy's level, the lesson's own override, hard's level.
     expect(sub.items.map((i) => [i.slug, i.tier, i.status])).toEqual([["two-sum", 1, "done"], ["hashing", 2, null], ["lru", 3, null]]);
+    // What each is about, from its tags, and the day (IST) it was done: 20:00 UTC is the next day here.
+    expect(sub.items.map((i) => [i.slug, i.topic, i.doneOn])).toEqual([["two-sum", "Two pointers", "2026-12-11"], ["hashing", undefined, undefined], ["lru", undefined, undefined]]);
     expect(sub.items[1]!.extras).toEqual({ video: null, links: [{ href: "https://example.com", label: "Read" }] });
     expect(view.levels.map((l) => [l.label, l.done, l.total])).toEqual([["Warm-up", 1, 1], ["Steady", 0, 1], ["Stretch", 0, 0]]);
   });

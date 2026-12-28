@@ -27,13 +27,22 @@ async function paper(page: Page) {
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
 }
 
+/** Today is hers: the day with what her own plan still asks of it, no session left in the address, and her name on her settings. */
+async function herDay(page: Page, site: string) {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^[A-Z][a-z]+day, \d{1,2} [A-Z][a-z]+$/);
+  await expect(page.getByText(/^\d+ left today, about \d+ minutes\.$/)).toBeVisible();
+  expect(new URL(page.url()).hash).toBe("");
+  await page.goto(`/practice/${site}/account`);
+  await expect(page.getByText(/^Asha Verma, asha\./)).toBeVisible();
+}
+
 test("a learner signs up in Learn, makes a plan on the API, changes it, and signs out and in again", async ({ page, request }) => {
   const site = `learn-${unique()}`;
   await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Ravi Kumar", email: `ravi.${unique()}@learners.e2e.test` } });
   const email = `asha.${unique()}@learners.e2e.test`;
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/practice/${site}/signup?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Make your account." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Start with line one." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByLabel("Your name").fill("Asha Verma");
   await page.getByLabel("Email").fill(email);
@@ -71,7 +80,9 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   // My plan, as the API laid it out.
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/plan$`));
   await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
+  await page.getByRole("button", { name: "Change companies" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /Infosys/ })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("region", { name: /Seven days/ }).getByRole("link", { name: "Stable sorting" }).first()).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   // Nothing done yet today, so a day off can still be taken.
@@ -100,8 +111,7 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   await page.getByLabel("Password").fill("practice every single day");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/aaj$`));
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Asha[.?]/);
-  await expect(page.locator(".ln-eyebrow").first()).toContainText("day 1 of");
+  await herDay(page, site);
 });
 
 test("on a phone, signing in and the seeded learner's plan read well, dark and on paper", async ({ page, request }) => {
@@ -109,15 +119,14 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   const day = await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Asha Verma", email: `asha.${unique()}@learners.e2e.test` } });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}/signin?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Your plan is waiting." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Welcome back." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await paper(page);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Google's way back: the session in the fragment, kept and taken out of the address.
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1#session=${day.token}`);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Asha[.?]/);
-  expect(new URL(page.url()).hash).toBe("");
+  await herDay(page, site);
   await page.goto(`/practice/${site}/plan`);
   await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeVisible();
   await expect(page.getByRole("region", { name: /Seven days/ })).toContainText(day.now.title);

@@ -1108,11 +1108,11 @@ export class PrepStore {
     });
   }
 
-  /** Start a plan with its tasks; a plan already active is archived, with its tasks kept. */
+  /** Start a plan with its tasks and open it; the one that was open stays in the learner's list (0120). */
   async startPlan(scope: PracticeScope, plan: PlanDraft, tasks: readonly TaskDraft[]): Promise<string> {
     return scoped(this.#sql, scope, async (tx) => {
       const who = own(scope);
-      await tx.query(`UPDATE prep_plans SET status = 'archived' WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`, [scope.orgId, who]);
+      await tx.query(`UPDATE prep_plans SET status = 'archived', kept = true WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`, [scope.orgId, who]);
       const planId = this.#newId();
       await tx.query(
         `INSERT INTO prep_plans (org_id, id, learner_id, track_id, level, deadline, daily_minutes, weekend_minutes, off_days, goal, role)
@@ -1221,14 +1221,14 @@ export class PrepStore {
     });
   }
 
-  /** Mark done every open task of the active plan for a track item: solving a problem does its task. */
+  /** Mark done every open task for a track item, in each plan the learner keeps: solving a problem does its task. */
   async completeItem(scope: PracticeScope, itemId: string, at: Date): Promise<number> {
     return scoped(this.#sql, scope, async (tx) => {
       const rows = await tx.query<{ id: string }>(
         `UPDATE prep_tasks t SET done_at = $4
            FROM prep_plans p
           WHERE t.org_id = $1 AND t.learner_id = $2 AND t.item_id = $3 AND t.done_at IS NULL
-            AND p.org_id = t.org_id AND p.id = t.plan_id AND p.status = 'active'
+            AND p.org_id = t.org_id AND p.id = t.plan_id AND (p.status = 'active' OR p.kept)
           RETURNING t.id`,
         [scope.orgId, own(scope), itemId, at],
       );

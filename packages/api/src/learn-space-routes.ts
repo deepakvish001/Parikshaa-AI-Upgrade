@@ -481,7 +481,9 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
 
   // --- the profile ---------------------------------------------------------------------------------------
 
-  const record = z.object({ today: z.string().describe("India's date, the last day of the year shown."), days: z.array(day).readonly(), topics, badges });
+  const record = z.object({ today: z.string().describe("India's date, the last day of the year shown."), days: z.array(day).readonly(), years: z.array(z.number()).readonly().describe("The years with anything in them, newest first."), topics, badges });
+  const oneYear = z.object({ year: z.coerce.number().int().min(2020).max(2100) });
+  const yearDays = z.object({ year: z.number(), days: z.array(day).readonly() });
   routes.get(
     "/practice/:site/space/profile",
     {
@@ -497,6 +499,15 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
       const who = await guard.signedIn(request, reply);
       if (who === null || !(await guard.screen(who.site.orgId, "profile", reply))) return;
       return reply.send(await lane.profile(who.site, who.learner));
+    },
+  );
+  routes.get(
+    "/practice/:site/space/profile/activity",
+    { schema: { tags: LANE_PRACTICE, summary: "What I did on each day of a year", security: LANE_LEARNER, params: laneSite, querystring: oneYear, response: { 200: yearDays, ...laneRefusals } } },
+    async (request, reply) => {
+      const who = await guard.signedIn(request, reply);
+      if (who === null || !(await guard.screen(who.site.orgId, "profile", reply))) return;
+      return reply.send(await lane.activityOf(who.site, who.learner.id, request.query.year));
     },
   );
   routes.put(
@@ -548,6 +559,17 @@ export function registerLearnSpaceRoutes(routes: LaneRoutes, deps: LaneRouteDeps
       if (await slow(reads, `${site.orgId}:${request.ip}`, reply)) return;
       const learner = await guard.visitor(site, request);
       return reply.header("x-robots-tag", "noindex").header("cache-control", "no-store").send(await lane.publicProfile(site, request.params.username, { learner, ip: request.ip }));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/space/profiles/:username/activity",
+    { schema: { tags: LANE_PRACTICE, summary: "A year of an open profile, day by day", description: "Not found unless its owner opened it and shows the year.", security: LANE_OPEN, params: laneSite.extend({ username: z.string().min(1).max(40) }), querystring: oneYear, response: { 200: yearDays, ...laneRefusals } } },
+    async (request, reply) => {
+      const site = await guard.site(request);
+      if (!(await guard.screen(site.orgId, "profile", reply)) || !(await guard.feature(site.orgId, "publicProfile", reply))) return;
+      if (await slow(reads, `${site.orgId}:${request.ip}`, reply)) return;
+      return reply.header("x-robots-tag", "noindex").header("cache-control", "no-store").send(await lane.publicActivity(site, request.params.username, request.query.year));
     },
   );
 

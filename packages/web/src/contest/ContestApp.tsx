@@ -83,7 +83,7 @@ function Shell({ site }: { readonly site: string }) {
 export function ContestInShell({ site, path, go }: { readonly site: string; readonly path: string; readonly go: (path: string, replace: boolean) => void }) {
   const onGo = useCallback(
     (to: string, replace: boolean) => {
-      if (!inShell(contestRouteOf(site, `/practice/${site}/${to}`)) && to !== "contests") return false;
+      if (!inShell(contestRouteOf(site, `/practice/${site}/${to}`)) && to !== "contests" && to !== "leaderboard") return false;
       go(to, replace);
       return true;
     },

@@ -70,6 +70,7 @@ export function ScreenLink({
   current,
   title,
   onFollow,
+  draggable,
   children,
 }: {
   readonly to: string;
@@ -80,6 +81,8 @@ export function ScreenLink({
   readonly title?: string;
   /** Called after a routed click, e.g. to close the sheet the link sits in. */
   readonly onFollow?: () => void;
+  /** False in a card that is dragged itself (a prep's board): the card goes, not its link. */
+  readonly draggable?: boolean;
   readonly children: ReactNode;
 }) {
   const { href, go, launch = false } = useLearn();
@@ -90,7 +93,7 @@ export function ScreenLink({
     go(to);
   };
   return (
-    <a href={href(to)} className={className} aria-label={label} aria-current={current === true ? "page" : undefined} title={title} onPointerEnter={() => readyScreen(to, !launch)} onClick={onClick}>
+    <a href={href(to)} className={className} aria-label={label} aria-current={current === true ? "page" : undefined} title={title} draggable={draggable} onPointerEnter={() => readyScreen(to, !launch)} onClick={onClick}>
       {children}
     </a>
   );

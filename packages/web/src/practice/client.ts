@@ -370,7 +370,8 @@ export interface Progress {
   readonly longestStreak: number;
   readonly activeDays: number;
   readonly days: readonly { readonly day: string; readonly accepted: number; readonly submitted: number }[];
-  readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string }[];
+  /** `difficulty` and `topic` are absent from a server before 27 Dec 2026. */
+  readonly recent: readonly { readonly slug: string; readonly title: string; readonly at: string; readonly difficulty?: Difficulty; readonly topic?: string | null }[];
   readonly rank: number | null;
 }
 
@@ -1207,6 +1208,10 @@ export interface TrackItem {
   readonly quiz?: number;
   /** A problem's chapter, only while that chapter's lesson is not published (GET catalog/chapters/<chapter> says what it will teach). */
   readonly chapter?: string;
+  /** What a problem is about, where its tags say: "Two pointers". */
+  readonly topic?: string;
+  /** The day (IST) the learner first solved it, or finished the lesson. */
+  readonly doneOn?: string;
   /** Asked with a reading language only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }
@@ -1463,6 +1468,10 @@ export interface Revision {
   }[];
   readonly later: number;
   readonly upcoming: number;
+  /** The first of the cards that come back on days ahead, soonest first; with `nextDays`, absent from a server before 27 Dec 2026. */
+  readonly ahead?: readonly { readonly slug: string; readonly title: string; readonly difficulty: Difficulty; readonly tags: readonly string[]; readonly dueOn: string }[];
+  /** How many are due on each of the next 14 days, today first. */
+  readonly nextDays?: readonly number[];
 }
 
 export interface ProblemList {

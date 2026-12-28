@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { OrgId } from "@parikshaa/core";
+import type { ChangeKind, OrgId, PlanSpan } from "@parikshaa/core";
 import { learnScoped } from "./learn-catalog-store.js";
 import { LearnSettingsChanged, type StoredLearnSettings } from "./learn-settings-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
@@ -12,8 +12,12 @@ import type { SqlExecutor } from "./sql.js";
  * read and write runs in `learnScoped` (learn-catalog-store.ts): the learner's own scope, or the staff scope for what a
  * site keeps.
  *
- * What changes a plan's days runs under one lock per learner (`#locked`): two tabs that adjust, take a break or create
- * at once do it one after the other, each on what the other left.
+ * A learner may keep several plans (0120). The open one is `status = 'active'`, one a learner, and is what every read
+ * here and elsewhere means by "the plan"; the others are `kept`. Opening one swaps them.
+ *
+ * What changes a plan's days, or which plan is open, runs under one lock per learner (`#locked`): two tabs that adjust,
+ * take a break or create at once do it one after the other, each on what the other left. Each change of days leaves a
+ * row in `learn_plan_changes`, the latest of them with what it takes to go back.
  */
 
 /** A session is taken as going on for this long after the task bar last wrote. */
@@ -36,6 +40,10 @@ export interface PlannerPlan {
   readonly dailyMinutes: number;
   readonly weekendMinutes: number | null;
   readonly offDays: readonly number[];
+  /** Minutes of each day of the week, when the three above cannot say them (0120). */
+  readonly dayMinutes: readonly number[] | null;
+  /** Days with a time of their own (0120). */
+  readonly spans: readonly PlanSpan[];
   /** What it was made from (`setup`, 0103): the code language, the subjects with their levels, and the company problems its learner took out. */
   readonly codeLang: string | null;
   readonly subjects: readonly { readonly subject: string; readonly level: string }[];
@@ -103,12 +111,50 @@ export interface NewPlannerPlan {
   readonly dailyMinutes: number;
   readonly weekendMinutes: number | null;
   readonly offDays: readonly number[];
+  readonly dayMinutes: readonly number[] | null;
+  readonly spans: readonly PlanSpan[];
   readonly setup: unknown;
+}
+
+/** The week and the last day of a plan, as a change of them writes it. */
+export type PlannerWeek = Pick<PlannerPlan, "deadline" | "dailyMinutes" | "weekendMinutes" | "offDays" | "dayMinutes" | "spans">;
+
+/** What a change is remembered as (`learn_plan_changes`). */
+export interface ChangeNote {
+  readonly kind: ChangeKind;
+  readonly info: unknown;
+  readonly moved: number;
+  readonly lastDayWas: string;
+  readonly lastDay: string;
+}
+
+export interface StoredChange extends ChangeNote {
+  readonly id: string;
+  readonly on: string;
+  /** What it takes to go back is still kept. */
+  readonly undo: boolean;
+}
+
+/** A plan of the learner's list, in numbers. */
+export interface StoredPlanCard {
+  readonly id: string;
+  readonly mode: "sprints" | "track";
+  readonly name: string;
+  readonly open: boolean;
+  readonly startsOn: string;
+  readonly deadline: string;
+  /** The last open task's day; with none open, the day the last was finished. Null without tasks. */
+  readonly finishOn: string | null;
+  readonly done: number;
+  readonly total: number;
+  readonly missed: number;
+  readonly weeks: readonly { readonly from: string; readonly done: number; readonly total: number }[];
+  readonly next: { readonly title: string; readonly itemId: string | null; readonly kind: PlannerTaskRow["kind"] } | null;
 }
 
 /** What a change of a plan's days writes, worked out from the state read under the lock. */
 export interface PlanChange {
-  readonly settings?: { readonly deadline: string; readonly dailyMinutes: number; readonly weekendMinutes: number | null; readonly offDays: readonly number[] };
+  readonly settings?: PlannerWeek;
   /** `done`: as it was read; a task finished (or opened again) since then stays where it is. */
   readonly moves: readonly { readonly id: string; readonly day: string; readonly sprint: number; readonly position: number; readonly done: boolean; readonly missed: boolean }[];
   readonly drop: readonly string[];
@@ -116,7 +162,21 @@ export interface PlanChange {
   readonly startBreak?: { readonly from: string; readonly to: string };
   /** End this break on `to`. */
   readonly endBreak?: { readonly id: string; readonly to: string };
+  /** Kept in the plan's history, with the way back. */
+  readonly note: ChangeNote;
 }
+
+/** How a plan stood before a change, as far as the change touched it. */
+interface Before {
+  readonly settings: PlannerWeek;
+  readonly breaks: readonly PlanBreak[];
+  readonly tasks: readonly { readonly id: string; readonly day: string; readonly sprint: number; readonly position: number; readonly from: string | null; readonly done: boolean }[];
+  readonly dropped: readonly (NewTask & { readonly id: string })[];
+  readonly added: readonly string[];
+}
+/** Changes of one plan that can still be taken back, latest first, and those its history keeps. */
+const UNDO_KEPT = 8;
+const CHANGES_KEPT = 200;
 
 interface PlanRow {
   readonly id: string;
@@ -127,6 +187,8 @@ interface PlanRow {
   readonly daily_minutes: number;
   readonly weekend_minutes: number | null;
   readonly off_days: number[];
+  readonly day_minutes: number[] | null;
+  readonly spans: unknown;
   readonly code_lang: string | null;
   readonly subjects: unknown;
   readonly without: unknown;
@@ -152,7 +214,7 @@ const iso = (v: string | Date): string => new Date(v).toISOString();
 const json = (v: unknown): unknown => (typeof v === "string" ? (JSON.parse(v) as unknown) : v);
 
 const PLAN_SQL = `SELECT id, mode, name, to_char(coalesce(starts_on, (created_at AT TIME ZONE 'Asia/Kolkata')::date), 'YYYY-MM-DD') AS starts_on,
-                         to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days,
+                         to_char(deadline, 'YYYY-MM-DD') AS deadline, daily_minutes, weekend_minutes, off_days, day_minutes, spans,
                          setup->>'codeLang' AS code_lang, setup->'subjects' AS subjects, setup->'without' AS without
                     FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`;
 
@@ -165,6 +227,8 @@ const toPlan = (r: PlanRow): PlannerPlan => ({
   dailyMinutes: Number(r.daily_minutes),
   weekendMinutes: r.weekend_minutes === null ? null : Number(r.weekend_minutes),
   offDays: r.off_days.map(Number),
+  dayMinutes: r.day_minutes === null ? null : r.day_minutes.map(Number),
+  spans: (json(r.spans) ?? []) as readonly PlanSpan[],
   codeLang: r.code_lang,
   subjects: (json(r.subjects) ?? []) as PlannerPlan["subjects"],
   without: (json(r.without) ?? []) as readonly string[],
@@ -211,8 +275,9 @@ const readBreaks = async (tx: SqlExecutor, orgId: OrgId, planId: string): Promis
     )
   ).map((r) => ({ id: r.id, from: r.from_day, to: r.to_day }));
 
-async function insertTasks(tx: SqlExecutor, orgId: OrgId, learnerId: string, planId: string, tasks: readonly NewTask[]): Promise<void> {
-  if (tasks.length === 0) return;
+async function insertTasks(tx: SqlExecutor, orgId: OrgId, learnerId: string, planId: string, tasks: readonly (NewTask & { readonly id?: string })[]): Promise<readonly string[]> {
+  if (tasks.length === 0) return [];
+  const made = tasks.map((t) => ({ ...t, id: t.id ?? randomUUID() }));
   await tx.query(
     `INSERT INTO prep_tasks (org_id, id, plan_id, learner_id, day, sprint, position, kind, item_id, title, topic, asked_by, quiz, est_minutes)
      SELECT $1, x.id, $2, $3, x.day, x.sprint, x.position, x.kind, x.item_id, x.title, x.topic, x.asked_by, x.quiz, x.est
@@ -222,11 +287,25 @@ async function insertTasks(tx: SqlExecutor, orgId: OrgId, learnerId: string, pla
       planId,
       learnerId,
       JSON.stringify(
-        tasks.map((t) => ({ id: randomUUID(), day: t.day, sprint: t.sprint, position: t.position, kind: t.kind, item_id: t.itemId, title: t.title.slice(0, 200), topic: t.topic.slice(0, 200), asked_by: t.askedBy.slice(0, 10), quiz: t.quiz, est: t.estMinutes })),
+        made.map((t) => ({ id: t.id, day: t.day, sprint: t.sprint, position: t.position, kind: t.kind, item_id: t.itemId, title: t.title.slice(0, 200), topic: t.topic.slice(0, 200), asked_by: t.askedBy.slice(0, 10), quiz: t.quiz, est: t.estMinutes })),
       ),
     ],
   );
+  return made.map((t) => t.id);
 }
+
+/** Write a plan's week and its last day. The learner may be told again that it runs late. */
+const writeSettings = (tx: SqlExecutor, orgId: OrgId, planId: string, s: PlannerWeek) =>
+  tx.query(`UPDATE prep_plans SET deadline = $3, daily_minutes = $4, weekend_minutes = $5, off_days = $6, day_minutes = $7, spans = $8::jsonb, late_notified_on = NULL WHERE org_id = $1 AND id = $2`, [
+    orgId,
+    planId,
+    s.deadline,
+    s.dailyMinutes,
+    s.weekendMinutes,
+    [...s.offDays],
+    s.dayMinutes === null ? null : [...s.dayMinutes],
+    JSON.stringify(s.spans),
+  ]);
 
 export class LearnPlannerStore {
   /** Read through `learnScoped`, never bare. */
@@ -316,19 +395,22 @@ export class LearnPlannerStore {
   // --- the plan -----------------------------------------------------------------------------------
 
   /**
-   * Start a plan from a draft, setting aside one already active (its tasks are kept). The draft goes with it. Sent
-   * twice, at once or later, the draft makes one plan: the second finds the first by `draftId`.
+   * Start a plan from a draft and open it; the one that was open stays in the learner's list. The draft goes with it.
+   * Sent twice, at once or later, the draft makes one plan: the second finds the first by `draftId`. Null: they have
+   * `most` plans already.
    */
-  async create(scope: LearnerScope, plan: NewPlannerPlan, tasks: readonly NewTask[]): Promise<{ readonly id: string; readonly created: boolean }> {
+  async create(scope: LearnerScope, plan: NewPlannerPlan, tasks: readonly NewTask[], most: number): Promise<{ readonly id: string; readonly created: boolean } | null> {
     return this.#locked(scope, async (tx) => {
       const [made] = await tx.query<{ id: string }>(`SELECT id FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND draft_id = $3`, [scope.orgId, scope.learnerId, plan.draftId]);
       if (made !== undefined) return { id: made.id, created: false };
-      await tx.query(`UPDATE prep_plans SET status = 'archived' WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`, [scope.orgId, scope.learnerId]);
+      const [has] = await tx.query<{ n: number }>(`SELECT count(*)::int AS n FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND (status = 'active' OR kept)`, [scope.orgId, scope.learnerId]);
+      if (Number(has!.n) >= most) return null;
+      await tx.query(`UPDATE prep_plans SET status = 'archived', kept = true WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`, [scope.orgId, scope.learnerId]);
       const id = randomUUID();
       await tx.query(
-        `INSERT INTO prep_plans (org_id, id, learner_id, track_id, level, deadline, daily_minutes, weekend_minutes, off_days, mode, name, starts_on, setup, draft_id)
-         VALUES ($1, $2, $3, NULL, 'intermediate', $4, $5, $6, $7, 'sprints', $8, $9, $10::jsonb, $11)`,
-        [scope.orgId, id, scope.learnerId, plan.deadline, plan.dailyMinutes, plan.weekendMinutes, [...plan.offDays], plan.name, plan.startsOn, JSON.stringify(plan.setup), plan.draftId],
+        `INSERT INTO prep_plans (org_id, id, learner_id, track_id, level, deadline, daily_minutes, weekend_minutes, off_days, mode, name, starts_on, setup, draft_id, day_minutes, spans)
+         VALUES ($1, $2, $3, NULL, 'intermediate', $4, $5, $6, $7, 'sprints', $8, $9, $10::jsonb, $11, $12, $13::jsonb)`,
+        [scope.orgId, id, scope.learnerId, plan.deadline, plan.dailyMinutes, plan.weekendMinutes, [...plan.offDays], plan.name, plan.startsOn, JSON.stringify(plan.setup), plan.draftId, plan.dayMinutes === null ? null : [...plan.dayMinutes], JSON.stringify(plan.spans)],
       );
       await insertTasks(tx, scope.orgId, scope.learnerId, id, tasks);
       await tx.query(`DELETE FROM learn_plan_drafts WHERE org_id = $1 AND learner_id = $2 AND id = $3`, [scope.orgId, scope.learnerId, plan.draftId]);
@@ -378,23 +460,15 @@ export class LearnPlannerStore {
   }
 
   /** Change the active plan's days: `change` works out what to write from the plan as it stands under the lock. Null: no such plan. */
-  async change<T>(scope: LearnerScope, change: (state: PlannerState) => { readonly write: PlanChange | null; readonly result: T }): Promise<T | null> {
+  async change<T>(scope: LearnerScope, at: Date, change: (state: PlannerState) => { readonly write: PlanChange | null; readonly result: T }): Promise<T | null> {
     return this.#locked(scope, async (tx) => {
       const [r] = await tx.query<PlanRow>(PLAN_SQL, [scope.orgId, scope.learnerId]);
       if (r === undefined || r.mode !== "sprints") return null;
-      const { write, result } = change({ plan: toPlan(r), tasks: await readTasks(tx, scope.orgId, scope.learnerId, r.id), breaks: await readBreaks(tx, scope.orgId, r.id) });
+      const state: PlannerState = { plan: toPlan(r), tasks: await readTasks(tx, scope.orgId, scope.learnerId, r.id), breaks: await readBreaks(tx, scope.orgId, r.id) };
+      const { write, result } = change(state);
       if (write === null) return result;
-      if (write.settings !== undefined) {
-        const s = write.settings;
-        await tx.query(`UPDATE prep_plans SET deadline = $3, daily_minutes = $4, weekend_minutes = $5, off_days = $6, late_notified_on = NULL WHERE org_id = $1 AND id = $2`, [
-          scope.orgId,
-          r.id,
-          s.deadline,
-          s.dailyMinutes,
-          s.weekendMinutes,
-          [...s.offDays],
-        ]);
-      }
+      const before = { settings: toPlan(r), tasks: state.tasks, breaks: state.breaks };
+      if (write.settings !== undefined) await writeSettings(tx, scope.orgId, r.id, write.settings);
       if (write.drop.length > 0) await tx.query(`DELETE FROM prep_tasks WHERE org_id = $1 AND learner_id = $2 AND plan_id = $3 AND id = ANY($4::text[]) AND done_at IS NULL`, [scope.orgId, scope.learnerId, r.id, [...write.drop]]);
       if (write.moves.length > 0) {
         await tx.query(
@@ -404,12 +478,207 @@ export class LearnPlannerStore {
           [scope.orgId, scope.learnerId, r.id, JSON.stringify(write.moves)],
         );
       }
-      await insertTasks(tx, scope.orgId, scope.learnerId, r.id, write.add);
+      const added = await insertTasks(tx, scope.orgId, scope.learnerId, r.id, write.add);
       if (write.endBreak !== undefined) await tx.query(`UPDATE learn_plan_breaks SET to_day = $4 WHERE org_id = $1 AND plan_id = $2 AND id = $3`, [scope.orgId, r.id, write.endBreak.id, write.endBreak.to]);
       if (write.startBreak !== undefined) {
         await tx.query(`INSERT INTO learn_plan_breaks (org_id, id, learner_id, plan_id, from_day, to_day) VALUES ($1, $2, $3, $4, $5, $6)`, [scope.orgId, randomUUID(), scope.learnerId, r.id, write.startBreak.from, write.startBreak.to]);
       }
+      await this.#remember(tx, scope, r.id, write, before, added, at);
       return result;
+    });
+  }
+
+  /** The change in the plan's history, with how what it touched stood before; the ways back of older ones go in time. */
+  async #remember(tx: SqlExecutor, scope: LearnerScope, planId: string, write: PlanChange, was: { readonly settings: PlannerPlan; readonly tasks: readonly PlannerTaskRow[]; readonly breaks: readonly PlanBreak[] }, added: readonly string[], at: Date): Promise<void> {
+    const { deadline, dailyMinutes, weekendMinutes, offDays, dayMinutes, spans } = was.settings;
+    const touched = new Set(write.moves.map((m) => m.id));
+    const dropped = new Set(write.drop);
+    const before: Before = {
+      settings: { deadline, dailyMinutes, weekendMinutes, offDays, dayMinutes, spans },
+      breaks: was.breaks,
+      tasks: was.tasks.filter((t) => touched.has(t.id)).map((t) => ({ id: t.id, day: t.day, sprint: t.sprint, position: t.position, from: t.movedFrom, done: t.doneAt !== null })),
+      dropped: was.tasks.filter((t) => dropped.has(t.id)).map(({ id, day, sprint, position, kind, itemId, title, topic, askedBy, quiz, estMinutes }) => ({ id, day, sprint, position, kind, itemId, title, topic, askedBy, quiz, estMinutes })),
+      added,
+    };
+    const { kind, info, moved, lastDay, lastDayWas } = write.note;
+    const [made] = await tx.query<{ n: number }>(
+      `INSERT INTO learn_plan_changes (org_id, id, plan_id, learner_id, n, kind, info, moved, last_day_was, last_day, undo, created_at)
+       SELECT $1, $2, $3, $4, coalesce(max(n), 0) + 1, $5, $6::jsonb, $7, $8, $9, $10::jsonb, $11::timestamptz FROM learn_plan_changes WHERE org_id = $1 AND plan_id = $3
+       RETURNING n`,
+      [scope.orgId, randomUUID(), planId, scope.learnerId, kind, JSON.stringify(info), moved, lastDayWas, lastDay, JSON.stringify(before), at],
+    );
+    const n = Number(made!.n);
+    await tx.query(`UPDATE learn_plan_changes SET undo = NULL WHERE org_id = $1 AND plan_id = $2 AND n = $3`, [scope.orgId, planId, n - UNDO_KEPT]);
+    await tx.query(`DELETE FROM learn_plan_changes WHERE org_id = $1 AND plan_id = $2 AND n <= $3`, [scope.orgId, planId, n - CHANGES_KEPT]);
+  }
+
+  /** The changes of the open plan, latest first. */
+  async history(scope: LearnerScope): Promise<readonly StoredChange[]> {
+    const rows = await learnScoped(this.sql, scope, (tx) =>
+      tx.query<{ id: string; on: string; kind: ChangeKind; info: unknown; moved: number; last_day_was: string; last_day: string; undo: boolean }>(
+        `SELECT c.id, to_char(c.created_at AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') AS on, c.kind, c.info, c.moved,
+                to_char(c.last_day_was, 'YYYY-MM-DD') AS last_day_was, to_char(c.last_day, 'YYYY-MM-DD') AS last_day, c.undo IS NOT NULL AS undo
+           FROM learn_plan_changes c JOIN prep_plans p ON p.org_id = c.org_id AND p.id = c.plan_id AND p.status = 'active'
+          WHERE c.org_id = $1 AND c.learner_id = $2 ORDER BY c.n DESC`,
+        [scope.orgId, scope.learnerId],
+      ),
+    );
+    return rows.map((r, i) => ({ id: r.id, on: r.on, kind: r.kind, info: json(r.info), moved: Number(r.moved), lastDayWas: r.last_day_was, lastDay: r.last_day, undo: i === 0 && r.undo }));
+  }
+
+  /**
+   * Take back the open plan's latest change, `id`: its week, its breaks and its open tasks' days are what they were, and
+   * the change leaves the history. What was finished since stays finished, on the day it stands on. False when `id` is not
+   * the latest, or is too old to take back.
+   */
+  async undo(scope: LearnerScope, id: string): Promise<boolean> {
+    return this.#locked(scope, async (tx) => {
+      const [r] = await tx.query<{ plan_id: string; id: string; undo: unknown }>(
+        `SELECT c.plan_id, c.id, c.undo FROM learn_plan_changes c JOIN prep_plans p ON p.org_id = c.org_id AND p.id = c.plan_id AND p.status = 'active' AND p.learner_id = c.learner_id
+          WHERE c.org_id = $1 AND c.learner_id = $2 ORDER BY c.n DESC LIMIT 1`,
+        [scope.orgId, scope.learnerId],
+      );
+      const was = json(r?.undo) as Before | null | undefined;
+      if (r === undefined || r.id !== id || was === null || was === undefined) return false;
+      const plan = r.plan_id;
+      await writeSettings(tx, scope.orgId, plan, was.settings);
+      await tx.query(`DELETE FROM learn_plan_breaks WHERE org_id = $1 AND plan_id = $2`, [scope.orgId, plan]);
+      for (const b of was.breaks) await tx.query(`INSERT INTO learn_plan_breaks (org_id, id, learner_id, plan_id, from_day, to_day) VALUES ($1, $2, $3, $4, $5, $6)`, [scope.orgId, b.id, scope.learnerId, plan, b.from, b.to]);
+      const mine = [scope.orgId, scope.learnerId, plan];
+      await tx.query(`DELETE FROM prep_tasks WHERE org_id = $1 AND learner_id = $2 AND plan_id = $3 AND id = ANY($4::text[]) AND done_at IS NULL`, [...mine, [...was.added]]);
+      await tx.query(
+        `UPDATE prep_tasks t SET day = x.day, sprint = x.sprint, position = x.position, rescheduled_from = x."from"
+           FROM jsonb_to_recordset($4::jsonb) AS x(id text, day date, sprint int, position int, "from" date, done boolean)
+          WHERE t.org_id = $1 AND t.learner_id = $2 AND t.plan_id = $3 AND t.id = x.id AND (t.done_at IS NOT NULL) = x.done`,
+        [...mine, JSON.stringify(was.tasks)],
+      );
+      // A sprint's revision was made anew by the change; one the learner has finished since stands for the one of before.
+      const revised = new Set((await tx.query<{ title: string }>(`SELECT title FROM prep_tasks WHERE org_id = $1 AND learner_id = $2 AND plan_id = $3 AND id = ANY($4::text[])`, [...mine, [...was.added]])).map((t) => t.title));
+      await insertTasks(tx, scope.orgId, scope.learnerId, plan, was.dropped.filter((t) => !revised.has(t.title)));
+      await tx.query(`DELETE FROM learn_plan_changes WHERE org_id = $1 AND id = $2`, [scope.orgId, id]);
+      return true;
+    });
+  }
+
+  // --- the learner's plans ------------------------------------------------------------------------
+
+  /** Every plan in the learner's list, the open one first, then the newest. `today`: what is late, and nothing else. */
+  async plans(scope: LearnerScope, today: string): Promise<readonly StoredPlanCard[]> {
+    return learnScoped(this.sql, scope, async (tx) => {
+      const plans = await tx.query<{ id: string; mode: "sprints" | "track"; name: string; open: boolean; starts_on: string; deadline: string }>(
+        `SELECT p.id, p.mode, coalesce(nullif(p.name, ''), t.title, 'My plan') AS name, p.status = 'active' AS open,
+                to_char(coalesce(p.starts_on, (p.created_at AT TIME ZONE 'Asia/Kolkata')::date), 'YYYY-MM-DD') AS starts_on, to_char(p.deadline, 'YYYY-MM-DD') AS deadline
+           FROM prep_plans p LEFT JOIN prep_tracks t ON t.org_id = p.org_id AND t.id = p.track_id
+          WHERE p.org_id = $1 AND p.learner_id = $2 AND (p.status = 'active' OR p.kept)
+          ORDER BY p.status, p.created_at DESC, p.id`,
+        [scope.orgId, scope.learnerId],
+      );
+      const ids = plans.map((p) => p.id);
+      const weeks = await tx.query<{ plan_id: string; week: string; total: number; done: number; missed: number; open_to: string | null; done_to: string | null }>(
+        `SELECT plan_id, to_char(date_trunc('week', day::timestamp), 'YYYY-MM-DD') AS week, count(*)::int AS total, count(done_at)::int AS done,
+                count(*) FILTER (WHERE done_at IS NULL AND day < $4::date)::int AS missed,
+                to_char(max(day) FILTER (WHERE done_at IS NULL), 'YYYY-MM-DD') AS open_to, to_char(max(done_at AT TIME ZONE 'Asia/Kolkata'), 'YYYY-MM-DD') AS done_to
+           FROM prep_tasks WHERE org_id = $1 AND learner_id = $2 AND plan_id = ANY($3::text[]) GROUP BY plan_id, 2 ORDER BY plan_id, 2`,
+        [scope.orgId, scope.learnerId, ids, today],
+      );
+      const next = await tx.query<{ plan_id: string; title: string; item_id: string | null; kind: PlannerTaskRow["kind"] }>(
+        `SELECT DISTINCT ON (plan_id) plan_id, title, item_id, kind FROM prep_tasks
+          WHERE org_id = $1 AND learner_id = $2 AND plan_id = ANY($3::text[]) AND done_at IS NULL ORDER BY plan_id, day, position, id`,
+        [scope.orgId, scope.learnerId, ids],
+      );
+      const last = (days: readonly (string | null)[]) => days.reduce((a, b) => (b !== null && (a === null || b > a) ? b : a), null);
+      return plans.map((p) => {
+        const mine = weeks.filter((w) => w.plan_id === p.id);
+        const n = next.find((t) => t.plan_id === p.id);
+        const add = (of: "total" | "done" | "missed") => mine.reduce((sum, w) => sum + Number(w[of]), 0);
+        return {
+          id: p.id,
+          mode: p.mode,
+          name: p.name,
+          open: p.open,
+          startsOn: p.starts_on,
+          deadline: p.deadline,
+          finishOn: last(mine.map((w) => w.open_to)) ?? last(mine.map((w) => w.done_to)),
+          done: add("done"),
+          total: add("total"),
+          missed: add("missed"),
+          weeks: mine.map((w) => ({ from: w.week, done: Number(w.done), total: Number(w.total) })),
+          next: n === undefined ? null : { title: n.title, itemId: n.item_id, kind: n.kind },
+        };
+      });
+    });
+  }
+
+  /** Open one of the learner's plans in place of the one that is; false when there is no such plan in their list. */
+  async open(scope: LearnerScope, planId: string): Promise<boolean> {
+    return this.#locked(scope, (tx) => this.#open(tx, scope, planId));
+  }
+
+  async #open(tx: SqlExecutor, scope: LearnerScope, planId: string): Promise<boolean> {
+    const [p] = await tx.query<{ open: boolean }>(`SELECT status = 'active' AS open FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND id = $3 AND (status = 'active' OR kept)`, [scope.orgId, scope.learnerId, planId]);
+    if (p === undefined) return false;
+    if (p.open) return true;
+    await tx.query(`UPDATE prep_plans SET status = 'archived', kept = true WHERE org_id = $1 AND learner_id = $2 AND status = 'active'`, [scope.orgId, scope.learnerId]);
+    await tx.query(`UPDATE prep_plans SET status = 'active', kept = false WHERE org_id = $1 AND learner_id = $2 AND id = $3`, [scope.orgId, scope.learnerId, planId]);
+    return true;
+  }
+
+  /**
+   * Make the open plan, one of before the planner, the planner's own: its tasks, their days and what is done stay as they
+   * are, and each is put under its module and into the calendar week of the plan it stands in. False when the open plan
+   * is another, or the planner's already.
+   */
+  async adopt(scope: LearnerScope, planId: string): Promise<boolean> {
+    return this.#locked(scope, async (tx) => {
+      const mine = [scope.orgId, scope.learnerId, planId];
+      const made = await tx.query(
+        `UPDATE prep_plans p SET mode = 'sprints', starts_on = coalesce(p.starts_on, (SELECT min(day) FROM prep_tasks x WHERE x.org_id = $1 AND x.plan_id = $3), (p.created_at AT TIME ZONE 'Asia/Kolkata')::date),
+                name = coalesce(nullif(p.name, ''), (SELECT left(title, 60) FROM prep_tracks x WHERE x.org_id = $1 AND x.id = p.track_id), 'My prep')
+          WHERE p.org_id = $1 AND p.learner_id = $2 AND p.id = $3 AND p.status = 'active' AND p.mode = 'track' RETURNING p.id`,
+        mine,
+      );
+      if (made.length === 0) return false;
+      await tx.query(
+        `UPDATE prep_tasks t SET sprint = greatest(0, t.day - p.starts_on) / 7 + 1,
+                quiz = t.quiz OR EXISTS (SELECT 1 FROM practice_problems q WHERE q.org_id = $1 AND q.id = t.item_id AND t.kind <> 'learn' AND q.question->>'kind' IN ('mcq', 'numeric')),
+                topic = CASE WHEN t.topic <> '' OR t.item_id IS NULL THEN t.topic
+                             ELSE coalesce((SELECT m.title FROM prep_items i JOIN prep_modules m ON m.org_id = i.org_id AND m.id = i.module_id
+                                             WHERE i.org_id = $1 AND m.track_id = p.track_id AND t.item_id IN (i.lesson_id, i.problem_id) ORDER BY m.position LIMIT 1), '') END
+           FROM prep_plans p WHERE p.org_id = $1 AND p.id = $3 AND t.org_id = $1 AND t.learner_id = $2 AND t.plan_id = $3`,
+        mine,
+      );
+      return true;
+    });
+  }
+
+  async rename(scope: LearnerScope, planId: string, name: string): Promise<boolean> {
+    return this.#locked(
+      scope,
+      async (tx) => (await tx.query(`UPDATE prep_plans SET name = $4 WHERE org_id = $1 AND learner_id = $2 AND id = $3 AND (status = 'active' OR kept) RETURNING id`, [scope.orgId, scope.learnerId, planId, name])).length > 0,
+    );
+  }
+
+  /**
+   * Delete a plan: it leaves the list, and its open tasks, its breaks and its history go. The tasks that were finished
+   * stay behind it, as the learner's streak and time are counted from them. When it was the open one, the newest of the
+   * others opens. False when there is no such plan.
+   */
+  async remove(scope: LearnerScope, planId: string): Promise<boolean> {
+    return this.#locked(scope, async (tx) => {
+      const mine = [scope.orgId, scope.learnerId, planId];
+      const [p] = await tx.query<{ was_open: boolean }>(
+        `UPDATE prep_plans p SET status = 'archived', kept = false FROM (SELECT id, status = 'active' AS was_open FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND id = $3) w
+          WHERE p.org_id = $1 AND p.learner_id = $2 AND p.id = w.id AND (p.status = 'active' OR p.kept) RETURNING w.was_open`,
+        mine,
+      );
+      if (p === undefined) return false;
+      await tx.query(`DELETE FROM prep_tasks WHERE org_id = $1 AND learner_id = $2 AND plan_id = $3 AND done_at IS NULL`, mine);
+      for (const table of ["learn_plan_breaks", "learn_plan_changes"]) await tx.query(`DELETE FROM ${table} WHERE org_id = $1 AND learner_id = $2 AND plan_id = $3`, mine);
+      if (p.was_open) {
+        const [other] = await tx.query<{ id: string }>(`SELECT id FROM prep_plans WHERE org_id = $1 AND learner_id = $2 AND kept ORDER BY created_at DESC, id LIMIT 1`, [scope.orgId, scope.learnerId]);
+        if (other !== undefined) await this.#open(tx, scope, other.id);
+      }
+      return true;
     });
   }
 
@@ -483,7 +752,7 @@ export type LearnerScope = PracticeScope & { readonly learnerId: string };
 export const LEARN_PLANNER_DATA: LearnerDataPart = {
   key: "planner",
   erase: async (tx, orgId, learnerId) => {
-    for (const table of ["learn_plan_drafts", "learn_plan_breaks", "learn_plan_sprints"]) await tx.query(`DELETE FROM ${table} WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
+    for (const table of ["learn_plan_drafts", "learn_plan_breaks", "learn_plan_changes", "learn_plan_sprints"]) await tx.query(`DELETE FROM ${table} WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
   },
   read: async (tx, orgId, learnerId) => {
     const [draft] = await tx.query<{ step: string; draft: unknown; updated_at: string | Date }>(`SELECT step, draft, updated_at FROM learn_plan_drafts WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]);
@@ -499,6 +768,10 @@ export const LEARN_PLANNER_DATA: LearnerDataPart = {
       `SELECT plan_id, sprint, tasks, spent_minutes, wrapped_at FROM learn_plan_sprints WHERE org_id = $1 AND learner_id = $2 ORDER BY wrapped_at`,
       [orgId, learnerId],
     );
+    const changes = await tx.query<{ plan_id: string; at: string | Date; kind: string; info: unknown; last_day: string }>(
+      `SELECT plan_id, created_at AS at, kind, info, to_char(last_day, 'YYYY-MM-DD') AS last_day FROM learn_plan_changes WHERE org_id = $1 AND learner_id = $2 ORDER BY created_at, n`,
+      [orgId, learnerId],
+    );
     if (draft === undefined && plans.length === 0) return null;
     return {
       draft: draft === undefined ? null : { step: draft.step, choices: json(draft.draft), savedAt: iso(draft.updated_at) },
@@ -507,6 +780,7 @@ export const LEARN_PLANNER_DATA: LearnerDataPart = {
         startedOn: p.starts_on,
         choices: json(p.setup),
         breaks: breaks.filter((b) => b.plan_id === p.id).map(({ from, to }) => ({ from, to })),
+        changes: changes.filter((c) => c.plan_id === p.id).map((c) => ({ at: iso(c.at), what: c.kind, details: json(c.info), lastDay: c.last_day })),
         sprintsWrapped: sprints.filter((s) => s.plan_id === p.id).map((s) => ({ sprint: Number(s.sprint), tasks: Number(s.tasks), minutes: Number(s.spent_minutes), at: iso(s.wrapped_at) })),
       })),
     };

@@ -52,6 +52,8 @@ const itemView = z.object({
     .describe("A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. A course in one language shows the items offered in it."),
   quiz: z.number().optional().describe("A lesson's quiz questions (0 for none); absent on a problem."),
   chapter: z.string().optional().describe("A problem's chapter in the track's curriculum, only while that chapter's lesson is not published: then GET /practice/{site}/catalog/chapters/{chapter} says what it will teach."),
+  topic: z.string().optional().describe("What a problem is about, in a word or two; absent where its tags name no topic."),
+  doneOn: day.optional().describe("The day (IST) the learner first solved it, or finished the lesson; absent until then."),
   textLanguages: servedText.textLanguages.describe("With `textLang` only: the reading languages the item has; its title is in the one asked for where it has it."),
 });
 /** `items` and `done` count every item; what a learner reads as progress is this. */
@@ -211,6 +213,8 @@ const reviseView = z.object({
     .readonly(),
   later: z.number(),
   upcoming: z.number(),
+  ahead: z.array(z.object({ slug: z.string(), title: z.string(), difficulty, tags: z.array(z.string()).readonly(), dueOn: day })).readonly().describe("The first of the cards that come back on days ahead, soonest first."),
+  nextDays: z.array(z.number()).readonly().describe("How many are due on each of the next 14 days, today first."),
 });
 
 const listView = z.object({

@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ import type { Problem, Verdict } from "../practice/client.ts";
 import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
 import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { CATALOG, COURSE_CPP } from "./fixtures-tp1.ts";
+import { ED } from "./editor-tools.tsx";
 import { LW, statementBody, verdictWord } from "./LearnWorkspace.tsx";
 import { T } from "./text.ts";
 
@@ -181,6 +182,12 @@ describe("the problem workspace", () => {
     // The draft from the old site's key is in the editor.
     await waitFor(() => expect(screen.getByRole("textbox", { name: en(LW.editor) })).toHaveTextContent("print(-1)"));
     expect(screen.getByRole("separator", { name: "Resize Problem and Code" })).toBeInTheDocument();
+    // The line between the code and its tests moves with the arrow keys, and stops at its ends.
+    const line = screen.getByRole("separator", { name: ED.taller });
+    fireEvent.keyDown(line, { key: "ArrowUp" });
+    expect(line).toHaveAttribute("aria-valuenow", "38");
+    fireEvent.keyDown(line, { key: "End" });
+    expect(line).toHaveAttribute("aria-valuenow", "70");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -432,8 +439,8 @@ describe("the problem workspace", () => {
   it("closes and reopens panes, and opens Sahayak with Ctrl+J", async () => {
     await workspace();
     await userEvent.click(screen.getByRole("button", { name: "Problem", pressed: true }));
-    expect(screen.getByRole("button", { name: "Show Problem" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Show Problem" }));
+    expect(screen.getByRole("button", { name: "Code", pressed: true })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Problem", pressed: false }));
     expect(screen.getByRole("button", { name: "Problem", pressed: true })).toBeInTheDocument();
     await userEvent.keyboard("{Control>}j{/Control}");
     expect(await screen.findByRole("button", { name: en(T.close) })).toHaveFocus();

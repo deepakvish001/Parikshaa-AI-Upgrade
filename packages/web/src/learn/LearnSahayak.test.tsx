@@ -7,6 +7,7 @@ import type { Problem } from "../practice/client.ts";
 import { LearnProvider, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { fakeApi, PLUS, PLUS_SOON, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { FULL_CONFIG } from "./launch.ts";
 import { LS, SahayakPanel } from "./LearnSahayak.tsx";
 import { AI, T } from "./text.ts";
 
@@ -111,13 +112,13 @@ describe("on a problem", () => {
     const pane = screen.getByRole("complementary", { name: "Sahayak" });
     expect(await within(pane).findByRole("heading", { name: en(LS.whyTitle) })).toBeInTheDocument();
     expect(await within(pane).findByText("Your last submission: Wrong answer · 22 of 30 tests")).toBeInTheDocument();
-    expect(within(pane).getByText("Problem · Pair with target sum")).toBeInTheDocument();
+    expect(within(pane).getByText("On: Pair with target sum")).toBeInTheDocument();
     expect(within(pane).getByText("85 credits left")).toBeInTheDocument();
     // What Sahayak said: elements, never HTML; code as text; no link but http(s).
     const talk = within(pane).getByRole("log", { name: en(LS.talk) });
     expect(within(talk).getByText("sorted").tagName).toBe("STRONG");
     expect(within(talk).getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
-    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector(".ls-talk img")).toBeNull();
     expect(within(talk).getByText("long long s = (long long)a + b;")).toBeInTheDocument();
     expect(within(talk).queryByRole("link", { name: "read more" })).toBeNull();
     expect(within(talk).getByText("Why does test 3 overflow?")).toBeInTheDocument();
@@ -280,11 +281,13 @@ describe("states", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("about nothing in particular: what it answers on, and the credits", async () => {
+  it("about nothing in particular: what it answers on, the way to each, and the credits", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: FULL_CONFIG });
     const { container } = panel(null);
     expect(await screen.findByRole("heading", { name: en(LS.generalTitle) })).toBeInTheDocument();
     expect(await screen.findByText("85 credits left")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en(LS.toPractice) })).toHaveAttribute("href", "/practice/demo/practice");
+    expect(await screen.findByRole("link", { name: en(LS.toPractice) })).toHaveAttribute("href", "/practice/demo/practice");
+    expect(screen.getByRole("link", { name: en(LS.toCourses) })).toHaveAttribute("href", "/practice/demo/courses");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -310,7 +313,7 @@ describe("on a lesson", () => {
     api.routes["POST /practice/demo/tutor/notes"] = () => ({ body: { ...ANSWER, mode: "notes" } });
     const { container } = panel(LESSON);
     expect(await screen.findByText("Last in, first out.")).toBeInTheDocument();
-    expect(screen.getByText("Lesson · Stack: the LIFO idea")).toBeInTheDocument();
+    expect(screen.getByText("On: Stack: the LIFO idea")).toBeInTheDocument();
     expect(screen.getByText(en(LS.lessonWrong))).toBeInTheDocument();
     // No hint, review or follow-ups on a lesson; no problem read for it.
     expect(screen.queryByRole("button", { name: /^Hint/ })).toBeNull();

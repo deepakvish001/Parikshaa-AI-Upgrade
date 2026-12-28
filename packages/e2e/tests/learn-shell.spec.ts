@@ -67,9 +67,9 @@ for (const [name, viewport] of [
       await expect(top.getByRole("button", { name: "Search problems, plans and pages" })).toBeVisible();
       // The list scrolls by itself: Code editor, Settings and Help stay on show under it.
       await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Help" })).toBeInViewport({ ratio: 1 });
-      // Signed out, the top bar offers the way to sign in, and Aaj has no rail (it is the learner's own week).
+      // Signed out, the top bar offers the way to sign in, and Today has nothing beside it (that is the learner's own week).
       await expect(top.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin`);
-      await expect(page.getByRole("complementary", { name: "Beside the page" })).toHaveCount(0);
+      await expect(page.getByRole("complementary", { name: "Beside your day" })).toHaveCount(0);
     }
     expect(await seriousOrCritical(page)).toEqual([]);
 

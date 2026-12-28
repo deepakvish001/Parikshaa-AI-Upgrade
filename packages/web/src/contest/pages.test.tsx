@@ -75,7 +75,7 @@ describe("the system check (L3)", () => {
   });
 });
 
-describe("the scoreboard (L10)", () => {
+describe("a round's leaderboard (L10)", () => {
   it("writes each cell as a reader of ICPC boards expects, and says it in words", () => {
     expect(cellOf({ letter: "B", solved: true, minute: 31, wrong: 2, pending: 0, frozen: 0, score: null, first: false }, "icpc")).toEqual({ text: "+2 0:31", said: "solved at 0:31 after 2 wrong", tone: "tick" });
     expect(cellOf({ letter: "A", solved: true, minute: 72, wrong: 0, pending: 0, frozen: 0, score: null, first: true }, "icpc").text).toBe("+ 1:12");
@@ -95,9 +95,9 @@ describe("the scoreboard (L10)", () => {
       },
     });
     const { container } = renderApp();
-    const table = await screen.findByRole("table", { name: "Scoreboard" });
+    const table = await screen.findByRole("table", { name: "Leaderboard" });
     const rows = within(table).getAllByRole("row");
-    expect(rows[1]).toHaveTextContent(/640Asha K \(you\)/);
+    expect(rows[1]).toHaveTextContent(/640AKAsha K \(you\)/);
     expect(screen.getByText(/Frozen since 13 Dec 2026, 9:00 pm IST/)).toBeInTheDocument();
     expect(within(table).getAllByText("B: solved at 0:31 after 2 wrong").length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -110,7 +110,7 @@ describe("the scoreboard (L10)", () => {
     at(`contest/${SLUG}/board`);
     fakeApi({ [`GET /practice/${SITE}/proctored-contests/${SLUG}/board`]: () => ({ body: board({ mine: row(1, "Ishita R", true), rows: [row(1, "Ishita R", true)] }) }) });
     const { container } = renderApp();
-    const list = await screen.findByRole("list", { name: "Scoreboard" });
+    const list = await screen.findByRole("list", { name: "Leaderboard" });
     expect(within(list).getAllByRole("listitem")[0]).toHaveTextContent(/Ishita R \(you\)/);
     expect(await violations(container)).toEqual([]);
   });

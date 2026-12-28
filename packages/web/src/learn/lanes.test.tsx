@@ -47,7 +47,7 @@ describe("the lanes' screens", () => {
   });
 
   it("have addresses below them, one or two parts, which open once the screen is on; off, they stay the current site's", () => {
-    for (const route of ["achievements/leaderboard", "companies/infosys/30-days", "help/cannot-run-code", "aptitude/ages/set-1", "plan/new"]) {
+    for (const route of ["achievements/rewards", "companies/infosys/30-days", "help/cannot-run-code", "aptitude/ages/set-1", "plan/new"]) {
       expect(routeOf("demo", `/practice/demo/${route}`), route).toBe(route);
       // Below Achievements the current site has nothing to offer (what coins buy is Learn's page alone): it goes home.
       expect(launchRoute(route), route).toBe(route.startsWith("achievements/") ? "courses" : null);
@@ -55,6 +55,9 @@ describe("the lanes' screens", () => {
       expect(screenOfRoute(route)?.id, route).toBe(route.split("/")[0]);
       expect(safeNext(route), route).toBe(route);
     }
+    // The leaderboard's old address, a tab of Achievements, is its own page's; that page is shut on a site without the board.
+    expect(routeOf("demo", "/practice/demo/achievements/leaderboard")).toBe("leaderboard");
+    expect(launchRoute("leaderboard")).toBe("courses");
     for (const route of ["achievements/", "achievements/a/b/c", "achievements/A", "contests/weekly-12", "help/../courses"]) {
       expect(routeOf("demo", `/practice/demo/${route}`.replace(/\/$/, "//x")), route).toBeNull();
     }
@@ -90,7 +93,7 @@ describe("the side bar's folding groups", () => {
     const more = within(nav).getByRole("button", { name: "More" });
     expect(more).toHaveAttribute("aria-expanded", "true");
     expect(within(nav).getByRole("link", { name: "Notes" })).toHaveAttribute("aria-current", "page");
-    await userEvent.click(within(nav).getByRole("link", { name: "Revision" }));
+    await userEvent.click(within(nav).getByRole("link", { name: "Courses" }));
     expect(more).toHaveAttribute("aria-expanded", "false");
     expect(within(nav).queryByRole("link", { name: "Notes" })).toBeNull();
     await userEvent.click(more);
@@ -103,18 +106,18 @@ describe("the side bar's folding groups", () => {
 
 describe("the slots", () => {
   it("show a tab in Achievements only while its feature is on, each with an address", async () => {
-    at("/achievements/leaderboard");
+    at("/achievements/rewards");
     const { unmount } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: "Achievements" })).toBeInTheDocument();
     expect(screen.queryByRole("tab")).toBeNull();
     unmount();
-    const { container } = renderLearn(undefined, { features: ["rewards", "leaderboard"] });
+    const { container } = renderLearn(undefined, { features: ["rewards"] });
     const tabs = await screen.findAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Leaderboard", "Badges", "Rewards"]);
-    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
-    await userEvent.click(tabs[2]!);
-    expect(window.location.pathname).toBe("/practice/demo/achievements/rewards");
-    await screen.findByRole("tab", { name: "Rewards", selected: true });
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Badges", "Rewards"]);
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(tabs[0]!);
+    expect(window.location.pathname).toBe("/practice/demo/achievements/badges");
+    await screen.findByRole("tab", { name: "Badges", selected: true });
     expect(await serious(container)).toEqual([]);
   });
 

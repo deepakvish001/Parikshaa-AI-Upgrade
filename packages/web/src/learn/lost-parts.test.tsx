@@ -28,6 +28,8 @@ let api: FakeApi;
 
 beforeEach(() => {
   localStorage.clear();
+  // The sheet practised, not read: the menu stands in the side bar, not its folders.
+  localStorage.setItem("parikshaa.learn.read-mode", "practise");
   localStorage.setItem(SESSION, "learner-token");
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   window.matchMedia = vi.fn((query: string) => ({ matches: false, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;

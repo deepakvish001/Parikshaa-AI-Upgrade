@@ -4,14 +4,17 @@ import {
   type CatalogCodeLang,
   type CompanyItem,
   type OrgId,
+  type PlanCard,
   type PlanDraft,
   type PlanEstimate,
+  type PlanHistoryEntry,
   type PlannerConfig,
   type PlannerDashboard,
   type PlannerSetup,
   type PlannerSubject,
   type PlannerTask,
   type PlanPreview,
+  type PlanSpan,
   type PlanStep,
   type ReviewItem,
   type ReviewSection,
@@ -44,7 +47,7 @@ import { LearnCatalog } from "./learn-catalog.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import { PlanAsk } from "./plan-ask.js";
 import { checkPlannerConfig, readPlanDraft, readPlannerConfig } from "./learn-planner-config.js";
-import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesToFinish, onBreak, placeOf, REVISION_MINUTES, sprintDays, type Span, type Week } from "./learn-planner-days.js";
+import { addWhatFits, halfOfLastPart, interleave, intoLastPart, layOut, minutesToFinish, onBreak, placeOf, REVISION_MINUTES, sprintDays, stretched, stretchToFit, weekMinutes, weekOf, type Span, type Week } from "./learn-planner-days.js";
 import { addDays } from "./prep-plan.js";
 import { PracticeError } from "./practice.js";
 import { taskTitle } from "./prep.js";
@@ -62,6 +65,11 @@ import { taskTitle } from "./prep.js";
  * many as still end by the finish date, each saying where it was asked; adjusting the plan adds those it has not, and
  * nothing else does. What it does not do is move missed work on by itself: the learner adjusts the
  * plan, or takes a break, and sees the new finish date first.
+ *
+ * A learner keeps several plans (0120): the open one is what everything here is about, but `plans`, `open`, `rename` and
+ * `remove`. Its week may have its own time for each day, some days may have a time of their own (`spans`: holidays,
+ * exams, a long weekend), and one task may be moved to another day by hand. Every such change is in the plan's history,
+ * and the latest can be taken back.
  */
 
 const CONFIG_CACHE_MS = 30_000;
@@ -364,10 +372,23 @@ export class LearnPlanner implements LaneService {
     );
   }
 
-  #week(input: Pick<PlanDraft, "dailyMinutes" | "weekendMinutes" | "offDays">): Week {
+  /** The week a draft or an adjustment says: day by day when it does, else by weekdays, weekends and days off. */
+  #week(input: Pick<PlanDraft, "dailyMinutes" | "weekendMinutes" | "offDays" | "dayMinutes">): Required<Omit<Week, "spans">> {
+    if (input.dayMinutes !== undefined) {
+      if (!input.dayMinutes.some((m) => m > 0)) throw new PracticeError("invalid", "Give at least one day some time");
+      return weekOf(input.dayMinutes);
+    }
     const offDays = [...new Set(input.offDays)].sort();
     if (offDays.length >= 7) throw new PracticeError("invalid", "Leave at least one day a week to study");
-    return { dailyMinutes: input.dailyMinutes, weekendMinutes: input.weekendMinutes, offDays };
+    return { dailyMinutes: input.dailyMinutes, weekendMinutes: input.weekendMinutes, offDays, dayMinutes: null };
+  }
+
+  /** A stretch of days with a time of its own, not over yet and within the years a plan may take. */
+  #span(span: PlanSpan, today: string): PlanSpan {
+    if (span.to < span.from) throw new PracticeError("invalid", "The last of these days is before the first");
+    if (span.to < today) throw new PracticeError("invalid", "These days are over already");
+    if (span.to > addDays(today, PLANNER_LIMITS.maxDays)) throw new PracticeError("invalid", "Choose days within three years");
+    return { ...span, reason: span.reason.trim() };
   }
 
   #deadline(day: string | null, today: string): string {
@@ -380,7 +401,8 @@ export class LearnPlanner implements LaneService {
   #planOf(draft: PlanDraft, config: PlannerConfig, subjects: readonly { readonly work: readonly Work[] }[], companies: readonly CompanyWork[]) {
     const today = this.#today();
     const deadline = this.#deadline(draft.deadline, today);
-    const week = this.#week(draft);
+    const spans = (draft.spans ?? []).filter((s) => s.to >= today).map((s) => this.#span(s, today));
+    const week = { ...this.#week(draft), spans };
     const removed = new Set(draft.removed);
     const once = new Set<string>();
     const queues = subjects.map((s) =>
@@ -450,12 +472,15 @@ export class LearnPlanner implements LaneService {
     const config = await this.config(site.orgId);
     const [subjects, companies] = await Promise.all([this.#subjects(site, learner, draft, textLang), this.#companies(site, learner, config, undefined, aims)]);
     const { laid, estimate } = this.#planOf(draft, config, subjects, companies);
-    const planned = new Map<string, number>();
-    for (const { item } of laid) planned.set(item.module, (planned.get(item.module) ?? 0) + item.minutes);
+    const planned = new Map<string, { minutes: number; tasks: number }>();
+    for (const { item } of laid) {
+      const had = planned.get(item.module) ?? { minutes: 0, tasks: 0 };
+      planned.set(item.module, { minutes: had.minutes + item.minutes, tasks: had.tasks + 1 });
+    }
     return {
       estimate,
       subjects: subjects.map(({ view: v }) => {
-        const sections = v.sections.map((s) => ({ title: s.title, minutes: sum(s.modules, (m) => planned.get(m.key) ?? 0) })).filter((s) => s.minutes > 0);
+        const sections = v.sections.map((s) => ({ title: s.title, minutes: sum(s.modules, (m) => planned.get(m.key)?.minutes ?? 0), tasks: sum(s.modules, (m) => planned.get(m.key)?.tasks ?? 0) })).filter((s) => s.minutes > 0);
         return { id: v.id, name: v.name, level: v.level, minutes: sum(sections, (s) => s.minutes), done: v.done, sections };
       }),
     };
@@ -486,22 +511,65 @@ export class LearnPlanner implements LaneService {
       return [{ day, sprint, position, kind: item.kind === "lesson" ? "learn" : "practice", itemId, title: item.title, topic: item.topic, askedBy: item.askedBy, quiz: item.kind === "quiz", estMinutes: item.minutes }];
     });
     const template = config.templates.find((t) => t.id === draft.template);
-    const { created } = await this.store.create(
+    const own = draft.name?.trim() ?? "";
+    const made = await this.store.create(
       scope,
       {
         draftId: id,
-        name: template?.name ?? "My plan",
+        name: own !== "" ? own : (template?.name ?? "My prep"),
         startsOn: today,
         deadline,
         dailyMinutes: week.dailyMinutes,
         weekendMinutes: week.weekendMinutes,
         offDays: week.offDays,
+        dayMinutes: week.dayMinutes,
+        spans: week.spans,
         // `without`: adjusting the plan never brings back a company's problem its learner took out.
         setup: { answers: draft.answers, template: draft.template, codeLang: draft.codeLang, subjects: draft.subjects, without: companies.map((w) => w.key).filter((key) => draft.removed.includes(key)).slice(0, COMPANY_LISTED) },
       },
       [...tasks, ...revisions.map(closing)],
+      PLANNER_LIMITS.plans,
     );
-    return { plan: (await this.dashboard(site, learner, textLang))!, created };
+    if (made === null) throw new PracticeError("limit_reached", `You have ${PLANNER_LIMITS.plans} preps, the most you can keep. Delete one you no longer need, then make this one`);
+    return { plan: (await this.dashboard(site, learner, textLang))!, created: made.created };
+  }
+
+  // --- the learner's plans ------------------------------------------------------------------------
+
+  /** Every plan of the learner's list, the open one first, what comes next in the reading language. */
+  async plans(site: PracticeSite, learner: Learner, textLang?: TextLanguage): Promise<readonly PlanCard[]> {
+    const [cards, titled] = await Promise.all([this.store.plans(this.#scope(site, learner), this.#today()), textLang === undefined ? null : this.base.prep.titlesIn(site, textLang)]);
+    return cards.map(({ next, startsOn, finishOn, ...c }) => ({
+      ...c,
+      startedOn: startsOn,
+      finishOn: finishOn ?? startsOn,
+      next: next === null ? null : titled === null || next.itemId === null || next.kind === "custom" ? next.title : taskTitle(next.title, (own) => titled(next.kind === "learn" ? "lesson" : "problem", next.itemId!, own)),
+    }));
+  }
+
+  async open(site: PracticeSite, learner: Learner, plan: string): Promise<void> {
+    if (!(await this.store.open(this.#scope(site, learner), plan))) throw new PracticeError("not_found", "No such prep");
+  }
+
+  /** Take a plan of before the planner on as the planner's own, as it stands. */
+  async adopt(site: PracticeSite, learner: Learner, plan: string): Promise<void> {
+    if (!(await this.store.adopt(this.#scope(site, learner), plan))) throw new PracticeError("not_found", "There is no older prep open to bring over");
+  }
+
+  async rename(site: PracticeSite, learner: Learner, plan: string, name: string): Promise<void> {
+    if (!(await this.store.rename(this.#scope(site, learner), plan, name))) throw new PracticeError("not_found", "No such prep");
+  }
+
+  async remove(site: PracticeSite, learner: Learner, plan: string): Promise<void> {
+    if (!(await this.store.remove(this.#scope(site, learner), plan))) throw new PracticeError("not_found", "No such prep");
+  }
+
+  /** Every task of the open plan, in order: its board and its sheet. */
+  async tasks(site: PracticeSite, learner: Learner, textLang?: TextLanguage): Promise<{ readonly plan: string; readonly today: string; readonly tasks: readonly PlannerTask[] }> {
+    const read = await this.#read(site, learner);
+    if (read === null) throw new PracticeError("not_found", "There is no plan");
+    const { plan, tasks, spent } = await this.#inLanguage(site, read, textLang);
+    return { plan: plan.id, today: this.#today(), tasks: tasks.map((t) => taskView(t, spent)) };
   }
 
   // --- the dashboard ------------------------------------------------------------------------------
@@ -584,6 +652,7 @@ export class LearnPlanner implements LaneService {
     const link = (t: PlannerTaskRow) => t.problem !== null || t.lesson !== null;
     const next = open.find((t) => t.id === running) ?? todays.find((t) => t.doneAt === null && link(t)) ?? missed.find(link) ?? open.find((t) => t.day > today && link(t));
     return {
+      id: plan.id,
       name: plan.name,
       startedOn: plan.startsOn,
       deadline: plan.deadline,
@@ -592,6 +661,8 @@ export class LearnPlanner implements LaneService {
       dailyMinutes: plan.dailyMinutes,
       weekendMinutes: plan.weekendMinutes,
       offDays: plan.offDays,
+      dayMinutes: weekMinutes(plan),
+      spans: plan.spans,
       finished: tasks.length > 0 && open.length === 0,
       overall: {
         percent: tasks.length === 0 ? 0 : Math.floor((100 * done) / tasks.length),
@@ -671,36 +742,95 @@ export class LearnPlanner implements LaneService {
   // --- a day that did not go to plan ----------------------------------------------------------------
 
   /**
-   * Lay every open task out again from today, missed ones first, in the order they had: with new hours or days when
-   * given, and with the target companies' problems the plan has not, as many as still end by its finish date and as the
-   * site lets one plan have. `preview` only says when it would end.
+   * Lay every open task out again from today, missed ones first, in the order they had: with a new week, or some days
+   * with a time of their own, when given, and with the target companies' problems the plan has not, as many as still end
+   * by its finish date and as the site lets one plan have. `preview` only says when it would end.
+   *
+   * `fit`: "move" lets the last day move, and the finish date with it when it goes past; "keep" holds the last day and
+   * stretches the week as little as that takes. Without it the finish date stays as it is, as before there was a choice.
    */
   async adjust(
     site: PracticeSite,
     learner: Learner,
-    input: { readonly dailyMinutes?: number | undefined; readonly weekendMinutes?: number | null | undefined; readonly offDays?: readonly number[] | undefined; readonly deadline?: string | undefined },
+    input: AdjustRequest,
     preview: boolean,
     /** From the older plan page, open while the planner is off: it has no break to end there, so a break under way ends. */
     older = false,
   ): Promise<Changed> {
     const today = this.#today();
     const config = await this.config(site.orgId);
-    const companies = older ? [] : await this.#companies(site, learner, config);
+    const companies = older || input.fit === "keep" ? [] : await this.#companies(site, learner, config);
     return this.#change(site, learner, ({ plan, tasks, breaks: had }) => {
+      if (input.plan !== undefined && input.plan !== plan.id) throw new PracticeError("invalid", "Another prep is open now. Load the page again");
       const now = had.find((b) => b.from <= today && today <= b.to);
       if (now !== undefined && !older) throw new PracticeError("invalid", "End your break first, then adjust the plan");
       const to = addDays(today, -1);
       const breaks = had.map((b) => (b.id === now?.id ? { ...b, to } : b));
-      const week = this.#week({ dailyMinutes: input.dailyMinutes ?? plan.dailyMinutes, weekendMinutes: input.weekendMinutes === undefined ? plan.weekendMinutes : input.weekendMinutes, offDays: input.offDays ?? plan.offDays });
+      const hours = input.dailyMinutes !== undefined || input.weekendMinutes !== undefined || input.offDays !== undefined;
+      const week =
+        input.dayMinutes !== undefined || hours
+          ? this.#week({ dailyMinutes: input.dailyMinutes ?? plan.dailyMinutes, weekendMinutes: input.weekendMinutes === undefined ? plan.weekendMinutes : input.weekendMinutes, offDays: input.offDays ?? plan.offDays, dayMinutes: input.dayMinutes })
+          : { dailyMinutes: plan.dailyMinutes, weekendMinutes: plan.weekendMinutes, offDays: plan.offDays, dayMinutes: plan.dayMinutes };
+      const span = input.span === undefined ? null : this.#span(input.span, today);
+      // Those of days gone by change nothing any more, so they make room.
+      const kept = plan.spans.filter((s) => span === null || s.to >= today);
+      if (span !== null && kept.length >= PLANNER_LIMITS.spans) throw new PracticeError("limit_reached", `A prep takes ${PLANNER_LIMITS.spans} such stretches of days, and yours has them`);
+      const spans = span === null ? plan.spans : [...kept, span];
       // Sent back as it is, a date now near or past stands; only a new one is checked.
-      const deadline = input.deadline === undefined || input.deadline === plan.deadline ? plan.deadline : this.#deadline(input.deadline, today);
+      const date = input.deadline === undefined || input.deadline === plan.deadline ? plan.deadline : this.#deadline(input.deadline, today);
       const has = new Set(tasks.map((t) => t.itemId));
       const room = Math.max(0, config.companies.max - tasks.filter((t) => t.askedBy.length > 0).length);
       const codeLang = plan.codeLang ?? config.codeLangs[0]!;
       const extras = companies.filter((w) => !has.has(w.itemId) && !plan.without.includes(w.key) && inCode(w.languages, codeLang)).slice(0, room);
-      const laid = relay(tasks, plan.startsOn, today, today, week, breaks, { extras, deadline });
-      return { write: preview ? null : { ...laid.write, settings: { deadline, ...week }, ...(now === undefined ? {} : { endBreak: { id: now.id, to } }) }, result: laid.result };
+      const days = weekMinutes(week);
+      const weekAt = (percent: number) => (percent === 100 ? week : weekOf(stretched(days, percent)));
+      const lay = (percent: number) => relay(tasks, plan.startsOn, today, today, { ...weekAt(percent), spans }, breaks, { extras, deadline: date });
+      const lastDay = endOf(tasks, today);
+      const percent = input.fit === "keep" && tasks.some((t) => t.doneAt === null) ? stretchToFit((p) => lay(p).result.finishOn, lastDay < today ? today : lastDay) : 100;
+      if (percent === null) throw new PracticeError("invalid", "This does not fit before your last day, even at four times the time. Move the last day instead");
+      const laid = lay(percent);
+      const deadline = input.fit === "move" && laid.result.finishOn > date ? laid.result.finishOn : date;
+      const settings = { deadline, ...weekAt(percent), spans };
+      const some = days.map((m, d) => weekMinutes(settings)[d]! - m).filter((_, d) => days[d]! > 0);
+      const result = { ...laid.result, moreMinutes: Math.round(sum(some, (m) => m) / some.length / 5) * 5 };
+      const kind = span !== null ? span.kind : input.dayMinutes !== undefined || hours ? ("time" as const) : ("order" as const);
+      // Nothing to lay out again and nothing new said: no change, so none in the history.
+      if (preview || (kind === "order" && deadline === plan.deadline && percent === 100 && laid.write.moves.length === 0 && result.added === 0 && now === undefined)) return { write: null, result };
+      const info = span !== null ? { span } : kind === "time" ? { dayMinutes: days } : {};
+      return { write: { ...laid.write, settings, ...(now === undefined ? {} : { endBreak: { id: now.id, to } }), note: { kind, info, moved: result.shifted, lastDayWas: result.was, lastDay: result.finishOn } }, result };
     });
+  }
+
+  /** Put one open task on another day, last there; everything else stays where it is. */
+  async moveTask(site: PracticeSite, learner: Learner, id: string, day: string): Promise<{ readonly day: string; readonly finishOn: string }> {
+    const today = this.#today();
+    if (day < today) throw new PracticeError("invalid", "Choose today or a day to come");
+    if (day > addDays(today, PLANNER_LIMITS.maxDays)) throw new PracticeError("invalid", "Choose a day within three years");
+    return this.#change(site, learner, ({ plan, tasks, breaks }) => {
+      const task = tasks.find((t) => t.id === id);
+      if (task === undefined) throw new PracticeError("not_found", "No such task in the prep that is open");
+      if (task.doneAt !== null) throw new PracticeError("invalid", "This is done already, so it stays on its day");
+      const lastDayWas = endOf(tasks, today);
+      if (task.day === day) return { write: null, result: { day, finishOn: lastDayWas } };
+      const position = Math.max(-1, ...tasks.filter((t) => t.day === day).map((t) => t.position)) + 1;
+      const moved = { id, day, sprint: placeOf(plan.startsOn, breaks, day).sprint, position, done: false, missed: task.day < today };
+      const lastDay = endOf(tasks.map((t) => (t.id === id ? { ...t, day } : t)), today);
+      return { write: { moves: [moved], drop: [], add: [], note: { kind: "move", info: { task: { title: task.title, day } }, moved: 1, lastDayWas, lastDay } }, result: { day, finishOn: lastDay } };
+    });
+  }
+
+  /** What changed the open plan, latest first. */
+  async history(site: PracticeSite, learner: Learner): Promise<readonly PlanHistoryEntry[]> {
+    return (await this.store.history(this.#scope(site, learner))).map(({ info, ...c }) => {
+      const about = info as { readonly span?: PlanSpan; readonly dayMinutes?: readonly number[]; readonly task?: { readonly title: string; readonly day: string } };
+      const span = about.span === undefined ? null : { from: about.span.from, to: about.span.to, minutes: about.span.minutes, reason: about.span.reason };
+      return { ...c, span, dayMinutes: about.dayMinutes ?? null, task: about.task ?? null };
+    });
+  }
+
+  /** Take back the latest change of the open plan, which the caller names, so a page left open takes back no other. */
+  async undo(site: PracticeSite, learner: Learner, change: string): Promise<void> {
+    if (!(await this.store.undo(this.#scope(site, learner), change))) throw new PracticeError("invalid", "This change cannot be taken back any more: only the latest one can");
   }
 
   /** Stop for `days` days from today: everything still open waits until after. */
@@ -715,7 +845,8 @@ export class LearnPlanner implements LaneService {
       if (!tasks.some((t) => t.doneAt === null)) throw new PracticeError("invalid", "Every task of this plan is done");
       const rest = { from: today, to: addDays(today, days - 1) };
       const laid = relay(tasks, plan.startsOn, today, addDays(rest.to, 1), plan, [...breaks, rest]);
-      return { write: preview ? null : { ...laid.write, startBreak: rest }, result: laid.result };
+      const note = { kind: "break" as const, info: { span: { ...rest, minutes: 0, reason: "" } }, moved: laid.result.shifted, lastDayWas: laid.result.was, lastDay: laid.result.finishOn };
+      return { write: preview ? null : { ...laid.write, startBreak: rest, note }, result: laid.result };
     });
   }
 
@@ -727,12 +858,13 @@ export class LearnPlanner implements LaneService {
       if (now === undefined) throw new PracticeError("invalid", "You are not on a break");
       const to = addDays(today, -1);
       const laid = relay(tasks, plan.startsOn, today, today, plan, breaks.map((b) => (b.id === now.id ? { ...b, to } : b)));
-      return { write: { ...laid.write, endBreak: { id: now.id, to } }, result: laid.result };
+      const note = { kind: "resume" as const, info: {}, moved: laid.result.shifted, lastDayWas: laid.result.was, lastDay: laid.result.finishOn };
+      return { write: { ...laid.write, endBreak: { id: now.id, to }, note }, result: laid.result };
     });
   }
 
   async #change<T>(site: PracticeSite, learner: Learner, change: (state: PlannerState) => { readonly write: PlanChange | null; readonly result: T }): Promise<T> {
-    const result = await this.store.change(this.#scope(site, learner), change);
+    const result = await this.store.change(this.#scope(site, learner), new Date(this.base.now()), change);
     if (result === null) throw new PracticeError("not_found", "There is no plan to change");
     return result;
   }
@@ -859,6 +991,23 @@ export interface Changed {
   readonly finishOn: string;
   readonly moved: number;
   readonly added: number;
+  /** Open tasks on another day than before, missed ones among them. */
+  readonly shifted: number;
+  /** Minutes more on a study day, on average: what holding the last day costs. */
+  readonly moreMinutes: number;
+}
+
+/** What an adjustment may say; nothing at all only lays the open tasks out again. */
+export interface AdjustRequest {
+  /** The plan the page showed: refused when another has been opened since. */
+  readonly plan?: string | undefined;
+  readonly dailyMinutes?: number | undefined;
+  readonly weekendMinutes?: number | null | undefined;
+  readonly offDays?: readonly number[] | undefined;
+  readonly dayMinutes?: readonly number[] | undefined;
+  readonly span?: PlanSpan | undefined;
+  readonly deadline?: string | undefined;
+  readonly fit?: "move" | "keep" | undefined;
 }
 
 /**
@@ -913,6 +1062,6 @@ export function relay(
     .map((p) => ({ id: p.task.id, day: p.day, sprint: p.sprint, position: p.position, done: p.task.doneAt !== null, missed: p.task.doneAt === null && p.task.day < today && p.day !== p.task.day }));
   return {
     write: { moves, drop: redone.map((t) => t.id), add: [...revisions.filter((r) => !carried.has(r.sprint)).map(closing), ...added] },
-    result: { was: endOf(tasks, today), finishOn: placed.length > 0 ? latest([...placed, ...added].map((p) => p.day), today) : endOf(tasks, today), moved: moves.filter((m) => m.missed).length, added: added.length },
+    result: { was: endOf(tasks, today), finishOn: placed.length > 0 ? latest([...placed, ...added].map((p) => p.day), today) : endOf(tasks, today), moved: moves.filter((m) => m.missed).length, added: added.length, shifted: placed.filter((p) => p.day !== p.task.day).length, moreMinutes: 0 },
   };
 }

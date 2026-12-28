@@ -1,20 +1,22 @@
 import { memo, startTransition, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Empty, Seg, Skel, useMedia } from "@parikshaa/brand/kit";
+import { Empty, Seg, Skel } from "@parikshaa/brand/kit";
 import { DEFAULT_PATTERNS, patternsOfTags, readableTags, tagSlug, topicsToRead, type LevelNames, type PatternSetting } from "@parikshaa/core/browser";
 import type { CompanyCard, Difficulty, ProblemList, ProblemSummary, Standing, TrackSummary } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useCompanies, useLearnData, useLists, useOnline, useProblems, useTracks, waitingForNetwork } from "./data.tsx";
-import { continueAt, coursePath, courseProblems, sectionsOf, type CourseProblem } from "./course-order.ts";
+import { continueAt, coursePath, courseProblems, type CourseProblem } from "./course-order.ts";
 import { ArrowRight, Bookmark, Building2, icon, ListChecks } from "./icons.tsx";
-import { PageHead } from "./page-head.tsx";
-import { Check, Choose, count, Finder, Level as LevelWord, Pager } from "./page-kit.tsx";
-import { DayCards, ProgressBox, SheetsBox, StageTests } from "./problems-rail.tsx";
+import { art, PageHead } from "./page-head.tsx";
+import { ChevronDown, ChevronUp, Choose, count, Finder, Level as LevelWord, Pager } from "./page-kit.tsx";
+import { PC, PlanArrows, PlanRow, usePlanCards } from "./plan-cards.tsx";
+import { LatelyBox, PotdBox, PrepBox, ProgressBox, StageTests } from "./problems-rail.tsx";
 import { pickUnsolved } from "./sequence.ts";
 import { screenOn, useShownConfig } from "./screen-on.ts";
 import { screenById, type Tone, type Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
+import { TopicTag } from "./topic-tag.tsx";
 import { TopicTiles } from "./topic-tiles.tsx";
 import "./learn-problems.css";
 
@@ -48,11 +50,10 @@ import "./learn-problems.css";
  */
 
 export const PB = {
-  subCourse: ["{n} problems, in the order you should meet them: from your first program to ICPC."],
-  sub: ["{n} problems. Search, filter by topic, level and company, and pick up where you left off."],
   random: ["A random problem"],
   problems: ["Problems"],
   search: ["Search problems"],
+  searchIn: ["Search {n} problems"],
   level: ["Difficulty"],
   status: ["Status"],
   todo: ["To do"],
@@ -80,6 +81,7 @@ export const PB = {
 
 /** The practice page's words for TP1's parts (English only, owner 16 Dec). */
 export const PV = {
+  beside: "Beside the problems",
   view: "View",
   lang: "Language",
   anyLang: "All",
@@ -88,6 +90,8 @@ export const PV = {
   sortSite: "In order",
   sortHigh: "Acceptance, high first",
   sortLow: "Acceptance, low first",
+  moreFilters: "More filters",
+  fewerFilters: "Fewer filters",
   views: { all: "All", company: "By company", pattern: "By pattern", asked: "Most asked" },
   colAsked: "Asked",
   colSave: "Bookmark",
@@ -114,7 +118,6 @@ export const PV = {
   stages: "Jump to a stage",
   stageAt: "You are in {stage}",
   stage: "Stage {i}: {name}, {n} problems, {done} solved",
-  stageLine: "Stage {i}, {name}",
   other: "Other practice",
   course: "the course",
   otherStage: "Other practice: {n} problems outside the course",
@@ -143,15 +146,15 @@ type Level = "all" | Difficulty;
 type StatusFilter = "all" | "todo" | "attempted" | "solved";
 type Sort = "order" | "high" | "low";
 
-/** The languages a pill can keep, in the mock's order: the API's id, its letters and its name. */
-const LANGS: readonly (readonly [id: string, letters: string, name: string, tone: Tone])[] = [
-  ["c", "C", "C", "blue"],
-  ["cpp", "C++", "C++", "sky"],
-  ["java", "Jv", "Java", "red"],
-  ["python", "Py", "Python", "teal"],
-  ["javascript", "JS", "JavaScript", "gold"],
-  ["typescript", "TS", "TypeScript", "blue"],
-  ["sql", "SQL", "SQL", "orange"],
+/** The languages a pill can keep, in the mock's order: the API's id, its name and its picture in `/art/`. */
+const LANGS: readonly (readonly [id: string, name: string, picture: string | null])[] = [
+  ["cpp", "C++", "cpp"],
+  ["java", "Java", "java"],
+  ["python", "Python", "python"],
+  ["javascript", "JavaScript", "js"],
+  ["typescript", "TypeScript", null],
+  ["c", "C", "c"],
+  ["sql", "SQL", "sql"],
 ];
 /** The strip's colours, stage by stage, as the mock's. */
 const STAGE_TONES: readonly Tone[] = ["slate", "slate", "green", "green", "green", "teal", "teal", "blue", "blue", "blue", "violet", "pink", "red", "gold"];
@@ -209,6 +212,13 @@ export function writeParams(search: string, params: PracticeParams): string {
 }
 
 // Drawn here: today's practice pages import these from lucide-react (icons.tsx says why).
+const CircleCheck = icon(
+  "circle-check",
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="m9 12 2 2 4-4" />
+  </>,
+);
 const CircleDot = icon(
   "circle-dot",
   <>
@@ -236,21 +246,25 @@ function StandingIcon({ status }: { readonly status: Standing }) {
   const { t } = useLearn();
   return (
     <span className={`lp-st lp-st-${status ?? "todo"}`}>
-      {status === "solved" ? <Check aria-hidden="true" /> : status === "attempted" ? <CircleDot aria-hidden="true" /> : <span aria-hidden="true">–</span>}
+      {status === "solved" ? <CircleCheck aria-hidden="true" /> : status === "attempted" ? <CircleDot aria-hidden="true" /> : null}
       <span className="ln-sr">{t(status === "solved" ? PB.solved : status === "attempted" ? PB.tried : PB.todo)}</span>
     </span>
   );
 }
 
-/** The page's head; while the list loads, without the line that counts it. */
-function Head({ sql, sub }: { readonly sql: boolean; readonly sub?: string | undefined }) {
+/** The page's head; Problems' has the ways to the plans under it. */
+function Head({ sql, sub, children }: { readonly sql: boolean; readonly sub?: string | undefined; readonly children?: ReactNode }) {
   const { t } = useLearn();
-  return <PageHead title={t(screenById(sql ? "sql" : "practice")!.title)} sub={sub} tone={sql ? "orange" : "blue"} picture={sql ? "sql" : "target"} />;
+  return (
+    <PageHead title={t(screenById(sql ? "sql" : "practice")!.title)} sub={sub} tone={sql ? "orange" : "blue"}>
+      {children}
+    </PageHead>
+  );
 }
 
 function Frame({ children, sql = false }: { readonly children: ReactNode; readonly sql?: boolean }) {
   return (
-    <div className="pk-page-body">
+    <div className="vk-stack lp-page">
       <Head sql={sql} />
       {children}
     </div>
@@ -537,11 +551,27 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
   const here = moved !== null && moved.stage !== null && listed.some((p) => p.part?.stage === moved.stage) ? moved.stage : (listed[0]?.part?.stage ?? null);
 
   const panelOn = useCompanyPanel(!sql && screenOn(config, "companies"));
-  const say = sql ? PB.sqlSub : course.length > 0 ? PB.subCourse : PB.sub;
-  const head = <Head sql={sql} sub={all.length === 0 ? undefined : fill(t(say), { n: count(all.length) })} />;
+  const plans = usePlanCards(config, tracks);
+  const row = useRef<HTMLUListElement | null>(null);
+  // Open from the start for an address that already uses what is in it.
+  const [more, setMore] = useState(view !== "all" || pattern !== "" || company !== "" || params.list === "other");
+  const head = (
+    <Head sql={sql} sub={sql && all.length > 0 ? fill(t(PB.sqlSub), { n: count(all.length) }) : undefined}>
+      {sql || plans.length === 0 ? null : (
+        <>
+          {screenOn(config, "study-plans") ? (
+            <ScreenLink to="study-plans" className="ln-btn ln-btn-sm">
+              {PC.all}
+            </ScreenLink>
+          ) : null}
+          <PlanArrows row={row} />
+        </>
+      )}
+    </Head>
+  );
   if (all.length === 0) {
     return (
-      <div className="pk-page-body">
+      <div className="vk-stack lp-page">
         {online ? null : <Offline />}
         {head}
         {sql ? null : (
@@ -566,65 +596,35 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
       </div>
     );
   }
-  const progress = (
-    <ProgressBox levels={levels} config={config} next={sql ? "sql" : "practice"}>
-      {goOn === null || sql ? null : (
-        <ScreenLink to={coursePath(goOn.slug)} className={signedIn ? "ln-btn ln-btn-pri" : "ln-btn"}>
-          <span lang={langOf(servedIn(listIn, goOn.textLanguages))}>{fill(course.some((p) => p.status === "solved") ? PV.goOn : PV.start, { no: goOn.no, title: goOn.title })}</span>
-          <ArrowRight aria-hidden="true" />
-        </ScreenLink>
-      )}
-      {unsolved.length === 0 ? null : (
-        <button
-          type="button"
-          className="ln-btn"
-          onClick={() => {
-            const pick = pickUnsolved(all);
-            if (pick !== null) go(problemPath(pick.slug));
-          }}
-        >
-          <Shuffle aria-hidden="true" />
-          {t(PB.random)}
-        </button>
-      )}
-    </ProgressBox>
-  );
+  const strip = inCourse && !sorted && stages.length + (others.length > 0 ? 1 : 0) >= 2;
   return (
-    <div className="pk-page-body">
+    <div className="vk-stack lp-page">
       {online ? null : <Offline />}
-      {head}
-      {!inCourse || sorted || stages.length + (others.length > 0 ? 1 : 0) < 2 ? null : <StageStrip stages={stages} others={others.length} here={inOther ? "other" : here} choose={toStage} other={() => update({ list: "other" })} />}
-      <div className="pk-two">
-        <section aria-labelledby={`${id}-bank`}>
+      <div className="vk-two">
+        <section className="vk-stack" aria-labelledby={`${id}-bank`}>
+          {head}
+          {sql || plans.length === 0 ? null : <PlanRow plans={plans} row={row} />}
           <h2 className="ln-sr" id={`${id}-bank`}>
             {t(PB.problems)}
           </h2>
-          <TopicTiles topics={topics} all={all.length} on={topic} choose={chooseTopic} />
+          <TopicTiles topics={topics} on={topic} choose={chooseTopic} />
           {sql || langs.length < 2 ? null : (
-            <div className="lp-langs" role="group" aria-label={PV.lang}>
-              <button type="button" className="lp-lang" aria-pressed={lang === undefined} onClick={() => update({ lang: undefined })}>
+            <div className="pk-pills" role="group" aria-label={PV.lang}>
+              <button type="button" className="pk-pill" aria-pressed={lang === undefined} onClick={() => update({ lang: undefined })}>
                 {PV.anyLang}
               </button>
-              {langs.map(([key, letters, name, tone]) => (
-                <button key={key} type="button" className="lp-lang" aria-pressed={lang === key} onClick={() => update({ lang: lang === key ? undefined : key })}>
-                  <span className={`lp-lang-ic ln-tone ln-t-${tone}`} aria-hidden="true">
-                    {letters}
-                  </span>
+              {langs.map(([key, name, picture]) => (
+                <button key={key} type="button" className="pk-pill" aria-pressed={lang === key} onClick={() => update({ lang: lang === key ? undefined : key })}>
+                  {picture === null ? null : <img src={art(picture)} alt="" width="18" height="18" />}
                   {name}
                 </button>
               ))}
             </div>
           )}
-          {sql ? null : (
-            <div className="pk-bar">
-              <Seg<View> className="pk-tabs lp-views" label={PV.view} value={view} onChange={(next) => update({ view: next })} items={VIEWS.map((v) => ({ id: v, label: PV.views[v] }))} />
-              {patterns.length === 0 ? null : <Choose label={t(PB.pattern)} value={pattern} none="" onChange={(next) => update({ pattern: next })} options={[["", t(PB.pattern)], ...patterns.map((name) => [name, name] as const)]} />}
-              {companies.length === 0 ? null : <Choose label={t(PB.company)} value={company} none="" onChange={(next) => update({ company: next })} options={[["", t(PB.company)], ...companies]} />}
-            </div>
-          )}
           <div className="pk-bar" role="search">
             <Finder
               label={t(PB.search)}
+              placeholder={fill(t(PB.searchIn), { n: count(all.length) })}
               value={text}
               onChange={(next) => {
                 setText(next);
@@ -676,12 +676,43 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
                 ]}
               />
             )}
+            {sql ? null : (
+              <button type="button" className="ln-btn" aria-expanded={more} aria-controls={`${id}-more`} onClick={() => setMore((m) => !m)}>
+                {more ? PV.fewerFilters : PV.moreFilters}
+                {more ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+              </button>
+            )}
+            {unsolved.length === 0 ? null : (
+              <button
+                type="button"
+                className="ln-icon-btn pc-arrow"
+                aria-label={t(PB.random)}
+                title={t(PB.random)}
+                onClick={() => {
+                  const pick = pickUnsolved(all);
+                  if (pick !== null) go(problemPath(pick.slug));
+                }}
+              >
+                <Shuffle aria-hidden="true" />
+              </button>
+            )}
           </div>
+          {!more || sql ? null : (
+            <div className="vk-box vk-bb lp-more-box" id={`${id}-more`}>
+              <div className="pk-bar">
+                <Seg<View> className="lp-views" label={PV.view} value={view} onChange={(next) => update({ view: next })} items={VIEWS.map((v) => ({ id: v, label: PV.views[v] }))} />
+                {patterns.length === 0 ? null : <Choose label={t(PB.pattern)} value={pattern} none="" onChange={(next) => update({ pattern: next })} options={[["", t(PB.pattern)], ...patterns.map((name) => [name, name] as const)]} />}
+                {companies.length === 0 ? null : <Choose label={t(PB.company)} value={company} none="" onChange={(next) => update({ company: next })} options={[["", t(PB.company)], ...companies]} />}
+              </div>
+              {strip ? <StageStrip stages={stages} others={others.length} here={inOther ? "other" : here} choose={toStage} other={() => update({ list: "other" })} /> : null}
+              {panelOn ? <CompanyPanel chosen={company} choose={(slug) => update({ company: slug === company ? "" : slug, view: view === "company" ? "all" : view })} /> : null}
+            </div>
+          )}
           {/* Said to a reader always; on the page once a filter makes it news (the pages' line has the rest). */}
           <div className={filtered ? "lp-count" : "ln-sr"}>
             <p role="status">{fill(t(PB.count), { shown: shown.length, n: scope.length })}</p>
             {filtered ? (
-              <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={clear}>
+              <button type="button" className="ln-btn ln-btn-sm" onClick={clear}>
                 {t(PB.clear)}
               </button>
             ) : null}
@@ -699,7 +730,7 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
             ) : rows.length === 0 ? (
               <p className="pk-none">{PV.noCompanyReports}</p>
             ) : (
-              <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} {...(inCourse && !inOther ? { course: sorted ? NO_STAGES : stages } : {})} />
+              <ProblemTable problems={listed} listIn={listIn} levels={levels} asked={view === "asked"} course={inCourse && !inOther} />
             )}
           </div>
           {total > PAGE_SIZES[0] ? (
@@ -718,24 +749,23 @@ function Bank({ all: served, listIn, tracks, sql = false }: { readonly all: read
           ) : null}
           {signedIn && unsolved.length === 0 ? <p className="ln-notice ln-notice-ok lp-all">{t(PB.allSolved)}</p> : null}
         </section>
-        <div className="pk-rail">
-          {sql ? (
-            progress
-          ) : (
-            <DayCards config={config} all={all}>
-              {progress}
-            </DayCards>
-          )}
-          <SheetsBox tracks={tracks} config={config} />
-          {panelOn ? <CompanyPanel chosen={company} choose={(slug) => update({ company: slug === company ? "" : slug, view: view === "company" ? "all" : view })} /> : null}
-        </div>
+        <aside className="vk-stack lp-side" aria-label={PV.beside}>
+          {sql ? null : <PrepBox config={config} />}
+          <ProgressBox levels={levels} config={config} next={sql ? "sql" : "practice"}>
+            {goOn === null || sql ? null : (
+              <ScreenLink to={coursePath(goOn.slug)} className="ln-btn">
+                <span lang={langOf(servedIn(listIn, goOn.textLanguages))}>{fill(course.some((p) => p.status === "solved") ? PV.goOn : PV.start, { no: goOn.no, title: goOn.title })}</span>
+                <ArrowRight aria-hidden="true" />
+              </ScreenLink>
+            )}
+          </ProgressBox>
+          <LatelyBox config={config} of={all} />
+          {sql ? null : <PotdBox config={config} />}
+        </aside>
       </div>
     </div>
   );
 }
-
-/** In the course's numbers, not in its order: each problem opens with the course's order beside it, under no heading. */
-const NO_STAGES: readonly CourseStage[] = [];
 
 /** The whole way in one strip: a piece a stage, as wide as its problems, with the learner's share along its foot. */
 function StageStrip({ stages, others, here, choose, other }: { readonly stages: readonly CourseStage[]; readonly others: number; readonly here: string | null; readonly choose: (stage: CourseStage) => void; readonly other: () => void }) {
@@ -771,27 +801,29 @@ const ProblemTable = memo(function ProblemTable({
   listIn,
   levels,
   asked,
-  course,
+  course = false,
 }: {
   readonly problems: readonly ProblemSummary[];
   readonly listIn: TextLang;
   readonly levels: LevelNames;
   readonly asked: boolean;
-  /** In the course's order: its stages, whose modules head the rows; each problem opens with that order beside it. */
-  readonly course?: readonly CourseStage[];
+  /** Problems of the course: each opens with its order beside it. */
+  readonly course?: boolean;
 }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const saved = useBookmarks(signedIn);
-  const row = (p: ProblemSummary) => {
+  const row = (p: ProblemSummary, i: number) => {
     const topics = topicNames(p);
+    // The first of a stage on this page, for the strip to bring the list to.
+    const stage = p.part?.stage ?? null;
     return (
-      <tr key={p.slug}>
+      <tr key={p.slug} data-stage={course && stage !== null && problems[i - 1]?.part?.stage !== stage ? stage : undefined}>
         <td>
           <StandingIcon status={p.status} />
         </td>
         <td>
-          <ScreenLink to={course !== undefined ? coursePath(p.slug) : problemPath(p.slug)} className="pk-row-link">
+          <ScreenLink to={course ? coursePath(p.slug) : problemPath(p.slug)} className="pk-row-link">
             {p.no === undefined ? null : (
               <span className="lp-no">
                 <span className="ln-sr">{PV.number} </span>
@@ -807,7 +839,8 @@ const ProblemTable = memo(function ProblemTable({
           )}
         </td>
         <td className="pk-c-topic" title={topics.join(" · ")}>
-          {topics.join(" · ")}
+          {topics[0] === undefined ? null : <TopicTag name={topics[0]} />}
+          {topics.length < 2 ? null : <span className="ln-sr"> {topics.slice(1).join(", ")}</span>}
         </td>
         <td className="pk-c-rate" title={fill(t(PB.solvedBy), { n: count(p.solvedBy) })}>
           {p.acceptance === null ? (
@@ -864,22 +897,7 @@ const ProblemTable = memo(function ProblemTable({
             )}
           </tr>
         </thead>
-        {course !== undefined && course.length > 0 ? (
-          sectionsOf(problems).map((s) => (
-            <tbody key={s.part.index}>
-              <tr className="pk-group" data-stage={s.stage ?? undefined}>
-                {/* Three columns are there at any width; the words may run past them. */}
-                <th colSpan={3} scope="rowgroup" lang={langOf(s.part.lang)}>
-                  <b>{s.part.title}</b>{" "}
-                  {s.part.stage === null ? null : <span>{fill(PV.stageLine, { i: course.findIndex((x) => x.title === s.part.stage), name: short(s.part.stage) })}</span>}
-                </th>
-              </tr>
-              {s.problems.map(row)}
-            </tbody>
-          ))
-        ) : (
-          <tbody>{problems.map(row)}</tbody>
-        )}
+        <tbody>{problems.map(row)}</tbody>
       </table>
     </div>
   );
@@ -987,7 +1005,6 @@ function useCompanyPanel(on: boolean): boolean {
 /** The companies most asked lately, Global or India, each a filter (a rail on a wide screen, a section that opens on a narrow one). */
 function CompanyPanel({ chosen, choose }: { readonly chosen: string; readonly choose: (slug: string) => void }) {
   const companies = useCompanies();
-  const narrow = useMedia("(max-width: 1180px)");
   const id = useId();
   const [find, setFind] = useState("");
   const [region, setRegion] = useState<"global" | "india">("global");
@@ -1059,19 +1076,10 @@ function CompanyPanel({ chosen, choose }: { readonly chosen: string; readonly ch
     </>
   );
 
-  return narrow ? (
-    <details className="pk-box lp-panel">
-      <summary>
-        <h2>{heading}</h2>
-      </summary>
+  return (
+    <section className="lp-panel" aria-labelledby={`${id}-panel`}>
+      <h3 id={`${id}-panel`}>{heading}</h3>
       {body}
-    </details>
-  ) : (
-    <aside className="pk-box lp-panel" aria-labelledby={`${id}-panel`}>
-      <h2 id={`${id}-panel`}>
-        {heading}
-      </h2>
-      {body}
-    </aside>
+    </section>
   );
 }

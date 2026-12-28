@@ -165,8 +165,8 @@ describe("LearnCatalogStore", () => {
     // As a learner reads them: published, with the learner's standing.
     const briefs = await store.itemBriefs(practiceLearner(A, null), { problems: ["p-1"], lessons: ["l-1"] });
     expect(briefs).toEqual([
-      { kind: "problem", id: "p-1", slug: "two-sum", title: "Two sum", difficulty: "easy", estMinutes: 20, status: null, languages: [], quiz: 0 },
-      { kind: "lesson", id: "l-1", slug: "arrays-intro", title: "Arrays intro", difficulty: null, estMinutes: 15, status: null, languages: [], quiz: 0 },
+      { kind: "problem", id: "p-1", slug: "two-sum", title: "Two sum", difficulty: "easy", estMinutes: 20, status: null, languages: [], quiz: 0, tags: expect.any(Array) as string[], doneAt: null },
+      { kind: "lesson", id: "l-1", slug: "arrays-intro", title: "Arrays intro", difficulty: null, estMinutes: 15, status: null, languages: [], quiz: 0, tags: [], doneAt: null },
     ]);
   });
 

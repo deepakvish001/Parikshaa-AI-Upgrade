@@ -1,33 +1,30 @@
 import {
   BadgeCheck,
   Bot,
-  Brain,
+  Box,
   Bug,
   CalendarCheck,
-  CalendarRange,
+  Calendar1,
   Cpu,
-  Database,
   FolderCode,
   Gift,
   GraduationCap,
-  Hammer,
   House,
   Layers,
-  Library,
   LifeBuoy,
-  Mic,
+  Map as MapIcon,
   Newspaper,
   NotebookPen,
   RotateCcw,
-  Route,
+  Settings2,
+  Sigma,
   SquareTerminal,
   Trophy,
-  UserCog,
   UserRound,
   Zap,
 } from "lucide-react";
-import { Award, Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, FileText, Flag, ListChecks, Medal, MessagesSquare, Tag, Target, Users, type LearnIcon } from "./icons.tsx";
-import { LEARN_SCREEN_IDS, type LearnConfig } from "@parikshaa/core/browser";
+import { Award, Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, Database, FileText, Flag, ListChecks, Medal, MessagesSquare, Tag, Timer, Users, type LearnIcon } from "./icons.tsx";
+import { LEARN_SCREEN_IDS, type LearnConfig, type LearnScreenSetting } from "@parikshaa/core/browser";
 
 /**
  * Learn v2's screens in the learner's side bar: the mock's registry
@@ -42,7 +39,7 @@ import { LEARN_SCREEN_IDS, type LearnConfig } from "@parikshaa/core/browser";
  */
 export type Tri = readonly [en: string];
 
-export type GroupId = "main" | "find" | "more" | "low";
+export type GroupId = "main" | "more" | "low";
 
 export interface LearnGroup {
   readonly id: GroupId;
@@ -51,14 +48,14 @@ export interface LearnGroup {
   readonly folds?: boolean;
 }
 
-/** The colour of a screen's tile in the side bar and the "More" sheet (learn-look.css, `.ln-tone`). */
+/** The colour of a screen's icon in the side bar and the "More" sheet, and of its page's head (learn-look.css, `.ln-tone`). */
 export type Tone = "blue" | "violet" | "teal" | "green" | "orange" | "pink" | "red" | "gold" | "slate" | "navy" | "sky";
 
 export interface LearnScreen {
   readonly id: string;
   readonly group: GroupId;
   readonly icon: LearnIcon;
-  /** Its tile's colour; blue unless it says. */
+  /** Its colour; blue unless it says. */
   readonly tone?: Tone;
   readonly title: Tri;
   readonly desc: Tri;
@@ -69,12 +66,11 @@ export interface LearnScreen {
 }
 
 /**
- * The side bar's groups, in the order of the approved mock (docs/learn/mock-v6): the learner's own work, what there is to
- * look through, everything else behind "More", and the three at the foot. Only "More" shows its name.
+ * The side bar's groups, in the order of the approved mock (docs/learn/mock-v7, app.js `NAV`, `MORE`, `LOW`): what a
+ * learner comes for, everything else behind "More", and the three at the foot. Only "More" shows its name.
  */
 export const LEARN_GROUPS: readonly LearnGroup[] = [
   { id: "main", name: ["Your work"] },
-  { id: "find", name: ["Look around"] },
   { id: "more", name: ["More"], folds: true },
   { id: "low", name: ["Tools and settings"] },
 ];
@@ -84,32 +80,32 @@ const s = (screen: LearnScreen) => screen;
 export const LEARN_SCREENS: readonly LearnScreen[] = [
   // main
   s({ id: "aaj", group: "main", icon: House, tone: "red", title: ["Today"], desc: ["What to do now"] }),
-  s({ id: "plan", group: "main", icon: CalendarRange, title: ["My Prep"], desc: ["Sprints, days, missed days"] }),
-  s({ id: "practice", group: "main", icon: Target, title: ["Problems"], desc: ["Tracks, sheets, today's problem"] }),
+  s({ id: "plan", group: "main", icon: CalendarCheck, title: ["My Prep"], desc: ["Your preps, day by day"] }),
+  s({ id: "practice", group: "main", icon: CodeXml, tone: "sky", title: ["Problems"], desc: ["Tracks, sheets, today's problem"] }),
+  s({ id: "courses", group: "main", icon: GraduationCap, tone: "green", title: ["Courses"], desc: ["Every course by goal and subject"] }),
   s({ id: "study-plans", group: "main", icon: Layers, tone: "violet", title: ["Study Plans"], desc: ["Short lists to follow, and company-style mocks"] }),
-  s({ id: "courses", group: "main", icon: Library, tone: "teal", title: ["Courses"], desc: ["Every course by goal and subject"] }),
-  s({ id: "build", group: "main", icon: Hammer, tone: "teal", title: ["Projects"], desc: ["Projects and labs you ship"] }),
-  s({ id: "interview", group: "main", icon: Mic, tone: "orange", title: ["Mock Interview"], desc: ["Without AI or with AI; rubric with evidence"] }),
+  s({ id: "aptitude", group: "main", icon: Sigma, tone: "pink", title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
+  s({ id: "core-cs", group: "main", icon: Cpu, tone: "teal", title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
+  s({ id: "interview", group: "main", icon: Timer, tone: "orange", title: ["Mock Interview"], desc: ["Without AI or with AI; rubric with evidence"] }),
   s({ id: "contests", group: "main", icon: Trophy, tone: "pink", title: ["Contests"], desc: ["Proctored contests, rating"] }),
-  s({ id: "revision", group: "main", icon: RotateCcw, tone: "green", title: ["Revision"], desc: ["Cards due today and mistake notebook"] }),
-  // find
-  s({ id: "roadmap", group: "find", icon: Route, title: ["Roadmap"], desc: ["Role roadmap you can follow"] }),
-  s({ id: "blog", group: "find", icon: Newspaper, tone: "sky", title: ["Articles"], desc: ["Articles on interviews, topics and how to prepare"] }),
-  s({ id: "potd", group: "find", icon: CalendarCheck, tone: "red", title: ["Problem of the day"], desc: ["One problem a day, streak calendar"] }),
-  s({ id: "achievements", group: "find", icon: Award, tone: "gold", title: ["Achievements"], desc: ["Badges, rewards and the leaderboard"] }),
+  s({ id: "leaderboard", group: "main", icon: Medal, tone: "gold", title: ["Leaderboard"], desc: ["Everyone who joined, by contest rating and by points"] }),
   // more
+  s({ id: "roadmap", group: "more", icon: MapIcon, tone: "green", title: ["Roadmap"], desc: ["Role roadmap you can follow"] }),
+  s({ id: "blog", group: "more", icon: Newspaper, tone: "violet", title: ["Articles"], desc: ["Articles on interviews, topics and how to prepare"] }),
+  s({ id: "build", group: "more", icon: Box, tone: "sky", title: ["Projects"], desc: ["Projects and labs you ship"] }),
+  s({ id: "revision", group: "more", icon: RotateCcw, tone: "gold", title: ["Revision"], desc: ["Cards due today and mistake notebook"] }),
+  s({ id: "achievements", group: "more", icon: Award, tone: "pink", title: ["Achievements"], desc: ["Badges and rewards"] }),
+  s({ id: "profile", group: "more", icon: UserRound, title: ["Profile"], desc: ["Verified vs self-declared"] }),
+  s({ id: "potd", group: "more", icon: Calendar1, tone: "red", title: ["Problem of the day"], desc: ["One problem a day, streak calendar"] }),
   s({ id: "daily", group: "more", icon: Zap, tone: "red", title: ["Daily 10"], desc: ["Ten one-minute questions on the phone"] }),
-  s({ id: "core-cs", group: "more", icon: Cpu, tone: "teal", title: ["Core CS"], desc: ["Operating systems, databases, networks, OOP"] }),
   s({ id: "sheet", group: "more", icon: ListChecks, tone: "green", title: ["DSA sheet"], desc: ["Step-by-step problem sheet"] }),
   s({ id: "sql", group: "more", icon: Database, tone: "orange", title: ["SQL"], desc: ["Same workspace as DSA: question, query, Sahayak"] }),
-  s({ id: "aptitude", group: "more", icon: Brain, tone: "pink", title: ["Aptitude"], desc: ["Quant, logical, verbal, mocks"] }),
   s({ id: "companies", group: "more", icon: Building2, title: ["Companies"], desc: ["Prep by company, with sources"] }),
   s({ id: "experiences", group: "more", icon: MessagesSquare, tone: "teal", title: ["Interview experiences"], desc: ["Round-by-round, checked"] }),
   s({ id: "ai-track", group: "more", icon: Bot, tone: "pink", title: ["Working with AI"], desc: ["Skill track: context, plan, diff, tests, when not to use AI"] }),
   s({ id: "ai-drill", group: "more", icon: Bug, tone: "gold", title: ["Catch the AI"], desc: ["Five-minute daily drill on AI code that is almost right"] }),
   s({ id: "pramaan", group: "more", icon: BadgeCheck, tone: "green", title: ["Pramaan"], desc: ["Proctored skill certificates"] }),
   s({ id: "jobs", group: "more", icon: BriefcaseBusiness, title: ["Jobs & resume"], desc: ["Jobs, applications, resume check"] }),
-  s({ id: "profile", group: "more", icon: UserRound, tone: "violet", title: ["Profile"], desc: ["Verified vs self-declared"] }),
   s({ id: "lists", group: "more", icon: Bookmark, title: ["My lists"], desc: ["Problem lists"] }),
   s({ id: "notes", group: "more", icon: NotebookPen, tone: "orange", title: ["Notes"], desc: ["Notes from your own mistakes"] }),
   s({ id: "saved-code", group: "more", icon: FolderCode, tone: "violet", title: ["Saved code"], desc: ["Programs you kept, in folders"] }),
@@ -120,9 +116,9 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "pricing", group: "more", icon: Tag, tone: "green", title: ["Plans"], desc: ["What each plan has"] }),
   s({ id: "referral", group: "more", icon: Gift, tone: "pink", title: ["Refer a friend"], desc: ["Your link, and what it earned"] }),
   // low
-  s({ id: "ide", group: "low", icon: SquareTerminal, tone: "slate", title: ["Code editor"], desc: ["Write and run code in any language, without a problem"] }),
-  s({ id: "account", group: "low", icon: UserCog, tone: "navy", title: ["Settings"], desc: ["Preferences, sign-in and your data"] }),
-  s({ id: "help", group: "low", icon: LifeBuoy, tone: "teal", title: ["Help"], desc: ["Answers, troubleshooting and how to reach us"] }),
+  s({ id: "ide", group: "low", icon: SquareTerminal, tone: "navy", title: ["Code editor"], desc: ["Write and run code in any language, without a problem"] }),
+  s({ id: "account", group: "low", icon: Settings2, tone: "navy", title: ["Settings"], desc: ["Preferences, sign-in and your data"] }),
+  s({ id: "help", group: "low", icon: LifeBuoy, tone: "navy", title: ["Help"], desc: ["Answers, troubleshooting and how to reach us"] }),
 ];
 
 /**
@@ -157,6 +153,9 @@ export const STAGE_TESTS_SCREEN: LearnScreen = {
 /** Screens with a page of their own that are not in the side bar, by their addresses. */
 const OFF_THE_BAR: readonly LearnScreen[] = [COURSE_SCREEN, STAGE_TESTS_SCREEN];
 
+/** Where a screen's entry in the side bar and the phone's bar leads: My Prep to every prep the learner keeps, where the site has the planner. */
+export const opensAt = (id: string, config: { readonly features: { readonly planWizard: boolean } }): string => (id === "plan" && config.features.planWizard ? "plan/all" : id);
+
 export const screenById = (id: string): LearnScreen | undefined => [...OFF_THE_BAR, ...LEARN_SCREENS].find((screen) => screen.id === id);
 
 /**
@@ -178,6 +177,9 @@ function inOwnOrder(ids: readonly string[]): boolean {
   return rising(ids) || (end !== -1 && ids.slice(end).every((id) => CAME_LATER.has(id)) && rising(ids.slice(0, end)) && rising(ids.slice(end)));
 }
 
+/** What a screen's setting comes to: the leaderboard's page is nothing while the site has not opened the board (`features.leaderboard`). */
+export const shownState = (config: LearnConfig, setting: LearnScreenSetting): LearnScreenSetting["state"] => (setting.id === "leaderboard" && !config.features.leaderboard ? "off" : setting.state);
+
 /**
  * The screens the side bar, the phone's "More" sheet and Ctrl+K offer: those Learn's settings have on or "Soon"
  * (launch.ts). In this file's order, the mock's, until staff move a screen in the settings: then in theirs (the side bar
@@ -185,8 +187,9 @@ function inOwnOrder(ids: readonly string[]): boolean {
  */
 export const navScreens = (config: LearnConfig): readonly LearnScreen[] => {
   const listed = config.screens.flatMap((setting) => {
-    const screen = setting.state === "off" ? undefined : LEARN_SCREENS.find((s) => s.id === setting.id);
-    return screen === undefined ? [] : [setting.state === "soon" ? { ...screen, soon: true } : screen];
+    const state = shownState(config, setting);
+    const screen = state === "off" ? undefined : LEARN_SCREENS.find((s) => s.id === setting.id);
+    return screen === undefined ? [] : [state === "soon" ? { ...screen, soon: true } : screen];
   });
   const untouched = inOwnOrder(config.screens.map((setting) => setting.id));
   const place = (screen: LearnScreen) => LEARN_SCREENS.findIndex((s) => s.id === screen.id);

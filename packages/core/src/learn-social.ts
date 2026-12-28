@@ -136,8 +136,10 @@ export const boardStart = (today: string): string => {
 
 // --- the leaderboard: names ------------------------------------------------------------------------------------------
 
-/** The version of the words a learner agrees to when joining; raised when what others see changes. */
-export const BOARD_NOTICE_VERSION = 1;
+/** The version of the words a learner agrees to when joining; raised when what others see changes. 2: the contest rating too. */
+export const BOARD_NOTICE_VERSION = 2;
+/** Who agreed to this version or a later one is on the board by contest rating; one who joined before it is not, until they say so. */
+export const BOARD_RATING_NOTICE = 2;
 /** A name may change once in this many days, or at once after a moderator asked for another. Leaving and joining again does not get around it. */
 export const BOARD_RENAME_DAYS = 30;
 
@@ -196,7 +198,51 @@ export interface BoardMe {
   readonly ageLocked: boolean;
   /** The first day the name may change again; null: now. For one who left: until then they may come back only under the name they had. */
   readonly renameFrom: string | null;
+  /** They agreed that others here see their contest rating beside their board name. */
+  readonly ratingShown: boolean;
 }
+
+/** A place by contest rating: of learners who joined the board and agreed to that. */
+export interface RatingRow {
+  readonly rank: number;
+  readonly name: string;
+  readonly rating: number;
+  readonly title: string;
+  /** What their last rated contest did to it. */
+  readonly change: number;
+  readonly contests: number;
+  readonly you: boolean;
+}
+export interface RatingBoard {
+  /** False while fewer learners than the site's smallest group are on it: then nobody is named. */
+  readonly open: boolean;
+  /** How many are on it, whatever was searched for. */
+  readonly people: number;
+  /** The first three, whatever page is asked for. */
+  readonly top: readonly RatingRow[];
+  readonly rows: readonly RatingRow[];
+  /** How many the search and the title keep. */
+  readonly found: number;
+  readonly page: number;
+  readonly pages: number;
+  /** Every title, highest first, and how many hold it here. */
+  readonly titles: readonly { readonly name: string; readonly from: number; readonly learners: number }[];
+  /** The learner's own rating, joined or not. */
+  readonly me: {
+    readonly joined: boolean;
+    readonly shown: boolean;
+    readonly rating: number | null;
+    readonly title: string;
+    readonly contests: number;
+    readonly rank: number | null;
+    /** The page of the whole list their row is on. */
+    readonly page: number | null;
+    /** Where their title starts, and the next one; null at the top or unrated. */
+    readonly from: number;
+    readonly next: { readonly name: string; readonly from: number; readonly toGo: number } | null;
+  };
+}
+
 export interface BoardPage {
   readonly period: BoardPeriod;
   readonly from: string;

@@ -34,30 +34,31 @@ export function draftOf(reading: PlanReading, picks: PlanPicks, o: { readonly se
   const goal = offered(picks.template) ?? offered(reading.template);
   // Nobody named a goal: the one their other words suit best, as a suggestion.
   const like = goal ?? offered(bestTemplate(o.config.templates, reading.answers));
-  const missing: PlanField[] = goal === undefined ? ["goal"] : [];
+  const missing: PlanField[] = goal === undefined && picks.name === undefined ? ["goal"] : [];
 
   const deadline = picks.deadline ?? reading.deadline;
   if (deadline === null) missing.push("date");
   const minutes = picks.dailyMinutes ?? reading.dailyMinutes;
-  if (minutes === null) missing.push("minutes");
+  if (minutes === null && picks.dayMinutes === undefined) missing.push("minutes");
   const days = picks.offDays ?? reading.offDays;
-  if (days === null) missing.push("days");
+  if (days === null && picks.dayMinutes === undefined) missing.push("days");
 
   const firstLevel = (subject: string) => like?.subjects.find((p) => p.subject === subject)?.level ?? setup.subjects.find((s) => s.id === subject)!.levels[0]!.id;
-  let subjects = reading.subjects.filter((p) => setup.subjects.some((s) => s.id === p.subject));
+  let subjects = (picks.subjects ?? reading.subjects).filter((p) => setup.subjects.some((s) => s.id === p.subject));
   if (subjects.length === 0) {
     missing.push("subjects");
     const from = like?.subjects.map((p) => p.subject) ?? setup.subjects.filter((s) => s.recommended).map((s) => s.id);
     subjects = (from.length > 0 ? from : setup.subjects.slice(0, 1).map((s) => s.id)).map((subject) => ({ subject, level: null }));
   } else if (subjects.some((p) => p.level === null)) missing.push("level");
-  if (reading.codeLang === null && setup.codeLangs.length > 1) missing.push("language");
+  const codeLang = setup.codeLangs.find((l) => l === picks.codeLang) ?? reading.codeLang;
+  if (codeLang === null && setup.codeLangs.length > 1) missing.push("language");
 
   return {
     missing,
     draft: {
       answers: reading.answers,
       template: like?.id ?? null,
-      codeLang: reading.codeLang ?? setup.codeLangs[0] ?? null,
+      codeLang: codeLang ?? setup.codeLangs[0] ?? null,
       deadline: deadline ?? addDays(today, like?.days ?? DAYS),
       subjects: subjects.map((p) => ({ subject: p.subject, level: p.level ?? firstLevel(p.subject) })),
       dailyMinutes: minutes ?? like?.dailyMinutes ?? MINUTES,
@@ -67,6 +68,9 @@ export function draftOf(reading: PlanReading, picks: PlanPicks, o: { readonly se
       offDays: [...(days ?? (o.perWeek === null ? (like?.offDays ?? []) : [0, 6, 5, 4, 3, 2].slice(0, 7 - o.perWeek)))].sort(),
       removed: [],
       onlyFits: false,
+      ...(picks.name === undefined ? {} : { name: picks.name }),
+      ...(picks.dayMinutes === undefined ? {} : { dayMinutes: picks.dayMinutes }),
+      ...(picks.spans === undefined ? {} : { spans: picks.spans }),
     },
   };
 }
@@ -112,6 +116,8 @@ export class PlanAsk {
     const [setup, config] = await Promise.all([this.#planner.setup(site), this.#planner.config(site.orgId)]);
     if (setup.subjects.length === 0) throw new PracticeError("invalid", "This site has no content to plan yet");
     const options = await this.#options(site, setup);
+    // A goal in the learner's own words says something of the plan too.
+    const text = [input.picks.name, input.text].filter((part) => part !== undefined && part.trim() !== "").join(". ");
     let read = null;
     let aiMissed = false;
     if (input.ai && learner !== null && input.text.trim() !== "" && !saysUnder18(input.text) && (await this.ai(site, learner)) !== null) {
@@ -123,7 +129,7 @@ export class PlanAsk {
       }
     }
     const readBy = read === null ? "rules" : "ai";
-    const { reading, notes } = read ?? (await rulesReader.read(input.text, options));
+    const { reading, notes } = read ?? (await rulesReader.read(text, options));
     const { draft, missing } = draftOf(reading, input.picks, { setup, config, today: options.today, perWeek: daysAWeek(input.text) });
     return {
       readBy,

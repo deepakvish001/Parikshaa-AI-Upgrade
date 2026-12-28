@@ -411,9 +411,10 @@ export class LearnSpace implements LaneService {
     const today = this.#today();
     // Whole India days, back to the same date a year ago.
     const from = new Date(Date.parse(`${today}T00:00:00+05:30`) - 364 * DAY_MS);
-    const [{ patterns }, days, standing, pool, posts, badges] = await Promise.all([
+    const [{ patterns }, days, years, standing, pool, posts, badges] = await Promise.all([
       this.base.settings(orgId),
       this.store.activity(orgId, learnerId, from),
+      this.store.activeYears(orgId, learnerId),
       this.store.standing(orgId, learnerId),
       this.#pool.get(orgId),
       this.store.posts(orgId, learnerId, "experience", 100, 0),
@@ -436,11 +437,26 @@ export class LearnSpace implements LaneService {
     return {
       today,
       days,
+      years: [...years],
       totals,
       levels,
       topics: [...topics].map(([tag, t]) => ({ tag, ...t })).sort((a, b) => b.solved - a.solved || b.of - a.of || a.tag.localeCompare(b.tag)).slice(0, 40),
       badges: badges.earned.filter((b) => !visitor || b.writeUps === null || b.writeUps <= named).map(({ id, title, line, art, tone }) => ({ id, title, line, art, tone })),
     };
+  }
+
+  /** One calendar year of the learner's activity, India's days: what the year's drop-down shows of a past year. */
+  async activityOf(site: PracticeSite, learnerId: string, year: number) {
+    const start = (y: number) => new Date(Date.parse(`${y}-01-01T00:00:00+05:30`));
+    return { year, days: await this.store.activity(site.orgId, learnerId, start(year), start(year + 1)) };
+  }
+
+  /** The same of an open profile, for anyone, while its owner shows the year. */
+  async publicActivity(site: PracticeSite, username: string, year: number) {
+    const stored = await this.store.openProfile(site.orgId, username.toLowerCase());
+    const [settings, config] = await Promise.all([this.settings(site.orgId), this.base.settings(site.orgId)]);
+    if (stored === null || !this.#shown(settings, config).includes("consistency") || normalizeProfile(stored.body).keptBack.includes("consistency")) throw new PracticeError("not_found", "No such profile");
+    return this.activityOf(site, stored.learnerId, year);
   }
 
   /** The streak first: it works out a learner nobody has yet, and the badges with it. */
@@ -521,6 +537,7 @@ export class LearnSpace implements LaneService {
       today: record.today,
       // What is kept back is left out here, not only on the page.
       days: shows("consistency") ? record.days : [],
+      years: shows("consistency") ? record.years : [],
       totals: shows("consistency") ? record.totals : null,
       levels: shows("progress") ? record.levels : null,
       topics: shows("topics") ? record.topics : [],

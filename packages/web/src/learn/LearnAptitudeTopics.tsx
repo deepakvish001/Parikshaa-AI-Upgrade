@@ -1,58 +1,49 @@
-import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { lazy } from "../lazy-chunk.ts";
-import { Empty, Meter, Seg } from "@parikshaa/brand/kit";
-import type { AptitudeHub, CheatSection, SetCard, TopicCard, TopicPage } from "@parikshaa/core/browser";
-import { ApiError } from "../api.ts";
+import { Empty } from "@parikshaa/brand/kit";
+import type { CheatSection, SetCard, TopicCard, TopicPage } from "@parikshaa/core/browser";
 import { useAptitude, useTopic } from "./api-tools.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { SignedOutLine } from "./course-parts.tsx";
-import { Failed, isNotFound, Loading, Offline, useLearnData, useOnline, useSettings, waitingForNetwork } from "./data.tsx";
+import { Failed, isNotFound, Loading, Offline, useLearnData, useOnline, useProblems, useSettings, waitingForNetwork } from "./data.tsx";
+import { Crumb } from "./folder-parts.tsx";
+import { ReadBox } from "./folder-read.tsx";
 import { ArrowRight, BookOpen, Timer } from "./icons.tsx";
+import type { SetHome } from "./LearnAptitude.tsx";
 import { MathLine, MathText } from "./maths.tsx";
+import { AreaCards, areaCounts, AreaPage, Besides, QA, QuickWays } from "./question-area.tsx";
+import { APTITUDE_AREAS, besides, type Area } from "./question-areas.ts";
+import { aptitudeOf, isChoiceProblem, missesOf, sectionName } from "./questions.ts";
+import { screenOn } from "./screen-on.ts";
 import { SetScreen } from "./set-player.tsx";
+import { SideFolders } from "./side-folders.tsx";
 import { fill } from "./text.ts";
-import { langOf } from "./text-lang.ts";
+import { langOf, shownIn, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
-import { Back, SheetIcon, Tick } from "./tools-icons.tsx";
+import { SheetIcon, Tick } from "./tools-icons.tsx";
 import { VideoEmbed } from "./video-embed.tsx";
 import { PageHead } from "./page-head.tsx";
 import "./learn-tools.css";
 
 /**
- * Aptitude by topic (TP7): a section's topics in a table, each with its theory and cheat sheet, four practice sets and
- * two mocks; a topic's own pages with its steps down the side. All of it is what staff wrote in the console
- * ("Aptitude and quizzes"); the clock and the marking are set-player.tsx's.
+ * Aptitude (docs/learn/mock-v7, `ap-quant`): a card for each section, then the section's topics as folders
+ * (question-area.tsx), with every question the site has and what staff wrote on a topic in the console ("Aptitude and
+ * quizzes", TP7): its theory and cheat sheet, practice sets and mocks. A topic's own pages have its steps in the side bar;
+ * the clock and the marking of a set are set-player.tsx's.
  *
- * Addresses: `aptitude`; `aptitude/<topic>` and `aptitude/<topic>/cheat-sheet`, `/set-2`, `/mock-1`;
- * `aptitude/questions`, the site's questions one at a time (LearnAptitude.tsx), with the addresses it had:
- * `aptitude/misses`, `aptitude/<section-topic>`. A site with no topic written yet has that page alone, as before.
+ * Addresses: `aptitude`; `aptitude/quant` (a section); `aptitude/<topic>` and `aptitude/<topic>/cheat-sheet`, `/set-2`,
+ * `/mock-1`; the questions one at a time (LearnAptitude.tsx): `aptitude/<section-topic>`, `aptitude/misses`,
+ * `aptitude/quick`.
  */
 
-const Questions = lazy(() => import("./LearnAptitude.tsx").then((m) => ({ default: m.Aptitude })));
+const Questions = lazy(() => import("./LearnAptitude.tsx").then((m) => ({ default: m.Questions })));
 
 export const AT = {
   eyebrow: "Aptitude",
   signedOut: ["You are not signed in, so the topics show without your progress."],
-  sections: "Section",
-  views: "Show",
-  cheats: "Cheat sheets",
-  practice: "Practice",
-  mocks: "Mocks",
-  progress: "{done} / {total}",
-  progressName: "Topics done in {section}",
-  progressWords: "{done} of {total} topics done",
-  topic: "Topic",
-  resources: "Resources",
-  sets: "Practice sets",
-  mockTests: "Mock tests",
-  open: "Open",
-  openTopic: "Open {topic}",
+  resources: "Read",
   theory: "Theory",
   cheat: "Cheat sheet",
-  readTheory: "{topic}: theory",
-  readCheat: "{topic}: cheat sheet",
-  setName: "{topic}, set {n}: {state}",
-  mockName: "{topic}, mock {n}: {state}",
   setN: "Set {n}",
   mockN: "Mock {n}",
   stNew: "not taken",
@@ -60,18 +51,15 @@ export const AT = {
   stDone: "done, best {best}%",
   stTaken: "done",
   stSignedOut: "open",
-  none: "None yet",
-  noCheats: "No cheat sheet in this section yet",
-  noMocks: "No mock in this section yet",
-  noneBody: "It shows here as soon as it is published.",
-  byQuestion: "Practise question by question",
-  byQuestionBody: "Every choice and number question on the site, by tag, with no clock.",
   back: "Aptitude",
+  backTo: "Back to {area}",
   menu: "In this topic",
-  free: "Free",
   practiceSet: "Practice sets",
   mockTest: "Mock tests",
-  done: "{done} / {total} handed in",
+  done: "{done} of {total} handed in",
+  noneTitle: "No aptitude questions here yet",
+  noneQuestions: "When the site's team adds choice or number questions (a starter pack, or a bulk upload), they show here by topic.",
+  toPractice: "Open Problems",
   missingTitle: "This page is not here",
   missingBody: "It may have been renamed or taken down. Pick a topic from Aptitude.",
   noTheory: "The theory for this topic is on its way",
@@ -80,35 +68,83 @@ export const AT = {
   video: "Video: {topic}",
 } as const;
 
-/** The page under `aptitude`: by topic where the site has topics, else question by question as before. */
+const HOME: SetHome = { base: "aptitude", name: AT.eyebrow };
+
+/** The page under `aptitude`: its sections, one topic's pages, or the questions of one one at a time. */
 export function AptitudeHome({ sub }: { readonly sub: string | null }) {
   const hub = useAptitude();
-  const questions = (topic: string | null) => (
-    <Suspense fallback={<Loading shape="list" />}>
-      <Questions key={topic ?? ""} topic={topic} />
-    </Suspense>
-  );
-  const [first, second] = (sub ?? "").split("/") as [string, string | undefined];
-  // A site with no topic, once known to be one, stays one: a later read that fails (another language, no network) must
-  // not take away the questions on show.
-  const without = useRef(false);
-  // A server without topics, or the screen forced on for a look: the questions, as before.
-  if (hub.data !== undefined) without.current = hub.data.topics.length === 0;
-  else if (isNotFound(hub.error) || (hub.error instanceof ApiError && hub.error.code === "off")) without.current = true;
-  if (without.current) return questions(sub === "questions" ? null : sub);
-  if (hub.data === undefined) {
+  const { textLang } = useTextLang();
+  const problems = useProblems();
+  const online = useOnline();
+  const { signedIn } = useLearnData();
+  const csOn = screenOn(useSettings(), "core-cs");
+  const sections = useMemo(() => aptitudeOf(problems.data ?? []), [problems.data]);
+  const [first = "", second] = (sub ?? "").split("/") as [string | undefined, string | undefined];
+  const topics = hub.data?.topics ?? [];
+  // Heard from once is enough for the questions below: a read of it in the other language takes no question off the page.
+  const heard = useRef(false);
+  if (hub.data !== undefined || hub.isError) heard.current = true;
+  const known = topics.find((t) => t.slug === first);
+  if (known !== undefined) return <TopicScreen key={first} topic={known} part={second ?? "theory"} />;
+  if (second !== undefined && hub.data !== undefined) return <Missing />;
+  const beside = besides(sections, "aptitude", csOn, sectionName);
+  const areas = [...APTITUDE_AREAS, ...beside];
+  // "questions": the address of the questions one at a time, before they had a page each.
+  const asked = first === "" || first === "questions" ? undefined : areas.find((a) => a.id === first);
+  // An address that is no section is a topic's questions, the misses or ten at random, once the list says there is no such section.
+  if (first !== "" && first !== "questions" && asked === undefined && second === undefined && (problems.data !== undefined || first === "misses" || first === "quick")) {
+    // Not while the hub may still name it: a topic staff wrote opens on its theory.
+    if (heard.current || first === "misses" || first === "quick") {
+      return (
+        <Suspense fallback={<Loading shape="list" />}>
+          <Questions key={first} topic={first} home={HOME} />
+        </Suspense>
+      );
+    }
+  }
+  const title = hub.data?.title === undefined || hub.data.title === "" ? AT.eyebrow : hub.data.title;
+  const waiting = waitingForNetwork(problems) || (!heard.current && waitingForNetwork(hub));
+  if (problems.data === undefined || !heard.current) {
     return (
-      <div className="ln-stack">
-        <PageHead title={AT.eyebrow} tone="pink" picture="math" />
-        {waitingForNetwork(hub) ? <Offline waiting /> : hub.isPending ? <Loading shape="list" /> : <Failed error={hub.error} onRetry={() => void hub.refetch()} retrying={hub.isFetching} />}
+      <div className="fo-page">
+        <PageHead title={title} tone="pink" />
+        {waiting ? <Offline waiting /> : problems.isError ? <Failed error={problems.error} onRetry={() => void problems.refetch()} retrying={problems.isFetching} /> : <Loading shape="cards" />}
       </div>
     );
   }
-  if (first === "questions") return questions(null);
-  const known = hub.data.topics.find((t) => t.slug === first);
-  if (known !== undefined) return <TopicScreen key={first} topic={known} part={second ?? "theory"} />;
-  if (sub !== null) return second === undefined ? questions(sub) : <Missing />;
-  return <Hub hub={hub.data} />;
+  const written = (area: Area) => topics.filter((x) => (area.written === undefined ? false : x.section === area.written));
+  // A section staff made that is none of the three: its topics stand with the first.
+  const other = topics.filter((x) => !APTITUDE_AREAS.some((a) => a.written === x.section));
+  const counts = areaCounts(APTITUDE_AREAS, sections).filter((c, i) => c.of > 0 || written(c.area).length > 0 || (i === 0 && other.length > 0));
+  const area = asked ?? counts[0]?.area ?? beside[0];
+  const all = problems.data.filter(isChoiceProblem);
+  return (
+    <div className="fo-page">
+      {online ? null : <Offline />}
+      <PageHead title={title} sub={hub.data?.subtitle === undefined || hub.data.subtitle === "" ? null : hub.data.subtitle} tone="pink">
+        <QuickWays hub={hub.data} questions={all.length} mistakes={signedIn ? missesOf(all).length : 0} />
+      </PageHead>
+      {signedIn ? null : <SignedOutLine next="aptitude" text={AT.signedOut} />}
+      {area === undefined ? (
+        <Empty
+          title={AT.noneTitle}
+          body={AT.noneQuestions}
+          headingLevel={2}
+          action={
+            <ScreenLink to="practice" className="ln-btn ln-btn-pri">
+              {AT.toPractice}
+            </ScreenLink>
+          }
+        />
+      ) : (
+        <>
+          {counts.length === 0 ? null : <AreaCards label={QA.sections} areas={counts} base="aptitude" current={area.id} />}
+          <AreaPage key={area.id} area={area} section={sections.find((x) => x.id === area.section)} written={area === APTITUDE_AREAS[0] ? [...written(area), ...other] : written(area)} listIn={shownIn(textLang, problems.isPlaceholderData)} base="aptitude" here={first === "" || first === "questions" ? (sub ?? "aptitude").replace(/^questions$/, "aptitude/questions") : `aptitude/${first}`} />
+        </>
+      )}
+      <Besides areas={beside.filter((a) => a !== area)} base="aptitude" />
+    </div>
+  );
 }
 
 function Missing() {
@@ -126,138 +162,9 @@ function Missing() {
   );
 }
 
-/* ---------------- the hub ---------------- */
-
-type View = "cheats" | "practice" | "mocks";
-
-function Hub({ hub }: { readonly hub: AptitudeHub }) {
-  const { signedIn } = useLearnData();
-  const online = useOnline();
-  const id = useId();
-  const [sectionId, setSection] = useState(hub.sections[0]?.id ?? "");
-  const [view, setView] = useState<View>("practice");
-  const section = hub.sections.find((s) => s.id === sectionId) ?? hub.sections[0]!;
-  const inSection = hub.topics.filter((t) => t.section === section.id);
-  const topics = view === "cheats" ? inSection.filter((t) => t.cheat) : view === "mocks" ? inSection.filter((t) => t.sets.some((s) => s.kind === "mock")) : inSection;
-  const done = inSection.filter((t) => t.done).length;
-  return (
-    <div className="ln-stack lg-page">
-      {online ? null : <Offline />}
-      <PageHead title={hub.title} sub={hub.subtitle === "" ? null : hub.subtitle} tone="pink" picture="math" />
-      {signedIn ? null : <SignedOutLine next="aptitude" text={AT.signedOut} />}
-      {hub.sections.length < 2 ? null : <Seg label={AT.sections} value={section.id} onChange={setSection} items={hub.sections.map((s) => ({ id: s.id, label: s.title }))} className="lg-seg" />}
-      <section className="ln-card lg-topics" aria-labelledby={`${id}-h`}>
-        <div className="lg-topics-h">
-          <h2 className="ln-h3" id={`${id}-h`}>
-            {section.title}
-          </h2>
-          <Seg<View> label={AT.views} value={view} onChange={setView} items={[{ id: "cheats", label: AT.cheats }, { id: "practice", label: AT.practice }, { id: "mocks", label: AT.mocks }]} />
-          {signedIn ? (
-            <span className="lg-progress">
-              <Meter label={fill(AT.progressName, { section: section.title })} value={done} max={Math.max(1, inSection.length)} valueText={fill(AT.progressWords, { done, total: inSection.length })} size="thin" tone="tick" />
-              <span className="lg-num lg-small" aria-hidden="true">
-                {fill(AT.progress, { done, total: inSection.length })}
-              </span>
-            </span>
-          ) : null}
-        </div>
-        {topics.length === 0 ? (
-          <Empty title={view === "cheats" ? AT.noCheats : AT.noMocks} body={AT.noneBody} headingLevel={3} />
-        ) : (
-          <Topics topics={topics} view={view} />
-        )}
-      </section>
-      <ScreenLink to="aptitude/questions" className="ln-card ln-card-pad lg-more">
-        <span className="ln-grow">
-          <b>{AT.byQuestion}</b>
-          <span className="ln-faint">{AT.byQuestionBody}</span>
-        </span>
-        <ArrowRight aria-hidden="true" />
-      </ScreenLink>
-    </div>
-  );
-}
-
-function Topics({ topics, view }: { readonly topics: readonly TopicCard[]; readonly view: View }) {
-  const cols = view === "cheats" ? [AT.cheat] : view === "mocks" ? [AT.mockTests] : [AT.resources, AT.sets, AT.mockTests];
-  return (
-    <table className="lg-table">
-      <thead>
-        <tr>
-          <th scope="col">{AT.topic}</th>
-          {cols.map((c) => (
-            <th scope="col" key={c}>
-              {c}
-            </th>
-          ))}
-          <th scope="col">
-            <span className="ln-sr">{AT.open}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {topics.map((t) => (
-          <tr key={t.slug}>
-            <th scope="row" lang={langOf(t.textLanguage)}>
-              <span className="lg-topic-name">
-                {t.done ? <Tick aria-hidden="true" className="lg-ok" /> : null}
-                {t.title}
-              </span>
-            </th>
-            {view === "practice" ? (
-              <td data-label={AT.resources}>
-                <span className="lg-dots">
-                  {t.theory ? <Doc to={`aptitude/${t.slug}`} name={fill(AT.readTheory, { topic: t.title })} icon={<BookOpen aria-hidden="true" />} /> : null}
-                  {t.cheat ? <Doc to={`aptitude/${t.slug}/cheat-sheet`} name={fill(AT.readCheat, { topic: t.title })} icon={<SheetIcon aria-hidden="true" />} /> : null}
-                  {t.theory || t.cheat ? null : <span className="ln-faint lg-small">{AT.none}</span>}
-                </span>
-              </td>
-            ) : null}
-            {view === "cheats" ? (
-              <td data-label={AT.cheat}>
-                <Doc to={`aptitude/${t.slug}/cheat-sheet`} name={fill(AT.readCheat, { topic: t.title })} icon={<SheetIcon aria-hidden="true" />} />
-              </td>
-            ) : null}
-            {view === "practice" ? <Dots topic={t} kind="set" label={AT.sets} /> : null}
-            {view === "cheats" ? null : <Dots topic={t} kind="mock" label={AT.mockTests} />}
-            <td className="lg-go">
-              <ScreenLink to={`aptitude/${t.slug}`} className="ln-icon-btn" label={fill(AT.openTopic, { topic: t.title })}>
-                <ArrowRight aria-hidden="true" />
-              </ScreenLink>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-const Doc = ({ to, name, icon }: { readonly to: string; readonly name: string; readonly icon: ReactNode }) => (
-  <ScreenLink to={to} className="ln-icon-btn" label={name}>
-    {icon}
-  </ScreenLink>
-);
-
 const partOf = (s: SetCard) => `${s.kind === "mock" ? "mock" : "set"}-${s.number}`;
 const stateWord = (s: SetCard) =>
   s.standing === null ? AT.stSignedOut : s.standing.open ? AT.stOpen : s.standing.taken > 0 ? s.standing.best === null ? AT.stTaken : fill(AT.stDone, { best: s.standing.best }) : AT.stNew;
-const stateClass = (s: SetCard) => (s.standing?.open === true ? " lg-dot-open" : (s.standing?.taken ?? 0) > 0 ? " lg-dot-done" : "");
-
-function Dots({ topic, kind, label }: { readonly topic: TopicCard; readonly kind: "set" | "mock"; readonly label: string }) {
-  const sets = topic.sets.filter((s) => s.kind === kind);
-  return (
-    <td data-label={label}>
-      <span className="lg-dots">
-        {sets.length === 0 ? <span className="ln-faint lg-small">{AT.none}</span> : null}
-        {sets.map((s) => (
-          <ScreenLink key={s.id} to={`aptitude/${topic.slug}/${partOf(s)}`} className={`lg-dot${stateClass(s)}`} label={fill(kind === "set" ? AT.setName : AT.mockName, { topic: topic.title, n: s.number ?? 0, state: stateWord(s) })}>
-            {s.number}
-          </ScreenLink>
-        ))}
-      </span>
-    </td>
-  );
-}
 
 /* ---------------- a topic ---------------- */
 
@@ -273,16 +180,15 @@ function TopicScreen({ topic, part }: { readonly topic: TopicCard; readonly part
   }, [topic.title, setTitle]);
   const handed = topic.sets.filter((s) => (s.standing?.taken ?? 0) > 0).length;
   const set = topic.sets.find((s) => partOf(s) === part);
-  const back = (
-    <ScreenLink to="aptitude" className="ln-btn ln-btn-sm ln-btn-ghost lg-back">
-      <Back aria-hidden="true" />
-      {AT.back}
-    </ScreenLink>
-  );
-  const link = (to: string, name: string, here: boolean, after?: ReactNode) => (
-    <li>
-      <ScreenLink to={to} className="lg-step" current={here}>
-        <span className="ln-grow">{name}</span>
+  const area = APTITUDE_AREAS.find((a) => a.written === topic.section) ?? APTITUDE_AREAS[0]!;
+  const home = `aptitude/${area.id}?at=${encodeURIComponent(topic.slug)}`;
+  const { go } = useLearn();
+  const back = useMemo(() => ({ label: fill(AT.backTo, { area: area.name }), go: () => go(home) }), [area.name, go, home]);
+  const row = (to: string, name: string, here: boolean, mark: ReactNode, after?: ReactNode) => (
+    <li key={to}>
+      <ScreenLink to={to} className="sf-row" current={here}>
+        {mark}
+        <span className="sf-name">{name}</span>
         {after}
       </ScreenLink>
     </li>
@@ -290,44 +196,33 @@ function TopicScreen({ topic, part }: { readonly topic: TopicCard; readonly part
   const group = (kind: "set" | "mock") =>
     topic.sets
       .filter((s) => s.kind === kind)
-      .map((s) => (
-        <li key={s.id}>
-          <ScreenLink to={`aptitude/${topic.slug}/${partOf(s)}`} className="lg-step" current={partOf(s) === part}>
-            <span className="ln-grow">{fill(kind === "set" ? AT.setN : AT.mockN, { n: s.number ?? 0 })}</span>
-            {(s.standing?.taken ?? 0) > 0 ? <Tick aria-hidden="true" className="lg-ok" /> : s.standing?.open === true ? <Timer aria-hidden="true" /> : null}
-            <span className="ln-sr">{stateWord(s)}</span>
-          </ScreenLink>
-        </li>
-      ));
+      .map((s) =>
+        row(
+          `aptitude/${topic.slug}/${partOf(s)}`,
+          fill(kind === "set" ? AT.setN : AT.mockN, { n: s.number ?? 0 }),
+          partOf(s) === part,
+          (s.standing?.taken ?? 0) > 0 ? <Tick aria-hidden="true" className="fo-ok" /> : <Timer aria-hidden="true" />,
+          <span className="ln-sr">{stateWord(s)}</span>,
+        ),
+      );
+  const heading = (name: string) => <li className="lg-tree-h">{name}</li>;
   return (
     <div className={`lg-topic${paper ? " lg-topic-paper" : ""}`}>
       {paper ? null : (
-        <nav className="lg-side" aria-label={AT.menu}>
-          {back}
-          <p className="lg-side-name">
-            <span lang={langOf(topic.textLanguage)}>{topic.title}</span> <span className="ln-badge ln-tone-tick">{AT.free}</span>
-          </p>
-          <div className="lg-side-in">
-            <p className="ln-eyebrow">{AT.resources}</p>
-            <ul>
-              {link(`aptitude/${topic.slug}`, AT.theory, part === "theory")}
-              {topic.cheat ? link(`aptitude/${topic.slug}/cheat-sheet`, AT.cheat, part === "cheat-sheet") : null}
+        <div className="fo-tools">
+          <SideFolders title={topic.title} sub={signedIn && topic.sets.length > 0 ? fill(AT.done, { done: handed, total: topic.sets.length }) : AT.eyebrow} back={back}>
+            <ul className="ln-tone ln-t-violet" aria-label={AT.menu}>
+              {heading(AT.resources)}
+              {row(`aptitude/${topic.slug}`, AT.theory, part === "theory", <BookOpen aria-hidden="true" />)}
+              {topic.cheat ? row(`aptitude/${topic.slug}/cheat-sheet`, AT.cheat, part === "cheat-sheet", <SheetIcon aria-hidden="true" />) : null}
+              {topic.sets.some((s) => s.kind === "set") ? heading(AT.practiceSet) : null}
+              {group("set")}
+              {topic.sets.some((s) => s.kind === "mock") ? heading(AT.mockTest) : null}
+              {group("mock")}
             </ul>
-            {topic.sets.some((s) => s.kind === "set") ? (
-              <>
-                <p className="ln-eyebrow">{AT.practiceSet}</p>
-                <ul>{group("set")}</ul>
-              </>
-            ) : null}
-            {topic.sets.some((s) => s.kind === "mock") ? (
-              <>
-                <p className="ln-eyebrow">{AT.mockTest}</p>
-                <ul>{group("mock")}</ul>
-              </>
-            ) : null}
-          </div>
-          {signedIn && topic.sets.length > 0 ? <p className="lg-side-foot lg-num ln-faint">{fill(AT.done, { done: handed, total: topic.sets.length })}</p> : null}
-        </nav>
+          </SideFolders>
+          <Crumb parts={[{ name: AT.eyebrow, to: "aptitude" }, { name: area.name, to: `aptitude/${area.id}` }, { name: topic.title, lang: langOf(topic.textLanguage) }]} />
+        </div>
       )}
       <div className="lg-main">
         {online ? null : <Offline />}
@@ -364,10 +259,36 @@ function Reading({ slug, cheat, next }: { readonly slug: string; readonly cheat:
   const t: TopicPage = topic.data;
   const lang = langOf(t.textLanguage);
   return (
-    <article className="lg-read">
-      <PageHead title={t.title} lang={lang} tone="pink" eyebrow={cheat ? AT.cheat : AT.theory} sub={t.summary === "" ? null : <span lang={lang}>{t.summary}</span>}>
-        <TextLangSwitch languages={t.textLanguages} served={t.textLanguage} />
-      </PageHead>
+    <ReadBox
+      tone="violet"
+      from={cheat ? AT.cheat : AT.theory}
+      title={t.title}
+      lang={lang}
+      heading="h1"
+      side={<TextLangSwitch languages={t.textLanguages} served={t.textLanguage} compact />}
+      foot={
+        <>
+          {!cheat && t.cheat ? (
+            <ScreenLink to={`aptitude/${slug}/cheat-sheet`} className="ln-btn">
+              <SheetIcon aria-hidden="true" />
+              {AT.cheat}
+            </ScreenLink>
+          ) : null}
+          <span className="ln-grow" />
+          {next === undefined ? null : (
+            <ScreenLink to={`aptitude/${slug}/${partOf(next)}`} className="ln-btn ln-btn-pri">
+              {fill(AT.nextStep, { name: fill(next.kind === "mock" ? AT.mockN : AT.setN, { n: next.number ?? 0 }) })}
+              <ArrowRight aria-hidden="true" />
+            </ScreenLink>
+          )}
+        </>
+      }
+    >
+      {t.summary === "" ? null : (
+        <p className="lg-summary" lang={lang}>
+          {t.summary}
+        </p>
+      )}
       {cheat ? (
         <div className="lg-cheat" data-content lang={lang}>
           {t.text.cheat.map((section, i) => (
@@ -386,21 +307,7 @@ function Reading({ slug, cheat, next }: { readonly slug: string; readonly cheat:
           )}
         </>
       )}
-      <div className="lg-read-foot">
-        {!cheat && t.cheat ? (
-          <ScreenLink to={`aptitude/${slug}/cheat-sheet`} className="ln-btn">
-            <SheetIcon aria-hidden="true" />
-            {AT.cheat}
-          </ScreenLink>
-        ) : null}
-        {next === undefined ? null : (
-          <ScreenLink to={`aptitude/${slug}/${partOf(next)}`} className="ln-btn ln-btn-pri">
-            {fill(AT.nextStep, { name: fill(next.kind === "mock" ? AT.mockN : AT.setN, { n: next.number ?? 0 }) })}
-            <ArrowRight aria-hidden="true" />
-          </ScreenLink>
-        )}
-      </div>
-    </article>
+    </ReadBox>
   );
 }
 

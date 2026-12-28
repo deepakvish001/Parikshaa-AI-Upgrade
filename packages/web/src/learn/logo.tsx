@@ -2,8 +2,8 @@ import { MarkP } from "@parikshaa/brand/react";
 import "./logo.css";
 
 /**
- * The name, with the mark as its first letter: a picture, so its place (a link, a heading) says "Parikshaa" for it. The
- * letters after the mark are drawn by logo.css: written here, the page would read "arikshaa", which is not the name.
+ * The mark and the name beside it: a picture, so its place (a link, a heading) says "Parikshaa" for it. The word is drawn by
+ * logo.css: written here, a page that also names Parikshaa would say it twice.
  */
 export function Name() {
   return (

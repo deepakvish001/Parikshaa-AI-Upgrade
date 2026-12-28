@@ -75,14 +75,17 @@ export const finishRun = (client: PracticeClient, id: string): Promise<void> => 
 export interface Switches {
   readonly contestRating: boolean;
   readonly contestVirtual: boolean;
+  /** Learn's own Leaderboard page, everyone's. */
+  readonly leaderboard: boolean;
   /** Learn's shell round a contest's page: `contestShell`, while the contests screen itself is on. */
   readonly shell: boolean;
 }
-const OFF: Switches = { contestRating: false, contestVirtual: false, shell: false };
+const OFF: Switches = { contestRating: false, contestVirtual: false, leaderboard: false, shell: false };
 function switchesOf(raw: unknown): Switches {
   const { features, screens } = (raw ?? {}) as { readonly features?: Readonly<Record<string, unknown>>; readonly screens?: readonly { readonly id?: unknown; readonly state?: unknown }[] };
   const on = (id: string) => features?.[id] === true;
-  return { contestRating: on("contestRating"), contestVirtual: on("contestVirtual"), shell: on("contestShell") && Array.isArray(screens) && screens.some((s) => s.id === "contests" && s.state === "on") };
+  const screen = (id: string) => Array.isArray(screens) && screens.some((s) => s.id === id && s.state === "on");
+  return { contestRating: on("contestRating"), contestVirtual: on("contestVirtual"), leaderboard: on("leaderboard") && screen("leaderboard"), shell: on("contestShell") && screen("contests") };
 }
 function kept(site: string): Switches | undefined {
   try {

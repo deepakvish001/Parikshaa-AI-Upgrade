@@ -204,6 +204,10 @@ describe("a learner's day", () => {
     const asha = await signUp();
     expect(await ok("POST", asha, `${S}/lessons/what-an-array-is/done`, undefined, 200)).toEqual({ coins: 5, reasons: ["lesson"] });
     expect(await ok("POST", asha, `${S}/lessons/what-an-array-is/done`, undefined, 200)).toEqual({ coins: 0, reasons: [] });
+    // The track says the day it was done, to them alone.
+    const lessonOf = async (token: string | null) => (await ok("GET", token, `${S}/tracks/dsa-basics`)).modules.flatMap((m: { items: { slug: string }[] }) => m.items).find((i: { slug: string }) => i.slug === "what-an-array-is");
+    expect((await lessonOf(asha)).doneOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(await lessonOf(null)).not.toHaveProperty("doneOn");
     expect((await ok("GET", asha, `${S}/tracks/dsa-basics`)).done).toBe(1);
   });
 
@@ -248,7 +252,10 @@ describe("a learner's day", () => {
     // Each grade's next gap is told before choosing, and "good" sets just that.
     expect(revise.due[0].next).toEqual({ again: 1, hard: 1, good: 3, easy: 7 });
     expect(await ok("POST", asha, `${S}/revise/${problems.arrays!.slug}`, { grade: "good" }, 200)).toEqual({ dueOn: "2026-10-11", intervalDays: 3 });
-    expect((await ok("GET", asha, `${S}/revise`)).due).toEqual([]);
+    // What comes back later is named with its day, and counted a day at a time.
+    const later = await ok("GET", asha, `${S}/revise`);
+    expect(later).toMatchObject({ due: [], upcoming: 1, ahead: [{ slug: problems.arrays!.slug, dueOn: "2026-10-11" }] });
+    expect(later.nextDays).toEqual([0, 0, 0, 1, ...Array<number>(10).fill(0)]);
     expect((await call("POST", asha, `${S}/revise/${problems.search!.slug}`, { grade: "good" })).statusCode).toBe(404);
 
     // A task of the learner's own, then done by hand.

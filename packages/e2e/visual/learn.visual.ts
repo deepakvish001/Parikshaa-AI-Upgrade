@@ -95,7 +95,10 @@ async function onFixedDay(page: Page, site: string) {
     await route.fulfill({ response, json: moved });
   });
 }
-const masks = (page: Page) => [page.locator(DATED)];
+/** Every date, and what stands by the weekday or the date: Today's week, with its day marked, and the days under Revision's bars. */
+const masks = (page: Page) => [page.locator(DATED), page.locator(".td-week"), page.locator(".lr-bars > span > span")];
+/** A set of questions runs on the page's own clock: how long it took so far is never the same twice. */
+const timed = (page: Page) => [page.getByRole("timer"), page.locator(".qz-sum p")];
 
 async function open(page: Page, path: string, theme: "light" | "dark", signedIn = true, site = SITE) {
   await page.clock.setFixedTime(new Date(`${path === "/potd" ? POTD_DAY : istDay()}T13:30:00Z`));
@@ -112,15 +115,15 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
   if (path === "/lists") await expect(page.getByRole("region", { name: "Bookmarks" })).toContainText("Binary search");
   if (path === "/notes") await expect(page.getByRole("article", { name: "Binary search" }).locator("pre")).toBeVisible();
   if (path === "") {
-    // The day, the verdict on the task at hand, and the rail's reads, all in.
+    // The day, the verdict on the task at hand, and what is beside them, all in.
     await expect(page.getByText("Wrong answer")).toBeVisible();
-    await expect(page.getByRole("progressbar", { name: "Ready for Infosys" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Weekly Round 13");
+    await expect(page.getByRole("region", { name: "This week" })).toContainText("Ready for Infosys");
+    await expect(page.getByRole("region", { name: "Weekly Round 13" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Ask why it fails Soon" })).toBeVisible();
   }
   if (path === "/practice") await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
   if (path === "/sql") await expect(page.getByRole("status")).toHaveText("8 of 8 problems");
-  if (path === "/aptitude") await expect(page.getByText("1 of 10 right · 1 still wrong")).toBeVisible();
+  if (path === "/aptitude") await expect(page.getByRole("link", { name: "1 mistake" })).toBeVisible();
   if (path === APT_SET) {
     await expect(page.getByText("or after 3 wrong tries (1/3)", { exact: false })).toBeVisible();
     await expect(page.getByRole("region", { name: "Your earlier answers" })).toBeVisible();
@@ -129,12 +132,11 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
     await expect(page.getByRole("table").locator('[aria-current="date"]')).toBeVisible();
     await expect(page.getByText("Current streak")).toBeVisible();
   }
-  if (path === "/sheet") await expect(page.getByRole("region", { name: "Up next" })).toBeVisible();
+  if (path === "/sheet") await expect(page.getByRole("link", { name: /^Next: / })).toBeVisible();
   if (path.startsWith("/lessons/")) {
-    await expect(page.getByText("Module 2 · item 1 of 2").first()).toBeVisible();
+    await expect(page.getByText("DSA for placements").first()).toBeVisible();
     await expect(page.getByRole("region", { name: "My note" }).getByText("No note on this lesson yet", { exact: false })).toBeVisible();
   }
-  if (path === "/plan") await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
   if (path === "/onboarding") await expect(page.getByRole("button", { name: /^DSA for placements/ })).toBeVisible();
   // A problem's workspace (not its editorial's own page, which has no editor: lane 2F checks that page itself).
   if (path.startsWith("/problems/") && !path.endsWith("/editorial")) {
@@ -240,8 +242,18 @@ for (const theme of ["dark", "light"] as const) {
     test("aptitude: the hub and a topic's set (K2-8)", async ({ page }) => {
       await open(page, "/aptitude", theme, true, APT);
       await expectWhole(page, `learn-aptitude-hub-1440-${theme}.png`, { mask: masks(page) });
+      // Practised: the topic's folder open in the sheet.
+      await page.goto(`/practice/${APT}/aptitude/quant?at=percentages`);
+      await page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: "Practise" }).click();
+      await expect(page.getByRole("table")).toBeVisible();
+      await expectWhole(page, `learn-aptitude-sheet-1440-${theme}.png`, { mask: masks(page) });
       await open(page, APT_SET, theme, true, APT);
-      await expectWhole(page, `learn-aptitude-set-1440-${theme}.png`, { mask: masks(page) });
+      await expectWhole(page, `learn-aptitude-set-1440-${theme}.png`, { mask: [...masks(page), ...timed(page)] });
+      // Ended early: what was answered, and the way back to each.
+      await page.getByRole("button", { name: "Finish" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Finish" }).click();
+      await expect(page.getByRole("region", { name: "Your answers" })).toBeVisible();
+      await expectWhole(page, `learn-aptitude-result-1440-${theme}.png`, { mask: [...masks(page), ...timed(page)] });
     });
 
     test("problem workspace (K2-5)", async ({ page }) => {
@@ -352,8 +364,18 @@ for (const theme of ["dark", "light"] as const) {
     test("aptitude: the hub and a topic's set (K2-8)", async ({ page }) => {
       await open(page, "/aptitude", theme, true, APT);
       await expectWhole(page, `learn-aptitude-hub-390-${theme}.png`, { mask: masks(page) });
+      // Practised: the topic's folder open in the sheet.
+      await page.goto(`/practice/${APT}/aptitude/quant?at=percentages`);
+      await page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: "Practise" }).click();
+      await expect(page.getByRole("table")).toBeVisible();
+      await expectWhole(page, `learn-aptitude-sheet-390-${theme}.png`, { mask: masks(page) });
       await open(page, APT_SET, theme, true, APT);
-      await expectWhole(page, `learn-aptitude-set-390-${theme}.png`, { mask: masks(page) });
+      await expectWhole(page, `learn-aptitude-set-390-${theme}.png`, { mask: [...masks(page), ...timed(page)] });
+      // Ended early: what was answered, and the way back to each.
+      await page.getByRole("button", { name: "Finish" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "Finish" }).click();
+      await expect(page.getByRole("region", { name: "Your answers" })).toBeVisible();
+      await expectWhole(page, `learn-aptitude-result-390-${theme}.png`, { mask: [...masks(page), ...timed(page)] });
     });
 
     test("problem workspace (K2-5)", async ({ page }) => {
@@ -398,7 +420,7 @@ for (const theme of ["dark", "light"] as const) {
     });
 
     test("a whole track: C++, DSA and CP", async ({ page }) => {
-      await openLaunch(page, "/course/track-cpp", theme);
+      await openLaunch(page, "/course/track-cpp", theme, "First program and first mistakes");
       await expectWhole(page, `learn-launch-course-1440-${theme}.png`, { mask: masks(page) });
     });
   });
@@ -413,7 +435,7 @@ test.describe("learn · launch · 390 · dark", () => {
   });
 
   test("a whole track: C++, DSA and CP", async ({ page }) => {
-    await openLaunch(page, "/course/track-cpp", "dark");
+    await openLaunch(page, "/course/track-cpp", "dark", "First program and first mistakes");
     await expectWhole(page, "learn-launch-course-390-dark.png", { mask: masks(page) });
   });
 });
@@ -431,7 +453,7 @@ test.describe("learn · launch · 1440 · dark · a stage-range course", () => {
   test.use({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
 
   test("C++ from zero", async ({ page }) => {
-    await openLaunch(page, "/course/cpp", "dark");
+    await openLaunch(page, "/course/cpp", "dark", "First program and first mistakes");
     await expectWhole(page, "learn-launch-course-cpp-1440-dark.png", { mask: masks(page) });
   });
 });
@@ -441,7 +463,7 @@ test.describe("learn · 1100 · dark", () => {
 
   test("the narrow side bar", async ({ page }) => {
     await open(page, "/roadmap", "dark");
-    await expect(page.getByRole("navigation", { name: "Learn menu" })).toHaveClass(/ln-mini/);
+    await expect(page.locator(".ln-side")).toHaveClass(/ln-mini/);
     await expect(page).toHaveScreenshot("learn-roadmap-1100-dark.png");
   });
 });

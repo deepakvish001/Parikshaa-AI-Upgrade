@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as browser from "./browser.js";
-import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, featureOn, FEATURES_ON, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, topicsToRead, socialProof, videoEmbeddable } from "./learn-config.js";
+import { DEFAULT_COINS, DEFAULT_LEARN_CONFIG, DEFAULT_PATTERNS, DEFAULT_VIDEO_HOSTS, featureOn, FEATURES_ON, leaderboardShows, LEARN_FEATURE_IDS, LEARN_SCREEN_IDS, learnConfigProblems, levelName, normalizeLearnConfig, patternsOfTags, topicsToRead, socialProof, videoEmbeddable } from "./learn-config.js";
 
 describe("Learn's settings (0097)", () => {
   it("defaults to what Learn did before the setting: launch mode, Aaj + Courses + Contests on, 2 freezes, today's coins", () => {
@@ -53,6 +53,14 @@ describe("Learn's settings (0097)", () => {
     ]);
     expect(around([aaj, { id: "practice", state: "off", signIn: false }])[2]).toEqual({ id: "study-plans", state: "off", signIn: false });
     expect(around([{ id: "study-plans", state: "off", signIn: false }, aaj, { id: "practice", state: "on", signIn: false }]).map((s) => [s.id, s.state])).toEqual([["study-plans", "off"], ["aaj", "on"], ["practice", "on"]]);
+  });
+
+  it("puts the leaderboard's page after Contests in a setting saved before it, as Achievements is, and shows it with its feature", () => {
+    const saved = [{ id: "aaj", state: "on", signIn: false }, { id: "contests", state: "on", signIn: false }, { id: "help", state: "on", signIn: false }];
+    const read = (achievements: string, leaderboard: boolean) => normalizeLearnConfig({ screens: [...saved, { id: "achievements", state: achievements, signIn: true }], features: { leaderboard } });
+    expect(read("on", true).screens.slice(1, 3)).toEqual([saved[1], { id: "leaderboard", state: "on", signIn: true }]);
+    expect([leaderboardShows(read("on", true)), leaderboardShows(read("on", false)), leaderboardShows(read("off", true))]).toEqual([true, false, false]);
+    expect(normalizeLearnConfig({ screens: [{ id: "leaderboard", state: "off", signIn: false }, ...saved, { id: "achievements", state: "on", signIn: false }] }).screens[0]).toEqual({ id: "leaderboard", state: "off", signIn: false });
   });
 
   it("keeps every feature but those of FEATURES_ON off until staff turn it on: one it does not name is as it starts, one Learn no longer has is dropped", () => {

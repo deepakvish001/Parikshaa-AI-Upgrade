@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
-import type { BoardPage, BoardPeriod, DiscussionPage, Post, PostSort, PostTarget, ReportReason, Thread } from "@parikshaa/core/browser";
+import type { BoardPage, BoardPeriod, DiscussionPage, Post, PostSort, PostTarget, RatingBoard, ReportReason, Thread } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import type { PracticeClient } from "../practice/client.ts";
 import { learnKey, useLearnData, useLearnQuery } from "./data.tsx";
@@ -15,6 +15,12 @@ export interface NewPost {
   readonly parentId: string | null;
   readonly clientKey: string;
   readonly asProfile: boolean;
+}
+/** What is asked of the board by contest rating: a page, part of a name, a title. */
+export interface RatingAsked {
+  readonly page: number;
+  readonly q: string;
+  readonly title: string;
 }
 export interface ThreadPage {
   readonly kind: PostTarget;
@@ -41,6 +47,10 @@ export class SocialApi {
 
   board(period: BoardPeriod, page: number): Promise<BoardPage> {
     return this.client.request(`/board?period=${period}&page=${page}`);
+  }
+  ratingBoard({ page, q, title }: RatingAsked): Promise<RatingBoard> {
+    const asked = new URLSearchParams({ page: String(page), ...(q === "" ? {} : { q }), ...(title === "" ? {} : { title }) });
+    return this.client.request(`/board/rating?${asked.toString()}`);
   }
   joinBoard(name: string, noticeVersion: number): Promise<BoardPage> {
     return this.client.request("/board/me", send("PUT", { name, adult: true, noticeVersion }));
@@ -76,7 +86,9 @@ export class SocialApi {
   }
 }
 
-export const useBoard = (period: BoardPeriod, page: number) => useLearnQuery(["board", period, page], (client) => new SocialApi(client).board(period, page), { keepAt: 2 });
+/** The board by contest rating; the last answer stays on show while another page or name is read. */
+export const useRatingBoard = (asked: RatingAsked, enabled = true) => useLearnQuery(["board-rating", asked], (client) => new SocialApi(client).ratingBoard(asked), { keepAt: 1, enabled, staleTime: 30_000 });
+export const useBoard = (period: BoardPeriod, page: number, enabled = true) => useLearnQuery(["board", period, page], (client) => new SocialApi(client).board(period, page), { keepAt: 2, enabled });
 
 /** A page's threads, page after page; a refetch reads each page again from where the one before it now ends. */
 export function useDiscussion(kind: PostTarget, slug: string, sort: PostSort) {

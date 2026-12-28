@@ -14,6 +14,9 @@ const CENTRED = ".drop-zone > :is(label, span)";
 const STYLE = `
   [data-shot-still] { position: relative !important; inset: auto !important; }
   .ln-tabs { visibility: hidden !important; }
+
+/* The dots (learn/dots.tsx) never rest, and each machine's WebGL draws them in its own way: their place alone is kept. */
+.dt-panel > canvas, .la-above, .dt-foot p { visibility: hidden !important; }
 `;
 
 /**

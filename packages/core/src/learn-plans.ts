@@ -9,12 +9,12 @@
 
 /** The Study plans page's sections, in order: a catalog sheet stands in the one its `group` names. */
 export const PLAN_GROUPS = [
-  { id: "plan-interview", title: "Interview lists", about: "The questions that come up most, one idea each." },
-  { id: "plan-intro", title: "Introduction to", about: "The first step in a subject, from zero." },
-  { id: "plan-30-days", title: "30 days", about: "A little every day for a month." },
-  { id: "plan-topic", title: "One topic, in depth", about: "From its first problem to its hardest." },
-  { id: "plan-sql", title: "SQL and data", about: "Queries and tables, as interviews ask them." },
-  { id: "plan-contest", title: "Contest ladders", about: "Mixed topics, one rating step at a time." },
+  { id: "plan-interview", title: "For interviews", about: "What product and service rounds ask, in the order to learn it" },
+  { id: "plan-30-days", title: "Thirty days", about: "One or two problems a day, for a month" },
+  { id: "plan-intro", title: "To begin", about: "Small sets for a first week" },
+  { id: "plan-topic", title: "One topic at a time", about: "Fix the one that keeps failing you" },
+  { id: "plan-sql", title: "SQL", about: "Every interview asks a query" },
+  { id: "plan-contest", title: "Rating ladders", about: "Problems picked for one rating band" },
 ] as const;
 
 export type PlanGroup = (typeof PLAN_GROUPS)[number]["id"];

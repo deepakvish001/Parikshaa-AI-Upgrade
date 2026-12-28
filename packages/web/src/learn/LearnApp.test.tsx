@@ -79,6 +79,8 @@ afterEach(() => {
 });
 
 const sideNav = () => screen.getByRole("navigation", { name: en(T.nav) });
+/** The bar round it, with the name: it is what turns small. */
+const sideBar = () => sideNav().parentElement!;
 const menuItems = () => [...screen.getByRole("menu").querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]')];
 
 describe("addresses", () => {
@@ -110,13 +112,16 @@ describe("the words", () => {
   });
 });
 
+/** The screens the menu lists here: the Leaderboard's own switch is off in these tests, and its screen goes with it. */
+const SHOWN = LEARN_SCREENS.filter((s) => s.id !== "leaderboard");
+
 describe("Learn v2's shell", () => {
   it("has its landmarks, a skip link, and Aaj on the learner's day at the site's root", async () => {
     renderLearn();
     expect(sideNav()).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     const main = screen.getByRole("main");
-    expect(screen.getByRole("complementary", { name: en(T.rail) })).toBeInTheDocument();
+    expect(await screen.findByRole("complementary", { name: "Beside your day" })).toBeInTheDocument();
     // A screen has its own heading; only a page under one says where it is.
     expect(screen.queryByRole("navigation", { name: en(T.breadcrumb) })).not.toBeInTheDocument();
 
@@ -126,9 +131,8 @@ describe("Learn v2's shell", () => {
     expect(main).toHaveFocus();
 
     await screen.findByRole("region", { name: "Pair with target sum" });
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Good evening, Aarav.");
-    expect(screen.getByRole("progressbar", { name: "Today's tasks" })).toHaveAttribute("aria-valuetext", "1 of 5 done");
-    expect(await screen.findByRole("progressbar", { name: "Ready for Infosys" })).toHaveAttribute("aria-valuenow", "62");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tuesday, 27 October");
+    expect(screen.getByText(/left today, about \d+ minutes/)).toBeInTheDocument();
     expect(document.title).toBe("Today · Parikshaa Learn");
   });
 
@@ -140,9 +144,9 @@ describe("Learn v2's shell", () => {
       const names = within(list)
         .getAllByRole("link")
         .map((link) => link.textContent);
-      expect(names).toEqual(LEARN_SCREENS.filter((s) => s.group === group.id).map((s) => en(s.title)));
+      expect(names).toEqual(SHOWN.filter((s) => s.group === group.id).map((s) => en(s.title)));
     }
-    for (const s of LEARN_SCREENS) {
+    for (const s of SHOWN) {
       expect(within(nav).getByRole("link", { name: en(s.title) })).toHaveAttribute("href", `/practice/${SITE}/${s.id}`);
     }
     expect(within(nav).getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
@@ -157,7 +161,7 @@ describe("Learn v2's shell", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Roadmap" })).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
     expect(within(sideNav()).getByRole("link", { name: "Roadmap" })).toHaveAttribute("aria-current", "page");
-    expect(screen.queryByRole("complementary", { name: en(T.rail) })).not.toBeInTheDocument();
+    expect(screen.queryByRole("complementary", { name: "Beside your day" })).not.toBeInTheDocument();
     expect(document.title).toBe("Roadmap · Parikshaa Learn");
 
     window.history.pushState(null, "", `/practice/${SITE}/ai-track`);
@@ -165,7 +169,7 @@ describe("Learn v2's shell", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Working with AI" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("link", { name: en(T.toToday) }));
-    expect(await screen.findByRole("heading", { level: 1, name: /Good evening/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Tuesday, 27 October" })).toBeInTheDocument();
   });
 
   it("opens a hub's address (TP1) under Roadmap", async () => {
@@ -179,7 +183,7 @@ describe("Learn v2's shell", () => {
     at(`/practice/${SITE}/contests`);
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: "Contests" })).toBeInTheDocument();
-    expect(await screen.findByText("No contest is coming up yet")).toBeInTheDocument();
+    expect(await screen.findByText(/^No contest is coming up yet\./)).toBeInTheDocument();
     // In Learn's shell: its menu stays, and the contest app's own frame does not come.
     expect(sideNav()).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Contest pages" })).not.toBeInTheDocument();
@@ -193,25 +197,25 @@ describe("Learn v2's shell", () => {
     expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12`);
   });
 
-  it("narrows the side bar at 1180 px and below; every link keeps its name, shown as a tooltip", () => {
+  it("narrows the side bar at 1180 px and below; every link keeps its name", async () => {
     const media = mockMedia(wide);
     renderLearn();
-    expect(sideNav()).not.toHaveClass("ln-mini");
+    expect(sideBar()).not.toHaveClass("ln-mini");
     media.set(narrow);
     const nav = sideNav();
-    expect(nav).toHaveClass("ln-mini");
-    for (const s of LEARN_SCREENS) {
-      const link = within(nav).getByRole("link", { name: en(s.title) });
-      expect(link).toHaveAttribute("title", en(s.title));
+    expect(sideBar()).toHaveClass("ln-mini");
+    for (const s of SHOWN) {
+      expect(within(nav).getByRole("link", { name: en(s.title) })).toBeInTheDocument();
     }
     for (const group of LEARN_GROUPS) expect(within(nav).getByRole("list", { name: en(group.name) })).toBeInTheDocument();
     const top = screen.getByRole("banner");
     expect(within(top).getByRole("button", { name: en(T.searchFor) })).toBeInTheDocument();
     expect(within(top).getByRole("button", { name: "Sahayak" })).toBeInTheDocument();
-    // The width decides here, so there is no button to widen it.
-    expect(within(nav).queryByRole("button", { name: en(T.expand) })).not.toBeInTheDocument();
+    // The width decides how it starts; the learner may still widen it.
+    await userEvent.click(within(top).getByRole("button", { name: en(T.expand) }));
+    expect(sideBar()).not.toHaveClass("ln-mini");
     media.set(wide);
-    expect(sideNav()).not.toHaveClass("ln-mini");
+    expect(sideBar()).not.toHaveClass("ln-mini");
   });
 
   it("says Soon by Sahayak in the top bar, while AI is coming in the paid plan (142t)", async () => {
@@ -257,13 +261,13 @@ describe("Learn v2's shell", () => {
   it("narrows and widens the side bar by its button and by Ctrl+\\ on a wide screen", async () => {
     renderLearn();
     await userEvent.click(screen.getByRole("button", { name: en(T.collapse) }));
-    expect(sideNav()).toHaveClass("ln-mini");
+    expect(sideBar()).toHaveClass("ln-mini");
     await userEvent.click(screen.getByRole("button", { name: en(T.expand) }));
-    expect(sideNav()).not.toHaveClass("ln-mini");
+    expect(sideBar()).not.toHaveClass("ln-mini");
     fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
-    expect(sideNav()).toHaveClass("ln-mini");
+    expect(sideBar()).toHaveClass("ln-mini");
     fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
-    expect(sideNav()).not.toHaveClass("ln-mini");
+    expect(sideBar()).not.toHaveClass("ln-mini");
   });
 
   it("on a phone, has the first screens in tabs at the bottom instead of the side bar, and Aur lists every screen", async () => {
@@ -277,7 +281,7 @@ describe("Learn v2's shell", () => {
 
     await userEvent.click(within(tabs).getByRole("button", { name: "More" }));
     const sheet = screen.getByRole("dialog", { name: "More" });
-    for (const s of LEARN_SCREENS) expect(within(sheet).getByRole("link", { name: en(s.title) })).toBeInTheDocument();
+    for (const s of SHOWN) expect(within(sheet).getByRole("link", { name: en(s.title) })).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("link", { name: "Revision" }));
     expect(screen.queryByRole("dialog", { name: "More" })).not.toBeInTheDocument();
     expect(await screen.findByRole("heading", { level: 2, name: "2 cards before you forget." })).toBeInTheDocument();
@@ -307,7 +311,7 @@ describe("Learn v2's shell", () => {
     const dialog = await screen.findByRole("dialog", { name: en(T.searchDialog) });
     const box = within(dialog).getByRole("combobox", { name: en(T.searchField) });
     expect(box).toHaveFocus();
-    expect(within(dialog).getAllByRole("option")).toHaveLength(LEARN_SCREENS.length);
+    expect(within(dialog).getAllByRole("option")).toHaveLength(SHOWN.length);
 
     await userEvent.type(box, "sql");
     expect(within(dialog).getAllByRole("option").map((o) => o.querySelector("b")?.textContent)).toEqual(["SQL"]);
@@ -331,7 +335,7 @@ describe("Learn v2's shell", () => {
     await userEvent.keyboard("{ArrowDown}");
     await userEvent.keyboard("{Enter}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(window.location.pathname).toBe(`/practice/${SITE}/${LEARN_SCREENS[2]!.id}`);
+    expect(window.location.pathname).toBe(`/practice/${SITE}/${SHOWN[2]!.id}`);
     await userEvent.click(within(sideNav()).getByRole("link", { name: "Revision" }));
     // Revision is a screen of its own now (K2-3), in a chunk of its own.
     expect(await screen.findByRole("heading", { level: 2, name: "2 cards before you forget." })).toBeInTheDocument();
@@ -364,7 +368,7 @@ describe("Learn v2's shell", () => {
     const { container } = renderLearn();
     await screen.findByRole("region", { name: "Pair with target sum" });
     expect(within(sideNav()).getByRole("link", { name: "Today" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Good evening, Aarav.");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Tuesday, 27 October");
     expect(container.querySelector(".ln-app")).toHaveAttribute("lang", "en");
     await userEvent.click(screen.getByRole("button", { name: "More options" }));
     const menu = screen.getByRole("menu");
@@ -452,7 +456,7 @@ describe("Learn v2's shell", () => {
     expect(button).toHaveAttribute("aria-pressed", "true");
     // Opened on Aaj itself it is about nothing in particular: the panel (its own chunk) says what it answers on.
     expect(await within(pane).findByRole("heading", { name: "Sahayak answers on a problem or a lesson" })).toBeInTheDocument();
-    expect(within(pane).getByText("85 credits left")).toBeInTheDocument();
+    expect(await within(pane).findByText("85 credits left")).toBeInTheDocument();
     expect(within(pane).getByRole("button", { name: en(T.close) })).toHaveFocus();
     await userEvent.click(within(pane).getByRole("button", { name: en(T.close) }));
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).not.toBeInTheDocument();

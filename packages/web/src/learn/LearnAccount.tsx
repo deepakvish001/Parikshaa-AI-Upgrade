@@ -1,12 +1,12 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { MarkP } from "@parikshaa/brand/react";
+import { useMedia } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, keepNext, safeNext, useLearnData, useSettings, useSignInOptions } from "./data.tsx";
-import { ArrowRight, icon, type LearnIcon } from "./icons.tsx";
+import { Dots, DotsPanel, type DotShape } from "./dots.tsx";
+import { ArrowRight } from "./icons.tsx";
 import { LegalLinks } from "./legal-links.tsx";
-import { art } from "./page-head.tsx";
 import { PasswordField } from "./password-field.tsx";
 import { FORGOT, resetOffer } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
@@ -16,7 +16,7 @@ import "./learn-account.css";
 
 /**
  * Learn's own sign-in and sign-up (tracker row 140, K2-2), drawn as the
- * approved mock's `login` and `signup` (docs/learn/mock-v6/account.js), on the practice
+ * approved mock's `login` and `signup` (docs/learn/mock-v7), on the practice
  * site's own routes and session: email and password
  * (`POST /practice/<site>/signin`, `/signup`), and Google where the site
  * offers it (`/auth/google`, which comes back with `#session=`; data.tsx keeps
@@ -29,13 +29,13 @@ import "./learn-account.css";
  */
 
 export const W = {
-  inTitle: ["Your plan is waiting."],
-  inSub: ["Sign in to pick up where you left off."],
-  upTitle: ["Make your account."],
+  inTitle: ["Welcome back."],
+  inSub: ["Today is still open. Add one more to your year."],
+  upTitle: ["Start with line one."],
   // The launch is free (owner, 3 Dec 2026; tracker row 142t); the tutor comes with the paid plan.
-  upSub: ["Under a minute, then six questions and your plan. Every lesson, problem and editorial is free."],
+  upSub: ["Free. It takes under a minute."],
   google: ["Continue with Google"],
-  or: ["or with your email"],
+  or: ["or with email"],
   name: ["Your name"],
   email: ["Email"],
   password: ["Password"],
@@ -44,24 +44,16 @@ export const W = {
   signUp: ["Make my account"],
   forgot: ["Forgot password?"],
   forgotHelp: ["Forgot your password? Write to"],
-  newHere: ["New here?"],
-  makeOne: ["Make an account"],
-  haveOne: ["Have an account?"],
   wrong: ["That email and password do not match an account here."],
-  taken: ["There is already an account with this email. Sign in instead."],
+  taken: ["There is already an account with this email."],
   tooMany: ["Too many tries. Wait a few minutes, then try again."],
   invalid: ["Check your name, email and password (12 characters or more)."],
   siteMissing: ["This practice site is closed or does not exist, so there is no signing in or up here. Check the address with your college or company."],
   failed: ["That did not go through. Nothing is lost; try again."],
   checkEmail: ["Account made. We sent a link to {email}: open it to confirm your address."],
   // The panel beside the form.
-  tag: ["Get Accepted."],
-  tagSub: ["Code that passes every test."],
-  cardSub: ["Your admit card fills in as you type."],
-  card: ["Admit card"],
-  candidate: ["Candidate"],
-  noName: ["Your name"],
-  noEmail: ["Your email"],
+  inSay: ["One more today."],
+  upSay: ["Day one. Line one."],
   help: ["Help"],
 } as const satisfies Record<string, Tri>;
 
@@ -76,76 +68,43 @@ function GoogleG() {
   );
 }
 
-const Person: LearnIcon = icon(
-  "user-round",
-  <>
-    <circle cx="12" cy="8" r="5" />
-    <path d="M20 21a8 8 0 0 0-16 0" />
-  </>,
-);
-
-const firsts = (name: string): string => name.trim().split(/\s+/).slice(0, 2).map((word) => [...word][0] ?? "").join("").toUpperCase();
-/** The bars at the card's foot are a pattern, not a code: nothing reads them. */
-const BARS = Array.from({ length: 38 }, (_, i) => `la-b${1 + ((i * 7 + (i % 5) * 3) % 3)}`);
-
-/** The learner's admit card, filled as they type: a picture of the form beside it, so it is not read out twice. */
-function AdmitCard({ name, email }: { readonly name: string; readonly email: string }) {
-  const { t } = useLearn();
-  const initials = firsts(name);
-  return (
-    <div className="la-admit" aria-hidden="true">
-      <div className="la-admit-top">
-        <MarkP />
-        <span>
-          <b>Parikshaa</b>
-          {t(W.card)}
-        </span>
-        <b className="la-year">{new Date().getFullYear()}</b>
-      </div>
-      <div className="la-admit-body">
-        <span className="la-face">{initials === "" ? <Person /> : initials}</span>
-        <dl>
-          <dt>{t(W.candidate)}</dt>
-          <dd className={name.trim() === "" ? "la-blank" : undefined}>{name.trim() || t(W.noName)}</dd>
-          <dt>{t(W.email)}</dt>
-          <dd className={email.trim() === "" ? "la-blank" : undefined}>{email.trim() || t(W.noEmail)}</dd>
-        </dl>
-      </div>
-      <div className="la-admit-foot">
-        <span className="la-code">
-          {BARS.map((width, i) => (
-            <i key={i} className={width} />
-          ))}
-        </span>
-        <b>{t(W.tag)}</b>
-      </div>
-    </div>
-  );
+/** Shapes the dots take beside the form, and on a phone above it (dots.tsx). */
+export interface AuthDots {
+  readonly beside: readonly DotShape[];
+  readonly above: readonly DotShape[];
 }
 
 /**
- * A page outside the app's frame: the blue panel with a drawing and a line (on a phone, the drawing alone, on top), the
- * form beside it, and the site's own pages under it. The bar above (LearnApp's) lies over the panel (learn-account.css).
+ * A page outside the app's frame (docs/learn/mock-v7, more.js `Auth`): the form, the site's own pages under it, and beside
+ * them a few large words over the dots; on a phone the dots stand above the form, without the words. The bar above
+ * (LearnApp's) lies over the form's side (learn-account.css).
  */
-export function AuthPage({ picture, tag, line, card, children }: { readonly picture?: string; readonly tag: string; readonly line: string; readonly card?: ReactNode; readonly children: ReactNode }) {
+export function AuthPage({ dots, say, children }: { readonly dots: AuthDots; readonly say: string; readonly children: ReactNode }) {
   const { t } = useLearn();
   const settings = useSettings();
+  const wide = useMedia("(min-width: 1001px)");
   return (
-    <div className={`la-auth${card === undefined ? "" : " la-up"}`}>
-      <div className="la-side">
-        {card ?? (picture === undefined ? null : <img className={picture.startsWith("scene-") ? "la-pic la-scene" : "la-pic"} src={art(picture)} alt="" width="540" height="540" />)}
-        <div className="la-words">
-          <p className="la-tag">{tag}</p>
-          <p>{line}</p>
-        </div>
-      </div>
+    <div className="la-auth">
       <div className="la-form">
-        <div className="la-in">{children}</div>
+        <div className="la-in">
+          {wide ? null : <Dots className="la-above" shapes={dots.above} place="middle" />}
+          {children}
+        </div>
         <div className="la-foot">
+          <span>{`© ${new Date().getFullYear()} Parikshaa`}</span>
           <LegalLinks className="la-legal" />
           {screenOn(settings, "help") ? <ScreenLink to="help">{t(W.help)}</ScreenLink> : null}
         </div>
       </div>
+      {wide ? (
+        <DotsPanel shapes={dots.beside}>
+          <p className="la-say">
+            {say.split(/(?<=[.!?])\s+/).map((line) => (
+              <span key={line}>{line} </span>
+            ))}
+          </p>
+        </DotsPanel>
+      ) : null}
     </div>
   );
 }
@@ -197,17 +156,11 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
     event.preventDefault();
     send.mutate();
   };
-  const other = mode === "signup" ? "signin" : "signup";
   // Only while this server sends mail; else the site's help address, when it has one.
   const forgot = mode === "signin" ? resetOffer(options.data) : null;
   if (already) return null;
   return (
-    <AuthPage
-      picture="scene-first"
-      tag={t(W.tag)}
-      line={t(mode === "signup" ? W.cardSub : W.tagSub)}
-      {...(mode === "signup" ? { card: <AdmitCard name={name} email={email} /> } : {})}
-    >
+    <AuthPage dots={mode === "signup" ? { beside: ["code", "tree", "cup", "tick"], above: ["code", "tick"] } : { beside: ["tick", "cup", "code", "tree"], above: ["tick", "cup"] }} say={t(mode === "signup" ? W.upSay : W.inSay)}>
       <h1 className="la-h">{t(mode === "signup" ? W.upTitle : W.inTitle)}</h1>
       <p className="la-sub">{t(mode === "signup" ? W.upSub : W.inSub)}</p>
       {options.data?.google === true ? (
@@ -238,17 +191,6 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
           <input className="ln-input" type="email" autoComplete="email" placeholder={t(W.emailLike)} required maxLength={200} value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <PasswordField label={W.password} value={password} onChange={setPassword} fresh={mode === "signup"} />
-        {send.isError && !(isNotFound(send.error) && isNotFound(options.error)) ? (
-          <p className="la-error" role="alert">
-            {t(refusal(send.error))}
-          </p>
-        ) : null}
-        <button type="submit" className="ln-btn ln-btn-pri ln-btn-lg" disabled={send.isPending}>
-          {t(mode === "signup" ? W.signUp : W.signIn)}
-          <ArrowRight aria-hidden="true" />
-        </button>
-      </form>
-      <div className="la-links">
         {forgot === null ? null : (
           <p className="la-switch">
             {forgot === "page" ? (
@@ -263,11 +205,22 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
             )}
           </p>
         )}
-        <p className="la-switch">
-          {t(mode === "signup" ? W.haveOne : W.newHere)}{" "}
-          <ScreenLink to={next === null ? other : `${other}?next=${encodeURIComponent(next)}`}>{t(mode === "signup" ? W.signIn : W.makeOne)}</ScreenLink>
-        </p>
-      </div>
+        {send.isError && !(isNotFound(send.error) && isNotFound(options.error)) ? (
+          <p className="la-error" role="alert">
+            {t(refusal(send.error))}
+            {refusal(send.error) === W.taken ? (
+              <>
+                {" "}
+                <ScreenLink to={next === null ? "signin" : `signin?next=${encodeURIComponent(next)}`}>{t(W.signIn)}</ScreenLink>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+        <button type="submit" className="ln-btn ln-btn-pri ln-btn-lg" disabled={send.isPending}>
+          {t(mode === "signup" ? W.signUp : W.signIn)}
+          <ArrowRight aria-hidden="true" />
+        </button>
+      </form>
     </AuthPage>
   );
 }

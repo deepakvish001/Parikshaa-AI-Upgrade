@@ -1,14 +1,15 @@
 import { useEffect, useId, useState } from "react";
-import { CalendarRange, KeyRound, Route, ShieldCheck } from "lucide-react";
+import { KeyRound, Route, ShieldCheck, Target } from "lucide-react";
 import { Markdown } from "@parikshaa/brand/markdown";
 import type { HelpIcon } from "@parikshaa/core/browser";
 import { Chevron, Dated, User } from "./account-parts.tsx";
 import { useHelp, useHelpPage, type HelpIndex } from "./api-account.ts";
+import { Box, RowLink } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, isNotFound, Loading, Offline, useDebounced, useOnline, useSettings, SEARCH_DEBOUNCE_MS, waitingForNetwork } from "./data.tsx";
-import { BookOpen, CodeXml, Flag, icon, Lightbulb, Search, type LearnIcon } from "./icons.tsx";
+import { Failed, isNotFound, Loading, Offline, SoonTag, useDebounced, useOnline, useSettings, SEARCH_DEBOUNCE_MS, waitingForNetwork } from "./data.tsx";
+import { BookOpen, CodeXml, Flag, icon, Lightbulb, Search, Sparkles, type LearnIcon } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { PageHead, Way } from "./page-head.tsx";
+import { PageHead } from "./page-head.tsx";
 import { Nothing } from "./page-parts.tsx";
 import { ReportProblem } from "./report-problem.tsx";
 import { screenOn } from "./screen-on.ts";
@@ -16,14 +17,15 @@ import { fill } from "./text.ts";
 import "./learn-help.css";
 
 /**
- * The help centre (TP5, #83), as the approved mock has it: a search, then a topic's questions as a chat (what the learner
- * asks at the right, our answer under it once opened), and the pages people look for beside it with the way to a person.
+ * The help centre (TP5, #83), as the approved mock has it (docs/learn/mock-v7 `help`): a search and the topics, then a topic's
+ * questions as one box, each opening its answer, and beside it the pages people look for and the way to a person.
  * A page of its own at `help/<page>`, for a link. The pages are staff's, in English (console "Help pages"); open to a
  * visitor.
  */
 const W = {
   title: "Help",
-  sub: "Short answers to what learners ask most.",
+  sub: "Short answers first. A person after that.",
+  ask: "Ask Sahayak",
   search: "Search help",
   hint: "Search help, or the words of an error",
   topics: "Topics",
@@ -44,7 +46,7 @@ const W = {
   missing: "This help page has moved",
   missingBody: "Search for it, or pick a topic.",
   all: "See all help",
-  ways: "Where to go",
+  ways: "Start here",
 } as const;
 
 const Wrench = icon("wrench", <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />);
@@ -56,6 +58,7 @@ export function Help({ sub }: LanePageProps) {
 }
 
 function Centre() {
+  const { openSahayak } = useLearn();
   const online = useOnline();
   const [q, setQ] = useState("");
   const words = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
@@ -67,14 +70,20 @@ function Centre() {
   const chosen = index.data?.categories.find((c) => c.slug === topic) ?? index.data?.categories[0];
   return (
     <>
-      <PageHead title={W.title} sub={W.sub} tone="teal" picture="chat" />
+      <PageHead title={W.title} sub={W.sub} tone="sky" picture="chat">
+        <button type="button" className="ln-btn ln-btn-ai" onClick={() => openSahayak()}>
+          <Sparkles aria-hidden="true" />
+          {W.ask}
+          <SoonTag />
+        </button>
+      </PageHead>
       <div className="pp-find" role="search">
         <Search aria-hidden="true" />
         <input type="search" aria-label={W.search} placeholder={W.hint} maxLength={80} value={q} onChange={(event) => setQ(event.target.value)} />
       </div>
       {online ? null : <Offline waiting={index.data === undefined} />}
-      <div className="hc-cols">
-        <div className="hc-main">
+      <div className="vk-two">
+        <div className="vk-stack">
           {words === "" ? null : (
             <section aria-live="polite" className="hc-sec">
               {found.isError ? (
@@ -119,10 +128,10 @@ function Centre() {
               </div>
             </section>
           )}
-          <StillStuck />
         </div>
-        <aside className="hc-side" aria-label={W.ways}>
+        <aside className="vk-stack">
           <Ways />
+          <StillStuck />
         </aside>
       </div>
     </>
@@ -133,34 +142,41 @@ function Centre() {
 function Ways() {
   const config = useSettings();
   const account = screenOn(config, "account");
+  const [road, plan, courses, reports] = (["roadmap", "plan", "courses", "reports"] as const).map((id) => screenOn(config, id));
+  if (![account, road, plan, courses, reports].some(Boolean)) return null;
   return (
-    <div>
-      {screenOn(config, "plan") ? (
-        <Way to="plan" tone="blue" icon={<CalendarRange aria-hidden="true" />} sub="Tell us your goal and date">
-          Make a prep
-        </Way>
+    <Box title={W.ways} id="hc-ways" flush>
+      {road ? (
+        <RowLink to="roadmap" tone="blue" icon={<Route />}>
+          Where do I begin?
+        </RowLink>
       ) : null}
-      {screenOn(config, "roadmap") ? (
-        <Way to="roadmap" tone="green" icon={<Route aria-hidden="true" />} sub="Where each stage takes you">
-          See the road
-        </Way>
+      {plan ? (
+        <RowLink to="plan" tone="red" icon={<Target />}>
+          Make a plan
+        </RowLink>
+      ) : null}
+      {courses ? (
+        <RowLink to="courses" tone="violet" icon={<BookOpen />}>
+          Read a lesson
+        </RowLink>
       ) : null}
       {account ? (
         <>
-          <Way to="account/devices" tone="violet" icon={<KeyRound aria-hidden="true" />} sub="Change it, or sign out elsewhere">
+          <RowLink to="account/devices" tone="gold" icon={<KeyRound />}>
             Password and devices
-          </Way>
-          <Way to="account/privacy" tone="teal" icon={<ShieldCheck aria-hidden="true" />} sub="Download it, or delete your account">
+          </RowLink>
+          <RowLink to="account/privacy" tone="teal" icon={<ShieldCheck />}>
             Your data
-          </Way>
+          </RowLink>
         </>
       ) : null}
-      {screenOn(config, "reports") ? (
-        <Way to="reports" tone="red" icon={<Flag aria-hidden="true" />} sub="What you reported, and our replies">
+      {reports ? (
+        <RowLink to="reports" tone="pink" icon={<Flag />}>
           My reports
-        </Way>
+        </RowLink>
       ) : null}
-    </div>
+    </Box>
   );
 }
 
@@ -183,7 +199,7 @@ function ByKind({ items }: { readonly items: readonly Item[] }) {
 
 function Questions({ items }: { readonly items: readonly Item[] }) {
   return (
-    <ul className="hc-chat" data-content>
+    <ul className="vk-box hc-list" data-content>
       {items.map((a) => (
         <Question key={a.slug} item={a} />
       ))}
@@ -191,7 +207,7 @@ function Questions({ items }: { readonly items: readonly Item[] }) {
   );
 }
 
-/** A question, as the learner says it; opened, our answer under it, read only then. */
+/** A question; opened, our answer under it, read only then. */
 function Question({ item }: { readonly item: Item }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -231,7 +247,7 @@ function Page({ slug }: { readonly slug: string }) {
   if (page.data === undefined) {
     return (
       <>
-        <PageHead title={W.title} tone="teal" picture="chat" />
+        <PageHead title={W.title} tone="sky" picture="chat" />
         {waitingForNetwork(page) ? (
           <Offline waiting />
         ) : page.isPending ? (
@@ -265,27 +281,26 @@ function Page({ slug }: { readonly slug: string }) {
             {W.updated} <Dated at={p.updatedAt} />
           </>
         }
-        tone="teal"
+        tone="sky"
         picture="chat"
       />
-      <div className="hc-cols">
-        <div className="hc-main">
-          <article className="ln-md hc-article" data-content>
+      <div className="vk-two">
+        <div className="vk-stack">
+          <article className="vk-box vk-bb ln-md hc-article" data-content>
             <Markdown source={p.body} headingBase={2} />
           </article>
-          <StillStuck />
         </div>
-        <aside className="hc-side hc-after" aria-label={W.ways}>
+        <aside className="vk-stack">
           {p.more.length === 0 ? null : (
-            <nav aria-label={W.more}>
-              <h2 className="hc-h">{W.more}</h2>
+            <Box title={W.more} id="hc-more" flush>
               {p.more.map((m) => (
-                <Way key={m.slug} to={`help/${m.slug}`} tone="teal" icon={<BookOpen aria-hidden="true" />}>
+                <RowLink key={m.slug} to={`help/${m.slug}`} tone="sky" icon={<BookOpen />}>
                   <span data-content>{m.title}</span>
-                </Way>
+                </RowLink>
               ))}
-            </nav>
+            </Box>
           )}
+          <StillStuck />
         </aside>
       </div>
     </>
@@ -298,17 +313,16 @@ function StillStuck() {
   const id = useId();
   if (!config.features.reportProblem && config.supportEmail === null) return null;
   return (
-    <section className="pp-card hc-still" aria-labelledby={id}>
-      <h2 className="hc-h" id={id}>
-        {W.still}
-      </h2>
-      <p>{W.stillBody}</p>
-      {config.features.reportProblem ? <ReportProblem kind="other" className="ln-btn ln-btn-pri" /> : null}
-      {config.supportEmail === null ? null : (
-        <a className="ln-btn" href={`mailto:${config.supportEmail}`}>
-          {W.mail}
-        </a>
-      )}
-    </section>
+    <Box title={W.still} id={id}>
+      <div className="hc-still">
+        <p>{W.stillBody}</p>
+        {config.features.reportProblem ? <ReportProblem kind="other" className="ln-btn ln-btn-pri" /> : null}
+        {config.supportEmail === null ? null : (
+          <a className="ln-btn" href={`mailto:${config.supportEmail}`}>
+            {W.mail}
+          </a>
+        )}
+      </div>
+    </Box>
   );
 }

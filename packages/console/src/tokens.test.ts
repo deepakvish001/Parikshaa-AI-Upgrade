@@ -31,8 +31,8 @@ const learnLight = block(":root {", learnCss);
 const learnDarkMedia = block(':root:not([data-theme="light"])', learnCss);
 const learnDarkAttr = block(':root[data-theme="dark"],', learnCss);
 
-const lookLight = block(':root[data-look="v6"] {', lookCss);
-const lookDark = block(':root[data-look="v6"][data-theme="dark"],', lookCss);
+const lookLight = block(':root[data-look="v7"] {', lookCss);
+const lookDark = block(':root[data-look="v7"][data-theme="dark"],', lookCss);
 
 /** A token's colour in a theme: its own value, following var() back to the light palette. */
 function colour(theme: Map<string, string>, name: string, base = light): string {
@@ -154,7 +154,8 @@ describe("design tokens", () => {
     ["dark", new Map([...light, ...learnLight, ...darkAttr, ...learnDarkAttr, ...lookLight, ...lookDark])],
   ] as const) {
     it(`meet WCAG AA in Learn's look, ${name}`, () => {
-      const failing = [...PAIRS, ...LEARN_PAIRS].map(([fg, bg]) => [fg, bg, contrast(colour(theme, fg, theme), colour(theme, bg, theme))] as const).filter(([, , ratio]) => ratio < 4.5);
+      // Submit's green (`.ln-btn-go`) is this look's own.
+      const failing = [...PAIRS, ...LEARN_PAIRS, ["--on-pen", "--go"] as const].map(([fg, bg]) => [fg, bg, contrast(colour(theme, fg, theme), colour(theme, bg, theme))] as const).filter(([, , ratio]) => ratio < 4.5);
       expect(failing.map(([fg, bg, r]) => `${fg} on ${bg}: ${r.toFixed(2)}`)).toEqual([]);
     });
 

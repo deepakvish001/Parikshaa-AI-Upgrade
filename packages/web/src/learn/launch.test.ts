@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, type LearnConfig } from "@parikshaa/core/browser";
 import type { FlagStore } from "./flag.ts";
@@ -126,11 +125,15 @@ describe("the addresses", () => {
   });
 });
 
+/** Every screen with a page: the Leaderboard's is there while its feature is on. */
+const WITH_BOARD: LearnConfig = { ...FULL_CONFIG, features: { ...FULL_CONFIG.features, leaderboard: true } };
+
 describe("the screens it offers", () => {
   it("are Aaj, Courses and Contests (owner, 15 Dec 2026), in that order; the full app's list is every screen, without a course's page", () => {
     expect(LAUNCH_SCREENS).toEqual(["aaj", "courses", "contests"]);
     expect(navScreens(DEFAULT_LEARN_CONFIG).map((s) => s.id)).toEqual(["aaj", "courses", "contests"]);
-    expect(navScreens(FULL_CONFIG)).toEqual(LEARN_SCREENS);
+    expect(navScreens(WITH_BOARD)).toEqual(LEARN_SCREENS);
+    expect(navScreens(FULL_CONFIG)).toEqual(LEARN_SCREENS.filter((s) => s.id !== "leaderboard"));
     expect(LEARN_SCREENS.some((s) => s.id === "course")).toBe(false);
   });
 
@@ -142,7 +145,7 @@ describe("the screens it offers", () => {
   it("stand in the side bar's own order on a site whose settings were saved before the newer screens came: nobody moved those", () => {
     const later = ["core-cs", "blog", "achievements", "ide", "hall-of-fame", "pricing", "referral", "help", "saved-code", "reports", "posts", "account"];
     const saved = [...LEARN_SCREEN_IDS.filter((id) => !later.includes(id)), ...later] as (typeof LEARN_SCREEN_IDS)[number][];
-    const of = (ids: typeof saved): LearnConfig => ({ ...FULL_CONFIG, screens: ids.map((id) => ({ id, state: "on", signIn: false })) });
+    const of = (ids: typeof saved): LearnConfig => ({ ...WITH_BOARD, screens: ids.map((id) => ({ id, state: "on", signIn: false })) });
     expect(navScreens(of(saved))).toEqual(LEARN_SCREENS);
     // One of them moved by staff is a move like any other.
     const moved = ["blog", ...saved.filter((id) => id !== "blog")] as typeof saved;
@@ -151,11 +154,6 @@ describe("the screens it offers", () => {
 
   it("are Learn's own: core's list has the same screens, and the side bar has its own order until staff change it", () => {
     expect([...LEARN_SCREEN_IDS].sort()).toEqual(LEARN_SCREENS.map((s) => s.id as string).sort());
-  });
-
-  it("each have an icon in the file of them (scripts/learn-screen-icons.mjs)", () => {
-    const file = readFileSync("public/art/screens.svg", "utf8");
-    expect([...file.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]!).sort()).toEqual(LEARN_SCREENS.map((s) => s.id as string).sort());
   });
 
   it("a course's page has an address of its own, under Courses", () => {

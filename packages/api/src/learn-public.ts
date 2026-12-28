@@ -29,7 +29,9 @@ import { LearnCatalogStore, LearnCountsStore, LearnPublicStore, PracticeStore, t
 import { LearnCatalog } from "./learn-catalog.js";
 import { LearnHome } from "./learn-home.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
+import type { LearnContests } from "./learn-contests.js";
 import { LANDING_BY } from "./learn-landing.js";
+import { PublicHome } from "./learn-public-home.js";
 import { DEFAULT_PAGES } from "./learn-public-defaults.js";
 import { PracticeError } from "./practice.js";
 import { taxIn } from "./prep-plus.js";
@@ -78,11 +80,12 @@ export interface HtmlAnswer {
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => `INV-${Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")}`;
 
-/** The links at the foot of the outside pages, by column: Learn's screens, each while it is on. */
+/** The links at the top of the outside pages, each while its screen is on. */
+const NAV: readonly (readonly [LearnScreenId, string])[] = [["practice", "Problems"], ["courses", "Courses"], ["study-plans", "Study Plans"], ["aptitude", "Aptitude"], ["contests", "Contests"]];
+/** The links at the foot, by column: Learn's screens, each while it is on. */
 const FOOT: readonly (readonly [string, readonly (readonly [LearnScreenId, string])[]])[] = [
-  ["Learn", [["courses", "Courses"], ["sheet", "Sheets"], ["core-cs", "Core CS"], ["roadmap", "Roadmap"]]],
-  ["Practice", [["practice", "Problems"], ["sql", "SQL"], ["aptitude", "Aptitude"], ["companies", "Companies"], ["contests", "Contests"]]],
-  ["Features", [["plan", "Study plan"], ["revision", "Revision"], ["achievements", "Achievements"], ["interview", "Mock interview"], ["ide", "Code editor"]]],
+  ["Practise", [["practice", "Problems"], ["study-plans", "Study Plans"], ["sql", "SQL"], ["interview", "Mock Interview"], ["contests", "Contests"], ["leaderboard", "Leaderboard"]]],
+  ["Learn", [["courses", "Courses"], ["core-cs", "Core CS"], ["aptitude", "Aptitude"], ["build", "Projects"], ["roadmap", "Roadmap"], ["ide", "Code editor"]]],
 ];
 
 const screenIsOn = (config: LearnConfig, id: LearnScreenId) => config.screens.some((s) => s.id === id && s.state === "on");
@@ -100,11 +103,12 @@ export class LearnPublic implements LaneService {
   readonly #catalog: LearnCatalog;
   readonly #home: LearnHome;
   readonly #learners: PracticeStore;
+  readonly #live: PublicHome;
   readonly #html = new Map<string, { readonly at: number; readonly answer: Promise<HtmlAnswer> }>();
   readonly #posts = new Map<OrgId, { readonly at: number; readonly rows: Promise<LivePosts> }>();
   readonly #viewed = new Map<string, number>();
 
-  constructor(base: LaneBase, options: { readonly rootSite?: string | null; readonly noindex?: boolean } = {}) {
+  constructor(base: LaneBase, options: { readonly rootSite?: string | null; readonly noindex?: boolean; /** Where the next contest comes from. */ readonly contests?: Pick<LearnContests, "list"> } = {}) {
     this.base = base;
     this.store = new LearnPublicStore(base.sql);
     this.rootSite = options.rootSite === undefined ? process.env["ROOT_SITE"] || null : options.rootSite;
@@ -112,6 +116,7 @@ export class LearnPublic implements LaneService {
     this.#catalog = new LearnCatalog({ prep: base.prep, store: new LearnCatalogStore(base.sql) });
     this.#home = new LearnHome({ store: new LearnCountsStore(base.sql), settings: base.settings, now: base.now });
     this.#learners = new PracticeStore(base.sql);
+    this.#live = new PublicHome(base, options.contests ?? null);
     base.plus.useCouponRule((site, learner, code) => this.#codeRefusal(site, learner, code));
   }
 
@@ -150,9 +155,8 @@ export class LearnPublic implements LaneService {
     // Dec 2026): staff may, with a button or a card of their own.
     const onLanding = path === this.#path(site.slug, "");
     const nav = [
-      ...(screenIsOn(config, "sheet") ? [{ label: "Sheets", href: learnHref(site.slug, "sheet") }] : []),
-      ...(screenIsOn(config, "practice") ? [{ label: "Practice", href: learnHref(site.slug, "practice") }] : []),
-      ...(screenIsOn(config, "blog") ? [{ label: "Blog", href: this.#path(site.slug, "/blog") }] : []),
+      ...NAV.filter(([id]) => screenIsOn(config, id)).map(([id, label]) => ({ label, href: learnHref(site.slug, id) })),
+      ...(screenIsOn(config, "blog") ? [{ label: "Articles", href: this.#path(site.slug, "/blog") }] : []),
       ...(!onLanding && screenIsOn(config, "pricing") ? [{ label: "Pricing", href: this.#path(site.slug, "/pricing") }] : []),
       ...(!onLanding && screenIsOn(config, "hall-of-fame") ? [{ label: "Hall of fame", href: this.#path(site.slug, "/hall-of-fame") }] : []),
     ];
@@ -161,13 +165,15 @@ export class LearnPublic implements LaneService {
     const foot = [
       ...FOOT.map(([title, links]) => ({ title, links: links.filter(([id]) => screenIsOn(config, id)).map(([id, label]) => ({ label, href: learnHref(site.slug, id) })) })),
       {
-        title: "More",
+        title: "Parikshaa",
         links: [
           ...known(this.#path(site.slug, "/blog")),
           ...known(this.#path(site.slug, "/pricing")),
           ...known(this.#path(site.slug, "/hall-of-fame")),
           ...(screenIsOn(config, "help") ? [{ label: "Help", href: learnHref(site.slug, "help") }] : []),
           { label: "Open Learn", href: `/practice/${site.slug}` },
+          // The bar at the top has no room for it on a phone.
+          { label: "Sign in", href: learnHref(site.slug, "signin") },
           ...(examHref === null ? [] : [{ label: "I have an exam code", href: examHref }]),
         ],
       },
@@ -247,14 +253,15 @@ export class LearnPublic implements LaneService {
 
   async #drawLanding(site: PracticeSite, config: LearnConfig, page: PublicPage): Promise<string> {
     const wants = (id: string) => page.sections.some((s) => s.on && s.id === id);
-    const [frame, sheets, counts, stories, free] = await Promise.all([
+    const [frame, home, sheets, counts, stories, free] = await Promise.all([
       this.#frame(site, config, true, this.#path(site.slug, "")),
+      this.#live.live(site, config),
       wants("sheets") ? this.#sheets(site, config) : [],
       wants("proof") ? this.#home.counts(site) : null,
       wants("stories") ? this.#stories(site) : [],
       wants("free") ? this.base.plus.settings(site.orgId).then((p) => !p.plusEnabled) : false,
     ]);
-    return landingHtml(frame, page, { sheets, free, learners: counts?.learners ?? null, problemsSolved: counts?.problemsSolved ?? null, stories, now: this.base.now() });
+    return landingHtml(frame, page, { sheets, free, learners: counts?.learners ?? null, problemsSolved: counts?.problemsSolved ?? null, stories, now: this.base.now(), home });
   }
 
   async #sheets(site: PracticeSite, config: LearnConfig) {

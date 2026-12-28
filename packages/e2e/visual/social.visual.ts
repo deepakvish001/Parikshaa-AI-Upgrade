@@ -5,11 +5,11 @@ import { setupOnce } from "./setup-once.js";
 import { expectWhole, expectWindow } from "./whole.js";
 
 /**
- * TP2 lane B's screens: the leaderboard tab, a problem's and a lesson's discussion, and the Moderator's two console pages,
+ * TP2 lane B's screens: the leaderboard, a problem's and a lesson's discussion, and the Moderator's two console pages,
  * at 1440 and 390 px in both themes, on a site of this file's own.
  */
 
-const dates = (page: Page) => [page.locator(".ln-dated"), page.locator("time")];
+const dates = (page: Page) => [page.locator(".ln-dated"), page.locator("time"), page.locator(".lb-foot > span")];
 
 let s: Omit<Seeded, "another">;
 test.beforeAll(async ({ request }, info) => {
@@ -21,7 +21,7 @@ test.beforeAll(async ({ request }, info) => {
       const token = who in s.learners ? s.learners[who as "asha"] : await s.another(who);
       // One with a problem solved, for a step above the rest.
       if (who === "Zoya") await ok(request.post(`/api/practice/${s.site}/problems/${s.problem}/submit`, { headers: bearer(token), data: { answer: "print(input())\n", language: "python" } }));
-      await ok(request.put(board, { headers: bearer(token), data: { name, adult: true, noticeVersion: 1 } }));
+      await ok(request.put(board, { headers: bearer(token), data: { name, adult: true, noticeVersion: 2 } }));
     }
     const talk = `/api/practice/${s.site}/discussion/problem/${s.problem}`;
     const say = (who: keyof Seeded["learners"], body: string, more: object = {}) =>
@@ -44,7 +44,7 @@ for (const theme of ["dark", "light"] as const) {
     test(`learn, ${width} px, ${theme}: the leaderboard and a discussion`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript((t) => localStorage.setItem("parikshaa.learn.theme", t), theme);
-      await as(page, s, s.learners.asha, "achievements/leaderboard");
+      await as(page, s, s.learners.asha, "leaderboard");
       await expect(page.getByRole("region", { name: "Your place" })).toBeVisible();
       await expectWhole(page, `learn-leaderboard-${width}-${theme}.png`, { mask: dates(page) });
       await as(page, s, s.learners.asha, `problems/${s.problem}?tab=discussion`);

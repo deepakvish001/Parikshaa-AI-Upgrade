@@ -1,7 +1,7 @@
 import type { Tone } from "./screens.ts";
 
 /**
- * The projects of the Projects page (docs/learn/mock-v6/fine.js, the approved mock) and what their demos compute. All
+ * The projects of the Projects page (docs/learn/mock-v7/more.js, the approved mock) and what their demos compute. All
  * of it runs in the browser: a demo is the finished project in small, to play with before building it. The step-by-step
  * guides are not written yet, and the pages say so.
  */
@@ -18,6 +18,9 @@ export interface Project {
   /** Its drawing in `/art/`. */
   readonly art: string;
   readonly tone: Tone;
+  /** What it is about, and how hard it is to build. */
+  readonly topic: string;
+  readonly level: "Easy" | "Medium" | "Hard";
   readonly steps: readonly string[];
   /** The chapters to read first: lesson and name. */
   readonly first: readonly (readonly [slug: string, name: string])[];
@@ -30,7 +33,9 @@ export const PROJECTS: readonly Project[] = [
     line: "BFS, Dijkstra and A* drawn on one grid.",
     say: "Press Find the way. Click squares to build walls, then try again.",
     art: "route",
-    tone: "green",
+    tone: "sky",
+    topic: "Graphs",
+    level: "Medium",
     steps: ["Draw a grid and let a click make a wall", "BFS from the start, one ring at a time", "Walk back from the goal to draw the path", "Give squares a cost and switch to Dijkstra", "Add a guess of the distance: A*", "Count the squares each one opens, side by side"],
     first: [["bfs-and-dfs", "BFS and DFS"], ["grid-graphs", "Grid graphs"], ["dijkstra", "Dijkstra"]],
   },
@@ -40,7 +45,9 @@ export const PROJECTS: readonly Project[] = [
     line: "Buckets, collisions and resizing, then a race against the library.",
     say: "Type a word and put it in. Two words in one bucket is a collision.",
     art: "hash",
-    tone: "blue",
+    tone: "red",
+    topic: "Hashing",
+    level: "Medium",
     steps: ["An array of buckets and a hash function", "Put and get, with a list in each bucket", "Count collisions for good and bad hash functions", "Double the buckets when they fill up", "Remove a key without breaking the list", "Race it against the library on 1,00,000 keys"],
     first: [["hashing-patterns", "Hashing patterns"], ["hash-sets-and-maps", "Hash sets and maps"], ["linked-list-basics", "Linked lists"]],
   },
@@ -50,7 +57,9 @@ export const PROJECTS: readonly Project[] = [
     line: "Compile, run, compare and time a solution, the way ours does.",
     say: "Judge three solutions of the same problem and compare the verdicts.",
     art: "judge",
-    tone: "gold",
+    tone: "blue",
+    topic: "Systems",
+    level: "Hard",
     steps: ["Run a program with a file as its input", "Compare the output, and forgive trailing spaces", "Stop it when the time is over", "Measure time and memory", "Run every test and print one table", "Make random tests and find a failing one"],
     first: [["time-complexity-big-o", "Time complexity"], ["constraints-to-algorithm", "Constraints to algorithm"], ["exact-output-format", "Exact output"]],
   },
@@ -59,8 +68,10 @@ export const PROJECTS: readonly Project[] = [
     title: "LRU cache service",
     line: "The design round favourite, behind a small API.",
     say: "Ask for keys. The cache holds 4. The one unused for longest leaves first.",
-    art: "clock",
+    art: "stack",
     tone: "violet",
+    topic: "Design",
+    level: "Medium",
     steps: ["A map to find a key in O(1)", "A doubly linked list to keep the order", "Get and put, with the oldest key leaving", "Let a key expire after some time", "Put it behind GET and PUT", "Measure the hit rate on a real pattern"],
     first: [["design-lru-cache", "LRU cache"], ["linked-list-basics", "Linked lists"], ["hash-sets-and-maps", "Hash sets and maps"]],
   },
@@ -69,8 +80,10 @@ export const PROJECTS: readonly Project[] = [
     title: "Mini SQL engine",
     line: "Parse, scan, filter and join over CSV files.",
     say: "Pick a query. It runs over 6 rows of a CSV file.",
-    art: "dbms",
-    tone: "teal",
+    art: "sql",
+    tone: "navy",
+    topic: "Databases",
+    level: "Hard",
     steps: ["Read a CSV into rows", "Split a query into words, then a small tree", "SELECT and WHERE with one scan", "ORDER BY and LIMIT", "GROUP BY with a hash map", "JOIN two files, first slow, then with a hash"],
     first: [["hashing-patterns", "Hashing patterns"], ["sorting-with-comparators", "Sorting with comparators"]],
   },
@@ -81,6 +94,8 @@ export const PROJECTS: readonly Project[] = [
     say: "Open a page. This is what your team carries into the regional.",
     art: "book",
     tone: "pink",
+    topic: "Contests",
+    level: "Medium",
     steps: ["A template that reads fast", "Union find and Fenwick tree", "Modular power and inverse", "KMP and string hashing", "Shortest paths and flows", "Test each page, then print 25 sheets"],
     first: [["fenwick-tree", "Fenwick tree"], ["disjoint-set-union", "Union find"], ["kmp-and-z-function", "KMP"]],
   },

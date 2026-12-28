@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import type { BlogCard, PublicButton, PublicItem, PublicPage, PublicSection, PublicSectionId, PublicText } from "@parikshaa/core";
 import { DEMO_SAMPLES } from "./learn-public-defaults.js";
 import { languageOf, numbered } from "./public-code.js";
-import { TEXT_FONT } from "./public-fonts.js";
+import { HEADLINE_FONT, TEXT_FONT } from "./public-fonts.js";
+import { contestBlock, coursesBlock, goalForm, heroDots, heroShapes, homeSection, movesBlock, numbersBlock, pauseButton, planBlock, roundsBlock, sahayakBlock, stagesBlock, subjectsBlock, type HomeLive } from "./public-home.js";
 import { icon, type IconName } from "./public-icons.js";
 import { escapeHtml as e, markdownHtml, plainText, topLevel } from "./public-markdown.js";
 import { sceneHtml } from "./public-scene.js";
@@ -11,7 +12,8 @@ import { PERIODS, PUBLIC_CSS, TABS } from "./public-style.js";
 /**
  * The outside pages as whole HTML documents (TP8, TUF-PARITY-PLAN §2 rows 84, 86-88): the landing page, the blog, the
  * plans, the hall of fame and the legal pages, in English, written by the server so that a search engine, a link preview and a phone on a slow line
- * get the words at once. No script runs on them but one line of the site's own (`/exam-return.js`, on the landing page
+ * get the words at once. Every page is whole without a script; two of the site's own add to it (`/theme.js`, the learner's
+ * own choice of light or dark, and `/home.js`, the dots and the parts that move), and one more (`/exam-return.js`, on the landing page
  * alone: a candidate who reloads an exam at the site's address goes back to it), so the pages' policy stays
  * `script-src 'self'`.
  *
@@ -57,38 +59,46 @@ interface Head {
   readonly script?: string;
 }
 
-/** The mark (brand react.tsx `MarkP`): a P that is a terminal's prompt. */
-const mark = (cls: string) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path class="mp" d="M10 2H61L95 38 61 74H38L71 38 55 21H31V98H10Z"/><path class="mc" d="M39 82H73V98H39Z"/></svg>`;
+/** The mark (brand react.tsx `MarkP`): a P whose foot is a tick. */
+const mark = (cls: string) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><path class="mp" d="M12 4H59A23 23 0 0 1 59 50H46V35H59A8 8 0 0 0 59 19H27V58.4L12 43.4Z"/><path class="mc" d="M23.3 61.7 36 74.4 55.7 54.7 66.3 65.3 36 95.6 12.7 72.3Z"/></svg>`;
 const NAME = /^Parikshaa\b/;
-/** The site's name beside the mark; Parikshaa's own has the mark for its first letter, the rest drawn by the stylesheet. */
+/** The site's name beside the mark; Parikshaa's own is drawn by the stylesheet, as Learn's `Name` is. */
 const brandOf = (title: string): string => (NAME.test(title) ? `<span class="nm" aria-hidden="true">${mark("mk")}</span><span class="vh">Parikshaa</span><span>${e(title.replace(NAME, "").trim())}</span>` : `${mark("mk")}<span>${e(title)}</span>`);
-/** The big scene at the top (web public/art): ICPC's standings, a team of three and a balloon for each problem solved. */
-const ICPC = `<div class="art"><img src="/art/icpc-1040.webp" srcset="/art/icpc-620.webp 620w, /art/icpc-1040.webp 1040w" sizes="(min-width:900px) 560px, 92vw" width="1040" height="1040" alt="ICPC standings on a big screen, with three teammates, balloons for problems A to F and a trophy" fetchpriority="high"></div>`;
-
 const ld = (data: object) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 /** Where a button staff wrote goes: one of Learn's screens, or the address as it is (publicLinkOk checked it). */
 export const learnHref = (slug: string, to: string) => (to.startsWith("/") || to.startsWith("https://") ? to : `/practice/${slug}/${to}`);
 
-function shell(f: PublicFrame, head: Head, main: string): string {
+/** The closing words of the landing page, which its foot says large; other pages' feet have their links and the name. */
+interface Closing {
+  readonly title: string;
+  readonly body: string;
+  readonly buttons: string;
+}
+
+function shell(f: PublicFrame, head: Head, main: string, closing: Closing | null = null): string {
   const url = `${f.origin}${f.path}`;
   const title = head.title === f.siteTitle ? head.title : `${head.title} | ${f.siteTitle}`;
+  const h = closing === null ? "h2" : "h3";
+  const own = NAME.test(f.siteTitle);
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${head.script === undefined ? "" : `<script src="${e(head.script)}"></script>`}
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="/theme.js"></script>${head.script === undefined ? "" : `<script src="${e(head.script)}"></script>`}
 <title>${e(title)}</title><meta name="description" content="${e(head.description)}">${f.noindex ? '<meta name="robots" content="noindex, nofollow">' : head.noindex === true ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="canonical" href="${e(url)}">
 <meta property="og:type" content="${head.type ?? "website"}"><meta property="og:site_name" content="${e(f.siteTitle)}"><meta property="og:title" content="${e(head.title)}"><meta property="og:description" content="${e(head.description)}"><meta property="og:url" content="${e(url)}"><meta property="og:image" content="${e(f.origin)}/icons/icon-512.png"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary">${
     head.times === undefined ? "" : `<meta property="article:published_time" content="${e(head.times.published)}"><meta property="article:modified_time" content="${e(head.times.modified)}">`
   }
-<link rel="icon" href="/icons/icon-192.png"><link rel="preload" href="${TEXT_FONT}" as="font" type="font/woff2" crossorigin><style>${PUBLIC_CSS}</style>${(head.jsonLd ?? []).map(ld).join("")}</head>
+<link rel="icon" href="/icons/icon-192.png">${(closing === null ? [TEXT_FONT] : [TEXT_FONT, HEADLINE_FONT]).map((font) => `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`).join("")}<style>${PUBLIC_CSS}</style><script type="module" src="/home.js"></script>${(head.jsonLd ?? []).map(ld).join("")}</head>
 <body><a class="skip" href="#main">Skip to the content</a>
 <header class="top"><div class="w"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a><nav aria-label="Main">${f.nav
     .map((n) => `<a href="${e(n.href)}"${n.href === f.path ? ' aria-current="page"' : ""}>${e(n.label)}</a>`)
-    .join("")}</nav><div class="acts"><a class="in" href="/practice/${e(f.slug)}/signin">Sign in</a><a class="btn main sm" href="${e(startHref(f))}">Start learning</a></div></div></header>
+    .join("")}</nav><div class="acts"><button type="button" class="ib js" data-theme-button aria-label="Light or dark">${icon("sun", "ic lt")}${icon("moon", "ic dk")}</button><a class="in" href="/practice/${e(f.slug)}/signin">Sign in</a><a class="btn main sm" href="/practice/${e(f.slug)}/signup">Start free</a></div></div></header>
 <main id="main">${main}</main>
-<footer><div class="w"><nav aria-label="Footer">${f.foot
+<footer><div class="w t2">${
+    closing === null ? "" : `<div><h2 class="big">${closing.title.split(/(?<=[.!?])\s+/).map((line) => `<span class="ln1">${e(line)}</span>`).join(" ")}</h2>${closing.body === "" ? "" : `<div class="lead">${markdownHtml(closing.body, 3)}</div>`}${closing.buttons}</div>`
+  }<nav aria-label="Footer">${f.foot
     .filter((c) => c.links.length > 0)
-    .map((c) => `<div><h2>${e(c.title)}</h2><ul>${c.links.map((n) => `<li><a href="${e(n.href)}">${e(n.label)}</a></li>`).join("")}</ul></div>`)
-    .join("")}</nav><div class="end"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a></div></div>${NAME.test(f.siteTitle) ? `<img class="big" src="/art/name-3d.webp" width="2000" height="324" alt="" loading="lazy">` : ""}</footer></body></html>`;
+    .map((c) => `<div><${h}>${e(c.title)}</${h}><ul>${c.links.map((n) => `<li><a href="${e(n.href)}">${e(n.label)}</a></li>`).join("")}</ul></div>`)
+    .join("")}</nav></div>${own ? `<div class="wdw"><canvas data-dots="name" data-place="name" aria-hidden="true"></canvas>${pauseButton}</div>` : ""}<div class="end"><div class="w"><a class="brand" href="${e(f.home)}">${brandOf(f.siteTitle)}</a><span>© ${new Date().getFullYear()} ${e(f.siteTitle)}</span></div></div></footer></body></html>`;
 }
 
 /** Where "Start learning" leads on every page: the courses, else the problems, else Learn's own first page. */
@@ -116,29 +126,29 @@ export function widths(n: number): readonly (3 | 4 | 6 | 12)[] {
   return Array.from({ length: n }, (_, i) => (i < n - tail ? 4 : tail === 2 ? 6 : 3));
 }
 
-/** The colour Learn's side bar has for a screen's tile (web learn/screens.ts), for a card that opens it; the courses' cards take turns. */
-const TONES: Readonly<Record<string, string>> = { achievements: "gold", aptitude: "pink", blog: "orange", contests: "pink", "core-cs": "teal", ide: "slate", interview: "gold", plan: "violet", "study-plans": "violet", practice: "blue", revision: "green", roadmap: "violet", sheet: "teal", sql: "orange" };
-const TURNS = ["orange", "teal", "blue"] as const;
+/** The colour Learn's side bar has for a screen (web learn/screens.ts), for a card that opens it; the courses' cards take turns. */
+const TONES: Readonly<Record<string, string>> = { achievements: "pink", aptitude: "pink", blog: "violet", contests: "gold", "core-cs": "teal", ide: "navy", interview: "orange", plan: "blue", "study-plans": "violet", practice: "sky", revision: "gold", roadmap: "green", sheet: "green", sql: "orange" };
+const TURNS = ["red", "green", "blue"] as const;
 const toneOf = (it: PublicItem, i: number): string => `t t-${TONES[it.to.split("/")[0]!] ?? TURNS[i % TURNS.length]}`;
 
 /** The icon Learn's side bar has for a screen (web learn/screens.ts). */
 const SCREEN_ICONS: Readonly<Record<string, IconName>> = {
   achievements: "award",
-  aptitude: "brain",
+  aptitude: "sigma",
   blog: "newspaper",
   contests: "trophy",
   "core-cs": "cpu",
-  course: "book-open",
-  courses: "book-open",
+  course: "graduation-cap",
+  courses: "graduation-cap",
   ide: "square-terminal",
-  interview: "mic",
-  plan: "calendar-range",
-  practice: "target",
+  interview: "timer",
+  plan: "calendar-check",
+  practice: "code-xml",
   revision: "rotate-ccw",
-  roadmap: "route",
+  roadmap: "map",
   sheet: "list-checks",
   sql: "database",
-  "study-plans": "list-checks",
+  "study-plans": "layers",
 };
 /** A card's icon: its screen's. The courses hold three things, told apart by the card's own words. */
 function iconOf(it: PublicItem): IconName {
@@ -237,6 +247,8 @@ export interface LandingLive {
   readonly free: boolean;
   /** For the days since a company asked a question. */
   readonly now: number;
+  /** The home page's own blocks (public-home.ts). */
+  readonly home: HomeLive;
 }
 
 const count = (n: number) => new Intl.NumberFormat("en-IN").format(n);
@@ -258,16 +270,38 @@ const storyCards = (all: readonly HallCard[], max: number, level: number) => {
 export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive): string {
   let first = true;
   const draw: Partial<Record<PublicSectionId, (s: PublicSection, level: 1 | 2) => string | null>> = {
-    hero: (s, level) => {
-      // A few words stand as large as the page allows; a sentence keeps to a size it reads well in.
-      const words = `<div class="say${s.title.en.length > 24 ? "" : " few"}">${headOf(s, level)}${buttons(f, s.buttons)}</div>`;
-      const brief = openItems(f, s.items).slice(0, 4);
-      const spans = brief.length === 4 ? [3, 3, 3, 3] : widths(brief.length);
-      return `<div class="hero">${words}${ICPC}</div>${
-        brief.length === 0
-          ? ""
-          : `<ul class="fill brief">${brief.map((it, i) => `<li class="card ${toneOf(it, i)} c${spans[i]}"><span class="tile">${icon(iconOf(it))}</span><div><h${level + 1}>${e(it.title.en)}</h${level + 1}><p>${inlineOf(it.body)}</p></div></li>`).join("")}</ul>`
-      }`;
+    // The words over the dots; the form plans from what is typed, while My Prep is on.
+    hero: (s, level) =>
+      `${heroDots}<div class="w hbi"><div class="hbl"><h${level}>${e(s.title.en)}</h${level}>${s.body.en === "" ? "" : `<p class="lead1">${inlineOf(s.body)}</p>`}${f.opens("plan") ? goalForm(f.slug) : buttons(f, s.buttons)}</div>${heroShapes}</div>`,
+    numbers: (s, level) => {
+      const block = numbersBlock(live.home);
+      return block === null ? null : `<h${level} class="vh">${e(s.title.en)}</h${level}>${block}`;
+    },
+    plan: (s, level) => {
+      const block = f.opens("plan") ? planBlock(live.home, level + 1) : null;
+      return block === null ? null : homeSection(s, level, block, buttons(f, s.buttons));
+    },
+    moves: (s, level) => (f.opens("plan") ? homeSection(s, level, movesBlock()) : null),
+    courses: (s, level) => {
+      const block = f.opens("courses") ? coursesBlock(live.home, level + 1) : null;
+      return block === null ? null : homeSection(s, level, block, buttons(f, s.buttons));
+    },
+    sahayak: (s, level) => homeSection(s, level, sahayakBlock(live.home, level + 1), buttons(f, s.buttons)),
+    rounds: (s, level) => {
+      const block = f.opens("interview") ? roundsBlock(live.home) : null;
+      return block === null ? null : homeSection(s, level, block);
+    },
+    subjects: (s, level) => {
+      const block = subjectsBlock(live.home, level + 1);
+      return block === null ? null : homeSection(s, level, block);
+    },
+    contest: (s, level) => {
+      const block = f.opens("contests") ? contestBlock(live.home, level + 1) : null;
+      return block === null ? null : homeSection(s, level, block);
+    },
+    stages: (s, level) => {
+      const block = stagesBlock(live.home);
+      return block === null ? null : homeSection(s, level, block, buttons(f, s.buttons));
     },
     proof: (s, level) => {
       const numbers = [
@@ -351,20 +385,22 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
     compare: (s, level) => (s.items.length === 0 ? null : headOf(s, level) + compareHtml(s) + buttons(f, s.buttons)),
     stories: (s, level) => (live.stories.length === 0 ? null : `${headOf(s, level)}${storyCards(live.stories.slice(0, 6), 200, level + 1)}`),
     note: (s, level) => (s.body.en === "" ? null : `<div class="pair"><h${level}>${e(s.title.en)}</h${level}><div class="note">${markdownHtml(s.body.en, level + 1)}</div></div>`),
-    faq: (s, level) => (openItems(f, s.items).length === 0 ? null : faqBlock(f, s, level)),
-    // Each sentence of the closing line has a line of its own.
-    cta: (s, level) => `<div>${s.eyebrow.en === "" ? "" : `<p class="eye">${e(s.eyebrow.en)}</p>`}<h${level}>${s.title.en.split(/(?<=[.!?])\s+/).map((line) => `<span class="ln1">${e(line)}</span>`).join(" ")}</h${level}>${s.body.en === "" ? "" : `<div class="lead">${markdownHtml(s.body.en, level + 1)}</div>`}${buttons(f, s.buttons)}</div>${mark("sign")}`,
+    faq: (s, level) =>
+      openItems(f, s.items).length === 0 ? null
+      : grouped(openItems(f, s.items)).length > 1 ? faqBlock(f, s, level)
+      : homeSection(s, level, `<div class="box qa">${faqHtml(f, s, level + 1)}</div>`),
   };
   const main = page.sections
     .filter((s) => s.on)
     .map((s) => {
       const inner = draw[s.id]?.(s, first ? 1 : 2) ?? null;
       if (inner === null) return "";
-      const ground = s.id === "cta" ? "last" : first ? "first" : "";
       first = false;
-      return wrap(s.id, inner, "", ground);
+      // The hero is as wide as the window, its dots behind its words.
+      return s.id === "hero" ? `<section id="hero" class="hb">${inner}</section>` : wrap(s.id, inner);
     })
     .join("");
+  const cta = page.sections.find((s) => s.on && s.id === "cta");
   const seo = seoOf(page, f.siteTitle);
   return shell(
     f,
@@ -378,6 +414,7 @@ export function landingHtml(f: PublicFrame, page: PublicPage, live: LandingLive)
       ],
     },
     main === "" ? wrap("empty", `<h1>${e(f.siteTitle)}</h1>`) : main,
+    cta === undefined ? null : { title: cta.title.en, body: cta.body.en, buttons: buttons(f, cta.buttons) },
   );
 }
 const inlineOf = (text: PublicText) => markdownHtml(text.en).replace(/^<p>([\s\S]*)<\/p>$/, "$1");

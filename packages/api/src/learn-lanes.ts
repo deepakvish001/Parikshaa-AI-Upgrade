@@ -61,7 +61,7 @@ export function createLearnLanes(base: LaneBase): LearnLanes {
   const contests = new LearnContests(base);
   const aptitude = new LearnAptitude(base);
   const ide = new LearnIde(base);
-  const pages = new LearnPublic(base);
+  const pages = new LearnPublic(base, { contests });
   const notices = new LearnNotices(base);
   const stageTests = new LearnStageTests(base, badges.streak);
   const services: readonly LaneService[] = [badges, social, planner, space, account, help, contests, aptitude, ide, pages, notices, stageTests];

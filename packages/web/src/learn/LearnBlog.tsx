@@ -1,26 +1,29 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "react";
+import { Newspaper } from "lucide-react";
 import { Markdown } from "@parikshaa/brand/markdown";
 import type { BlogCard } from "@parikshaa/core/browser";
 import { useBlog, useBlogPost } from "./api-public.ts";
+import { Tag, toneClass, toneFor } from "./box.tsx";
+import { ChapterArt } from "./chapter-art.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, useDebounced, useLearnData } from "./data.tsx";
-import { ArrowRight, icon, Search } from "./icons.tsx";
+import { ArrowRight, FileText, icon, Search } from "./icons.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
-import { art, Way } from "./page-head.tsx";
 import { Nothing } from "./page-parts.tsx";
 import { Buttons, dayOf, headingBaseOf, inWords, NothingYet, Panel, PublicFrame, PublicHead, sectionOf, useStart, Waiting, type Look } from "./public-parts.tsx";
 import type { Tone } from "./screens.ts";
-import { goTo, Toc, type TocEntry } from "./toc.tsx";
+import { SideFolders } from "./side-folders.tsx";
+import { goTo, useReading } from "./toc.tsx";
 
 /**
- * Articles (TUF-PARITY-PLAN §2 row 88; `blog` and `blog/<post>`), as the approved mock has them: a search and topics on
- * top, the featured one across the page, then a card with a drawing for each, and staff's card at the foot. An article
- * opens on its own colour, its sections and what to read next beside it. The same posts are pages of their own on the
- * open web (packages/api/src/public-html.ts), which is where Share points.
+ * Articles (TUF-PARITY-PLAN §2 row 88; `blog` and `blog/<post>`), as the approved mock has them (docs/learn/mock-v7
+ * `articles`, `r-…`): a search and topics, a card with one of our line drawings for each, and staff's card at the foot. An
+ * article opens in one box, its sections and what to read next as folders in the side bar. The same posts are pages of
+ * their own on the open web (packages/api/src/public-html.ts), which is where Share points.
  */
 
 const PER_PAGE = 20;
-const LOOK: Look = { tone: "sky", picture: "bulb" };
+const LOOK: Look = { tone: "sky" };
 /** The title a site starts with (api learn-public-defaults.ts), and what the side bar calls this page. */
 const STARTED_AS = "Blog";
 const TITLE = "Articles";
@@ -36,35 +39,9 @@ const Share = icon(
 
 export const topicName = (tag: string): string => tag.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-/** A post's drawing and colour, by the first of its topics that has one. */
-const BY_TOPIC: readonly (readonly [topic: RegExp, picture: string, tone: Tone])[] = [
-  [/array|pointer|window/, "arrays", "blue"],
-  [/string/, "strings", "violet"],
-  [/hash|map/, "hash", "teal"],
-  [/tree|heap/, "tree", "green"],
-  [/graph/, "graph", "violet"],
-  [/dynamic|\bdp\b/, "dp", "orange"],
-  [/recurs|backtrack/, "recur", "teal"],
-  [/search|sort/, "search", "green"],
-  [/math|number/, "math", "violet"],
-  [/sql|database|dbms/, "sql", "blue"],
-  [/python/, "python", "blue"],
-  [/java\b/, "java", "red"],
-  [/c\+\+|cpp/, "cpp", "blue"],
-  [/interview/, "chat", "pink"],
-  [/placement|job|resume|company/, "bag", "orange"],
-  [/contest|icpc|competitive/, "cp", "pink"],
-  [/plan|habit|streak|time/, "cal30", "red"],
-  [/design/, "design", "red"],
-];
-const ANY: readonly (readonly [picture: string, tone: Tone])[] = [["rocket", "blue"], ["books", "gold"], ["patterns", "green"], ["target", "red"], ["code", "violet"]];
-const coverOf = (card: BlogCard): readonly [picture: string, tone: Tone] => {
-  for (const tag of card.tags) {
-    const found = BY_TOPIC.find(([topic]) => topic.test(tag));
-    if (found !== undefined) return [found[1], found[2]];
-  }
-  return ANY[[...card.slug].reduce((n, c) => n + c.codePointAt(0)!, 0) % ANY.length]!;
-};
+/** What a post's drawing is chosen by (chapter-drawings.ts): its topics, then its title. */
+const nameOf = (card: BlogCard): string => [...card.tags, inWords(card.title)].join(" ");
+const toneOf = (card: BlogCard): Tone => toneFor(card.tags[0] ?? card.slug);
 
 const reads = (n: number) => `${new Intl.NumberFormat("en-IN").format(n)} reads`;
 
@@ -103,55 +80,32 @@ function Topics({ card }: { readonly card: BlogCard }) {
   return card.tags.length === 0 ? null : (
     <ul className="lh-tags" aria-label="Topics">
       {card.tags.map((tag) => (
-        <li key={tag}>{topicName(tag)}</li>
+        <li key={tag}>
+          <Tag tone={toneFor(tag)}>{topicName(tag)}</Tag>
+        </li>
       ))}
     </ul>
   );
 }
 
-/** The featured one, across the page. */
-function Feature({ card }: { readonly card: BlogCard }) {
-  const [picture, tone] = coverOf(card);
+/** Each a card in its topic's colour, with a line drawing; those staff feature come first and say so. */
+function Cards({ posts, featured }: { readonly posts: readonly BlogCard[]; readonly featured: readonly BlogCard[] }) {
+  const names = posts.map(nameOf);
   return (
-    <article className={`lh-big ln-tone ln-t-${tone}`}>
-      <div>
-        <Topics card={card} />
-        <h3 className="lh-big-t">
-          <ScreenLink to={`blog/${card.slug}`}>{inWords(card.title)}</ScreenLink>
-        </h3>
-        <p>{inWords(card.summary)}</p>
-        <Meta card={card} />
-        <ScreenLink to={`blog/${card.slug}`} className="ln-btn ln-btn-pri">
-          Read the article
-          <ArrowRight />
-        </ScreenLink>
-      </div>
-      <span className="lh-cover">
-        <img src={art(picture)} alt="" width="230" height="230" />
-      </span>
-    </article>
-  );
-}
-
-function Cards({ posts }: { readonly posts: readonly BlogCard[] }) {
-  return (
-    <ul className="lh-posts">
-      {posts.map((c) => {
-        const [picture, tone] = coverOf(c);
-        return (
-          <li key={c.slug} className="pp-card">
-            <span className={`lh-cover ln-tone ln-t-${tone}`}>
-              <img src={art(picture)} alt="" width="150" height="150" loading="lazy" />
-            </span>
-            <h3 className="lh-post-t">
+    <ul className="vk-cards lh-posts">
+      {posts.map((c, i) => (
+        <li key={c.slug} className={`vk-tint ${toneClass(toneOf(c))}`}>
+          <ChapterArt names={names} at={i} tone={toneOf(c)} className="lh-cover" />
+          <div className="lh-post">
+            <h2 className="lh-post-t">
               <ScreenLink to={`blog/${c.slug}`}>{inWords(c.title)}</ScreenLink>
-            </h3>
+              {featured.includes(c) ? <Tag tone="green">Start here</Tag> : null}
+            </h2>
             <p>{inWords(c.summary)}</p>
-            <Topics card={c} />
             <Meta card={c} />
-          </li>
-        );
-      })}
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -170,7 +124,7 @@ function List() {
   const promo = sectionOf(page, "promo");
   const asked = q !== "" || tag !== null;
   const featured = asked || offset > 0 ? [] : posts.filter((p) => p.featured).slice(0, 3);
-  const latest = posts.filter((p) => !featured.includes(p));
+  const shown = [...featured, ...posts.filter((p) => !featured.includes(p))];
   const choose = (next: string | null) => {
     setTag(next);
     setOffset(0);
@@ -193,87 +147,74 @@ function List() {
   return (
     <PublicFrame>
       {head(true)}
-      <div className="pp-find">
-        <Search aria-hidden="true" />
-        <label className="ln-sr" htmlFor={search}>
-          Search articles
-        </label>
-        <input
-          id={search}
-          type="search"
-          maxLength={80}
-          placeholder="Search articles and topics"
-          value={typed}
-          onChange={(e) => {
-            setTyped(e.target.value);
-            setOffset(0);
-          }}
-        />
-      </div>
-      {tags.length === 0 ? null : (
-        <div className="lh-chips" role="group" aria-label="Topic">
-          <button type="button" aria-pressed={tag === null} onClick={() => choose(null)}>
-            All
-          </button>
-          {tags.map((x) => (
-            <button key={x} type="button" aria-pressed={tag === x} onClick={() => choose(x)}>
-              {topicName(x)}
-            </button>
-          ))}
+      <div className="lh-ask">
+        <div className="pp-find">
+          <Search aria-hidden="true" />
+          <label className="ln-sr" htmlFor={search}>
+            Search articles
+          </label>
+          <input
+            id={search}
+            type="search"
+            maxLength={80}
+            placeholder="Search articles and topics"
+            value={typed}
+            onChange={(e) => {
+              setTyped(e.target.value);
+              setOffset(0);
+            }}
+          />
         </div>
-      )}
-      <div className="lh-main" aria-busy={blog.isPlaceholderData}>
-        {featured.length === 0 ? null : (
-          <section className="lh-sec" aria-labelledby={`${search}-f`}>
-            <h2 className="lh-h2" id={`${search}-f`}>
-              Start with {featured.length === 1 ? "this one" : "these"}
-            </h2>
-            <Feature card={featured[0]!} />
-            {featured.length === 1 ? null : <Cards posts={featured.slice(1)} />}
-          </section>
+        {tags.length === 0 ? null : (
+          <div className="lh-chips" role="group" aria-label="Topic">
+            <button type="button" aria-pressed={tag === null} onClick={() => choose(null)}>
+              All
+            </button>
+            {tags.map((x) => (
+              <button key={x} type="button" aria-pressed={tag === x} onClick={() => choose(x)}>
+                {topicName(x)}
+              </button>
+            ))}
+          </div>
         )}
-          <section className="lh-sec" aria-labelledby={`${search}-l`}>
-            <h2 className="lh-h2" id={`${search}-l`}>
-              {asked ? "Articles found" : "Newest articles"}
-            </h2>
-            <p className="ln-sr" role="status">
-              {asked ? (total === 1 ? "1 article found" : `${total} articles found`) : ""}
-            </p>
-            {latest.length > 0 ? (
-              <Cards posts={latest} />
-            ) : asked ? (
-              <Nothing
-                picture="search"
-                title="Nothing matches"
-                body="Try another word, or see every article."
-                headingLevel={3}
-                action={
-                  <button
-                    type="button"
-                    className="ln-btn"
-                    onClick={() => {
-                      setTyped("");
-                      choose(null);
-                    }}
-                  >
-                    See every article
-                  </button>
-                }
-              />
-            ) : (
-              <p className="ln-faint">That is all for now.</p>
-            )}
-            {total <= PER_PAGE ? null : (
-              <nav className="lh-acts" aria-label="Pages">
-                <button type="button" className="ln-btn" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PER_PAGE))}>
-                  Newer
-                </button>
-                <button type="button" className="ln-btn" disabled={offset + PER_PAGE >= total} onClick={() => setOffset(offset + PER_PAGE)}>
-                  Older
-                </button>
-              </nav>
-            )}
-          </section>
+      </div>
+      <p className="ln-sr" role="status">
+        {asked ? (total === 1 ? "1 article found" : `${total} articles found`) : ""}
+      </p>
+      <div className="vk-stack" aria-busy={blog.isPlaceholderData}>
+        {shown.length > 0 ? (
+          <Cards posts={shown} featured={featured} />
+        ) : asked ? (
+          <Nothing
+            picture="search"
+            title="Nothing matches"
+            body="Try another word, or see every article."
+            action={
+              <button
+                type="button"
+                className="ln-btn"
+                onClick={() => {
+                  setTyped("");
+                  choose(null);
+                }}
+              >
+                See every article
+              </button>
+            }
+          />
+        ) : (
+          <p className="ln-faint">That is all for now.</p>
+        )}
+        {total <= PER_PAGE ? null : (
+          <nav className="lh-acts" aria-label="Pages">
+            <button type="button" className="ln-btn" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PER_PAGE))}>
+              Newer
+            </button>
+            <button type="button" className="ln-btn" disabled={offset + PER_PAGE >= total} onClick={() => setOffset(offset + PER_PAGE)}>
+              Older
+            </button>
+          </nav>
+        )}
       </div>
       {promo === null ? null : (
         <Panel title={inWords(promo.title)} className="lh-promo ln-tone ln-t-blue">
@@ -285,6 +226,11 @@ function List() {
   );
 }
 
+const follow = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+  event.preventDefault();
+  goTo(id);
+};
+
 function Post({ slug }: { readonly slug: string }) {
   const { setTitle, site } = useLearn();
   const post = useBlogPost(slug);
@@ -295,12 +241,13 @@ function Post({ slug }: { readonly slug: string }) {
     return () => setTitle?.(null);
   }, [setTitle, title]);
   const text = useRef<HTMLDivElement>(null);
-  const [sections, setSections] = useState<readonly TocEntry[]>([]);
+  const [sections, setSections] = useState<readonly { readonly id: string; readonly title: string }[]>([]);
+  const reading = useReading(useMemo(() => sections.map((s) => s.id), [sections]));
   // The article's own sections, as its Markdown drew them right under the title: each gets an address for the list beside it.
   useEffect(() => {
     const found = [...(text.current?.querySelectorAll<HTMLElement>(".lh-text > h2") ?? [])];
     found.forEach((h, i) => (h.id = `part-${i + 1}`));
-    setSections(found.map((h, i) => ({ id: h.id, n: i + 1, title: h.textContent ?? "", parts: [] })));
+    setSections(found.map((h) => ({ id: h.id, title: h.textContent ?? "" })));
   }, [post.data]);
   if (post.data === undefined) {
     if (isNotFound(post.error))
@@ -313,55 +260,77 @@ function Post({ slug }: { readonly slug: string }) {
     return <Waiting title={TITLE} look={LOOK} query={post} shape="doc" />;
   }
   const { card, body, next } = post.data;
-  const [picture, tone] = coverOf(card);
+  const tone = toneOf(card);
+  const after = next[0];
   return (
     <PublicFrame>
-      <header className={`lh-big lh-big-page ln-tone ln-t-${tone}`}>
-        <div>
-          <Topics card={card} />
-          <h1 className="ln-page-h1" data-content>
-            {inWords(card.title)}
-          </h1>
-          <p>{inWords(card.summary)}</p>
-          <Meta card={card} />
-          <ShareButton path={`/site/${site}/blog/${card.slug}`} title={inWords(card.title)} />
-        </div>
-        <span className="lh-cover">
-          <img src={art(picture)} alt="" width="230" height="230" />
-        </span>
-      </header>
-      <div className="lh-read">
-        <article className="lh-article" ref={text}>
-          <Markdown source={inWords(body)} className="lh-text" headingBase={headingBaseOf(inWords(body))} />
-          <div className="lh-acts">
-            <ScreenLink to={start} className="ln-btn ln-btn-pri">
-              Start learning
-              <ArrowRight />
+      {/* The article's own sections, and what to read next, in the side bar: the mock's folder with the lesson open in it. */}
+      <SideFolders title={TITLE} sub={`${card.minutes} min read`}>
+        <ul className={toneClass(tone)}>
+          <li>
+            <ScreenLink to="blog" className="sf-row">
+              <Newspaper aria-hidden="true" />
+              <span>Every article</span>
             </ScreenLink>
-            <ScreenLink to="blog" className="ln-btn">
-              See every article
-            </ScreenLink>
+          </li>
+          <li>
+            <a className="sf-row" href="#ln-main" aria-current="page" onClick={follow("lh-top")}>
+              <FileText aria-hidden="true" />
+              <span data-content>{inWords(card.title)}</span>
+            </a>
+            {sections.length < 2 ? null : (
+              <ul className="sf-in">
+                {sections.map((s) => (
+                  <li key={s.id}>
+                    <a className={reading === s.id ? "sf-row lh-here" : "sf-row"} href={`#${s.id}`} {...(reading === s.id ? { "aria-current": "location" as const } : {})} onClick={follow(s.id)}>
+                      <span data-content>{s.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+          {next.map((c) => (
+            <li key={c.slug} className={toneClass(toneOf(c))}>
+              <ScreenLink to={`blog/${c.slug}`} className="sf-row">
+                <FileText aria-hidden="true" />
+                <span data-content>{inWords(c.title)}</span>
+                <span className="sf-n">{c.minutes} min</span>
+              </ScreenLink>
+            </li>
+          ))}
+        </ul>
+      </SideFolders>
+      <article className={`vk-box lh-read ${toneClass(tone)}`}>
+        <header className="lh-read-h">
+          <div className="ln-grow">
+            <Meta card={card} />
+            <h1 className="ln-page-h1" id="lh-top" data-content>
+              {inWords(card.title)}
+            </h1>
           </div>
-        </article>
-        <aside className="lh-side" aria-label="Beside the article">
-          {sections.length < 2 ? null : <Toc entries={sections} la="en" onGo={goTo} plain />}
-          {next.length === 0 ? null : (
-            <section aria-labelledby="lh-next">
-              <h2 className="lh-panel-t" id="lh-next">
-                Read next
-              </h2>
-              {next.map((c) => {
-                const [cover, colour] = coverOf(c);
-                return (
-                  <Way key={c.slug} to={`blog/${c.slug}`} tone={colour} icon={<img src={art(cover)} alt="" width="30" height="30" loading="lazy" />} sub={`${c.minutes} min read`}>
-                    {inWords(c.title)}
-                  </Way>
-                );
-              })}
-            </section>
+          <ShareButton path={`/site/${site}/blog/${card.slug}`} title={inWords(card.title)} />
+        </header>
+        <div className="lh-article" ref={text}>
+          <Topics card={card} />
+          <p className="lh-lead">{inWords(card.summary)}</p>
+          <Markdown source={inWords(body)} className="lh-text" headingBase={headingBaseOf(inWords(body))} />
+        </div>
+        <footer className="lh-read-f">
+          <ScreenLink to={start} className="ln-btn">
+            Start learning
+          </ScreenLink>
+          <span className="ln-grow" />
+          {after === undefined ? null : (
+            <ScreenLink to={`blog/${after.slug}`} className="ln-btn ln-btn-pri">
+              <span className="lh-after" data-content>
+                {inWords(after.title)}
+              </span>
+              <ArrowRight aria-hidden="true" />
+            </ScreenLink>
           )}
-        </aside>
-      </div>
+        </footer>
+      </article>
     </PublicFrame>
   );
 }

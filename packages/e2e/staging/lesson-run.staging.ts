@@ -150,6 +150,14 @@ test("a learner runs the lesson's C++ from its page: Run beside the block, the s
     .reduce((a, b) => (b.trim().length > a.trim().length ? b : a), "")
     .trim();
   const block = page.locator(".markdown .md-code-box").filter({ has: page.locator("pre", { hasText: longest }) }).first();
+  // The lesson opens at its first part: turned till the block's own.
+  await expect(page.locator("[data-content]").first()).toBeVisible({ timeout: 20_000 });
+  const next = page.getByRole("button", { name: "Next part" });
+  while ((await block.count()) === 0 && (await next.count()) > 0) {
+    const shown = page.url();
+    await next.evaluate((el: HTMLElement) => el.click());
+    await expect(page, "the next part opens").not.toHaveURL(shown);
+  }
   await expect(block, "the lesson's C++ block is in a box with its Run (CodeRun.tsx)").toBeVisible({ timeout: 20_000 });
   await block.getByRole("button", { name: "Run this C++ code" }).click();
 

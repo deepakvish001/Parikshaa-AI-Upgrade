@@ -21,6 +21,8 @@ function page<M, P extends object>(id: string, get: () => Promise<M>, pick: (m: 
 
 // ---- Lane A ----
 const Achievements = page("achievements", () => import("./LearnAchievements.tsx"), (m) => m.Achievements);
+// ---- Lane B ----
+const Leaderboard = page("leaderboard", () => import("./LearnLeaderboard.tsx"), (m) => m.Leaderboard);
 // ---- Lane C ----
 const Planner = page("plan", () => import("./LearnPlanner.tsx"), (m) => m.Planner);
 // ---- Lane D ----
@@ -63,6 +65,8 @@ knowChunks(chunks);
 const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   // ---- Lane A ----
   achievements: (sub) => <Achievements sub={sub} />,
+  // ---- Lane B ----
+  leaderboard: () => <Leaderboard />,
   // ---- Lane C ----
   plan: (sub) => <Planner sub={sub} />,
   // ---- Lane D ----

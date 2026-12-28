@@ -1,9 +1,9 @@
-import type { BoardMe, BoardPage, DiscussionPage, Post, Thread } from "@parikshaa/core/browser";
+import type { BoardMe, BoardPage, DiscussionPage, Post, RatingBoard, RatingRow, Thread } from "@parikshaa/core/browser";
 import type { Handler } from "./fake-api.tsx";
 
 /** Lane B's answers in the tests' fake API (docs/learn/launch/tp-all/SEAM.md): `"GET /practice/demo/…"`. fake-api.tsx spreads them in. */
 
-export const BOARD_ME: BoardMe = { joined: true, name: "Night Owl", points: 41, days: 4, rank: 5, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null };
+export const BOARD_ME: BoardMe = { joined: true, name: "Night Owl", points: 41, days: 4, rank: 5, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null, ratingShown: true };
 export const BOARD: BoardPage = {
   period: "week",
   from: "2026-12-21",
@@ -19,9 +19,35 @@ export const BOARD: BoardPage = {
   page: 1,
   pages: 1,
   me: BOARD_ME,
-  noticeVersion: 1,
+  noticeVersion: 2,
 };
-export const NOT_JOINED: BoardMe = { joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null };
+export const NOT_JOINED: BoardMe = { joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null, ratingShown: false };
+const rated = (rank: number, name: string, rating: number, title: string, change: number, contests: number, you = false): RatingRow => ({ rank, name, rating, title, change, contests, you });
+const RATED: readonly RatingRow[] = [
+  rated(1, "Quiet Cat", 2240, "Grandmaster", 18, 31),
+  rated(2, "Blue Fox", 1990, "Master", -12, 24),
+  rated(3, "Red Kite", 1810, "Expert", 33, 19),
+  rated(4, "Lime Tree", 1702, "Expert", 0, 11),
+  rated(5, "Night Owl", 1533, "Coder", 41, 2, true),
+];
+export const RATING_BOARD: RatingBoard = {
+  open: true,
+  people: 5,
+  top: RATED.slice(0, 3),
+  rows: RATED,
+  found: 5,
+  page: 1,
+  pages: 1,
+  titles: [
+    { name: "Grandmaster", from: 2200, learners: 1 },
+    { name: "Master", from: 1900, learners: 1 },
+    { name: "Expert", from: 1600, learners: 2 },
+    { name: "Coder", from: 1400, learners: 1 },
+    { name: "Learner", from: 1200, learners: 0 },
+    { name: "Newbie", from: 0, learners: 0 },
+  ],
+  me: { joined: true, shown: true, rating: 1533, title: "Coder", contests: 2, rank: 5, page: 1, from: 1400, next: { name: "Expert", from: 1600, toGo: 67 } },
+};
 
 export const post = (id: string, body: string | null, more: Partial<Post> = {}): Post => ({
   id,
@@ -57,6 +83,7 @@ export const NO_DISCUSSION: DiscussionPage = { ...DISCUSSION, total: 0, threads:
 export const SOCIAL_ROUTES: Readonly<Record<string, Handler>> = {
   "GET /practice/demo/board": () => ({ body: BOARD }),
   "PUT /practice/demo/board/me": () => ({ body: BOARD }),
+  "GET /practice/demo/board/rating": () => ({ body: RATING_BOARD }),
   "GET /practice/demo/discussion/problem/two-sum": () => ({ body: DISCUSSION }),
   "GET /practice/demo/discussion/lesson/stack-lifo": () => ({ body: NO_DISCUSSION }),
   "GET /practice/demo/discussion-posts/t1": () => ({ body: { kind: "problem", slug: "two-sum", title: "Two sum", thread: { ...THREADS[0]!, replies: [...THREADS[0]!.replies, post("r9", "One more.")], moreReplies: 0 } } }),

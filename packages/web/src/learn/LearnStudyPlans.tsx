@@ -1,13 +1,16 @@
 import { useId, useState } from "react";
-import { Empty } from "@parikshaa/brand/kit";
+import { ChevronDown } from "lucide-react";
+import { Empty, Seg } from "@parikshaa/brand/kit";
 import { COMPANY_MOCKS_TRACK, isPlanGroup, PLAN_GROUPS, type CourseCard, type SheetCard, type StageTestRow } from "@parikshaa/core/browser";
 import { isOff, plural, useStageTests, type TestList } from "./api-stage-tests.ts";
+import { toneClass } from "./box.tsx";
 import { CardGrid, CatalogSection, sizeOf } from "./catalog-cards.tsx";
-import { lookOf, partsOf } from "./catalog-look.ts";
+import { lookOf } from "./catalog-look.ts";
 import { useCatalogIndex } from "./catalog.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Before, ChevronRight, SignedOutLine, type Read } from "./course-parts.tsx";
 import { Failed, isNotFound, Loading, Offline, useLearnData, useOnline, useSettings, useSite, waitingForNetwork } from "./data.tsx";
+import { ArrowRight } from "./icons.tsx";
 import { art, PageHead } from "./page-head.tsx";
 import { screenOn } from "./screen-on.ts";
 import { screenById, type Tri } from "./screens.ts";
@@ -17,8 +20,9 @@ import { fill } from "./text.ts";
 import "./learn-study-plans.css";
 
 /**
- * Study Plans, as the approved mock has it (docs/learn/mock-v6): which way to go, then the courses by part and the short
- * lists to follow by section (@parikshaa/core learn-plans.ts; docs/content/STUDY-PLANS.md), and the company-style mocks.
+ * Study Plans, as the approved mock has it (docs/learn/mock-v7, `study-plans`): the plan to go on with, the short lists to
+ * follow by section (@parikshaa/core learn-plans.ts; docs/content/STUDY-PLANS.md), the company-style mocks, and, folded at
+ * the foot, which way to go through the courses and the plans.
  * A plan is a live sheet of the catalog whose `group` is a section's; it opens the sheet's own page. The mocks are
  * practice contests of one track, a company's to a card that opens in place; they are there while the site's switch
  * `stageTests` is on, and their start and result are the stage tests' pages.
@@ -27,10 +31,10 @@ import "./learn-study-plans.css";
 
 export const SP = {
   title: "Study Plans",
-  sub: "Start with a language, go on to DSA, then compete. Pick a plan, solve a little every day, and see how far you are.",
+  sub: "Pick one, solve it daily, and see how far you are.",
   signedOut: "You are not signed in, so the plans show without your progress.",
-  goOn: "Go on with",
-  goOnAbout: "What you have begun",
+  goOn: "Go on with {plan}",
+  goOnLine: "{done} of {total} done",
   done: "{done} of {total} done",
   mocks: "Company-style mock assessments",
   note: "Our own problems in the shape of each company's hiring round, as it is widely described. We are not connected with these companies, and these are not their questions.",
@@ -55,17 +59,10 @@ const WANT = [
 ] as const;
 export type Want = (typeof WANT)[number][0];
 
-/** Plans the learner has begun that "Go on with" names. */
-const GO_ON = 4;
-
 const doneShare = (card: SheetCard): number => (card.progress === null || card.progress.total === 0 ? 0 : card.progress.done / card.progress.total);
 
-/** The plans begun and not finished, the most done first. */
-export const begun = (plans: readonly SheetCard[]): readonly SheetCard[] =>
-  plans
-    .filter((p) => doneShare(p) > 0 && doneShare(p) < 1)
-    .sort((a, b) => doneShare(b) - doneShare(a))
-    .slice(0, GO_ON);
+/** The plan to go on with: of those begun and not finished, the one most done. */
+export const begun = (plans: readonly SheetCard[]): SheetCard | undefined => plans.filter((p) => doneShare(p) > 0 && doneShare(p) < 1).sort((a, b) => doneShare(b) - doneShare(a))[0];
 
 export interface CompanyMocks {
   readonly company: string;
@@ -98,43 +95,53 @@ export function StudyPlans() {
     : missing && isNotFound(site.error) ? { state: "gone" }
     : query.isError && !(missing && site.isPending) ? { state: "failed", error: query.error, retry: () => void query.refetch(), retrying: query.isFetching }
     : { state: "loading" };
-  return <Before read={read} title={t(screenById("study-plans")!.title)} tone="violet" picture="books" />;
+  return <Before read={read} title={t(screenById("study-plans")!.title)} tone="violet" />;
 }
 
 function Page({ plans, courses }: { readonly plans: readonly SheetCard[]; readonly courses: readonly CourseCard[] }) {
   const { signedIn } = useLearnData();
   const { features } = useSettings();
   const online = useOnline();
-  const started = signedIn ? begun(plans) : [];
+  const started = signedIn ? begun(plans) : undefined;
   const none = plans.length === 0;
-  // A course that is a plan too (the interview patterns) shows once, among the plans.
-  const parts = partsOf(courses.filter((c) => !plans.some((p) => p.slug === c.slug))).filter(({ part }) => part.id !== "more");
-  const cp = parts.some(({ part }) => part.id === "cp");
-  const of = (group: string) => plans.filter((p) => p.group === group);
   return (
-    <div className="lsp-page">
+    <div className="fo-page">
       {online ? null : <Offline />}
-      <PageHead title={SP.title} sub={SP.sub} tone="violet" picture="books" />
+      <PageHead title={SP.title} sub={SP.sub} tone="violet" />
       {signedIn || none ? null : <SignedOutLine next="study-plans" text={[SP.signedOut] satisfies Tri} />}
-      <Way courses={courses} plans={plans} />
-      {started.length === 0 ? null : <Section title={SP.goOn} about={SP.goOnAbout} cards={started} />}
-      {parts.map(({ part, cards }) => (
-        <Section key={part.id} title={part.title} about={part.about} cards={part.id === "cp" ? [...cards, ...of("plan-contest")] : cards} shape={part.id === "language" ? "tile" : "side"} />
-      ))}
+      {started === undefined ? null : <GoOn plan={started} />}
       {PLAN_GROUPS.map((group) => {
-        const own = of(group.id);
-        return own.length === 0 || (cp && group.id === "plan-contest") ? null : <Section key={group.id} title={group.title} about={group.about} cards={own} shape={group.id === "plan-topic" ? "mini" : "side"} />;
+        const own = plans.filter((p) => p.group === group.id);
+        return own.length === 0 ? null : (
+          <CatalogSection key={group.id} title={group.title} about={group.about}>
+            <CardGrid cards={own} />
+          </CatalogSection>
+        );
       })}
       {features.stageTests ? <Mocks alone={none} /> : none ? <None /> : null}
+      <Way courses={courses} plans={plans} />
     </div>
   );
 }
 
-function Section({ title, about, cards, shape = "side" }: { readonly title: string; readonly about: string; readonly cards: readonly (CourseCard | SheetCard)[]; readonly shape?: "tile" | "side" | "mini" }) {
+function GoOn({ plan }: { readonly plan: SheetCard }) {
+  const [before = "", after = ""] = SP.goOn.split("{plan}");
+  const { done, total } = plan.progress!;
   return (
-    <CatalogSection title={title} about={about}>
-      <CardGrid cards={cards} shape={shape} />
-    </CatalogSection>
+    <ScreenLink to={`sheet/${encodeURIComponent(plan.slug)}`} className="vk-box vk-row lc-go">
+      <img src={art(lookOf(plan).picture)} alt="" width="44" height="44" />
+      <span className="ln-grow">
+        <b>
+          {before}
+          <span data-content lang={langOf(plan.textLanguage)}>
+            {plan.title}
+          </span>
+          {after}
+        </b>{" "}
+        <small>{fill(SP.goOnLine, { done, total })}</small>
+      </span>
+      <ArrowRight aria-hidden="true" />
+    </ScreenLink>
   );
 }
 
@@ -167,25 +174,16 @@ function Way({ courses, plans }: { readonly courses: readonly CourseCard[]; read
   if (wayTo(0, "both", courses, plans).length < 2) return null;
   const steps = wayTo(today, want, courses, plans);
   return (
-    <section className="lsp-way ln-tone ln-t-violet" aria-labelledby={id}>
-      <div className="lsp-way-q">
+    <details className="vk-box lsp-way">
+      <summary>
         <h2 id={id}>{SP.way}</h2>
-        <p id={`${id}-today`}>{SP.today}</p>
-        <div className="lsp-seg" role="group" aria-labelledby={`${id}-today`}>
-          {TODAY.map((words, i) => (
-            <button key={words} type="button" aria-pressed={i === today} onClick={() => setToday(i)}>
-              {words}
-            </button>
-          ))}
-        </div>
-        <p id={`${id}-want`}>{SP.want}</p>
-        <div className="lsp-seg" role="group" aria-labelledby={`${id}-want`}>
-          {WANT.map(([key, words]) => (
-            <button key={key} type="button" aria-pressed={key === want} onClick={() => setWant(key)}>
-              {words}
-            </button>
-          ))}
-        </div>
+        <ChevronDown aria-hidden="true" />
+      </summary>
+      <div className="lsp-way-q">
+        <p>{SP.today}</p>
+        <Seg label={SP.today} value={String(today)} onChange={(i) => setToday(Number(i))} items={TODAY.map((label, i) => ({ id: String(i), label }))} />
+        <p>{SP.want}</p>
+        <Seg<Want> label={SP.want} value={want} onChange={setWant} items={WANT.map(([key, label]) => ({ id: key, label }))} />
       </div>
       {steps.length === 0 ? (
         <p className="lsp-noway">{SP.noWay}</p>
@@ -193,15 +191,15 @@ function Way({ courses, plans }: { readonly courses: readonly CourseCard[]; read
         <ol className="lsp-steps">
           {steps.map((card, i) => (
             <li key={`${card.kind}-${card.slug}`}>
-              <ScreenLink to={`${card.kind}/${encodeURIComponent(card.slug)}`}>
-                <img src={art(lookOf(card).picture)} alt="" width="72" height="72" />
+              <ScreenLink to={`${card.kind}/${encodeURIComponent(card.slug)}`} className={`vk-tint ${toneClass(lookOf(card).tone)}`}>
+                <img src={art(lookOf(card).picture)} alt="" width="62" height="62" loading="lazy" />
                 <small>{fill(SP.step, { n: i + 1 })}</small> <b data-content lang={langOf(card.textLanguage)}>{card.title}</b> <small>{sizeOf({ ...card.stats, lessons: 0 }, t)}</small>
               </ScreenLink>
             </li>
           ))}
         </ol>
       )}
-    </section>
+    </details>
   );
 }
 
@@ -261,7 +259,7 @@ function Company({ of: { company, mocks }, running }: { readonly of: CompanyMock
   const id = useId();
   const [open, setOpen] = useState(() => mocks.some((m) => m.id === running?.testId));
   return (
-    <div className="ln-card lsp-company">
+    <div className="vk-box lsp-company">
       <h3 className="lsp-company-h">
         <button type="button" className="lsp-company-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen((was) => !was)}>
           <ChevronRight aria-hidden="true" className="lc-chev" />

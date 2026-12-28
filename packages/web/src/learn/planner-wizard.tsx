@@ -8,6 +8,7 @@ import { Failed, isSecurityCheck, learnKey, Loading, Offline, reloadPage, Signed
 import { ArrowRight, Sparkles } from "./icons.tsx";
 import { art, PageHead } from "./page-head.tsx";
 import { DaysOff, MinutesPick } from "./planner-fields.tsx";
+import { weekOfDraft } from "./prep-time.tsx";
 import { askedAt, Check, ChevronDown, ChevronLeft, ChevronRight, Close, daysFrom, duration, fullDay, MAKING, plural, plusDays, saidBy, today, Undo, useRefresh } from "./planner-parts.tsx";
 import { screenOn } from "./screen-on.ts";
 import { useTextLang } from "./text-lang.ts";
@@ -75,7 +76,7 @@ const GOAL_TONES = ["orange", "blue", "green", "violet", "teal", "pink"] as cons
 /** No plan can be made: why, under the page's own heading. */
 const none = (why: ReactNode) => (
   <div className="ln-stack">
-    <PageHead title="Make a plan" picture="cal30" />
+    <PageHead title="Make a plan" />
     {why}
   </div>
 );
@@ -235,7 +236,7 @@ function Steps({ setup, from, firstBest, step }: { readonly setup: PlannerSetup;
 
       {here.id === "review" && running.data !== undefined && running.data.mode !== null ? (
         <p className="ln-card lc-info">
-          <b>You have a plan running.</b> This one takes its place. What you finished stays finished.
+          <b>You have a prep open.</b> This one opens in its place, and that one stays in My Prep.
         </p>
       ) : null}
 
@@ -356,7 +357,7 @@ function Goal({ setup, draft, best, now, change }: { readonly setup: PlannerSetu
                 type="radio"
                 name={`${id}-goal`}
                 checked={draft.template === t.id}
-                onChange={() => change({ template: t.id, deadline: plusDays(now, t.days), subjects: t.subjects, dailyMinutes: t.dailyMinutes, weekendMinutes: t.weekendMinutes, offDays: t.offDays, removed: [], onlyFits: false })}
+                onChange={() => change({ template: t.id, deadline: plusDays(now, t.days), subjects: t.subjects, dailyMinutes: t.dailyMinutes, weekendMinutes: t.weekendMinutes, offDays: t.offDays, dayMinutes: undefined, name: undefined, removed: [], onlyFits: false })}
               />
               <span className="lc-goal-main">
                 <span className="lc-goal-name">
@@ -481,12 +482,14 @@ function SubjectCard({ subject, level, onLevel }: { readonly subject: PlannerSet
 }
 
 function Hours({ draft, change }: { readonly draft: PlanDraft; readonly change: Change }) {
-  const week = [0, 1, 2, 3, 4, 5, 6].filter((d) => !draft.offDays.includes(d)).reduce((n, d) => n + (d === 0 || d === 6 ? (draft.weekendMinutes ?? draft.dailyMinutes) : draft.dailyMinutes), 0);
+  const week = weekOfDraft(draft).reduce((n, m) => n + m, 0);
+  // Set here, the hours take the place of a week said day by day on the page that asks.
+  const set = (part: Partial<PlanDraft>) => change({ ...part, dayMinutes: undefined });
   return (
     <section className="ln-card lc-form" aria-label="Hours and days">
-      <MinutesPick label="Time on a study day" value={draft.dailyMinutes} onChange={(dailyMinutes) => change({ dailyMinutes })} />
-      <MinutesPick label="Time on Saturday and Sunday" value={draft.weekendMinutes} same onSame={() => change({ weekendMinutes: null })} onChange={(weekendMinutes) => change({ weekendMinutes })} />
-      <DaysOff value={draft.offDays} onChange={(offDays) => change({ offDays })} />
+      <MinutesPick label="Time on a study day" value={draft.dailyMinutes} onChange={(dailyMinutes) => set({ dailyMinutes })} />
+      <MinutesPick label="Time on Saturday and Sunday" value={draft.weekendMinutes} same onSame={() => set({ weekendMinutes: null })} onChange={(weekendMinutes) => set({ weekendMinutes })} />
+      <DaysOff value={draft.offDays} onChange={(offDays) => set({ offDays })} />
       <p className="lc-outcome" role="status">
         <b>{duration(week)}</b> a week. A fifth of every day stays free, for revision and for what takes longer.
       </p>
@@ -561,7 +564,7 @@ function Roadmap({ step, draft, now, change, companies = false }: { readonly ste
             ) : (
               <>
                 {e.minutesToFit === null ? null : (
-                  <button type="button" className="ln-btn" onClick={() => change({ dailyMinutes: e.minutesToFit!, weekendMinutes: null })}>
+                  <button type="button" className="ln-btn" onClick={() => change({ dailyMinutes: e.minutesToFit!, weekendMinutes: null, dayMinutes: undefined })}>
                     Study {duration(e.minutesToFit)} a day
                   </button>
                 )}

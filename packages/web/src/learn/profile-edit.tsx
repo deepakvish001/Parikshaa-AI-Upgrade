@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "@parikshaa/brand/ui";
-import type { ProfileBody, ProfileCover, ProfileSectionId } from "@parikshaa/core/browser";
+import type { ProfileBody, ProfileSectionId } from "@parikshaa/core/browser";
 import { refusal, SpaceApi, type MyProfile } from "./api-space.ts";
 import { useLearn } from "./context.tsx";
 import { useLearnData } from "./data.tsx";
@@ -10,14 +10,6 @@ import { Bin, PlusMark, Wrong } from "./space-parts.tsx";
 
 /** The profile's dialogs (lane D): who you are, each part you write yourself, and opening the page to others. */
 
-const COVERS: readonly (readonly [ProfileCover, string])[] = [
-  ["paper", "Blue"],
-  ["ink", "Slate"],
-  ["marigold", "Marigold"],
-  ["leaf", "Leaf"],
-  ["river", "River"],
-  ["dusk", "Dusk"],
-];
 
 export function ProfileEditor({ what, p, onClose }: { readonly what: Editing; readonly p: MyProfile; readonly onClose: () => void }) {
   if (what === "open") return <Open p={p} onClose={onClose} />;
@@ -70,9 +62,8 @@ function About({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => 
   const save = useSave(onClose);
   const [headline, setHeadline] = useState(p.body.headline);
   const [about, setAbout] = useState(p.body.about);
-  const [cover, setCover] = useState(p.body.cover);
   return (
-    <Shell title="Edit profile" hint="Your name is the one on your account." onClose={onClose} save={save} onSave={() => save.mutate({ ...p.body, headline, about, cover })}>
+    <Shell title="Edit profile" hint="Your name is the one on your account." onClose={onClose} save={save} onSave={() => save.mutate({ ...p.body, headline, about })}>
       <label className="ln-field">
         <span>One line about you</span>
         <input className="ln-input" value={headline} maxLength={80} placeholder="Third year, CSE. Looking for a backend internship." onChange={(e) => setHeadline(e.target.value)} />
@@ -82,17 +73,6 @@ function About({ p, onClose }: { readonly p: MyProfile; readonly onClose: () => 
         <textarea className="ln-input" value={about} maxLength={400} rows={4} onChange={(e) => setAbout(e.target.value)} />
       </label>
       <p className="ln-faint lds-hint">Keep your phone number and address out of it.</p>
-      <fieldset>
-        <legend>Cover</legend>
-        <div className="lds-covers">
-          {COVERS.map(([id, name]) => (
-            <label key={id} title={name}>
-              <input type="radio" name="lds-cover" aria-label={name} checked={cover === id} onChange={() => setCover(id)} />
-              <span className={`lds-cover lds-cover-${id}`} />
-            </label>
-          ))}
-        </div>
-      </fieldset>
     </Shell>
   );
 }

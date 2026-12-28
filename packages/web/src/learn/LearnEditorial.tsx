@@ -368,8 +368,8 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
             {problem.title}
           </h1>
           <div className="le-meta">
-            <span className={`ln-badge le-lvl le-lvl-${problem.difficulty}`}>{t(LEVEL[problem.difficulty])}</span>
-            {minutes === null ? null : <span className="ln-badge">{fill(t(LE.minRead), { n: minutes })}</span>}
+            <span className={`le-lvl le-lvl-${problem.difficulty}`}>{t(LEVEL[problem.difficulty])}</span>
+            {minutes === null ? null : <span>{fill(t(LE.minRead), { n: minutes })}</span>}
           </div>
         </div>
         <ScreenLink to={test === null ? `problems/${problem.slug}${query}` : `${test.path}/${problem.slug}`} className="ln-btn le-back">

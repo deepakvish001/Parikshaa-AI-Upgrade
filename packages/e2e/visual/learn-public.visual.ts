@@ -7,8 +7,8 @@ import { setupOnce } from "./setup-once.js";
 import { expectWhole } from "./whole.js";
 
 /**
- * Lane H's pages held to their images: the outside landing page and blog (the server's own HTML, light and dark by the
- * browser's scheme) and Learn's blog, pricing, referral and hall of fame, at 1440 and 390, on a site with their first
+ * Lane H's pages held to their images: the outside landing page and blog (the server's own HTML, light and dark as the learner
+ * chose in Learn) and Learn's blog, pricing, referral and hall of fame, at 1440 and 390, on a site with their first
  * words and three stories whose captions differ in length. Nothing is for sale on it and no post is up; a second site
  * sells a plan, for the pages that say more then. No date and no count is on them.
  */
@@ -62,6 +62,8 @@ const TEXT = "A sorted list lets you drop a value for good after one look at its
 
 const shot = async (page: Page, name: string) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  // The dots are drawn by the machine's own WebGL, each in its way: not a thing to hold to an image.
+  await page.addStyleTag({ content: "canvas { visibility: hidden; }" });
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
 };
 
@@ -69,7 +71,7 @@ for (const width of [1440, 390])
   for (const scheme of ["light", "dark"] as const) {
     test(`the outside pages, ${width} ${scheme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript((theme) => localStorage.setItem("parikshaa.learn.theme", theme), scheme);
       for (const [site, path, name] of [[SITE, "", "landing"], [SITE, "/blog", "blog"], [SITE, "/pricing", "pricing"], [SITE, "/hall-of-fame", "hall-of-fame"], [SELLS, "/pricing", "pricing-plans"]] as const) {
         // Its fonts come from the cache: whether a first visit has them in time is a race, and no image may hang on it.
         await visitAgain(page, `/site/${site}${path}`);

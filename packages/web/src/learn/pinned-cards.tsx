@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { Meter, Skel } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import type { LearnConfig } from "@parikshaa/core/browser";
+import { Box } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useCatalog, useOnline } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
@@ -59,47 +60,49 @@ export function PinnedCards({ config }: { readonly config: LearnConfig }) {
   if (catalog.isPending) {
     if (!online) return null;
     return (
-      <section className="ln-card ln-card-pad ld-pins-wrap" aria-labelledby={`${id}-h`} aria-busy="true">
-        <h2 className="ln-h3" id={`${id}-h`}>
-          {DB.pinned}
-        </h2>
+      <Box id={`${id}-h`} title={DB.pinned}>
         <div className="ld-pins-skel" aria-hidden="true">
           <Skel height={72} />
           <Skel height={72} />
         </div>
-      </section>
+      </Box>
     );
   }
   if (catalog.isError) {
     return (
-      <section className="ln-card ln-card-pad ld-pins-wrap" aria-labelledby={`${id}-h`}>
-        <h2 className="ln-h3" id={`${id}-h`}>
-          {DB.pinned}
-        </h2>
+      <Box id={`${id}-h`} title={DB.pinned}>
         <p className="ld-failed">
           <span className="ln-grow">{DB.sectionFailed}</span>
           <button type="button" className="ln-btn ln-btn-sm" onClick={() => void catalog.refetch()} disabled={catalog.isFetching}>
             {DB.retry}
           </button>
         </p>
-      </section>
+      </Box>
     );
   }
   if (cards === null || cards.length === 0) return null;
   const shown = pinnedCards(pins, cards);
+  // Nothing pinned: only the way to, so the day keeps to what it is for.
+  if (shown.length === 0)
+    return (
+      <>
+        <button type="button" className="ld-pin-add ld-pin-first" onClick={() => setPicking(true)}>
+          <Plus aria-hidden="true" />
+          {DB.pinAdd}
+        </button>
+        {picking ? <PinPicker cards={cards} pins={pins} setPins={setPins} onClose={() => setPicking(false)} /> : null}
+      </>
+    );
   return (
-    <section className="ln-card ln-card-pad ld-pins-wrap" aria-labelledby={`${id}-h`}>
-      <div className="ld-sec-h">
-        <h2 className="ln-h3 ln-grow" id={`${id}-h`}>
-          {DB.pinned}
-        </h2>
-        {shown.length === 0 ? null : (
-          <button type="button" className="ln-btn ln-btn-ghost ln-btn-sm" onClick={() => setPicking(true)}>
-            {DB.pinEdit}
-          </button>
-        )}
-      </div>
-      {shown.length === 0 ? <p className="ln-faint">{DB.pinFirst}</p> : null}
+    <Box
+      id={`${id}-h`}
+      title={DB.pinned}
+      side={
+        <button type="button" className="ln-btn ln-btn-sm" onClick={() => setPicking(true)}>
+          {DB.pinEdit}
+        </button>
+      }
+    >
       <ul className="ld-pins">
         {shown.map((card) => (
           <li key={pinOf(card)}>
@@ -116,7 +119,7 @@ export function PinnedCards({ config }: { readonly config: LearnConfig }) {
         )}
       </ul>
       {picking ? <PinPicker cards={cards} pins={pins} setPins={setPins} onClose={() => setPicking(false)} /> : null}
-    </section>
+    </Box>
   );
 }
 

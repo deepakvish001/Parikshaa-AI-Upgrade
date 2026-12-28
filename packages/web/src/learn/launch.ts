@@ -1,7 +1,7 @@
 import { DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, type LearnConfig, type LearnScreenSetting } from "@parikshaa/core/browser";
 import type { FlagStore } from "./flag.ts";
 import { FORGOT, RESET } from "./reset-link.ts";
-import { LANE_ROUTE, screenOfRoute, SUB_ROUTE } from "./screens.ts";
+import { LANE_ROUTE, screenOfRoute, shownState, SUB_ROUTE } from "./screens.ts";
 
 /**
  * Learn's launch mode (owner, 30 Nov 2026, the launch preview: "jitna ho gaya
@@ -74,14 +74,14 @@ export function courseFromAddress(search: string = window.location.search): stri
 
 /**
  * The part of an address's query a way back to it keeps: the sheet
- * (`?track=`) and the course (`?course=`) a page is read in. Never the staff
+ * (`?track=`) and the course (`?course=`) a page is read in, and the folder open on it (`?at=`). Never the staff
  * flags (`?learn_v2=`, `?learn_full=`), which the device keeps (flag.ts,
  * learnFullOn), nor anything else the address carried.
  */
 export function placeQuery(search: string): string {
   const query = new URLSearchParams(search);
   const kept = new URLSearchParams();
-  for (const name of ["track", COURSE_PARAM]) {
+  for (const name of ["track", COURSE_PARAM, "at"]) {
     const value = query.get(name);
     if (value !== null) kept.set(name, value);
   }
@@ -165,8 +165,8 @@ export function homeOf(config: LearnConfig): string {
 export function launchShows(route: string, config: LearnConfig = DEFAULT_LEARN_CONFIG): boolean {
   if (LAUNCH_ALSO.includes(route) || LAUNCH_SUB.test(route) || STAGE_TESTS.test(route)) return true;
   if (route === "onboarding") return isOn(config, "plan");
-  const state = routeSetting(config, route)?.state;
-  return state !== undefined && state !== "off";
+  const setting = routeSetting(config, route);
+  return setting !== undefined && shownState(config, setting) !== "off";
 }
 
 /**

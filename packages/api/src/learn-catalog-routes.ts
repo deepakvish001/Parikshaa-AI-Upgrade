@@ -167,6 +167,8 @@ const sheetItem = z.object({
   locked: z.boolean(),
   languages: z.array(z.string()).readonly(),
   quiz: z.number(),
+  topic: z.string().optional().describe("What a problem is about, in a word or two; absent where its tags name no topic."),
+  doneOn: z.string().optional().describe("The day (IST) the learner first solved it, or finished the lesson; absent until then."),
   tier: tier.nullable().describe("Its level: its own override, else its difficulty's; null for an item with neither (a lesson), which no level counts."),
   extras: z.object({ video: z.object({ url: z.string() }).nullable(), links: z.array(z.object({ href: z.string(), label: z.string() })).readonly() }),
 });

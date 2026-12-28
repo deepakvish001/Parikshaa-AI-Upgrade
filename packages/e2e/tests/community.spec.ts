@@ -28,20 +28,20 @@ async function fits(page: Page, part = "body") {
 test("a learner joins the leaderboard under a name of their own, and leaves it", async ({ page, request }) => {
   const s = await seed(request);
   for (const [who, name] of [["ravi", "Blue Fox"], ["meena", "Quiet Cat"]] as const) {
-    await ok(request.put(`/api/practice/${s.site}/board/me`, { headers: bearer(s.learners[who]), data: { name, adult: true, noticeVersion: 1 } }));
+    await ok(request.put(`/api/practice/${s.site}/board/me`, { headers: bearer(s.learners[who]), data: { name, adult: true, noticeVersion: 2 } }));
   }
-  await as(page, s, s.learners.asha, "achievements/leaderboard");
+  await as(page, s, s.learners.asha, "leaderboard");
   // Two have joined and three are needed: nobody is named.
   await expect(page.getByText("The board opens when more learners join.")).toBeVisible();
   await expect(page.getByText("Blue Fox")).toHaveCount(0);
   await page.getByLabel("Board name").fill("Night Owl");
   await page.getByRole("checkbox", { name: "I am 18 or older" }).check();
   await page.getByRole("button", { name: "Join" }).click();
-  await expect(page.getByRole("region", { name: "Top three" })).toContainText("Night Owl");
+  await expect(page.getByRole("list", { name: "Top three" })).toContainText("Night Owl");
   await expect(page.getByRole("region", { name: "Your place" })).toContainText("1Night Owl");
-  await expect(page.getByRole("region", { name: "Top three" })).toContainText("3 points");
+  await expect(page.getByRole("list", { name: "Top three" })).toContainText("3 points");
   // No account's name is on the page beside the learner's own.
-  await expect(page.getByRole("region", { name: "Top three" })).not.toContainText("Ravi");
+  await expect(page.getByRole("list", { name: "Top three" })).not.toContainText("Ravi");
   await fits(page);
 
   await page.getByRole("button", { name: "Leave the leaderboard" }).click();

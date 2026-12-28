@@ -1,6 +1,7 @@
 import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
+import { ID } from "./LearnIde.tsx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SavedFile } from "@parikshaa/core/browser";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
@@ -23,6 +24,9 @@ vi.mock("../components/CodeEditor.tsx", () => ({
   ),
   reindent: () => false,
 }));
+
+/** Whether the learner reads or practises, kept on the device (folders.ts). */
+const READ_MODE = "parikshaa.learn.read-mode";
 
 let api: FakeApi;
 const at = (path: string) => window.history.replaceState(null, "", `/practice/demo${path}`);
@@ -65,26 +69,38 @@ describe("maths", () => {
 
 describe("aptitude by topic", () => {
   beforeEach(() => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [] } });
     api.routes["GET /practice/demo/aptitude"] = () => ({ body: HUB_TOOLS });
     api.routes["GET /practice/demo/aptitude/topics/percentages"] = () => ({ body: TOPIC_TOOLS });
     api.routes["GET /practice/demo/sets/s-1"] = () => ({ body: INTRO_TOOLS });
   });
 
-  it("lists a section's topics with their papers and where the learner stands, by section and by view", async () => {
-    at("/aptitude");
+  it("has a topic's theory, cheat sheet, sets and mocks in its folder, and the first mock as the timed way in", async () => {
+    localStorage.setItem(READ_MODE, "practise");
+    at("/aptitude/quant?at=percentages");
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: "Aptitude, topic by topic" })).toBeInTheDocument();
-    const table = screen.getByRole("table");
-    expect(within(table).getByRole("link", { name: "Percentages, set 1: done, best 80%" })).toHaveAttribute("href", R("/aptitude/percentages/set-1"));
-    expect(within(table).getByRole("link", { name: "Percentages, set 2: not taken" })).toBeInTheDocument();
-    expect(within(table).getByRole("link", { name: "Percentages, mock 1: not taken" })).toHaveAttribute("href", R("/aptitude/percentages/mock-1"));
-    expect(screen.getByRole("progressbar", { name: "Topics done in Quantitative" })).toHaveAttribute("aria-valuetext", "0 of 1 topics done");
+    const papers = await screen.findByRole("navigation", { name: "More on Percentages" });
+    expect(within(papers).getByRole("link", { name: "Theory" })).toHaveAttribute("href", R("/aptitude/percentages"));
+    expect(within(papers).getByRole("link", { name: "Cheat sheet" })).toHaveAttribute("href", R("/aptitude/percentages/cheat-sheet"));
+    expect(within(papers).getByRole("link", { name: "Set 1 (done)" })).toHaveAttribute("href", R("/aptitude/percentages/set-1"));
+    expect(within(papers).getByRole("link", { name: "Set 2" })).toBeInTheDocument();
+    expect(within(papers).getByRole("link", { name: "Mock 1" })).toHaveAttribute("href", R("/aptitude/percentages/mock-1"));
+    expect(screen.getByRole("link", { name: "Timed mock, 10 min" })).toHaveAttribute("href", R("/aptitude/percentages/mock-1"));
     expect(await serious(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("radio", { name: "Logical" }));
-    expect(screen.getByRole("rowheader", { name: "Number series" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("radio", { name: "Mocks" }));
-    expect(screen.getByText("No mock in this section yet")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Practise question by question/ })).toHaveAttribute("href", R("/aptitude/questions"));
+  });
+
+  it("reads a topic's theory where its questions are read, and keeps a topic with nothing yet in its place", async () => {
+    at("/aptitude/quant?at=percentages");
+    const { container, unmount } = renderLearn();
+    await waitFor(() => expect(container.querySelectorAll("math")).toHaveLength(3));
+    expect(screen.getByRole("heading", { name: "Two changes" })).toBeInTheDocument();
+    unmount();
+    localStorage.setItem(READ_MODE, "practise");
+    at("/aptitude/reasoning?at=series");
+    renderLearn();
+    expect(await screen.findAllByText("Number series")).not.toHaveLength(0);
+    expect(screen.queryByText("Percentages")).toBeNull();
   });
 
   it("shows a topic's theory with its maths, and its cheat sheet in folding parts", async () => {
@@ -93,10 +109,12 @@ describe("aptitude by topic", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Percentages" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Two changes" })).toBeInTheDocument();
     expect(container.querySelectorAll("math")).toHaveLength(3);
-    const steps = screen.getByRole("navigation", { name: "In this topic" });
+    // The topic's steps are in the side bar, in the menu's place.
+    const steps = await screen.findByRole("navigation", { name: "Folders" });
+    expect(within(steps).getByRole("button", { name: "Back to Quantitative" })).toBeInTheDocument();
     expect(within(steps).getByRole("link", { name: "Theory" })).toHaveAttribute("aria-current", "page");
-    expect(steps).toHaveTextContent("Percentages Free");
-    expect(steps).toHaveTextContent("1 / 3 handed in");
+    expect(steps).toHaveTextContent("1 of 3 handed in");
+    expect(within(steps).getByRole("link", { name: /^Set 1 *done, best 80%$/ })).toHaveAttribute("href", R("/aptitude/percentages/set-1"));
     expect(screen.getByRole("link", { name: /Next: Set 2/ })).toHaveAttribute("href", R("/aptitude/percentages/set-2"));
     expect(await serious(container)).toEqual([]);
     await userEvent.click(within(steps).getByRole("link", { name: "Cheat sheet" }));
@@ -142,7 +160,7 @@ describe("aptitude by topic", () => {
     await userEvent.click(start);
     expect(await screen.findByRole("timer", { name: "Time left" })).toHaveTextContent(/^(10:00|09:5\d)$/);
     // One thing to do: the topic's steps step back.
-    expect(screen.queryByRole("navigation", { name: "In this topic" })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Folders" })).toBeNull());
     await userEvent.click(screen.getByRole("radio", { name: "No change" }));
     await waitFor(() => expect(api.calls.filter((c) => c.method === "PUT").at(-1)?.body).toEqual({ answers: { "0": "1" }, flags: [] }));
     await userEvent.click(screen.getByRole("button", { name: "Look at it again" }));
@@ -183,7 +201,7 @@ describe("aptitude by topic", () => {
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
     fireEvent.keyDown(window, { key: "j", ctrlKey: true });
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
-    await userEvent.click(within(screen.getByRole("navigation", { name: "Learn menu" })).getByRole("link", { name: "Problems" }));
+    await userEvent.click(within(await screen.findByRole("navigation", { name: "Learn menu" })).getByRole("link", { name: "Problems" }));
     await waitFor(() => expect(ways()).toHaveLength(1));
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).toBeNull();
   });
@@ -291,38 +309,68 @@ describe("core CS", () => {
   const listed = () => {
     api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, hubs: [...CATALOG.hubs, { slug: "core-cs", title: "Core CS", subtitle: "", roadmaps: [] }] } });
   };
-  it("draws the catalog's hub as a timeline, with the topics to practise and a search", async () => {
+  const question = (slug: string, title: string, tags: string[], status: string | null = null) => ({ slug, title, difficulty: "easy", tags, patterns: [], companies: [], kind: "mcq", acceptance: null, solvedBy: 0, status });
+  const QUESTIONS = [
+    question("deadlock-1", "Four conditions", ["cs-os", "deadlocks"], "solved"),
+    question("paging-1", "A page fault", ["cs-os", "paging-and-virtual-memory"]),
+    question("join-1", "Rows of a left join", ["cs-dbms", "sql-and-joins"]),
+    question("vtable-1", "Which function runs?", ["cs-oop", "polymorphism"]),
+    question("bigo-1", "Two loops, one inside", ["dsa-concept", "complexity"]),
+    question("ages-1", "A father's age", ["aptitude-quant", "ages"]),
+  ];
+  const asked = (problems: readonly object[]) => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems } });
+  };
+
+  it("shows DBMS, Computer Networks and Operating Systems, and names what else it has at the foot", async () => {
+    localStorage.setItem(READ_MODE, "practise");
+    asked(QUESTIONS);
+    at("/core-cs");
+    const { container } = renderLearn();
+    const subjects = await screen.findByRole("navigation", { name: "Subjects" });
+    expect(within(subjects).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([R("/core-cs/dbms"), R("/core-cs/cn"), R("/core-cs/os")]);
+    expect(within(subjects).getByRole("link", { name: /^DBMS .*0 of 1 right/ })).toHaveAttribute("aria-current", "page");
+    expect(within(subjects).getByRole("link", { name: /^Operating Systems .*1 of 2 right/ })).toBeInTheDocument();
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("link", { name: "Object-oriented programming" })).toHaveAttribute("href", R("/core-cs/oop"));
+    expect(main.getByRole("link", { name: "Data structures and complexity" })).toHaveAttribute("href", R("/core-cs/dsa"));
+    // Aptitude's are not core CS's.
+    expect(main.queryByRole("link", { name: /Quantitative/ })).toBeNull();
+    expect(await serious(container)).toEqual([]);
+  });
+
+  it("opens the other subjects by their own address, and a topic's questions one at a time", async () => {
+    localStorage.setItem(READ_MODE, "practise");
+    asked(QUESTIONS);
+    at("/core-cs/oop");
+    const { unmount } = renderLearn();
+    expect((await screen.findAllByText("Polymorphism")).length).toBeGreaterThan(0);
+    expect(within(screen.getByRole("navigation", { name: "Subjects" })).getAllByRole("link").every((a) => !a.hasAttribute("aria-current"))).toBe(true);
+    unmount();
+    at("/core-cs/cs-os-deadlocks");
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Deadlocks" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to Operating Systems" })).toHaveAttribute("href", R("/core-cs/os?at=deadlocks"));
+  });
+
+  it("has the catalog's hub below the subjects, its courses in order", async () => {
+    asked(QUESTIONS);
     listed();
     api.routes["GET /practice/demo/catalog/hubs/core-cs"] = () => ({ body: { ...HUB, hub: { ...HUB.hub, slug: "core-cs", title: "Core CS, in depth" } } });
     at("/core-cs");
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: "Core CS, in depth" })).toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "Steps" })).getByRole("heading", { level: 2, name: /Start with a language/ })).toBeInTheDocument();
-    const topics = screen.getByRole("region", { name: "Practise what you read" });
-    expect(within(topics).getByRole("link", { name: /Deadlock/ })).toHaveAttribute("href", R("/aptitude/cs-os-deadlock"));
-    await userEvent.type(within(topics).getByRole("searchbox", { name: "Search topics" }), "dbms");
-    expect(within(topics).queryByRole("link", { name: /Deadlock/ })).toBeNull();
-    expect(within(topics).getByRole("link", { name: /Joins/ })).toBeInTheDocument();
+    const courses = await screen.findByRole("region", { name: "Lessons and courses, in order" });
+    expect(within(within(courses).getByRole("list", { name: "Steps" })).getByRole("heading", { name: /Start with a language/ })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Subjects" }).compareDocumentPosition(courses) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(await serious(container)).toEqual([]);
   });
 
-  it("shows the topics to practise while there is no hub yet", async () => {
-    at("/core-cs");
-    renderLearn();
-    const topics = await screen.findByRole("region", { name: "Practise what you read" });
-    expect(within(topics).getByRole("link", { name: /Deadlock/ })).toHaveAttribute("href", R("/aptitude/cs-os-deadlock"));
-    expect(screen.queryByText("The core CS courses are on their way")).toBeNull();
-  });
-
-  it("says the courses are on their way while there is no hub and no topic, and tries again when a read fails", async () => {
-    const full = api.routes["GET /practice/demo/core-cs"]!;
-    api.routes["GET /practice/demo/core-cs"] = async (url) => {
-      const answer = await full(url);
-      return { ...answer, body: { ...(answer.body as object), topics: [] } };
-    };
+  it("says it is on its way while there is no hub and no question, and tries again when a read fails", async () => {
+    asked([]);
     at("/core-cs");
     const { unmount } = renderLearn();
-    expect(await screen.findByText("The core CS courses are on their way")).toBeInTheDocument();
+    expect(await screen.findByText("Core CS is on its way")).toBeInTheDocument();
     // The catalog says so: the hub that is not there is not asked for, a 404 in every visitor's console.
     expect(api.calls.some((c) => c.path.includes("/hubs/"))).toBe(false);
     unmount();
@@ -342,7 +390,7 @@ describe("the IDE", () => {
     const { container, unmount } = renderLearn();
     const editor = await screen.findByRole("textbox", { name: "Your code" });
     expect(editor).toHaveValue("int main() {}\n");
-    expect(screen.getByText("Ready to run")).toBeInTheDocument();
+    expect(screen.getByText(ID.readyBody)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "About this code" })).toHaveTextContent("2 lines");
     expect(await serious(container)).toEqual([]);
 
@@ -358,7 +406,7 @@ describe("the IDE", () => {
     expect(tabs.map((t) => t.textContent)).toEqual(["Code 1", "Code 2"]);
     expect(tabs[1]).toHaveAttribute("aria-selected", "true");
     // Another tab has its own output.
-    expect(screen.getByText("Ready to run")).toBeInTheDocument();
+    expect(screen.getByText(ID.readyBody)).toBeInTheDocument();
     tabs[1]!.focus();
     await userEvent.keyboard("{ArrowLeft}");
     expect(screen.getAllByRole("tab")[0]).toHaveFocus();

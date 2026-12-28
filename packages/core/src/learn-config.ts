@@ -56,6 +56,7 @@ export const LEARN_SCREEN_IDS = [
   "potd",
   "ai-drill",
   "contests",
+  "leaderboard",
   "companies",
   "experiences",
   "build",
@@ -534,7 +535,8 @@ export function learnConfigProblems(input: unknown): readonly string[] {
  * Any stored or served value as a whole setting: what it has right is kept, the rest is the default. A screen it
  * does not list (one added to Learn after it was saved) comes after the ones it lists, as the default has it; a
  * screen it names that Learn no longer has is dropped. "Study plans" was one page with Practice until it had its own: a
- * setting saved before it has it after Practice, on, soon or off as Practice is. Never throws: null, a string, an older shape all give a setting.
+ * setting saved before it has it after Practice, on, soon or off as Practice is; the leaderboard, a tab of Achievements
+ * until it had its own, after Contests as Achievements is (it shows while its feature is on too, `leaderboardShows`). Never throws: null, a string, an older shape all give a setting.
  */
 export function normalizeLearnConfig(input: unknown): LearnConfig {
   if (!isRecord(input)) return DEFAULT_LEARN_CONFIG;
@@ -557,6 +559,12 @@ export function normalizeLearnConfig(input: unknown): LearnConfig {
     seen.add("study-plans");
     screens.splice(practice + 1, 0, { ...screens[practice]!, id: "study-plans" });
   }
+  const contests = screens.findIndex((s) => s.id === "contests");
+  const achievements = screens.find((s) => s.id === "achievements");
+  if (achievements !== undefined && !seen.has("leaderboard")) {
+    seen.add("leaderboard");
+    screens.splice(contests === -1 ? screens.length : contests + 1, 0, { ...achievements, id: "leaderboard" });
+  }
   for (const fallback of DEFAULT_LEARN_CONFIG.screens) if (!seen.has(fallback.id)) screens.push(fallback);
   // Nothing on would leave Learn empty: the default's screens instead.
   const shown = screens.some((s) => s.state === "on") ? screens : DEFAULT_LEARN_CONFIG.screens;
@@ -576,6 +584,9 @@ export function normalizeLearnConfig(input: unknown): LearnConfig {
 
 /** Whether a feature is on for this site (`features`). */
 export const featureOn = (config: Pick<LearnConfig, "features">, id: LearnFeatureId): boolean => config.features[id];
+
+/** The leaderboard's page needs its screen and its feature: a site that has not opened the board has nothing to show there. */
+export const leaderboardShows = (config: Pick<LearnConfig, "features" | "screens">): boolean => config.features.leaderboard && config.screens.some((s) => s.id === "leaderboard" && s.state === "on");
 
 /** A problem's level in Learn's words (`levelNames`). */
 export const levelName = (difficulty: "easy" | "medium" | "hard", config: Pick<LearnConfig, "levelNames">): string => config.levelNames[difficulty];
@@ -618,6 +629,9 @@ export function topicsToRead(problem: { readonly tags: readonly string[]; readon
   const said = new Set(named.map(tagSlug));
   return [...new Set([...named, ...readableTags(problem.tags).filter((tag) => !said.has(tagSlug(tag)))])];
 }
+
+/** The one topic a list has room for beside a problem's name: the first of those, by the list every site starts with. */
+export const topicToRead = (problem: { readonly tags: readonly string[]; readonly languages?: readonly string[] }): string | undefined => topicsToRead(problem, patternsOfTags(problem.tags))[0];
 
 /**
  * May a video play inside Learn: https, a host in `video.hosts` that is also one of `DEFAULT_VIDEO_HOSTS`; anything

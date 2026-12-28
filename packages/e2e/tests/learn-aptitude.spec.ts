@@ -4,8 +4,8 @@ import { seedLearnAptitude, type LearnAptitude } from "./learn-day.js";
 
 /**
  * Aptitude in Learn on the real API (tracker row 140, K2-8), flag `learn_v2`
- * on, on a site holding the aptitude starter pack's ten questions: the hub
- * by section and topic with what the learner got right, a topic's set where a
+ * on, on a site holding the aptitude starter pack's ten questions: its sections
+ * as folders to read or to practise, a topic's questions where a
  * wrong answer marks only the option chosen and the explanation stays shut
  * (its tries counted), then a right answer opens it with its shortcut; on a
  * phone, on paper, the misses and a reading question's passage, nothing
@@ -32,18 +32,32 @@ async function seeded(page: Page, request: Parameters<typeof seedLearnAptitude>[
   return { site, apt };
 }
 
-test("aptitude on a laptop: the hub, a wrong answer that names only the choice, then right and the explanation", async ({ page, request }) => {
+test("aptitude on a laptop: a topic read and practised, a wrong answer that names only the choice, then right and the explanation", async ({ page, request }) => {
   const { site, apt } = await seeded(page, request, "dark");
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto(`/practice/${site}/aptitude?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Fast, and right the first time." })).toBeVisible();
-  await expect(page.getByText("1 of 10 right · 1 still wrong")).toBeVisible();
-  for (const section of ["Quantitative aptitude", "Logical reasoning", "Verbal ability"]) await expect(page.getByRole("region", { name: section })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Retry your misses (1)" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Aptitude" })).toBeVisible();
+  const sections = page.getByRole("navigation", { name: "Sections" });
+  for (const section of ["Quantitative", "Reasoning", "Verbal"]) await expect(sections.getByRole("link", { name: new RegExp(`^${section} .* right$`) })).toBeVisible();
+  await expect(page.getByRole("link", { name: "1 mistake" })).toBeVisible();
+  // Read to begin with: the section's topics in the side bar and as cards.
+  const folders = page.getByRole("navigation", { name: "Folders" });
+  await expect(folders.getByRole("button", { name: /^Percent and money/ })).toBeVisible();
+  expect(await seriousOrCritical(page)).toEqual([]);
+  // A topic read: its questions, how each is worked out still shut, and the way to answer.
+  await page.getByRole("main").getByRole("button", { name: /^Percentages/ }).click();
+  await expect(page).toHaveURL(/[?&]at=percentages/);
+  await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
+  await expect(page.getByText("How it is worked out opens once you get it right, or after three tries.").first()).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
-  await page.getByRole("region", { name: "Quantitative aptitude" }).getByRole("link", { name: /Percentages/ }).click();
+  // Practised: the sheet, on the same folder, and all of the topic one question at a time.
+  await page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: "Practise" }).click();
+  await expect(page.getByRole("table").getByRole("link", { name: apt.miss.title, exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Learn menu" })).toBeVisible();
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await page.getByRole("link", { name: "Practise Percentages" }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/aptitude/${apt.miss.topic}$`));
   await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
   await expect(page.getByText("The explanation opens once you get it right, or after 3 wrong tries (1/3).")).toBeVisible();
@@ -74,7 +88,7 @@ test("aptitude on a phone, on paper: the misses, a reading question's passage, n
   await page.setViewportSize({ width: 390, height: 844 });
 
   await page.goto(`/practice/${site}/aptitude/misses?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Your misses" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Your mistakes" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Questions" }).getByRole("button")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

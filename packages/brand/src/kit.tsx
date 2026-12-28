@@ -154,6 +154,8 @@ export interface FocusBarProps {
   readonly home?: KitLink;
   readonly title: ReactNode;
   readonly sub?: ReactNode;
+  /** Right after the name: the way to the one before and the next. Hidden on a phone. */
+  readonly after?: ReactNode;
   /** The screen's name is its main heading (default); "div" where the page has its own h1. */
   readonly titleAs?: "h1" | "div";
   /** What is needed every minute: the task and its timer, the pane toggles. Hidden on a phone. */
@@ -169,7 +171,7 @@ export interface FocusBarProps {
  * back, the screen's name, what is needed every minute, and the rest behind ⋯.
  * It stays in every state of the screen, so the way back is never lost.
  */
-export function FocusBar({ back, home, title, sub, titleAs = "h1", center, right, more, className }: FocusBarProps) {
+export function FocusBar({ back, home, title, sub, after, titleAs = "h1", center, right, more, className }: FocusBarProps) {
   const Title = titleAs;
   return (
     <header className={cx("kit-fbar", className)}>
@@ -186,6 +188,7 @@ export function FocusBar({ back, home, title, sub, titleAs = "h1", center, right
           <Title className="kit-fbar-name">{title}</Title>
           {sub === undefined ? null : <span className="kit-fbar-sub">{sub}</span>}
         </div>
+        {after === undefined ? null : <div className="kit-fbar-n">{after}</div>}
       </div>
       {center === undefined ? null : <div className="kit-fbar-c">{center}</div>}
       <div className="kit-fbar-r">

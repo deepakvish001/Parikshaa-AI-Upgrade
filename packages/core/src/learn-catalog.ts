@@ -352,6 +352,10 @@ export interface SheetItem {
   readonly languages: readonly string[];
   /** A lesson's quiz questions. */
   readonly quiz: number;
+  /** What a problem is about, where its tags say: "Two pointers". */
+  readonly topic?: string;
+  /** The day (IST) the learner first solved it, or finished the lesson. */
+  readonly doneOn?: string;
   /** Its level (`levels`): its own override, else its difficulty's; null for an item with neither (a lesson). */
   readonly tier: 1 | 2 | 3 | null;
   readonly extras: CatalogItemExtras;

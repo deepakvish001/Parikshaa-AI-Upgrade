@@ -115,7 +115,7 @@ describe("while they are off, as a site starts", () => {
   it("every route refuses, and leaving or deleting still works", async () => {
     const asha = await join("Asha Rao");
     for (const [method, url, body] of [
-      ["GET", "/board"], ["PUT", "/board/me", { name: "Night Owl", adult: true, noticeVersion: 1 }],
+      ["GET", "/board"], ["PUT", "/board/me", { name: "Night Owl", adult: true, noticeVersion: 2 }],
       ["GET", "/discussion/problem/two-sum"], ["POST", "/discussion/problem/two-sum", { body: "Hello", spoiler: false, clientKey: "12345678" }], ["GET", "/discussion-posts/x"],
       ["PATCH", "/discussion-posts/x", { body: "Hello", spoiler: false }], ["PUT", "/discussion-posts/x/like", { on: true }], ["POST", "/discussion-posts/x/report", { reason: "rude" }],
       ["GET", "/problems/two-sum/comments"], ["POST", "/problems/two-sum/comments", { body: "Hello" }],
@@ -135,7 +135,7 @@ describe("the leaderboard", () => {
     await features("leaderboard");
     await ok("PUT", mod, `${A}/social/settings`, { minMembers: 3, readOnly: false, houseRules: "", version: 0 });
   });
-  const enter = (token: string, name: string) => ok("PUT", token, `${S}/board/me`, { name, adult: true, noticeVersion: 1 });
+  const enter = (token: string, name: string) => ok("PUT", token, `${S}/board/me`, { name, adult: true, noticeVersion: 2 });
   const board = (token: string, query = "") => ok("GET", token, `${S}/board${query}`);
 
   it("has only those who joined, under the name they typed, ranked by points with ties together", async () => {
@@ -159,9 +159,53 @@ describe("the leaderboard", () => {
     ]);
     // One who has not joined sees the board, and that they are not on it; no name or address of an account is anywhere.
     const seen = await call("GET", zoya.token, `${S}/board`);
-    expect(seen.json().me).toEqual({ joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null });
+    expect(seen.json().me).toEqual({ joined: false, name: null, points: null, days: null, rank: null, pastEnd: false, hiddenReason: null, ageLocked: false, renameFrom: null, ratingShown: false });
     for (const secret of ["Asha", "Ravi", "Meena", "Zoya", "example.com", asha.id, meena.id]) expect(seen.payload).not.toContain(secret);
     expect(seen.headers["cache-control"]).toBe("private, no-store");
+  });
+
+  it("ranks by contest rating only those who agreed to that, by name and title, with the learner's own place", async () => {
+    const who = [await join("Asha Rao"), await join("Ravi Iyer"), await join("Meena Shah"), await join("Zoya Khan"), await join("Kabir Sen")];
+    const [asha, ravi, meena, zoya, kabir] = who as [typeof who[0], typeof who[0], typeof who[0], typeof who[0], typeof who[0]];
+    const rating = (token: string, query = "") => ok("GET", token, `${S}/board/rating${query}`);
+    // Contest ratings are a switch of their own.
+    expect(await refused("GET", asha.token, `${S}/board/rating`)).toEqual([403, "off"]);
+    await features("leaderboard", "contestRating");
+    expect(await refused("GET", null, `${S}/board/rating`)).toEqual([401, "sign_in_required"]);
+    await enter(asha.token, "Night Owl");
+    await enter(ravi.token, "Blue Fox");
+    await enter(zoya.token, "Old Friend");
+    const rows = [["c1", asha, 1500, 1450], ["c2", asha, 1450, 1520], ["c1", ravi, 1500, 1640], ["c1", meena, 1500, 1700], ["c1", zoya, 1500, 2300], ["c1", kabir, 1500, 1520]] as const;
+    await asOwner(`INSERT INTO contests (org_id, id, slug, title, starts_at, ends_at, problem_ids) SELECT 'org-a', c, c, c, '2026-11-01', '2026-11-02', '{x}' FROM unnest(ARRAY['c1', 'c2']) c;
+      ${rows.map(([c, l, before, after]) => `INSERT INTO prep_ratings (org_id, contest_id, learner_id, rank, before, after, rated_at) VALUES ('org-a', '${c}', '${l.id}', 1, ${before}, ${after}, '2026-11-0${c === "c1" ? 3 : 4}')`).join(";")};
+      UPDATE learn_board_members SET notice_version = 1 WHERE name = 'Old Friend'`);
+    clock += 61_000;
+    // Three are needed. Meena never joined, and Zoya joined before the rating was among what others see.
+    expect(await rating(asha.token)).toMatchObject({ open: false, people: 0, rows: [], top: [], me: { joined: true, shown: true, rating: 1520, title: "Coder", contests: 2, rank: null, next: { name: "Expert", toGo: 80 } } });
+    expect(await rating(meena.token)).toMatchObject({ me: { joined: false, shown: false, rating: 1700, rank: null } });
+    await enter(kabir.token, "Quiet Cat");
+    const page = await rating(asha.token);
+    expect(page).toMatchObject({ open: true, people: 3, found: 3, page: 1, pages: 1, me: { rank: 2, page: 1 } });
+    expect(page.rows).toEqual([
+      { rank: 1, name: "Blue Fox", rating: 1640, title: "Expert", change: 140, contests: 1, you: false },
+      { rank: 2, name: "Night Owl", rating: 1520, title: "Coder", change: 70, contests: 2, you: true },
+      { rank: 2, name: "Quiet Cat", rating: 1520, title: "Coder", change: 20, contests: 1, you: false },
+    ]);
+    expect(page.titles.map((t: { name: string; learners: number }) => [t.name, t.learners])).toEqual([["Grandmaster", 0], ["Master", 0], ["Expert", 1], ["Coder", 2], ["Learner", 0], ["Newbie", 0]]);
+    // A search and a title keep the places of the whole board.
+    expect((await rating(asha.token, "?q=quiet%20c")).rows).toMatchObject([{ rank: 2, name: "Quiet Cat" }]);
+    expect((await rating(asha.token, "?title=Expert")).rows).toMatchObject([{ rank: 1, name: "Blue Fox" }]);
+    expect(await refused("GET", asha.token, `${S}/board/rating?title=King`)).toEqual([400, "invalid_request"]);
+    // The points board says who has not agreed yet; the same name sent again with today's words agrees.
+    expect((await board(zoya.token)).me).toMatchObject({ joined: true, ratingShown: false });
+    await enter(zoya.token, "Old Friend");
+    expect((await board(zoya.token)).me.ratingShown).toBe(true);
+    expect(await rating(zoya.token)).toMatchObject({ people: 4, top: [{ name: "Old Friend", title: "Grandmaster" }, {}, {}], me: { shown: true, rank: 1, next: null } });
+    // Hidden by a moderator, or gone: at once.
+    await ok("POST", mod, `${A}/board/members/${ravi.id}/hide`, { reason: "The name is rude to others." });
+    expect((await rating(asha.token)).rows.map((r: { name: string }) => r.name)).toEqual(["Old Friend", "Night Owl", "Quiet Cat"]);
+    expect((await call("DELETE", kabir.token, `${S}/board/me`)).statusCode).toBe(204);
+    expect(await rating(asha.token)).toMatchObject({ open: false, rows: [] });
   });
 
   it("counts a step once, however often it is told, and never one who has not joined", async () => {
@@ -195,22 +239,22 @@ describe("the leaderboard", () => {
     const asha = await join("Asha Rao");
     const ravi = await join("Ravi Iyer");
     const put = (token: string, body: object) => refused("PUT", token, `${S}/board/me`, body);
-    expect(await put(asha.token, { name: "Night Owl", adult: false, noticeVersion: 1 })).toEqual([400, expect.any(String)]);
-    for (const name of ["Admin", "asha.rao", "NIT Practice", "o\u202ewl"]) expect(await put(asha.token, { name, adult: true, noticeVersion: 1 }), name).toEqual([422, "invalid_name"]);
-    expect(await put(asha.token, { name: "Night Owl", adult: true, noticeVersion: 2 })).toEqual([409, "stale"]);
+    expect(await put(asha.token, { name: "Night Owl", adult: false, noticeVersion: 2 })).toEqual([400, expect.any(String)]);
+    for (const name of ["Admin", "asha.rao", "NIT Practice", "o\u202ewl"]) expect(await put(asha.token, { name, adult: true, noticeVersion: 2 }), name).toEqual([422, "invalid_name"]);
+    expect(await put(asha.token, { name: "Night Owl", adult: true, noticeVersion: 1 })).toEqual([409, "stale"]);
     await enter(asha.token, "Night Owl");
-    expect(await put(ravi.token, { name: "night  owl", adult: true, noticeVersion: 1 })).toEqual([409, "name_taken"]);
-    expect(await put(asha.token, { name: "Day Owl", adult: true, noticeVersion: 1 })).toEqual([409, "too_soon"]);
+    expect(await put(ravi.token, { name: "night  owl", adult: true, noticeVersion: 2 })).toEqual([409, "name_taken"]);
+    expect(await put(asha.token, { name: "Day Owl", adult: true, noticeVersion: 2 })).toEqual([409, "too_soon"]);
     expect((await board(asha.token)).me.renameFrom).toBe(new Date(START + 30 * 86_400_000).toISOString());
     await ok("POST", mod, `${A}/board/members/${asha.id}/rename`);
     expect((await enter(asha.token, "Day Owl")).me.name).toBe("Day Owl");
     const fresh = await join("Fresh Face", { unverified: true });
-    expect(await put(fresh.token, { name: "New Star", adult: true, noticeVersion: 1 })).toEqual([403, "email_not_verified"]);
+    expect(await put(fresh.token, { name: "New Star", adult: true, noticeVersion: 2 })).toEqual([403, "email_not_verified"]);
   });
 
   it("does not change a name for one who leaves and joins again, or after a lost press", async () => {
     const asha = await join("Asha Rao");
-    const put = (name: string) => refused("PUT", asha.token, `${S}/board/me`, { name, adult: true, noticeVersion: 1 });
+    const put = (name: string) => refused("PUT", asha.token, `${S}/board/me`, { name, adult: true, noticeVersion: 2 });
     await enter(asha.token, "Night Owl");
     expect((await call("DELETE", asha.token, `${S}/board/me`)).statusCode).toBe(204);
     const until = new Date(START + 30 * 86_400_000).toISOString();
@@ -242,7 +286,7 @@ describe("the leaderboard", () => {
     const underage = (id: string) => asOwner(`SET session_replication_role = replica; INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis)
       VALUES ('org-a', 'r-${id}', 'c-1', '${id}', 'Someone ${id.slice(0, 8)}', false, 2010, '${"a".repeat(64)}', 'open'); SET session_replication_role = DEFAULT`);
     await underage(asha.id);
-    expect(await refused("PUT", asha.token, `${S}/board/me`, { name: "Night Owl", adult: true, noticeVersion: 1 })).toEqual([403, "age_locked"]);
+    expect(await refused("PUT", asha.token, `${S}/board/me`, { name: "Night Owl", adult: true, noticeVersion: 2 })).toEqual([403, "age_locked"]);
     expect((await board(asha.token)).me.ageLocked).toBe(true);
     for (const [who, name] of [[ravi, "Blue Fox"], [meena, "Quiet Cat"], [await join("Zoya Khan"), "Red Kite"]] as const) {
       await solve(who.id, problem.id);
@@ -283,8 +327,8 @@ describe("the leaderboard", () => {
 
   it("is not read in a loop, and names are not tried out one after another", async () => {
     const asha = await join("Asha Rao");
-    for (let i = 0; i < 10; i++) expect((await refused("PUT", asha.token, `${S}/board/me`, { name: "Admin", adult: true, noticeVersion: 1 }))[1]).toBe("invalid_name");
-    expect(await refused("PUT", asha.token, `${S}/board/me`, { name: "Night Owl", adult: true, noticeVersion: 1 })).toEqual([429, "too_many"]);
+    for (let i = 0; i < 10; i++) expect((await refused("PUT", asha.token, `${S}/board/me`, { name: "Admin", adult: true, noticeVersion: 2 }))[1]).toBe("invalid_name");
+    expect(await refused("PUT", asha.token, `${S}/board/me`, { name: "Night Owl", adult: true, noticeVersion: 2 })).toEqual([429, "too_many"]);
     for (let i = 0; i < 120; i++) await board(asha.token);
     expect((await call("GET", asha.token, `${S}/board`)).statusCode).toBe(429);
   });

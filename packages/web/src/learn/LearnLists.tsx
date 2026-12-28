@@ -39,7 +39,7 @@ function All({ query }: { readonly query: ReturnType<typeof useSpaceLists> }) {
   const online = useOnline();
   const [making, setMaking] = useState<"plain" | "smart" | null>(null);
   const [which, setWhich] = useState<Which>("all");
-  const wait = pending(query, { title: "My lists", head: <Head title="My lists" tone="blue" picture="books" />, shape: "cards" });
+  const wait = pending(query, { title: "My lists", head: <Head title="My lists" tone="blue" />, shape: "cards" });
   if (wait !== null || query.data === undefined) return wait;
   const { intro, lists, recipes } = query.data;
   const none = lists.every((l) => l.problems === 0 && !l.smart && l.name === "Bookmarks");
@@ -61,7 +61,7 @@ function All({ query }: { readonly query: ReturnType<typeof useSpaceLists> }) {
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title="My lists" sub={intro} tone="blue" picture="books">
+      <Head title="My lists" sub={intro} tone="blue">
         {none ? null : buttons}
       </Head>
       {none ? (
@@ -150,7 +150,7 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
   });
   const wait = pending(list, {
     title: "My lists",
-    head: <Head title="My lists" back={{ to: "lists", label: "All lists" }} tone="blue" picture="books" />,
+    head: <Head title="My lists" back={{ to: "lists", label: "All lists" }} tone="blue" />,
     missing: (
       <Nothing of="cards" title="No such list" body="It may have been renamed or deleted.">
         <ScreenLink to="lists" className="ln-btn ln-btn-pri">
@@ -182,7 +182,7 @@ function One({ id, smartOn }: { readonly id: string; readonly smartOn: boolean }
   return (
     <div className="ln-stack lds-page">
       {online ? null : <Offline />}
-      <Head title={l.name} content sub={l.note} back={{ to: "lists", label: "All lists" }} tone={toneOfList({ name: l.name, smart: l.rule !== null })} picture="books">
+      <Head title={l.name} content sub={l.note} back={{ to: "lists", label: "All lists" }} tone={toneOfList({ name: l.name, smart: l.rule !== null })}>
         {left.length === 0 ? null : (
           <button type="button" className="ln-btn" onClick={() => go(`problems/${encodeURIComponent(left[Math.floor(Math.random() * left.length)]!.slug)}`)}>
             Pick one for me

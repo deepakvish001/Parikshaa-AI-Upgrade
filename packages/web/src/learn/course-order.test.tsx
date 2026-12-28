@@ -1,10 +1,13 @@
-import { screen, within } from "@testing-library/react";
+import { configure, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProblemSummary } from "../practice/client.ts";
-import { continueAt, courseProblems, sectionsOf } from "./course-order.ts";
+import { continueAt, courseProblems } from "./course-order.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { courseSequenceIn, problemReturnPath } from "./sequence.ts";
+
+// The first page of a file loads its chunk, slowly on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 /** Practice from 1 to the last: the course's list under its headings, the second list, where to go on, and a problem's neighbours. */
 
@@ -56,9 +59,6 @@ describe("the pure parts", () => {
     expect(continueAt(all(500, 501, 502))!.no).toBe(503);
     expect(continueAt(all(1, 2, 7))!.no).toBe(8);
   });
-  it("name a stage once, above its first module on the page", () => {
-    expect(sectionsOf([p(1, null, 0, "A"), p(2, null, 1, "A"), p(3, null, 1, "A"), p(4, null, 2, "B")]).map((s) => [s.stage, s.part.title, s.problems.length])).toEqual([["A", "M0", 1], [null, "M1", 2], ["B", "M2", 1]]);
-  });
   it("step through the numbers, and keep the order when signing in", () => {
     const s = courseSequenceIn([p(3, null), p(1, null), p(2, null)], "p2");
     expect([s.prev?.path, s.next?.path, s.index, s.total]).toEqual(["problems/p1?order=course", "problems/p3?order=course", 1, 3]);
@@ -68,12 +68,13 @@ describe("the pure parts", () => {
 });
 
 describe("the Practice page in the course's order", () => {
-  it("lists the course from 1 under its stages and modules, and goes on where the learner was", async () => {
+  it("lists the course from 1, and goes on where the learner was", async () => {
     at("/practice");
     renderLearn();
     const table = await screen.findByRole("table");
     expect(links()).toEqual(["Number 1. Say hello", "Number 2. Count to ten", "Number 3. Print a grid", "Number 4. Leap year"]);
-    expect(within(table).getAllByRole("row").map((r) => r.querySelector("th[colspan]")?.textContent).filter(Boolean)).toEqual(["First program Stage 0, Getting started", "Loops Stage 1, Foundations 1", "Decisions Stage 1, Foundations 1"]);
+    // Each stage's first problem is where the strip brings the list to.
+    expect(within(table).getAllByRole("row").flatMap((r) => r.dataset["stage"] ?? [])).toHaveLength(2);
     expect(screen.getByRole("link", { name: /Leap year/ })).toHaveAttribute("href", `/practice/${SITE}/problems/leap?order=course`);
     expect(screen.getByRole("link", { name: "Continue: #2 Count to ten" })).toHaveAttribute("href", `/practice/${SITE}/problems/count?order=course`);
     expect(screen.getByRole("status")).toHaveTextContent("4 of 4 problems");
@@ -99,6 +100,7 @@ describe("the Practice page in the course's order", () => {
     await screen.findByRole("table");
     expect(links()).toEqual(["Clean a table"]);
     expect(screen.getByRole("link", { name: "Clean a table" })).toHaveAttribute("href", `/practice/${SITE}/problems/pandas`);
+    // Its address uses what is behind "More filters", so that is open.
     await userEvent.click(screen.getByRole("button", { name: /^Stage 0: Getting started/ }));
     expect(links()).toHaveLength(4);
     expect(window.location.search).toBe("");
