@@ -38,6 +38,52 @@ async function serious(page: Page): Promise<string[]> {
   return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join("; ")}`);
 }
 
+/**
+ * Where everything of the player stands: each panel and its drawing, the readouts, the caption, the foot and its
+ * parts, in whole pixels from the figure's corner. The same on every step, or the picture jumps while it plays.
+ */
+const places = (page: Page): Promise<Record<string, string>> =>
+  page.getByRole("region", { name: "See it work" }).getByRole("figure").evaluate((figure) => {
+    const from = figure.getBoundingClientRect();
+    const out: Record<string, string> = { figure: `${Math.round(from.width)} x ${Math.round(from.height)}` };
+    for (const part of [".sc-panel", ".sc-draw", ".sc-outs", ".sc-cap", ".sc-play", ".sc-steps .sc-range", ".sc-count", ".sc-more"])
+      figure.querySelectorAll(part).forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        out[`${part} ${i}`] = [r.left - from.left, r.top - from.top, r.width, r.height].map(Math.round).join(" ");
+      });
+    return out;
+  });
+
+for (const [name, doc] of Object.entries(SCENE_FIXTURES))
+  test(`${name}: nothing moves from step to step, side by side, stacked and at 360 px`, async ({ page, request }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 2400, height: 1200 });
+    await open(page, request, "light", doc);
+    for (const width of [2400, 1280, 360]) {
+      await page.setViewportSize({ width, height: 1000 });
+      const pane = page.getByRole("tab", { name: "Problem", exact: true });
+      if (width === 360) await pane.click();
+      const figure = page.getByRole("region", { name: "See it work" }).getByRole("figure");
+      await expect(figure).toBeVisible();
+      if (name === "jumpy" || name === "wide") await expect(figure).toHaveClass(width === 2400 ? /sc-beside/ : /^(?!.*sc-beside)/);
+      await figure.press("Home");
+      const first = await places(page);
+      // No panel, and nothing a panel shows, stands outside the figure or over the next panel.
+      const out = await figure.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const panels = [...el.querySelectorAll(".sc-panel")].map((p) => p.getBoundingClientRect());
+        const beside = panels.length === 2 && panels[0]!.top === panels[1]!.top;
+        return [...panels.filter((r) => r.left < box.left || r.right > box.right), ...(beside && panels[0]!.right > panels[1]!.left ? ["over the next"] : [])].length;
+      });
+      expect(out, `${width} px`).toBe(0);
+      const next = figure.getByRole("button", { name: "Step forward" });
+      while (await next.isEnabled()) {
+        await next.click();
+        expect(await places(page), `${width} px, ${await figure.locator(".sc-count").textContent()}`).toEqual(first);
+      }
+    }
+  });
+
 for (const theme of ["dark", "light"] as const)
   for (const [name, doc] of Object.entries(SCENE_FIXTURES))
     test(`${name}, ${theme}: wide and at 360 px`, async ({ page, request }) => {
