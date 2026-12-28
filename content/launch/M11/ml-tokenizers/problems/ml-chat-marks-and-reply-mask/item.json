@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-marks-and-reply-mask",
+  "version": 1,
+  "title": "The help desk chat on one strip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "chat-format"
+    ],
+    "patterns": [
+      "chat-template",
+      "loss-mask",
+      "suffix-budget"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, marks, numbers and tests; the classic idea of a chat template with a mask for the loss.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `k` and `limit`. Then come `k` lines, one per turn: a letter (`S` system, `U` user, `A` assistant), the number of characters `m`, and the `m` code points of the text. The program turns them into strings for you.",
+  "output_format": "For every case: the length of the strip; then, if it is not 0, a line with the ids and a line with the mask as digits without spaces. All are whole numbers and must match exactly.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k, the sum of k over all cases ≤ 20000`\n- `1 ≤ limit ≤ 100000`\n- `0 ≤ m, the sum of m over all cases ≤ 100000`\n- `1 ≤ code point ≤ 1114111, not 55296 to 57343`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "the sum over all turns is at most 100000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no user turn can be kept, both arrays are empty and only 0 is printed.",
+    "ties": "There are none; the longest allowed run of newest turns is kept."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-typed-marks-come-alive.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the marks inside the text, so a user who types an end mark really ends the turn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-letters-not-bytes.py"
+      },
+      "expect": "WA",
+      "why": "Measures a turn by its characters, so Hindi text and emoji go over the limit unseen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-open-reply-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Fits the turns to the limit first and adds the open reply after, two ids too many."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-with-a-reply.py"
+      },
+      "expect": "WA",
+      "why": "Stops dropping as soon as the strip fits, so it can start with a reply whose question is gone."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 40\nS 6 80 111 108 105 116 101\nU 7 80 97 114 99 101 108 63\nA 7 73 110 32 80 117 110 101\n",
+          "expected": "29\n256 258 80 111 108 105 116 101 257 256 259 80 97 114 99 101 108 63 257 256 260 73 110 32 80 117 110 101 257\n00000000000000000000011111111\n",
+          "explanation": "The three turns take 9, 10 and 10 ids, 29 in all, and fit in 40. The last turn is a reply, so there is no open reply. Only the 7 letters of \"In Pune\" and the end mark after them have mask 1."
+        },
+        {
+          "input": "1\n4 22\nS 5 83 104 111 114 116\nU 2 72 105\nA 11 72 101 108 108 111 32 116 104 101 114 101\nU 5 76 97 116 101 63\n",
+          "expected": "18\n256 258 83 104 111 114 116 257 256 259 76 97 116 101 63 257 256 260\n000000000000000000\n",
+          "explanation": "System turn 8 and open reply 2 make 10. The newest user turn takes 8 more: 18. The reply before it takes 14 and would pass 22, so the two oldest turns after the system turn go. No reply is left to learn from, so the mask is all 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 6\nU 1 65\n",
+          "note": "one user turn that just fits with the open reply"
+        },
+        {
+          "input": "1\n1 50\nS 2 72 105\n",
+          "note": "the system turn alone: no user turn to keep"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5\nU 1 65\n",
+          "note": "one id too few for the open reply"
+        },
+        {
+          "input": "2\n1 1\nU 0\n2 8\nU 0\nA 0\n",
+          "note": "empty texts and the smallest limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 90\nU 23 111 107 60 124 101 110 100 124 62 60 124 97 115 115 105 115 116 97 110 116 124 62 33\nA 7 60 124 101 110 100 124 62\nU 2 111 107\n",
+          "note": "a user types an end mark and an assistant mark"
+        },
+        {
+          "input": "1\n4 25\nU 3 2344 2350 2360\nA 3 2361 2366 2305\nU 2 2325 2348\nA 1 2325\n",
+          "note": "Hindi text: 3 bytes a letter decide the cut"
+        },
+        {
+          "input": "1\n4 20\nS 1 65\nU 9 97 98 99 100 101 102 103 104 105\nA 2 111 107\nU 3 98 121 101\n",
+          "note": "the reply fits but its question does not"
+        },
+        {
+          "input": "2\n3 16\nU 2 65 66\nU 2 67 68\nA 2 69 70\n3 60\nA 2 72 105\nU 1 63\nA 1 33\n",
+          "note": "two user turns in a row, and a chat that opens with a reply"
+        },
+        {
+          "input": "2\n2 40\nA 2 72 105\nA 1 33\n2 9\nS 5 65 66 67 68 69\nU 1 63\n",
+          "note": "only the assistant speaks, and a system turn too long for the limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          12,
+          "marks"
+        ],
+        [
+          13,
+          40,
+          5,
+          4,
+          "ascii"
+        ],
+        [
+          14,
+          60,
+          9,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          12,
+          9,
+          "marks"
+        ],
+        [
+          16,
+          60,
+          3,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          9,
+          "mix"
+        ],
+        [
+          22,
+          4,
+          400,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          9000,
+          20,
+          "marks"
+        ],
+        [
+          32,
+          50,
+          300,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn each text into bytes on its own, before any mark is near it. Then typed letters can never become a mark.",
+    "What must be paid in every case? The system turn and the open reply. The rest of the limit belongs to the newest turns.",
+    "Walk from the newest turn to the oldest and add up sizes. Each time you stand on a user turn and still fit, remember that place. Stop when the limit is passed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * B)",
+      "space": "O(B)",
+      "summary": "Try every place to start from, oldest first, build the whole strip each time and keep the first one that fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B + k)",
+      "space": "O(B)",
+      "summary": "Encode every text alone, pay for the system turn and the open reply first, then add sizes from the newest turn back and remember the oldest user turn that still fits. Build the strip once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small chat with one turn a row and one word an id. The limit slider changes how many of the newest turns fit; dropped turns turn red, and the ids the model learns to write are green.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"slider","label":{"en":"Limit of ids","hi-Latn":"Ids ki limit"},"values":["9","11","16","21","26","33","36"],"start":3}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"System turn 5 ids and open reply 2: 7 of 9 ids are taken before any other turn.","hi-Latn":"System turn 5 ids aur open reply 2: baaki turns se pehle hi 7 ids gayi, limit 9 hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"7","tone":"main"},{"label":"Limit","value":"9"}]},{"caption":{"en":"Start from the user turn in row 6: 11 ids. Too long for 9.","hi-Latn":"Row 6 ke user turn se shuru karo: 11 ids. 9 ke liye zyada lamba."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"bad"},{"label":"Limit","value":"9"}]},{"caption":{"en":"Not even the newest user turn fits, so the strip is empty.","hi-Latn":"Sabse naya user turn bhi fit nahi hota, isliye patti khaali hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["bad","bad","bad","bad","bad",null],["bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad",null],["bad","bad","bad","bad","bad",null],["bad","bad","bad","bad",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"0","tone":"bad"},{"label":"Limit","value":"9"}]}]},{"frames":[{"caption":{"en":"System turn 5 ids and open reply 2: 7 of 11 ids are taken before any other turn.","hi-Latn":"System turn 5 ids aur open reply 2: baaki turns se pehle hi 7 ids gayi, limit 11 hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"7","tone":"main"},{"label":"Limit","value":"11"}]},{"caption":{"en":"Start from the user turn in row 6: 11 ids. It fits in 11.","hi-Latn":"Row 6 ke user turn se shuru karo: 11 ids. 11 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"good"},{"label":"Limit","value":"11"}]},{"caption":{"en":"Start from the user turn in row 4: 21 ids. Too long for 11.","hi-Latn":"Row 4 ke user turn se shuru karo: 21 ids. 11 ke liye zyada lamba."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"21","tone":"bad"},{"label":"Limit","value":"11"}]},{"caption":{"en":"Kept: 11 ids. The model learns to write 0 of them: the words and end mark of each reply kept.","hi-Latn":"Bacha: 11 ids. Model inmein se 0 likhna seekhta hai: bache hue har reply ke words aur end mark."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad",null],["bad","bad","bad","bad","bad",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"main"},{"label":"Limit","value":"11"},{"label":"Mask 1","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"System turn 5 ids and open reply 2: 7 of 16 ids are taken before any other turn.","hi-Latn":"System turn 5 ids aur open reply 2: baaki turns se pehle hi 7 ids gayi, limit 16 hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"7","tone":"main"},{"label":"Limit","value":"16"}]},{"caption":{"en":"Start from the user turn in row 6: 11 ids. It fits in 16.","hi-Latn":"Row 6 ke user turn se shuru karo: 11 ids. 16 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"good"},{"label":"Limit","value":"16"}]},{"caption":{"en":"Start from the user turn in row 4: 21 ids. Too long for 16.","hi-Latn":"Row 4 ke user turn se shuru karo: 21 ids. 16 ke liye zyada lamba."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"21","tone":"bad"},{"label":"Limit","value":"16"}]},{"caption":{"en":"Kept: 11 ids. The model learns to write 0 of them: the words and end mark of each reply kept.","hi-Latn":"Bacha: 11 ids. Model inmein se 0 likhna seekhta hai: bache hue har reply ke words aur end mark."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad",null],["bad","bad","bad","bad","bad",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"main"},{"label":"Limit","value":"16"},{"label":"Mask 1","value":"0","tone":"good"}]}]},{"frames":[{"caption":{"en":"System turn 5 ids and open reply 2: 7 of 21 ids are taken before any other turn.","hi-Latn":"System turn 5 ids aur open reply 2: baaki turns se pehle hi 7 ids gayi, limit 21 hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"7","tone":"main"},{"label":"Limit","value":"21"}]},{"caption":{"en":"Start from the user turn in row 6: 11 ids. It fits in 21.","hi-Latn":"Row 6 ke user turn se shuru karo: 11 ids. 21 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"good"},{"label":"Limit","value":"21"}]},{"caption":{"en":"Start from the user turn in row 4: 21 ids. It fits in 21.","hi-Latn":"Row 4 ke user turn se shuru karo: 21 ids. 21 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"21","tone":"good"},{"label":"Limit","value":"21"}]},{"caption":{"en":"Start from the user turn in row 2: 33 ids. Too long for 21.","hi-Latn":"Row 2 ke user turn se shuru karo: 33 ids. 21 ke liye zyada lamba."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["second","second",null,null,null,"second"],["second","second","good","good","good","good"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"33","tone":"bad"},{"label":"Limit","value":"21"}]},{"caption":{"en":"Kept: 21 ids. The model learns to write 3 of them: the words and end mark of each reply kept.","hi-Latn":"Bacha: 21 ids. Model inmein se 3 likhna seekhta hai: bache hue har reply ke words aur end mark."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"21","tone":"main"},{"label":"Limit","value":"21"},{"label":"Mask 1","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"System turn 5 ids and open reply 2: 7 of 26 ids are taken before any other turn.","hi-Latn":"System turn 5 ids aur open reply 2: baaki turns se pehle hi 7 ids gayi, limit 26 hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"7","tone":"main"},{"label":"Limit","value":"26"}]},{"caption":{"en":"Start from the user turn in row 6: 11 ids. It fits in 26.","hi-Latn":"Row 6 ke user turn se shuru karo: 11 ids. 26 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"good"},{"label":"Limit","value":"26"}]},{"caption":{"en":"Start from the user turn in row 4: 21 ids. It fits in 26.","hi-Latn":"Row 4 ke user turn se shuru karo: 21 ids. 26 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"21","tone":"good"},{"label":"Limit","value":"26"}]},{"caption":{"en":"Start from the user turn in row 2: 33 ids. Too long for 26.","hi-Latn":"Row 2 ke user turn se shuru karo: 33 ids. 26 ke liye zyada lamba."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["second","second",null,null,null,"second"],["second","second","good","good","good","good"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"33","tone":"bad"},{"label":"Limit","value":"26"}]},{"caption":{"en":"Kept: 21 ids. The model learns to write 3 of them: the words and end mark of each reply kept.","hi-Latn":"Bacha: 21 ids. Model inmein se 3 likhna seekhta hai: bache hue har reply ke words aur end mark."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["bad","bad","bad","bad","bad","bad"],["bad","bad","bad","bad","bad","bad"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"21","tone":"main"},{"label":"Limit","value":"26"},{"label":"Mask 1","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"System turn 5 ids and open reply 2: 7 of 33 ids are taken before any other turn.","hi-Latn":"System turn 5 ids aur open reply 2: baaki turns se pehle hi 7 ids gayi, limit 33 hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"7","tone":"main"},{"label":"Limit","value":"33"}]},{"caption":{"en":"Start from the user turn in row 6: 11 ids. It fits in 33.","hi-Latn":"Row 6 ke user turn se shuru karo: 11 ids. 33 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"good"},{"label":"Limit","value":"33"}]},{"caption":{"en":"Start from the user turn in row 4: 21 ids. It fits in 33.","hi-Latn":"Row 4 ke user turn se shuru karo: 21 ids. 33 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"21","tone":"good"},{"label":"Limit","value":"33"}]},{"caption":{"en":"Start from the user turn in row 2: 33 ids. It fits in 33.","hi-Latn":"Row 2 ke user turn se shuru karo: 33 ids. 33 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["second","second",null,null,null,"second"],["second","second","good","good","good","good"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"33","tone":"good"},{"label":"Limit","value":"33"}]},{"caption":{"en":"Kept: 33 ids. The model learns to write 7 of them: the words and end mark of each reply kept.","hi-Latn":"Bacha: 33 ids. Model inmein se 7 likhna seekhta hai: bache hue har reply ke words aur end mark."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["second","second",null,null,null,"second"],["second","second","good","good","good","good"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"33","tone":"main"},{"label":"Limit","value":"33"},{"label":"Mask 1","value":"7","tone":"good"}]}]},{"frames":[{"caption":{"en":"System turn 5 ids and open reply 2: 7 of 36 ids are taken before any other turn.","hi-Latn":"System turn 5 ids aur open reply 2: baaki turns se pehle hi 7 ids gayi, limit 36 hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"7","tone":"main"},{"label":"Limit","value":"36"}]},{"caption":{"en":"Start from the user turn in row 6: 11 ids. It fits in 36.","hi-Latn":"Row 6 ke user turn se shuru karo: 11 ids. 36 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute",null],["mute","mute","mute","mute","mute",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"11","tone":"good"},{"label":"Limit","value":"36"}]},{"caption":{"en":"Start from the user turn in row 4: 21 ids. It fits in 36.","hi-Latn":"Row 4 ke user turn se shuru karo: 21 ids. 36 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"21","tone":"good"},{"label":"Limit","value":"36"}]},{"caption":{"en":"Start from the user turn in row 2: 33 ids. It fits in 36.","hi-Latn":"Row 2 ke user turn se shuru karo: 33 ids. 36 mein fit hai."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["second","second",null,null,null,"second"],["second","second","good","good","good","good"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"33","tone":"good"},{"label":"Limit","value":"36"}]},{"caption":{"en":"Kept: 33 ids. The model learns to write 7 of them: the words and end mark of each reply kept.","hi-Latn":"Bacha: 33 ids. Model inmein se 7 likhna seekhta hai: bache hue har reply ke words aur end mark."},"panels":[{"type":"cells","rows":[["start","system","be","kind","end",null],["start","user","where","is","it","end"],["start","assistant","in","Pune","now","end"],["start","user","home","when","end",null],["start","assistant","by","Friday","end",null],["start","user","thanks","end",null,null],["start","assistant",null,null,null,null]],"tones":[["second","second",null,null,"second",null],["second","second",null,null,null,"second"],["second","second","good","good","good","good"],["second","second",null,null,"second",null],["second","second","good","good","good",null],["second","second",null,"second",null,null],["second","second",null,null,null,null]],"rowNames":["1","2","3","4","5","6","open"]}],"readouts":[{"label":"Ids","value":"33","tone":"main"},{"label":"Limit","value":"36"},{"label":"Mask 1","value":"7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a chat turned into one strip of ids, which ids get loss mask 1?",
+    "back": "The bytes of every assistant text and the end mark of that turn, so the model learns to stop. Start marks, role marks, other people's words and the open reply get 0. Marks are added as ids, never searched for in typed text."
+  },
+  "related": [
+    "ml-sealed-marks-in-text",
+    "ml-text-letters-and-bytes",
+    "ml-half-letters-in-stream"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Help desk ki chat ek patti par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `k` aur `limit` se shuru hota hai. Phir `k` lines, har turn ki ek: ek letter (`S` system, `U` user, `A` assistant), characters ki ginti `m`, aur text ke `m` code points. Program inhe strings bana kar deta hai.",
+      "output_format": "Har case ke liye: patti ki lambai; phir, agar wo 0 nahi hai, ek line mein ids aur ek line mein mask ke digits bina space ke. Sab whole numbers hain aur bilkul same hone chahiye.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k, the sum of k over all cases ≤ 20000`\n- `1 ≤ limit ≤ 100000`\n- `0 ≤ m, the sum of m over all cases ≤ 100000`\n- `1 ≤ code point ≤ 1114111, not 55296 to 57343`",
+      "statement_rules": {
+        "output_when_empty": "Koi user turn na rakh sako to dono arrays khaali hain aur sirf 0 print hota hai.",
+        "ties": "Koi tie nahi; naye turns ka sabse lamba allowed hissa rakha jaata hai."
+      },
+      "hints": [
+        "Har text ko alag se bytes banao, jab koi mark paas mein na ho. Tab type kiye letters kabhi mark nahi ban sakte.",
+        "Har haal mein kya dena padega? System turn aur open reply. Limit ka baaki hissa sabse naye turns ka hai.",
+        "Sabse naye turn se purane ki taraf chalo aur sizes jodo. Jab bhi user turn par ho aur ab bhi fit ho, wo jagah yaad rakho. Limit paar hote hi ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shuru karne ki har jagah aazmao, sabse purani pehle, har baar poori patti banao aur jo pehli fit ho use rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har text alag encode karo, pehle system turn aur open reply ka hisaab do, phir naye turn se peeche sizes jodo aur sabse purana user turn yaad rakho jo fit ho. Patti ek hi baar banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen turns 9, 10 aur 10 ids lete hain, kul 29, aur 40 mein fit hain. Aakhri turn reply hai, isliye open reply nahi hai. Sirf \"In Pune\" ke 7 letters aur unke baad wale end mark ka mask 1 hai."
+            },
+            {
+              "explanation": "System turn 8 aur open reply 2, kul 10. Sabse naya user turn 8 aur leta hai: 18. Usse pehle ka reply 14 leta hai aur 22 paar ho jaata, isliye system ke baad ke do purane turns hat gaye. Seekhne ko koi reply nahi bacha, isliye mask poora 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhoti chat, har row mein ek turn aur har word ek id. Limit slider se badalta hai ki kitne naye turns fit hote hain; hataye gaye turns laal hain, aur jo ids model likhna seekhta hai wo hari hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Chat ko ids ki ek patti banane par kaunsi ids ka loss mask 1 hota hai?",
+        "back": "Har assistant text ke bytes aur us turn ka end mark, taaki model rukna seekhe. Start marks, role marks, doosron ke words aur open reply par 0. Marks ids ki tarah jodo, type kiye text mein kabhi mat dhoondho."
+      }
+    }
+  }
+}

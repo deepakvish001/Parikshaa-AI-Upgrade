@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-long-text-merge-queue",
+  "version": 1,
+  "title": "The ledger roll that takes all night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "tokenizers",
+      "bpe"
+    ],
+    "patterns": [
+      "heap",
+      "linked-list",
+      "lazy-deletion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of byte pair encoding of a long text with a priority queue.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Tokenizers",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `m` and `base`, a line with the `n` symbols, and then `m` lines with `left[r]` and `right[r]`, rank 0 first.",
+  "output_format": "For every case two lines: the length of the final row, and the row. All are whole numbers and must match exactly.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 100000`\n- `0 ≤ m, the sum of m over all cases ≤ 20000`\n- `1 ≤ base ≤ 1000`\n- `0 ≤ left[r], right[r] < base + r`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The roll always has at least one symbol; with no rules it comes back as it is.",
+    "ties": "Places of the same pair are joined from left to right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-entries-believed.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that both places are alive, not that the pair is still the one the entry was made for."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swallowed-place-still-alive.py"
+      },
+      "expect": "WA",
+      "why": "Never marks the right-hand symbol as gone inside the loop, so an old entry can join it a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-looks-right.py"
+      },
+      "expect": "WA",
+      "why": "After a join it adds the new pair on the right but forgets the one with the symbol on the left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rightmost-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last place first among equal ranks, so a run of three equal symbols is joined at the wrong end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 3 4\n0 1 2 3 0 1 2\n1 2\n4 3\n5 4\n",
+          "expected": "4\n0 5 0 4\n",
+          "explanation": "Symbols 4, 5 and 6 are the results of ranks 0, 1 and 2. Rank 0 joins 1 2 in two places: 0 4 3 0 4. Rank 1 joins 4 3: 0 5 0 4. Rank 2 would need 5 4, which never stands together, so 4 symbols are left."
+        },
+        {
+          "input": "2\n4 2 3\n0 1 2 1\n2 1\n0 1\n3 0 2\n1 0 1\n",
+          "expected": "2\n4 3\n3\n1 0 1\n",
+          "explanation": "In case 1 rank 0 joins 2 1 at the right end first and gives 0 1 3; then rank 1 joins 0 1, and 4 3 is left. In case 2 there are no rules and the row stays as it is."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1\n0\n",
+          "note": "one symbol, no rules"
+        },
+        {
+          "input": "1\n2 1 2\n1 0\n1 0\n",
+          "note": "two symbols that are joined"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1000\n999 0 999 0\n999 0\n1000 1000\n",
+          "note": "the largest base and symbols at its ends"
+        },
+        {
+          "input": "1\n5 3 3\n0 1 0 1 0\n2 2\n1 1\n3 3\n",
+          "note": "a table that never fits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 1 1\n0 0 0\n0 0\n7 2 1\n0 0 0 0 0 0 0\n0 0\n1 0\n7 2 1\n0 0 0 0 0 0 0\n0 0\n0 1\n8 3 1\n0 0 0 0 0 0 0 0\n0 0\n1 1\n2 2\n",
+          "note": "runs of equal symbols, odd and even"
+        },
+        {
+          "input": "1\n4 3 4\n0 1 2 3\n2 3\n1 4\n0 5\n",
+          "note": "a rule needs the symbol on the left of the new one"
+        },
+        {
+          "input": "2\n4 3 4\n0 1 2 3\n1 2\n0 1\n2 3\n5 4 4\n0 1 2 3 3\n1 2\n0 1\n2 3\n4 3\n",
+          "note": "old entries: a lower rank takes one side away"
+        },
+        {
+          "input": "2\n3 2 2\n0 1 1\n0 1\n1 1\n6 3 2\n0 1 1 0 1 1\n0 1\n1 1\n2 3\n",
+          "note": "the swallowed symbol is the left half of a waiting pair"
+        },
+        {
+          "input": "1\n6 4 3\n0 1 0 1 2 2\n2 2\n0 1\n4 4\n5 3\n",
+          "note": "a rule of high rank opens the way for one listed after it only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          12,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          20,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          25,
+          6,
+          1,
+          "double"
+        ],
+        [
+          14,
+          60,
+          20,
+          8,
+          3,
+          "chain"
+        ],
+        [
+          15,
+          60,
+          40,
+          20,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          30,
+          25,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          20000,
+          50,
+          "mix"
+        ],
+        [
+          22,
+          40,
+          2400,
+          480,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100000,
+          16,
+          1,
+          "double"
+        ],
+        [
+          32,
+          1,
+          100000,
+          20000,
+          1000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When two symbols are joined, which neighbouring pairs of the row become different? All the others were already known.",
+    "Keep the known pairs in something that hands out the lowest rank first, and the leftmost place among equals. Do not move the row when it shrinks: let each place remember its next and its previous living place.",
+    "A join makes some waiting entries false. Do not search for them. When an entry comes out, look at the row: is that place still alive, and does its pair still have this rank? If not, throw the entry away."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * rules used)",
+      "space": "O(n + m)",
+      "summary": "Do what the office does: read the whole row for the lowest rank, join all its places, and read it again."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log n)",
+      "space": "O(n + m)",
+      "summary": "Keep every pair of the table that stands in the row in a heap by rank and place, link each place to its living neighbours, and after a join add only the two new pairs; false entries are thrown away when they come out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Symbols as beads on a string; the number between two beads is the rank of that pair. Each step joins the lowest rank and lights up the only pairs that changed, while a counter shows how many pairs a full reading would look at.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"roll","kind":"choice","label":{"en":"Roll","hi-Latn":"Roll"},"values":["post at post","sorted roses","a run of a"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"At the start all 9 pairs are looked up once. 5 of them have a rank; - means not in the table.","hi-Latn":"Shuru mein saare 9 pairs ek baar dekhe jaate hain. 5 ki rank hai; - matlab table mein nahi."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"p","tone":"mute"},{"id":"1","x":0.1422,"y":0.5,"text":"o","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"s","tone":"mute"},{"id":"3","x":0.3467,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"p","tone":"mute"},{"id":"7","x":0.7556,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"s","tone":"mute"},{"id":"9","x":0.96,"y":0.5,"text":"t","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"1","tone":"mute"},{"from":"1","to":"2","text":"-","tone":"mute"},{"from":"2","to":"3","text":"0","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"1","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"9","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"9","tone":"bad"},{"label":"Pairs that are new","value":"9","tone":"good"}]},{"caption":{"en":"The lowest rank is 0: join s and t.","hi-Latn":"Sabse kam rank 0 hai: s aur t ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"p","tone":"mute"},{"id":"1","x":0.1422,"y":0.5,"text":"o","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"s","tone":"main"},{"id":"3","x":0.3467,"y":0.5,"text":"t","tone":"main"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"p","tone":"mute"},{"id":"7","x":0.7556,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"s","tone":"mute"},{"id":"9","x":0.96,"y":0.5,"text":"t","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"1","tone":"mute"},{"from":"1","to":"2","text":"-","tone":"mute"},{"from":"2","to":"3","text":"0","tone":"main"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"1","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"9","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"9","tone":"bad"},{"label":"Pairs that are new","value":"9","tone":"good"}]},{"caption":{"en":"st is one symbol now. New pairs around it: 2. The row has 8 pairs in all.","hi-Latn":"st ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 8 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"p","tone":"mute"},{"id":"1","x":0.1422,"y":0.5,"text":"o","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"good"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"p","tone":"mute"},{"id":"7","x":0.7556,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"s","tone":"mute"},{"id":"9","x":0.96,"y":0.5,"text":"t","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"1","tone":"mute"},{"from":"1","to":"2","text":"-","tone":"second"},{"from":"2","to":"4","text":"-","tone":"second"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"1","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"9","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"17","tone":"bad"},{"label":"Pairs that are new","value":"11","tone":"good"}]},{"caption":{"en":"The lowest rank is 0: join s and t.","hi-Latn":"Sabse kam rank 0 hai: s aur t ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"p","tone":"mute"},{"id":"1","x":0.1422,"y":0.5,"text":"o","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"p","tone":"mute"},{"id":"7","x":0.7556,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"s","tone":"main"},{"id":"9","x":0.96,"y":0.5,"text":"t","tone":"main"}],"edges":[{"from":"0","to":"1","text":"1","tone":"mute"},{"from":"1","to":"2","text":"-","tone":"mute"},{"from":"2","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"1","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"9","text":"0","tone":"main"}]}],"readouts":[{"label":"Pairs read, full row","value":"17","tone":"bad"},{"label":"Pairs that are new","value":"11","tone":"good"}]},{"caption":{"en":"st is one symbol now. New pairs around it: 1. The row has 7 pairs in all.","hi-Latn":"st ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 7 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"p","tone":"mute"},{"id":"1","x":0.1422,"y":0.5,"text":"o","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"p","tone":"mute"},{"id":"7","x":0.7556,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"good"}],"edges":[{"from":"0","to":"1","text":"1","tone":"mute"},{"from":"1","to":"2","text":"-","tone":"mute"},{"from":"2","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"1","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"second"}]}],"readouts":[{"label":"Pairs read, full row","value":"24","tone":"bad"},{"label":"Pairs that are new","value":"12","tone":"good"}]},{"caption":{"en":"The lowest rank is 1: join p and o.","hi-Latn":"Sabse kam rank 1 hai: p aur o ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"p","tone":"main"},{"id":"1","x":0.1422,"y":0.5,"text":"o","tone":"main"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"p","tone":"mute"},{"id":"7","x":0.7556,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"1","tone":"main"},{"from":"1","to":"2","text":"-","tone":"mute"},{"from":"2","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"1","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"24","tone":"bad"},{"label":"Pairs that are new","value":"12","tone":"good"}]},{"caption":{"en":"po is one symbol now. New pairs around it: 1. The row has 6 pairs in all.","hi-Latn":"po ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 6 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"po","tone":"good"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"p","tone":"mute"},{"id":"7","x":0.7556,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"3","tone":"second"},{"from":"2","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"1","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"30","tone":"bad"},{"label":"Pairs that are new","value":"13","tone":"good"}]},{"caption":{"en":"The lowest rank is 1: join p and o.","hi-Latn":"Sabse kam rank 1 hai: p aur o ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"po","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"p","tone":"main"},{"id":"7","x":0.7556,"y":0.5,"text":"o","tone":"main"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"3","tone":"mute"},{"from":"2","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"1","tone":"main"},{"from":"7","to":"8","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"30","tone":"bad"},{"label":"Pairs that are new","value":"13","tone":"good"}]},{"caption":{"en":"po is one symbol now. New pairs around it: 2. The row has 5 pairs in all.","hi-Latn":"po ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 5 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"po","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"mute"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"po","tone":"good"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"3","tone":"mute"},{"from":"2","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"second"},{"from":"6","to":"8","text":"3","tone":"second"}]}],"readouts":[{"label":"Pairs read, full row","value":"35","tone":"bad"},{"label":"Pairs that are new","value":"15","tone":"good"}]},{"caption":{"en":"The lowest rank is 2: join a and t.","hi-Latn":"Sabse kam rank 2 hai: a aur t ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"po","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"a","tone":"main"},{"id":"5","x":0.5511,"y":0.5,"text":"t","tone":"main"},{"id":"6","x":0.6533,"y":0.5,"text":"po","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"3","tone":"mute"},{"from":"2","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"main"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"8","text":"3","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"35","tone":"bad"},{"label":"Pairs that are new","value":"15","tone":"good"}]},{"caption":{"en":"at is one symbol now. New pairs around it: 2. The row has 4 pairs in all.","hi-Latn":"at ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 4 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"po","tone":"mute"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"at","tone":"good"},{"id":"6","x":0.6533,"y":0.5,"text":"po","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"3","tone":"mute"},{"from":"2","to":"4","text":"-","tone":"second"},{"from":"4","to":"6","text":"-","tone":"second"},{"from":"6","to":"8","text":"3","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"39","tone":"bad"},{"label":"Pairs that are new","value":"17","tone":"good"}]},{"caption":{"en":"The lowest rank is 3: join po and st.","hi-Latn":"Sabse kam rank 3 hai: po aur st ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"po","tone":"main"},{"id":"2","x":0.2444,"y":0.5,"text":"st","tone":"main"},{"id":"4","x":0.4489,"y":0.5,"text":"at","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"po","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"3","tone":"main"},{"from":"2","to":"4","text":"-","tone":"mute"},{"from":"4","to":"6","text":"-","tone":"mute"},{"from":"6","to":"8","text":"3","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"39","tone":"bad"},{"label":"Pairs that are new","value":"17","tone":"good"}]},{"caption":{"en":"post is one symbol now. New pairs around it: 1. The row has 3 pairs in all.","hi-Latn":"post ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 3 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"post","tone":"good"},{"id":"4","x":0.4489,"y":0.5,"text":"at","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"po","tone":"mute"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"mute"}],"edges":[{"from":"0","to":"4","text":"4","tone":"second"},{"from":"4","to":"6","text":"-","tone":"mute"},{"from":"6","to":"8","text":"3","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"42","tone":"bad"},{"label":"Pairs that are new","value":"18","tone":"good"}]},{"caption":{"en":"The lowest rank is 3: join po and st.","hi-Latn":"Sabse kam rank 3 hai: po aur st ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"post","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"at","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"po","tone":"main"},{"id":"8","x":0.8578,"y":0.5,"text":"st","tone":"main"}],"edges":[{"from":"0","to":"4","text":"4","tone":"mute"},{"from":"4","to":"6","text":"-","tone":"mute"},{"from":"6","to":"8","text":"3","tone":"main"}]}],"readouts":[{"label":"Pairs read, full row","value":"42","tone":"bad"},{"label":"Pairs that are new","value":"18","tone":"good"}]},{"caption":{"en":"post is one symbol now. New pairs around it: 1. The row has 2 pairs in all.","hi-Latn":"post ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 2 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"post","tone":"mute"},{"id":"4","x":0.4489,"y":0.5,"text":"at","tone":"mute"},{"id":"6","x":0.6533,"y":0.5,"text":"post","tone":"good"}],"edges":[{"from":"0","to":"4","text":"4","tone":"mute"},{"from":"4","to":"6","text":"-","tone":"second"}]}],"readouts":[{"label":"Pairs read, full row","value":"44","tone":"bad"},{"label":"Pairs that are new","value":"19","tone":"good"}]},{"caption":{"en":"The lowest rank is 4: join post and at.","hi-Latn":"Sabse kam rank 4 hai: post aur at ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"post","tone":"main"},{"id":"4","x":0.4489,"y":0.5,"text":"at","tone":"main"},{"id":"6","x":0.6533,"y":0.5,"text":"post","tone":"mute"}],"edges":[{"from":"0","to":"4","text":"4","tone":"main"},{"from":"4","to":"6","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"44","tone":"bad"},{"label":"Pairs that are new","value":"19","tone":"good"}]},{"caption":{"en":"postat is one symbol now. New pairs around it: 1. The row has 1 pairs in all.","hi-Latn":"postat ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 1 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"postat","tone":"good"},{"id":"6","x":0.6533,"y":0.5,"text":"post","tone":"mute"}],"edges":[{"from":"0","to":"6","text":"-","tone":"second"}]}],"readouts":[{"label":"Pairs read, full row","value":"45","tone":"bad"},{"label":"Pairs that are new","value":"20","tone":"good"}]},{"caption":{"en":"No pair has a rank any more: 10 symbols became 2.","hi-Latn":"Ab kisi pair ki rank nahi hai: 10 symbols se 2 bache."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"postat","tone":"good"},{"id":"6","x":0.6533,"y":0.5,"text":"post","tone":"good"}],"edges":[{"from":"0","to":"6","text":"-","tone":"main"}]}],"readouts":[{"label":"Pairs read, full row","value":"45","tone":"bad"},{"label":"Pairs that are new","value":"20","tone":"good"}]}]},{"frames":[{"caption":{"en":"At the start all 10 pairs are looked up once. 4 of them have a rank; - means not in the table.","hi-Latn":"Shuru mein saare 10 pairs ek baar dekhe jaate hain. 4 ki rank hai; - matlab table mein nahi."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"s","tone":"mute"},{"id":"1","x":0.132,"y":0.5,"text":"o","tone":"mute"},{"id":"2","x":0.224,"y":0.5,"text":"r","tone":"mute"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"e","tone":"mute"},{"id":"5","x":0.5,"y":0.5,"text":"d","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"s","tone":"mute"},{"id":"9","x":0.868,"y":0.5,"text":"e","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"-","tone":"mute"},{"from":"1","to":"2","text":"1","tone":"mute"},{"from":"2","to":"3","text":"-","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"9","text":"0","tone":"mute"},{"from":"9","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"10","tone":"bad"},{"label":"Pairs that are new","value":"10","tone":"good"}]},{"caption":{"en":"The lowest rank is 0: join s and e.","hi-Latn":"Sabse kam rank 0 hai: s aur e ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"s","tone":"mute"},{"id":"1","x":0.132,"y":0.5,"text":"o","tone":"mute"},{"id":"2","x":0.224,"y":0.5,"text":"r","tone":"mute"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"e","tone":"mute"},{"id":"5","x":0.5,"y":0.5,"text":"d","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"s","tone":"main"},{"id":"9","x":0.868,"y":0.5,"text":"e","tone":"main"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"-","tone":"mute"},{"from":"1","to":"2","text":"1","tone":"mute"},{"from":"2","to":"3","text":"-","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"9","text":"0","tone":"main"},{"from":"9","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"10","tone":"bad"},{"label":"Pairs that are new","value":"10","tone":"good"}]},{"caption":{"en":"se is one symbol now. New pairs around it: 2. The row has 9 pairs in all.","hi-Latn":"se ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 9 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"s","tone":"mute"},{"id":"1","x":0.132,"y":0.5,"text":"o","tone":"mute"},{"id":"2","x":0.224,"y":0.5,"text":"r","tone":"mute"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"e","tone":"mute"},{"id":"5","x":0.5,"y":0.5,"text":"d","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"good"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"-","tone":"mute"},{"from":"1","to":"2","text":"1","tone":"mute"},{"from":"2","to":"3","text":"-","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"second"},{"from":"8","to":"10","text":"-","tone":"second"}]}],"readouts":[{"label":"Pairs read, full row","value":"19","tone":"bad"},{"label":"Pairs that are new","value":"12","tone":"good"}]},{"caption":{"en":"The lowest rank is 1: join o and r.","hi-Latn":"Sabse kam rank 1 hai: o aur r ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"s","tone":"mute"},{"id":"1","x":0.132,"y":0.5,"text":"o","tone":"main"},{"id":"2","x":0.224,"y":0.5,"text":"r","tone":"main"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"e","tone":"mute"},{"id":"5","x":0.5,"y":0.5,"text":"d","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"-","tone":"mute"},{"from":"1","to":"2","text":"1","tone":"main"},{"from":"2","to":"3","text":"-","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"19","tone":"bad"},{"label":"Pairs that are new","value":"12","tone":"good"}]},{"caption":{"en":"or is one symbol now. New pairs around it: 2. The row has 8 pairs in all.","hi-Latn":"or ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 8 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"s","tone":"mute"},{"id":"1","x":0.132,"y":0.5,"text":"or","tone":"good"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"e","tone":"mute"},{"id":"5","x":0.5,"y":0.5,"text":"d","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"3","tone":"second"},{"from":"1","to":"3","text":"-","tone":"second"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"mute"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"27","tone":"bad"},{"label":"Pairs that are new","value":"14","tone":"good"}]},{"caption":{"en":"The lowest rank is 2: join e and d.","hi-Latn":"Sabse kam rank 2 hai: e aur d ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"s","tone":"mute"},{"id":"1","x":0.132,"y":0.5,"text":"or","tone":"mute"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"e","tone":"main"},{"id":"5","x":0.5,"y":0.5,"text":"d","tone":"main"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"3","tone":"mute"},{"from":"1","to":"3","text":"-","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"2","tone":"main"},{"from":"5","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"27","tone":"bad"},{"label":"Pairs that are new","value":"14","tone":"good"}]},{"caption":{"en":"ed is one symbol now. New pairs around it: 2. The row has 7 pairs in all.","hi-Latn":"ed ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 7 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"s","tone":"mute"},{"id":"1","x":0.132,"y":0.5,"text":"or","tone":"mute"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"ed","tone":"good"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"3","tone":"mute"},{"from":"1","to":"3","text":"-","tone":"mute"},{"from":"3","to":"4","text":"4","tone":"second"},{"from":"4","to":"6","text":"-","tone":"second"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"34","tone":"bad"},{"label":"Pairs that are new","value":"16","tone":"good"}]},{"caption":{"en":"The lowest rank is 3: join s and or.","hi-Latn":"Sabse kam rank 3 hai: s aur or ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"s","tone":"main"},{"id":"1","x":0.132,"y":0.5,"text":"or","tone":"main"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"ed","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"3","tone":"main"},{"from":"1","to":"3","text":"-","tone":"mute"},{"from":"3","to":"4","text":"4","tone":"mute"},{"from":"4","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"34","tone":"bad"},{"label":"Pairs that are new","value":"16","tone":"good"}]},{"caption":{"en":"sor is one symbol now. New pairs around it: 1. The row has 6 pairs in all.","hi-Latn":"sor ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 6 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sor","tone":"good"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"mute"},{"id":"4","x":0.408,"y":0.5,"text":"ed","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"3","text":"-","tone":"second"},{"from":"3","to":"4","text":"4","tone":"mute"},{"from":"4","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"40","tone":"bad"},{"label":"Pairs that are new","value":"17","tone":"good"}]},{"caption":{"en":"The lowest rank is 4: join t and ed.","hi-Latn":"Sabse kam rank 4 hai: t aur ed ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sor","tone":"mute"},{"id":"3","x":0.316,"y":0.5,"text":"t","tone":"main"},{"id":"4","x":0.408,"y":0.5,"text":"ed","tone":"main"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"3","text":"-","tone":"mute"},{"from":"3","to":"4","text":"4","tone":"main"},{"from":"4","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"40","tone":"bad"},{"label":"Pairs that are new","value":"17","tone":"good"}]},{"caption":{"en":"ted is one symbol now. New pairs around it: 2. The row has 5 pairs in all.","hi-Latn":"ted ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 5 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sor","tone":"mute"},{"id":"3","x":0.316,"y":0.5,"text":"ted","tone":"good"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"3","text":"5","tone":"second"},{"from":"3","to":"6","text":"-","tone":"second"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"45","tone":"bad"},{"label":"Pairs that are new","value":"19","tone":"good"}]},{"caption":{"en":"The lowest rank is 5: join sor and ted.","hi-Latn":"Sabse kam rank 5 hai: sor aur ted ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sor","tone":"main"},{"id":"3","x":0.316,"y":0.5,"text":"ted","tone":"main"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"3","text":"5","tone":"main"},{"from":"3","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"45","tone":"bad"},{"label":"Pairs that are new","value":"19","tone":"good"}]},{"caption":{"en":"sorted is one symbol now. New pairs around it: 1. The row has 4 pairs in all.","hi-Latn":"sorted ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 4 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sorted","tone":"good"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"mute"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"mute"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"6","text":"-","tone":"second"},{"from":"6","to":"7","text":"6","tone":"mute"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"49","tone":"bad"},{"label":"Pairs that are new","value":"20","tone":"good"}]},{"caption":{"en":"The lowest rank is 6: join r and o.","hi-Latn":"Sabse kam rank 6 hai: r aur o ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sorted","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"r","tone":"main"},{"id":"7","x":0.684,"y":0.5,"text":"o","tone":"main"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"6","text":"-","tone":"mute"},{"from":"6","to":"7","text":"6","tone":"main"},{"from":"7","to":"8","text":"-","tone":"mute"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"49","tone":"bad"},{"label":"Pairs that are new","value":"20","tone":"good"}]},{"caption":{"en":"ro is one symbol now. New pairs around it: 2. The row has 3 pairs in all.","hi-Latn":"ro ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 3 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sorted","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"ro","tone":"good"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"mute"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"6","text":"-","tone":"second"},{"from":"6","to":"8","text":"7","tone":"second"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"52","tone":"bad"},{"label":"Pairs that are new","value":"22","tone":"good"}]},{"caption":{"en":"The lowest rank is 7: join ro and se.","hi-Latn":"Sabse kam rank 7 hai: ro aur se ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sorted","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"ro","tone":"main"},{"id":"8","x":0.776,"y":0.5,"text":"se","tone":"main"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"6","text":"-","tone":"mute"},{"from":"6","to":"8","text":"7","tone":"main"},{"from":"8","to":"10","text":"-","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"52","tone":"bad"},{"label":"Pairs that are new","value":"22","tone":"good"}]},{"caption":{"en":"rose is one symbol now. New pairs around it: 2. The row has 2 pairs in all.","hi-Latn":"rose ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 2 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sorted","tone":"mute"},{"id":"6","x":0.592,"y":0.5,"text":"rose","tone":"good"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"mute"}],"edges":[{"from":"0","to":"6","text":"-","tone":"second"},{"from":"6","to":"10","text":"-","tone":"second"}]}],"readouts":[{"label":"Pairs read, full row","value":"54","tone":"bad"},{"label":"Pairs that are new","value":"24","tone":"good"}]},{"caption":{"en":"No pair has a rank any more: 11 symbols became 3.","hi-Latn":"Ab kisi pair ki rank nahi hai: 11 symbols se 3 bache."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"sorted","tone":"good"},{"id":"6","x":0.592,"y":0.5,"text":"rose","tone":"good"},{"id":"10","x":0.96,"y":0.5,"text":"s","tone":"good"}],"edges":[{"from":"0","to":"6","text":"-","tone":"main"},{"from":"6","to":"10","text":"-","tone":"main"}]}],"readouts":[{"label":"Pairs read, full row","value":"54","tone":"bad"},{"label":"Pairs that are new","value":"24","tone":"good"}]}]},{"frames":[{"caption":{"en":"At the start all 7 pairs are looked up once. 5 of them have a rank; - means not in the table.","hi-Latn":"Shuru mein saare 7 pairs ek baar dekhe jaate hain. 5 ki rank hai; - matlab table mein nahi."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"a","tone":"mute"},{"id":"1","x":0.1714,"y":0.5,"text":"a","tone":"mute"},{"id":"2","x":0.3029,"y":0.5,"text":"a","tone":"mute"},{"id":"3","x":0.4343,"y":0.5,"text":"a","tone":"mute"},{"id":"4","x":0.5657,"y":0.5,"text":"b","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"a","tone":"mute"},{"id":"6","x":0.8286,"y":0.5,"text":"a","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"0","tone":"mute"},{"from":"1","to":"2","text":"0","tone":"mute"},{"from":"2","to":"3","text":"0","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"-","tone":"mute"},{"from":"5","to":"6","text":"0","tone":"mute"},{"from":"6","to":"7","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"7","tone":"bad"},{"label":"Pairs that are new","value":"7","tone":"good"}]},{"caption":{"en":"The lowest rank is 0: join a and a.","hi-Latn":"Sabse kam rank 0 hai: a aur a ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"a","tone":"main"},{"id":"1","x":0.1714,"y":0.5,"text":"a","tone":"main"},{"id":"2","x":0.3029,"y":0.5,"text":"a","tone":"mute"},{"id":"3","x":0.4343,"y":0.5,"text":"a","tone":"mute"},{"id":"4","x":0.5657,"y":0.5,"text":"b","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"a","tone":"mute"},{"id":"6","x":0.8286,"y":0.5,"text":"a","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"1","text":"0","tone":"main"},{"from":"1","to":"2","text":"0","tone":"mute"},{"from":"2","to":"3","text":"0","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"-","tone":"mute"},{"from":"5","to":"6","text":"0","tone":"mute"},{"from":"6","to":"7","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"7","tone":"bad"},{"label":"Pairs that are new","value":"7","tone":"good"}]},{"caption":{"en":"aa is one symbol now. New pairs around it: 1. The row has 6 pairs in all.","hi-Latn":"aa ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 6 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aa","tone":"good"},{"id":"2","x":0.3029,"y":0.5,"text":"a","tone":"mute"},{"id":"3","x":0.4343,"y":0.5,"text":"a","tone":"mute"},{"id":"4","x":0.5657,"y":0.5,"text":"b","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"a","tone":"mute"},{"id":"6","x":0.8286,"y":0.5,"text":"a","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"3","tone":"second"},{"from":"2","to":"3","text":"0","tone":"mute"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"-","tone":"mute"},{"from":"5","to":"6","text":"0","tone":"mute"},{"from":"6","to":"7","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"13","tone":"bad"},{"label":"Pairs that are new","value":"8","tone":"good"}]},{"caption":{"en":"The lowest rank is 0: join a and a.","hi-Latn":"Sabse kam rank 0 hai: a aur a ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aa","tone":"mute"},{"id":"2","x":0.3029,"y":0.5,"text":"a","tone":"main"},{"id":"3","x":0.4343,"y":0.5,"text":"a","tone":"main"},{"id":"4","x":0.5657,"y":0.5,"text":"b","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"a","tone":"mute"},{"id":"6","x":0.8286,"y":0.5,"text":"a","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"3","tone":"mute"},{"from":"2","to":"3","text":"0","tone":"main"},{"from":"3","to":"4","text":"-","tone":"mute"},{"from":"4","to":"5","text":"-","tone":"mute"},{"from":"5","to":"6","text":"0","tone":"mute"},{"from":"6","to":"7","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"13","tone":"bad"},{"label":"Pairs that are new","value":"8","tone":"good"}]},{"caption":{"en":"aa is one symbol now. New pairs around it: 2. The row has 5 pairs in all.","hi-Latn":"aa ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 5 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aa","tone":"mute"},{"id":"2","x":0.3029,"y":0.5,"text":"aa","tone":"good"},{"id":"4","x":0.5657,"y":0.5,"text":"b","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"a","tone":"mute"},{"id":"6","x":0.8286,"y":0.5,"text":"a","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"-","tone":"second"},{"from":"2","to":"4","text":"1","tone":"second"},{"from":"4","to":"5","text":"-","tone":"mute"},{"from":"5","to":"6","text":"0","tone":"mute"},{"from":"6","to":"7","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"18","tone":"bad"},{"label":"Pairs that are new","value":"10","tone":"good"}]},{"caption":{"en":"The lowest rank is 0: join a and a.","hi-Latn":"Sabse kam rank 0 hai: a aur a ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aa","tone":"mute"},{"id":"2","x":0.3029,"y":0.5,"text":"aa","tone":"mute"},{"id":"4","x":0.5657,"y":0.5,"text":"b","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"a","tone":"main"},{"id":"6","x":0.8286,"y":0.5,"text":"a","tone":"main"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"-","tone":"mute"},{"from":"2","to":"4","text":"1","tone":"mute"},{"from":"4","to":"5","text":"-","tone":"mute"},{"from":"5","to":"6","text":"0","tone":"main"},{"from":"6","to":"7","text":"0","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"18","tone":"bad"},{"label":"Pairs that are new","value":"10","tone":"good"}]},{"caption":{"en":"aa is one symbol now. New pairs around it: 2. The row has 4 pairs in all.","hi-Latn":"aa ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 4 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aa","tone":"mute"},{"id":"2","x":0.3029,"y":0.5,"text":"aa","tone":"mute"},{"id":"4","x":0.5657,"y":0.5,"text":"b","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"aa","tone":"good"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"-","tone":"mute"},{"from":"2","to":"4","text":"1","tone":"mute"},{"from":"4","to":"5","text":"-","tone":"second"},{"from":"5","to":"7","text":"3","tone":"second"}]}],"readouts":[{"label":"Pairs read, full row","value":"22","tone":"bad"},{"label":"Pairs that are new","value":"12","tone":"good"}]},{"caption":{"en":"The lowest rank is 1: join aa and b.","hi-Latn":"Sabse kam rank 1 hai: aa aur b ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aa","tone":"mute"},{"id":"2","x":0.3029,"y":0.5,"text":"aa","tone":"main"},{"id":"4","x":0.5657,"y":0.5,"text":"b","tone":"main"},{"id":"5","x":0.6971,"y":0.5,"text":"aa","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"-","tone":"mute"},{"from":"2","to":"4","text":"1","tone":"main"},{"from":"4","to":"5","text":"-","tone":"mute"},{"from":"5","to":"7","text":"3","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"22","tone":"bad"},{"label":"Pairs that are new","value":"12","tone":"good"}]},{"caption":{"en":"aab is one symbol now. New pairs around it: 2. The row has 3 pairs in all.","hi-Latn":"aab ab ek symbol hai. Uske aas paas naye pairs: 2. Row mein kul 3 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aa","tone":"mute"},{"id":"2","x":0.3029,"y":0.5,"text":"aab","tone":"good"},{"id":"5","x":0.6971,"y":0.5,"text":"aa","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"2","tone":"second"},{"from":"2","to":"5","text":"-","tone":"second"},{"from":"5","to":"7","text":"3","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"25","tone":"bad"},{"label":"Pairs that are new","value":"14","tone":"good"}]},{"caption":{"en":"The lowest rank is 2: join aa and aab.","hi-Latn":"Sabse kam rank 2 hai: aa aur aab ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aa","tone":"main"},{"id":"2","x":0.3029,"y":0.5,"text":"aab","tone":"main"},{"id":"5","x":0.6971,"y":0.5,"text":"aa","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"2","text":"2","tone":"main"},{"from":"2","to":"5","text":"-","tone":"mute"},{"from":"5","to":"7","text":"3","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"25","tone":"bad"},{"label":"Pairs that are new","value":"14","tone":"good"}]},{"caption":{"en":"aaaab is one symbol now. New pairs around it: 1. The row has 2 pairs in all.","hi-Latn":"aaaab ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 2 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aaaab","tone":"good"},{"id":"5","x":0.6971,"y":0.5,"text":"aa","tone":"mute"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"mute"}],"edges":[{"from":"0","to":"5","text":"-","tone":"second"},{"from":"5","to":"7","text":"3","tone":"mute"}]}],"readouts":[{"label":"Pairs read, full row","value":"27","tone":"bad"},{"label":"Pairs that are new","value":"15","tone":"good"}]},{"caption":{"en":"The lowest rank is 3: join aa and a.","hi-Latn":"Sabse kam rank 3 hai: aa aur a ko jodo."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aaaab","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"aa","tone":"main"},{"id":"7","x":0.96,"y":0.5,"text":"a","tone":"main"}],"edges":[{"from":"0","to":"5","text":"-","tone":"mute"},{"from":"5","to":"7","text":"3","tone":"main"}]}],"readouts":[{"label":"Pairs read, full row","value":"27","tone":"bad"},{"label":"Pairs that are new","value":"15","tone":"good"}]},{"caption":{"en":"aaa is one symbol now. New pairs around it: 1. The row has 1 pairs in all.","hi-Latn":"aaa ab ek symbol hai. Uske aas paas naye pairs: 1. Row mein kul 1 pairs hain."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aaaab","tone":"mute"},{"id":"5","x":0.6971,"y":0.5,"text":"aaa","tone":"good"}],"edges":[{"from":"0","to":"5","text":"-","tone":"second"}]}],"readouts":[{"label":"Pairs read, full row","value":"28","tone":"bad"},{"label":"Pairs that are new","value":"16","tone":"good"}]},{"caption":{"en":"No pair has a rank any more: 8 symbols became 2.","hi-Latn":"Ab kisi pair ki rank nahi hai: 8 symbols se 2 bache."},"panels":[{"type":"net","nodes":[{"id":"0","x":0.04,"y":0.5,"text":"aaaab","tone":"good"},{"id":"5","x":0.6971,"y":0.5,"text":"aaa","tone":"good"}],"edges":[{"from":"0","to":"5","text":"-","tone":"main"}]}],"readouts":[{"label":"Pairs read, full row","value":"28","tone":"bad"},{"label":"Pairs that are new","value":"16","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is a long text encoded with a merge table without reading it again for every rule?",
+    "back": "Put each pair of the row in a heap by (rank, place). A join changes only the pairs on its two sides: add those. Skip an entry that no longer matches the row. Links to the living neighbours save moving the row."
+  },
+  "related": [
+    "ml-merge-table-lowest-first",
+    "ml-letter-pairs-learn-merges",
+    "ml-every-prefix-token-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat bhar chalne wala lamba register roll",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `n`, `m` aur `base` ki, ek line `n` symbols ki, aur phir `m` lines `left[r]` aur `right[r]` ki, rank 0 pehle.",
+      "output_format": "Har case ke liye do lines: aakhri row ki lambai, aur wo row. Sab whole numbers hain aur bilkul same hone chahiye.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 100000`\n- `0 ≤ m, the sum of m over all cases ≤ 20000`\n- `1 ≤ base ≤ 1000`\n- `0 ≤ left[r], right[r] < base + r`",
+      "statement_rules": {
+        "output_when_empty": "Roll mein kam se kam ek symbol hota hai; rules na hon to row waisi hi lautti hai.",
+        "ties": "Ek hi pair ki jagahen left se right judti hain."
+      },
+      "hints": [
+        "Do symbols judte hain to row ke kaunse padosi pairs badalte hain? Baaki sab to pehle se pata the.",
+        "Pata pairs ko aisi cheez mein rakho jo sabse kam rank pehle de, aur barabar mein sabse left jagah. Row chhoti ho to use khiskao mat: har jagah apni agli aur pichhli zinda jagah yaad rakhe.",
+        "Ek jod kuch intezaar karti entries ko jhootha bana deta hai. Unhe dhoondho mat. Entry bahar aaye to row dekho: kya wo jagah ab bhi zinda hai, aur kya uske pair ki rank ab bhi yahi hai? Nahi, to entry phenk do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wahi karo jo office karta hai: sabse kam rank ke liye poori row padho, uski saari jagahen jodo, aur phir se padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row mein khade table ke har pair ko rank aur jagah ke hisaab se heap mein rakho, har jagah ko zinda padosiyon se jodo, aur jod ke baad sirf do naye pairs daalo; jhoothi entries bahar aane par phenk di jaati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Symbols 4, 5 aur 6 ranks 0, 1 aur 2 ke result hain. Rank 0 do jagah 1 2 ko jodta hai: 0 4 3 0 4. Rank 1 4 3 ko jodta hai: 0 5 0 4. Rank 2 ko 5 4 chahiye, jo kabhi saath nahi aate, isliye 4 symbols bachte hain."
+            },
+            {
+              "explanation": "Case 1 mein rank 0 pehle right end par 2 1 ko jodta hai aur 0 1 3 banta hai; phir rank 1 0 1 ko jodta hai, aur 4 3 bachta hai. Case 2 mein koi rule nahi hai, isliye row waisi hi rehti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Symbols dhaage par moti jaise hain; do motiyon ke beech ka number us pair ki rank hai. Har step sabse kam rank jodta hai aur sirf badle hue pairs ko chamkata hai, aur ek counter batata hai ki poori row padhne par kitne pairs dekhne padte."
+        }
+      ],
+      "revision_card": {
+        "front": "Lambe text ko merge table se encode kaise karein, bina har rule ke liye poora padhe?",
+        "back": "Row ka har pair heap mein (rank, jagah) se rakho. Jod sirf apne do taraf ke pairs badalta hai: wahi daalo. Jo entry row se match na kare use chhodo. Zinda padosiyon ke links se row khiskani nahi padti."
+      }
+    }
+  }
+}
