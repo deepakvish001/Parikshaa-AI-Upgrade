@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-song-line-few-roads",
+  "version": 1,
+  "title": "Finishing a song line on a few roads",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "decoding",
+      "sequences"
+    ],
+    "patterns": [
+      "beam-search",
+      "length-normalisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is beam search with a length penalty.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Tagging and decoding",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line with `V`, `start`, `end`, `width`, `limit` and `alpha`; then `V` lines with the rows of `table`.",
+  "output_format": "For every case one line: the final score with 6 decimals, the number of chosen words, then the words. A difference up to `0.000001` (absolute or relative) in the score is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ V ≤ 300, and the sum of V · V over all cases ≤ 90000`\n- `0 ≤ start, end < V and start ≠ end`\n- `1 ≤ width ≤ 30`\n- `1 ≤ limit ≤ 60`\n- `0 ≤ alpha ≤ 2, at most 2 decimals`\n- `-5000 ≤ table[a, b] ≤ 0, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 300
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 299
+    },
+    {
+      "name": "end",
+      "type": "int",
+      "min": 0,
+      "max": 299
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": -5000,
+      "max": 0
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one round, so at least one word is chosen.",
+    "ties": "Equal totals go by the place of the earlier part, then by the smaller word number. Equal final scores go to the line put aside earlier.",
+    "no_answer": "When no line is finished, the best open line is returned.",
+    "floating": "The final score is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-road-only.py"
+      },
+      "expect": "WA",
+      "why": "Follows the best next word alone, so a line with a weak first word and a strong rest is never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-length-rule.py"
+      },
+      "expect": "WA",
+      "why": "Compares the finished lines by their plain totals, which favours the shortest line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-first-end.py"
+      },
+      "expect": "WA",
+      "why": "Stops as soon as one line is finished, though longer lines with a better final score are still open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-mark-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the end mark out of the length, so short lines are divided by too little."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 0 2 2 5 1\n-900 -100 -160\n-900 -40 -60\n0 0 0\n",
+          "expected": "-80.000000 2 1 2\n",
+          "explanation": "Round 1 keeps [1] with -100 and puts [2] aside with -160. Round 2 keeps [1, 1] with -140 and [1, 2] with -160. Two lines are finished: -160 / 1 and -160 / 2, so [1, 2] wins with -80."
+        },
+        {
+          "input": "2\n2 1 0 1 2 0.5\n-5 -5\n-90 -30\n4 3 0 2 1 2\n-1 -1 -1 -1\n-1 -1 -1 -1\n-1 -1 -1 -1\n-50 -20 -20 -70\n",
+          "expected": "-42.426407 2 1 1\n-20.000000 1 1\n",
+          "explanation": "Case 1: after 2 rounds no line is finished, so the open line [1, 1] is returned: -60 / √2. Case 2: words 1 and 2 have equal totals, both stay open after the only round, and the smaller number wins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0 1 1 1 1\n-9 -3\n0 0\n",
+          "note": "the end comes at once"
+        },
+        {
+          "input": "1\n2 1 0 1 1 2\n0 0\n-8 -7\n",
+          "note": "one round and the end is not chosen"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 0 30 4 0.7\n-1 -2 -3\n-300 -100 -200\n-250 -10 -40\n",
+          "note": "more places than new lines in the first round"
+        },
+        {
+          "input": "1\n3 0 2 3 60 2\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "all steps are free: every total is 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0 3 2 3 1\n-90 -10 -20 -95\n-90 -90 -30 -50\n-90 -20 -90 -40\n0 0 0 0\n",
+          "note": "equal totals from two different open lines"
+        },
+        {
+          "input": "1\n3 0 2 2 5 0\n-900 -100 -150\n-900 -40 -60\n0 0 0\n",
+          "note": "alpha 0: the plain total decides"
+        },
+        {
+          "input": "1\n4 0 3 2 4 1\n-900 -10 -30 -20\n-900 -300 -300 -200\n-900 -5 -5 -5\n0 0 0 0\n",
+          "note": "the end mark takes one of the two places"
+        },
+        {
+          "input": "1\n3 0 2 2 6 1\n-900 -40 -60\n-900 -30 -80\n0 0 0\n",
+          "note": "equal final scores: the line put aside first"
+        },
+        {
+          "input": "1\n3 0 2 2 6 0.5\n-20 -50 -300\n-10 -90 -35\n0 0 0\n",
+          "note": "start comes again inside the line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          5,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          4,
+          3,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          50,
+          5,
+          5,
+          5,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          4,
+          4,
+          6,
+          "noend"
+        ],
+        [
+          15,
+          40,
+          4,
+          5,
+          5,
+          "same"
+        ],
+        [
+          16,
+          60,
+          6,
+          3,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          30,
+          60,
+          "long"
+        ],
+        [
+          22,
+          9,
+          100,
+          20,
+          60,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          25,
+          60,
+          8,
+          40,
+          "long"
+        ],
+        [
+          32,
+          60,
+          30,
+          6,
+          25,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must be remembered about an open line to continue it? Its total, its last word and the words so far.",
+    "Put the new totals of one round in a table: one row for each open line, one column for each word. Read row by row, it is already in the order the tie rule wants.",
+    "A stable sort of the flat table, largest first, gives the round's lines; the row and the column come back from the flat place by dividing by `V`. The length rule enters only at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(limit · width · V · log(width · V))",
+      "space": "O(width · V · limit)",
+      "summary": "In every round build each new line in full, sort them all by the three-part rule and cut the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(limit · width · V · log(width · V))",
+      "space": "O(width · (V + limit))",
+      "summary": "Hold the totals of all new lines of a round in one table and take the first few of a stable sort; copy only the lines that are kept, and compare final scores once the rounds are over."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tree of song lines grows from left to right, one word a round. Lines that keep a place are coloured, dropped ones are grey, finished ones green. Beside it stand the finished lines with their final scores. Controls set how many lines are kept and the length power alpha.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"width","kind":"choice","label":{"en":"Lines kept","hi-Latn":"Kitni lines rakhni hain"},"values":["1","2","3"],"start":1},{"id":"alpha","kind":"choice","label":{"en":"Length power alpha","hi-Latn":"Length ki power alpha"},"values":["0","0.7","1.5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 1 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 1 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 3 new lines, the best 1 keep a place, 0 of them finished.","hi-Latn":"Round 2: 3 nayi lines, sabse achhi 1 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.1667,"text":"up -1.64","tone":"main"},{"id":"n2_1","x":0.62,"y":0.8333,"text":"END -1.78","tone":"mute"},{"id":"n2_2","x":0.62,"y":0.5,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_0","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"mute"},{"from":"n1_0","to":"n2_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 3: 4 new lines, the best 1 keep a place, 1 of them finished. The search stops: \"moon up\" wins.","hi-Latn":"Round 3: 4 nayi lines, sabse achhi 1 ko jagah mili, unmein 1 finished. Khoj ruki: \"moon up\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.1667,"text":"up -1.64","tone":"main"},{"id":"n2_1","x":0.62,"y":0.8333,"text":"END -1.78","tone":"mute"},{"id":"n2_2","x":0.62,"y":0.5,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.8333,"text":"END -2.34","tone":"good"},{"id":"n3_1","x":0.92,"y":0.5,"text":"slow -2.56","tone":"mute"},{"id":"n3_2","x":0.92,"y":0.1667,"text":"moon -4.64","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_0","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"mute"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_0","to":"n3_1","tone":"mute"},{"from":"n2_0","to":"n3_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-2.34","3","-2.34"]],"tones":[["good","good","good"]],"rowNames":["moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"0","tone":"main"},{"label":"finished","value":"1","tone":"good"},{"label":"best final","value":"-2.34","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 1 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 1 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 3 new lines, the best 1 keep a place, 0 of them finished.","hi-Latn":"Round 2: 3 nayi lines, sabse achhi 1 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.1667,"text":"up -1.64","tone":"main"},{"id":"n2_1","x":0.62,"y":0.8333,"text":"END -1.78","tone":"mute"},{"id":"n2_2","x":0.62,"y":0.5,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_0","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"mute"},{"from":"n1_0","to":"n2_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 3: 4 new lines, the best 1 keep a place, 1 of them finished. The search stops: \"moon up\" wins.","hi-Latn":"Round 3: 4 nayi lines, sabse achhi 1 ko jagah mili, unmein 1 finished. Khoj ruki: \"moon up\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.1667,"text":"up -1.64","tone":"main"},{"id":"n2_1","x":0.62,"y":0.8333,"text":"END -1.78","tone":"mute"},{"id":"n2_2","x":0.62,"y":0.5,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.8333,"text":"END -2.34","tone":"good"},{"id":"n3_1","x":0.92,"y":0.5,"text":"slow -2.56","tone":"mute"},{"id":"n3_2","x":0.92,"y":0.1667,"text":"moon -4.64","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_0","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"mute"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_0","to":"n3_1","tone":"mute"},{"from":"n2_0","to":"n3_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-2.34","3","-1.08"]],"tones":[["good","good","good"]],"rowNames":["moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"0","tone":"main"},{"label":"finished","value":"1","tone":"good"},{"label":"best final","value":"-1.08","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 1 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 1 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 3 new lines, the best 1 keep a place, 0 of them finished.","hi-Latn":"Round 2: 3 nayi lines, sabse achhi 1 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.1667,"text":"up -1.64","tone":"main"},{"id":"n2_1","x":0.62,"y":0.8333,"text":"END -1.78","tone":"mute"},{"id":"n2_2","x":0.62,"y":0.5,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_0","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"mute"},{"from":"n1_0","to":"n2_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 3: 4 new lines, the best 1 keep a place, 1 of them finished. The search stops: \"moon up\" wins.","hi-Latn":"Round 3: 4 nayi lines, sabse achhi 1 ko jagah mili, unmein 1 finished. Khoj ruki: \"moon up\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"mute"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.1667,"text":"up -1.64","tone":"main"},{"id":"n2_1","x":0.62,"y":0.8333,"text":"END -1.78","tone":"mute"},{"id":"n2_2","x":0.62,"y":0.5,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.8333,"text":"END -2.34","tone":"good"},{"id":"n3_1","x":0.92,"y":0.5,"text":"slow -2.56","tone":"mute"},{"id":"n3_2","x":0.92,"y":0.1667,"text":"moon -4.64","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"mute"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_0","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"mute"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_0","to":"n3_1","tone":"mute"},{"from":"n2_0","to":"n3_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-2.34","3","-0.45"]],"tones":[["good","good","good"]],"rowNames":["moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"0","tone":"main"},{"label":"finished","value":"1","tone":"good"},{"label":"best final","value":"-0.45","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 2 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 2 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 7 new lines, the best 2 keep a place, 0 of them finished.","hi-Latn":"Round 2: 7 nayi lines, sabse achhi 2 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.875,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.125,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.625,"text":"END -1.78","tone":"mute"},{"id":"n2_3","x":0.62,"y":0.375,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n1_0","to":"n2_3","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 3: 8 new lines, the best 2 keep a place, 2 of them finished. The search stops: \"hum slow\" wins.","hi-Latn":"Round 3: 8 nayi lines, sabse achhi 2 ko jagah mili, unmein 2 finished. Khoj ruki: \"hum slow\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.875,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.125,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.625,"text":"END -1.78","tone":"mute"},{"id":"n2_3","x":0.62,"y":0.375,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.875,"text":"END -2.07","tone":"good"},{"id":"n3_1","x":0.92,"y":0.375,"text":"END -2.34","tone":"good"},{"id":"n3_2","x":0.92,"y":0.125,"text":"slow -2.56","tone":"mute"},{"id":"n3_3","x":0.92,"y":0.625,"text":"up -2.76","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n1_0","to":"n2_3","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_1","to":"n3_1","tone":"good"},{"from":"n2_1","to":"n3_2","tone":"mute"},{"from":"n2_0","to":"n3_3","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-2.07","3","-2.07"],["-2.34","3","-2.34"]],"tones":[["good","good","good"],[null,null,null]],"rowNames":["hum slow","moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"0","tone":"main"},{"label":"finished","value":"2","tone":"good"},{"label":"best final","value":"-2.07","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 2 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 2 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 7 new lines, the best 2 keep a place, 0 of them finished.","hi-Latn":"Round 2: 7 nayi lines, sabse achhi 2 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.875,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.125,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.625,"text":"END -1.78","tone":"mute"},{"id":"n2_3","x":0.62,"y":0.375,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n1_0","to":"n2_3","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 3: 8 new lines, the best 2 keep a place, 2 of them finished. The search stops: \"hum slow\" wins.","hi-Latn":"Round 3: 8 nayi lines, sabse achhi 2 ko jagah mili, unmein 2 finished. Khoj ruki: \"hum slow\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.875,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.125,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.625,"text":"END -1.78","tone":"mute"},{"id":"n2_3","x":0.62,"y":0.375,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.875,"text":"END -2.07","tone":"good"},{"id":"n3_1","x":0.92,"y":0.375,"text":"END -2.34","tone":"good"},{"id":"n3_2","x":0.92,"y":0.125,"text":"slow -2.56","tone":"mute"},{"id":"n3_3","x":0.92,"y":0.625,"text":"up -2.76","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n1_0","to":"n2_3","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_1","to":"n3_1","tone":"good"},{"from":"n2_1","to":"n3_2","tone":"mute"},{"from":"n2_0","to":"n3_3","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-2.07","3","-0.96"],["-2.34","3","-1.08"]],"tones":[["good","good","good"],[null,null,null]],"rowNames":["hum slow","moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"0","tone":"main"},{"label":"finished","value":"2","tone":"good"},{"label":"best final","value":"-0.96","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 2 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 2 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 7 new lines, the best 2 keep a place, 0 of them finished.","hi-Latn":"Round 2: 7 nayi lines, sabse achhi 2 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.875,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.125,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.625,"text":"END -1.78","tone":"mute"},{"id":"n2_3","x":0.62,"y":0.375,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n1_0","to":"n2_3","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 3: 8 new lines, the best 2 keep a place, 2 of them finished. The search stops: \"hum slow\" wins.","hi-Latn":"Round 3: 8 nayi lines, sabse achhi 2 ko jagah mili, unmein 2 finished. Khoj ruki: \"hum slow\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"mute"},{"id":"n2_0","x":0.62,"y":0.875,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.125,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.625,"text":"END -1.78","tone":"mute"},{"id":"n2_3","x":0.62,"y":0.375,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.875,"text":"END -2.07","tone":"good"},{"id":"n3_1","x":0.92,"y":0.375,"text":"END -2.34","tone":"good"},{"id":"n3_2","x":0.92,"y":0.125,"text":"slow -2.56","tone":"mute"},{"id":"n3_3","x":0.92,"y":0.625,"text":"up -2.76","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"mute"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"mute"},{"from":"n1_0","to":"n2_3","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_1","to":"n3_1","tone":"good"},{"from":"n2_1","to":"n3_2","tone":"mute"},{"from":"n2_0","to":"n3_3","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-2.07","3","-0.40"],["-2.34","3","-0.45"]],"tones":[["good","good","good"],[null,null,null]],"rowNames":["hum slow","moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"0","tone":"main"},{"label":"finished","value":"2","tone":"good"},{"label":"best final","value":"-0.40","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 3 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 3 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"3","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 11 new lines, the best 3 keep a place, 1 of them finished.","hi-Latn":"Round 2: 11 nayi lines, sabse achhi 3 ko jagah mili, unmein 1 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"},{"id":"n2_0","x":0.62,"y":0.9,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.1,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.5,"text":"END -1.78","tone":"good"},{"id":"n2_3","x":0.62,"y":0.7,"text":"END -2.16","tone":"mute"},{"id":"n2_4","x":0.62,"y":0.3,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"good"},{"from":"n1_2","to":"n2_3","tone":"mute"},{"from":"n1_0","to":"n2_4","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-1.78","2","-1.78"]],"tones":[["good","good","good"]],"rowNames":["moon"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"1","tone":"good"},{"label":"best final","value":"-1.78","tone":"good"}]},{"caption":{"en":"Round 3: 8 new lines, the best 3 keep a place, 2 of them finished. The search stops: \"moon\" wins.","hi-Latn":"Round 3: 8 nayi lines, sabse achhi 3 ko jagah mili, unmein 2 finished. Khoj ruki: \"moon\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"},{"id":"n2_0","x":0.62,"y":0.9,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.1,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.5,"text":"END -1.78","tone":"good"},{"id":"n2_3","x":0.62,"y":0.7,"text":"END -2.16","tone":"mute"},{"id":"n2_4","x":0.62,"y":0.3,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.9,"text":"END -2.07","tone":"good"},{"id":"n3_1","x":0.92,"y":0.3,"text":"END -2.34","tone":"good"},{"id":"n3_2","x":0.92,"y":0.1,"text":"slow -2.56","tone":"main"},{"id":"n3_3","x":0.92,"y":0.5,"text":"up -2.76","tone":"mute"},{"id":"n3_4","x":0.92,"y":0.7,"text":"hum -3.28","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"good"},{"from":"n1_2","to":"n2_3","tone":"mute"},{"from":"n1_0","to":"n2_4","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_1","to":"n3_1","tone":"good"},{"from":"n2_1","to":"n3_2","tone":"main"},{"from":"n2_0","to":"n3_3","tone":"mute"},{"from":"n2_0","to":"n3_4","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-1.78","2","-1.78"],["-2.07","3","-2.07"],["-2.34","3","-2.34"]],"tones":[["good","good","good"],[null,null,null],[null,null,null]],"rowNames":["moon","hum slow","moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"3","tone":"good"},{"label":"best final","value":"-1.78","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 3 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 3 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"3","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 11 new lines, the best 3 keep a place, 1 of them finished.","hi-Latn":"Round 2: 11 nayi lines, sabse achhi 3 ko jagah mili, unmein 1 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"},{"id":"n2_0","x":0.62,"y":0.9,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.1,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.5,"text":"END -1.78","tone":"good"},{"id":"n2_3","x":0.62,"y":0.7,"text":"END -2.16","tone":"mute"},{"id":"n2_4","x":0.62,"y":0.3,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"good"},{"from":"n1_2","to":"n2_3","tone":"mute"},{"from":"n1_0","to":"n2_4","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-1.78","2","-1.10"]],"tones":[["good","good","good"]],"rowNames":["moon"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"1","tone":"good"},{"label":"best final","value":"-1.10","tone":"good"}]},{"caption":{"en":"Round 3: 8 new lines, the best 3 keep a place, 2 of them finished. The search stops: \"hum slow\" wins.","hi-Latn":"Round 3: 8 nayi lines, sabse achhi 3 ko jagah mili, unmein 2 finished. Khoj ruki: \"hum slow\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"},{"id":"n2_0","x":0.62,"y":0.9,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.1,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.5,"text":"END -1.78","tone":"good"},{"id":"n2_3","x":0.62,"y":0.7,"text":"END -2.16","tone":"mute"},{"id":"n2_4","x":0.62,"y":0.3,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.9,"text":"END -2.07","tone":"good"},{"id":"n3_1","x":0.92,"y":0.3,"text":"END -2.34","tone":"good"},{"id":"n3_2","x":0.92,"y":0.1,"text":"slow -2.56","tone":"main"},{"id":"n3_3","x":0.92,"y":0.5,"text":"up -2.76","tone":"mute"},{"id":"n3_4","x":0.92,"y":0.7,"text":"hum -3.28","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"good"},{"from":"n1_2","to":"n2_3","tone":"mute"},{"from":"n1_0","to":"n2_4","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_1","to":"n3_1","tone":"good"},{"from":"n2_1","to":"n3_2","tone":"main"},{"from":"n2_0","to":"n3_3","tone":"mute"},{"from":"n2_0","to":"n3_4","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-1.78","2","-1.10"],["-2.07","3","-0.96"],["-2.34","3","-1.08"]],"tones":[[null,null,null],["good","good","good"],[null,null,null]],"rowNames":["moon","hum slow","moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"3","tone":"good"},{"label":"best final","value":"-0.96","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 1: 3 new lines, the best 3 keep a place, 0 of them finished.","hi-Latn":"Round 1: 3 nayi lines, sabse achhi 3 ko jagah mili, unmein 0 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[[null,null,null]],"tones":[[null,null,null]],"rowNames":["none yet"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"3","tone":"main"},{"label":"finished","value":"0","tone":"good"}]},{"caption":{"en":"Round 2: 11 new lines, the best 3 keep a place, 1 of them finished.","hi-Latn":"Round 2: 11 nayi lines, sabse achhi 3 ko jagah mili, unmein 1 finished."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"},{"id":"n2_0","x":0.62,"y":0.9,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.1,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.5,"text":"END -1.78","tone":"good"},{"id":"n2_3","x":0.62,"y":0.7,"text":"END -2.16","tone":"mute"},{"id":"n2_4","x":0.62,"y":0.3,"text":"slow -2.83","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"good"},{"from":"n1_2","to":"n2_3","tone":"mute"},{"from":"n1_0","to":"n2_4","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-1.78","2","-0.63"]],"tones":[["good","good","good"]],"rowNames":["moon"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"2","tone":"main"},{"label":"finished","value":"1","tone":"good"},{"label":"best final","value":"-0.63","tone":"good"}]},{"caption":{"en":"Round 3: 8 new lines, the best 3 keep a place, 2 of them finished. The search stops: \"hum slow\" wins.","hi-Latn":"Round 3: 8 nayi lines, sabse achhi 3 ko jagah mili, unmein 2 finished. Khoj ruki: \"hum slow\" jeeti."},"panels":[{"type":"net","nodes":[{"id":"r","x":0.02,"y":0.5,"text":"(go)","tone":"main"},{"id":"n1_0","x":0.32,"y":0.1667,"text":"moon -0.87","tone":"main"},{"id":"n1_1","x":0.32,"y":0.8333,"text":"hum -1.05","tone":"main"},{"id":"n1_2","x":0.32,"y":0.5,"text":"slow -1.47","tone":"main"},{"id":"n2_0","x":0.62,"y":0.9,"text":"slow -1.38","tone":"main"},{"id":"n2_1","x":0.62,"y":0.1,"text":"up -1.64","tone":"main"},{"id":"n2_2","x":0.62,"y":0.5,"text":"END -1.78","tone":"good"},{"id":"n2_3","x":0.62,"y":0.7,"text":"END -2.16","tone":"mute"},{"id":"n2_4","x":0.62,"y":0.3,"text":"slow -2.83","tone":"mute"},{"id":"n3_0","x":0.92,"y":0.9,"text":"END -2.07","tone":"good"},{"id":"n3_1","x":0.92,"y":0.3,"text":"END -2.34","tone":"good"},{"id":"n3_2","x":0.92,"y":0.1,"text":"slow -2.56","tone":"main"},{"id":"n3_3","x":0.92,"y":0.5,"text":"up -2.76","tone":"mute"},{"id":"n3_4","x":0.92,"y":0.7,"text":"hum -3.28","tone":"mute"}],"edges":[{"from":"r","to":"n1_0","tone":"main"},{"from":"r","to":"n1_1","tone":"main"},{"from":"r","to":"n1_2","tone":"main"},{"from":"n1_1","to":"n2_0","tone":"main"},{"from":"n1_0","to":"n2_1","tone":"main"},{"from":"n1_0","to":"n2_2","tone":"good"},{"from":"n1_2","to":"n2_3","tone":"mute"},{"from":"n1_0","to":"n2_4","tone":"mute"},{"from":"n2_0","to":"n3_0","tone":"good"},{"from":"n2_1","to":"n3_1","tone":"good"},{"from":"n2_1","to":"n3_2","tone":"main"},{"from":"n2_0","to":"n3_3","tone":"mute"},{"from":"n2_0","to":"n3_4","tone":"mute"}],"title":{"en":"Each word with the total so far","hi-Latn":"Har shabd, ab tak ke total ke saath"}},{"type":"cells","rows":[["-1.78","2","-0.63"],["-2.07","3","-0.40"],["-2.34","3","-0.45"]],"tones":[[null,null,null],["good","good","good"],[null,null,null]],"rowNames":["moon","hum slow","moon up"],"colNames":["total","words","final"],"title":{"en":"Finished lines","hi-Latn":"Finished lines"}}],"readouts":[{"label":"open","value":"1","tone":"main"},{"label":"finished","value":"3","tone":"good"},{"label":"best final","value":"-0.40","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does beam search need a length rule at the end?",
+    "back": "Every step adds a negative log chance, so a longer line always has a smaller total. Dividing by a power of the length lets long and short finished lines be compared."
+  },
+  "related": [
+    "ml-best-tag-road",
+    "ml-hearing-with-a-word-list",
+    "ml-handover-state-translator"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch hi raaston se gaane ki line poori karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case: ek line mein `V`, `start`, `end`, `width`, `limit` aur `alpha`; phir `V` lines mein `table` ki rows.",
+      "output_format": "Har case ke liye ek line: final score 6 decimals ke saath, chune hue shabdon ki ginti, phir wo shabd. Score mein `0.000001` tak ka farq (absolute ya relative) chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ V ≤ 300, and the sum of V · V over all cases ≤ 90000`\n- `0 ≤ start, end < V and start ≠ end`\n- `1 ≤ width ≤ 30`\n- `1 ≤ limit ≤ 60`\n- `0 ≤ alpha ≤ 2, at most 2 decimals`\n- `-5000 ≤ table[a, b] ≤ 0, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek round hamesha hota hai, isliye kam se kam ek shabd chuna jaata hai.",
+        "ties": "Barabar totals mein pehle pichhle hisse ki jagah, phir chhota word number. Barabar final scores mein pehle alag rakhi gayi line.",
+        "no_answer": "Koi line finished na ho to sabse achhi open line return hoti hai.",
+        "floating": "Final score 0.000001 ki chhoot (absolute ya relative) ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Open line ko aage badhane ke liye uske baare mein kya yaad rakhna hai? Uska total, aakhri shabd aur ab tak ke shabd.",
+        "Ek round ke naye totals ek table mein rakho: har open line ki ek row, har shabd ka ek column. Row by row padho to wo pehle se tie rule wale kram mein hai.",
+        "Flat table ka stable sort, sabse bada pehle, round ki lines deta hai; flat jagah ko `V` se bhaag dekar row aur column wapas milte hain. Length ka rule sirf bilkul ant mein aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har round mein har nayi line poori banao, teen hisson wale rule se sab ko sort karo aur list kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek round ki saari nayi lines ke totals ek table mein rakho aur stable sort ke pehle kuch lo; sirf rakhi hui lines copy karo, aur final scores rounds khatam hone ke baad compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1 mein [1] total -100 ke saath rakhi jaati hai aur [2] total -160 ke saath alag. Round 2 mein [1, 1] -140 aur [1, 2] -160. Do lines finished hain: -160 / 1 aur -160 / 2, isliye [1, 2] -80 ke saath jeetti hai."
+            },
+            {
+              "explanation": "Case 1: 2 rounds ke baad koi line finished nahi, isliye open line [1, 1] milti hai: -60 / √2. Case 2: shabd 1 aur 2 ke totals barabar hain, dono ek hi round ke baad open hain, aur chhota number jeetta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gaane ki lines ka ek ped baayein se daayein badhta hai, har round mein ek shabd. Jin lines ko jagah mili wo rangeen hain, chhodi hui grey, finished hari. Bagal mein finished lines apne final score ke saath hain. Controls se rakhi jaane wali lines ki ginti aur length ki power alpha badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Beam search ko ant mein length ka rule kyun chahiye?",
+        "back": "Har step ek negative log chance jodta hai, isliye lambi line ka total hamesha chhota hota hai. Length ki power se bhaag dene par lambi aur chhoti finished lines ki tulna ho paati hai."
+      }
+    }
+  }
+}

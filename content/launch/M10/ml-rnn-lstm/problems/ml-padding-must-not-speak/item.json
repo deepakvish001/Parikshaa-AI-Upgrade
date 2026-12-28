@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-padding-must-not-speak",
+  "version": 1,
+  "title": "The blanks must stay silent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rnn",
+      "sequences"
+    ],
+    "patterns": [
+      "masking",
+      "recurrence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of masking a padded batch in a recurrent network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "RNN, GRU and LSTM",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case: a line `N T D H`; `N` lines of `T` mask values; `N` lines of `T*D` numbers, the places of one line of `X` one after the other; `D` lines of `W`; `H` lines of `U`; one line with `b`.",
+  "output_format": "For every case `N` lines: the `H` numbers of `last`, then the `H` numbers of `mean`, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 500, 1 ≤ T ≤ 60, 1 ≤ D ≤ 8, 1 ≤ H ≤ 96`\n- `the sum of N*T*D over all cases ≤ 100000`\n- `|x| ≤ 1000, every weight from -10 to 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 96
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line with no real place gives zeros for the last state and for the mean.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-blanks-speak.py"
+      },
+      "expect": "WA",
+      "why": "Uses the new state at blanks too, so leftover numbers leak into the last state and into every later word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wipes-the-state.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the state by the mask, so a blank erases the memory instead of leaving it alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-width.py"
+      },
+      "expect": "WA",
+      "why": "Divides the sum by T, the padded width, and not by the number of real places of the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-frozen-state.py"
+      },
+      "expect": "WA",
+      "why": "Adds the frozen state again at every blank, so the mean leans towards states that stand before blanks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 1 1\n1 0 1\n0 0 0\n1 99 0\n7 7 7\n1\n0.5\n0\n1 2 1 2\n0 1\n50 0.5\n2 -2\n0 1\n1 0\n0 1\n",
+          "expected": "0.363399 0.562497\n0.000000 0.000000\n0.761594 0.000000 0.761594 0.000000\n",
+          "explanation": "In case 1 the first line reads 1, skips the blank with 99, then reads 0: states 0.761594 and 0.363399, mean 0.562497. Its second line has only blanks. In case 2 the state after the word is kept through the blank."
+        },
+        {
+          "input": "1\n2 3 2 1\n0 1 1\n1 1 0\n9 9 1 0 0 1\n0 1 1 0 -9 9\n0.5\n-0.5\n1\n0\n",
+          "expected": "-0.037865 0.212126\n0.037865 -0.212126\n",
+          "explanation": "The first line has its blank in front and the second at the end. The real words are the same with opposite sign, so the answers are too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1\n0.5\n1.5\n0.7\n-0.2\n",
+          "note": "one line, one real place"
+        },
+        {
+          "input": "1\n1 1 1 2\n0\n999\n1 -1\n0 1\n1 0\n0.5 0.5\n",
+          "note": "one line, only a blank"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 1 2\n1 0 0 0\n0 0 0 1\n0.3 1000 -1000 1000\n-1000 1000 1000 -0.3\n2 -1\n0.5 0.4\n-0.3 0.2\n0.1 0\n",
+          "note": "leftover numbers at the limit, state must not move"
+        },
+        {
+          "input": "1\n1 3 2 1\n1 0 1\n1 -1 500 500 0.05 0.02\n10\n10\n-10\n0\n",
+          "note": "weights at the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 3 1\n0 1 1 0 0\n1 1 0 1 0\n75 -87 408 1.44 -1.07 -1.39 1.70 -0.44 -1.94 691 -769 -574 652 310 -813\n-0.79 -1.88 1.46 -0.11 0.88 1.52 562 714 -26 -0.42 1.20 -0.22 -626 899 -152\n-0.805\n-0.728\n-0.566\n1.117\n-0.064\n",
+          "note": "gaps of every length in the middle"
+        },
+        {
+          "input": "2\n2 3 1 3\n0 0 0\n0 0 0\n-583 -716 -764\n-860 -78 225\n0.836 0.601 0.530\n-0.385 0.051 -0.309\n-0.454 -0.546 -0.396\n0.592 0.456 0.425\n0.300 -0.307 -0.190\n3 1 2 3\n0\n0\n0\n-394 69\n-327 -718\n775 872\n0.884 0.681 -0.986\n-0.416 0.410 -0.376\n0.367 -0.422 -0.106\n-0.293 -0.067 -0.370\n-0.333 0.412 -0.580\n-0.037 0.497 0.019\n",
+          "note": "every line empty"
+        },
+        {
+          "input": "2\n3 6 2 3\n1 1 1 1 1 1\n1 1 1 1 1 1\n1 1 1 1 1 1\n1.69 -1.88 -0.14 1.77 0.60 1.60 -1.55 -0.12 -1.01 0.18 0.30 -1.95\n-1.13 -0.88 1.67 1.06 -1.36 1.19 -1.44 0.47 -1.49 -1.99 1.49 -1.16\n-1.14 1.93 1.49 -0.84 1.85 0.16 0.71 -1.18 1.76 0.76 1.87 1.57\n-0.402 -0.278 -0.668\n-0.709 -0.870 -0.397\n0.143 -0.688 0.247\n-0.225 -0.263 0.441\n-0.027 -0.255 -0.026\n0.205 -0.443 0.475\n1 6 2 2\n1 1 1 1 1 1\n0.20 -0.32 -0.49 1.36 -0.19 0.83 0.49 1.82 -1.52 -1.02 1.28 -0.15\n0.025 0.785\n-0.498 -0.074\n0.152 0.477\n-0.225 -0.346\n-0.067 0.478\n",
+          "note": "no blank at all"
+        },
+        {
+          "input": "2\n1 4 2 1\n0 0 0 0\n-602 457 301 63 655 604 -136 -246\n0.540\n-0.455\n0.725\n0.230\n4 5 1 1\n0 1 1 1 1\n0 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n-357 0.65 0.44 -1.65 -0.30\n-710 -0.55 -0.36 -1.00 0.80\n1.02 0.80 1.19 -1.61 -1.82\n1.61 1.31 1.65 -0.05 1.33\n-0.613\n0.182\n0.470\n",
+          "note": "blanks in front"
+        },
+        {
+          "input": "3\n1 3 2 1\n0 1 1\n139 -461 -1.85 -0.27 -1.72 -1.64\n-0.151\n0.654\n-0.903\n-0.277\n1 7 1 2\n1 1 1 1 1 1 0\n-1.59 0.28 -1.25 -1.61 0.85 0.26 367\n-0.588 0.361\n-0.123 -0.315\n0.145 -0.079\n-0.200 0.294\n1 2 2 5\n0 0\n-311 347 -751 -659\n0.024 -0.670 -0.316 0.867 -0.157\n0.924 -0.845 0.116 0.578 0.637\n-0.172 -0.161 -0.004 0.319 -0.463\n-0.436 -0.247 0.211 -0.467 0.248\n-0.204 0.084 0.195 -0.058 0.233\n0.415 -0.164 0.473 -0.155 0.119\n-0.007 -0.302 -0.228 0.256 -0.110\n0.417 -0.003 -0.334 -0.098 -0.222\n",
+          "note": "one line with a wide state"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          6,
+          3,
+          4,
+          "right"
+        ],
+        [
+          13,
+          30,
+          6,
+          6,
+          2,
+          3,
+          "left"
+        ],
+        [
+          14,
+          40,
+          4,
+          8,
+          2,
+          3,
+          "holes"
+        ],
+        [
+          15,
+          20,
+          8,
+          10,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          3,
+          4,
+          4,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          440,
+          40,
+          3,
+          96,
+          "full"
+        ],
+        [
+          22,
+          2,
+          300,
+          50,
+          3,
+          90,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          420,
+          60,
+          3,
+          96,
+          "full"
+        ],
+        [
+          32,
+          40,
+          12,
+          40,
+          5,
+          40,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At one place, some lines have a word and some have a blank. Can you work out the new state for all of them and then decide who may use it?",
+    "Take the mask column as shape `(N, 1)`. Where it is 1 choose the new state, where it is 0 choose the old one.",
+    "For the mean, keep a running sum that only takes states from real places, and divide each row by its own number of real places, guarding against zero."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N T H (D + H))",
+      "space": "O(H)",
+      "summary": "Walk through one line at a time, skip its blanks, and keep the state and the sum in plain lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N T H (D + H))",
+      "space": "O(N T H)",
+      "summary": "Step through the places once with all lines together, choose old or new state row by row with the mask, and add only real states to the sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three song lines in a table, with blanks that hold leftover numbers. The reading place moves from left to right and the second table shows the state of each line, under three ways to treat a blank.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"At a blank","hi-Latn":"Blank par"},"values":["keep","read on","wipe"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Grey places are blanks with leftover numbers. All three states start at 0.","hi-Latn":"Grey jagahen blanks hain jinme purane numbers hain. Teeno states 0 se shuru hoti hain."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.00","tone":"main"},{"label":"line B","value":"0.00","tone":"main"},{"label":"line C","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 1: blank in line B. Blanks here keep their state.","hi-Latn":"Jagah 1: line B mein blank. Yahan state wahi rahi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["main","second","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["main","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72",null,null,null,null,null],["0.00",null,null,null,null,null],["0.54",null,null,null,null,null]],"tones":[["good",null,null,null,null,null],["good",null,null,null,null,null],["good",null,null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.72","tone":"main"},{"label":"line B","value":"0.00","tone":"main"},{"label":"line C","value":"0.54","tone":"main"}]},{"caption":{"en":"Place 2: blank in line B and C. Blanks here keep their state.","hi-Latn":"Jagah 2: line B aur C mein blank. Yahan state wahi rahi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","main","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17",null,null,null,null],["0.00","0.00",null,null,null,null],["0.54","0.54",null,null,null,null]],"tones":[["good","good",null,null,null,null],["good","good",null,null,null,null],["good","good",null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.17","tone":"main"},{"label":"line B","value":"0.00","tone":"main"},{"label":"line C","value":"0.54","tone":"main"}]},{"caption":{"en":"Place 3: blank in line C. Blanks here keep their state.","hi-Latn":"Jagah 3: line C mein blank. Yahan state wahi rahi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","main","mute","mute","mute"],["mute","mute","main","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68",null,null,null],["0.00","0.00","0.66",null,null,null],["0.54","0.54","0.54",null,null,null]],"tones":[["good","good","good",null,null,null],["good","good","good",null,null,null],["good","good","good",null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.68","tone":"main"},{"label":"line B","value":"0.66","tone":"main"},{"label":"line C","value":"0.54","tone":"main"}]},{"caption":{"en":"Place 4: blank in line A. Blanks here keep their state.","hi-Latn":"Jagah 4: line A mein blank. Yahan state wahi rahi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","main","second","second"],["second","mute","mute","main","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","0.68",null,null],["0.00","0.00","0.66","0.77",null,null],["0.54","0.54","0.54","-0.35",null,null]],"tones":[["good","good","good","good",null,null],["good","good","good","good",null,null],["good","good","good","good",null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.68","tone":"main"},{"label":"line B","value":"0.77","tone":"main"},{"label":"line C","value":"-0.35","tone":"main"}]},{"caption":{"en":"Place 5: blank in line A and C. Blanks here keep their state.","hi-Latn":"Jagah 5: line A aur C mein blank. Yahan state wahi rahi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","main","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","0.68","0.68",null],["0.00","0.00","0.66","0.77","-0.27",null],["0.54","0.54","0.54","-0.35","-0.35",null]],"tones":[["good","good","good","good","good",null],["good","good","good","good","good",null],["good","good","good","good","good",null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.68","tone":"main"},{"label":"line B","value":"-0.27","tone":"main"},{"label":"line C","value":"-0.35","tone":"main"}]},{"caption":{"en":"Place 6: blank in line A. Blanks here keep their state.","hi-Latn":"Jagah 6: line A mein blank. Yahan state wahi rahi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","second","main"],["second","mute","mute","second","mute","main"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","0.68","0.68","0.68"],["0.00","0.00","0.66","0.77","-0.27","0.08"],["0.54","0.54","0.54","-0.35","-0.35","0.12"]],"tones":[["good","good","good","good","good","good"],["good","good","good","good","good","good"],["good","good","good","good","good","good"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.68","tone":"main"},{"label":"line B","value":"0.08","tone":"main"},{"label":"line C","value":"0.12","tone":"main"}]}]},{"frames":[{"caption":{"en":"Grey places are blanks with leftover numbers. All three states start at 0.","hi-Latn":"Grey jagahen blanks hain jinme purane numbers hain. Teeno states 0 se shuru hoti hain."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.00","tone":"main"},{"label":"line B","value":"0.00","tone":"main"},{"label":"line C","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 1: blank in line B. Blanks here are read like words.","hi-Latn":"Jagah 1: line B mein blank. Yahan blank ko bhi padh liya."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["main","second","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["main","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72",null,null,null,null,null],["-1.00",null,null,null,null,null],["0.54",null,null,null,null,null]],"tones":[["good",null,null,null,null,null],["bad",null,null,null,null,null],["good",null,null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"1 of 3","tone":"bad"},{"label":"line A","value":"0.72","tone":"main"},{"label":"line B","value":"-1.00","tone":"main"},{"label":"line C","value":"0.54","tone":"main"}]},{"caption":{"en":"Place 2: blank in line B and C. Blanks here are read like words.","hi-Latn":"Jagah 2: line B aur C mein blank. Yahan blank ko bhi padh liya."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","main","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17",null,null,null,null],["-1.00","1.00",null,null,null,null],["0.54","1.00",null,null,null,null]],"tones":[["good","good",null,null,null,null],["bad","bad",null,null,null,null],["good","bad",null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"2 of 3","tone":"bad"},{"label":"line A","value":"0.17","tone":"main"},{"label":"line B","value":"1.00","tone":"main"},{"label":"line C","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 3: blank in line C. Blanks here are read like words.","hi-Latn":"Jagah 3: line C mein blank. Yahan blank ko bhi padh liya."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","main","mute","mute","mute"],["mute","mute","main","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68",null,null,null],["-1.00","1.00","0.92",null,null,null],["0.54","1.00","-1.00",null,null,null]],"tones":[["good","good","good",null,null,null],["bad","bad","bad",null,null,null],["good","bad","bad",null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"2 of 3","tone":"bad"},{"label":"line A","value":"0.68","tone":"main"},{"label":"line B","value":"0.92","tone":"main"},{"label":"line C","value":"-1.00","tone":"main"}]},{"caption":{"en":"Place 4: blank in line A. Blanks here are read like words.","hi-Latn":"Jagah 4: line A mein blank. Yahan blank ko bhi padh liya."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","main","second","second"],["second","mute","mute","main","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","1.00",null,null],["-1.00","1.00","0.92","0.84",null,null],["0.54","1.00","-1.00","-0.92",null,null]],"tones":[["good","good","good","bad",null,null],["bad","bad","bad","bad",null,null],["good","bad","bad","bad",null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"3 of 3","tone":"bad"},{"label":"line A","value":"1.00","tone":"main"},{"label":"line B","value":"0.84","tone":"main"},{"label":"line C","value":"-0.92","tone":"main"}]},{"caption":{"en":"Place 5: blank in line A and C. Blanks here are read like words.","hi-Latn":"Jagah 5: line A aur C mein blank. Yahan blank ko bhi padh liya."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","main","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","1.00","-1.00",null],["-1.00","1.00","0.92","0.84","-0.22",null],["0.54","1.00","-1.00","-0.92","1.00",null]],"tones":[["good","good","good","bad","bad",null],["bad","bad","bad","bad","bad",null],["good","bad","bad","bad","bad",null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"3 of 3","tone":"bad"},{"label":"line A","value":"-1.00","tone":"main"},{"label":"line B","value":"-0.22","tone":"main"},{"label":"line C","value":"1.00","tone":"main"}]},{"caption":{"en":"Place 6: blank in line A. Blanks here are read like words.","hi-Latn":"Jagah 6: line A mein blank. Yahan blank ko bhi padh liya."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","second","main"],["second","mute","mute","second","mute","main"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","1.00","-1.00","1.00"],["-1.00","1.00","0.92","0.84","-0.22","0.12"],["0.54","1.00","-1.00","-0.92","1.00","0.83"]],"tones":[["good","good","good","bad","bad","bad"],["bad","bad","bad","bad","bad","bad"],["good","bad","bad","bad","bad","bad"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"3 of 3","tone":"bad"},{"label":"line A","value":"1.00","tone":"main"},{"label":"line B","value":"0.12","tone":"main"},{"label":"line C","value":"0.83","tone":"main"}]}]},{"frames":[{"caption":{"en":"Grey places are blanks with leftover numbers. All three states start at 0.","hi-Latn":"Grey jagahen blanks hain jinme purane numbers hain. Teeno states 0 se shuru hoti hain."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.00","tone":"main"},{"label":"line B","value":"0.00","tone":"main"},{"label":"line C","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 1: blank in line B. Blanks here lose their state.","hi-Latn":"Jagah 1: line B mein blank. Yahan state mit gayi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["main","second","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["main","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72",null,null,null,null,null],["0.00",null,null,null,null,null],["0.54",null,null,null,null,null]],"tones":[["good",null,null,null,null,null],["good",null,null,null,null,null],["good",null,null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"0 of 3","tone":"good"},{"label":"line A","value":"0.72","tone":"main"},{"label":"line B","value":"0.00","tone":"main"},{"label":"line C","value":"0.54","tone":"main"}]},{"caption":{"en":"Place 2: blank in line B and C. Blanks here lose their state.","hi-Latn":"Jagah 2: line B aur C mein blank. Yahan state mit gayi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","main","second","mute","mute","mute"],["mute","mute","second","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17",null,null,null,null],["0.00","0.00",null,null,null,null],["0.54","0.00",null,null,null,null]],"tones":[["good","good",null,null,null,null],["good","good",null,null,null,null],["good","bad",null,null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"1 of 3","tone":"bad"},{"label":"line A","value":"0.17","tone":"main"},{"label":"line B","value":"0.00","tone":"main"},{"label":"line C","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 3: blank in line C. Blanks here lose their state.","hi-Latn":"Jagah 3: line C mein blank. Yahan state mit gayi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","main","mute","mute","mute"],["mute","mute","main","second","second","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68",null,null,null],["0.00","0.00","0.66",null,null,null],["0.54","0.00","0.00",null,null,null]],"tones":[["good","good","good",null,null,null],["good","good","good",null,null,null],["good","bad","bad",null,null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"1 of 3","tone":"bad"},{"label":"line A","value":"0.68","tone":"main"},{"label":"line B","value":"0.66","tone":"main"},{"label":"line C","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 4: blank in line A. Blanks here lose their state.","hi-Latn":"Jagah 4: line A mein blank. Yahan state mit gayi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","main","second","second"],["second","mute","mute","main","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","0.00",null,null],["0.00","0.00","0.66","0.77",null,null],["0.54","0.00","0.00","-0.66",null,null]],"tones":[["good","good","good","bad",null,null],["good","good","good","good",null,null],["good","bad","bad","bad",null,null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"2 of 3","tone":"bad"},{"label":"line A","value":"0.00","tone":"main"},{"label":"line B","value":"0.77","tone":"main"},{"label":"line C","value":"-0.66","tone":"main"}]},{"caption":{"en":"Place 5: blank in line A and C. Blanks here lose their state.","hi-Latn":"Jagah 5: line A aur C mein blank. Yahan state mit gayi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","main","second"],["second","mute","mute","second","mute","second"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","0.00","0.00",null],["0.00","0.00","0.66","0.77","-0.27",null],["0.54","0.00","0.00","-0.66","0.00",null]],"tones":[["good","good","good","bad","bad",null],["good","good","good","good","good",null],["good","bad","bad","bad","bad",null]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"2 of 3","tone":"bad"},{"label":"line A","value":"0.00","tone":"main"},{"label":"line B","value":"-0.27","tone":"main"},{"label":"line C","value":"0.00","tone":"main"}]},{"caption":{"en":"Place 6: blank in line A. Blanks here lose their state.","hi-Latn":"Jagah 6: line A mein blank. Yahan state mit gayi."},"panels":[{"type":"cells","rows":[[0.9,-0.4,0.7,5,-6,8],[-7,6,0.8,0.5,-0.9,0.3],[0.6,7,-5,-0.8,6,0.4]],"tones":[["second","second","second","mute","mute","mute"],["mute","mute","second","second","second","main"],["second","mute","mute","second","mute","main"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"What stands at each place","hi-Latn":"Har jagah par kya hai"}},{"type":"cells","rows":[["0.72","0.17","0.68","0.00","0.00","0.00"],["0.00","0.00","0.66","0.77","-0.27","0.08"],["0.54","0.00","0.00","-0.66","0.00","0.38"]],"tones":[["good","good","good","bad","bad","bad"],["good","good","good","good","good","good"],["good","bad","bad","bad","bad","bad"]],"rowNames":["line A","line B","line C"],"colNames":["1","2","3","4","5","6"],"title":{"en":"State after each place","hi-Latn":"Har jagah ke baad state"}}],"readouts":[{"label":"Wrong states now","value":"2 of 3","tone":"bad"},{"label":"line A","value":"0.00","tone":"main"},{"label":"line B","value":"0.08","tone":"main"},{"label":"line C","value":"0.38","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you run a recurrent network over a padded batch without letting the padding change anything?",
+    "back": "Work out the new state for all rows, then choose with the mask: new where real, old where blank. For a mean, add real states only and divide by each row's own count."
+  },
+  "related": [
+    "ml-announcement-state-diary",
+    "ml-subtitle-both-ways",
+    "ml-shrinking-batch-ledger"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khaali jagah chup rahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: line `N T D H`; mask ki `T` values wali `N` lines; `T*D` numbers wali `N` lines, `X` ki ek line ki jagahen ek ke baad ek; `W` ki `D` lines; `U` ki `H` lines; `b` ki ek line.",
+      "output_format": "Har case ke liye `N` lines: `last` ke `H` numbers, phir `mean` ke `H` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 500, 1 ≤ T ≤ 60, 1 ≤ D ≤ 8, 1 ≤ H ≤ 96`\n- `the sum of N*T*D over all cases ≤ 100000`\n- `|x| ≤ 1000, every weight from -10 to 10`",
+      "statement_rules": {
+        "output_when_empty": "Jis line mein koi asli jagah nahi, uski last state aur mean dono zeros hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek jagah par kuch lines mein word hai aur kuch mein blank. Kya tum sabki nayi state nikaal kar baad mein tay kar sakte ho ki use kaun lega?",
+        "Mask ka column `(N, 1)` shape mein lo. Jahan 1 hai wahan nayi state chuno, jahan 0 hai wahan purani.",
+        "Mean ke liye running sum rakho jisme sirf asli jagahon ki states aayen, aur har row ko uski apni asli jagahon ki ginti se divide karo, zero se bachte hue."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek line par chalo, uske blanks chhod do, aur state aur sum ko plain lists mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari lines ko saath lekar jagahon par ek baar chalo, mask se har row ki purani ya nayi state chuno, aur sum mein sirf asli states jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein pehli line 1 padhti hai, 99 wala blank chhodti hai, phir 0 padhti hai: states 0.761594 aur 0.363399, mean 0.562497. Doosri line mein sirf blanks hain. Case 2 mein word ke baad ki state blank ke paar bhi bachi rehti hai."
+            },
+            {
+              "explanation": "Pehli line ka blank shuru mein hai aur doosri ka ant mein. Asli words wahi hain bas ulte sign ke, isliye jawab bhi ulte sign ke hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek table mein teen gaane ki lines, jinke blanks mein bache-khuche numbers hain. Padhne ki jagah baayein se daayein chalti hai aur doosri table har line ki state dikhati hai, blank ke saath teen tarah ke bartaav mein."
+        }
+      ],
+      "revision_card": {
+        "front": "Padded batch par recurrent network kaise chalayein ki padding kuch na badle?",
+        "back": "Saari rows ki nayi state nikaalo, phir mask se chuno: asli jagah par nayi, blank par purani. Mean ke liye sirf asli states jodo aur har row ki apni ginti se divide karo."
+      }
+    }
+  }
+}

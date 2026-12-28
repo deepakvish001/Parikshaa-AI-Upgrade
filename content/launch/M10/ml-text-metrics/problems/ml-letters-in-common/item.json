@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-letters-in-common",
+  "version": 1,
+  "title": "Nearly the same spelling earns something",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-metrics"
+    ],
+    "patterns": [
+      "character-ngrams",
+      "clipped-counts",
+      "f-beta"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is chrF, the character n-gram F-score (Popovic, 2015).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Judging text",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `k`, `top` and `beta`; then one line with the true line; then `k` lines, one try each. An empty try is written as `-`; the program around your function turns it into `\"\"` and prints the results.",
+  "output_format": "For every case one line with the `k` scores, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 2000`\n- `1 ≤ top ≤ 8`\n- `0.1 ≤ beta ≤ 10`, at most 2 decimals\n- a line has at most 20000 characters: small letters, with one space between words; the true line has at least one letter\n- all lines of a test together have at most 100000 characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "top",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "min": 0,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty try has the score 0. The true line is never empty.",
+    "floating": "All scores are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spaces-stay-in.py"
+      },
+      "expect": "WA",
+      "why": "Counts the space as a letter, so the same letters with another word border no longer score 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-long-orders-count-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Divides by top even when some orders are too long for the line, so a short perfect try gets less than 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-f-for-each-order.py"
+      },
+      "expect": "WA",
+      "why": "Works out F for each order and averages those, in place of joining the two means once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-copy-earns.py"
+      },
+      "expect": "WA",
+      "why": "Gives credit for every copy of a piece the true line has, so a letter typed again and again keeps earning."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\ndhire chal\ndhirechal\ndheere chal\n",
+          "expected": "1.000000 0.800642\n",
+          "explanation": "Try 1 has the same letters, only the space is missing: 1. Try 2 has 10 letters against 9. Order 1: 8 common, P = 8/10, R = 8/9. Order 2: `dh`, `re`, `ec`, `ch`, `ha`, `al` are common, 6 of 9 and of 8. The means are P = 0.733333 and R = 0.819444, and beta 2 joins them to 0.800642."
+        },
+        {
+          "input": "1\n3 3 1\nna re\nna\n-\ner an\n",
+          "expected": "0.588235 0.000000 0.333333\n",
+          "explanation": "`na` has 2 letters, so order 3 is left out: P = 1 and R is the mean of 2/4 and 1/3. The empty try gets 0. In `er an` all 4 letters are right, but no piece of 2 or 3 is, so P = R = 1/3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\na\na\n",
+          "note": "one letter, right"
+        },
+        {
+          "input": "1\n1 1 1\na\nb\n",
+          "note": "one letter, wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 8 2\no re\no re\nore o\nr\n",
+          "note": "the true line is shorter than the largest order"
+        },
+        {
+          "input": "1\n2 4 10\nnaina\n-\n-\n",
+          "note": "only empty tries"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 1\nmera gaon\nme ra ga on\nmeragaon\ngaon mera\n",
+          "note": "same letters, other word borders"
+        },
+        {
+          "input": "1\n2 2 0.5\naana\naaaaaaaa\naa\n",
+          "note": "one letter again and again"
+        },
+        {
+          "input": "1\n2 3 3\ndil\ngum\ndost\n",
+          "note": "a try with nothing in common"
+        },
+        {
+          "input": "2\n1 3 10\nsapnon ka ghar\nsapnon\n1 3 0.1\nsapnon ka ghar\nsapnon\n",
+          "note": "a large and a small beta see the same try in different ways"
+        },
+        {
+          "input": "1\n2 5 2\nraat\nraat bhar jaage raat\njaage\n",
+          "note": "a long try that holds the whole true line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          9,
+          "two"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "short"
+        ],
+        [
+          14,
+          40,
+          4,
+          10,
+          "repeat"
+        ],
+        [
+          15,
+          40,
+          3,
+          12,
+          "border"
+        ],
+        [
+          16,
+          50,
+          3,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1800,
+          40,
+          "full"
+        ],
+        [
+          22,
+          5,
+          60,
+          250,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4,
+          15000,
+          "long"
+        ],
+        [
+          32,
+          60,
+          20,
+          50,
+          "border"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After the spaces are gone, a line is just one string. The pieces of order n are its slices of length n.",
+    "The true line is the same for all tries. Count its pieces of every order once and use the counts again and again.",
+    "Find how many orders are kept from the two lengths alone: the smallest of `top` and both lengths. Divide the sums of P and R by that number, then join them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · top · L^2)",
+      "space": "O(L)",
+      "summary": "For each try and order write down all pieces of both lines and cross out equal ones one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(top · total letters)",
+      "space": "O(top · L)",
+      "summary": "Count the pieces of the true line once for each order; for every try count its own, add the smaller counts, average P and R over the kept orders and join them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two spellings of a word stand above each other, letter by letter. A window of n letters slides along the typed one. When the true word still has a free equal piece, a link joins both, else the window turns red. A second plot shows the shares for each order up to the chosen one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"typed","kind":"choice","label":{"en":"Typed word","hi-Latn":"Typed word"},"values":["barakha","barkhaaa","bearka"],"start":0},{"id":"order","kind":"slider","label":{"en":"Order n","hi-Latn":"Order n"},"values":["1","2","3"],"start":1}],"marks":[{"type":"words","at":[0.5,2.5],"text":{"en":"b"},"tone":"second"},{"type":"words","at":[1.5,2.5],"text":{"en":"a"},"tone":"second"},{"type":"words","at":[2.5,2.5],"text":{"en":"r"},"tone":"second"},{"type":"words","at":[3.5,2.5],"text":{"en":"k"},"tone":"second"},{"type":"words","at":[4.5,2.5],"text":{"en":"h"},"tone":"second"},{"type":"words","at":[5.5,2.5],"text":{"en":"a"},"tone":"second"},{"type":"words","at":[0.5,0.5],"text":{"en":"b"},"tone":"main"},{"type":"words","at":[1.5,0.5],"text":{"en":"a"},"tone":"main"},{"type":"words","at":[2.5,0.5],"text":{"en":"r"},"tone":"main"},{"type":"words","at":[3.5,0.5],"text":{"en":"a"},"tone":"main"},{"type":"words","at":[4.5,0.5],"text":{"en":"k"},"tone":"main"},{"type":"words","at":[5.5,0.5],"text":{"en":"h"},"tone":"main"},{"type":"words","at":[6.5,0.5],"text":{"en":"a"},"tone":"main"},{"type":"rects","boxes":[[0.05,0.1,0.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[0.05,2.1,0.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,1,3.5,1]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[1.05,0.1,1.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[1.05,2.1,1.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[1.5,0.95,1.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[1.5,0.95,1.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[2.05,0.1,2.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[2.05,2.1,2.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[2.5,0.95,2.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[3.05,0.1,3.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[5.05,2.1,5.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[3.5,0.95,5.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05],[3.5,0.95,5.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[4.05,0.1,4.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[3.05,2.1,3.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[4.5,0.95,3.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05],[3.5,0.95,5.5,2.05],[4.5,0.95,3.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[5.05,0.1,5.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[4.05,2.1,4.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[5.5,0.95,4.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05],[3.5,0.95,5.5,2.05],[4.5,0.95,3.5,2.05],[5.5,0.95,4.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[6.05,0.1,6.95,0.9]],"tone":"bad"},{"type":"dots","points":[[1,0.8571]],"tone":"main","big":true},{"type":"dots","points":[[1,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.05,0.1,1.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[0.05,2.1,1.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[1,0.95,1,2.05]],"tone":"good"},{"type":"segments","pairs":[[1,0.95,1,2.05]],"tone":"mute"},{"type":"rects","boxes":[[1.05,0.1,2.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[1.05,2.1,2.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[2,0.95,2,2.05]],"tone":"good"},{"type":"segments","pairs":[[1,0.95,1,2.05],[2,0.95,2,2.05]],"tone":"mute"},{"type":"rects","boxes":[[2.05,0.1,3.95,0.9]],"tone":"bad"},{"type":"rects","boxes":[[3.05,0.1,4.95,0.9]],"tone":"bad"},{"type":"rects","boxes":[[4.05,0.1,5.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[3.05,2.1,4.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[5,0.95,4,2.05]],"tone":"good"},{"type":"segments","pairs":[[1,0.95,1,2.05],[2,0.95,2,2.05],[5,0.95,4,2.05]],"tone":"mute"},{"type":"rects","boxes":[[5.05,0.1,6.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[4.05,2.1,5.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[6,0.95,5,2.05]],"tone":"good"},{"type":"line","points":[[1,0.8571],[2,0.6667]],"tone":"main"},{"type":"dots","points":[[1,0.8571],[2,0.6667]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.8]],"tone":"second"},{"type":"dots","points":[[1,1],[2,0.8]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.05,0.1,2.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[0.05,2.1,2.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[1.5,0.95,1.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[1.05,0.1,3.95,0.9]],"tone":"bad"},{"type":"rects","boxes":[[2.05,0.1,4.95,0.9]],"tone":"bad"},{"type":"rects","boxes":[[3.05,0.1,5.95,0.9]],"tone":"bad"},{"type":"rects","boxes":[[4.05,0.1,6.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[3.05,2.1,5.95,2.9]],"tone":"good"},{"type":"line","points":[[1,0.8571],[2,0.6667],[3,0.4]],"tone":"main"},{"type":"dots","points":[[1,0.8571],[2,0.6667],[3,0.4]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,0.8],[3,0.5]],"tone":"second"},{"type":"dots","points":[[1,1],[2,0.8],[3,0.5]],"tone":"second","shape":"square","big":true},{"type":"words","at":[3.5,0.5],"text":{"en":"k"},"tone":"main"},{"type":"words","at":[4.5,0.5],"text":{"en":"h"},"tone":"main"},{"type":"words","at":[5.5,0.5],"text":{"en":"a"},"tone":"main"},{"type":"words","at":[7.5,0.5],"text":{"en":"a"},"tone":"main"},{"type":"segments","pairs":[[3.5,0.95,3.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05],[3.5,0.95,3.5,2.05]],"tone":"mute"},{"type":"segments","pairs":[[4.5,0.95,4.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05],[3.5,0.95,3.5,2.05],[4.5,0.95,4.5,2.05]],"tone":"mute"},{"type":"segments","pairs":[[5.5,0.95,5.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05],[3.5,0.95,3.5,2.05],[4.5,0.95,4.5,2.05],[5.5,0.95,5.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[7.05,0.1,7.95,0.9]],"tone":"bad"},{"type":"dots","points":[[1,0.75]],"tone":"main","big":true},{"type":"rects","boxes":[[2.05,0.1,3.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[2.05,2.1,3.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[3,0.95,3,2.05]],"tone":"good"},{"type":"segments","pairs":[[1,0.95,1,2.05],[2,0.95,2,2.05],[3,0.95,3,2.05]],"tone":"mute"},{"type":"rects","boxes":[[3.05,0.1,4.95,0.9]],"tone":"good"},{"type":"segments","pairs":[[4,0.95,4,2.05]],"tone":"good"},{"type":"segments","pairs":[[1,0.95,1,2.05],[2,0.95,2,2.05],[3,0.95,3,2.05],[4,0.95,4,2.05]],"tone":"mute"},{"type":"segments","pairs":[[5,0.95,5,2.05]],"tone":"good"},{"type":"segments","pairs":[[1,0.95,1,2.05],[2,0.95,2,2.05],[3,0.95,3,2.05],[4,0.95,4,2.05],[5,0.95,5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[5.05,0.1,6.95,0.9]],"tone":"bad"},{"type":"rects","boxes":[[6.05,0.1,7.95,0.9]],"tone":"bad"},{"type":"line","points":[[1,0.75],[2,0.7143]],"tone":"main"},{"type":"dots","points":[[1,0.75],[2,0.7143]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1]],"tone":"second"},{"type":"dots","points":[[1,1],[2,1]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[1.05,0.1,3.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[1.05,2.1,3.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[2.05,0.1,4.95,0.9]],"tone":"good"},{"type":"rects","boxes":[[2.05,2.1,4.95,2.9]],"tone":"good"},{"type":"segments","pairs":[[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05],[3.5,0.95,3.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[3.05,0.1,5.95,0.9]],"tone":"good"},{"type":"segments","pairs":[[1.5,0.95,1.5,2.05],[2.5,0.95,2.5,2.05],[3.5,0.95,3.5,2.05],[4.5,0.95,4.5,2.05]],"tone":"mute"},{"type":"rects","boxes":[[4.05,0.1,6.95,0.9]],"tone":"bad"},{"type":"rects","boxes":[[5.05,0.1,7.95,0.9]],"tone":"bad"},{"type":"line","points":[[1,0.75],[2,0.7143],[3,0.6667]],"tone":"main"},{"type":"dots","points":[[1,0.75],[2,0.7143],[3,0.6667]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1]],"tone":"second"},{"type":"dots","points":[[1,1],[2,1],[3,1]],"tone":"second","shape":"square","big":true},{"type":"words","at":[1.5,0.5],"text":{"en":"e"},"tone":"main"},{"type":"words","at":[2.5,0.5],"text":{"en":"a"},"tone":"main"},{"type":"words","at":[3.5,0.5],"text":{"en":"r"},"tone":"main"},{"type":"rects","boxes":[[1.05,0.1,1.95,0.9]],"tone":"bad"},{"type":"segments","pairs":[[2.5,0.95,1.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[2.5,0.95,1.5,2.05]],"tone":"mute"},{"type":"segments","pairs":[[3.5,0.95,2.5,2.05]],"tone":"good"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[2.5,0.95,1.5,2.05],[3.5,0.95,2.5,2.05]],"tone":"mute"},{"type":"segments","pairs":[[0.5,0.95,0.5,2.05],[2.5,0.95,1.5,2.05],[3.5,0.95,2.5,2.05],[4.5,0.95,3.5,2.05]],"tone":"mute"},{"type":"dots","points":[[1,0.8333]],"tone":"main","big":true},{"type":"dots","points":[[1,0.8333]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.05,0.1,1.95,0.9]],"tone":"bad"},{"type":"rects","boxes":[[1.05,0.1,2.95,0.9]],"tone":"bad"},{"type":"segments","pairs":[[3,0.95,2,2.05]],"tone":"good"},{"type":"segments","pairs":[[3,0.95,2,2.05]],"tone":"mute"},{"type":"segments","pairs":[[4,0.95,3,2.05]],"tone":"good"},{"type":"segments","pairs":[[3,0.95,2,2.05],[4,0.95,3,2.05]],"tone":"mute"},{"type":"rects","boxes":[[4.05,0.1,5.95,0.9]],"tone":"bad"},{"type":"line","points":[[1,0.8333],[2,0.4]],"tone":"main"},{"type":"dots","points":[[1,0.8333],[2,0.4]],"tone":"main","big":true},{"type":"line","points":[[1,0.8333],[2,0.4]],"tone":"second"},{"type":"dots","points":[[1,0.8333],[2,0.4]],"tone":"second","shape":"square","big":true},{"type":"rects","boxes":[[0.05,0.1,2.95,0.9]],"tone":"bad"},{"type":"segments","pairs":[[3.5,0.95,2.5,2.05]],"tone":"mute"},{"type":"line","points":[[1,0.8333],[2,0.4],[3,0.25]],"tone":"main"},{"type":"dots","points":[[1,0.8333],[2,0.4],[3,0.25]],"tone":"main","big":true},{"type":"line","points":[[1,0.8333],[2,0.4],[3,0.25]],"tone":"second"},{"type":"dots","points":[[1,0.8333],[2,0.4],[3,0.25]],"tone":"second","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"'b' has a free partner in the true word: 1 common so far.","hi-Latn":"'b' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' has a free partner in the true word: 2 common so far.","hi-Latn":"'a' ka khaali saathi sahi word mein hai: ab tak 2 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,17,18,19,20],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'r' has a free partner in the true word: 3 common so far.","hi-Latn":"'r' ka khaali saathi sahi word mein hai: ab tak 3 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,21,22,23,24],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"3","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' has a free partner in the true word: 4 common so far.","hi-Latn":"'a' ka khaali saathi sahi word mein hai: ab tak 4 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,25,26,27,28],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"4","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'k' has a free partner in the true word: 5 common so far.","hi-Latn":"'k' ka khaali saathi sahi word mein hai: ab tak 5 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,29,30,31,32],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"5","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'h' has a free partner in the true word: 6 common so far.","hi-Latn":"'h' ka khaali saathi sahi word mein hai: ab tak 6 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,33,34,35,36],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"6","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' is in the true word, but every copy is already used. Still 6. Order 1: P 0.86, R 1.00.","hi-Latn":"'a' sahi word mein hai, par uski har copy use ho chuki. Ab bhi 6. Order 1: P 0.86, R 1.00."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,37,38],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,39,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"6","tone":"good"},{"label":"Mean P","value":"0.86","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.92","tone":"third"}]}]},{"frames":[{"caption":{"en":"'ba' has a free partner in the true word: 1 common so far.","hi-Latn":"'ba' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,41,42,43],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,39,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.86","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.92","tone":"third"}]},{"caption":{"en":"'ar' has a free partner in the true word: 2 common so far.","hi-Latn":"'ar' ka khaali saathi sahi word mein hai: ab tak 2 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,44,45,46,47],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,39,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"0.86","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.92","tone":"third"}]},{"caption":{"en":"'ra' is not in the true word. Still 2.","hi-Latn":"'ra' sahi word mein nahi hai. Ab bhi 2."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,48,49],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,39,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"0.86","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.92","tone":"third"}]},{"caption":{"en":"'ak' is not in the true word. Still 2.","hi-Latn":"'ak' sahi word mein nahi hai. Ab bhi 2."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,48,50],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,39,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"0.86","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.92","tone":"third"}]},{"caption":{"en":"'kh' has a free partner in the true word: 3 common so far.","hi-Latn":"'kh' ka khaali saathi sahi word mein hai: ab tak 3 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,48,51,52,53],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,39,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"3","tone":"good"},{"label":"Mean P","value":"0.86","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.92","tone":"third"}]},{"caption":{"en":"'ha' has a free partner in the true word: 4 common so far. Order 2: P 0.67, R 0.80.","hi-Latn":"'ha' ka khaali saathi sahi word mein hai: ab tak 4 common. Order 2: P 0.67, R 0.80."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,54,55,56,57],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,58,59,60,61],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"4","tone":"good"},{"label":"Mean P","value":"0.76","tone":"main"},{"label":"Mean R","value":"0.90","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]}]},{"frames":[{"caption":{"en":"'bar' has a free partner in the true word: 1 common so far.","hi-Latn":"'bar' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,62,63,20],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,58,59,60,61],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.76","tone":"main"},{"label":"Mean R","value":"0.90","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]},{"caption":{"en":"'ara' is not in the true word. Still 1.","hi-Latn":"'ara' sahi word mein nahi hai. Ab bhi 1."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,64,65],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,58,59,60,61],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.76","tone":"main"},{"label":"Mean R","value":"0.90","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]},{"caption":{"en":"'rak' is not in the true word. Still 1.","hi-Latn":"'rak' sahi word mein nahi hai. Ab bhi 1."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,64,66],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,58,59,60,61],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.76","tone":"main"},{"label":"Mean R","value":"0.90","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]},{"caption":{"en":"'akh' is not in the true word. Still 1.","hi-Latn":"'akh' sahi word mein nahi hai. Ab bhi 1."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,64,67],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,58,59,60,61],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.76","tone":"main"},{"label":"Mean R","value":"0.90","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]},{"caption":{"en":"'kha' has a free partner in the true word: 2 common so far. Order 3: P 0.40, R 0.50.","hi-Latn":"'kha' ka khaali saathi sahi word mein hai: ab tak 2 common. Order 3: P 0.40, R 0.50."},"panels":[{"type":"plot","x":[0,7],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12,64,68,69,36],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,70,71,72,73],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"0.64","tone":"main"},{"label":"Mean R","value":"0.77","tone":"second"},{"label":"F, beta 1","value":"0.70","tone":"third"}]}]},{"frames":[{"caption":{"en":"'b' has a free partner in the true word: 1 common so far.","hi-Latn":"'b' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,13,14,15],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' has a free partner in the true word: 2 common so far.","hi-Latn":"'a' ka khaali saathi sahi word mein hai: ab tak 2 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,17,18,19,20],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'r' has a free partner in the true word: 3 common so far.","hi-Latn":"'r' ka khaali saathi sahi word mein hai: ab tak 3 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,21,22,23,24],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"3","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'k' has a free partner in the true word: 4 common so far.","hi-Latn":"'k' ka khaali saathi sahi word mein hai: ab tak 4 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,25,26,31,78],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"4","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'h' has a free partner in the true word: 5 common so far.","hi-Latn":"'h' ka khaali saathi sahi word mein hai: ab tak 5 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,79,30,35,80],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"5","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' has a free partner in the true word: 6 common so far.","hi-Latn":"'a' ka khaali saathi sahi word mein hai: ab tak 6 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,81,34,27,82],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"6","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' is in the true word, but every copy is already used. Still 6.","hi-Latn":"'a' sahi word mein hai, par uski har copy use ho chuki. Ab bhi 6."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,83,38],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"6","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' is in the true word, but every copy is already used. Still 6. Order 1: P 0.75, R 1.00.","hi-Latn":"'a' sahi word mein hai, par uski har copy use ho chuki. Ab bhi 6. Order 1: P 0.75, R 1.00."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,83,84],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,85,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"6","tone":"good"},{"label":"Mean P","value":"0.75","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.86","tone":"third"}]}]},{"frames":[{"caption":{"en":"'ba' has a free partner in the true word: 1 common so far.","hi-Latn":"'ba' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,41,42,43],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,85,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.75","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.86","tone":"third"}]},{"caption":{"en":"'ar' has a free partner in the true word: 2 common so far.","hi-Latn":"'ar' ka khaali saathi sahi word mein hai: ab tak 2 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,44,45,46,47],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,85,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"0.75","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.86","tone":"third"}]},{"caption":{"en":"'rk' has a free partner in the true word: 3 common so far.","hi-Latn":"'rk' ka khaali saathi sahi word mein hai: ab tak 3 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,48,86,87,88],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,85,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"3","tone":"good"},{"label":"Mean P","value":"0.75","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.86","tone":"third"}]},{"caption":{"en":"'kh' has a free partner in the true word: 4 common so far.","hi-Latn":"'kh' ka khaali saathi sahi word mein hai: ab tak 4 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,89,90,52,91],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,85,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"4","tone":"good"},{"label":"Mean P","value":"0.75","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.86","tone":"third"}]},{"caption":{"en":"'ha' has a free partner in the true word: 5 common so far.","hi-Latn":"'ha' ka khaali saathi sahi word mein hai: ab tak 5 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,92,51,56,93],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,85,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"5","tone":"good"},{"label":"Mean P","value":"0.75","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.86","tone":"third"}]},{"caption":{"en":"'aa' is not in the true word. Still 5.","hi-Latn":"'aa' sahi word mein nahi hai. Ab bhi 5."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,94,95],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,85,40],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"5","tone":"good"},{"label":"Mean P","value":"0.75","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.86","tone":"third"}]},{"caption":{"en":"'aa' is not in the true word. Still 5. Order 2: P 0.71, R 1.00.","hi-Latn":"'aa' sahi word mein nahi hai. Ab bhi 5. Order 2: P 0.71, R 1.00."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,94,96],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,97,98,99,100],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"5","tone":"good"},{"label":"Mean P","value":"0.73","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.85","tone":"third"}]}]},{"frames":[{"caption":{"en":"'bar' has a free partner in the true word: 1 common so far.","hi-Latn":"'bar' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,62,63,20],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,97,98,99,100],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.73","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.85","tone":"third"}]},{"caption":{"en":"'ark' has a free partner in the true word: 2 common so far.","hi-Latn":"'ark' ka khaali saathi sahi word mein hai: ab tak 2 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,64,101,102,24],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,97,98,99,100],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"0.73","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.85","tone":"third"}]},{"caption":{"en":"'rkh' has a free partner in the true word: 3 common so far.","hi-Latn":"'rkh' ka khaali saathi sahi word mein hai: ab tak 3 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,103,104,105,78],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,97,98,99,100],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"3","tone":"good"},{"label":"Mean P","value":"0.73","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.85","tone":"third"}]},{"caption":{"en":"'kha' has a free partner in the true word: 4 common so far.","hi-Latn":"'kha' ka khaali saathi sahi word mein hai: ab tak 4 common."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,106,107,69,80],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,97,98,99,100],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"4","tone":"good"},{"label":"Mean P","value":"0.73","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.85","tone":"third"}]},{"caption":{"en":"'haa' is not in the true word. Still 4.","hi-Latn":"'haa' sahi word mein nahi hai. Ab bhi 4."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,108,109],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,97,98,99,100],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"4","tone":"good"},{"label":"Mean P","value":"0.73","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.85","tone":"third"}]},{"caption":{"en":"'aaa' is not in the true word. Still 4. Order 3: P 0.67, R 1.00.","hi-Latn":"'aaa' sahi word mein nahi hai. Ab bhi 4. Order 3: P 0.67, R 1.00."},"panels":[{"type":"plot","x":[0,8],"y":[0,3],"marks":[0,1,2,3,4,5,6,7,8,74,75,76,12,77,108,110],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,111,112,113,114],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"4","tone":"good"},{"label":"Mean P","value":"0.71","tone":"main"},{"label":"Mean R","value":"1.00","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]}]},{"frames":[{"caption":{"en":"'b' has a free partner in the true word: 1 common so far.","hi-Latn":"'b' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,13,14,15],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'e' is not in the true word. Still 1.","hi-Latn":"'e' sahi word mein nahi hai. Ab bhi 1."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,17,118],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' has a free partner in the true word: 2 common so far.","hi-Latn":"'a' ka khaali saathi sahi word mein hai: ab tak 2 common."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,17,22,19,119],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'r' has a free partner in the true word: 3 common so far.","hi-Latn":"'r' ka khaali saathi sahi word mein hai: ab tak 3 common."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,120,26,23,121],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"3","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'k' has a free partner in the true word: 4 common so far.","hi-Latn":"'k' ka khaali saathi sahi word mein hai: ab tak 4 common."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,122,30,31,32],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"4","tone":"good"},{"label":"Mean P","value":"-","tone":"main"},{"label":"Mean R","value":"-","tone":"second"},{"label":"F, beta 1","value":"-","tone":"third"}]},{"caption":{"en":"'a' has a free partner in the true word: 5 common so far. Order 1: P 0.83, R 0.83.","hi-Latn":"'a' ka khaali saathi sahi word mein hai: ab tak 5 common. Order 1: P 0.83, R 0.83."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,123,34,27,82],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,124,125],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"5","tone":"good"},{"label":"Mean P","value":"0.83","tone":"main"},{"label":"Mean R","value":"0.83","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]}]},{"frames":[{"caption":{"en":"'be' is not in the true word. Still 0.","hi-Latn":"'be' sahi word mein nahi hai. Ab bhi 0."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,126],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,124,125],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"0","tone":"good"},{"label":"Mean P","value":"0.83","tone":"main"},{"label":"Mean R","value":"0.83","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]},{"caption":{"en":"'ea' is not in the true word. Still 0.","hi-Latn":"'ea' sahi word mein nahi hai. Ab bhi 0."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,127],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,124,125],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"0","tone":"good"},{"label":"Mean P","value":"0.83","tone":"main"},{"label":"Mean R","value":"0.83","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]},{"caption":{"en":"'ar' has a free partner in the true word: 1 common so far.","hi-Latn":"'ar' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,86,46,128],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,124,125],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.83","tone":"main"},{"label":"Mean R","value":"0.83","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]},{"caption":{"en":"'rk' has a free partner in the true word: 2 common so far.","hi-Latn":"'rk' ka khaali saathi sahi word mein hai: ab tak 2 common."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,129,90,87,130],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,124,125],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"0.83","tone":"main"},{"label":"Mean R","value":"0.83","tone":"second"},{"label":"F, beta 1","value":"0.83","tone":"third"}]},{"caption":{"en":"'ka' is not in the true word. Still 2. Order 2: P 0.40, R 0.40.","hi-Latn":"'ka' sahi word mein nahi hai. Ab bhi 2. Order 2: P 0.40, R 0.40."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,131,132],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,133,134,135,136],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"2","tone":"good"},{"label":"Mean P","value":"0.62","tone":"main"},{"label":"Mean R","value":"0.62","tone":"second"},{"label":"F, beta 1","value":"0.62","tone":"third"}]}]},{"frames":[{"caption":{"en":"'bea' is not in the true word. Still 0.","hi-Latn":"'bea' sahi word mein nahi hai. Ab bhi 0."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,137],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,133,134,135,136],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"0","tone":"good"},{"label":"Mean P","value":"0.62","tone":"main"},{"label":"Mean R","value":"0.62","tone":"second"},{"label":"F, beta 1","value":"0.62","tone":"third"}]},{"caption":{"en":"'ear' is not in the true word. Still 0.","hi-Latn":"'ear' sahi word mein nahi hai. Ab bhi 0."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,65],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,133,134,135,136],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"0","tone":"good"},{"label":"Mean P","value":"0.62","tone":"main"},{"label":"Mean R","value":"0.62","tone":"second"},{"label":"F, beta 1","value":"0.62","tone":"third"}]},{"caption":{"en":"'ark' has a free partner in the true word: 1 common so far.","hi-Latn":"'ark' ka khaali saathi sahi word mein hai: ab tak 1 common."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,104,102,121],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,133,134,135,136],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.62","tone":"main"},{"label":"Mean R","value":"0.62","tone":"second"},{"label":"F, beta 1","value":"0.62","tone":"third"}]},{"caption":{"en":"'rka' is not in the true word. Still 1. Order 3: P 0.25, R 0.25.","hi-Latn":"'rka' sahi word mein nahi hai. Ab bhi 1. Order 3: P 0.25, R 0.25."},"panels":[{"type":"plot","x":[0,6],"y":[0,3],"marks":[0,1,2,3,4,5,6,115,116,117,10,76,138,67],"xLabel":"place","title":{"en":"Top: true word. Bottom: typed.","hi-Latn":"Upar: sahi word. Neeche: typed."}},{"type":"plot","x":[0.5,3.5],"y":[0,1.05],"marks":[16,139,140,141,142],"xLabel":"order n","yLabel":"share","title":{"en":"Round: P. Square: R.","hi-Latn":"Gol: P. Chaukor: R."}}],"readouts":[{"label":"Common","value":"1","tone":"good"},{"label":"Mean P","value":"0.49","tone":"main"},{"label":"Mean R","value":"0.49","tone":"second"},{"label":"F, beta 1","value":"0.49","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does chrF compare two lines?",
+    "back": "Take the spaces out, count pieces of 1 to N letters, limit common ones by the smaller count. Average precision and recall over the orders both lines are long enough for, then join the two means once with beta."
+  },
+  "related": [
+    "ml-subtitle-ngram-credit",
+    "ml-summary-what-was-kept",
+    "ml-announcement-heard-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lagbhag wahi spelling ke bhi kuch marks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k`, `top` aur `beta` wali line se shuru hota hai; phir ek line mein sahi line; phir `k` lines, har ek mein ek try. Khaali try `-` likhi hai; function ke aas paas ka program use `\"\"` bana deta hai aur result print karta hai.",
+      "output_format": "Har case ke liye ek line mein `k` scores, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 2000`\n- `1 ≤ top ≤ 8`\n- `0.1 ≤ beta ≤ 10`, zyada se zyada 2 decimals\n- ek line mein zyada se zyada 20000 characters: chhote letters, words ke beech ek space; sahi line mein kam se kam ek letter hai\n- ek test ki saari lines milakar zyada se zyada 100000 characters",
+      "statement_rules": {
+        "output_when_empty": "Khaali try ka score 0 hai. Sahi line kabhi khaali nahi hoti.",
+        "floating": "Saare scores 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Spaces hatne ke baad line bas ek string hai. Order n ke tukde uske lambai n wale slices hain.",
+        "Sahi line saari tries ke liye wahi hai. Uske har order ke tukde ek baar gino aur wahi gintiyan baar baar use karo.",
+        "Kitne orders bachenge, ye sirf do lambaiyon se pata chalta hai: `top` aur dono lambaiyon mein sabse chhota. P aur R ke jod ko us number se divide karo, phir dono ko milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har try aur order ke liye dono lines ke saare tukde likho aur barabar tukde ek ek karke kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sahi line ke tukde har order ke liye ek baar gino; har try ke apne tukde gino, chhoti gintiyan jodo, bache orders par P aur R ka mean lo aur dono ko milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Try 1 mein letters wahi hain, sirf space nahi hai: 1. Try 2 mein 9 ke muqable 10 letters hain. Order 1: 8 common, P = 8/10, R = 8/9. Order 2: `dh`, `re`, `ec`, `ch`, `ha`, `al` common hain, yaani 6, jahan try mein 9 aur sahi line mein 8 tukde hain. Mean P = 0.733333 aur R = 0.819444 hain, aur beta 2 unhe 0.800642 mein jodta hai."
+            },
+            {
+              "explanation": "`na` mein 2 letters hain, isliye order 3 chhod diya: P = 1 aur R, 2/4 aur 1/3 ka mean hai. Khaali try ko 0 milta hai. `er an` mein 4 letters sahi hain, par 2 ya 3 ka koi tukda nahi, isliye P = R = 1/3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek word ki do spellings ek ke upar ek hain, letter by letter. n letters ki khidki typed spelling par sarakti hai. Agar sahi word mein barabar tukda abhi khaali ho to link dono ko jodta hai, warna khidki laal ho jaati hai. Doosra plot chune hue order tak har order ke hisse dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "chrF do lines ko kaise milata hai?",
+        "back": "Spaces hatao, 1 se N letters ke tukde gino, common tukdon ko chhoti ginti tak rakho. Jin orders ke liye dono lines kaafi lambi hain, unpar precision aur recall ka mean lo, phir dono means ko beta se ek baar jodo."
+      }
+    }
+  }
+}

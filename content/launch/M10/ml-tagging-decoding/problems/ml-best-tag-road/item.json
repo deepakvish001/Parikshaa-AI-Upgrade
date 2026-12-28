@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-best-tag-road",
+  "version": 1,
+  "title": "One best road of tags through a song line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "dynamic-programming",
+      "tagging",
+      "decoding"
+    ],
+    "patterns": [
+      "viterbi",
+      "back-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, tie rule, numbers and tests; the classic idea of the Viterbi path in score form.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Tagging and decoding",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n K`; then a line with the `K` values of `start`, a line with the `K` values of `end`, `K` lines with the rows of `move`, and `n` lines with the rows of `emit`.",
+  "output_format": "For every case two lines: the largest total with 6 decimals, then the `n` tags of its road. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ K ≤ 100`\n- `the sum of n · K + K · K over all cases ≤ 110000`\n- `-100 ≤ score ≤ 100, a multiple of 0.25`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n * K + K * K over all cases is at most 110000"
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every line has at least one word.",
+    "ties": "Smallest last tag, then smallest tag before it, and so on back to the first word.",
+    "floating": "The total is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-tag-word-by-word.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the best next tag at once at every word and never comes back, so one tempting word spoils the rest of the road."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-move-sideways.py"
+      },
+      "expect": "WA",
+      "why": "Uses the row of `move` as the tag after and the column as the tag before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the last tag before the end scores are added."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-tag-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last of several equal totals, which is the largest tag and not the smallest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n0.00 0.50\n0.00 0.00\n0.00 2.00\n-1.00 1.00\n1.00 0.00\n1.00 0.00\n1.00 0.00\n",
+          "expected": "4.000000\n0 0 1\n",
+          "explanation": "Alone, every word likes tag 0, which gives 3. The road 0 0 1 gives 2 from the words and 2 from the step 0 to 1, so 4. The road 0 1 1 gives 1 from the words and 3 from the steps, also 4. Both end in 1; the tag before it is smaller in 0 0 1."
+        },
+        {
+          "input": "2\n2 3\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n1.00 1.00 0.00\n0.00 2.00 2.00\n1 2\n1.00 0.00\n0.00 3.00\n9.00 9.00\n9.00 9.00\n0.50 0.25\n",
+          "expected": "3.000000\n0 1\n3.250000\n1\n",
+          "explanation": "In case 1 four roads reach 3; the smallest last tag is 1 and before it 0. In case 2 there is one word, so `move` is not used: tag 0 has 1 + 0.5 + 0 = 1.5 and tag 1 has 0 + 0.25 + 3 = 3.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.25\n-0.50\n100.00\n1.00\n",
+          "note": "one word, one tag"
+        },
+        {
+          "input": "1\n3 1\n1.00\n2.00\n-4.00\n1.00\n1.00\n1.00\n",
+          "note": "one tag, three words"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n100.00 100.00\n100.00 100.00\n100.00 100.00\n100.00 100.00\n100.00 100.00\n100.00 100.00\n100.00 100.00\n",
+          "note": "largest scores"
+        },
+        {
+          "input": "1\n3 2\n-100.00 -100.00\n-100.00 -100.00\n-100.00 -99.75\n-100.00 -100.00\n-100.00 -100.00\n-100.00 -100.00\n-100.00 -100.00\n",
+          "note": "smallest scores, one road a little better"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n",
+          "note": "everything is zero: the road of zeros"
+        },
+        {
+          "input": "1\n2 2\n0.00 0.00\n0.00 0.00\n0.00 5.00\n5.00 0.00\n0.00 0.00\n0.00 0.00\n",
+          "note": "a tie whose answer depends on the end it is read from"
+        },
+        {
+          "input": "1\n3 2\n0.00 0.00\n0.00 9.00\n2.00 -8.00\n-8.00 2.00\n1.00 0.00\n1.00 0.00\n1.00 0.00\n",
+          "note": "the end score turns the whole road round"
+        },
+        {
+          "input": "1\n3 3\n0.00 0.00 0.00\n0.00 0.00 0.00\n-5.00 5.00 -5.00\n-5.00 -5.00 5.00\n-5.00 -5.00 -5.00\n0.00 0.25 0.50\n0.00 0.00 0.00\n0.50 0.25 0.00\n",
+          "note": "move is far from symmetric: only 0 to 1 to 2 is good"
+        },
+        {
+          "input": "1\n3 3\n0.00 0.00 0.00\n0.00 0.00 0.00\n-50.00 -50.00 -50.00\n0.00 1.00 0.00\n0.00 0.00 1.00\n9.00 8.00 7.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n",
+          "note": "a tempting first word leads into a dead end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          5,
+          3,
+          "tie"
+        ],
+        [
+          13,
+          50,
+          4,
+          4,
+          "tie"
+        ],
+        [
+          14,
+          40,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          7,
+          2,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          100,
+          "full"
+        ],
+        [
+          22,
+          8,
+          600,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          20,
+          "pull"
+        ],
+        [
+          32,
+          60,
+          60,
+          12,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose you know the best total of every road that stops at word 3, one number for each tag it can stop on. What do you need for word 4?",
+    "For each tag of the next word, try all tags before it and keep the best total and the tag it came from. The older part of the road is never looked at again.",
+    "With `best` of shape `(K,)`, the sums `best[:, None] + move` hold every step from row to column at once. After the last word add `end`, choose the last tag, and follow the stored tags back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K^n · n)",
+      "space": "O(n)",
+      "summary": "Try every road, add up its total from the formula, and among the largest totals take the road that is smallest when read from the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · K^2)",
+      "space": "O(n · K)",
+      "summary": "Keep the best total for each tag the road can stop on; at each word try all pairs of tags, remember where each best total came from, and walk these marks back from the best last tag."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four words of a song line in columns, three tags as circles in each. Totals grow from left to right, each circle keeps one arrow from its best circle before, and at the end the best road is walked back. A slider makes the scores between neighbouring tags count more or less.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"neighbours","kind":"slider","label":{"en":"Weight of the neighbours","hi-Latn":"Padosi ka asar"},"values":["0","0.5","1","2"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Word 0, Gauri: the total of each tag is just its own score. raga leads with 1.5.","hi-Latn":"Word 0, Gauri: har tag ka total bas uska apna score hai. raga 1.5 se aage hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"main"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"main"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"main"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"main"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[]}],"readouts":[{"label":"Leader","value":"raga","tone":"main"}]},{"caption":{"en":"gaaye: other does best from raga: 1.5 + 0 + 2 = 3.5.","hi-Latn":"gaaye: other sabse achha raga se aata hai: 1.5 + 0 + 2 = 3.5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"main"},{"id":"10","x":0.38,"y":0.3,"text":"singer 1.5","tone":"main"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1.5","tone":"main"},{"id":"12","x":0.38,"y":0.88,"text":"other 3.5","tone":"main"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"01","to":"12","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"other","tone":"main"},{"label":"Total","value":"3.5"}]},{"caption":{"en":"raag: other does best from other: 3.5 + 0 + 1.5 = 5.","hi-Latn":"raag: other sabse achha other se aata hai: 3.5 + 0 + 1.5 = 5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 1.5","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 3.5","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"main"},{"id":"20","x":0.62,"y":0.3,"text":"singer 3.5","tone":"main"},{"id":"21","x":0.62,"y":0.59,"text":"raga 4","tone":"main"},{"id":"22","x":0.62,"y":0.88,"text":"other 5","tone":"main"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"01","to":"12","tone":"mute"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"other","tone":"main"},{"label":"Total","value":"5"}]},{"caption":{"en":"Gauri: singer does best from other: 5 + 0 + 1.5 = 6.5.","hi-Latn":"Gauri: singer sabse achha other se aata hai: 5 + 0 + 1.5 = 6.5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 1.5","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 3.5","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer 3.5","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga 4","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other 5","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"main"},{"id":"30","x":0.86,"y":0.3,"text":"singer 6.5","tone":"main"},{"id":"31","x":0.86,"y":0.59,"text":"raga 6","tone":"main"},{"id":"32","x":0.86,"y":0.88,"text":"other 5","tone":"main"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"01","to":"12","tone":"mute"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"mute"},{"from":"22","to":"30","tone":"mute"},{"from":"22","to":"31","tone":"mute"},{"from":"22","to":"32","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"singer","tone":"main"},{"label":"Total","value":"6.5"}]},{"caption":{"en":"Follow the kept arrows back: raga, other, other, singer. 0 word(s) differ from the best tag of the word alone.","hi-Latn":"Rakhe hue teeron par wapas chalo: raga, other, other, singer. 0 word ka tag akele word ke best tag se alag hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"good"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 1.5","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 3.5","tone":"good"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer 3.5","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga 4","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other 5","tone":"good"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer 6.5","tone":"good"},{"id":"31","x":0.86,"y":0.59,"text":"raga 6","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other 5","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"01","to":"12","tone":"good"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"good"},{"from":"22","to":"30","tone":"good"},{"from":"22","to":"31","tone":"mute"},{"from":"22","to":"32","tone":"mute"}]}],"readouts":[{"label":"Best total","value":"6.5","tone":"good"},{"label":"Changed by neighbours","value":"0"}]}]},{"frames":[{"caption":{"en":"Word 0, Gauri: the total of each tag is just its own score. raga leads with 1.5.","hi-Latn":"Word 0, Gauri: har tag ka total bas uska apna score hai. raga 1.5 se aage hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"main"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"main"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"main"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"main"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[]}],"readouts":[{"label":"Leader","value":"raga","tone":"main"}]},{"caption":{"en":"gaaye: other does best from singer: 1 + 0.5 + 2 = 3.5.","hi-Latn":"gaaye: other sabse achha singer se aata hai: 1 + 0.5 + 2 = 3.5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"main"},{"id":"10","x":0.38,"y":0.3,"text":"singer 1","tone":"main"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1","tone":"main"},{"id":"12","x":0.38,"y":0.88,"text":"other 3.5","tone":"main"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"other","tone":"main"},{"label":"Total","value":"3.5"}]},{"caption":{"en":"raag: other does best from other: 3.5 + 0.25 + 1.5 = 5.25.","hi-Latn":"raag: other sabse achha other se aata hai: 3.5 + 0.25 + 1.5 = 5.25."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 3.5","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"main"},{"id":"20","x":0.62,"y":0.3,"text":"singer 3.5","tone":"main"},{"id":"21","x":0.62,"y":0.59,"text":"raga 4.5","tone":"main"},{"id":"22","x":0.62,"y":0.88,"text":"other 5.25","tone":"main"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"other","tone":"main"},{"label":"Total","value":"5.25"}]},{"caption":{"en":"Gauri: singer does best from other: 5.25 + 0 + 1.5 = 6.75.","hi-Latn":"Gauri: singer sabse achha other se aata hai: 5.25 + 0 + 1.5 = 6.75."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 3.5","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer 3.5","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga 4.5","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other 5.25","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"main"},{"id":"30","x":0.86,"y":0.3,"text":"singer 6.75","tone":"main"},{"id":"31","x":0.86,"y":0.59,"text":"raga 6.75","tone":"main"},{"id":"32","x":0.86,"y":0.88,"text":"other 5.5","tone":"main"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"mute"},{"from":"22","to":"30","tone":"mute"},{"from":"22","to":"31","tone":"mute"},{"from":"22","to":"32","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"singer","tone":"main"},{"label":"Total","value":"6.75"}]},{"caption":{"en":"Follow the kept arrows back: singer, other, other, singer. 1 word(s) differ from the best tag of the word alone.","hi-Latn":"Rakhe hue teeron par wapas chalo: singer, other, other, singer. 1 word ka tag akele word ke best tag se alag hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"good"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 3.5","tone":"good"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer 3.5","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga 4.5","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other 5.25","tone":"good"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer 6.75","tone":"good"},{"id":"31","x":0.86,"y":0.59,"text":"raga 6.75","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other 5.5","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"01","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"good"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"good"},{"from":"22","to":"30","tone":"good"},{"from":"22","to":"31","tone":"mute"},{"from":"22","to":"32","tone":"mute"}]}],"readouts":[{"label":"Best total","value":"6.75","tone":"good"},{"label":"Changed by neighbours","value":"1"}]}]},{"frames":[{"caption":{"en":"Word 0, Gauri: the total of each tag is just its own score. raga leads with 1.5.","hi-Latn":"Word 0, Gauri: har tag ka total bas uska apna score hai. raga 1.5 se aage hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"main"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"main"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"main"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"main"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[]}],"readouts":[{"label":"Leader","value":"raga","tone":"main"}]},{"caption":{"en":"gaaye: other does best from singer: 1 + 1 + 2 = 4.","hi-Latn":"gaaye: other sabse achha singer se aata hai: 1 + 1 + 2 = 4."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"main"},{"id":"10","x":0.38,"y":0.3,"text":"singer 0.5","tone":"main"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1","tone":"main"},{"id":"12","x":0.38,"y":0.88,"text":"other 4","tone":"main"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"02","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"other","tone":"main"},{"label":"Total","value":"4"}]},{"caption":{"en":"raag: other does best from other: 4 + 0.5 + 1.5 = 6.","hi-Latn":"raag: other sabse achha other se aata hai: 4 + 0.5 + 1.5 = 6."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 0.5","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 4","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"main"},{"id":"20","x":0.62,"y":0.3,"text":"singer 4","tone":"main"},{"id":"21","x":0.62,"y":0.59,"text":"raga 5.5","tone":"main"},{"id":"22","x":0.62,"y":0.88,"text":"other 6","tone":"main"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"02","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"other","tone":"main"},{"label":"Total","value":"6"}]},{"caption":{"en":"Gauri: raga does best from other: 6 + 1 + 1 = 8.","hi-Latn":"Gauri: raga sabse achha other se aata hai: 6 + 1 + 1 = 8."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 0.5","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 4","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer 4","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga 5.5","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other 6","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"main"},{"id":"30","x":0.86,"y":0.3,"text":"singer 7.5","tone":"main"},{"id":"31","x":0.86,"y":0.59,"text":"raga 8","tone":"main"},{"id":"32","x":0.86,"y":0.88,"text":"other 6.5","tone":"main"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"02","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"mute"},{"from":"22","to":"30","tone":"mute"},{"from":"22","to":"31","tone":"mute"},{"from":"22","to":"32","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"raga","tone":"main"},{"label":"Total","value":"8"}]},{"caption":{"en":"Follow the kept arrows back: singer, other, other, raga. 2 word(s) differ from the best tag of the word alone.","hi-Latn":"Rakhe hue teeron par wapas chalo: singer, other, other, raga. 2 word ka tag akele word ke best tag se alag hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"good"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 0.5","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 1","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 4","tone":"good"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer 4","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga 5.5","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other 6","tone":"good"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer 7.5","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga 8","tone":"good"},{"id":"32","x":0.86,"y":0.88,"text":"other 6.5","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"mute"},{"from":"02","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"good"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"good"},{"from":"22","to":"30","tone":"mute"},{"from":"22","to":"31","tone":"good"},{"from":"22","to":"32","tone":"mute"}]}],"readouts":[{"label":"Best total","value":"8","tone":"good"},{"label":"Changed by neighbours","value":"2"}]}]},{"frames":[{"caption":{"en":"Word 0, Gauri: the total of each tag is just its own score. raga leads with 1.5.","hi-Latn":"Word 0, Gauri: har tag ka total bas uska apna score hai. raga 1.5 se aage hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"main"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"main"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"main"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"main"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[]}],"readouts":[{"label":"Leader","value":"raga","tone":"main"}]},{"caption":{"en":"gaaye: other does best from singer: 1 + 2 + 2 = 5.","hi-Latn":"gaaye: other sabse achha singer se aata hai: 1 + 2 + 2 = 5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"main"},{"id":"10","x":0.38,"y":0.3,"text":"singer 0","tone":"main"},{"id":"11","x":0.38,"y":0.59,"text":"raga 2","tone":"main"},{"id":"12","x":0.38,"y":0.88,"text":"other 5","tone":"main"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[{"from":"02","to":"10","tone":"mute"},{"from":"02","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"other","tone":"main"},{"label":"Total","value":"5"}]},{"caption":{"en":"raag: raga does best from other: 5 + 2 + 0.5 = 7.5.","hi-Latn":"raag: raga sabse achha other se aata hai: 5 + 2 + 0.5 = 7.5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 0","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 2","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 5","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"main"},{"id":"20","x":0.62,"y":0.3,"text":"singer 5","tone":"main"},{"id":"21","x":0.62,"y":0.59,"text":"raga 7.5","tone":"main"},{"id":"22","x":0.62,"y":0.88,"text":"other 7.5","tone":"main"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga","tone":"mute"},{"id":"32","x":0.86,"y":0.88,"text":"other","tone":"mute"}],"edges":[{"from":"02","to":"10","tone":"mute"},{"from":"02","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"raga","tone":"main"},{"label":"Total","value":"7.5"}]},{"caption":{"en":"Gauri: raga does best from other: 7.5 + 2 + 1 = 10.5.","hi-Latn":"Gauri: raga sabse achha other se aata hai: 7.5 + 2 + 1 = 10.5."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"mute"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 0","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 2","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 5","tone":"mute"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer 5","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga 7.5","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other 7.5","tone":"mute"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"main"},{"id":"30","x":0.86,"y":0.3,"text":"singer 9","tone":"main"},{"id":"31","x":0.86,"y":0.59,"text":"raga 10.5","tone":"main"},{"id":"32","x":0.86,"y":0.88,"text":"other 8.5","tone":"main"}],"edges":[{"from":"02","to":"10","tone":"mute"},{"from":"02","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"mute"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"mute"},{"from":"22","to":"30","tone":"mute"},{"from":"22","to":"31","tone":"mute"},{"from":"22","to":"32","tone":"mute"}]}],"readouts":[{"label":"Leader","value":"raga","tone":"main"},{"label":"Total","value":"10.5"}]},{"caption":{"en":"Follow the kept arrows back: singer, other, other, raga. 2 word(s) differ from the best tag of the word alone.","hi-Latn":"Rakhe hue teeron par wapas chalo: singer, other, other, raga. 2 word ka tag akele word ke best tag se alag hai."},"panels":[{"type":"net","nodes":[{"id":"w0","x":0.14,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"00","x":0.14,"y":0.3,"text":"singer 1","tone":"good"},{"id":"01","x":0.14,"y":0.59,"text":"raga 1.5","tone":"mute"},{"id":"02","x":0.14,"y":0.88,"text":"other 0","tone":"mute"},{"id":"w1","x":0.38,"y":0.06,"text":"gaaye","tone":"mute"},{"id":"10","x":0.38,"y":0.3,"text":"singer 0","tone":"mute"},{"id":"11","x":0.38,"y":0.59,"text":"raga 2","tone":"mute"},{"id":"12","x":0.38,"y":0.88,"text":"other 5","tone":"good"},{"id":"w2","x":0.62,"y":0.06,"text":"raag","tone":"mute"},{"id":"20","x":0.62,"y":0.3,"text":"singer 5","tone":"mute"},{"id":"21","x":0.62,"y":0.59,"text":"raga 7.5","tone":"mute"},{"id":"22","x":0.62,"y":0.88,"text":"other 7.5","tone":"good"},{"id":"w3","x":0.86,"y":0.06,"text":"Gauri","tone":"mute"},{"id":"30","x":0.86,"y":0.3,"text":"singer 9","tone":"mute"},{"id":"31","x":0.86,"y":0.59,"text":"raga 10.5","tone":"good"},{"id":"32","x":0.86,"y":0.88,"text":"other 8.5","tone":"mute"}],"edges":[{"from":"02","to":"10","tone":"mute"},{"from":"02","to":"11","tone":"mute"},{"from":"00","to":"12","tone":"good"},{"from":"12","to":"20","tone":"mute"},{"from":"12","to":"21","tone":"mute"},{"from":"12","to":"22","tone":"good"},{"from":"22","to":"30","tone":"mute"},{"from":"22","to":"31","tone":"good"},{"from":"22","to":"32","tone":"mute"}]}],"readouts":[{"label":"Best total","value":"10.5","tone":"good"},{"label":"Changed by neighbours","value":"2"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the search for the best tag road keep at each word?",
+    "back": "For every tag, the best total of a road that stops there and the tag it came from. K times K steps a word instead of K to the power n roads; follow the stored tags back from the best end."
+  },
+  "related": [
+    "ml-tags-that-may-not-touch",
+    "ml-how-sure-each-tag",
+    "ml-address-label-pieces",
+    "ml-song-line-few-roads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaane ki line mein tags ka ek sabse achha raasta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n K` se shuru hota hai; phir ek line mein `start` ki `K` values, ek line mein `end` ki `K` values, `K` lines mein `move` ki rows, aur `n` lines mein `emit` ki rows.",
+      "output_format": "Har case ke liye do lines: sabse bada total 6 decimals ke saath, phir uske raaste ke `n` tags. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ K ≤ 100`\n- `the sum of n · K + K · K over all cases ≤ 110000`\n- `-100 ≤ score ≤ 100, a multiple of 0.25`",
+      "statement_rules": {
+        "output_when_empty": "Har line mein kam se kam ek word hota hai.",
+        "ties": "Sabse chhota aakhri tag, phir usse pehle ka sabse chhota tag, aise hi pehle word tak.",
+        "floating": "Total 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Maan lo tumhe word 3 par rukne wale har raaste ka sabse achha total pata hai, har aakhri tag ke liye ek number. Word 4 ke liye kya chahiye?",
+        "Agle word ke har tag ke liye pehle wale saare tags aazmao aur sabse achha total aur wo tag rakho jahan se aaya. Raaste ka purana hissa phir kabhi nahi dekhna padta.",
+        "`best` ki shape `(K,)` ho to `best[:, None] + move` mein row se column ka har kadam ek saath hai. Aakhri word ke baad `end` jodo, aakhri tag chuno, aur rakhe hue tags ke peeche chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har raasta aazmao, formula se uska total jodo, aur sabse bade total walon mein se wo raasta lo jo ant se padhne par sabse chhota ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har us tag ke liye sabse achha total rakho jis par raasta ruk sakta hai; har word par tags ki saari jodiyan aazmao, yaad rakho ki har best total kahan se aaya, aur sabse achhe aakhri tag se in nishaanon par wapas chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Akele mein har word ko tag 0 pasand hai, jo 3 deta hai. Raasta 0 0 1 words se 2 aur kadam 0 se 1 par 2 deta hai, yaani 4. Raasta 0 1 1 words se 1 aur kadmon se 3 deta hai, ye bhi 4. Dono 1 par khatam hote hain; usse pehle ka tag 0 0 1 mein chhota hai."
+            },
+            {
+              "explanation": "Case 1 mein chaar raaste 3 tak pahunchte hain; sabse chhota aakhri tag 1 hai aur usse pehle 0. Case 2 mein ek hi word hai, isliye `move` kaam nahi aata: tag 0 ka 1 + 0.5 + 0 = 1.5 aur tag 1 ka 0 + 0.25 + 3 = 3.25."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gaane ki line ke chaar words columns mein, har ek mein teen tags gol hain. Total left se right badhte hain, har gol apne sabse achhe pichhle gol se ek teer rakhta hai, aur ant mein sabse achha raasta wapas chala jaata hai. Slider padosi tags ke score ka asar badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse achhe tag raaste ki khoj har word par kya rakhti hai?",
+        "back": "Har tag ke liye wahan rukne wale raaste ka sabse achha total aur wo tag jahan se aaya. K ki power n raaston ki jagah har word par K guna K kadam; ant ke best tag se rakhe hue tags par wapas chalo."
+      }
+    }
+  }
+}

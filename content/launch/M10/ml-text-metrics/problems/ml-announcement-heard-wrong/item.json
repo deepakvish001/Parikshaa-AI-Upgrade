@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-announcement-heard-wrong",
+  "version": 1,
+  "title": "How wrong did the phone hear it?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-metrics",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "edit-distance",
+      "pooled-ratio"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of word and character error rate from the edit distance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Judging text",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`, the number of announcements; then two lines for each: the reference and the heard sentence. An empty sentence is written as `-`; the program around your function turns it into `\"\"`.",
+  "output_format": "For every case one line: the WER and the CER, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 120`, and the sum of `n` over all cases is at most 120\n- a sentence has at most 100 characters: small letters, digits and single spaces",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 120,
+      "note": "the sum over all cases is at most 120"
+    },
+    {
+      "name": "sentence",
+      "type": "string",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no reference words (or characters) in the whole set, the rate is 0 if there are no errors and 1 if there are any.",
+    "floating": "Both rates are compared with a tolerance of 0.000001. A rate can be larger than 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-the-rates.py"
+      },
+      "expect": "WA",
+      "why": "Works out one rate for each sentence and takes the mean, so a two-word sentence weighs as much as a long one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-heard-side.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the length of what the phone wrote and not by the length of the reference."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-place-by-place.py"
+      },
+      "expect": "WA",
+      "why": "Compares item 1 with item 1, item 2 with item 2 and so on, so one missing word makes every later word look wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-spaces.py"
+      },
+      "expect": "WA",
+      "why": "Takes the spaces out before it counts characters, so two words glued together cost nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2\ntrain five is late\ntrain nine late\non time\non tie\n",
+          "expected": "0.500000 0.240000\n",
+          "explanation": "Words: sentence 1 needs 2 steps (`five` becomes `nine`, `is` is lost) and sentence 2 needs 1, so 3 errors over 4 + 2 = 6 words. Characters: 5 steps (two letters change, and `is` goes with one space) and 1 step (`m` is lost), so 6 errors over 18 + 7 = 25."
+        },
+        {
+          "input": "2\n1\n-\nplatform two\n2\n-\nlift\ngate\ngate\n",
+          "expected": "1.000000 1.000000\n1.000000 1.000000\n",
+          "explanation": "In case 1 there are errors but no reference words, so both rates are 1 by the rule. In case 2 the word `lift` is one error over the one reference word, and its 4 letters are 4 errors over the 4 letters of `gate`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\ngate\ngate\n",
+          "note": "one word, heard right"
+        },
+        {
+          "input": "1\n1\n-\n-\n",
+          "note": "nothing said, nothing heard"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n-\n1\na\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+          "note": "the longest sentence against nothing"
+        },
+        {
+          "input": "1\n1\na\nb\n",
+          "note": "one letter each, different"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nthe last train to the hills leaves now\nlast train to the hills leaves now\n",
+          "note": "the first word is lost, all others are right"
+        },
+        {
+          "input": "2\n1\nplatform nine\nplatformnine\n1\nto day\ntoday\n",
+          "note": "two words glued together: one space lost, two word errors"
+        },
+        {
+          "input": "1\n2\nstop\ngo\nthe slow train on platform two will leave after ten minutes\nthe slow train on platform two will leave after ten minutes\n",
+          "note": "a short bad line and a long good one: the mean would mislead"
+        },
+        {
+          "input": "1\n2\nyes\nyes yes yes yes\nno\nno no no\n",
+          "note": "many more heard words than said ones: a rate above 1"
+        },
+        {
+          "input": "2\n3\n-\ntwo words\none\none\n-\n-\n2\nlate by ten\n-\n-\nlate by ten\n",
+          "note": "an empty reference beside real ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          3,
+          6,
+          "tiny"
+        ],
+        [
+          13,
+          40,
+          3,
+          2,
+          "bare"
+        ],
+        [
+          14,
+          30,
+          4,
+          7,
+          "uneven"
+        ],
+        [
+          15,
+          30,
+          4,
+          6,
+          "zero"
+        ],
+        [
+          16,
+          40,
+          3,
+          7,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          120,
+          99,
+          "full"
+        ],
+        [
+          22,
+          4,
+          30,
+          99,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          60,
+          15,
+          "uneven"
+        ],
+        [
+          32,
+          40,
+          3,
+          14,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one function for the edit distance of two sequences. A list of words and a string of characters both work with it.",
+    "Make a table: the cell (i, j) is the distance between the first i items of one and the first j items of the other. The first row and the first column are easy.",
+    "A cell comes from its three neighbours: above plus 1, left plus 1, or the diagonal plus 1 if the items differ (plus 0 if they are equal). Add up errors and lengths over the set and divide at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · L^2)",
+      "space": "O(L^2)",
+      "summary": "Work out the distance from its definition with a memory of the pairs of places already seen, for words and for characters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · L^2)",
+      "space": "O(L)",
+      "summary": "Fill the table of distances row by row, keeping only the last row; run it on words and on characters, add up errors and lengths, and divide once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of edit distances between a true sentence and a heard one fills row by row. Then a path walks back from the last cell and shows which words were kept, changed, added or lost.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"heard","kind":"choice","label":{"en":"What was heard","hi-Latn":"Kya suna gaya"},"values":["one lost","one split","very noisy"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nothing was said yet: every heard word is one extra, so the row counts up.","hi-Latn":"Abhi kuch bola nahi gaya: har suna word ek extra hai, isliye row badhti jaati hai."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"0","tone":"main"}]},{"caption":{"en":"Row 'ferry': cheapest cost to turn said words 1 to 1 into each start of the heard line.","hi-Latn":"Row 'ferry': bole gaye words 1 se 1 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"0","tone":"main"}]},{"caption":{"en":"Row 'two': cheapest cost to turn said words 1 to 2 into each start of the heard line.","hi-Latn":"Row 'two': bole gaye words 1 se 2 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"1","tone":"main"}]},{"caption":{"en":"Row 'leaves': cheapest cost to turn said words 1 to 3 into each start of the heard line.","hi-Latn":"Row 'leaves': bole gaye words 1 se 3 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,1,2,3],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"1","tone":"main"}]},{"caption":{"en":"Row 'at': cheapest cost to turn said words 1 to 4 into each start of the heard line.","hi-Latn":"Row 'at': bole gaye words 1 se 4 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,1,2,3],[4,3,2,1,2],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"1","tone":"main"}]},{"caption":{"en":"Row 'noon': cheapest cost to turn said words 1 to 5 into each start of the heard line.","hi-Latn":"Row 'noon': bole gaye words 1 se 5 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,1,2,3],[4,3,2,1,2],[5,4,3,2,1]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"1","tone":"main"}]},{"caption":{"en":"'noon' was heard right: no cost.","hi-Latn":"'noon' sahi suna: koi cost nahi."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,1,2,3],[4,3,2,1,2],[5,4,3,2,1]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"0 of 1","tone":"bad"},{"label":"Rate of this line","value":"0.20","tone":"main"}]},{"caption":{"en":"'at' was heard right: no cost.","hi-Latn":"'at' sahi suna: koi cost nahi."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,1,2,3],[4,3,2,1,2],[5,4,3,2,1]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"good",null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"0 of 1","tone":"bad"},{"label":"Rate of this line","value":"0.20","tone":"main"}]},{"caption":{"en":"'leaves' was heard right: no cost.","hi-Latn":"'leaves' sahi suna: koi cost nahi."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,1,2,3],[4,3,2,1,2],[5,4,3,2,1]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"good",null,null],[null,null,null,"good",null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"0 of 1","tone":"bad"},{"label":"Rate of this line","value":"0.20","tone":"main"}]},{"caption":{"en":"'two' was lost: one step.","hi-Latn":"'two' chhoot gaya: ek step."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,1,2,3],[4,3,2,1,2],[5,4,3,2,1]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,"good",null,null],[null,null,null,"good",null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"1 of 1","tone":"bad"},{"label":"Rate of this line","value":"0.20","tone":"main"}]},{"caption":{"en":"'ferry' was heard right: no cost. Total errors: 1, said words: 5.","hi-Latn":"'ferry' sahi suna: koi cost nahi. Kul galtiyan: 1, bole gaye words: 5."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,1,2,3],[4,3,2,1,2],[5,4,3,2,1]],"tones":[["good",null,null,null,null],[null,"good",null,null,null],[null,"bad",null,null,null],[null,null,"good",null,null],[null,null,null,"good",null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","leaves","at","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"1 of 1","tone":"bad"},{"label":"Rate of this line","value":"0.20","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing was said yet: every heard word is one extra, so the row counts up.","hi-Latn":"Abhi kuch bola nahi gaya: har suna word ek extra hai, isliye row badhti jaati hai."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main","main"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"0","tone":"main"}]},{"caption":{"en":"Row 'ferry': cheapest cost to turn said words 1 to 1 into each start of the heard line.","hi-Latn":"Row 'ferry': bole gaye words 1 se 1 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],["main","main","main","main","main","main","main"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"1","tone":"main"}]},{"caption":{"en":"Row 'two': cheapest cost to turn said words 1 to 2 into each start of the heard line.","hi-Latn":"Row 'two': bole gaye words 1 se 2 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],["main","main","main","main","main","main","main"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"2","tone":"main"}]},{"caption":{"en":"Row 'leaves': cheapest cost to turn said words 1 to 3 into each start of the heard line.","hi-Latn":"Row 'leaves': bole gaye words 1 se 3 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],["main","main","main","main","main","main","main"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"2","tone":"main"}]},{"caption":{"en":"Row 'at': cheapest cost to turn said words 1 to 4 into each start of the heard line.","hi-Latn":"Row 'at': bole gaye words 1 se 4 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[4,4,4,3,2,3,4],[null,null,null,null,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],["main","main","main","main","main","main","main"],[null,null,null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"2","tone":"main"}]},{"caption":{"en":"Row 'noon': cheapest cost to turn said words 1 to 5 into each start of the heard line.","hi-Latn":"Row 'noon': bole gaye words 1 se 5 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[4,4,4,3,2,3,4],[5,5,5,4,3,3,4]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],["main","main","main","main","main","main","main"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"3","tone":"main"}]},{"caption":{"en":"'noon' was heard as 'one': one change.","hi-Latn":"'noon' ko 'one' suna: ek badlaav."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[4,4,4,3,2,3,4],[5,5,5,4,3,3,4]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"bad"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"1 of 4","tone":"bad"},{"label":"Rate of this line","value":"0.80","tone":"main"}]},{"caption":{"en":"'no' was never said: one step.","hi-Latn":"'no' bola hi nahi gaya tha: ek step."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[4,4,4,3,2,3,4],[5,5,5,4,3,3,4]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"bad",null],[null,null,null,null,null,null,"bad"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"2 of 4","tone":"bad"},{"label":"Rate of this line","value":"0.80","tone":"main"}]},{"caption":{"en":"'at' was heard right: no cost.","hi-Latn":"'at' sahi suna: koi cost nahi."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[4,4,4,3,2,3,4],[5,5,5,4,3,3,4]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,"good","bad",null],[null,null,null,null,null,null,"bad"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"2 of 4","tone":"bad"},{"label":"Rate of this line","value":"0.80","tone":"main"}]},{"caption":{"en":"'leaves' was heard right: no cost.","hi-Latn":"'leaves' sahi suna: koi cost nahi."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[4,4,4,3,2,3,4],[5,5,5,4,3,3,4]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,"good",null,null,null],[null,null,null,null,"good","bad",null],[null,null,null,null,null,null,"bad"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"2 of 4","tone":"bad"},{"label":"Rate of this line","value":"0.80","tone":"main"}]},{"caption":{"en":"'two' was heard as 'too': one change.","hi-Latn":"'two' ko 'too' suna: ek badlaav."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[4,4,4,3,2,3,4],[5,5,5,4,3,3,4]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,"bad",null,null,null,null],[null,null,null,"good",null,null,null],[null,null,null,null,"good","bad",null],[null,null,null,null,null,null,"bad"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"3 of 4","tone":"bad"},{"label":"Rate of this line","value":"0.80","tone":"main"}]},{"caption":{"en":"'ferry' was heard as 'very': one change. Total errors: 4, said words: 5.","hi-Latn":"'ferry' ko 'very' suna: ek badlaav. Kul galtiyan: 4, bole gaye words: 5."},"panels":[{"type":"cells","rows":[[0,1,2,3,4,5,6],[1,1,2,3,4,5,6],[2,2,2,3,4,5,6],[3,3,3,2,3,4,5],[4,4,4,3,2,3,4],[5,5,5,4,3,3,4]],"tones":[["good",null,null,null,null,null,null],[null,"bad",null,null,null,null,null],[null,null,"bad",null,null,null,null],[null,null,null,"good",null,null,null],[null,null,null,null,"good","bad",null],[null,null,null,null,null,null,"bad"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","very","too","leaves","at","no","one"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"4 of 4","tone":"bad"},{"label":"Rate of this line","value":"0.80","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nothing was said yet: every heard word is one extra, so the row counts up.","hi-Latn":"Abhi kuch bola nahi gaya: har suna word ek extra hai, isliye row badhti jaati hai."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"0","tone":"main"}]},{"caption":{"en":"Row 'ferry': cheapest cost to turn said words 1 to 1 into each start of the heard line.","hi-Latn":"Row 'ferry': bole gaye words 1 se 1 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"0","tone":"main"}]},{"caption":{"en":"Row 'two': cheapest cost to turn said words 1 to 2 into each start of the heard line.","hi-Latn":"Row 'two': bole gaye words 1 se 2 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"1","tone":"main"}]},{"caption":{"en":"Row 'leaves': cheapest cost to turn said words 1 to 3 into each start of the heard line.","hi-Latn":"Row 'leaves': bole gaye words 1 se 3 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,2,2,3],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"2","tone":"main"}]},{"caption":{"en":"Row 'at': cheapest cost to turn said words 1 to 4 into each start of the heard line.","hi-Latn":"Row 'at': bole gaye words 1 se 4 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,2,2,3],[4,3,3,3,3],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"3","tone":"main"}]},{"caption":{"en":"Row 'noon': cheapest cost to turn said words 1 to 5 into each start of the heard line.","hi-Latn":"Row 'noon': bole gaye words 1 se 5 ko suni line ki har shuruaat mein badalne ki sabse kam cost."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,2,2,3],[4,3,3,3,3],[5,4,4,4,3]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Smallest in this row","value":"3","tone":"main"}]},{"caption":{"en":"'noon' was heard right: no cost.","hi-Latn":"'noon' sahi suna: koi cost nahi."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,2,2,3],[4,3,3,3,3],[5,4,4,4,3]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"0 of 3","tone":"bad"},{"label":"Rate of this line","value":"0.60","tone":"main"}]},{"caption":{"en":"'at' was heard as 'eve': one change.","hi-Latn":"'at' ko 'eve' suna: ek badlaav."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,2,2,3],[4,3,3,3,3],[5,4,4,4,3]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"bad",null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"1 of 3","tone":"bad"},{"label":"Rate of this line","value":"0.60","tone":"main"}]},{"caption":{"en":"'leaves' was heard as 'to': one change.","hi-Latn":"'leaves' ko 'to' suna: ek badlaav."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,2,2,3],[4,3,3,3,3],[5,4,4,4,3]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,"bad",null,null],[null,null,null,"bad",null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"2 of 3","tone":"bad"},{"label":"Rate of this line","value":"0.60","tone":"main"}]},{"caption":{"en":"'two' was lost: one step.","hi-Latn":"'two' chhoot gaya: ek step."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,2,2,3],[4,3,3,3,3],[5,4,4,4,3]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"bad",null,null,null],[null,null,"bad",null,null],[null,null,null,"bad",null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"3 of 3","tone":"bad"},{"label":"Rate of this line","value":"0.60","tone":"main"}]},{"caption":{"en":"'ferry' was heard right: no cost. Total errors: 3, said words: 5.","hi-Latn":"'ferry' sahi suna: koi cost nahi. Kul galtiyan: 3, bole gaye words: 5."},"panels":[{"type":"cells","rows":[[0,1,2,3,4],[1,0,1,2,3],[2,1,1,2,3],[3,2,2,2,3],[4,3,3,3,3],[5,4,4,4,3]],"tones":[["good",null,null,null,null],[null,"good",null,null,null],[null,"bad",null,null,null],[null,null,"bad",null,null],[null,null,null,"bad",null],[null,null,null,null,"good"]],"rowNames":["start","ferry","two","leaves","at","noon"],"colNames":["start","ferry","to","eve","noon"],"title":{"en":"Rows: said. Columns: heard.","hi-Latn":"Rows: bola gaya. Columns: suna gaya."}}],"readouts":[{"label":"Errors found","value":"3 of 3","tone":"bad"},{"label":"Rate of this line","value":"0.60","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you work out the word error rate of a whole set of sentences?",
+    "back": "Add the word edit distances of all pairs, add the lengths of all references, divide once. The mean of single rates would let short sentences count too much. CER is the same with characters, spaces included."
+  },
+  "related": [
+    "ml-answer-match-two-ways",
+    "ml-subtitle-lends-its-clock",
+    "ml-letters-in-common"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Phone ne kitna galat suna?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` wali line se shuru hota hai, yaani announcements ki ginti; phir har ek ke liye do lines: reference aur heard sentence. Khaali sentence `-` likha hai; function ke aas paas ka program use `\"\"` bana deta hai.",
+      "output_format": "Har case ke liye ek line: WER aur CER, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 120`, aur saare cases ke `n` ka jod zyada se zyada 120\n- ek sentence mein zyada se zyada 100 characters: chhote letters, digits aur ek ek space",
+      "statement_rules": {
+        "output_when_empty": "Poore set mein reference ka koi word (ya character) na ho to galti na hone par rate 0 hai, aur koi bhi galti hone par 1.",
+        "floating": "Dono rates 0.000001 ki chhoot ke saath dekhe jaate hain. Rate 1 se bada bhi ho sakta hai."
+      },
+      "hints": [
+        "Do sequences ki edit distance ka ek function likho. Words ki list aur characters ki string dono usi se chalenge.",
+        "Ek table banao: cell (i, j) ek ke pehle i items aur doosre ke pehle j items ki distance hai. Pehli row aur pehla column aasaan hain.",
+        "Har cell apne teen padosiyon se aati hai: upar plus 1, baayein plus 1, ya diagonal plus 1 agar items alag hon (barabar hon to plus 0). Poore set ki galtiyan aur lambaiyan jodo aur ant mein divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Distance ko uski definition se nikalo, aur jo jagahon ki jodi dekh li use yaad rakho; words aur characters dono ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Distances ki table row by row bharo aur sirf pichhli row rakho; ise words aur characters par chalao, galtiyan aur lambaiyan jodo, aur ek hi baar divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Words: sentence 1 mein 2 steps (`five` ban gaya `nine`, `is` chhoot gaya) aur sentence 2 mein 1, yaani 4 + 2 = 6 words par 3 galtiyan. Characters: 5 steps (do letters badle, aur `is` ek space ke saath gaya) aur 1 step (`m` chhoota), yaani 18 + 7 = 25 characters par 6 galtiyan."
+            },
+            {
+              "explanation": "Case 1 mein galtiyan hain par reference ka koi word nahi, isliye niyam se dono rates 1 hain. Case 2 mein `lift` ek galti hai aur reference mein ek hi word hai; uske 4 letters 4 galtiyan hain, `gate` ke 4 letters par."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Sahi sentence aur sune hue sentence ki edit distances ki table row by row bharti hai. Phir ek raasta aakhri cell se peeche chalta hai aur dikhata hai ki kaunse words bache, badle, jude ya chhoot gaye."
+        }
+      ],
+      "revision_card": {
+        "front": "Sentences ke poore set ka word error rate kaise nikalte hain?",
+        "back": "Saari jodiyon ki word edit distance jodo, saare references ki lambai jodo, ek baar divide karo. Alag alag rates ka mean chhote sentences ko zyada wazan de dega. CER wahi hai characters ke saath, spaces bhi gine jaate hain."
+      }
+    }
+  }
+}

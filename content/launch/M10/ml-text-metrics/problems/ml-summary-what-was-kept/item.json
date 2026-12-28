@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-summary-what-was-kept",
+  "version": 1,
+  "title": "What did the short news keep?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text-metrics",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "ngram-counts",
+      "longest-common-subsequence",
+      "batch-mean"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is ROUGE-N and ROUGE-L (Lin, 2004).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Judging text",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `s`, `n` and `beta`; then two lines for each pair: the reference and the summary. A text is written as its number of words, then the words. The program around your function reads this and prints the results.",
+  "output_format": "For every case one line with the six means, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 2000`\n- `1 ≤ n ≤ 5`\n- `0.1 ≤ beta ≤ 10`, at most 2 decimals\n- a reference has 1 to 5000 words and a summary 0 to 5000; all cases together have at most 60000 words\n- a word has 1 to 10 small letters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty summary, or a text too short for a run, gives 0 for the numbers concerned; the pair still counts in the mean.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-f-from-the-means.py"
+      },
+      "expect": "WA",
+      "why": "Averages recall and precision first and works out F from the two means, which is not the mean of the F values."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-skipping-allowed.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the longest unbroken common piece, so one extra word in the middle cuts the common list in two."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-beta-on-the-wrong-side.py"
+      },
+      "expect": "WA",
+      "why": "Puts beta squared at the recall in the bottom of the fraction, so a large beta favours precision."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-run-only-once.py"
+      },
+      "expect": "WA",
+      "why": "Compares sets of runs, so a run that is twice in both texts counts as one common run."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n5 bridge closed until friday evening\n3 bridge closed friday\n3 boats run again\n3 again boats run\n",
+          "expected": "0.375000 0.500000 0.388889 0.633333 0.833333 0.659420\n",
+          "explanation": "Pair 1: one common run of 2 words, `bridge closed`, of 4 and of 2, so R = 1/4, P = 1/2, F = 0.277778; three words in order, so R = 3/5, P = 1, F = 0.652174. Pair 2: one run of 2 and 2 gives 1/2 three times, and `boats run` in order gives 2/3 three times. The output holds the means of the two pairs."
+        },
+        {
+          "input": "2\n1 1 1\n3 rain rain wind\n4 wind rain rain rain\n1 3 0.5\n3 late train tonight\n2 late tonight\n",
+          "expected": "1.000000 0.750000 0.857143 0.666667 0.500000 0.571429\n0.000000 0.000000 0.000000 0.666667 1.000000 0.909091\n",
+          "explanation": "Case 1: `rain` counts 2 times and `wind` once, so 3 common of 3 and of 4. In order only `rain rain` is left: 2 of 3 and of 4. Case 2: the summary is too short for a run of 3, so the first three are 0; in order R = 2/3 and P = 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 rain\n1 rain\n",
+          "note": "one equal word"
+        },
+        {
+          "input": "1\n1 1 1\n1 rain\n1 road\n",
+          "note": "one other word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n2 bus late\n0\n2 bus late\n2 bus late\n",
+          "note": "an empty summary beside a perfect one still counts in the mean"
+        },
+        {
+          "input": "1\n1 5 10\n5 road shut at noon sunday\n5 road shut at noon sunday\n",
+          "note": "the longest run fills the whole text, largest beta"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1.2\n4 rain road bus late\n4 late bus road rain\n",
+          "note": "all words right, order turned round"
+        },
+        {
+          "input": "1\n1 1 0.1\n3 rain rain rain\n7 rain rain rain rain rain rain rain\n",
+          "note": "one word again and again"
+        },
+        {
+          "input": "1\n2 4 3\n2 milk late\n5 milk late at noon sunday\n5 open at noon on sunday\n4 open at noon on\n",
+          "note": "reference shorter than a run"
+        },
+        {
+          "input": "1\n1 1 1\n5 milk rain road bus late\n5 late rain road bus milk\n",
+          "note": "a link that comes too early blocks a longer list"
+        },
+        {
+          "input": "1\n3 1 0.5\n6 rain road bus late open milk\n1 rain\n1 rain\n6 rain road bus late open milk\n2 shut noon\n2 milk road\n",
+          "note": "means of very different pairs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          8,
+          "two"
+        ],
+        [
+          13,
+          40,
+          3,
+          9,
+          "turn"
+        ],
+        [
+          14,
+          40,
+          4,
+          6,
+          "short"
+        ],
+        [
+          15,
+          40,
+          3,
+          8,
+          "extra"
+        ],
+        [
+          16,
+          50,
+          2,
+          10,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1700,
+          18,
+          "full"
+        ],
+        [
+          22,
+          4,
+          20,
+          300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          6,
+          4900,
+          "long"
+        ],
+        [
+          32,
+          2,
+          3,
+          4900,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both ways end in the same step: from c, a and b to three numbers. Write that once, and look at c = 0 before dividing.",
+    "For the order part, think of a table: the best length for the first i words of one text and the first j words of the other. Which three neighbours does a cell need?",
+    "With 5000 by 5000 words the table has 25 million cells. Fill a whole row with arrays: first the best from the row above, then a running maximum from left to right."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · L^2)",
+      "space": "O(L^2)",
+      "summary": "Cross out equal runs one by one, and find the longest common list by trying to skip a word on either side, with a memory of places already seen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total words + sum of L^2)",
+      "space": "O(L)",
+      "summary": "Count runs in dictionaries; fill the table of common lengths one whole row at a time with arrays, then average the six numbers over the pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Reference words stand in a left column and summary words in a right one. As the summary is read word by word, green links join the longest list of words kept in the same order, and red links show equal words that had to be left out. Bars show the part kept as words in order and as pairs of neighbours.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"summary","kind":"choice","label":{"en":"Summary","hi-Latn":"Summary"},"values":["words skipped","parts swapped","backwards","new words"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Left: the reference, 7 words. The summary on the right is still hidden.","hi-Latn":"Baayein: reference, 7 words. Daayein ki summary abhi chhupi hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"...","tone":"mute"},{"id":"s1","x":0.82,"y":0.2143,"text":"...","tone":"mute"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"0/7","tone":"good"},{"label":"Precision","value":"0","tone":"main"},{"label":"F, beta 1","value":"0.00","tone":"third"}]},{"caption":{"en":"'dam' is read. Longest list in the same order: 1 of 7 words.","hi-Latn":"'dam' padha. Usi kram mein sabse lambi list: 1 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"good"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"dam","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"...","tone":"mute"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[{"from":"r0","to":"s0","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.1429,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"1/7","tone":"good"},{"label":"Precision","value":"1/1","tone":"main"},{"label":"F, beta 1","value":"0.25","tone":"third"}]},{"caption":{"en":"'opens' is read. Longest list in the same order: 2 of 7 words.","hi-Latn":"'opens' padha. Usi kram mein sabse lambi list: 2 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"good"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"good"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"dam","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"opens","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[{"from":"r0","to":"s0","tone":"good"},{"from":"r2","to":"s1","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.2857,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"2/7","tone":"good"},{"label":"Precision","value":"2/2","tone":"main"},{"label":"F, beta 1","value":"0.44","tone":"third"}]},{"caption":{"en":"'keep' is read. Longest list in the same order: 3 of 7 words.","hi-Latn":"'keep' padha. Usi kram mein sabse lambi list: 3 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"good"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"good"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"dam","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"opens","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"keep","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[{"from":"r0","to":"s0","tone":"good"},{"from":"r2","to":"s1","tone":"good"},{"from":"r4","to":"s2","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.4286,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"3/7","tone":"good"},{"label":"Precision","value":"3/3","tone":"main"},{"label":"F, beta 1","value":"0.60","tone":"third"}]},{"caption":{"en":"'cattle' is read. Longest list in the same order: 4 of 7 words.","hi-Latn":"'cattle' padha. Usi kram mein sabse lambi list: 4 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"good"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"good"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"good"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"dam","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"opens","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"keep","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"cattle","tone":"good"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[{"from":"r0","to":"s0","tone":"good"},{"from":"r2","to":"s1","tone":"good"},{"from":"r4","to":"s2","tone":"good"},{"from":"r5","to":"s3","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.5714,0.1667],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"4/7","tone":"good"},{"label":"Precision","value":"4/4","tone":"main"},{"label":"F, beta 1","value":"0.73","tone":"third"}]},{"caption":{"en":"'away' is read. Longest list in the same order: 5 of 7 words.","hi-Latn":"'away' padha. Usi kram mein sabse lambi list: 5 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"good"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"good"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"good"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"dam","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"opens","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"keep","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"cattle","tone":"good"},{"id":"s4","x":0.82,"y":0.6429,"text":"away","tone":"good"}],"edges":[{"from":"r0","to":"s0","tone":"good"},{"from":"r2","to":"s1","tone":"good"},{"from":"r4","to":"s2","tone":"good"},{"from":"r5","to":"s3","tone":"good"},{"from":"r6","to":"s4","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.7143,0.3333],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"5/7","tone":"good"},{"label":"Precision","value":"5/5","tone":"main"},{"label":"F, beta 1","value":"0.83","tone":"third"}]}]},{"frames":[{"caption":{"en":"Left: the reference, 7 words. The summary on the right is still hidden.","hi-Latn":"Baayein: reference, 7 words. Daayein ki summary abhi chhupi hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"...","tone":"mute"},{"id":"s1","x":0.82,"y":0.2143,"text":"...","tone":"mute"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"0/7","tone":"good"},{"label":"Precision","value":"0","tone":"main"},{"label":"F, beta 1","value":"0.00","tone":"third"}]},{"caption":{"en":"'keep' is read. Longest list in the same order: 1 of 7 words.","hi-Latn":"'keep' padha. Usi kram mein sabse lambi list: 1 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"keep","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"...","tone":"mute"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r4","to":"s0","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.1429,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"1/7","tone":"good"},{"label":"Precision","value":"1/1","tone":"main"},{"label":"F, beta 1","value":"0.25","tone":"third"}]},{"caption":{"en":"'cattle' is read. Longest list in the same order: 2 of 7 words.","hi-Latn":"'cattle' padha. Usi kram mein sabse lambi list: 2 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"good"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"keep","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r4","to":"s0","tone":"good"},{"from":"r5","to":"s1","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.2857,0.1667],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"2/7","tone":"good"},{"label":"Precision","value":"2/2","tone":"main"},{"label":"F, beta 1","value":"0.44","tone":"third"}]},{"caption":{"en":"'away' is read. Longest list in the same order: 3 of 7 words.","hi-Latn":"'away' padha. Usi kram mein sabse lambi list: 3 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"good"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"keep","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"away","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r4","to":"s0","tone":"good"},{"from":"r5","to":"s1","tone":"good"},{"from":"r6","to":"s2","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.4286,0.3333],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"3/7","tone":"good"},{"label":"Precision","value":"3/3","tone":"main"},{"label":"F, beta 1","value":"0.60","tone":"third"}]},{"caption":{"en":"'dam' is read. Longest list in the same order: 3 of 7 words. Links that would cross are left out: 1.","hi-Latn":"'dam' padha. Usi kram mein sabse lambi list: 3 words, kul 7 mein se. Jo links ek doosre ko kaatte, wo chhode gaye: 1."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"good"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"keep","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"away","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"dam","tone":"main"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r4","to":"s0","tone":"good"},{"from":"r5","to":"s1","tone":"good"},{"from":"r6","to":"s2","tone":"good"},{"from":"r0","to":"s3","text":"left out","tone":"bad"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.4286,0.3333],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"3/7","tone":"good"},{"label":"Precision","value":"3/4","tone":"main"},{"label":"F, beta 1","value":"0.55","tone":"third"}]},{"caption":{"en":"'gate' is read. Longest list in the same order: 3 of 7 words. Links that would cross are left out: 2.","hi-Latn":"'gate' padha. Usi kram mein sabse lambi list: 3 words, kul 7 mein se. Jo links ek doosre ko kaatte, wo chhode gaye: 2."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"good"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"keep","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"away","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"dam","tone":"bad"},{"id":"s4","x":0.82,"y":0.6429,"text":"gate","tone":"main"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r4","to":"s0","tone":"good"},{"from":"r5","to":"s1","tone":"good"},{"from":"r6","to":"s2","tone":"good"},{"from":"r0","to":"s3","text":"left out","tone":"bad"},{"from":"r1","to":"s4","text":"left out","tone":"bad"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.4286,0.5],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"3/7","tone":"good"},{"label":"Precision","value":"3/5","tone":"main"},{"label":"F, beta 1","value":"0.50","tone":"third"}]},{"caption":{"en":"'opens' is read. Longest list in the same order: 3 of 7 words. Links that would cross are left out: 3.","hi-Latn":"'opens' padha. Usi kram mein sabse lambi list: 3 words, kul 7 mein se. Jo links ek doosre ko kaatte, wo chhode gaye: 3."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"good"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"keep","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"away","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"dam","tone":"bad"},{"id":"s4","x":0.82,"y":0.6429,"text":"gate","tone":"bad"},{"id":"s5","x":0.82,"y":0.7857,"text":"opens","tone":"main"}],"edges":[{"from":"r4","to":"s0","tone":"good"},{"from":"r5","to":"s1","tone":"good"},{"from":"r6","to":"s2","tone":"good"},{"from":"r0","to":"s3","text":"left out","tone":"bad"},{"from":"r1","to":"s4","text":"left out","tone":"bad"},{"from":"r2","to":"s5","text":"left out","tone":"bad"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.4286,0.6667],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"3/7","tone":"good"},{"label":"Precision","value":"3/6","tone":"main"},{"label":"F, beta 1","value":"0.46","tone":"third"}]}]},{"frames":[{"caption":{"en":"Left: the reference, 7 words. The summary on the right is still hidden.","hi-Latn":"Baayein: reference, 7 words. Daayein ki summary abhi chhupi hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"...","tone":"mute"},{"id":"s1","x":0.82,"y":0.2143,"text":"...","tone":"mute"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"0/7","tone":"good"},{"label":"Precision","value":"0","tone":"main"},{"label":"F, beta 1","value":"0.00","tone":"third"}]},{"caption":{"en":"'away' is read. Longest list in the same order: 1 of 7 words.","hi-Latn":"'away' padha. Usi kram mein sabse lambi list: 1 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"away","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"...","tone":"mute"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[{"from":"r6","to":"s0","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.1429,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"1/7","tone":"good"},{"label":"Precision","value":"1/1","tone":"main"},{"label":"F, beta 1","value":"0.25","tone":"third"}]},{"caption":{"en":"'cattle' is read. Longest list in the same order: 1 of 7 words. Links that would cross are left out: 1.","hi-Latn":"'cattle' padha. Usi kram mein sabse lambi list: 1 words, kul 7 mein se. Jo links ek doosre ko kaatte, wo chhode gaye: 1."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"away","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"main"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[{"from":"r6","to":"s0","tone":"good"},{"from":"r5","to":"s1","text":"left out","tone":"bad"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.1429,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"1/7","tone":"good"},{"label":"Precision","value":"1/2","tone":"main"},{"label":"F, beta 1","value":"0.22","tone":"third"}]},{"caption":{"en":"'keep' is read. Longest list in the same order: 1 of 7 words. Links that would cross are left out: 2.","hi-Latn":"'keep' padha. Usi kram mein sabse lambi list: 1 words, kul 7 mein se. Jo links ek doosre ko kaatte, wo chhode gaye: 2."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"away","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"bad"},{"id":"s2","x":0.82,"y":0.3571,"text":"keep","tone":"main"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[{"from":"r6","to":"s0","tone":"good"},{"from":"r4","to":"s2","text":"left out","tone":"bad"},{"from":"r5","to":"s1","text":"left out","tone":"bad"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.1429,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"1/7","tone":"good"},{"label":"Precision","value":"1/3","tone":"main"},{"label":"F, beta 1","value":"0.20","tone":"third"}]},{"caption":{"en":"'early' is read. Longest list in the same order: 1 of 7 words. Links that would cross are left out: 3.","hi-Latn":"'early' padha. Usi kram mein sabse lambi list: 1 words, kul 7 mein se. Jo links ek doosre ko kaatte, wo chhode gaye: 3."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"away","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"bad"},{"id":"s2","x":0.82,"y":0.3571,"text":"keep","tone":"bad"},{"id":"s3","x":0.82,"y":0.5,"text":"early","tone":"main"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"}],"edges":[{"from":"r6","to":"s0","tone":"good"},{"from":"r3","to":"s3","text":"left out","tone":"bad"},{"from":"r4","to":"s2","text":"left out","tone":"bad"},{"from":"r5","to":"s1","text":"left out","tone":"bad"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.1429,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"1/7","tone":"good"},{"label":"Precision","value":"1/4","tone":"main"},{"label":"F, beta 1","value":"0.18","tone":"third"}]},{"caption":{"en":"'gate' is read. Longest list in the same order: 1 of 7 words. Links that would cross are left out: 4.","hi-Latn":"'gate' padha. Usi kram mein sabse lambi list: 1 words, kul 7 mein se. Jo links ek doosre ko kaatte, wo chhode gaye: 4."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"away","tone":"good"},{"id":"s1","x":0.82,"y":0.2143,"text":"cattle","tone":"bad"},{"id":"s2","x":0.82,"y":0.3571,"text":"keep","tone":"bad"},{"id":"s3","x":0.82,"y":0.5,"text":"early","tone":"bad"},{"id":"s4","x":0.82,"y":0.6429,"text":"gate","tone":"main"}],"edges":[{"from":"r6","to":"s0","tone":"good"},{"from":"r1","to":"s4","text":"left out","tone":"bad"},{"from":"r3","to":"s3","text":"left out","tone":"bad"},{"from":"r4","to":"s2","text":"left out","tone":"bad"},{"from":"r5","to":"s1","text":"left out","tone":"bad"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.1429,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"1/7","tone":"good"},{"label":"Precision","value":"1/5","tone":"main"},{"label":"F, beta 1","value":"0.17","tone":"third"}]}]},{"frames":[{"caption":{"en":"Left: the reference, 7 words. The summary on the right is still hidden.","hi-Latn":"Baayein: reference, 7 words. Daayein ki summary abhi chhupi hai."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"...","tone":"mute"},{"id":"s1","x":0.82,"y":0.2143,"text":"...","tone":"mute"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"0/7","tone":"good"},{"label":"Precision","value":"0","tone":"main"},{"label":"F, beta 1","value":"0.00","tone":"third"}]},{"caption":{"en":"'the' is read. Longest list in the same order: 0 of 7 words.","hi-Latn":"'the' padha. Usi kram mein sabse lambi list: 0 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"mute"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"the","tone":"main"},{"id":"s1","x":0.82,"y":0.2143,"text":"...","tone":"mute"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"0/7","tone":"good"},{"label":"Precision","value":"0/1","tone":"main"},{"label":"F, beta 1","value":"0.00","tone":"third"}]},{"caption":{"en":"'gate' is read. Longest list in the same order: 1 of 7 words.","hi-Latn":"'gate' padha. Usi kram mein sabse lambi list: 1 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"good"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"mute"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"the","tone":"bad"},{"id":"s1","x":0.82,"y":0.2143,"text":"gate","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"...","tone":"mute"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r1","to":"s1","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.1429,0],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"1/7","tone":"good"},{"label":"Precision","value":"1/2","tone":"main"},{"label":"F, beta 1","value":"0.22","tone":"third"}]},{"caption":{"en":"'opens' is read. Longest list in the same order: 2 of 7 words.","hi-Latn":"'opens' padha. Usi kram mein sabse lambi list: 2 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"good"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"good"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"the","tone":"bad"},{"id":"s1","x":0.82,"y":0.2143,"text":"gate","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"opens","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"...","tone":"mute"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r1","to":"s1","tone":"good"},{"from":"r2","to":"s2","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.2857,0.1667],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"2/7","tone":"good"},{"label":"Precision","value":"2/3","tone":"main"},{"label":"F, beta 1","value":"0.40","tone":"third"}]},{"caption":{"en":"'soon' is read. Longest list in the same order: 2 of 7 words.","hi-Latn":"'soon' padha. Usi kram mein sabse lambi list: 2 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"good"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"good"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"mute"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"the","tone":"bad"},{"id":"s1","x":0.82,"y":0.2143,"text":"gate","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"opens","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"soon","tone":"main"},{"id":"s4","x":0.82,"y":0.6429,"text":"...","tone":"mute"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r1","to":"s1","tone":"good"},{"from":"r2","to":"s2","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.2857,0.1667],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"2/7","tone":"good"},{"label":"Precision","value":"2/4","tone":"main"},{"label":"F, beta 1","value":"0.36","tone":"third"}]},{"caption":{"en":"'keep' is read. Longest list in the same order: 3 of 7 words.","hi-Latn":"'keep' padha. Usi kram mein sabse lambi list: 3 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"good"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"good"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"mute"},{"id":"s0","x":0.82,"y":0.07143,"text":"the","tone":"bad"},{"id":"s1","x":0.82,"y":0.2143,"text":"gate","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"opens","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"soon","tone":"bad"},{"id":"s4","x":0.82,"y":0.6429,"text":"keep","tone":"good"},{"id":"s5","x":0.82,"y":0.7857,"text":"...","tone":"mute"}],"edges":[{"from":"r1","to":"s1","tone":"good"},{"from":"r2","to":"s2","tone":"good"},{"from":"r4","to":"s4","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.4286,0.1667],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"3/7","tone":"good"},{"label":"Precision","value":"3/5","tone":"main"},{"label":"F, beta 1","value":"0.50","tone":"third"}]},{"caption":{"en":"'away' is read. Longest list in the same order: 4 of 7 words.","hi-Latn":"'away' padha. Usi kram mein sabse lambi list: 4 words, kul 7 mein se."},"panels":[{"type":"net","nodes":[{"id":"r0","x":0.18,"y":0.07143,"text":"dam","tone":"mute"},{"id":"r1","x":0.18,"y":0.2143,"text":"gate","tone":"good"},{"id":"r2","x":0.18,"y":0.3571,"text":"opens","tone":"good"},{"id":"r3","x":0.18,"y":0.5,"text":"early","tone":"mute"},{"id":"r4","x":0.18,"y":0.6429,"text":"keep","tone":"good"},{"id":"r5","x":0.18,"y":0.7857,"text":"cattle","tone":"mute"},{"id":"r6","x":0.18,"y":0.9286,"text":"away","tone":"good"},{"id":"s0","x":0.82,"y":0.07143,"text":"the","tone":"bad"},{"id":"s1","x":0.82,"y":0.2143,"text":"gate","tone":"good"},{"id":"s2","x":0.82,"y":0.3571,"text":"opens","tone":"good"},{"id":"s3","x":0.82,"y":0.5,"text":"soon","tone":"bad"},{"id":"s4","x":0.82,"y":0.6429,"text":"keep","tone":"good"},{"id":"s5","x":0.82,"y":0.7857,"text":"away","tone":"good"}],"edges":[{"from":"r1","to":"s1","tone":"good"},{"from":"r2","to":"s2","tone":"good"},{"from":"r4","to":"s4","tone":"good"},{"from":"r6","to":"s5","tone":"good"}],"title":{"en":"Reference and summary","hi-Latn":"Reference aur summary"}},{"type":"bars","names":["words in order","word pairs"],"values":[0.5714,0.1667],"range":[0,1],"tones":["good","second"],"title":{"en":"Part of the reference kept","hi-Latn":"Reference ka bacha hissa"}}],"readouts":[{"label":"Recall","value":"4/7","tone":"good"},{"label":"Precision","value":"4/6","tone":"main"},{"label":"F, beta 1","value":"0.62","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do ROUGE-N and ROUGE-L count?",
+    "back": "ROUGE-N counts common runs of n words, each limited by its smaller count. ROUGE-L takes the longest common list in order, gaps allowed. Both give recall (over the reference), precision (over the summary) and F with beta; a batch score is the mean over the pairs."
+  },
+  "related": [
+    "ml-subtitle-ngram-credit",
+    "ml-letters-in-common",
+    "ml-announcement-heard-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti khabar mein kya bacha?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `s`, `n` aur `beta` wali line se shuru hota hai; phir har jodi ke liye do lines: reference aur summary. Text aise likha hai: pehle uske words ki ginti, phir words. Function ke aas paas ka program ye padhta hai aur result print karta hai.",
+      "output_format": "Har case ke liye ek line mein chhah means, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 2000`\n- `1 ≤ n ≤ 5`\n- `0.1 ≤ beta ≤ 10`, zyada se zyada 2 decimals\n- reference mein 1 se 5000 words hain aur summary mein 0 se 5000; saare cases milakar zyada se zyada 60000 words\n- ek word mein 1 se 10 chhote letters",
+      "statement_rules": {
+        "output_when_empty": "Khaali summary, ya run ke liye bahut chhota text, un numbers ko 0 deta hai; jodi phir bhi mean mein gini jaati hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Dono tareeke ek hi kadam par khatam hote hain: c, a aur b se teen numbers. Use ek baar likho, aur divide karne se pehle c = 0 dekh lo.",
+        "Kram wale hisse ke liye ek table socho: ek text ke pehle i words aur doosre ke pehle j words ke liye sabse achhi lambai. Ek cell ko kaunse teen padosi chahiye?",
+        "5000 by 5000 words par table mein 25 million cells hain. Poori row arrays se bharo: pehle upar ki row se sabse achha, phir baayein se daayein running maximum."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Barabar runs ko ek ek karke kaato, aur sabse lambi common list dono taraf ek word chhod kar dhoondo, dekhi hui jagahon ko yaad rakhkar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Runs ko dictionaries mein gino; common lambaiyon ki table arrays se ek poori row ek saath bharo, phir chhah numbers ka jodiyon par mean lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jodi 1: 2 words ka ek common run, `bridge closed`, 4 mein se aur 2 mein se, isliye R = 1/4, P = 1/2, F = 0.277778; kram mein teen words, isliye R = 3/5, P = 1, F = 0.652174. Jodi 2: 2 aur 2 mein se ek run teeno jagah 1/2 deta hai, aur kram mein `boats run` teeno jagah 2/3. Output mein dono jodiyon ke means hain."
+            },
+            {
+              "explanation": "Case 1: `rain` 2 baar aur `wind` ek baar gina jaata hai, yaani 3 common, 3 mein se aur 4 mein se. Kram mein sirf `rain rain` bachta hai: 2, 3 mein se aur 4 mein se. Case 2: summary 3 ke run ke liye bahut chhoti hai, isliye pehle teen 0 hain; kram mein R = 2/3 aur P = 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Reference ke words baayein column mein hain aur summary ke daayein column mein. Summary word by word padhi jaati hai, hare links us sabse lambi list ko jodte hain jo usi kram mein bachi, aur laal links un barabar words ko dikhate hain jo chhodne pade. Bars dikhate hain ki kram mein aur padosi jodiyon mein kitna hissa bacha."
+        }
+      ],
+      "revision_card": {
+        "front": "ROUGE-N aur ROUGE-L kya ginte hain?",
+        "back": "ROUGE-N n words ke common runs ginta hai, har ek apni chhoti ginti tak. ROUGE-L kram mein sabse lambi common list leta hai, beech mein gap chalta hai. Dono recall (reference par), precision (summary par) aur beta wala F dete hain; batch ka score jodiyon ka mean hai."
+      }
+    }
+  }
+}
