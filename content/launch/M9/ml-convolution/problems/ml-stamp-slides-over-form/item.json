@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stamp-slides-over-form",
+  "version": 1,
+  "title": "A small stamp slides over the form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "images"
+    ],
+    "patterns": [
+      "sliding-window",
+      "elementwise-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the two-dimensional cross-correlation of one grey image with one kernel, against true convolution.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `H W kh kw`. Then come `H` lines with `W` image numbers each, and `kh` lines with `kw` kernel numbers each.",
+  "output_format": "For every case a line with the number of rows and columns of `out`, then the rows of `out`, then the rows of `gap`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ kh ≤ H ≤ 120, 1 ≤ kw ≤ W ≤ 120`\n- `kh, kw ≤ 9`\n- `the sum of H · W over all cases ≤ 15000`\n- `0 ≤ image number ≤ 255`\n- `-9 ≤ kernel number ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "image",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "kernel",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The kernel always fits, so there is at least one output number.",
+    "floating": "All answers are whole numbers; they are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-kernel-first.py"
+      },
+      "expect": "WA",
+      "why": "Uses the mathematics book's convolution for the first table, so out and gap both come from the wrong kernel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-only-the-rows.py"
+      },
+      "expect": "WA",
+      "why": "Flips the kernel upside down only; a turn by 180 degrees reverses the columns too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-the-last-place.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the plus one in the size, so the last row and the last column of places are never visited."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4 2 2\n1 2 0 3\n4 1 2 0\n0 3 1 5\n1 0\n2 -1\n",
+          "expected": "2 3\n8 2 4\n1 6 -1\n4 2 -2\n0 2 -4\n",
+          "explanation": "The first place covers 1 2 / 4 1, so the sum is 1 + 0 + 8 - 1 = 8. The turned kernel is -1 2 / 0 1 and gives -1 + 4 + 0 + 1 = 4 there, so the gap is 4."
+        },
+        {
+          "input": "1\n2 3 1 3\n5 1 2\n3 4 6\n1 2 1\n",
+          "expected": "2 1\n9\n17\n0\n0\n",
+          "explanation": "The kernel 1 2 1 looks the same after the turn, so every gap is 0. The first sum is 5 + 2 + 2 = 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n7\n-3\n",
+          "note": "one pixel and one weight"
+        },
+        {
+          "input": "1\n1 1 1 1\n0\n0\n",
+          "note": "one pixel, all zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 3\n255 255 255\n255 255 255\n9 9 9\n-9 -9 -9\n",
+          "note": "the kernel is as large as the image"
+        },
+        {
+          "input": "2\n1 5 1 2\n1 2 3 4 5\n1 -1\n4 1 3 1\n9\n8\n7\n5\n1\n0\n2\n",
+          "note": "one row and one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1 1\n1 2 3\n4 5 6\n4\n",
+          "note": "a kernel of one weight: a scaled copy, and no gap"
+        },
+        {
+          "input": "1\n3 3 2 2\n1 2 3\n4 5 6\n7 8 10\n1 3\n1 3\n",
+          "note": "a kernel that is the same upside down but not after a half turn"
+        },
+        {
+          "input": "1\n3 4 2 3\n9 0 1 2\n3 3 7 0\n5 1 0 8\n1 2 1\n0 0 0\n",
+          "note": "a kernel that is the same left to right but not after a half turn"
+        },
+        {
+          "input": "1\n3 3 2 2\n5 5 5\n5 5 5\n5 5 5\n1 2\n3 4\n",
+          "note": "a constant image: the turn changes nothing"
+        },
+        {
+          "input": "1\n3 5 3 1\n1 0 2 0 3\n0 4 0 5 0\n6 0 7 0 8\n1\n0\n-2\n",
+          "note": "a tall kernel on a wide image"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          3,
+          "even"
+        ],
+        [
+          13,
+          30,
+          7,
+          4,
+          "mirror"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          "big"
+        ],
+        [
+          15,
+          40,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          12,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          120,
+          9,
+          "full"
+        ],
+        [
+          22,
+          6,
+          48,
+          9,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          9,
+          4,
+          "mirror"
+        ],
+        [
+          32,
+          40,
+          9,
+          5,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Find one output number first: which block of the image lies under the kernel when its top left corner is at row `r`, column `c`?",
+    "That block has the kernel's own shape. The output number is the sum of block times kernel, number by number.",
+    "A half turn reverses the order of the rows and also the order of the columns. Do the same slide with the turned kernel and subtract."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H W kh kw)",
+      "space": "O(H W)",
+      "summary": "Follow the double sum with four plain loops, and read the kernel from its far corner for the turned table."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H W kh kw)",
+      "space": "O(H W)",
+      "summary": "Cut out the block under the kernel at each place, multiply it with the kernel as whole arrays and add; the turned kernel goes through the same helper."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A stamp of 3 by 3 numbers moves over a grey image of 5 by 6. Inside the stamp each image number is shown with its weight, and the sum fills one cell of the output table. A choice turns the stamp by 180 degrees.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stamp","kind":"choice","label":{"en":"Stamp","hi-Latn":"Mohar"},"values":["as it is","turned 180"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Corner at row 0, column 0: 0×1 + 4×1 + 5×1 + 0×2 = 9. It fills output cell (0, 0).","hi-Latn":"Kona row 0, column 0 par: 0×1 + 4×1 + 5×1 + 0×2 = 9. Isse output ka khaana (0, 0) bharta hai."},"panels":[{"type":"cells","rows":[["1×0","0×1","2×0","3","0","1"],["0×0","4×1","1×0","0","2","0"],["2×0","5×1","0×2","1","3","1"],["0","3","2","0","4","0"],["1","0","0","2","1","3"]],"tones":[["mute","main","mute",null,null,null],["mute","main","mute",null,null,null],["mute","main","main",null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Place","value":"1 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 0, column 1: 2×1 + 1×1 + 0×1 + 1×2 = 5. It fills output cell (0, 1).","hi-Latn":"Kona row 0, column 1 par: 2×1 + 1×1 + 0×1 + 1×2 = 5. Isse output ka khaana (0, 1) bharta hai."},"panels":[{"type":"cells","rows":[["1","0×0","2×1","3×0","0","1"],["0","4×0","1×1","0×0","2","0"],["2","5×0","0×1","1×2","3","1"],["0","3","2","0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,"mute","main","mute",null,null],[null,"mute","main","mute",null,null],[null,"mute","main","main",null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"5","tone":"main"},{"label":"Place","value":"2 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 0, column 2: 3×1 + 0×1 + 1×1 + 3×2 = 10. It fills output cell (0, 2).","hi-Latn":"Kona row 0, column 2 par: 3×1 + 0×1 + 1×1 + 3×2 = 10. Isse output ka khaana (0, 2) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2×0","3×1","0×0","1"],["0","4","1×0","0×1","2×0","0"],["2","5","0×0","1×1","3×2","1"],["0","3","2","0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,null,"mute","main","mute",null],[null,null,"mute","main","mute",null],[null,null,"mute","main","main",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"10","tone":"main"},{"label":"Place","value":"3 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 0, column 3: 0×1 + 2×1 + 3×1 + 1×2 = 7. It fills output cell (0, 3).","hi-Latn":"Kona row 0, column 3 par: 0×1 + 2×1 + 3×1 + 1×2 = 7. Isse output ka khaana (0, 3) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3×0","0×1","1×0"],["0","4","1","0×0","2×1","0×0"],["2","5","0","1×0","3×1","1×2"],["0","3","2","0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"7","tone":"main"},{"label":"Place","value":"4 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 1, column 0: 4×1 + 5×1 + 3×1 + 2×2 = 16. It fills output cell (1, 0).","hi-Latn":"Kona row 1, column 0 par: 4×1 + 5×1 + 3×1 + 2×2 = 16. Isse output ka khaana (1, 0) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0×0","4×1","1×0","0","2","0"],["2×0","5×1","0×0","1","3","1"],["0×0","3×1","2×2","0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,null,null,null],["mute","main","mute",null,null,null],["mute","main","mute",null,null,null],["mute","main","main",null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[16,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"16","tone":"main"},{"label":"Place","value":"5 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 1, column 1: 1×1 + 0×1 + 2×1 + 0×2 = 3. It fills output cell (1, 1).","hi-Latn":"Kona row 1, column 1 par: 1×1 + 0×1 + 2×1 + 0×2 = 3. Isse output ka khaana (1, 1) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4×0","1×1","0×0","2","0"],["2","5×0","0×1","1×0","3","1"],["0","3×0","2×1","0×2","4","0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,null,null,null],[null,"mute","main","mute",null,null],[null,"mute","main","mute",null,null],[null,"mute","main","main",null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[16,3,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"3","tone":"main"},{"label":"Place","value":"6 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 1, column 2: 0×1 + 1×1 + 0×1 + 4×2 = 9. It fills output cell (1, 2).","hi-Latn":"Kona row 1, column 2 par: 0×1 + 1×1 + 0×1 + 4×2 = 9. Isse output ka khaana (1, 2) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1×0","0×1","2×0","0"],["2","5","0×0","1×1","3×0","1"],["0","3","2×0","0×1","4×2","0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,null,null,null],[null,null,"mute","main","mute",null],[null,null,"mute","main","mute",null],[null,null,"mute","main","main",null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[16,3,9,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Place","value":"7 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 1, column 3: 2×1 + 3×1 + 4×1 + 0×2 = 9. It fills output cell (1, 3).","hi-Latn":"Kona row 1, column 3 par: 2×1 + 3×1 + 4×1 + 0×2 = 9. Isse output ka khaana (1, 3) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0×0","2×1","0×0"],["2","5","0","1×0","3×1","1×0"],["0","3","2","0×0","4×1","0×2"],["1","0","0","2","1","3"]],"tones":[[null,null,null,null,null,null],[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","main"],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[16,3,9,9],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Place","value":"8 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 2, column 0: 5×1 + 3×1 + 0×1 + 0×2 = 8. It fills output cell (2, 0).","hi-Latn":"Kona row 2, column 0 par: 5×1 + 3×1 + 0×1 + 0×2 = 8. Isse output ka khaana (2, 0) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0","2","0"],["2×0","5×1","0×0","1","3","1"],["0×0","3×1","2×0","0","4","0"],["1×0","0×1","0×2","2","1","3"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["mute","main","mute",null,null,null],["mute","main","mute",null,null,null],["mute","main","main",null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[16,3,9,9],[8,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"8","tone":"main"},{"label":"Place","value":"9 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 2, column 1: 0×1 + 2×1 + 0×1 + 2×2 = 6. It fills output cell (2, 1).","hi-Latn":"Kona row 2, column 1 par: 0×1 + 2×1 + 0×1 + 2×2 = 6. Isse output ka khaana (2, 1) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0","2","0"],["2","5×0","0×1","1×0","3","1"],["0","3×0","2×1","0×0","4","0"],["1","0×0","0×1","2×2","1","3"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,"mute","main","mute",null,null],[null,"mute","main","mute",null,null],[null,"mute","main","main",null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[16,3,9,9],[8,6,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"6","tone":"main"},{"label":"Place","value":"10 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 2, column 2: 1×1 + 0×1 + 2×1 + 1×2 = 5. It fills output cell (2, 2).","hi-Latn":"Kona row 2, column 2 par: 1×1 + 0×1 + 2×1 + 1×2 = 5. Isse output ka khaana (2, 2) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0","2","0"],["2","5","0×0","1×1","3×0","1"],["0","3","2×0","0×1","4×0","0"],["1","0","0×0","2×1","1×2","3"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"mute","main","mute",null],[null,null,"mute","main","mute",null],[null,null,"mute","main","main",null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[16,3,9,9],[8,6,5,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"5","tone":"main"},{"label":"Place","value":"11 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 2, column 3: 3×1 + 4×1 + 1×1 + 3×2 = 14. It fills output cell (2, 3).","hi-Latn":"Kona row 2, column 3 par: 3×1 + 4×1 + 1×1 + 3×2 = 14. Isse output ka khaana (2, 3) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0","2","0"],["2","5","0","1×0","3×1","1×0"],["0","3","2","0×0","4×1","0×0"],["1","0","0","2×0","1×1","3×2"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","main"]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[9,5,10,7],[16,3,9,9],[8,6,5,14]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"14","tone":"main"},{"label":"Place","value":"12 of 12","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Corner at row 0, column 0: 1×2 + 0×1 + 4×1 + 5×1 = 11. It fills output cell (0, 0).","hi-Latn":"Kona row 0, column 0 par: 1×2 + 0×1 + 4×1 + 5×1 = 11. Isse output ka khaana (0, 0) bharta hai."},"panels":[{"type":"cells","rows":[["1×2","0×1","2×0","3","0","1"],["0×0","4×1","1×0","0","2","0"],["2×0","5×1","0×0","1","3","1"],["0","3","2","0","4","0"],["1","0","0","2","1","3"]],"tones":[["main","main","mute",null,null,null],["mute","main","mute",null,null,null],["mute","main","mute",null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Place","value":"1 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 0, column 1: 0×2 + 2×1 + 1×1 + 0×1 = 3. It fills output cell (0, 1).","hi-Latn":"Kona row 0, column 1 par: 0×2 + 2×1 + 1×1 + 0×1 = 3. Isse output ka khaana (0, 1) bharta hai."},"panels":[{"type":"cells","rows":[["1","0×2","2×1","3×0","0","1"],["0","4×0","1×1","0×0","2","0"],["2","5×0","0×1","1×0","3","1"],["0","3","2","0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,"main","main","mute",null,null],[null,"mute","main","mute",null,null],[null,"mute","main","mute",null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"3","tone":"main"},{"label":"Place","value":"2 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 0, column 2: 2×2 + 3×1 + 0×1 + 1×1 = 8. It fills output cell (0, 2).","hi-Latn":"Kona row 0, column 2 par: 2×2 + 3×1 + 0×1 + 1×1 = 8. Isse output ka khaana (0, 2) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2×2","3×1","0×0","1"],["0","4","1×0","0×1","2×0","0"],["2","5","0×0","1×1","3×0","1"],["0","3","2","0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,null,"main","main","mute",null],[null,null,"mute","main","mute",null],[null,null,"mute","main","mute",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"8","tone":"main"},{"label":"Place","value":"3 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 0, column 3: 3×2 + 0×1 + 2×1 + 3×1 = 11. It fills output cell (0, 3).","hi-Latn":"Kona row 0, column 3 par: 3×2 + 0×1 + 2×1 + 3×1 = 11. Isse output ka khaana (0, 3) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3×2","0×1","1×0"],["0","4","1","0×0","2×1","0×0"],["2","5","0","1×0","3×1","1×0"],["0","3","2","0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,"main","main","mute"],[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","mute"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Place","value":"4 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 1, column 0: 0×2 + 4×1 + 5×1 + 3×1 = 12. It fills output cell (1, 0).","hi-Latn":"Kona row 1, column 0 par: 0×2 + 4×1 + 5×1 + 3×1 = 12. Isse output ka khaana (1, 0) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0×2","4×1","1×0","0","2","0"],["2×0","5×1","0×0","1","3","1"],["0×0","3×1","2×0","0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,null,null,null],["main","main","mute",null,null,null],["mute","main","mute",null,null,null],["mute","main","mute",null,null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[12,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"12","tone":"main"},{"label":"Place","value":"5 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 1, column 1: 4×2 + 1×1 + 0×1 + 2×1 = 11. It fills output cell (1, 1).","hi-Latn":"Kona row 1, column 1 par: 4×2 + 1×1 + 0×1 + 2×1 = 11. Isse output ka khaana (1, 1) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4×2","1×1","0×0","2","0"],["2","5×0","0×1","1×0","3","1"],["0","3×0","2×1","0×0","4","0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,null,null,null],[null,"main","main","mute",null,null],[null,"mute","main","mute",null,null],[null,"mute","main","mute",null,null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[12,11,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"11","tone":"main"},{"label":"Place","value":"6 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 1, column 2: 1×2 + 0×1 + 1×1 + 0×1 = 3. It fills output cell (1, 2).","hi-Latn":"Kona row 1, column 2 par: 1×2 + 0×1 + 1×1 + 0×1 = 3. Isse output ka khaana (1, 2) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1×2","0×1","2×0","0"],["2","5","0×0","1×1","3×0","1"],["0","3","2×0","0×1","4×0","0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,null,null,null],[null,null,"main","main","mute",null],[null,null,"mute","main","mute",null],[null,null,"mute","main","mute",null],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[12,11,3,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"3","tone":"main"},{"label":"Place","value":"7 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 1, column 3: 0×2 + 2×1 + 3×1 + 4×1 = 9. It fills output cell (1, 3).","hi-Latn":"Kona row 1, column 3 par: 0×2 + 2×1 + 3×1 + 4×1 = 9. Isse output ka khaana (1, 3) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0×2","2×1","0×0"],["2","5","0","1×0","3×1","1×0"],["0","3","2","0×0","4×1","0×0"],["1","0","0","2","1","3"]],"tones":[[null,null,null,null,null,null],[null,null,null,"main","main","mute"],[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","mute"],[null,null,null,null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[12,11,3,9],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"9","tone":"main"},{"label":"Place","value":"8 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 2, column 0: 2×2 + 5×1 + 3×1 + 0×1 = 12. It fills output cell (2, 0).","hi-Latn":"Kona row 2, column 0 par: 2×2 + 5×1 + 3×1 + 0×1 = 12. Isse output ka khaana (2, 0) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0","2","0"],["2×2","5×1","0×0","1","3","1"],["0×0","3×1","2×0","0","4","0"],["1×0","0×1","0×0","2","1","3"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],["main","main","mute",null,null,null],["mute","main","mute",null,null,null],["mute","main","mute",null,null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[12,11,3,9],[12,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"12","tone":"main"},{"label":"Place","value":"9 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 2, column 1: 5×2 + 0×1 + 2×1 + 0×1 = 12. It fills output cell (2, 1).","hi-Latn":"Kona row 2, column 1 par: 5×2 + 0×1 + 2×1 + 0×1 = 12. Isse output ka khaana (2, 1) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0","2","0"],["2","5×2","0×1","1×0","3","1"],["0","3×0","2×1","0×0","4","0"],["1","0×0","0×1","2×0","1","3"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,"main","main","mute",null,null],[null,"mute","main","mute",null,null],[null,"mute","main","mute",null,null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[12,11,3,9],[12,12,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"12","tone":"main"},{"label":"Place","value":"10 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 2, column 2: 0×2 + 1×1 + 0×1 + 2×1 = 3. It fills output cell (2, 2).","hi-Latn":"Kona row 2, column 2 par: 0×2 + 1×1 + 0×1 + 2×1 = 3. Isse output ka khaana (2, 2) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0","2","0"],["2","5","0×2","1×1","3×0","1"],["0","3","2×0","0×1","4×0","0"],["1","0","0×0","2×1","1×0","3"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,"main","main","mute",null],[null,null,"mute","main","mute",null],[null,null,"mute","main","mute",null]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[12,11,3,9],[12,12,3,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"3","tone":"main"},{"label":"Place","value":"11 of 12","tone":"mute"}]},{"caption":{"en":"Corner at row 2, column 3: 1×2 + 3×1 + 4×1 + 1×1 = 10. It fills output cell (2, 3).","hi-Latn":"Kona row 2, column 3 par: 1×2 + 3×1 + 4×1 + 1×1 = 10. Isse output ka khaana (2, 3) bharta hai."},"panels":[{"type":"cells","rows":[["1","0","2","3","0","1"],["0","4","1","0","2","0"],["2","5","0","1×2","3×1","1×0"],["0","3","2","0×0","4×1","0×0"],["1","0","0","2×0","1×1","3×0"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,"main","main","mute"],[null,null,null,"mute","main","mute"],[null,null,null,"mute","main","mute"]],"title":{"en":"Image, number×weight under the stamp","hi-Latn":"Image, mohar ke neeche number×weight"}},{"type":"cells","rows":[[11,3,8,11],[12,11,3,9],[12,12,3,10]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"title":{"en":"Output","hi-Latn":"Output"}}],"readouts":[{"label":"Sum","value":"10","tone":"main"},{"label":"Place","value":"12 of 12","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one kernel compute at one place of an image?",
+    "back": "The sum of covered numbers times weights. In machine learning the kernel is not turned; true convolution turns it by 180 degrees first. An H by W image and a kh by kw kernel give H - kh + 1 by W - kw + 1 numbers."
+  },
+  "related": [
+    "ml-xray-scan-line-filter",
+    "ml-rangoli-stencil-with-gaps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Form par sarakti chhoti mohar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `H W kh kw` se shuru hota hai. Phir `H` lines aati hain, har ek mein image ke `W` numbers, aur `kh` lines, har ek mein kernel ke `kw` numbers.",
+      "output_format": "Har case ke liye ek line mein `out` ki rows aur columns ki ginti, phir `out` ki rows, phir `gap` ki rows.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ kh ≤ H ≤ 120, 1 ≤ kw ≤ W ≤ 120`\n- `kh, kw ≤ 9`\n- `the sum of H · W over all cases ≤ 15000`\n- `0 ≤ image number ≤ 255`\n- `-9 ≤ kernel number ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Kernel hamesha image mein aata hai, isliye output mein kam se kam ek number hota hai.",
+        "floating": "Saare jawab poore numbers hain; tulna 0.000001 ki chhoot ke saath hoti hai."
+      },
+      "hints": [
+        "Pehle output ka ek number nikaalo: kernel ka upar-baayan kona row `r`, column `c` par ho, to image ka kaunsa block uske neeche hai?",
+        "Us block ka shape kernel jaisa hi hai. Output ka number block aur kernel ke number-by-number product ka sum hai.",
+        "Aadha chakkar rows ka kram bhi ulta karta hai aur columns ka bhi. Ghume hue kernel se wahi sarkaana dobara karo aur ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Double sum ko chaar seedhe loops se chalao, aur ghumi hui table ke liye kernel ko ulte kone se padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jagah kernel ke neeche ka block kaato, use poore array ki tarah kernel se multiply karke jodo; ghuma hua kernel bhi usi helper se guzarta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli jagah 1 2 / 4 1 ko dhakti hai, isliye sum 1 + 0 + 8 - 1 = 8 hai. Ghuma hua kernel -1 2 / 0 1 hai aur wahan -1 + 4 + 0 + 1 = 4 deta hai, isliye gap 4 hai."
+            },
+            {
+              "explanation": "Kernel 1 2 1 ghumne ke baad bhi waisa hi dikhta hai, isliye har gap 0 hai. Pehla sum 5 + 2 + 2 = 9 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "3 by 3 numbers ki mohar 5 by 6 ki grey image par chalti hai. Mohar ke andar image ka har number apne weight ke saath dikhta hai, aur sum output table ka ek khaana bharta hai. Ek choice mohar ko 180 degree ghumati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek kernel image ki ek jagah par kya nikaalta hai?",
+        "back": "Dhake hue numbers aur weights ke products ka sum. Machine learning mein kernel ghumaya nahi jaata; asli convolution pehle use 180 degree ghumata hai. H by W image aur kh by kw kernel se H - kh + 1 by W - kw + 1 numbers milte hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-stencil-into-two-strokes",
+  "version": 1,
+  "title": "One wide brush, two thin strokes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1730,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "low-rank-approximation",
+      "separable-filter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of separable kernels and the best rank-one copy of a matrix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `kh`, `kw`, `H` and `W`. Then come `kh` lines of the kernel and `H` lines of the image, all whole numbers.",
+  "output_format": "For every case one line with `yes` or `no` (is the kernel pure) and the error, then the rows of `out`. Numbers have 6 decimals.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ kh ≤ H ≤ 300, 1 ≤ kw ≤ W ≤ 300`\n- `kh, kw ≤ 101`\n- `the sum of H · W over all cases ≤ 90000`\n- `-99 ≤ kernel value ≤ 99`\n- `0 ≤ pixel ≤ 255`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 101
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 101
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 300,
+      "note": "the sum of H * W is at most 90000"
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    },
+    {
+      "name": "pixel",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place for the kernel.",
+    "multiple_answers": "The closest pure kernel is unique in every case; its two strokes are not asked for.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-strokes-round.py"
+      },
+      "expect": "WA",
+      "why": "Uses np.convolve, which flips both strokes, so every kernel that is not symmetric is turned by half a circle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-second-strength.py"
+      },
+      "expect": "WA",
+      "why": "Takes the second singular value as the error and forgets all the later ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-error-by-taking-away.py"
+      },
+      "expect": "WA",
+      "why": "Takes the square of the first strength away from the total of the squares; for a pure kernel rounding leaves a small rest whose root is far above 0.000001."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-one-row-and-column.py"
+      },
+      "expect": "WA",
+      "why": "Builds the strokes from the row and the column through the largest number, which is right only when the kernel is pure already."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 3\n1 2\n2 4\n1 0 2\n0 1 1\n3 1 0\n",
+          "expected": "yes 0.000000\n5.000000 10.000000\n12.000000 5.000000\n",
+          "explanation": "The second row is twice the first, so the kernel is pure and P is the kernel itself. The top left value is 1·1 + 2·0 + 2·0 + 4·1 = 5."
+        },
+        {
+          "input": "1\n2 2 2 3\n0 3\n1 0\n1 2 3\n4 5 6\n",
+          "expected": "no 1.000000\n6.000000 9.000000\n",
+          "explanation": "The closest pure kernel keeps the 3 and drops the 1, so the error is 1. Sliding it gives 3·2 = 6 and 3·3 = 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n-7\n9\n",
+          "note": "one number over one pixel"
+        },
+        {
+          "input": "1\n2 3 2 3\n1 0 2\n0 1 1\n4 5 6\n7 8 9\n",
+          "note": "a kernel as large as the image"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 4 2 5\n99 -99 0 7\n255 0 1 2 3\n4 5 6 7 255\n3 1 4 2\n-5\n0\n99\n1 2\n3 4\n5 6\n255 0\n",
+          "note": "one row and one column are always pure"
+        },
+        {
+          "input": "1\n3 2 4 4\n99 99\n99 99\n99 98\n255 255 255 255\n255 255 255 255\n255 255 0 255\n255 255 255 255\n",
+          "note": "the largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 3\n0 0\n0 0\n1 2 3\n4 5 6\n7 8 9\n",
+          "note": "a kernel of zeros"
+        },
+        {
+          "input": "1\n3 3 4 4\n0 0 0\n0 2 -3\n0 -4 6\n1 2 3 4\n5 6 7 8\n9 1 2 3\n4 5 6 7\n",
+          "note": "the first row and the first column are zeros, the kernel is pure"
+        },
+        {
+          "input": "1\n3 3 3 4\n9 0 0\n0 4 0\n0 0 3\n1 2 3 4\n5 6 7 8\n9 1 2 3\n",
+          "note": "three strengths: the error needs the last two"
+        },
+        {
+          "input": "1\n2 3 3 5\n1 5 0\n2 10 0\n0 0 1 0 0\n0 0 0 0 0\n0 3 0 0 0\n",
+          "note": "a shifted stroke that is not symmetric"
+        },
+        {
+          "input": "1\n3 4 4 5\n2 4 6 8\n3 6 9 12\n5 10 15 21\n9 8 7 6 5\n1 2 3 4 5\n0 0 9 0 0\n3 1 4 1 5\n",
+          "note": "one corner of a pure kernel is off by one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          7,
+          4,
+          "pure"
+        ],
+        [
+          13,
+          25,
+          8,
+          5,
+          "near"
+        ],
+        [
+          14,
+          25,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          25,
+          9,
+          5,
+          "pure"
+        ],
+        [
+          16,
+          25,
+          9,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          101,
+          "full"
+        ],
+        [
+          22,
+          1,
+          300,
+          91,
+          "purefull"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          30,
+          "pure"
+        ],
+        [
+          32,
+          40,
+          40,
+          30,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In a pure kernel every row is a multiple of the same row. What does that say about the kernel as a matrix?",
+    "There is a way to write any matrix as a sum of pure ones, the strongest first. The first term alone is the closest pure copy, and the strengths of all the others make the error.",
+    "Sliding the tall stroke first and then the flat stroke over that result gives the same numbers as sliding their product, with `kh + kw` steps a pixel in place of `kh · kw`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H W kh kw)",
+      "space": "O(kw^2)",
+      "summary": "Find the strongest row direction by squaring the matrix of row products again and again, build the pure copy in full and add up every product at every place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(kh kw min(kh, kw) + H W (kh + kw))",
+      "space": "O(H W)",
+      "summary": "The first term of the singular value decomposition is the closest pure kernel and the other singular values give the error; slide its column, then its row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a kernel of five rows and five columns as a heat map. On the right its closest pure copy is painted row by row, each row a multiple of one flat stroke. The last step shows what is left over.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kernel","kind":"choice","label":{"en":"Kernel","hi-Latn":"Kernel"},"values":["Soft spot","Edge","Plus","Slant"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The kernel has 25 numbers. The two strokes beside the empty table have only 5 + 5.","hi-Latn":"Kernel mein 25 numbers hain. Khaali table ke paas ke do strokes mein sirf 5 + 5 hain."},"panels":[{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[1,3,4,3,1]],"heat":[-16,16],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-16,16],"rowNames":["4.00","8.00","16.00","8.00","4.00"],"colNames":["0.25","0.75","1.00","0.75","0.25"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Numbers","value":"25 or 10","tone":"mute"}]},{"caption":{"en":"Row 0 is 4.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 0 lete stroke ka 4.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[1,3,4,3,1]],"heat":[-16,16],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1,3,4,3,1],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-16,16],"rowNames":["4.00","8.00","16.00","8.00","4.00"],"colNames":["0.25","0.75","1.00","0.75","0.25"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Row 1 is 8.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 1 lete stroke ka 8.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[1,3,4,3,1]],"heat":[-16,16],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-16,16],"rowNames":["4.00","8.00","16.00","8.00","4.00"],"colNames":["0.25","0.75","1.00","0.75","0.25"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Row 2 is 16.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 2 lete stroke ka 16.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[1,3,4,3,1]],"heat":[-16,16],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-16,16],"rowNames":["4.00","8.00","16.00","8.00","4.00"],"colNames":["0.25","0.75","1.00","0.75","0.25"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Row 3 is 8.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 3 lete stroke ka 8.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[1,3,4,3,1]],"heat":[-16,16],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"heat":[-16,16],"rowNames":["4.00","8.00","16.00","8.00","4.00"],"colNames":["0.25","0.75","1.00","0.75","0.25"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Row 4 is 4.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 4 lete stroke ka 4.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[1,3,4,3,1]],"heat":[-16,16],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[1,3,4,3,1]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"heat":[-16,16],"rowNames":["4.00","8.00","16.00","8.00","4.00"],"colNames":["0.25","0.75","1.00","0.75","0.25"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Nothing is left over: this kernel is pure.","hi-Latn":"Kuch nahi bacha: ye kernel pure hai."},"panels":[{"type":"cells","rows":[[1,3,4,3,1],[2,6,8,6,2],[4,12,16,12,4],[2,6,8,6,2],[1,3,4,3,1]],"heat":[-16,16],"rowNames":["4.00","8.00","16.00","8.00","4.00"],"colNames":["0.25","0.75","1.00","0.75","0.25"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"heat":[-16,16],"title":{"en":"Kernel minus copy","hi-Latn":"Kernel minus copy"}}],"readouts":[{"label":"Error","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The kernel has 25 numbers. The two strokes beside the empty table have only 5 + 5.","hi-Latn":"Kernel mein 25 numbers hain. Khaali table ke paas ke do strokes mein sirf 5 + 5 hain."},"panels":[{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[-2,-1,0,1,2]],"heat":[-8,8],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-8,8],"rowNames":["-2.00","-6.00","-8.00","-6.00","-2.00"],"colNames":["1.00","0.50","0.00","-0.50","-1.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Numbers","value":"25 or 10","tone":"mute"}]},{"caption":{"en":"Row 0 is -2.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 0 lete stroke ka -2.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[-2,-1,0,1,2]],"heat":[-8,8],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[-2,-1,0,1,2],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-8,8],"rowNames":["-2.00","-6.00","-8.00","-6.00","-2.00"],"colNames":["1.00","0.50","0.00","-0.50","-1.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Row 1 is -6.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 1 lete stroke ka -6.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[-2,-1,0,1,2]],"heat":[-8,8],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-8,8],"rowNames":["-2.00","-6.00","-8.00","-6.00","-2.00"],"colNames":["1.00","0.50","0.00","-0.50","-1.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Row 2 is -8.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 2 lete stroke ka -8.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[-2,-1,0,1,2]],"heat":[-8,8],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-8,8],"rowNames":["-2.00","-6.00","-8.00","-6.00","-2.00"],"colNames":["1.00","0.50","0.00","-0.50","-1.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Row 3 is -6.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 3 lete stroke ka -6.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[-2,-1,0,1,2]],"heat":[-8,8],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"heat":[-8,8],"rowNames":["-2.00","-6.00","-8.00","-6.00","-2.00"],"colNames":["1.00","0.50","0.00","-0.50","-1.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Row 4 is -2.00 times the flat stroke. It misses the kernel's row by 0.00.","hi-Latn":"Row 4 lete stroke ka -2.00 guna hai. Kernel ki row se farq 0.00 hai."},"panels":[{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[-2,-1,0,1,2]],"heat":[-8,8],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[-2,-1,0,1,2]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"heat":[-8,8],"rowNames":["-2.00","-6.00","-8.00","-6.00","-2.00"],"colNames":["1.00","0.50","0.00","-0.50","-1.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"0.00","tone":"good"}]},{"caption":{"en":"Nothing is left over: this kernel is pure.","hi-Latn":"Kuch nahi bacha: ye kernel pure hai."},"panels":[{"type":"cells","rows":[[-2,-1,0,1,2],[-6,-3,0,3,6],[-8,-4,0,4,8],[-6,-3,0,3,6],[-2,-1,0,1,2]],"heat":[-8,8],"rowNames":["-2.00","-6.00","-8.00","-6.00","-2.00"],"colNames":["1.00","0.50","0.00","-0.50","-1.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}},{"type":"cells","rows":[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],"heat":[-8,8],"title":{"en":"Kernel minus copy","hi-Latn":"Kernel minus copy"}}],"readouts":[{"label":"Error","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"The kernel has 25 numbers. The two strokes beside the empty table have only 5 + 5.","hi-Latn":"Kernel mein 25 numbers hain. Khaali table ke paas ke do strokes mein sirf 5 + 5 hain."},"panels":[{"type":"cells","rows":[[0,0,5,0,0],[0,0,5,0,0],[5,5,9,5,5],[0,0,5,0,0],[0,0,5,0,0]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["3.53","3.53","10.91","3.53","3.53"],"colNames":["0.32","0.32","1.00","0.32","0.32"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Numbers","value":"25 or 10","tone":"mute"}]},{"caption":{"en":"Row 0 is 3.53 times the flat stroke. It misses the kernel's row by 2.71.","hi-Latn":"Row 0 lete stroke ka 3.53 guna hai. Kernel ki row se farq 2.71 hai."},"panels":[{"type":"cells","rows":[[0,0,5,0,0],[0,0,5,0,0],[5,5,9,5,5],[0,0,5,0,0],[0,0,5,0,0]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1.1,1.1,3.5,1.1,1.1],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["3.53","3.53","10.91","3.53","3.53"],"colNames":["0.32","0.32","1.00","0.32","0.32"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"2.71","tone":"bad"}]},{"caption":{"en":"Row 1 is 3.53 times the flat stroke. It misses the kernel's row by 2.71.","hi-Latn":"Row 1 lete stroke ka 3.53 guna hai. Kernel ki row se farq 2.71 hai."},"panels":[{"type":"cells","rows":[[0,0,5,0,0],[0,0,5,0,0],[5,5,9,5,5],[0,0,5,0,0],[0,0,5,0,0]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1.1,1.1,3.5,1.1,1.1],[1.1,1.1,3.5,1.1,1.1],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["3.53","3.53","10.91","3.53","3.53"],"colNames":["0.32","0.32","1.00","0.32","0.32"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"2.71","tone":"bad"}]},{"caption":{"en":"Row 2 is 10.91 times the flat stroke. It misses the kernel's row by 3.51.","hi-Latn":"Row 2 lete stroke ka 10.91 guna hai. Kernel ki row se farq 3.51 hai."},"panels":[{"type":"cells","rows":[[0,0,5,0,0],[0,0,5,0,0],[5,5,9,5,5],[0,0,5,0,0],[0,0,5,0,0]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1.1,1.1,3.5,1.1,1.1],[1.1,1.1,3.5,1.1,1.1],[3.5,3.5,10.9,3.5,3.5],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["3.53","3.53","10.91","3.53","3.53"],"colNames":["0.32","0.32","1.00","0.32","0.32"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"3.51","tone":"bad"}]},{"caption":{"en":"Row 3 is 3.53 times the flat stroke. It misses the kernel's row by 2.71.","hi-Latn":"Row 3 lete stroke ka 3.53 guna hai. Kernel ki row se farq 2.71 hai."},"panels":[{"type":"cells","rows":[[0,0,5,0,0],[0,0,5,0,0],[5,5,9,5,5],[0,0,5,0,0],[0,0,5,0,0]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1.1,1.1,3.5,1.1,1.1],[1.1,1.1,3.5,1.1,1.1],[3.5,3.5,10.9,3.5,3.5],[1.1,1.1,3.5,1.1,1.1],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["3.53","3.53","10.91","3.53","3.53"],"colNames":["0.32","0.32","1.00","0.32","0.32"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"2.71","tone":"bad"}]},{"caption":{"en":"Row 4 is 3.53 times the flat stroke. It misses the kernel's row by 2.71.","hi-Latn":"Row 4 lete stroke ka 3.53 guna hai. Kernel ki row se farq 2.71 hai."},"panels":[{"type":"cells","rows":[[0,0,5,0,0],[0,0,5,0,0],[5,5,9,5,5],[0,0,5,0,0],[0,0,5,0,0]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[1.1,1.1,3.5,1.1,1.1],[1.1,1.1,3.5,1.1,1.1],[3.5,3.5,10.9,3.5,3.5],[1.1,1.1,3.5,1.1,1.1],[1.1,1.1,3.5,1.1,1.1]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"heat":[-9,9],"rowNames":["3.53","3.53","10.91","3.53","3.53"],"colNames":["0.32","0.32","1.00","0.32","0.32"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"2.71","tone":"bad"}]},{"caption":{"en":"The rest cannot be painted with two strokes: the error is 6.47.","hi-Latn":"Baaki hissa do strokes se nahi banta: error 6.47 hai."},"panels":[{"type":"cells","rows":[[1.1,1.1,3.5,1.1,1.1],[1.1,1.1,3.5,1.1,1.1],[3.5,3.5,10.9,3.5,3.5],[1.1,1.1,3.5,1.1,1.1],[1.1,1.1,3.5,1.1,1.1]],"heat":[-9,9],"rowNames":["3.53","3.53","10.91","3.53","3.53"],"colNames":["0.32","0.32","1.00","0.32","0.32"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}},{"type":"cells","rows":[[-1.1,-1.1,1.5,-1.1,-1.1],[-1.1,-1.1,1.5,-1.1,-1.1],[1.5,1.5,-1.9,1.5,1.5],[-1.1,-1.1,1.5,-1.1,-1.1],[-1.1,-1.1,1.5,-1.1,-1.1]],"heat":[-9,9],"title":{"en":"Kernel minus copy","hi-Latn":"Kernel minus copy"}}],"readouts":[{"label":"Error","value":"6.47","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The kernel has 25 numbers. The two strokes beside the empty table have only 5 + 5.","hi-Latn":"Kernel mein 25 numbers hain. Khaali table ke paas ke do strokes mein sirf 5 + 5 hain."},"panels":[{"type":"cells","rows":[[9,3,0,0,0],[3,7,2,0,0],[0,2,5,1,0],[0,0,1,3,0],[0,0,0,0,2]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["6.69","5.34","1.70","0.20","0.00"],"colNames":["1.00","0.80","0.25","0.03","0.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Numbers","value":"25 or 10","tone":"mute"}]},{"caption":{"en":"Row 0 is 6.69 times the flat stroke. It misses the kernel's row by 3.71.","hi-Latn":"Row 0 lete stroke ka 6.69 guna hai. Kernel ki row se farq 3.71 hai."},"panels":[{"type":"cells","rows":[[9,3,0,0,0],[3,7,2,0,0],[0,2,5,1,0],[0,0,1,3,0],[0,0,0,0,2]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[6.7,5.3,1.7,0.2,0],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["6.69","5.34","1.70","0.20","0.00"],"colNames":["1.00","0.80","0.25","0.03","0.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"3.71","tone":"bad"}]},{"caption":{"en":"Row 1 is 5.34 times the flat stroke. It misses the kernel's row by 3.66.","hi-Latn":"Row 1 lete stroke ka 5.34 guna hai. Kernel ki row se farq 3.66 hai."},"panels":[{"type":"cells","rows":[[9,3,0,0,0],[3,7,2,0,0],[0,2,5,1,0],[0,0,1,3,0],[0,0,0,0,2]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[6.7,5.3,1.7,0.2,0],[5.3,4.3,1.4,0.2,0],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["6.69","5.34","1.70","0.20","0.00"],"colNames":["1.00","0.80","0.25","0.03","0.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"3.66","tone":"bad"}]},{"caption":{"en":"Row 2 is 1.70 times the flat stroke. It misses the kernel's row by 5.01.","hi-Latn":"Row 2 lete stroke ka 1.70 guna hai. Kernel ki row se farq 5.01 hai."},"panels":[{"type":"cells","rows":[[9,3,0,0,0],[3,7,2,0,0],[0,2,5,1,0],[0,0,1,3,0],[0,0,0,0,2]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[6.7,5.3,1.7,0.2,0],[5.3,4.3,1.4,0.2,0],[1.7,1.4,0.4,0.1,0],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["6.69","5.34","1.70","0.20","0.00"],"colNames":["1.00","0.80","0.25","0.03","0.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"5.01","tone":"bad"}]},{"caption":{"en":"Row 3 is 0.20 times the flat stroke. It misses the kernel's row by 3.15.","hi-Latn":"Row 3 lete stroke ka 0.20 guna hai. Kernel ki row se farq 3.15 hai."},"panels":[{"type":"cells","rows":[[9,3,0,0,0],[3,7,2,0,0],[0,2,5,1,0],[0,0,1,3,0],[0,0,0,0,2]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[6.7,5.3,1.7,0.2,0],[5.3,4.3,1.4,0.2,0],[1.7,1.4,0.4,0.1,0],[0.2,0.2,0.1,0,0],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"heat":[-9,9],"rowNames":["6.69","5.34","1.70","0.20","0.00"],"colNames":["1.00","0.80","0.25","0.03","0.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"3.15","tone":"bad"}]},{"caption":{"en":"Row 4 is 0.00 times the flat stroke. It misses the kernel's row by 2.00.","hi-Latn":"Row 4 lete stroke ka 0.00 guna hai. Kernel ki row se farq 2.00 hai."},"panels":[{"type":"cells","rows":[[9,3,0,0,0],[3,7,2,0,0],[0,2,5,1,0],[0,0,1,3,0],[0,0,0,0,2]],"heat":[-9,9],"title":{"en":"The kernel","hi-Latn":"Kernel"}},{"type":"cells","rows":[[6.7,5.3,1.7,0.2,0],[5.3,4.3,1.4,0.2,0],[1.7,1.4,0.4,0.1,0],[0.2,0.2,0.1,0,0],[0,0,0,0,0]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"heat":[-9,9],"rowNames":["6.69","5.34","1.70","0.20","0.00"],"colNames":["1.00","0.80","0.25","0.03","0.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}}],"readouts":[{"label":"Miss of the row","value":"2.00","tone":"bad"}]},{"caption":{"en":"The rest cannot be painted with two strokes: the error is 8.13.","hi-Latn":"Baaki hissa do strokes se nahi banta: error 8.13 hai."},"panels":[{"type":"cells","rows":[[6.7,5.3,1.7,0.2,0],[5.3,4.3,1.4,0.2,0],[1.7,1.4,0.4,0.1,0],[0.2,0.2,0.1,0,0],[0,0,0,0,0]],"heat":[-9,9],"rowNames":["6.69","5.34","1.70","0.20","0.00"],"colNames":["1.00","0.80","0.25","0.03","0.00"],"title":{"en":"Tall stroke x flat stroke","hi-Latn":"Khada stroke x leta stroke"}},{"type":"cells","rows":[[2.3,-2.3,-1.7,-0.2,0],[-2.3,2.7,0.6,-0.2,0],[-1.7,0.6,4.6,0.9,0],[-0.2,-0.2,0.9,3,0],[0,0,0,0,2]],"heat":[-9,9],"title":{"en":"Kernel minus copy","hi-Latn":"Kernel minus copy"}}],"readouts":[{"label":"Error","value":"8.13","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When can a two-dimensional kernel be applied in two one-dimensional passes?",
+    "back": "When it is a column times a row, a matrix of rank one. The first term of the SVD is the closest such copy; the other singular values, squared, added and rooted, are its error."
+  },
+  "related": [
+    "ml-stamp-slides-over-form",
+    "ml-xray-scan-line-filter",
+    "ml-large-stencil-through-waves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chauda brush, do patle strokes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `kh`, `kw`, `H` aur `W` se shuru hota hai. Phir kernel ki `kh` lines aur image ki `H` lines hain, sab poore numbers.",
+      "output_format": "Har case ke liye ek line mein `yes` ya `no` (kernel pure hai ya nahi) aur error, phir `out` ki rows. Numbers mein 6 decimals hain.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ kh ≤ H ≤ 300, 1 ≤ kw ≤ W ≤ 300`\n- `kh, kw ≤ 101`\n- `the sum of H · W over all cases ≤ 90000`\n- `-99 ≤ kernel value ≤ 99`\n- `0 ≤ pixel ≤ 255`",
+      "statement_rules": {
+        "output_when_empty": "Kernel ke liye kam se kam ek jagah hamesha hoti hai.",
+        "multiple_answers": "Har case mein sabse paas wala pure kernel ek hi hai; uske do strokes nahi pooche gaye.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Pure kernel ki har row ek hi row ka multiple hoti hai. Kernel ko matrix ki tarah dekho to iska kya matlab hai?",
+        "Kisi bhi matrix ko pure matrices ke sum mein likha ja sakta hai, sabse strong pehle. Akela pehla term sabse paas wali pure copy hai, aur baaki sabki strengths se error banta hai.",
+        "Pehle khada stroke aur phir uske result par leta stroke khiskaane se wahi numbers milte hain jo unke guna ko khiskaane se, `kh · kw` ki jagah har pixel par `kh + kw` kadam mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Row products ki matrix ko baar baar square karke sabse strong row direction nikaalo, pure copy poori banao aur har jagah har guna jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Singular value decomposition ka pehla term sabse paas wala pure kernel hai aur baaki singular values error deti hain; pehle uska column khiskao, phir uski row."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri row pehli ki dugni hai, isliye kernel pure hai aur P khud kernel hai. Upar baayein ki value 1·1 + 2·0 + 2·0 + 4·1 = 5 hai."
+            },
+            {
+              "explanation": "Sabse paas wala pure kernel 3 ko rakhta hai aur 1 ko chhodta hai, isliye error 1 hai. Use khiskaane par 3·2 = 6 aur 3·3 = 9 milte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein paanch rows aur paanch columns ka kernel heat map ki tarah hai. Daayein uski sabse paas wali pure copy row dar row banti hai, har row ek hi lete stroke ka multiple. Aakhri step dikhata hai ki kya bach gaya."
+        }
+      ],
+      "revision_card": {
+        "front": "Do dimension wala kernel ek dimension ke do passes mein kab chalaya ja sakta hai?",
+        "back": "Jab wo ek column aur ek row ka guna ho, yaani rank one matrix. SVD ka pehla term sabse paas wali aisi copy hai; baaki singular values ke squares ke sum ka root uska error hai."
+      }
+    }
+  }
+}

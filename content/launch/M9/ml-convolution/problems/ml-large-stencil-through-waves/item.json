@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-large-stencil-through-waves",
+  "version": 1,
+  "title": "A glow stencil half as wide as the sky",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2120,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "fourier"
+    ],
+    "patterns": [
+      "fft",
+      "zero-padding",
+      "frequency-domain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of computing a convolution as a product of Fourier transforms.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `C H W M kh kw pad q`. Then come all numbers of `x` and all numbers of `w`, in the order of their axes, last axis fastest. Then `q` lines follow with `m r s`, a place of `out`.",
+  "output_format": "For every case a line with the shape `M oh ow` of your array, then `q` lines with the asked values, 6 decimals each.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ C ≤ 4, 1 ≤ M ≤ 8`\n- `1 ≤ H, W, kh, kw ≤ 300, 0 ≤ pad ≤ 150`\n- `kh ≤ H + 2 · pad, kw ≤ W + 2 · pad`\n- `-50 ≤ x ≤ 50, -20 ≤ w ≤ 20, whole numbers`\n- `x and w of a test hold at most 280000 numbers`\n- `1 ≤ q, the sum of q over all cases ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "pad",
+      "type": "int",
+      "min": 0,
+      "max": 150
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": -20,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place for a stencil.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative. A place whose exact value is 0 may come out as a tiny rest."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-stencil.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the plain transforms, which flips the stencil by half a circle; only symmetric stencils survive that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wraps-round-the-photo.py"
+      },
+      "expect": "WA",
+      "why": "Uses the size of the photo without its border, so a stencil that leaves the photo on one side comes in again on the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-sign.py"
+      },
+      "expect": "WA",
+      "why": "Takes the size of the complex numbers and not their real part, so every negative output becomes positive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-channels-too-early.py"
+      },
+      "expect": "WA",
+      "why": "Adds the channels of the photo and of the stencil before the product, so channel 0 of the stencil also meets channel 1 of the photo."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 3 1 2 2 0 2\n1 2 0 0 1 3 2 0 1\n1 0 2 1\n0 0 1\n0 1 0\n",
+          "expected": "1 2 2\n7.000000\n4.000000\n",
+          "explanation": "At row 0, column 1 the stencil lies on 2, 0 and 1, 3: 1·2 + 0·0 + 2·1 + 1·3 = 7. At row 1, column 0 it lies on 0, 1 and 2, 0: 0 + 0 + 4 + 0 = 4."
+        },
+        {
+          "input": "1\n2 1 3 1 1 2 1 3\n1 2 3 4 0 -1\n1 2 3 0\n0 1 0\n0 1 1\n0 0 3\n",
+          "expected": "1 3 4\n2.000000\n17.000000\n0.000000\n",
+          "explanation": "Row 1 of the output is the real row of the photo between two zeros. At column 0 channel 0 gives 1·0 + 2·1 = 2 and channel 1 gives 0. At column 1 it is 1 + 4 from channel 0 and 3·4 from channel 1, together 17. Row 0 lies in the border."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 0 1\n-7\n6\n0 0 0\n",
+          "note": "one pixel, one weight, a negative result"
+        },
+        {
+          "input": "1\n1 2 3 1 2 3 0 1\n1 2 3 4 5 6\n1 0 0 0 0 -2\n0 0 0\n",
+          "note": "the stencil is exactly as large as the photo"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 150 3\n50\n20\n0 0 0\n0 150 150\n0 300 300\n",
+          "note": "the widest border around one pixel: only one place in a corner sees it"
+        },
+        {
+          "input": "1\n1 1 2 1 5 6 2 1\n50 -50\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 1 2 3 4 5 6 7 8 9 10\n0 0 0\n",
+          "note": "a stencil much larger than the photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 6 1 1 3 2 5\n0 0 0 0 0 9\n1 2 4\n0 2 0\n0 2 1\n0 2 5\n0 2 7\n0 0 7\n",
+          "note": "a bright pixel at the end must not come back at the start"
+        },
+        {
+          "input": "1\n1 3 5 1 2 2 1 4\n1 2 3 4 5 6 7 8 9 1 2 3 4 5 6\n1 -1 2 -2\n0 0 0\n0 1 5\n0 3 3\n0 2 2\n",
+          "note": "odd padded sizes"
+        },
+        {
+          "input": "1\n2 2 2 1 1 1 0 2\n1 2 3 4 -1 -2 -3 -4\n5 -5\n0 0 0\n0 1 1\n",
+          "note": "two channels that would cancel if they were added first"
+        },
+        {
+          "input": "1\n1 2 3 3 1 2 0 3\n1 2 3 4 5 6\n1 0 0 0 0 1\n0 1 1\n1 1 1\n2 1 1\n",
+          "note": "three stencils on one photo, one of them all zeros"
+        },
+        {
+          "input": "1\n1 7 2 1 3 1 1 4\n1 2 3 4 5 6 7 8 9 10 11 12 13 14\n1 0 -3\n0 0 1\n0 6 2\n0 3 1\n0 3 0\n",
+          "note": "a tall and narrow case: rows and columns must not be swapped"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "nopad"
+        ],
+        [
+          13,
+          30,
+          "small"
+        ],
+        [
+          14,
+          30,
+          "border"
+        ],
+        [
+          15,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "over"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "one"
+        ],
+        [
+          32,
+          1,
+          "flood"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the photo as a sum of waves. What does sliding a stencil do to a single wave? It stays the same wave; only its height and its shift change.",
+    "So one multiplication per wave replaces the whole sliding. But a finite set of waves repeats: beyond the last pixel comes the first one again. Give photo and stencil the same size, with room enough that no place you keep reads past the end.",
+    "Multiplying the transforms as they are flips the stencil; the conjugate of the stencil's transform undoes that. Add up over the channels while you are still among the waves, and go back once for each stencil."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(M C oh ow kh kw)",
+      "space": "O(M C kh kw + C H W)",
+      "summary": "For every asked place add up the products of the stencil with the photo below it, and skip the border, which is 0."
+    },
+    {
+      "name": "optimal",
+      "time": "O((C + M C + M) S log S) with S = (H + 2 pad)(W + 2 pad)",
+      "space": "O(M C S)",
+      "summary": "Transform the padded photo and the zero-padded stencils at one common size, multiply by the conjugate, add over channels, transform back and keep the places where the stencil fits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Above, one row of the sky, rebuilt from more and more waves. Below, the result of a stencil, rebuilt from the same waves after each was made taller or flatter. Choose a stencil and press Play: both curves close in on the dashed exact ones together.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stencil","kind":"choice","label":{"en":"Stencil","hi-Latn":"Stencil"},"values":["Soft","Edge","Wide"],"start":0}],"marks":[{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[4,1],[5,2],[6,7],[7,3],[8,1],[9,0],[10,0],[11,0],[12,4],[13,4],[14,0],[15,0],[16,1],[17,6],[18,2],[19,0],[20,0],[21,0],[22,0],[23,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0,1.292],[1,1.292],[2,1.292],[3,1.292],[4,1.292],[5,1.292],[6,1.292],[7,1.292],[8,1.292],[9,1.292],[10,1.292],[11,1.292],[12,1.292],[13,1.292],[14,1.292],[15,1.292],[16,1.292],[17,1.292],[18,1.292],[19,1.292],[20,1.292],[21,1.292],[22,1.292],[23,1.292]],"tone":"second"},{"type":"line","points":[[0,0.1111],[1,0.4444],[2,1.556],[3,2.778],[4,3.667],[5,3],[6,1.778],[7,0.5556],[8,0.5556],[9,1.333],[10,2.222],[11,2.222],[12,1.444],[13,1.333],[14,1.889],[15,2.667],[16,2.111],[17,1.111],[18,0.2222],[19,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0,1.292],[1,1.292],[2,1.292],[3,1.292],[4,1.292],[5,1.292],[6,1.292],[7,1.292],[8,1.292],[9,1.292],[10,1.292],[11,1.292],[12,1.292],[13,1.292],[14,1.292],[15,1.292],[16,1.292],[17,1.292],[18,1.292],[19,1.292]],"tone":"main"},{"type":"line","points":[[0,0.4437],[1,0.556],[2,0.7184],[3,0.9198],[4,1.147],[5,1.383],[6,1.614],[7,1.822],[8,1.995],[9,2.119],[10,2.187],[11,2.194],[12,2.14],[13,2.027],[14,1.865],[15,1.664],[16,1.437],[17,1.2],[18,0.9696],[19,0.7611],[20,0.5888],[21,0.4643],[22,0.3963],[23,0.3892]],"tone":"second"},{"type":"line","points":[[0,0.7441],[1,0.9365],[2,1.153],[3,1.379],[4,1.599],[5,1.798],[6,1.963],[7,2.082],[8,2.147],[9,2.154],[10,2.102],[11,1.994],[12,1.839],[13,1.647],[14,1.43],[15,1.204],[16,0.9841],[17,0.7849],[18,0.6203],[19,0.5015]],"tone":"main"},{"type":"line","points":[[0,-0.6031],[1,-0.127],[2,0.5822],[3,1.367],[4,2.057],[5,2.513],[6,2.661],[7,2.505],[8,2.131],[9,1.672],[10,1.276],[11,1.064],[12,1.093],[13,1.344],[14,1.729],[15,2.111],[16,2.347],[17,2.33],[18,2.016],[19,1.444],[20,0.7249],[21,0.01717],[22,-0.5144],[23,-0.7409]],"tone":"second"},{"type":"line","points":[[0,0.6312],[1,1.307],[2,1.908],[3,2.316],[4,2.467],[5,2.365],[6,2.076],[7,1.711],[8,1.392],[9,1.216],[10,1.233],[11,1.428],[12,1.726],[13,2.018],[14,2.185],[15,2.141],[16,1.852],[17,1.351],[18,0.7333],[19,0.1306]],"tone":"main"},{"type":"line","points":[[0,-0.6764],[1,-0.5985],[2,-0.01126],[3,0.9991],[4,2.131],[5,2.985],[6,3.254],[7,2.873],[8,2.058],[9,1.2],[10,0.6829],[11,0.6961],[12,1.166],[13,1.816],[14,2.322],[15,2.479],[16,2.274],[17,1.859],[18,1.423],[19,1.076],[20,0.7982],[21,0.4886],[22,0.07904],[23,-0.3731]],"tone":"second"},{"type":"line","points":[[0,0.2469],[1,1.069],[2,1.956],[3,2.622],[4,2.852],[5,2.603],[6,2.028],[7,1.406],[8,1.007],[9,0.978],[10,1.281],[11,1.733],[12,2.111],[13,2.256],[14,2.138],[15,1.836],[16,1.468],[17,1.113],[18,0.7807],[19,0.4359]],"tone":"main"},{"type":"line","points":[[0,-0.1178],[1,-0.1961],[2,-0.04],[3,0.1397],[4,0.9507],[5,2.912],[6,4.838],[7,4.53],[8,1.652],[9,-1.108],[10,-0.8707],[11,1.879],[12,3.774],[13,2.747],[14,0.5177],[15,0.1713],[16,2.121],[17,3.765],[18,3.005],[19,0.7529],[20,-0.63],[21,-0.3695],[22,0.2993],[23,0.2774]],"tone":"second"},{"type":"line","points":[[0,0.06668],[1,0.5507],[2,1.528],[3,2.776],[4,3.556],[5,3.153],[6,1.752],[7,0.5164],[8,0.484],[9,1.454],[10,2.247],[11,2.097],[12,1.476],[13,1.367],[14,1.973],[15,2.497],[16,2.171],[17,1.156],[18,0.2424],[19,-0.08217]],"tone":"main"},{"type":"line","points":[[0,-0.009691],[1,-0.1818],[2,0.2328],[3,0.0705],[4,0.3255],[5,3.219],[6,5.693],[7,3.867],[8,0.7525],[9,-0.06592],[10,-0.1221],[11,0.5354],[12,3.333],[13,4.232],[14,0.5782],[15,-1.259],[16,2.413],[17,4.958],[18,2.484],[19,-0.08442],[20,-0.06349],[21,0.08825],[22,-0.1159],[23,0.1209]],"tone":"second"},{"type":"line","points":[[0,0.08795],[1,0.485],[2,1.498],[3,2.848],[4,3.592],[5,3.072],[6,1.715],[7,0.6073],[8,0.5175],[9,1.355],[10,2.221],[11,2.199],[12,1.492],[13,1.266],[14,1.966],[15,2.592],[16,2.172],[17,1.071],[18,0.2428],[19,-0.006397]],"tone":"main"},{"type":"line","points":[[0,-0.1031],[1,0.123],[2,-0.1738],[3,0.2717],[4,0.5856],[5,2.58],[6,6.266],[7,3.833],[8,0.159],[9,0.7388],[10,-0.5287],[11,0.2366],[12,4.093],[13,3.594],[14,0.6515],[15,-0.794],[16,1.819],[17,5.263],[18,2.577],[19,-0.3832],[20,0.1966],[21,-0.04982],[22,-0.04271],[23,0.08642]],"tone":"second"},{"type":"line","points":[[0,0.08337],[1,0.4825],[2,1.506],[3,2.839],[4,3.597],[5,3.074],[6,1.706],[7,0.6163],[8,0.513],[9,1.352],[10,2.229],[11,2.19],[12,1.496],[13,1.269],[14,1.958],[15,2.601],[16,2.168],[17,1.068],[18,0.2509],[19,-0.01538]],"tone":"main"},{"type":"line","points":[[0,0],[1,-2.961e-16],[2,1.48e-16],[3,-3.304e-16],[4,1],[5,2],[6,7],[7,3],[8,1],[9,5.921e-16],[10,4.441e-16],[11,1.824e-16],[12,4],[13,4],[14,8.561e-16],[15,9.569e-16],[16,1],[17,6],[18,2],[19,3.701e-16],[20,2.961e-16],[21,2.961e-16],[22,9.202e-16],[23,-6.87e-17]],"tone":"good"},{"type":"line","points":[[0,0.1111],[1,0.4444],[2,1.556],[3,2.778],[4,3.667],[5,3],[6,1.778],[7,0.5556],[8,0.5556],[9,1.333],[10,2.222],[11,2.222],[12,1.444],[13,1.333],[14,1.889],[15,2.667],[16,2.111],[17,1.111],[18,0.2222],[19,7.401e-16]],"tone":"good"},{"type":"line","points":[[0,0.3333],[1,0.8333],[2,2.667],[3,2],[4,0.1667],[5,-1.667],[6,-2.833],[7,-1.167],[8,1],[9,2],[10,0.6667],[11,-0.6667],[12,-1.667],[13,0.8333],[14,1.667],[15,0.1667],[16,-1.333],[17,-2.333],[18,-0.6667],[19,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[12,0],[13,0],[14,0],[15,0],[16,0],[17,0],[18,0],[19,0]],"tone":"main"},{"type":"line","points":[[0,0.2949],[1,0.3472],[2,0.3757],[3,0.3787],[4,0.3558],[5,0.3087],[6,0.2406],[7,0.156],[8,0.06087],[9,-0.03845],[10,-0.1351],[11,-0.2226],[12,-0.2949],[13,-0.3472],[14,-0.3757],[15,-0.3787],[16,-0.3558],[17,-0.3087],[18,-0.2406],[19,-0.156]],"tone":"main"},{"type":"line","points":[[0,1.136],[1,1.126],[2,0.8839],[3,0.48],[4,0.02311],[5,-0.3689],[6,-0.6003],[7,-0.6228],[8,-0.4473],[9,-0.1398],[10,0.1976],[11,0.4549],[12,0.5459],[13,0.4317],[14,0.1325],[15,-0.2774],[16,-0.6885],[17,-0.9863],[18,-1.081],[19,-0.9349]],"tone":"main"},{"type":"line","points":[[0,1.202],[1,1.551],[2,1.419],[3,0.8119],[4,-0.04297],[5,-0.7942],[6,-1.136],[7,-0.9548],[8,-0.3812],[9,0.2856],[10,0.7331],[11,0.7869],[12,0.4799],[13,0.006339],[14,-0.403],[15,-0.6093],[16,-0.6224],[17,-0.5609],[18,-0.5459],[19,-0.603]],"tone":"main"},{"type":"line","points":[[0,0.4121],[1,1.201],[2,2.088],[3,2.111],[4,0.5035],[5,-1.871],[6,-2.843],[7,-1.304],[8,1.205],[9,2.059],[10,0.6074],[11,-1.112],[12,-0.9804],[13,0.6066],[14,1.428],[15,0.3413],[16,-1.419],[17,-1.984],[18,-1.089],[19,-0.003579]],"tone":"main"},{"type":"line","points":[[0,0.1538],[1,1.149],[2,2.345],[3,2.16],[4,0.2504],[5,-1.918],[6,-2.594],[7,-1.256],[8,0.9603],[9,2.009],[10,0.8496],[11,-1.057],[12,-1.222],[13,0.5477],[14,1.672],[15,0.4036],[16,-1.666],[17,-2.048],[18,-0.8379],[19,0.05971]],"tone":"main"},{"type":"line","points":[[0,0.2544],[1,0.9457],[2,2.531],[3,2.134],[4,0.0665],[5,-1.632],[6,-2.781],[7,-1.313],[8,1.228],[9,1.722],[10,0.953],[11,-0.9171],[12,-1.489],[13,0.7509],[14,1.652],[15,0.2633],[16,-1.482],[17,-2.168],[18,-0.8178],[19,0.1167]],"tone":"main"},{"type":"line","points":[[0,0.3333],[1,0.8333],[2,2.667],[3,2],[4,0.1667],[5,-1.667],[6,-2.833],[7,-1.167],[8,1],[9,2],[10,0.6667],[11,-0.6667],[12,-1.667],[13,0.8333],[14,1.667],[15,0.1667],[16,-1.333],[17,-2.333],[18,-0.6667],[19,-2.591e-16]],"tone":"good"},{"type":"line","points":[[0,1.556],[1,1.556],[2,1.556],[3,1.556],[4,2],[5,2.333],[6,2.111],[7,1.333],[8,1.111],[9,1.667],[10,1.889],[11,1.889],[12,1.889],[13,1.444],[14,1],[15,1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,1.292],[1,1.292],[2,1.292],[3,1.292],[4,1.292],[5,1.292],[6,1.292],[7,1.292],[8,1.292],[9,1.292],[10,1.292],[11,1.292],[12,1.292],[13,1.292],[14,1.292],[15,1.292]],"tone":"main"},{"type":"line","points":[[0,1.178],[1,1.364],[2,1.545],[3,1.709],[4,1.844],[5,1.942],[6,1.996],[7,2.001],[8,1.959],[9,1.87],[10,1.743],[11,1.584],[12,1.406],[13,1.22],[14,1.038],[15,0.8744]],"tone":"main"},{"type":"line","points":[[0,1.454],[1,1.707],[2,1.863],[3,1.916],[4,1.886],[5,1.807],[6,1.719],[7,1.658],[8,1.641],[9,1.663],[10,1.701],[11,1.72],[12,1.682],[13,1.563],[14,1.356],[15,1.082]],"tone":"main"},{"type":"line","points":[[0,1.446],[1,1.654],[2,1.797],[3,1.875],[4,1.894],[5,1.859],[6,1.785],[7,1.699],[8,1.633],[9,1.611],[10,1.635],[11,1.679],[12,1.69],[13,1.615],[14,1.422],[15,1.123]],"tone":"main"},{"type":"line","points":[[0,1.63],[1,1.52],[2,1.445],[3,1.658],[4,2.062],[5,2.261],[6,1.995],[7,1.477],[8,1.209],[9,1.444],[10,1.901],[11,2.081],[12,1.803],[13,1.342],[14,1.07],[15,1.044]],"tone":"main"},{"type":"line","points":[[0,1.552],[1,1.546],[2,1.552],[3,1.586],[4,1.949],[5,2.383],[6,2.089],[7,1.317],[8,1.155],[9,1.622],[10,1.906],[11,1.91],[12,1.843],[13,1.483],[14,0.9998],[15,0.949]],"tone":"main"},{"type":"line","points":[[0,1.505],[1,1.598],[2,1.526],[3,1.571],[4,1.996],[5,2.33],[6,2.116],[7,1.331],[8,1.108],[9,1.675],[10,1.879],[11,1.895],[12,1.891],[13,1.431],[14,1.026],[15,0.9637]],"tone":"main"},{"type":"line","points":[[0,1.556],[1,1.556],[2,1.556],[3,1.556],[4,2],[5,2.333],[6,2.111],[7,1.333],[8,1.111],[9,1.667],[10,1.889],[11,1.889],[12,1.889],[13,1.444],[14,1],[15,1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Waves used: 1 of 13. The stencil makes the newest wave 1.00 times as tall. The result is off by at most 2.38.","hi-Latn":"13 mein se 1 waves lagi hain. Stencil sabse nayi wave ko 1.00 guna ooncha karta hai. Result ka farq zyada se zyada 2.38 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,1],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-1.283,4.95],"marks":[2,3],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"5.71","tone":"second"},{"label":"Result off by","value":"2.38","tone":"main"}]},{"caption":{"en":"Waves used: 2 of 13. The stencil makes the newest wave 0.96 times as tall. The result is off by at most 2.07.","hi-Latn":"13 mein se 2 waves lagi hain. Stencil sabse nayi wave ko 0.96 guna ooncha karta hai. Result ka farq zyada se zyada 2.07 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,4],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-1.283,4.95],"marks":[2,5],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"5.39","tone":"second"},{"label":"Result off by","value":"2.07","tone":"main"}]},{"caption":{"en":"Waves used: 3 of 13. The stencil makes the newest wave 0.83 times as tall. The result is off by at most 1.20.","hi-Latn":"13 mein se 3 waves lagi hain. Stencil sabse nayi wave ko 0.83 guna ooncha karta hai. Result ka farq zyada se zyada 1.20 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,6],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-1.283,4.95],"marks":[2,7],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"4.34","tone":"second"},{"label":"Result off by","value":"1.20","tone":"main"}]},{"caption":{"en":"Waves used: 4 of 13. The stencil makes the newest wave 0.65 times as tall. The result is off by at most 0.94.","hi-Latn":"13 mein se 4 waves lagi hain. Stencil sabse nayi wave ko 0.65 guna ooncha karta hai. Result ka farq zyada se zyada 0.94 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,8],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-1.283,4.95],"marks":[2,9],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"4.14","tone":"second"},{"label":"Result off by","value":"0.94","tone":"main"}]},{"caption":{"en":"Waves used: 6 of 13. The stencil makes the newest wave 0.26 times as tall. The result is off by at most 0.17.","hi-Latn":"13 mein se 6 waves lagi hain. Stencil sabse nayi wave ko 0.26 guna ooncha karta hai. Result ka farq zyada se zyada 0.17 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,10],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-1.283,4.95],"marks":[2,11],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"2.23","tone":"second"},{"label":"Result off by","value":"0.17","tone":"main"}]},{"caption":{"en":"Waves used: 8 of 13. The stencil makes the newest wave 0.03 times as tall. The result is off by at most 0.08.","hi-Latn":"13 mein se 8 waves lagi hain. Stencil sabse nayi wave ko 0.03 guna ooncha karta hai. Result ka farq zyada se zyada 0.08 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,12],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-1.283,4.95],"marks":[2,13],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"1.41","tone":"second"},{"label":"Result off by","value":"0.08","tone":"main"}]},{"caption":{"en":"Waves used: 10 of 13. The stencil makes the newest wave 0.02 times as tall. The result is off by at most 0.07.","hi-Latn":"13 mein se 10 waves lagi hain. Stencil sabse nayi wave ko 0.02 guna ooncha karta hai. Result ka farq zyada se zyada 0.07 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,14],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-1.283,4.95],"marks":[2,15],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"0.84","tone":"second"},{"label":"Result off by","value":"0.07","tone":"main"}]},{"caption":{"en":"Waves used: 13 of 13. The stencil makes the newest wave 0.11 times as tall. The result is off by at most 0.00.","hi-Latn":"13 mein se 13 waves lagi hain. Stencil sabse nayi wave ko 0.11 guna ooncha karta hai. Result ka farq zyada se zyada 0.00 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,16],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-1.283,4.95],"marks":[2,17],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"0.00","tone":"good"},{"label":"Result off by","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Waves used: 1 of 13. The stencil makes the newest wave 0.00 times as tall. The result is off by at most 2.83.","hi-Latn":"13 mein se 1 waves lagi hain. Stencil sabse nayi wave ko 0.00 guna ooncha karta hai. Result ka farq zyada se zyada 2.83 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,1],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-4.758,4.592],"marks":[18,19],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"5.71","tone":"second"},{"label":"Result off by","value":"2.83","tone":"main"}]},{"caption":{"en":"Waves used: 2 of 13. The stencil makes the newest wave 0.42 times as tall. The result is off by at most 3.07.","hi-Latn":"13 mein se 2 waves lagi hain. Stencil sabse nayi wave ko 0.42 guna ooncha karta hai. Result ka farq zyada se zyada 3.07 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,4],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-4.758,4.592],"marks":[18,20],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"5.39","tone":"second"},{"label":"Result off by","value":"3.07","tone":"main"}]},{"caption":{"en":"Waves used: 3 of 13. The stencil makes the newest wave 0.74 times as tall. The result is off by at most 2.23.","hi-Latn":"13 mein se 3 waves lagi hain. Stencil sabse nayi wave ko 0.74 guna ooncha karta hai. Result ka farq zyada se zyada 2.23 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,6],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-4.758,4.592],"marks":[18,21],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"4.34","tone":"second"},{"label":"Result off by","value":"2.23","tone":"main"}]},{"caption":{"en":"Waves used: 4 of 13. The stencil makes the newest wave 0.90 times as tall. The result is off by at most 2.15.","hi-Latn":"13 mein se 4 waves lagi hain. Stencil sabse nayi wave ko 0.90 guna ooncha karta hai. Result ka farq zyada se zyada 2.15 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,8],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-4.758,4.592],"marks":[18,22],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"4.14","tone":"second"},{"label":"Result off by","value":"2.15","tone":"main"}]},{"caption":{"en":"Waves used: 6 of 13. The stencil makes the newest wave 0.66 times as tall. The result is off by at most 0.69.","hi-Latn":"13 mein se 6 waves lagi hain. Stencil sabse nayi wave ko 0.66 guna ooncha karta hai. Result ka farq zyada se zyada 0.69 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,10],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-4.758,4.592],"marks":[18,23],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"2.23","tone":"second"},{"label":"Result off by","value":"0.69","tone":"main"}]},{"caption":{"en":"Waves used: 8 of 13. The stencil makes the newest wave 0.01 times as tall. The result is off by at most 0.44.","hi-Latn":"13 mein se 8 waves lagi hain. Stencil sabse nayi wave ko 0.01 guna ooncha karta hai. Result ka farq zyada se zyada 0.44 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,12],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-4.758,4.592],"marks":[18,24],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"1.41","tone":"second"},{"label":"Result off by","value":"0.44","tone":"main"}]},{"caption":{"en":"Waves used: 10 of 13. The stencil makes the newest wave 0.43 times as tall. The result is off by at most 0.29.","hi-Latn":"13 mein se 10 waves lagi hain. Stencil sabse nayi wave ko 0.43 guna ooncha karta hai. Result ka farq zyada se zyada 0.29 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,14],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-4.758,4.592],"marks":[18,25],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"0.84","tone":"second"},{"label":"Result off by","value":"0.29","tone":"main"}]},{"caption":{"en":"Waves used: 13 of 13. The stencil makes the newest wave 0.00 times as tall. The result is off by at most 0.00.","hi-Latn":"13 mein se 13 waves lagi hain. Stencil sabse nayi wave ko 0.00 guna ooncha karta hai. Result ka farq zyada se zyada 0.00 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,16],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-4.758,4.592],"marks":[18,26],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"0.00","tone":"good"},{"label":"Result off by","value":"0.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Waves used: 1 of 13. The stencil makes the newest wave 1.00 times as tall. The result is off by at most 1.04.","hi-Latn":"13 mein se 1 waves lagi hain. Stencil sabse nayi wave ko 1.00 guna ooncha karta hai. Result ka farq zyada se zyada 1.04 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,1],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-0.8167,3.15],"marks":[27,28],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"5.71","tone":"second"},{"label":"Result off by","value":"1.04","tone":"main"}]},{"caption":{"en":"Waves used: 2 of 13. The stencil makes the newest wave 0.79 times as tall. The result is off by at most 0.85.","hi-Latn":"13 mein se 2 waves lagi hain. Stencil sabse nayi wave ko 0.79 guna ooncha karta hai. Result ka farq zyada se zyada 0.85 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,4],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-0.8167,3.15],"marks":[27,29],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"5.39","tone":"second"},{"label":"Result off by","value":"0.85","tone":"main"}]},{"caption":{"en":"Waves used: 3 of 13. The stencil makes the newest wave 0.30 times as tall. The result is off by at most 0.53.","hi-Latn":"13 mein se 3 waves lagi hain. Stencil sabse nayi wave ko 0.30 guna ooncha karta hai. Result ka farq zyada se zyada 0.53 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,6],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-0.8167,3.15],"marks":[27,30],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"4.34","tone":"second"},{"label":"Result off by","value":"0.53","tone":"main"}]},{"caption":{"en":"Waves used: 4 of 13. The stencil makes the newest wave 0.11 times as tall. The result is off by at most 0.52.","hi-Latn":"13 mein se 4 waves lagi hain. Stencil sabse nayi wave ko 0.11 guna ooncha karta hai. Result ka farq zyada se zyada 0.52 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,8],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-0.8167,3.15],"marks":[27,31],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"4.14","tone":"second"},{"label":"Result off by","value":"0.52","tone":"main"}]},{"caption":{"en":"Waves used: 6 of 13. The stencil makes the newest wave 0.07 times as tall. The result is off by at most 0.22.","hi-Latn":"13 mein se 6 waves lagi hain. Stencil sabse nayi wave ko 0.07 guna ooncha karta hai. Result ka farq zyada se zyada 0.22 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,10],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-0.8167,3.15],"marks":[27,32],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"2.23","tone":"second"},{"label":"Result off by","value":"0.22","tone":"main"}]},{"caption":{"en":"Waves used: 8 of 13. The stencil makes the newest wave 0.13 times as tall. The result is off by at most 0.05.","hi-Latn":"13 mein se 8 waves lagi hain. Stencil sabse nayi wave ko 0.13 guna ooncha karta hai. Result ka farq zyada se zyada 0.05 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,12],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-0.8167,3.15],"marks":[27,33],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"1.41","tone":"second"},{"label":"Result off by","value":"0.05","tone":"main"}]},{"caption":{"en":"Waves used: 10 of 13. The stencil makes the newest wave 0.11 times as tall. The result is off by at most 0.05.","hi-Latn":"13 mein se 10 waves lagi hain. Stencil sabse nayi wave ko 0.11 guna ooncha karta hai. Result ka farq zyada se zyada 0.05 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,14],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-0.8167,3.15],"marks":[27,34],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"0.84","tone":"second"},{"label":"Result off by","value":"0.05","tone":"main"}]},{"caption":{"en":"Waves used: 13 of 13. The stencil makes the newest wave 0.11 times as tall. The result is off by at most 0.00.","hi-Latn":"13 mein se 13 waves lagi hain. Stencil sabse nayi wave ko 0.11 guna ooncha karta hai. Result ka farq zyada se zyada 0.00 hai."},"panels":[{"type":"plot","x":[0,23],"y":[-2.5,8.5],"marks":[0,16],"xLabel":"pixel","yLabel":"light","title":{"en":"The row of sky","hi-Latn":"Aasman ki row"}},{"type":"plot","x":[0,23],"y":[-0.8167,3.15],"marks":[27,35],"xLabel":"place of the stencil","yLabel":"output","title":{"en":"After the stencil","hi-Latn":"Stencil ke baad"}}],"readouts":[{"label":"Sky off by","value":"0.00","tone":"good"},{"label":"Result off by","value":"0.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you slide a very large stencil quickly, and what are the two traps?",
+    "back": "Multiply Fourier transforms. Pad both to one size that holds the bordered photo, or the ends wrap round. Use the conjugate of the stencil's transform, or the stencil is flipped."
+  },
+  "related": [
+    "ml-stamp-slides-over-form",
+    "ml-one-stencil-into-two-strokes",
+    "ml-colour-photo-many-filters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadhe aasman jitna chauda glow stencil",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `C H W M kh kw pad q` se shuru hota hai. Phir `x` ke saare numbers aur `w` ke saare numbers hain, apne axes ke kram mein, aakhri axis sabse tez. Phir `q` lines mein `m r s` hai, `out` ki ek jagah.",
+      "output_format": "Har case ke liye ek line mein tumhare array ka shape `M oh ow`, phir `q` lines mein poochi gayi values, har ek 6 decimals ke saath.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ C ≤ 4, 1 ≤ M ≤ 8`\n- `1 ≤ H, W, kh, kw ≤ 300, 0 ≤ pad ≤ 150`\n- `kh ≤ H + 2 · pad, kw ≤ W + 2 · pad`\n- `-50 ≤ x ≤ 50, -20 ≤ w ≤ 20, whole numbers`\n- `x and w of a test hold at most 280000 numbers`\n- `1 ≤ q, the sum of q over all cases ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Stencil ke liye kam se kam ek jagah hamesha hoti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative. Jis jagah ki sahi value 0 hai wahan bahut chhota bacha hua number aa sakta hai."
+      },
+      "hints": [
+        "Photo ko waves ke sum mein likho. Stencil khiskaane se akeli wave ka kya hota hai? Wave wahi rehti hai; sirf uski height aur shift badalti hai.",
+        "Isliye poori sliding ki jagah har wave par ek guna kaafi hai. Par ginti ki waves dohraati hain: aakhri pixel ke baad phir pehla aata hai. Photo aur stencil ko ek hi size do, itni jagah ke saath ki rakhi hui koi jagah ant ke paar na padhe.",
+        "Transforms ko seedha guna karne se stencil flip ho jaata hai; stencil ke transform ka conjugate use theek karta hai. Channels ka sum waves ke beech rehte hue hi karo, aur har stencil ke liye ek hi baar wapas aao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har poochi gayi jagah ke liye stencil aur uske neeche ki photo ke guna jodo, aur border chhod do, kyunki wo 0 hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padded photo aur zeros se badhaye stencils ko ek hi size par transform karo, conjugate se guna karo, channels par jodo, wapas transform karo aur wahi jagahein rakho jahan stencil poora baithta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 0, column 1 par stencil 2, 0 aur 1, 3 ke upar hai: 1·2 + 0·0 + 2·1 + 1·3 = 7. Row 1, column 0 par wo 0, 1 aur 2, 0 ke upar hai: 0 + 0 + 4 + 0 = 4."
+            },
+            {
+              "explanation": "Output ki row 1 photo ki asli row hai, do zeros ke beech. Column 0 par channel 0 se 1·0 + 2·1 = 2 aur channel 1 se 0 milta hai. Column 1 par channel 0 se 1 + 4 aur channel 1 se 3·4 aata hai, kul 17. Row 0 border mein hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar aasman ki ek row, jo zyada se zyada waves se dobara banti hai. Neeche stencil ka result, jo unhi waves se banta hai jab har ek ko ooncha ya chapta kiya gaya ho. Stencil chuno aur Play dabao: dono curves saath mein dashed sahi curves ke paas aati hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut bada stencil jaldi kaise khiskaate hain, aur do traps kaunse hain?",
+        "back": "Fourier transforms ko guna karo. Dono ko border wali photo ke ek hi size tak pad karo, warna sire ghoom kar aa jaate hain. Stencil ke transform ka conjugate lo, warna stencil flip ho jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-colour-photo-many-filters",
+  "version": 1,
+  "title": "Many filters on a pile of colour photos",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "channels"
+    ],
+    "patterns": [
+      "sliding-window",
+      "tensor-contraction",
+      "vectorised-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the forward pass of a convolution layer over a batch with many input and output channels.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `N C H W O kh kw stride pad`. Then come the photos, one image row of `W` numbers a line: photo by photo, in each photo channel by channel, in each channel row by row. Then come the kernels, one kernel row of `kw` numbers a line: filter by filter, input channel by input channel, row by row. The last line holds the `O` bias numbers.",
+  "output_format": "For every case a line with the output's shape `N O A B`, then its rows of `B` numbers in the same order (photo, filter, row), each number with 4 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N, C, O ≤ 64, 1 ≤ H, W ≤ 64`\n- `1 ≤ kh, kw ≤ 7, 1 ≤ stride ≤ 7, 0 ≤ pad ≤ 6`\n- `the sum of N · C · H · W over all cases ≤ 210000`\n- `the sum of O · C · kh · kw over all cases ≤ 20000`\n- `0 ≤ photo number ≤ 255, whole numbers`\n- `-10 ≤ weight, bias ≤ 10, at most 1 decimal`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "O",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "stride",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "pad",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "photo",
+      "type": "float",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "weight",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "bias",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo, one channel, one filter and one position.",
+    "floating": "Values are compared with a tolerance of 0.000001; they have at most 1 decimal, so 4 decimals print them exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bias-for-every-channel.py"
+      },
+      "expect": "WA",
+      "why": "Adds the bias once for each input channel, as if every channel had its own finished output."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-channel-axis-first.py"
+      },
+      "expect": "WA",
+      "why": "Reads the kernels as (input channel, filter, row, column), which mixes up the weights as soon as both counts pass 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-channels.py"
+      },
+      "expect": "WA",
+      "why": "Averages the channels where the layer adds them up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 2 3 2 2 2 1 0\n1 0 2\n0 1 1\n2 1 0\n1 0 3\n1 0\n0 1\n0 1\n1 0\n1 1\n1 1\n-1 0\n0 2\n0.5 -1\n",
+          "expected": "1 2 1 2\n4.5000 1.5000\n-1.0000 8.0000\n",
+          "explanation": "Filter 1 at the first position: channel 1 gives 1 + 1 = 2, channel 2 gives 1 + 1 = 2, and the bias 0.5 comes once: 4.5. Filter 2 there: 2 from channel 1, -2 from channel 2, bias -1: -1."
+        },
+        {
+          "input": "1\n2 1 1 2 1 2 2 2 1\n5 6\n1 0\n1 2\n3 4\n1\n",
+          "expected": "2 1 1 2\n21.0000 19.0000\n5.0000 1.0000\n",
+          "explanation": "Each photo has one row and gets a ring of zeros. At the first position only the weight 4 lies on a real number: 4 · 5 + 1 = 21. Two columns further it is the weight 3: 3 · 6 + 1 = 19."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1 1 0\n9\n0.5\n-2\n",
+          "note": "one number everywhere"
+        },
+        {
+          "input": "1\n1 2 1 1 2 1 1 1 0\n3\n5\n1\n0\n0\n2\n0 0\n",
+          "note": "one pixel, two channels, two filters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 7 7 7 6\n255\n10 0 0 0 0 0 0\n0 10 0 0 0 0 0\n0 0 10 0 0 0 0\n0 0 0 10 0 0 0\n0 0 0 0 10 0 0\n0 0 0 0 0 10 0\n0 0 0 0 0 0 10\n-10\n",
+          "note": "the largest border around one pixel"
+        },
+        {
+          "input": "1\n1 2 2 3 1 2 3 5 0\n255 255 255\n255 255 255\n255 255 255\n255 255 255\n10 10 10\n10 10 10\n-10 -10 -10\n-10 -10 10\n10\n",
+          "note": "the kernel is as large as the photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 2 3 1 1 1 0\n1 2\n3 4\n1\n-1\n0.5\n0 10 0.1\n",
+          "note": "one photo, one channel, three filters"
+        },
+        {
+          "input": "1\n1 3 1 2 1 1 1 1 0\n1 2\n10 20\n100 200\n1\n1\n1\n0\n",
+          "note": "three channels, one filter: the channels are added, not averaged"
+        },
+        {
+          "input": "1\n1 2 1 2 2 1 1 1 0\n1 2\n10 20\n1\n2\n3\n4\n0 0\n",
+          "note": "as many filters as channels: the order of the axes matters"
+        },
+        {
+          "input": "1\n2 2 2 2 2 1 2 1 0\n1 2\n3 4\n5 6\n7 8\n9 8\n7 6\n5 4\n3 2\n0 0\n0 0\n0 0\n0 0\n3.5 -2.5\n",
+          "note": "zero weights leave only the bias"
+        },
+        {
+          "input": "1\n1 1 3 4 1 2 1 2 0\n1 2 3 4\n5 6 7 8\n9 1 2 3\n1\n-0.1\n0\n",
+          "note": "a stride that skips the last column, on a photo that is not square"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          "same"
+        ],
+        [
+          14,
+          30,
+          "same"
+        ],
+        [
+          15,
+          30,
+          "grey"
+        ],
+        [
+          16,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "pile"
+        ],
+        [
+          32,
+          1,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one photo, one filter and one position. How many products are added there, and how often does the bias come in?",
+    "Fix one place `(i, j)` inside the kernels. Over all positions it reads one stepped slice of the padded pile, still with its photo and channel axes.",
+    "For that place you have a slice of shape (N, C, A, B) and weights of shape (O, C). Sum over the shared channel axis for all photos and filters in one array call, and add it to the output."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N O A B C kh kw)",
+      "space": "O(N O A B)",
+      "summary": "Seven nested loops, straight from the formula, with numbers outside the photo read as 0."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N O A B C kh kw), as whole-array sums",
+      "space": "O(N C H W + N O A B)",
+      "summary": "For each of the kh · kw places in a kernel, contract the channel axis of one slice of the pile with that place's weights; the bias is the starting value of the output."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three input channels on the left, two filters in the middle and their output tables on the right. Bars show what each channel adds at the current position, then the bias, and the total. A choice picks the filter, and each step moves to the next position.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"filter","kind":"choice","label":{"en":"Filter","hi-Latn":"Filter"},"values":["1","2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Row 0, column 0: the three channels give 7 + 0 + 5, and the bias adds 2 once. Output 14.","hi-Latn":"Row 0, column 0: teen channels se 7 + 0 + 5 milta hai, aur bias ek baar 2 jodta hai. Output 14."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"main"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"mute"},{"id":"y0","x":0.9,"y":0.3,"text":"14","tone":"good"},{"id":"y1","x":0.9,"y":0.7,"text":"table 2","tone":"mute"}],"edges":[{"from":"c0","to":"f0","text":"7","tone":"main"},{"from":"c1","to":"f0","text":"0","tone":"main"},{"from":"c2","to":"f0","text":"5","tone":"main"},{"from":"c0","to":"f1"},{"from":"c1","to":"f1"},{"from":"c2","to":"f1"},{"from":"f0","to":"y0","text":"+2","tone":"good"},{"from":"f1","to":"y1"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[7,0,5,2,14],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"1","tone":"main"},{"label":"Output","value":"14","tone":"good"}]},{"caption":{"en":"Row 0, column 1: the three channels give 5 + 0 + 7, and the bias adds 2 once. Output 14.","hi-Latn":"Row 0, column 1: teen channels se 5 + 0 + 7 milta hai, aur bias ek baar 2 jodta hai. Output 14."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"main"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"mute"},{"id":"y0","x":0.9,"y":0.3,"text":"14","tone":"good"},{"id":"y1","x":0.9,"y":0.7,"text":"table 2","tone":"mute"}],"edges":[{"from":"c0","to":"f0","text":"5","tone":"main"},{"from":"c1","to":"f0","text":"0","tone":"main"},{"from":"c2","to":"f0","text":"7","tone":"main"},{"from":"c0","to":"f1"},{"from":"c1","to":"f1"},{"from":"c2","to":"f1"},{"from":"f0","to":"y0","text":"+2","tone":"good"},{"from":"f1","to":"y1"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[5,0,7,2,14],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"1","tone":"main"},{"label":"Output","value":"14","tone":"good"}]},{"caption":{"en":"Row 0, column 2: the three channels give 5 + 0 + 7, and the bias adds 2 once. Output 14.","hi-Latn":"Row 0, column 2: teen channels se 5 + 0 + 7 milta hai, aur bias ek baar 2 jodta hai. Output 14."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"main"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"mute"},{"id":"y0","x":0.9,"y":0.3,"text":"14","tone":"good"},{"id":"y1","x":0.9,"y":0.7,"text":"table 2","tone":"mute"}],"edges":[{"from":"c0","to":"f0","text":"5","tone":"main"},{"from":"c1","to":"f0","text":"0","tone":"main"},{"from":"c2","to":"f0","text":"7","tone":"main"},{"from":"c0","to":"f1"},{"from":"c1","to":"f1"},{"from":"c2","to":"f1"},{"from":"f0","to":"y0","text":"+2","tone":"good"},{"from":"f1","to":"y1"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[5,0,7,2,14],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"1","tone":"main"},{"label":"Output","value":"14","tone":"good"}]},{"caption":{"en":"Row 0, column 3: the three channels give 4 + 5 + 3, and the bias adds 2 once. Output 14.","hi-Latn":"Row 0, column 3: teen channels se 4 + 5 + 3 milta hai, aur bias ek baar 2 jodta hai. Output 14."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"main"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"mute"},{"id":"y0","x":0.9,"y":0.3,"text":"14","tone":"good"},{"id":"y1","x":0.9,"y":0.7,"text":"table 2","tone":"mute"}],"edges":[{"from":"c0","to":"f0","text":"4","tone":"main"},{"from":"c1","to":"f0","text":"5","tone":"main"},{"from":"c2","to":"f0","text":"3","tone":"main"},{"from":"c0","to":"f1"},{"from":"c1","to":"f1"},{"from":"c2","to":"f1"},{"from":"f0","to":"y0","text":"+2","tone":"good"},{"from":"f1","to":"y1"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[4,5,3,2,14],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"1","tone":"main"},{"label":"Output","value":"14","tone":"good"}]},{"caption":{"en":"Row 1, column 0: the three channels give 5 + 2 + 8, and the bias adds 2 once. Output 17.","hi-Latn":"Row 1, column 0: teen channels se 5 + 2 + 8 milta hai, aur bias ek baar 2 jodta hai. Output 17."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"main"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"mute"},{"id":"y0","x":0.9,"y":0.3,"text":"17","tone":"good"},{"id":"y1","x":0.9,"y":0.7,"text":"table 2","tone":"mute"}],"edges":[{"from":"c0","to":"f0","text":"5","tone":"main"},{"from":"c1","to":"f0","text":"2","tone":"main"},{"from":"c2","to":"f0","text":"8","tone":"main"},{"from":"c0","to":"f1"},{"from":"c1","to":"f1"},{"from":"c2","to":"f1"},{"from":"f0","to":"y0","text":"+2","tone":"good"},{"from":"f1","to":"y1"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[5,2,8,2,17],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"1","tone":"main"},{"label":"Output","value":"17","tone":"good"}]},{"caption":{"en":"Row 1, column 1: the three channels give 6 + 1 + 8, and the bias adds 2 once. Output 17.","hi-Latn":"Row 1, column 1: teen channels se 6 + 1 + 8 milta hai, aur bias ek baar 2 jodta hai. Output 17."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"main"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"mute"},{"id":"y0","x":0.9,"y":0.3,"text":"17","tone":"good"},{"id":"y1","x":0.9,"y":0.7,"text":"table 2","tone":"mute"}],"edges":[{"from":"c0","to":"f0","text":"6","tone":"main"},{"from":"c1","to":"f0","text":"1","tone":"main"},{"from":"c2","to":"f0","text":"8","tone":"main"},{"from":"c0","to":"f1"},{"from":"c1","to":"f1"},{"from":"c2","to":"f1"},{"from":"f0","to":"y0","text":"+2","tone":"good"},{"from":"f1","to":"y1"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[6,1,8,2,17],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"1","tone":"main"},{"label":"Output","value":"17","tone":"good"}]},{"caption":{"en":"Row 1, column 2: the three channels give 3 + (-3) + 6, and the bias adds 2 once. Output 8.","hi-Latn":"Row 1, column 2: teen channels se 3 + (-3) + 6 milta hai, aur bias ek baar 2 jodta hai. Output 8."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"main"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"mute"},{"id":"y0","x":0.9,"y":0.3,"text":"8","tone":"good"},{"id":"y1","x":0.9,"y":0.7,"text":"table 2","tone":"mute"}],"edges":[{"from":"c0","to":"f0","text":"3","tone":"main"},{"from":"c1","to":"f0","text":"-3","tone":"main"},{"from":"c2","to":"f0","text":"6","tone":"main"},{"from":"c0","to":"f1"},{"from":"c1","to":"f1"},{"from":"c2","to":"f1"},{"from":"f0","to":"y0","text":"+2","tone":"good"},{"from":"f1","to":"y1"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[3,-3,6,2,8],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"1","tone":"main"},{"label":"Output","value":"8","tone":"good"}]},{"caption":{"en":"Row 1, column 3: the three channels give 5 + 0 + 3, and the bias adds 2 once. Output 10.","hi-Latn":"Row 1, column 3: teen channels se 5 + 0 + 3 milta hai, aur bias ek baar 2 jodta hai. Output 10."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"main"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"mute"},{"id":"y0","x":0.9,"y":0.3,"text":"10","tone":"good"},{"id":"y1","x":0.9,"y":0.7,"text":"table 2","tone":"mute"}],"edges":[{"from":"c0","to":"f0","text":"5","tone":"main"},{"from":"c1","to":"f0","text":"0","tone":"main"},{"from":"c2","to":"f0","text":"3","tone":"main"},{"from":"c0","to":"f1"},{"from":"c1","to":"f1"},{"from":"c2","to":"f1"},{"from":"f0","to":"y0","text":"+2","tone":"good"},{"from":"f1","to":"y1"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[5,0,3,2,10],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"1","tone":"main"},{"label":"Output","value":"10","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row 0, column 0: the three channels give 7 + 1 + (-7), and the bias adds 3 once. Output 4.","hi-Latn":"Row 0, column 0: teen channels se 7 + 1 + (-7) milta hai, aur bias ek baar 3 jodta hai. Output 4."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"mute"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"main"},{"id":"y0","x":0.9,"y":0.3,"text":"table 1","tone":"mute"},{"id":"y1","x":0.9,"y":0.7,"text":"4","tone":"good"}],"edges":[{"from":"c0","to":"f0"},{"from":"c1","to":"f0"},{"from":"c2","to":"f0"},{"from":"c0","to":"f1","text":"7","tone":"main"},{"from":"c1","to":"f1","text":"1","tone":"main"},{"from":"c2","to":"f1","text":"-7","tone":"main"},{"from":"f0","to":"y0"},{"from":"f1","to":"y1","text":"+3","tone":"good"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[7,1,-7,3,4],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"2","tone":"main"},{"label":"Output","value":"4","tone":"good"}]},{"caption":{"en":"Row 0, column 1: the three channels give 3 + 3 + (-9), and the bias adds 3 once. Output 0.","hi-Latn":"Row 0, column 1: teen channels se 3 + 3 + (-9) milta hai, aur bias ek baar 3 jodta hai. Output 0."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"mute"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"main"},{"id":"y0","x":0.9,"y":0.3,"text":"table 1","tone":"mute"},{"id":"y1","x":0.9,"y":0.7,"text":"0","tone":"good"}],"edges":[{"from":"c0","to":"f0"},{"from":"c1","to":"f0"},{"from":"c2","to":"f0"},{"from":"c0","to":"f1","text":"3","tone":"main"},{"from":"c1","to":"f1","text":"3","tone":"main"},{"from":"c2","to":"f1","text":"-9","tone":"main"},{"from":"f0","to":"y0"},{"from":"f1","to":"y1","text":"+3","tone":"good"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[3,3,-9,3,0],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"2","tone":"main"},{"label":"Output","value":"0","tone":"good"}]},{"caption":{"en":"Row 0, column 2: the three channels give 5 + 4 + (-3), and the bias adds 3 once. Output 9.","hi-Latn":"Row 0, column 2: teen channels se 5 + 4 + (-3) milta hai, aur bias ek baar 3 jodta hai. Output 9."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"mute"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"main"},{"id":"y0","x":0.9,"y":0.3,"text":"table 1","tone":"mute"},{"id":"y1","x":0.9,"y":0.7,"text":"9","tone":"good"}],"edges":[{"from":"c0","to":"f0"},{"from":"c1","to":"f0"},{"from":"c2","to":"f0"},{"from":"c0","to":"f1","text":"5","tone":"main"},{"from":"c1","to":"f1","text":"4","tone":"main"},{"from":"c2","to":"f1","text":"-3","tone":"main"},{"from":"f0","to":"y0"},{"from":"f1","to":"y1","text":"+3","tone":"good"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[5,4,-3,3,9],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"2","tone":"main"},{"label":"Output","value":"9","tone":"good"}]},{"caption":{"en":"Row 0, column 3: the three channels give 7 + 6 + (-2), and the bias adds 3 once. Output 14.","hi-Latn":"Row 0, column 3: teen channels se 7 + 6 + (-2) milta hai, aur bias ek baar 3 jodta hai. Output 14."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"mute"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"main"},{"id":"y0","x":0.9,"y":0.3,"text":"table 1","tone":"mute"},{"id":"y1","x":0.9,"y":0.7,"text":"14","tone":"good"}],"edges":[{"from":"c0","to":"f0"},{"from":"c1","to":"f0"},{"from":"c2","to":"f0"},{"from":"c0","to":"f1","text":"7","tone":"main"},{"from":"c1","to":"f1","text":"6","tone":"main"},{"from":"c2","to":"f1","text":"-2","tone":"main"},{"from":"f0","to":"y0"},{"from":"f1","to":"y1","text":"+3","tone":"good"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[7,6,-2,3,14],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"2","tone":"main"},{"label":"Output","value":"14","tone":"good"}]},{"caption":{"en":"Row 1, column 0: the three channels give 4 + 6 + (-5), and the bias adds 3 once. Output 8.","hi-Latn":"Row 1, column 0: teen channels se 4 + 6 + (-5) milta hai, aur bias ek baar 3 jodta hai. Output 8."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"mute"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"main"},{"id":"y0","x":0.9,"y":0.3,"text":"table 1","tone":"mute"},{"id":"y1","x":0.9,"y":0.7,"text":"8","tone":"good"}],"edges":[{"from":"c0","to":"f0"},{"from":"c1","to":"f0"},{"from":"c2","to":"f0"},{"from":"c0","to":"f1","text":"4","tone":"main"},{"from":"c1","to":"f1","text":"6","tone":"main"},{"from":"c2","to":"f1","text":"-5","tone":"main"},{"from":"f0","to":"y0"},{"from":"f1","to":"y1","text":"+3","tone":"good"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[4,6,-5,3,8],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"2","tone":"main"},{"label":"Output","value":"8","tone":"good"}]},{"caption":{"en":"Row 1, column 1: the three channels give 3 + 8 + (-8), and the bias adds 3 once. Output 6.","hi-Latn":"Row 1, column 1: teen channels se 3 + 8 + (-8) milta hai, aur bias ek baar 3 jodta hai. Output 6."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"mute"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"main"},{"id":"y0","x":0.9,"y":0.3,"text":"table 1","tone":"mute"},{"id":"y1","x":0.9,"y":0.7,"text":"6","tone":"good"}],"edges":[{"from":"c0","to":"f0"},{"from":"c1","to":"f0"},{"from":"c2","to":"f0"},{"from":"c0","to":"f1","text":"3","tone":"main"},{"from":"c1","to":"f1","text":"8","tone":"main"},{"from":"c2","to":"f1","text":"-8","tone":"main"},{"from":"f0","to":"y0"},{"from":"f1","to":"y1","text":"+3","tone":"good"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[3,8,-8,3,6],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"2","tone":"main"},{"label":"Output","value":"6","tone":"good"}]},{"caption":{"en":"Row 1, column 2: the three channels give 8 + 10 + (-5), and the bias adds 3 once. Output 16.","hi-Latn":"Row 1, column 2: teen channels se 8 + 10 + (-5) milta hai, aur bias ek baar 3 jodta hai. Output 16."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"mute"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"main"},{"id":"y0","x":0.9,"y":0.3,"text":"table 1","tone":"mute"},{"id":"y1","x":0.9,"y":0.7,"text":"16","tone":"good"}],"edges":[{"from":"c0","to":"f0"},{"from":"c1","to":"f0"},{"from":"c2","to":"f0"},{"from":"c0","to":"f1","text":"8","tone":"main"},{"from":"c1","to":"f1","text":"10","tone":"main"},{"from":"c2","to":"f1","text":"-5","tone":"main"},{"from":"f0","to":"y0"},{"from":"f1","to":"y1","text":"+3","tone":"good"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[8,10,-5,3,16],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"2","tone":"main"},{"label":"Output","value":"16","tone":"good"}]},{"caption":{"en":"Row 1, column 3: the three channels give 2 + 3 + (-5), and the bias adds 3 once. Output 3.","hi-Latn":"Row 1, column 3: teen channels se 2 + 3 + (-5) milta hai, aur bias ek baar 3 jodta hai. Output 3."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.1,"y":0.15,"text":"red","tone":"second"},{"id":"c1","x":0.1,"y":0.5,"text":"green","tone":"second"},{"id":"c2","x":0.1,"y":0.85,"text":"blue","tone":"second"},{"id":"f0","x":0.5,"y":0.3,"text":"filter 1","tone":"mute"},{"id":"f1","x":0.5,"y":0.7,"text":"filter 2","tone":"main"},{"id":"y0","x":0.9,"y":0.3,"text":"table 1","tone":"mute"},{"id":"y1","x":0.9,"y":0.7,"text":"3","tone":"good"}],"edges":[{"from":"c0","to":"f0"},{"from":"c1","to":"f0"},{"from":"c2","to":"f0"},{"from":"c0","to":"f1","text":"2","tone":"main"},{"from":"c1","to":"f1","text":"3","tone":"main"},{"from":"c2","to":"f1","text":"-5","tone":"main"},{"from":"f0","to":"y0"},{"from":"f1","to":"y1","text":"+3","tone":"good"}]},{"type":"bars","names":["red","green","blue","bias","output"],"values":[2,3,-5,3,3],"range":[-12,32],"tones":["second","second","second","third","good"]}],"readouts":[{"label":"Filter","value":"2","tone":"main"},{"label":"Output","value":"3","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one filter of a convolution layer do with many input channels?",
+    "back": "It has one kernel for each input channel, adds the products of all channels into one number, and adds its bias once. O filters give O output tables; the weights have shape (O, C, kh, kw)."
+  },
+  "related": [
+    "ml-stamp-slides-over-form",
+    "ml-rangoli-stencil-with-gaps",
+    "ml-mixing-channels-per-pixel",
+    "ml-patches-as-columns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Colour photos ke dher par kai filters",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `N C H W O kh kw stride pad` se shuru hota hai. Phir photos aati hain, ek line mein image ki ek row ke `W` numbers: photo dar photo, har photo mein channel dar channel, har channel mein row dar row. Phir kernels aate hain, ek line mein kernel ki ek row ke `kw` numbers: filter dar filter, input channel dar input channel, row dar row. Aakhri line mein `O` bias numbers hain.",
+      "output_format": "Har case ke liye ek line mein output ka shape `N O A B`, phir `B` numbers wali uski rows isi kram mein (photo, filter, row), har number 4 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N, C, O ≤ 64, 1 ≤ H, W ≤ 64`\n- `1 ≤ kh, kw ≤ 7, 1 ≤ stride ≤ 7, 0 ≤ pad ≤ 6`\n- `the sum of N · C · H · W over all cases ≤ 210000`\n- `the sum of O · C · kh · kw over all cases ≤ 20000`\n- `0 ≤ photo number ≤ 255, whole numbers`\n- `-10 ≤ weight, bias ≤ 10, at most 1 decimal`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo, ek channel, ek filter aur ek position hamesha hoti hai.",
+        "floating": "Values 0.000001 ki chhoot ke saath dekhi jaati hain; unme zyada se zyada 1 decimal hota hai, isliye 4 decimals unhe poora likh dete hain."
+      },
+      "hints": [
+        "Ek photo, ek filter aur ek position lo. Wahan kitne products judte hain, aur bias kitni baar aata hai?",
+        "Kernels ke andar ek jagah `(i, j)` tay karo. Saari positions par wo padded dher ka ek step wala slice padhti hai, jisme photo aur channel ke axes bache rehte hain.",
+        "Us jagah ke liye tumhare paas (N, C, A, B) shape ka slice aur (O, C) shape ke weights hain. Saanjhe channel axis par sum saari photos aur filters ke liye ek hi array call mein nikaalo, aur output mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Formula se seedhe saat nested loops, jahan photo ke bahar ke numbers 0 padhe jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kernel ki kh · kw jagahon mein se har ek ke liye, dher ke ek slice ke channel axis ko us jagah ke weights ke saath sum karo; bias output ki shuruaati value hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Filter 1 pehli position par: channel 1 se 1 + 1 = 2, channel 2 se 1 + 1 = 2, aur bias 0.5 ek baar: 4.5. Filter 2 wahin par: channel 1 se 2, channel 2 se -2, bias -1: -1."
+            },
+            {
+              "explanation": "Har photo mein ek row hai aur use zeros ka ghera milta hai. Pehli position par sirf weight 4 asli number par hai: 4 · 5 + 1 = 21. Do columns aage weight 3 hai: 3 · 6 + 1 = 19."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein teen input channels, beech mein do filters aur daayein unki output tables. Bars dikhate hain ki is position par har channel kitna jodta hai, phir bias, aur kul. Ek choice filter chunti hai, aur har kadam agli position par le jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Convolution layer ka ek filter kai input channels ke saath kya karta hai?",
+        "back": "Uske paas har input channel ke liye ek kernel hota hai, wo saare channels ke products ek hi number mein jodta hai, aur bias ek baar jodta hai. O filters se O output tables milti hain; weights ka shape (O, C, kh, kw) hai."
+      }
+    }
+  }
+}

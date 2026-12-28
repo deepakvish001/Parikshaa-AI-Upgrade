@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-separate-counters-then-shuffle",
+  "version": 1,
+  "title": "Separate counters, then a shuffle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1960,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "efficient-networks"
+    ],
+    "patterns": [
+      "grouped-convolution",
+      "channel-shuffle",
+      "reachability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of grouped convolution with a channel shuffle, as in the ShuffleNet paper.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `N C H W L pad`, then all numbers of `x`. Each of the `L` layers has a line `M g kh kw`, then all numbers of `w`, then the `M` biases. Arrays come in the order of their axes, last axis fastest.",
+  "output_format": "For every case the rows of `out` (photo by photo, channel by channel, `oh` lines each, 6 decimals), then the `M` rows of `reach`.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N ≤ 4, 1 ≤ C, M ≤ 48, 1 ≤ L ≤ 6`\n- `1 ≤ H, W ≤ 24, 1 ≤ kh, kw ≤ 5, 0 ≤ pad ≤ 2`\n- `g divides the input channels and the output channels of its layer`\n- `every layer's output has at least one row and one column`\n- `-9 ≤ x ≤ 9, whole numbers; -9 ≤ w, b ≤ 9, at most 2 decimals`\n- `all numbers of a test together ≤ 150000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 48
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "pad",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 48
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 48
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -9,
+      "max": 9
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -9,
+      "max": 9
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -9,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one layer.",
+    "no_answer": "An input channel that cannot reach an output channel has a 0 in reach.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shuffles-backwards.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the channels into M/g rows of g before swapping, which undoes a shuffle; it looks right only when g and M/g are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reach-forgets-the-shuffle.py"
+      },
+      "expect": "WA",
+      "why": "Shuffles the pictures but not the table of ways, so the table says that groups never mix."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-weight-is-no-way.py"
+      },
+      "expect": "WA",
+      "why": "Reads the ways from the weights, so a channel whose weights happen to be 0 seems cut off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-shuffle-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Shuffles only between the layers and leaves the last output in the order of its groups."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 1 0\n3 5\n4 2 1 1\n1 2 3 4\n0 0 0 1\n",
+          "expected": "3.000000\n15.000000\n6.000000\n21.000000\n1 0\n0 1\n1 0\n0 1\n",
+          "explanation": "Counter 0 sees only the 3 and gives 3 and 6; counter 1 sees only the 5 and gives 15 and 5·4 + 1 = 21. The shuffle takes the first channel of each counter, then the second."
+        },
+        {
+          "input": "1\n1 4 1 1 2 0\n1 2 3 4\n4 2 1 1\n1 1 1 -1 1 1 0 2\n0 0 0 0\n2 2 1 1\n1 1 0 1\n0 5\n",
+          "expected": "10.000000\n13.000000\n1 1 1 1\n1 1 1 1\n",
+          "explanation": "Layer 1 gives 3, -1, 7, 8, shuffled to 3, 7, -1, 8. Layer 2 gives 3 + 7 = 10 and 0·(-1) + 8 + 5 = 13. Each of its counters got one channel from both halves, so every input reaches both outputs, also through the weights that are 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0\n4\n1 1 1 1\n-2.5\n1\n",
+          "note": "one channel, one weight"
+        },
+        {
+          "input": "1\n1 3 1 2 1 0\n1 2 3 4 5 6\n3 3 1 1\n1 9 -1\n0 0 0.25\n",
+          "note": "as many groups as channels, one weight each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 3 1 1\n1 2 3 4 5 6 -1 -2 -3 -4 -5 -6\n3 1 2 3\n1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 2\n0 0 0\n",
+          "note": "one group only: an ordinary layer, the shuffle changes nothing"
+        },
+        {
+          "input": "1\n1 2 1 2 1 2\n9 -9 9 9\n2 2 5 5\n9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9 -9\n9 -9\n",
+          "note": "the largest values with a border"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 1 0\n1 9\n6 2 1 1\n1 2 3 4 5 6\n0 0 0 0 0 0\n",
+          "note": "two groups of three: the shuffle and its reverse differ"
+        },
+        {
+          "input": "1\n1 3 1 1 1 0\n1 5 9\n6 3 1 1\n1 2 3 4 5 6\n0 0 0 0 0 0\n",
+          "note": "three groups of two"
+        },
+        {
+          "input": "1\n1 4 1 1 3 0\n1 2 3 4\n4 4 1 1\n1 1 1 1\n0 0 0 0\n4 4 1 1\n2 2 2 2\n0 0 0 0\n4 4 1 1\n1 0 1 0\n0 0 0 1\n",
+          "note": "one channel a group everywhere: nothing ever mixes"
+        },
+        {
+          "input": "1\n2 4 1 2 2 0\n1 2 3 4 5 6 7 8 8 7 6 5 4 3 2 1\n4 2 1 1\n0 0 0 0 0 0 0 0\n1 2 3 4\n4 2 1 2\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n0 0 0 0\n",
+          "note": "all weights are zero but the ways are there"
+        },
+        {
+          "input": "1\n1 6 1 1 2 0\n1 2 3 4 5 6\n6 3 1 1\n1 1 1 -1 1 1 1 -1 1 1 1 -1\n0 0 0 0 0 0\n4 2 1 1\n1 0 0 0 1 0 0 0 1 1 1 1\n0 0 0 0\n",
+          "note": "a different number of groups in each layer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          "zeros"
+        ],
+        [
+          13,
+          20,
+          "ways"
+        ],
+        [
+          14,
+          20,
+          "one"
+        ],
+        [
+          15,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          "ways"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          "ways"
+        ],
+        [
+          32,
+          40,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A grouped layer is `g` small ordinary layers side by side. What would you do for one of them?",
+    "Write the output channels as a table with one row a group. Reading that table column by column is the shuffle.",
+    "For `reach`, keep a table of 0 and 1 from the current channels back to the first input. An output channel takes the union of the rows in its group, and then the rows are shuffled just like the channels."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L N M oh ow (C/g) kh kw)",
+      "space": "O(N M oh ow)",
+      "summary": "For every new channel work out which group and place it came from and add up its products one at a time; keep the inputs that reach it as a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L N M oh ow (C/g) kh kw), in g matrix products a layer",
+      "space": "O(N C H W kh kw / g)",
+      "summary": "Run each group as its own small layer with one product, shuffle by reshaping to (g, M/g), swapping and flattening, and carry a 0 and 1 table through the same unions and shuffles."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six channels pass through a layer with two groups, a shuffle, and a second layer with two groups. Choose the input channel and switch the shuffle off or on; the channels it can reach light up step by step.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Input channel","hi-Latn":"Input channel"},"values":["1","4"],"start":0},{"id":"mix","kind":"choice","label":{"en":"Shuffle","hi-Latn":"Shuffle"},"values":["off","on"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"We follow input channel A1. The letter is its group, the number its place in the group.","hi-Latn":"Hum input channel A1 ke peeche chalte hain. Akshar uska group hai, number group mein uski jagah."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"main"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"mute"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"A1","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A2","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B0","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"B1","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"1 of 6","tone":"main"}]},{"caption":{"en":"Layer 1 mixes only inside a group: A1 reaches A0, A1, A2.","hi-Latn":"Layer 1 sirf group ke andar milati hai: A1 se A0, A1, A2 tak pahunchte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"main"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"mute"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"main"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"main"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"main"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"A1","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A2","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B0","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"B1","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"01","to":"12","tone":"main"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"main"}]},{"caption":{"en":"Without a shuffle nothing moves. The lit ones stay at the places 0, 1, 2.","hi-Latn":"Shuffle ke bina kuch nahi hilta. Chamakte channels jagah 0, 1, 2 par hi rehte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"main"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"mute"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"main"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"main"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"main"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"second"},{"id":"21","x":0.64,"y":0.22,"text":"A1","tone":"second"},{"id":"22","x":0.64,"y":0.38,"text":"A2","tone":"second"},{"id":"23","x":0.64,"y":0.62,"text":"B0","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"B1","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"01","to":"12","tone":"main"},{"from":"10","to":"20","tone":"second"},{"from":"11","to":"21","tone":"second"},{"from":"12","to":"22","tone":"second"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"second"}]},{"caption":{"en":"Layer 2 again mixes inside its groups. In the end 3 of 6 channels can feel input A1.","hi-Latn":"Layer 2 phir apne groups ke andar milati hai. Ant mein 6 mein se 3 channels input A1 ko mehsoos kar sakte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"main"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"mute"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"main"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"main"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"main"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"second"},{"id":"21","x":0.64,"y":0.22,"text":"A1","tone":"second"},{"id":"22","x":0.64,"y":0.38,"text":"A2","tone":"second"},{"id":"23","x":0.64,"y":0.62,"text":"B0","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"B1","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"good"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"good"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"good"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"01","to":"12","tone":"main"},{"from":"10","to":"20","tone":"second"},{"from":"11","to":"21","tone":"second"},{"from":"12","to":"22","tone":"second"},{"from":"20","to":"30","tone":"main"},{"from":"20","to":"31","tone":"main"},{"from":"20","to":"32","tone":"main"},{"from":"21","to":"30","tone":"main"},{"from":"21","to":"31","tone":"main"},{"from":"21","to":"32","tone":"main"},{"from":"22","to":"30","tone":"main"},{"from":"22","to":"31","tone":"main"},{"from":"22","to":"32","tone":"main"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"We follow input channel A1. The letter is its group, the number its place in the group.","hi-Latn":"Hum input channel A1 ke peeche chalte hain. Akshar uska group hai, number group mein uski jagah."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"main"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"mute"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"B0","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A1","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B1","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"A2","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"1 of 6","tone":"main"}]},{"caption":{"en":"Layer 1 mixes only inside a group: A1 reaches A0, A1, A2.","hi-Latn":"Layer 1 sirf group ke andar milati hai: A1 se A0, A1, A2 tak pahunchte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"main"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"mute"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"main"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"main"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"main"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"B0","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A1","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B1","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"A2","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"01","to":"12","tone":"main"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"main"}]},{"caption":{"en":"The shuffle deals the channels out. The lit ones now sit at the places 0, 2, 4.","hi-Latn":"Shuffle channels ko baant deta hai. Chamakte channels ab jagah 0, 2, 4 par hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"main"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"mute"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"main"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"main"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"main"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"second"},{"id":"21","x":0.64,"y":0.22,"text":"B0","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A1","tone":"second"},{"id":"23","x":0.64,"y":0.62,"text":"B1","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"A2","tone":"second"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"01","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"01","to":"12","tone":"main"},{"from":"10","to":"20","tone":"second"},{"from":"11","to":"22","tone":"second"},{"from":"12","to":"24","tone":"second"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"second"}]},{"caption":{"en":"Layer 2 again mixes inside its groups. In the end 6 of 6 channels can feel input A1.","hi-Latn":"Layer 2 phir apne groups ke andar milati hai. Ant mein 6 mein se 6 channels input A1 ko mehsoos kar sakte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"main"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"mute"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"main"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"main"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"main"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"second"},{"id":"21","x":0.64,"y":0.22,"text":"B0","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A1","tone":"second"},{"id":"23","x":0.64,"y":0.62,"text":"B1","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"A2","tone":"second"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"good"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"good"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"good"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"good"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"good"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"good"}],"edges":[{"from":"01","to":"10","tone":"main"},{"from":"01","to":"11","tone":"main"},{"from":"01","to":"12","tone":"main"},{"from":"10","to":"20","tone":"second"},{"from":"11","to":"22","tone":"second"},{"from":"12","to":"24","tone":"second"},{"from":"20","to":"30","tone":"main"},{"from":"20","to":"31","tone":"main"},{"from":"20","to":"32","tone":"main"},{"from":"22","to":"30","tone":"main"},{"from":"22","to":"31","tone":"main"},{"from":"22","to":"32","tone":"main"},{"from":"24","to":"33","tone":"main"},{"from":"24","to":"34","tone":"main"},{"from":"24","to":"35","tone":"main"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"6 of 6","tone":"good"}]}]},{"frames":[{"caption":{"en":"We follow input channel B1. The letter is its group, the number its place in the group.","hi-Latn":"Hum input channel B1 ke peeche chalte hain. Akshar uska group hai, number group mein uski jagah."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"mute"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"main"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"A1","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A2","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B0","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"B1","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"1 of 6","tone":"main"}]},{"caption":{"en":"Layer 1 mixes only inside a group: B1 reaches B0, B1, B2.","hi-Latn":"Layer 1 sirf group ke andar milati hai: B1 se B0, B1, B2 tak pahunchte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"mute"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"main"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"main"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"main"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"main"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"A1","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A2","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B0","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"B1","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"04","to":"13","tone":"main"},{"from":"04","to":"14","tone":"main"},{"from":"04","to":"15","tone":"main"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"main"}]},{"caption":{"en":"Without a shuffle nothing moves. The lit ones stay at the places 3, 4, 5.","hi-Latn":"Shuffle ke bina kuch nahi hilta. Chamakte channels jagah 3, 4, 5 par hi rehte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"mute"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"main"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"main"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"main"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"main"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"A1","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A2","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B0","tone":"second"},{"id":"24","x":0.64,"y":0.78,"text":"B1","tone":"second"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"second"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"04","to":"13","tone":"main"},{"from":"04","to":"14","tone":"main"},{"from":"04","to":"15","tone":"main"},{"from":"13","to":"23","tone":"second"},{"from":"14","to":"24","tone":"second"},{"from":"15","to":"25","tone":"second"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"second"}]},{"caption":{"en":"Layer 2 again mixes inside its groups. In the end 3 of 6 channels can feel input B1.","hi-Latn":"Layer 2 phir apne groups ke andar milati hai. Ant mein 6 mein se 3 channels input B1 ko mehsoos kar sakte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"mute"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"main"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"main"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"main"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"main"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"A1","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A2","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B0","tone":"second"},{"id":"24","x":0.64,"y":0.78,"text":"B1","tone":"second"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"second"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"good"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"good"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"good"}],"edges":[{"from":"04","to":"13","tone":"main"},{"from":"04","to":"14","tone":"main"},{"from":"04","to":"15","tone":"main"},{"from":"13","to":"23","tone":"second"},{"from":"14","to":"24","tone":"second"},{"from":"15","to":"25","tone":"second"},{"from":"23","to":"33","tone":"main"},{"from":"23","to":"34","tone":"main"},{"from":"23","to":"35","tone":"main"},{"from":"24","to":"33","tone":"main"},{"from":"24","to":"34","tone":"main"},{"from":"24","to":"35","tone":"main"},{"from":"25","to":"33","tone":"main"},{"from":"25","to":"34","tone":"main"},{"from":"25","to":"35","tone":"main"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"We follow input channel B1. The letter is its group, the number its place in the group.","hi-Latn":"Hum input channel B1 ke peeche chalte hain. Akshar uska group hai, number group mein uski jagah."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"mute"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"main"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"mute"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"mute"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"mute"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"B0","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A1","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B1","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"A2","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"1 of 6","tone":"main"}]},{"caption":{"en":"Layer 1 mixes only inside a group: B1 reaches B0, B1, B2.","hi-Latn":"Layer 1 sirf group ke andar milati hai: B1 se B0, B1, B2 tak pahunchte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"mute"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"main"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"main"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"main"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"main"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"B0","tone":"mute"},{"id":"22","x":0.64,"y":0.38,"text":"A1","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B1","tone":"mute"},{"id":"24","x":0.64,"y":0.78,"text":"A2","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"mute"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"04","to":"13","tone":"main"},{"from":"04","to":"14","tone":"main"},{"from":"04","to":"15","tone":"main"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"main"}]},{"caption":{"en":"The shuffle deals the channels out. The lit ones now sit at the places 1, 3, 5.","hi-Latn":"Shuffle channels ko baant deta hai. Chamakte channels ab jagah 1, 3, 5 par hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"mute"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"main"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"main"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"main"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"main"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"B0","tone":"second"},{"id":"22","x":0.64,"y":0.38,"text":"A1","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B1","tone":"second"},{"id":"24","x":0.64,"y":0.78,"text":"A2","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"second"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"mute"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"mute"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"mute"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"mute"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"mute"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"mute"}],"edges":[{"from":"04","to":"13","tone":"main"},{"from":"04","to":"14","tone":"main"},{"from":"04","to":"15","tone":"main"},{"from":"13","to":"21","tone":"second"},{"from":"14","to":"23","tone":"second"},{"from":"15","to":"25","tone":"second"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"3 of 6","tone":"second"}]},{"caption":{"en":"Layer 2 again mixes inside its groups. In the end 6 of 6 channels can feel input B1.","hi-Latn":"Layer 2 phir apne groups ke andar milati hai. Ant mein 6 mein se 6 channels input B1 ko mehsoos kar sakte hain."},"panels":[{"type":"net","nodes":[{"id":"00","x":0.08,"y":0.06,"text":"A0","tone":"mute"},{"id":"01","x":0.08,"y":0.22,"text":"A1","tone":"mute"},{"id":"02","x":0.08,"y":0.38,"text":"A2","tone":"mute"},{"id":"03","x":0.08,"y":0.62,"text":"B0","tone":"mute"},{"id":"04","x":0.08,"y":0.78,"text":"B1","tone":"main"},{"id":"05","x":0.08,"y":0.94,"text":"B2","tone":"mute"},{"id":"10","x":0.36,"y":0.06,"text":"A0","tone":"mute"},{"id":"11","x":0.36,"y":0.22,"text":"A1","tone":"mute"},{"id":"12","x":0.36,"y":0.38,"text":"A2","tone":"mute"},{"id":"13","x":0.36,"y":0.62,"text":"B0","tone":"main"},{"id":"14","x":0.36,"y":0.78,"text":"B1","tone":"main"},{"id":"15","x":0.36,"y":0.94,"text":"B2","tone":"main"},{"id":"20","x":0.64,"y":0.06,"text":"A0","tone":"mute"},{"id":"21","x":0.64,"y":0.22,"text":"B0","tone":"second"},{"id":"22","x":0.64,"y":0.38,"text":"A1","tone":"mute"},{"id":"23","x":0.64,"y":0.62,"text":"B1","tone":"second"},{"id":"24","x":0.64,"y":0.78,"text":"A2","tone":"mute"},{"id":"25","x":0.64,"y":0.94,"text":"B2","tone":"second"},{"id":"30","x":0.92,"y":0.06,"text":"A0","tone":"good"},{"id":"31","x":0.92,"y":0.22,"text":"A1","tone":"good"},{"id":"32","x":0.92,"y":0.38,"text":"A2","tone":"good"},{"id":"33","x":0.92,"y":0.62,"text":"B0","tone":"good"},{"id":"34","x":0.92,"y":0.78,"text":"B1","tone":"good"},{"id":"35","x":0.92,"y":0.94,"text":"B2","tone":"good"}],"edges":[{"from":"04","to":"13","tone":"main"},{"from":"04","to":"14","tone":"main"},{"from":"04","to":"15","tone":"main"},{"from":"13","to":"21","tone":"second"},{"from":"14","to":"23","tone":"second"},{"from":"15","to":"25","tone":"second"},{"from":"21","to":"30","tone":"main"},{"from":"21","to":"31","tone":"main"},{"from":"21","to":"32","tone":"main"},{"from":"23","to":"33","tone":"main"},{"from":"23","to":"34","tone":"main"},{"from":"23","to":"35","tone":"main"},{"from":"25","to":"33","tone":"main"},{"from":"25","to":"34","tone":"main"},{"from":"25","to":"35","tone":"main"}],"title":{"en":"Input, layer 1, shuffle, layer 2","hi-Latn":"Input, layer 1, shuffle, layer 2"}}],"readouts":[{"label":"Reached","value":"6 of 6","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a stack of grouped convolutions need a channel shuffle?",
+    "back": "Without it a group only ever sees its own channels. Reshape the M channels to (g, M/g), swap the two axes and flatten: the next groups then get channels from every group."
+  },
+  "related": [
+    "ml-mixing-channels-per-pixel",
+    "ml-layer-size-and-weights",
+    "ml-colour-photo-many-filters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Alag counters, phir shuffle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `N C H W L pad` se shuru hota hai, phir `x` ke saare numbers. `L` layers mein se har ek ki ek line `M g kh kw` hai, phir `w` ke saare numbers, phir `M` biases. Arrays apne axes ke kram mein hain, aakhri axis sabse tez.",
+      "output_format": "Har case ke liye `out` ki rows (photo dar photo, channel dar channel, har ek ki `oh` lines, 6 decimals), phir `reach` ki `M` rows.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ N ≤ 4, 1 ≤ C, M ≤ 48, 1 ≤ L ≤ 6`\n- `1 ≤ H, W ≤ 24, 1 ≤ kh, kw ≤ 5, 0 ≤ pad ≤ 2`\n- `g divides the input channels and the output channels of its layer`\n- `every layer's output has at least one row and one column`\n- `-9 ≤ x ≤ 9, whole numbers; -9 ≤ w, b ≤ 9, at most 2 decimals`\n- `all numbers of a test together ≤ 150000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek layer hamesha hoti hai.",
+        "no_answer": "Jo input channel output channel tak nahi pahunch sakta uski jagah reach mein 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Group wali layer `g` chhoti aam layers hain, aas paas rakhi hui. Unmein se ek ke liye tum kya karte?",
+        "Output channels ko aisi table mein likho jahan har row ek group ho. Us table ko column dar column padhna hi shuffle hai.",
+        "`reach` ke liye maujooda channels se pehle input tak ki 0 aur 1 ki table rakho. Output channel apne group ki rows ka union leta hai, aur phir rows channels ki tarah hi shuffle hoti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har naye channel ke liye nikaalo ki wo kis group aur jagah se aaya aur uske guna ek ek karke jodo; us tak pahunchne wale inputs ko set mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har group ko apni chhoti layer ki tarah ek product se chalao, (g, M/g) mein reshape, swap aur flatten karke shuffle karo, aur 0 aur 1 ki table ko unhi unions aur shuffles se guzaaro."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Counter 0 ko sirf 3 dikhta hai aur wo 3 aur 6 deta hai; counter 1 ko sirf 5 dikhta hai aur wo 15 aur 5·4 + 1 = 21 deta hai. Shuffle pehle har counter ka pehla channel leta hai, phir doosra."
+            },
+            {
+              "explanation": "Layer 1 se 3, -1, 7, 8 milta hai, shuffle ke baad 3, 7, -1, 8. Layer 2 se 3 + 7 = 10 aur 0·(-1) + 8 + 5 = 13 milta hai. Uske har counter ko dono hisson se ek channel mila, isliye har input dono outputs tak pahunchta hai, 0 wale weights se bhi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe channels do groups wali layer, ek shuffle aur phir do groups wali doosri layer se guzarte hain. Input channel chuno aur shuffle ko band ya chalu karo; jin channels tak wo pahunch sakta hai wo step dar step chamakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Grouped convolutions ke stack ko channel shuffle kyun chahiye?",
+        "back": "Uske bina har group hamesha sirf apne channels dekhta hai. M channels ko (g, M/g) mein reshape karo, dono axes badlo aur flatten karo: agle groups ko har group se channels milte hain."
+      }
+    }
+  }
+}
