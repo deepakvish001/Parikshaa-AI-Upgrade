@@ -77,7 +77,7 @@ export function parse(filter: Val, options: MatchOptions = {}): Match {
 
 /** The order the server asks conditions in. It shows in one place: `$` means the element that the last of them matched. */
 const RANKS: Record<string, number> = {
-  $and: 1, $or: 2, $elemMatch: 3, $size: 5, $eq: 6, $lte: 7, $lt: 8, $gt: 9, $gte: 10, $regex: 11, $mod: 12, $exists: 13, $in: 14, $ne: 20, $nin: 20, $not: 20, $nor: 21, $type: 22,
+  $and: 1, $or: 2, $elemMatch: 3, $size: 5, $eq: 6, $all: 6, $lte: 7, $lt: 8, $gt: 9, $gte: 10, $regex: 11, $mod: 12, $exists: 13, $in: 14, $ne: 20, $nin: 20, $not: 20, $nor: 21, $type: 22,
 };
 interface Ranked {
   m: Match;

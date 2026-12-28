@@ -1,9 +1,10 @@
 import { compareWith } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
 import { compile, type Env } from "./expr.js";
-import { numberOf } from "./numbers.js";
+import { divideDecimal, numberOf } from "./numbers.js";
 import { accumulator, type Context, readSort, setAt, sortDocs, type Stage } from "./stages.js";
-import { type Doc, isDoc, isNumber, keyOf, own, show, typeName, type Val } from "./values.js";
+import { add, decimal, multiply } from "./update.js";
+import { type Doc, isDecimal, isDoc, isNumber, keyOf, own, show, typeName, type Val } from "./values.js";
 
 const bad = (code: number, message: string): MongoError => new MongoError(code, message);
 const UNIT_MS: Record<string, number> = { week: 6048e5, day: 864e5, hour: 36e5, minute: 6e4, second: 1e3, millisecond: 1 };
@@ -129,16 +130,19 @@ const SPECIAL: Record<string, Special> = {
     if ("alpha" in arg && (!isNumber(arg["alpha"]) || !(numberOf(arg["alpha"]) > 0 && numberOf(arg["alpha"]) < 1))) throw bad(9, `'alpha' must be between 0 and 1 (exclusive), found alpha: ${show(arg["alpha"])}`);
     const n = "N" in arg ? numberOf(arg["N"]) : undefined;
     const alpha = numberOf(arg["alpha"] ?? 0);
-    const step = (v: number, now: number): number => (n === undefined ? v * alpha + now * (1 - alpha) : (v * 2 + now * (n - 1)) / (n + 1));
+    // With `N` the server reckons in decimals, all the way along.
+    const share = n === undefined ? alpha : divideDecimal(2, n + 1);
+    const rest = n === undefined ? 1 - alpha : decimal(1, decimal(share, -1, "*"), "+");
+    const step = (v: Val, now: Val): Val => add(multiply(v, share), multiply(now, rest));
     const f = compile(arg["input"], ctx.scope);
     return (rows, i) => {
-      let now: number | null = null;
+      let now: Val = null;
       for (let k = 0; k <= i; k++) {
         const v = f(rows[k]!.env);
-        if (isNumber(v)) now = now === null ? numberOf(v) : step(numberOf(v), now);
+        if (isNumber(v)) now = now === null ? v : step(v, now);
         else if (k === i) return null;
       }
-      return now;
+      return isDecimal(f(rows[i]!.env)) ? now : numberOf(now);
     };
   },
   $derivative: (arg, by, ctx, spec) => slope("$derivative", arg, by, ctx, spec, (points, unit) => {

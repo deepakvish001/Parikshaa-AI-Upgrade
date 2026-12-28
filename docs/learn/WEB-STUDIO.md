@@ -209,6 +209,10 @@ The learner sees each request, the answer it got, and their own logs. The Reques
 Chosen: ours, which the official driver talks to as to any server. Its danger is being nearly right, so whatever it lacks is a clear error and never a silent wrong answer, and CI runs every reference against real MongoDB as well and
 compares. If that keeps finding faults, the plan stops there and goes back to the coordinator.
 
+**As built (28 Dec 2026):** [`packages/mongo-lite`](../../packages/mongo-lite/README.md), which also says what it has, what it lacks and how it is held to the real server. Not on mingo: against real MongoDB 9.0.9 its dates were
+silently wrong (a day cut in Asia/Kolkata, ISO weeks), and it compares lists by sorting them. The engine is our own, with `bson` alone under it. *Measured:* ready in under 0.1 s, 52 MB. `mongoose` 9 gives the same as on
+the real server in all 51 steps tried, so it can be given to learners.
+
 ### Packages
 
 Pinned in the lock file, in the image, read-only: `express` 5.3, `mongodb` 8, `zod`, `jsonwebtoken`, `cookie-parser`. `mongoose` only once it is proven on our server. Passwords by Node's own `scrypt`. No `npm install`; another name is an

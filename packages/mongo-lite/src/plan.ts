@@ -2,7 +2,7 @@ import type { Collated } from "./collation.js";
 import { MongoError } from "./errors.js";
 import { sortKey } from "./expr.js";
 import { type Match, parse, typeSet } from "./match.js";
-import { type Collection, type Index, keysOf } from "./store.js";
+import { type Collection, type Index, keysOf, makeIndex } from "./store.js";
 import { compare, type Doc, isDoc, isNumber, isRegex, keyOf, own, rank, same, typeName, type Val } from "./values.js";
 
 // Which index would serve a query, and the order documents then come in: the real server gives them in the index's order, and a
@@ -96,23 +96,30 @@ function scan(coll: Collection, ask: Ask, backward: boolean, sorts: boolean): Or
 
 export function stable(docs: Doc[], sort: Doc, collated?: Collated): Doc[] {
   const paths = Object.keys(sort).map((k) => ({ path: k.split("."), dir: Number(sort[k]) < 0 ? -1 : 1 }));
-  const rows = docs.map((d) => {
-    if (paths.length > 1) noTwoLists(d, paths.map((p) => p.path));
-    return { d, k: paths.map((p) => sortKey(d, p.path, p.dir, collated)) };
-  });
-  rows.sort((a, b) => {
+  const order = (a: Val[], b: Val[]): number => {
     for (let i = 0; i < paths.length; i++) {
-      const c = compare(a.k[i], b.k[i], collated?.compare);
+      const c = compare(a[i], b[i], collated?.compare);
       if (c) return paths[i]!.dir * c;
     }
     return 0;
+  };
+  const rows = docs.map((d) => {
+    if (paths.length > 1 && noTwoLists(d, paths.map((p) => p.path)) > 1) return { d, k: together(d, sort, order) };
+    return { d, k: paths.map((p) => sortKey(d, p.path, p.dir, collated)) };
   });
+  rows.sort((a, b) => order(a.k, b.k));
   return rows.map((r) => r.d);
 }
 
-/** Sorting by two lists at once has no meaning, and the server says so. */
-function noTwoLists(d: Doc, paths: string[][]): void {
+/** Several fields of the documents of one list: a document stands at its best element, and all the values are that one's. */
+function together(d: Doc, sort: Doc, order: (a: Val[], b: Val[]) => number): Val[] {
+  return keysOf(makeIndex({ key: sort, name: "sort" }), d).reduce((best, k) => (order(k, best) < 0 ? k : best));
+}
+
+/** Sorting by two lists at once has no meaning, and the server says so. Tells how many of the paths go through a list. */
+function noTwoLists(d: Doc, paths: string[][]): number {
   let list: string | undefined;
+  let through = 0;
   for (const path of paths) {
     let v: Val = d;
     for (let i = 0; i < path.length; i++) {
@@ -121,9 +128,11 @@ function noTwoLists(d: Doc, paths: string[][]): void {
       const at = path.slice(0, i + 1).join(".");
       if (list !== undefined && list !== at) throw new MongoError(2, "cannot sort with keys that are parallel arrays");
       list = at;
+      through++;
       break;
     }
   }
+  return through;
 }
 
 function hint(coll: Collection, h: Val): Index | "natural" {
