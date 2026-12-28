@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-index-both-words",
+  "version": 1,
+  "title": "Recipes with jeera and haldi but no garlic",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "search",
+      "inverted-index"
+    ],
+    "patterns": [
+      "posting-lists",
+      "sorted-intersection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of an inverted index with its lists met from the shortest.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Counting words",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, `n_words` and `q`. Then come `n` lines, one per recipe: the number of its words, then the words. Then come `q` lines, one per question: `ban`, the number of needed words, then the needed words.",
+  "output_format": "For every question one line: the looks, the number of recipes found, then their numbers in rising order.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ n_words ≤ 5000`\n- the sum of `n · q` over all cases is at most `100000`\n- all recipes of all cases together hold at most `100000` words\n- a question needs `1` to `10` words\n- `-1 ≤ ban < n_words`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "n_words",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum of n times q over all cases is at most 100000"
+    },
+    {
+      "name": "ban",
+      "type": "int",
+      "min": -1,
+      "max": 4999
+    },
+    {
+      "name": "word",
+      "type": "int",
+      "min": 0,
+      "max": 4999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no recipe fits, the line holds the looks and a 0.",
+    "ties": "Lists of equal length are taken in order of the smaller word number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-the-question.py"
+      },
+      "expect": "WA",
+      "why": "Takes the needed words in the order they were asked, so a long list may come first and cost many looks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recipe-twice-in-a-list.py"
+      },
+      "expect": "WA",
+      "why": "Puts a recipe into the list again for every repeat of the word, which makes lists longer and finds a recipe twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ban-comes-first.py"
+      },
+      "expect": "WA",
+      "why": "Drops the banned recipes before the lists meet, so the looks come out too small."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 4 3\n2 0 1\n3 1 0 2\n2 1 3\n3 2 1 0\n1 1\n-1 2 0 1\n3 1 1\n2 3 2 0 1\n",
+          "expected": "3 3 0 1 3\n0 4 0 1 3 4\n4 0\n",
+          "explanation": "Word 0 is in recipes 0, 1, 3 and word 1 in all five. Question 1 starts with the 3 recipes of word 0 and looks each up: 3 looks. Question 2 has one word, so no looks, and recipe 2 falls to the ban. Question 3 needs 2, 0, 1: 2 looks and 2 looks, then the ban on word 2 drops both."
+        },
+        {
+          "input": "2\n2 3 1\n0\n2 2 0\n-1 2 1 2\n3 2 1\n1 0\n2 0 1\n2 1 0\n-1 2 0 1\n",
+          "expected": "0 0\n2 2 1 2\n",
+          "explanation": "In case 1 no recipe holds word 1, so the first list is empty and there is nothing to look up. In case 2 word 1 has the shorter list, recipes 1 and 2: 2 looks."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 0\n-1 1 0\n",
+          "note": "one recipe, one word"
+        },
+        {
+          "input": "1\n1 1 1\n0\n-1 1 0\n",
+          "note": "one empty recipe"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1\n2 1 2\n1 1\n2 10 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "ten needed words, all of them the same one"
+        },
+        {
+          "input": "1\n3 5 2\n2 4 0\n1 4\n1 0\n4 1 4\n4 2 0 4\n",
+          "note": "the last word number needed and banned at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n4 0 0 0 1\n2 1 0\n1 1\n-1 2 1 0\n-1 1 0\n",
+          "note": "a word many times in one recipe is one entry of its list"
+        },
+        {
+          "input": "1\n6 3 1\n2 0 1\n1 0\n1 0\n2 0 2\n3 0 1 2\n1 0\n-1 3 0 1 2\n",
+          "note": "the long list is asked first"
+        },
+        {
+          "input": "1\n5 3 1\n2 2 1\n2 2 1\n2 0 1\n1 0\n2 2 0\n-1 3 2 1 0\n",
+          "note": "equal lengths: the smaller word number first changes the looks"
+        },
+        {
+          "input": "1\n4 3 2\n3 0 1 2\n3 0 1 2\n2 0 1\n1 1\n2 2 0 1\n0 2 0 1\n",
+          "note": "the banned recipes still cost looks"
+        },
+        {
+          "input": "1\n3 2 2\n2 0 1\n2 1 0\n1 1\n-1 3 1 0 1\n-1 2 0 0\n",
+          "note": "a needed word that is asked twice is not looked up twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          5,
+          "repeat"
+        ],
+        [
+          13,
+          30,
+          6,
+          6,
+          "equal"
+        ],
+        [
+          14,
+          40,
+          8,
+          5,
+          "equal"
+        ],
+        [
+          15,
+          40,
+          9,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          10,
+          6,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          5,
+          200,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          50,
+          "common"
+        ],
+        [
+          32,
+          10,
+          200,
+          50,
+          "common"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the book around: instead of \"which words are in this recipe\", store \"which recipes hold this word\". What must happen when a recipe has the same word three times?",
+    "The looks of one step are the recipes still left before it. So the order of the needed words changes the looks but never the recipes found.",
+    "One pass over the recipes in rising order fills every list already sorted. For a question, sort the different needed words by (list length, word number), shrink the first list step by step, and use the banned word only at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · all words)",
+      "space": "O(all words)",
+      "summary": "For every question read every recipe again, and count how many recipes hold the first one, two, three words of the order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(W log W + looks · log n)",
+      "space": "O(W)",
+      "summary": "With W words in the book, build one sorted list per word, order the needed words by list length, and shrink the shortest list by looking its recipes up in the next ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The recipe numbers of two needed spices, the shorter list on top, and below them the recipes that both hold and those with garlic. Press Play: each recipe of the shorter list is looked up in the other one. The last step drops a recipe with garlic.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pair","kind":"choice","label":{"en":"Need","hi-Latn":"Chahiye"},"values":["jeera+haldi","jeera+hing","haldi+hing"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Haldi has the shorter list: 6 recipes against 7. So start with it.","hi-Latn":"Haldi ki list chhoti hai: 6 recipes, doosri mein 7. Isliye isi se shuru karo."},"panels":[{"type":"cells","rows":[[2,3,6,7,12,15,null],[1,2,4,6,9,12,14],[null,null,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["haldi","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"0","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"0","tone":"good"}]},{"caption":{"en":"Look 1: is recipe 2 in the jeera list too? Yes, keep it.","hi-Latn":"Look 1: kya recipe 2 jeera ki list mein bhi hai? Haan, rakho."},"panels":[{"type":"cells","rows":[[2,3,6,7,12,15,null],[1,2,4,6,9,12,14],[2,null,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["main",null,null,null,null,null,null],[null,"good",null,null,null,null,null],["good",null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["haldi","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"1","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"1","tone":"good"}]},{"caption":{"en":"Look 2: is recipe 3 in the jeera list too? No, drop it.","hi-Latn":"Look 2: kya recipe 3 jeera ki list mein bhi hai? Nahi, hatao."},"panels":[{"type":"cells","rows":[[2,3,6,7,12,15,null],[1,2,4,6,9,12,14],[2,null,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","main",null,null,null,null,null],[null,"good",null,null,null,null,null],["good",null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["haldi","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"2","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"1","tone":"good"}]},{"caption":{"en":"Look 3: is recipe 6 in the jeera list too? Yes, keep it.","hi-Latn":"Look 3: kya recipe 6 jeera ki list mein bhi hai? Haan, rakho."},"panels":[{"type":"cells","rows":[[2,3,6,7,12,15,null],[1,2,4,6,9,12,14],[2,6,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","mute","main",null,null,null,null],[null,"good",null,"good",null,null,null],["good","good",null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["haldi","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"3","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"2","tone":"good"}]},{"caption":{"en":"Look 4: is recipe 7 in the jeera list too? No, drop it.","hi-Latn":"Look 4: kya recipe 7 jeera ki list mein bhi hai? Nahi, hatao."},"panels":[{"type":"cells","rows":[[2,3,6,7,12,15,null],[1,2,4,6,9,12,14],[2,6,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","mute","good","main",null,null,null],[null,"good",null,"good",null,null,null],["good","good",null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["haldi","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"4","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"2","tone":"good"}]},{"caption":{"en":"Look 5: is recipe 12 in the jeera list too? Yes, keep it.","hi-Latn":"Look 5: kya recipe 12 jeera ki list mein bhi hai? Haan, rakho."},"panels":[{"type":"cells","rows":[[2,3,6,7,12,15,null],[1,2,4,6,9,12,14],[2,6,12,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","mute","good","mute","main",null,null],[null,"good",null,"good",null,"good",null],["good","good","good",null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["haldi","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"5","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"3","tone":"good"}]},{"caption":{"en":"Look 6: is recipe 15 in the jeera list too? No, drop it.","hi-Latn":"Look 6: kya recipe 15 jeera ki list mein bhi hai? Nahi, hatao."},"panels":[{"type":"cells","rows":[[2,3,6,7,12,15,null],[1,2,4,6,9,12,14],[2,6,12,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","mute","good","mute","good","main",null],[null,"good",null,"good",null,"good",null],["good","good","good",null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["haldi","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"6","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"3","tone":"good"}]},{"caption":{"en":"Last, the ban: recipe 6 has garlic, so it goes, without a look. Found: 2, 12.","hi-Latn":"Ant mein ban: recipe 6 mein lahsun hai, isliye wo hatti hai, bina look ke. Mili: 2, 12."},"panels":[{"type":"cells","rows":[[2,3,6,7,12,15,null],[1,2,4,6,9,12,14],[2,6,12,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","mute","good","mute","good","mute",null],[null,"good",null,"good",null,"good",null],["good","bad","good",null,null,null,null],[null,"bad",null,null,null,null,null]],"rowNames":["haldi","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"6","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Hing has the shorter list: 4 recipes against 7. So start with it.","hi-Latn":"Hing ki list chhoti hai: 4 recipes, doosri mein 7. Isliye isi se shuru karo."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null,null],[1,2,4,6,9,12,14],[null,null,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["hing","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"0","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"0","tone":"good"}]},{"caption":{"en":"Look 1: is recipe 4 in the jeera list too? Yes, keep it.","hi-Latn":"Look 1: kya recipe 4 jeera ki list mein bhi hai? Haan, rakho."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null,null],[1,2,4,6,9,12,14],[4,null,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["main",null,null,null,null,null,null],[null,null,"good",null,null,null,null],["good",null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["hing","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"1","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"1","tone":"good"}]},{"caption":{"en":"Look 2: is recipe 6 in the jeera list too? Yes, keep it.","hi-Latn":"Look 2: kya recipe 6 jeera ki list mein bhi hai? Haan, rakho."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null,null],[1,2,4,6,9,12,14],[4,6,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","main",null,null,null,null,null],[null,null,"good","good",null,null,null],["good","good",null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["hing","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"2","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"2","tone":"good"}]},{"caption":{"en":"Look 3: is recipe 11 in the jeera list too? No, drop it.","hi-Latn":"Look 3: kya recipe 11 jeera ki list mein bhi hai? Nahi, hatao."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null,null],[1,2,4,6,9,12,14],[4,6,null,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","good","main",null,null,null,null],[null,null,"good","good",null,null,null],["good","good",null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["hing","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"3","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"2","tone":"good"}]},{"caption":{"en":"Look 4: is recipe 12 in the jeera list too? Yes, keep it.","hi-Latn":"Look 4: kya recipe 12 jeera ki list mein bhi hai? Haan, rakho."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null,null],[1,2,4,6,9,12,14],[4,6,12,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","good","mute","main",null,null,null],[null,null,"good","good",null,"good",null],["good","good","good",null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["hing","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"4","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"3","tone":"good"}]},{"caption":{"en":"Last, the ban: recipe 6 has garlic, so it goes, without a look. Found: 4, 12.","hi-Latn":"Ant mein ban: recipe 6 mein lahsun hai, isliye wo hatti hai, bina look ke. Mili: 4, 12."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null,null],[1,2,4,6,9,12,14],[4,6,12,null,null,null,null],[3,6,8,11,null,null,null]],"tones":[["good","good","mute","good",null,null,null],[null,null,"good","good",null,"good",null],["good","bad","good",null,null,null,null],[null,"bad",null,null,null,null,null]],"rowNames":["hing","jeera","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"4","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"Hing has the shorter list: 4 recipes against 6. So start with it.","hi-Latn":"Hing ki list chhoti hai: 4 recipes, doosri mein 6. Isliye isi se shuru karo."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null],[2,3,6,7,12,15],[null,null,null,null,null,null],[3,6,8,11,null,null]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["hing","haldi","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"0","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"0","tone":"good"}]},{"caption":{"en":"Look 1: is recipe 4 in the haldi list too? No, drop it.","hi-Latn":"Look 1: kya recipe 4 haldi ki list mein bhi hai? Nahi, hatao."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null],[2,3,6,7,12,15],[null,null,null,null,null,null],[3,6,8,11,null,null]],"tones":[["main",null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["hing","haldi","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"1","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"0","tone":"good"}]},{"caption":{"en":"Look 2: is recipe 6 in the haldi list too? Yes, keep it.","hi-Latn":"Look 2: kya recipe 6 haldi ki list mein bhi hai? Haan, rakho."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null],[2,3,6,7,12,15],[6,null,null,null,null,null],[3,6,8,11,null,null]],"tones":[["mute","main",null,null,null,null],[null,null,"good",null,null,null],["good",null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["hing","haldi","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"2","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"1","tone":"good"}]},{"caption":{"en":"Look 3: is recipe 11 in the haldi list too? No, drop it.","hi-Latn":"Look 3: kya recipe 11 haldi ki list mein bhi hai? Nahi, hatao."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null],[2,3,6,7,12,15],[6,null,null,null,null,null],[3,6,8,11,null,null]],"tones":[["mute","good","main",null,null,null],[null,null,"good",null,null,null],["good",null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["hing","haldi","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"3","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"1","tone":"good"}]},{"caption":{"en":"Look 4: is recipe 12 in the haldi list too? Yes, keep it.","hi-Latn":"Look 4: kya recipe 12 haldi ki list mein bhi hai? Haan, rakho."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null],[2,3,6,7,12,15],[6,12,null,null,null,null],[3,6,8,11,null,null]],"tones":[["mute","good","mute","main",null,null],[null,null,"good",null,"good",null],["good","good",null,null,null,null],[null,null,null,null,null,null]],"rowNames":["hing","haldi","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"4","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"2","tone":"good"}]},{"caption":{"en":"Last, the ban: recipe 6 has garlic, so it goes, without a look. Found: 12.","hi-Latn":"Ant mein ban: recipe 6 mein lahsun hai, isliye wo hatti hai, bina look ke. Mili: 12."},"panels":[{"type":"cells","rows":[[4,6,11,12,null,null],[2,3,6,7,12,15],[6,12,null,null,null,null],[3,6,8,11,null,null]],"tones":[["mute","good","mute","good",null,null],[null,null,"good",null,"good",null],["bad","good",null,null,null,null],[null,"bad",null,null,null,null]],"rowNames":["hing","haldi","both","garlic"],"title":{"en":"Recipe numbers of each spice","hi-Latn":"Har masale ki recipes ke numbers"}}],"readouts":[{"label":"Looks","value":"4","tone":"main"},{"label":{"en":"Kept","hi-Latn":"Rakhe gaye"},"value":"1","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a search with several needed words stay cheap?",
+    "back": "Keep one sorted list of page numbers per word, each page once. Start with the shortest list and look its pages up in the next ones: what is left can only shrink."
+  },
+  "related": [
+    "ml-recipe-word-count-table",
+    "ml-recipe-search-by-angle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jeera aur haldi wali recipes, bina lahsun",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case `n`, `n_words` aur `q` se shuru hota hai. Phir `n` lines, har recipe ki ek: uske words ki ginti, phir words. Phir `q` lines, har sawaal ki ek: `ban`, needed words ki ginti, phir needed words.",
+      "output_format": "Har sawaal ke liye ek line: looks, mili hui recipes ki ginti, phir unke numbers badhte kram mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ n_words ≤ 5000`\n- sab cases milakar `n · q` ka jod zyada se zyada `100000`\n- sab cases ki saari recipes milakar zyada se zyada `100000` words\n- ek sawaal ko `1` se `10` words chahiye\n- `-1 ≤ ban < n_words`",
+      "statement_rules": {
+        "output_when_empty": "Koi recipe na mile to line mein looks aur ek 0 hota hai.",
+        "ties": "Barabar lambai ki lists chhote word number ke kram mein li jaati hain."
+      },
+      "hints": [
+        "Book ko ulta karo: \"is recipe mein kaunse words hain\" ki jagah \"ye word kin recipes mein hai\" rakho. Agar ek recipe mein wahi word teen baar ho to kya hona chahiye?",
+        "Ek step ke looks utne hain jitni recipes usse pehle bachi hain. Isliye needed words ka kram looks badalta hai, mili hui recipes kabhi nahi.",
+        "Recipes par badhte kram mein ek baar chalne se har list sorted hi bharti hai. Sawaal ke liye alag alag needed words ko (list ki lambai, word number) se sort karo, pehli list ko step by step chhota karo, aur banned word ko bilkul ant mein lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye har recipe dobara padho, aur gino ki kram ke pehle ek, do, teen words kitni recipes mein hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Book mein W words hon to har word ki ek sorted list banao, needed words ko list ki lambai se lagao, aur sabse chhoti list ki recipes ko agli lists mein dekh kar use chhota karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Word 0 recipes 0, 1, 3 mein hai aur word 1 paanchon mein. Sawaal 1 word 0 ki 3 recipes se shuru hota hai aur har ek ko dekhta hai: 3 looks. Sawaal 2 mein ek hi word hai, isliye koi look nahi, aur recipe 2 ban se hatti hai. Sawaal 3 ko 2, 0, 1 chahiye: 2 looks aur 2 looks, phir word 2 ka ban dono ko hata deta hai."
+            },
+            {
+              "explanation": "Case 1 mein word 1 kisi recipe mein nahi, isliye pehli list khaali hai aur dekhne ko kuch nahi. Case 2 mein word 1 ki list chhoti hai, recipes 1 aur 2: 2 looks."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do zaroori masalon ki recipes ke numbers, chhoti list upar; neeche wo recipes jo dono mein hain, aur lahsun wali. Play dabao: chhoti list ki har recipe doosri list mein dekhi jaati hai. Aakhri step lahsun wali recipe hatata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai needed words wali search sasti kaise rehti hai?",
+        "back": "Har word ke liye page numbers ki ek sorted list rakho, har page ek baar. Sabse chhoti list se shuru karo aur uske pages agli lists mein dekho: jo bacha hai wo sirf ghat sakta hai."
+      }
+    }
+  }
+}

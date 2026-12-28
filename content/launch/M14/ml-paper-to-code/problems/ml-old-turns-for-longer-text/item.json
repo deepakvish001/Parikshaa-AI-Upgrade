@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-old-turns-for-longer-text",
+  "version": 1,
+  "title": "A longer text for an old attention layer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "language",
+      "attention",
+      "positions"
+    ],
+    "patterns": [
+      "rotary-embedding",
+      "context-extension",
+      "softmax-temperature"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own method section, numbers and tests; the published idea is \"YaRN: Efficient Context Window Extension of Large Language Models\" (Bowen Peng and others, 2023).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has:\n\n- a line `n d m L N base alpha beta`;\n- a line with the `n` positions, rising;\n- `n` lines of `d` numbers: the queries; `n` lines of `d` numbers: the keys; `n` lines of `m` numbers: the values.",
+  "output_format": "For every case: a line with the `d / 2` wave stretches, a line with $c$ and the mean entropy, then `n` lines with the outputs. All with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n ≤ 400`, `2 ≤ d ≤ 64`, `d` is even, `1 ≤ m ≤ 8`\n- `1 ≤ L, N ≤ 200000`\n- `0 ≤ position < 200000`, all different and rising\n- `2 ≤ base ≤ 1000000`, `0 < alpha < beta ≤ 1000`\n- Every other number lies between `-50` and `50`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 2,
+      "max": 64
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 2,
+      "max": 1000000
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every token sees at least itself, so the first output is its own value vector.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-the-score-once.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the score by c once, although both the query and the key carry the factor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blends-the-wavelengths.py"
+      },
+      "expect": "WA",
+      "why": "Takes the ramp's average of the two wavelengths and not of the two speeds, which gives another speed in between."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-speeds-up-short-texts.py"
+      },
+      "expect": "WA",
+      "why": "Uses N / L also when the text is shorter than in training, so the turns get faster and the scores flatter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1 8 16 10 1 2\n0 1\n1 0\n1 0\n1 0\n1 0\n0\n1\n",
+          "expected": "1.57079633\n1.06931472 0.34501067\n0.00000000\n0.53951320\n",
+          "explanation": "The only pair has speed 1 and made 8 / (2 pi) = 1.2732 turns, so 0.2732 of the old speed is kept: 0.7268 / 2 + 0.2732 = 0.6366, and 1 / 0.6366 = 1.5708. With c = 1.0693 the second token scores c^2 / sqrt(2) = 0.8085 with itself and 0.8085 * cos(0.6366) = 0.6502 with the first. The softmax gives 0.5395 to itself."
+        },
+        {
+          "input": "1\n3 4 2 100 50 100 1 4\n3 10 11\n1 0 0 1\n0 1 1 0\n1 1 0 0\n0 1 1 0\n1 0 0 1\n0 0 1 1\n1 2\n3 4\n5 6\n",
+          "expected": "1.00000000 1.00000000\n1.00000000 0.56451043\n1.00000000 2.00000000\n1.63756516 2.63756516\n2.68987649 3.68987649\n",
+          "explanation": "The text is shorter than the training length, so s = 1 and c = 1: every wave stretch is 1 and this is the old attention layer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 10 100 10 1 2\n5\n1 2\n3 4\n7\n",
+          "note": "one token sees only itself: entropy 0"
+        },
+        {
+          "input": "1\n2 4 1 20 60 5 0.5 2\n0 2\n1 0 1 0\n1 0 1 0\n1 0 1 0\n1 0 1 0\n1\n-1\n",
+          "note": "two pairs, two tokens"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 6 2 2048 200000 1000000 1 32\n0 199999\n1 1 1 1 1 1\n0 1 0 1 0 1\n1 -1 1 -1 1 -1\n1 0 1 0 1 0\n1 0\n0 1\n",
+          "note": "very long text, large base, last position"
+        },
+        {
+          "input": "1\n3 4 1 1 3 2 0.5 1\n0 1 2\n1 0 1 0\n1 0 1 0\n1 0 1 0\n1 0 1 0\n1 0 1 0\n1 0 1 0\n1\n2\n4\n",
+          "note": "training text of one token: every pair is slowed by the full stretch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 10 80 10 1 3\n0 4 9\n50 50\n-50 50\n50 -50\n50 50\n50 50\n-50 -50\n1\n2\n3\n",
+          "note": "scores far above what exp can hold"
+        },
+        {
+          "input": "1\n2 4 1 64 64 10 1 4\n1 5\n1 2 0 1\n0 1 1 1\n1 0 2 0\n0 1 0 1\n3\n5\n",
+          "note": "N equals L: nothing changes"
+        },
+        {
+          "input": "1\n4 2 1 10 40 10 1 2\n0 1 2 3\n0 0\n0 0\n0 0\n0 0\n1 2\n3 4\n5 6\n7 8\n1\n2\n3\n4\n",
+          "note": "all queries are zero: equal weights for all seen tokens"
+        },
+        {
+          "input": "1\n3 4 1 50 5000 100 0.5 6\n0 2500 4999\n1 1 1 1\n1 1 1 1\n1 1 1 1\n1 0 0 1\n0 1 1 0\n1 1 0 0\n1\n2\n3\n",
+          "note": "large gaps between positions"
+        },
+        {
+          "input": "1\n2 2 1 90 9 3 5 40\n0 8\n1 1\n1 0\n2 0\n0 2\n1\n0\n",
+          "note": "text shorter than in training"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          "short"
+        ],
+        [
+          14,
+          40,
+          "loud"
+        ],
+        [
+          15,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full"
+        ],
+        [
+          22,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          "real"
+        ],
+        [
+          32,
+          20,
+          "real"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Test the three parts alone: with $N \\le L$ nothing may change, and turning must not change the length of a row.",
+    "Blend speeds, not wavelengths. Look at which of the two the method section averages, and which one it reports.",
+    "Both vectors of a score carry the factor $c$. Work out what that does to the score, take away the largest seen score of each row before `exp`, and give unseen tokens the score minus infinity."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 d)",
+      "space": "O(n + d)",
+      "summary": "For every pair of tokens turn both vectors number by number, add up the score, and do the softmax of one token at a time with plain sums."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 d)",
+      "space": "O(n^2)",
+      "summary": "Work out all speeds as one array, turn the even and odd columns with one table of angles, multiply the turned tables, and take a softmax by rows with the later tokens at minus infinity."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight pairs of a small model, from the fastest to the slowest. The left plot shows how much longer the wave of each pair becomes, the right plot draws the first turns of one pair's wave, before and after.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"times","kind":"choice","label":{"en":"Text longer by","hi-Latn":"Text kitna guna"},"values":["2","8"],"start":1}],"marks":[{"type":"segments","pairs":[[-0.5,1,7.5,1],[-0.5,2,7.5,2]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,1],[1,1],[2,1.306],[3,1.615],[4,1.881],[5,2],[6,2],[7,2]],"tone":"second"},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"line","points":[[0,1],[0.5236,0.866],[1.047,0.5],[1.571,6.123e-17],[2.094,-0.5],[2.618,-0.866],[3.142,-1],[3.665,-0.866],[4.189,-0.5],[4.712,-1.837e-16],[5.236,0.5],[5.76,0.866],[6.283,1],[6.807,0.866],[7.33,0.5],[7.854,3.062e-16],[8.378,-0.5],[8.901,-0.866],[9.425,-1],[9.948,-0.866],[10.47,-0.5],[11,-4.286e-16],[11.52,0.5],[12.04,0.866],[12.57,1],[13.09,0.866],[13.61,0.5],[14.14,5.511e-16],[14.66,-0.5],[15.18,-0.866],[15.71,-1],[16.23,-0.866],[16.76,-0.5],[17.28,1.103e-15],[17.8,0.5],[18.33,0.866],[18.85,1]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[0.5236,0.866],[1.047,0.5],[1.571,6.123e-17],[2.094,-0.5],[2.618,-0.866],[3.142,-1],[3.665,-0.866],[4.189,-0.5],[4.712,-1.837e-16],[5.236,0.5],[5.76,0.866],[6.283,1],[6.807,0.866],[7.33,0.5],[7.854,3.062e-16],[8.378,-0.5],[8.901,-0.866],[9.425,-1],[9.948,-0.866],[10.47,-0.5],[11,-4.286e-16],[11.52,0.5],[12.04,0.866],[12.57,1],[13.09,0.866],[13.61,0.5],[14.14,5.511e-16],[14.66,-0.5],[15.18,-0.866],[15.71,-1],[16.23,-0.866],[16.76,-0.5],[17.28,1.103e-15],[17.8,0.5],[18.33,0.866],[18.85,1]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"line","points":[[0,1],[0.8735,0.866],[1.747,0.5],[2.621,-1.608e-16],[3.494,-0.5],[4.368,-0.866],[5.241,-1],[6.115,-0.866],[6.988,-0.5],[7.862,7.045e-16],[8.735,0.5],[9.609,0.866],[10.48,1],[11.36,0.866],[12.23,0.5],[13.1,3.062e-16],[13.98,-0.5],[14.85,-0.866],[15.72,-1],[16.6,-0.866],[17.47,-0.5],[18.34,-4.286e-16],[19.22,0.5],[20.09,0.866],[20.96,1],[21.84,0.866],[22.71,0.5],[23.58,-1.225e-15],[24.46,-0.5],[25.33,-0.866],[26.21,-1],[27.08,-0.866],[27.95,-0.5],[28.83,1.103e-15],[29.7,0.5],[30.57,0.866],[31.45,1]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[0.8735,0.866],[1.747,0.5],[2.621,-1.608e-16],[3.494,-0.5],[4.368,-0.866],[5.241,-1],[6.115,-0.866],[6.988,-0.5],[7.862,7.045e-16],[8.735,0.5],[9.609,0.866],[10.48,1],[11.36,0.866],[12.23,0.5],[13.1,3.062e-16],[13.98,-0.5],[14.85,-0.866],[15.72,-1],[16.6,-0.866],[17.47,-0.5],[18.34,-4.286e-16],[19.22,0.5],[20.09,0.866],[20.96,1],[21.84,0.866],[22.71,0.5],[23.58,-1.225e-15],[24.46,-0.5],[25.33,-0.866],[26.21,-1],[27.08,-0.866],[27.95,-0.5],[28.83,1.103e-15],[29.7,0.5],[30.57,0.866],[31.45,1]],"tone":"main"},{"type":"dots","points":[[2,1.306]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1.457,0.866],[2.915,0.5],[4.372,6.123e-17],[5.829,-0.5],[7.286,-0.866],[8.744,-1],[10.2,-0.866],[11.66,-0.5],[13.12,-1.837e-16],[14.57,0.5],[16.03,0.866],[17.49,1],[18.94,0.866],[20.4,0.5],[21.86,3.062e-16],[23.32,-0.5],[24.77,-0.866],[26.23,-1],[27.69,-0.866],[29.15,-0.5],[30.6,-4.286e-16],[32.06,0.5],[33.52,0.866],[34.97,1],[36.43,0.866],[37.89,0.5],[39.35,-1.225e-15],[40.8,-0.5],[42.26,-0.866],[43.72,-1],[45.17,-0.866],[46.63,-0.5],[48.09,-2.45e-15],[49.55,0.5],[51,0.866],[52.46,1]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[1.457,0.9206],[2.915,0.6952],[4.372,0.3594],[5.829,-0.03347],[7.286,-0.421],[8.744,-0.7417],[10.2,-0.9447],[11.66,-0.9978],[13.12,-0.8925],[14.57,-0.6455],[16.03,-0.2961],[17.49,0.1003],[18.94,0.4807],[20.4,0.7849],[21.86,0.9645],[23.32,0.991],[24.77,0.8603],[26.23,0.593],[27.69,0.2316],[29.15,-0.1666],[30.6,-0.5383],[32.06,-0.8246],[33.52,-0.98],[34.97,-0.9799],[36.43,-0.8242],[37.89,-0.5378],[39.35,-0.166],[40.8,0.2322],[42.26,0.5935],[43.72,0.8606],[45.17,0.9911],[46.63,0.9644],[48.09,0.7845],[49.55,0.4802],[51,0.09961],[52.46,-0.2968]],"tone":"main"},{"type":"dots","points":[[3,1.615]],"tone":"main","big":true},{"type":"line","points":[[0,1],[2.431,0.866],[4.862,0.5],[7.293,2.833e-16],[9.724,-0.5],[12.16,-0.866],[14.59,-1],[17.02,-0.866],[19.45,-0.5],[21.88,-1.837e-16],[24.31,0.5],[26.74,0.866],[29.17,1],[31.6,0.866],[34.04,0.5],[36.47,1.194e-15],[38.9,-0.5],[41.33,-0.866],[43.76,-1],[46.19,-0.866],[48.62,-0.5],[51.05,-4.286e-16],[53.48,0.5],[55.92,0.866],[58.35,1],[60.78,0.866],[63.21,0.5],[65.64,2.327e-15],[68.07,-0.5],[70.5,-0.866],[72.93,-1],[75.36,-0.866],[77.8,-0.5],[80.23,-2.45e-15],[82.66,0.5],[85.09,0.866],[87.52,1]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[2.431,0.9479],[4.862,0.7969],[7.293,0.5629],[9.724,0.2702],[12.16,-0.05071],[14.59,-0.3663],[17.02,-0.6437],[19.45,-0.854],[21.88,-0.9753],[24.31,-0.9949],[26.74,-0.9107],[29.17,-0.7316],[31.6,-0.4763],[34.04,-0.1713],[36.47,0.1516],[38.9,0.4587],[41.33,0.7179],[43.76,0.9023],[46.19,0.9926],[48.62,0.9795],[51.05,0.8642],[53.48,0.6588],[55.92,0.3848],[58.35,0.07059],[60.78,-0.2509],[63.21,-0.5463],[65.64,-0.7847],[68.07,-0.9413],[70.5,-0.9998],[72.93,-0.954],[75.36,-0.8088],[77.8,-0.5792],[80.23,-0.2893],[82.66,0.03081],[85.09,0.3477],[87.52,0.6283]],"tone":"main"},{"type":"dots","points":[[4,1.881]],"tone":"main","big":true},{"type":"line","points":[[0,1],[3.556,0.8965],[7.111,0.6074],[10.67,0.1925],[14.22,-0.2622],[17.78,-0.6626],[21.33,-0.9259],[24.89,-0.9974],[28.44,-0.8625],[32,-0.549],[35.56,-0.1219],[39.11,0.3305],[42.67,0.7145],[46.22,0.9505],[49.78,0.9898],[53.33,0.8241],[56.89,0.4879],[60.44,0.05062],[64,-0.3971],[67.56,-0.7627],[71.11,-0.9703],[74.67,-0.9771],[78.22,-0.7815],[81.78,-0.4242],[85.33,0.02091],[88.89,0.4617],[92.44,0.8069],[96,0.9851],[99.56,0.9593],[103.1,0.7349],[106.7,0.3584],[110.2,-0.09233],[113.8,-0.5239],[117.3,-0.8471],[120.9,-0.9949],[124.4,-0.9367],[128,-0.6846]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[3.556,0.9704],[7.111,0.8833],[10.67,0.7439],[14.22,0.5604],[17.78,0.3438],[21.33,0.1068],[24.89,-0.1366],[28.44,-0.3718],[32,-0.585],[35.56,-0.7636],[39.11,-0.897],[42.67,-0.9772],[46.22,-0.9995],[49.78,-0.9627],[53.33,-0.8688],[56.89,-0.7235],[60.44,-0.5353],[64,-0.3155],[67.56,-0.0769],[71.11,0.1662],[74.67,0.3995],[78.22,0.6091],[81.78,0.7826],[85.33,0.9098],[88.89,0.9831],[92.44,0.9982],[96,0.9542],[99.56,0.8536],[103.1,0.7025],[106.7,0.5098],[110.2,0.2869],[113.8,0.04695],[117.3,-0.1957],[120.9,-0.4268],[124.4,-0.6326],[128,-0.801]],"tone":"main"},{"type":"dots","points":[[5,2]],"tone":"main","big":true},{"type":"line","points":[[0,1],[3.556,0.9624],[7.111,0.8524],[10.67,0.6782],[14.22,0.4531],[17.78,0.1938],[21.33,-0.07999],[24.89,-0.3478],[28.44,-0.5894],[32,-0.7867],[35.56,-0.9249],[39.11,-0.9934],[42.67,-0.9872],[46.22,-0.9067],[49.78,-0.7581],[53.33,-0.5524],[56.89,-0.3051],[60.44,-0.0349],[64,0.2379],[67.56,0.4929],[71.11,0.7107],[74.67,0.8751],[78.22,0.9737],[81.78,0.999],[85.33,0.9491],[88.89,0.8279],[92.44,0.6444],[96,0.4124],[99.56,0.1493],[103.1,-0.1249],[106.7,-0.3898],[110.2,-0.6253],[113.8,-0.8138],[117.3,-0.9411],[120.9,-0.9976],[124.4,-0.979],[128,-0.8868]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[3.556,0.9906],[7.111,0.9624],[10.67,0.916],[14.22,0.8524],[17.78,0.7726],[21.33,0.6782],[24.89,0.5711],[28.44,0.4531],[32,0.3265],[35.56,0.1938],[39.11,0.05746],[42.67,-0.07999],[46.22,-0.2159],[49.78,-0.3478],[53.33,-0.4731],[56.89,-0.5894],[60.44,-0.6947],[64,-0.7867],[67.56,-0.864],[71.11,-0.9249],[74.67,-0.9683],[78.22,-0.9934],[81.78,-0.9997],[85.33,-0.9872],[88.89,-0.956],[92.44,-0.9067],[96,-0.8403],[99.56,-0.7581],[103.1,-0.6615],[106.7,-0.5524],[110.2,-0.4328],[113.8,-0.3051],[117.3,-0.1716],[120.9,-0.0349],[124.4,0.1025],[128,0.2379]],"tone":"main"},{"type":"dots","points":[[6,2]],"tone":"main","big":true},{"type":"line","points":[[0,1],[3.556,0.9864],[7.111,0.9461],[10.67,0.8801],[14.22,0.7902],[17.78,0.6788],[21.33,0.5491],[24.89,0.4044],[28.44,0.2487],[32,0.08634],[35.56,-0.0784],[39.11,-0.241],[42.67,-0.3971],[46.22,-0.5424],[49.78,-0.673],[53.33,-0.7853],[56.89,-0.8763],[60.44,-0.9435],[64,-0.9851],[67.56,-1],[71.11,-0.9877],[74.67,-0.9486],[78.22,-0.8838],[81.78,-0.795],[85.33,-0.6846],[88.89,-0.5557],[92.44,-0.4117],[96,-0.2564],[99.56,-0.09427],[103.1,0.07046],[106.7,0.2333],[110.2,0.3898],[113.8,0.5357],[117.3,0.667],[120.9,0.7803],[124.4,0.8724],[128,0.9408]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[3.556,0.9966],[7.111,0.9864],[10.67,0.9696],[14.22,0.9461],[17.78,0.9162],[21.33,0.8801],[24.89,0.838],[28.44,0.7902],[32,0.737],[35.56,0.6788],[39.11,0.616],[42.67,0.5491],[46.22,0.4783],[49.78,0.4044],[53.33,0.3277],[56.89,0.2487],[60.44,0.1681],[64,0.08634],[67.56,0.003982],[71.11,-0.0784],[74.67,-0.1603],[78.22,-0.241],[81.78,-0.3201],[85.33,-0.3971],[88.89,-0.4713],[92.44,-0.5424],[96,-0.6097],[99.56,-0.673],[103.1,-0.7316],[106.7,-0.7853],[110.2,-0.8336],[113.8,-0.8763],[117.3,-0.913],[120.9,-0.9435],[124.4,-0.9676],[128,-0.9851]],"tone":"main"},{"type":"dots","points":[[7,2]],"tone":"main","big":true},{"type":"line","points":[[0,1],[3.556,0.9951],[7.111,0.9805],[10.67,0.9563],[14.22,0.9228],[17.78,0.8803],[21.33,0.8292],[24.89,0.77],[28.44,0.7032],[32,0.6296],[35.56,0.5499],[39.11,0.4647],[42.67,0.3751],[46.22,0.2817],[49.78,0.1857],[53.33,0.08777],[56.89,-0.01098],[60.44,-0.1096],[64,-0.2072],[67.56,-0.3027],[71.11,-0.3953],[74.67,-0.4841],[78.22,-0.5681],[81.78,-0.6465],[85.33,-0.7187],[88.89,-0.7838],[92.44,-0.8412],[96,-0.8905],[99.56,-0.9311],[103.1,-0.9625],[106.7,-0.9846],[110.2,-0.997],[113.8,-0.9998],[117.3,-0.9927],[120.9,-0.976],[124.4,-0.9497],[128,-0.9141]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[3.556,0.9988],[7.111,0.9951],[10.67,0.989],[14.22,0.9805],[17.78,0.9696],[21.33,0.9563],[24.89,0.9407],[28.44,0.9228],[32,0.9027],[35.56,0.8803],[39.11,0.8558],[42.67,0.8292],[46.22,0.8005],[49.78,0.77],[53.33,0.7375],[56.89,0.7032],[60.44,0.6672],[64,0.6296],[67.56,0.5905],[71.11,0.5499],[74.67,0.5079],[78.22,0.4647],[81.78,0.4204],[85.33,0.3751],[88.89,0.3288],[92.44,0.2817],[96,0.234],[99.56,0.1857],[103.1,0.1369],[106.7,0.08777],[110.2,0.03844],[113.8,-0.01098],[117.3,-0.06037],[120.9,-0.1096],[124.4,-0.1586],[128,-0.2072]],"tone":"main"},{"type":"segments","pairs":[[-0.5,1,7.5,1],[-0.5,8,7.5,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,1],[1,1],[2,1.694],[3,2.995],[4,5.552],[5,8],[6,8],[7,8]],"tone":"second"},{"type":"dots","points":[[2,1.694]],"tone":"main","big":true},{"type":"line","points":[[0,1],[1.457,0.9526],[2.915,0.8148],[4.372,0.5998],[5.829,0.3279],[7.286,0.02494],[8.744,-0.2804],[10.2,-0.5592],[11.66,-0.7849],[13.12,-0.9362],[14.57,-0.9988],[16.03,-0.9666],[17.49,-0.8427],[18.94,-0.639],[20.4,-0.3746],[21.86,-0.07476],[23.32,0.2322],[24.77,0.5171],[26.23,0.753],[27.69,0.9175],[29.15,0.995],[30.6,0.9782],[32.06,0.8685],[33.52,0.6765],[34.97,0.4204],[36.43,0.1244],[37.89,-0.1834],[39.35,-0.4738],[40.8,-0.7193],[42.26,-0.8966],[43.72,-0.9888],[45.17,-0.9873],[46.63,-0.8922],[48.09,-0.7124],[49.55,-0.4651],[51,-0.1737],[52.46,0.1342]],"tone":"main"},{"type":"dots","points":[[3,2.995]],"tone":"main","big":true},{"type":"line","points":[[0,1],[2.431,0.9848],[4.862,0.9395],[7.293,0.8656],[9.724,0.7653],[12.16,0.6416],[14.59,0.4984],[17.02,0.34],[19.45,0.1713],[21.88,-0.002726],[24.31,-0.1766],[26.74,-0.3451],[29.17,-0.5031],[31.6,-0.6458],[34.04,-0.7688],[36.47,-0.8683],[38.9,-0.9413],[41.33,-0.9857],[43.76,-1],[46.19,-0.9838],[48.62,-0.9376],[51.05,-0.8628],[53.48,-0.7617],[55.92,-0.6374],[58.35,-0.4937],[60.78,-0.3349],[63.21,-0.1659],[65.64,0.008177],[68.07,0.182],[70.5,0.3503],[72.93,0.5078],[75.36,0.65],[77.8,0.7722],[80.23,0.871],[82.66,0.9432],[85.09,0.9866],[87.52,0.9999]],"tone":"main"},{"type":"dots","points":[[4,5.552]],"tone":"main","big":true},{"type":"line","points":[[0,1],[4.056,0.866],[8.112,0.5],[12.17,6.123e-17],[16.22,-0.5],[20.28,-0.866],[24.33,-1],[28.39,-0.866],[32.45,-0.5],[36.5,-1.837e-16],[40.56,0.5],[44.61,0.866],[48.67,1],[52.73,0.866],[56.78,0.5],[60.84,-5.82e-16],[64.89,-0.5],[68.95,-0.866],[73,-1],[77.06,-0.866],[81.12,-0.5],[85.17,1.348e-15],[89.23,0.5],[93.28,0.866],[97.34,1],[101.4,0.866],[105.5,0.5],[109.5,-1.225e-15],[113.6,-0.5],[117.6,-0.866],[121.7,-1],[125.7,-0.866],[129.8,-0.5],[133.8,1.103e-15],[137.9,0.5],[142,0.866],[146,1]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[4.056,0.9956],[8.112,0.9823],[12.17,0.9602],[16.22,0.9297],[20.28,0.8909],[24.33,0.8441],[28.39,0.7899],[32.45,0.7286],[36.5,0.6609],[40.56,0.5873],[44.61,0.5084],[48.67,0.4251],[52.73,0.3379],[56.78,0.2478],[60.84,0.1555],[64.89,0.06175],[68.95,-0.03252],[73,-0.1265],[77.06,-0.2194],[81.12,-0.3103],[85.17,-0.3984],[89.23,-0.483],[93.28,-0.5633],[97.34,-0.6386],[101.4,-0.7083],[105.5,-0.7716],[109.5,-0.8281],[113.6,-0.8772],[117.6,-0.9185],[121.7,-0.9517],[125.7,-0.9764],[129.8,-0.9924],[133.8,-0.9996],[137.9,-0.9979],[142,-0.9873],[146,-0.968]],"tone":"main"},{"type":"dots","points":[[5,8]],"tone":"main","big":true},{"type":"line","points":[[0,1],[6.766,0.866],[13.53,0.5],[20.3,6.123e-17],[27.06,-0.5],[33.83,-0.866],[40.6,-1],[47.36,-0.866],[54.13,-0.5],[60.9,-1.837e-16],[67.66,0.5],[74.43,0.866],[81.19,1],[87.96,0.866],[94.73,0.5],[101.5,-5.82e-16],[108.3,-0.5],[115,-0.866],[121.8,-1],[128.6,-0.866],[135.3,-0.5],[142.1,-4.286e-16],[148.9,0.5],[155.6,0.866],[162.4,1],[169.2,0.866],[175.9,0.5],[182.7,5.511e-16],[189.5,-0.5],[196.2,-0.866],[203,-1],[209.8,-0.866],[216.5,-0.5],[223.3,1.103e-15],[230,0.5],[236.8,0.866],[243.6,1]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[6.766,0.9979],[13.53,0.9914],[20.3,0.9808],[27.06,0.9659],[33.83,0.9469],[40.6,0.9239],[47.36,0.8969],[54.13,0.866],[60.9,0.8315],[67.66,0.7934],[74.43,0.7518],[81.19,0.7071],[87.96,0.6593],[94.73,0.6088],[101.5,0.5556],[108.3,0.5],[115,0.4423],[121.8,0.3827],[128.6,0.3214],[135.3,0.2588],[142.1,0.1951],[148.9,0.1305],[155.6,0.0654],[162.4,6.123e-17],[169.2,-0.0654],[175.9,-0.1305],[182.7,-0.1951],[189.5,-0.2588],[196.2,-0.3214],[203,-0.3827],[209.8,-0.4423],[216.5,-0.5],[223.3,-0.5556],[230,-0.6088],[236.8,-0.6593],[243.6,-0.7071]],"tone":"main"},{"type":"dots","points":[[6,8]],"tone":"main","big":true},{"type":"line","points":[[0,1],[11.29,0.866],[22.58,0.5],[33.86,2.833e-16],[45.15,-0.5],[56.44,-0.866],[67.73,-1],[79.02,-0.866],[90.3,-0.5],[101.6,-1.837e-16],[112.9,0.5],[124.2,0.866],[135.5,1],[146.7,0.866],[158,0.5],[169.3,3.062e-16],[180.6,-0.5],[191.9,-0.866],[203.2,-1],[214.5,-0.866],[225.8,-0.5],[237,-4.286e-16],[248.3,0.5],[259.6,0.866],[270.9,1],[282.2,0.866],[293.5,0.5],[304.8,5.511e-16],[316.1,-0.5],[327.3,-0.866],[338.6,-1],[349.9,-0.866],[361.2,-0.5],[372.5,1.103e-15],[383.8,0.5],[395.1,0.866],[406.4,1]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[11.29,0.9979],[22.58,0.9914],[33.86,0.9808],[45.15,0.9659],[56.44,0.9469],[67.73,0.9239],[79.02,0.8969],[90.3,0.866],[101.6,0.8315],[112.9,0.7934],[124.2,0.7518],[135.5,0.7071],[146.7,0.6593],[158,0.6088],[169.3,0.5556],[180.6,0.5],[191.9,0.4423],[203.2,0.3827],[214.5,0.3214],[225.8,0.2588],[237,0.1951],[248.3,0.1305],[259.6,0.0654],[270.9,2.833e-16],[282.2,-0.0654],[293.5,-0.1305],[304.8,-0.1951],[316.1,-0.2588],[327.3,-0.3214],[338.6,-0.3827],[349.9,-0.4423],[361.2,-0.5],[372.5,-0.5556],[383.8,-0.6088],[395.1,-0.6593],[406.4,-0.7071]],"tone":"main"},{"type":"dots","points":[[7,8]],"tone":"main","big":true},{"type":"line","points":[[0,1],[14.22,0.9228],[28.44,0.7032],[42.67,0.3751],[56.89,-0.01098],[71.11,-0.3953],[85.33,-0.7187],[99.56,-0.9311],[113.8,-0.9998],[128,-0.9141],[142.2,-0.6874],[156.4,-0.3546],[170.7,0.03293],[184.9,0.4154],[199.1,0.7338],[213.3,0.9388],[227.6,0.999],[241.8,0.905],[256,0.6713],[270.2,0.334],[284.4,-0.05487],[298.7,-0.4353],[312.9,-0.7485],[327.1,-0.9462],[341.3,-0.9978],[355.6,-0.8955],[369.8,-0.6549],[384,-0.3132],[398.2,0.07679],[412.4,0.4549],[426.7,0.7629],[440.9,0.9531],[455.1,0.9961],[469.3,0.8855],[483.6,0.6381],[497.8,0.2923],[512,-0.09866]],"tone":"second","dashed":true},{"type":"line","points":[[0,1],[14.22,0.9988],[28.44,0.9951],[42.67,0.989],[56.89,0.9805],[71.11,0.9696],[85.33,0.9563],[99.56,0.9407],[113.8,0.9228],[128,0.9027],[142.2,0.8803],[156.4,0.8558],[170.7,0.8292],[184.9,0.8005],[199.1,0.77],[213.3,0.7375],[227.6,0.7032],[241.8,0.6672],[256,0.6296],[270.2,0.5905],[284.4,0.5499],[298.7,0.5079],[312.9,0.4647],[327.1,0.4204],[341.3,0.3751],[355.6,0.3288],[369.8,0.2817],[384,0.234],[398.2,0.1857],[412.4,0.1369],[426.7,0.08777],[440.9,0.03844],[455.1,-0.01098],[469.3,-0.06037],[483.6,-0.1096],[497.8,-0.1586],[512,-0.2072]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Pair 0 made 10.2 turns in a training text of 64 tokens. It keeps its speed.","hi-Latn":"Pair 0 ne 64 tokens ke training text mein 10.2 chakkar lagaye. Iski speed wahi rehti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,2.3],"marks":[0,1,2],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,18.85],"y":[-1.3,1.3],"marks":[3,4],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 0: old dashed, new solid","hi-Latn":"Pair 0: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"10.19","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"1.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"1.00","tone":"main"}]},{"caption":{"en":"Pair 1 made 6.1 turns in a training text of 64 tokens. It keeps its speed.","hi-Latn":"Pair 1 ne 64 tokens ke training text mein 6.1 chakkar lagaye. Iski speed wahi rehti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,2.3],"marks":[0,1,5],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,31.45],"y":[-1.3,1.3],"marks":[6,7],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 1: old dashed, new solid","hi-Latn":"Pair 1: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"6.11","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"1.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"1.00","tone":"main"}]},{"caption":{"en":"Pair 2 made 3.7 turns in a training text of 64 tokens. It lies in between: its wave gets 1.31 times longer.","hi-Latn":"Pair 2 ne 64 tokens ke training text mein 3.7 chakkar lagaye. Ye beech mein hai: iski wave 1.31 guna lambi hoti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,2.3],"marks":[0,1,8],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,52.46],"y":[-1.3,1.3],"marks":[9,10],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 2: old dashed, new solid","hi-Latn":"Pair 2: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"3.66","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.53","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"1.31","tone":"main"}]},{"caption":{"en":"Pair 3 made 2.2 turns in a training text of 64 tokens. It lies in between: its wave gets 1.61 times longer.","hi-Latn":"Pair 3 ne 64 tokens ke training text mein 2.2 chakkar lagaye. Ye beech mein hai: iski wave 1.61 guna lambi hoti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,2.3],"marks":[0,1,11],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,87.52],"y":[-1.3,1.3],"marks":[12,13],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 3: old dashed, new solid","hi-Latn":"Pair 3: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"2.19","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.24","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"1.61","tone":"main"}]},{"caption":{"en":"Pair 4 made 1.3 turns in a training text of 64 tokens. It lies in between: its wave gets 1.88 times longer.","hi-Latn":"Pair 4 ne 64 tokens ke training text mein 1.3 chakkar lagaye. Ye beech mein hai: iski wave 1.88 guna lambi hoti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,2.3],"marks":[0,1,14],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,128],"y":[-1.3,1.3],"marks":[15,16],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 4: old dashed, new solid","hi-Latn":"Pair 4: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"1.31","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.06","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"1.88","tone":"main"}]},{"caption":{"en":"Pair 5 made 0.8 turns in a training text of 64 tokens. It is slowed the full 2 times.","hi-Latn":"Pair 5 ne 64 tokens ke training text mein 0.8 chakkar lagaye. Ye poore 2 guna dheema hota hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,2.3],"marks":[0,1,17],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,128],"y":[-1.3,1.3],"marks":[18,19],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 5: old dashed, new solid","hi-Latn":"Pair 5: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"0.79","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"2.00","tone":"main"}]},{"caption":{"en":"Pair 6 made 0.5 turns in a training text of 64 tokens. It is slowed the full 2 times.","hi-Latn":"Pair 6 ne 64 tokens ke training text mein 0.5 chakkar lagaye. Ye poore 2 guna dheema hota hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,2.3],"marks":[0,1,20],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,128],"y":[-1.3,1.3],"marks":[21,22],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 6: old dashed, new solid","hi-Latn":"Pair 6: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"0.47","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"2.00","tone":"main"}]},{"caption":{"en":"Pair 7 made 0.3 turns in a training text of 64 tokens. It is slowed the full 2 times.","hi-Latn":"Pair 7 ne 64 tokens ke training text mein 0.3 chakkar lagaye. Ye poore 2 guna dheema hota hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,2.3],"marks":[0,1,23],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,128],"y":[-1.3,1.3],"marks":[24,25],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 7: old dashed, new solid","hi-Latn":"Pair 7: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"0.28","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"2.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Pair 0 made 10.2 turns in a training text of 64 tokens. It keeps its speed.","hi-Latn":"Pair 0 ne 64 tokens ke training text mein 10.2 chakkar lagaye. Iski speed wahi rehti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,9.2],"marks":[26,27,2],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,18.85],"y":[-1.3,1.3],"marks":[3,4],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 0: old dashed, new solid","hi-Latn":"Pair 0: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"10.19","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"1.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"1.00","tone":"main"}]},{"caption":{"en":"Pair 1 made 6.1 turns in a training text of 64 tokens. It keeps its speed.","hi-Latn":"Pair 1 ne 64 tokens ke training text mein 6.1 chakkar lagaye. Iski speed wahi rehti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,9.2],"marks":[26,27,5],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,31.45],"y":[-1.3,1.3],"marks":[6,7],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 1: old dashed, new solid","hi-Latn":"Pair 1: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"6.11","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"1.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"1.00","tone":"main"}]},{"caption":{"en":"Pair 2 made 3.7 turns in a training text of 64 tokens. It lies in between: its wave gets 1.69 times longer.","hi-Latn":"Pair 2 ne 64 tokens ke training text mein 3.7 chakkar lagaye. Ye beech mein hai: iski wave 1.69 guna lambi hoti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,9.2],"marks":[26,27,28],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,52.46],"y":[-1.3,1.3],"marks":[9,29],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 2: old dashed, new solid","hi-Latn":"Pair 2: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"3.66","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.53","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"1.69","tone":"main"}]},{"caption":{"en":"Pair 3 made 2.2 turns in a training text of 64 tokens. It lies in between: its wave gets 2.99 times longer.","hi-Latn":"Pair 3 ne 64 tokens ke training text mein 2.2 chakkar lagaye. Ye beech mein hai: iski wave 2.99 guna lambi hoti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,9.2],"marks":[26,27,30],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,87.52],"y":[-1.3,1.3],"marks":[12,31],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 3: old dashed, new solid","hi-Latn":"Pair 3: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"2.19","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.24","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"2.99","tone":"main"}]},{"caption":{"en":"Pair 4 made 1.3 turns in a training text of 64 tokens. It lies in between: its wave gets 5.55 times longer.","hi-Latn":"Pair 4 ne 64 tokens ke training text mein 1.3 chakkar lagaye. Ye beech mein hai: iski wave 5.55 guna lambi hoti hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,9.2],"marks":[26,27,32],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,146],"y":[-1.3,1.3],"marks":[33,34],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 4: old dashed, new solid","hi-Latn":"Pair 4: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"1.31","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.06","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"5.55","tone":"main"}]},{"caption":{"en":"Pair 5 made 0.8 turns in a training text of 64 tokens. It is slowed the full 8 times.","hi-Latn":"Pair 5 ne 64 tokens ke training text mein 0.8 chakkar lagaye. Ye poore 8 guna dheema hota hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,9.2],"marks":[26,27,35],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,243.6],"y":[-1.3,1.3],"marks":[36,37],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 5: old dashed, new solid","hi-Latn":"Pair 5: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"0.79","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"8.00","tone":"main"}]},{"caption":{"en":"Pair 6 made 0.5 turns in a training text of 64 tokens. It is slowed the full 8 times.","hi-Latn":"Pair 6 ne 64 tokens ke training text mein 0.5 chakkar lagaye. Ye poore 8 guna dheema hota hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,9.2],"marks":[26,27,38],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,406.4],"y":[-1.3,1.3],"marks":[39,40],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 6: old dashed, new solid","hi-Latn":"Pair 6: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"0.47","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"8.00","tone":"main"}]},{"caption":{"en":"Pair 7 made 0.3 turns in a training text of 64 tokens. It is slowed the full 8 times.","hi-Latn":"Pair 7 ne 64 tokens ke training text mein 0.3 chakkar lagaye. Ye poore 8 guna dheema hota hai."},"panels":[{"type":"plot","x":[-0.5,7.5],"y":[0,9.2],"marks":[26,27,41],"xLabel":"pair","yLabel":{"en":"times longer","hi-Latn":"kitne guna lamba"},"title":{"en":"How much longer each wave gets","hi-Latn":"Har wave kitni lambi hoti hai"}},{"type":"plot","x":[0,512],"y":[-1.3,1.3],"marks":[42,43],"xLabel":"position","yLabel":{"en":"cos of the angle","hi-Latn":"angle ka cos"},"title":{"en":"Pair 7: old dashed, new solid","hi-Latn":"Pair 7: purani dashed, nayi solid"}}],"readouts":[{"label":{"en":"Turns in training","hi-Latn":"Training mein chakkar"},"value":"0.28","tone":"second"},{"label":{"en":"Kept share","hi-Latn":"Bacha hissa"},"value":"0.00","tone":"main"},{"label":{"en":"Times longer","hi-Latn":"Kitne guna lamba"},"value":"8.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does YaRN change in rotary attention so that a model reads longer texts?",
+    "back": "Pairs that made many turns in training keep their speed, slow pairs are slowed by the full stretch s, and a ramp blends the speeds in between. Queries and keys are both scaled by 0.1 ln(s) + 1, so scores grow by its square."
+  },
+  "related": [
+    "ml-stretch-the-old-ruler",
+    "ml-turning-pairs-of-numbers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purani attention layer ke liye lamba text",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein:\n\n- line `n d m L N base alpha beta`;\n- `n` positions ki ek line, badhte kram mein;\n- `d` numbers ki `n` lines: queries; `d` numbers ki `n` lines: keys; `m` numbers ki `n` lines: values.",
+      "output_format": "Har case ke liye: `d / 2` wave stretches ki ek line, $c$ aur mean entropy ki ek line, phir outputs ki `n` lines. Sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n ≤ 400`, `2 ≤ d ≤ 64`, `d` even hai, `1 ≤ m ≤ 8`\n- `1 ≤ L, N ≤ 200000`\n- `0 ≤ position < 200000`, sab alag aur badhte kram mein\n- `2 ≤ base ≤ 1000000`, `0 < alpha < beta ≤ 1000`\n- Baaki har number `-50` aur `50` ke beech hai.",
+      "statement_rules": {
+        "output_when_empty": "Har token kam se kam khud ko dekhta hai, isliye pehla output uska apna value vector hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teeno parts ko alag check karo: $N \\le L$ ho to kuch nahi badalna chahiye, aur ghumane se row ki lambai nahi badalni chahiye.",
+        "Speeds ko milao, wavelengths ko nahi. Dekho ki method section dono mein se kiska mel leta hai aur kise report karta hai.",
+        "Score ke dono vectors par factor $c$ laga hai. Socho ki isse score par kya asar hua, `exp` se pehle har row ka sabse bada dikhta score ghata do, aur jo tokens nahi dikhte unhe minus infinity score do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tokens ki har jodi ke liye dono vectors ko number number karke ghumao, score jodo, aur ek ek token ka softmax seedhe sums se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari speeds ek array mein nikalo, angles ki ek table se even aur odd columns ghumao, ghumi hui tables ko guna karo, aur baad wale tokens ko minus infinity dekar row ke hisaab se softmax lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Iklaute pair ki speed 1 hai aur usne 8 / (2 pi) = 1.2732 chakkar lagaye, isliye purani speed ka 0.2732 hissa bachta hai: 0.7268 / 2 + 0.2732 = 0.6366, aur 1 / 0.6366 = 1.5708. c = 1.0693 ke saath doosre token ka score khud ke saath c^2 / sqrt(2) = 0.8085 aur pehle ke saath 0.8085 * cos(0.6366) = 0.6502 hai. Softmax khud ko 0.5395 deta hai."
+            },
+            {
+              "explanation": "Text training ki lambai se chhota hai, isliye s = 1 aur c = 1: har wave stretch 1 hai aur ye purani attention layer hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhote model ke aath pairs, sabse tez se sabse dheeme tak. Baayein plot mein har pair ki wave kitni lambi hoti hai, daayein plot mein ek pair ki wave ke pehle chakkar, pehle aur baad mein."
+        }
+      ],
+      "revision_card": {
+        "front": "YaRN rotary attention mein kya badalta hai taaki model lambe text padh sake?",
+        "back": "Jin pairs ne training mein kai chakkar lagaye wo speed rakhte hain, dheeme pairs poore stretch s se dheeme hote hain, aur beech mein ramp speeds ko milata hai. Query aur key dono 0.1 ln(s) + 1 se scale hote hain, isliye score uske square se badhta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-second-answer-goes-wrong",
+  "version": 1,
+  "title": "The second answer goes wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "debugging"
+    ],
+    "patterns": [
+      "position-offset",
+      "shifted-causal-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own program, wording and tests; the classic faults of a cached decoder that is fed in chunks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of chats. Each chat has: a line with `n` (tokens), `w` (vocabulary size), `d`, `k`, `m` and `c` (chunks); a line with the `c` chunk sizes, which add up to `n`; a line with the `n` token ids from `0` to `w - 1`; the `w` rows of `E` (`d` numbers each); then the `d` rows of `Wq`, of `Wk` and of `Wv`.",
+  "output_format": "For every chat `n` lines, one for each token in order: its `m` output numbers with 6 decimals. A difference up to `0.000002`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n`, and the sum of `n` over all chats is at most `4000`\n- `1 ≤ chunk size ≤ 1500`\n- `1 ≤ w ≤ 50`\n- `2 ≤ d ≤ 8`, and `d` is even\n- `1 ≤ k, m ≤ 8`\n- every number of `E` and of the weights is from `-10` to `10`, at most `3` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum over all chats is at most 4000"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every chunk has at least one token; the first token of a chat looks only at itself.",
+    "floating": "Numbers are compared with a tolerance of 0.000002, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-chunks-not-tokens.py"
+      },
+      "expect": "WA",
+      "why": "Starts the places at the number of chunks read so far, which is right only while every chunk has one token."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-places.py"
+      },
+      "expect": "WA",
+      "why": "Finds the places but leaves the mask, so new tokens still see only the oldest columns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-mask.py"
+      },
+      "expect": "WA",
+      "why": "Finds the mask but still counts the places of every chunk from 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-mask-away.py"
+      },
+      "expect": "WA",
+      "why": "Drops the mask, so in a chunk of several tokens the early ones look at the later ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 2 1 1 2\n1 2\n0 0 0\n0 0\n0\n0\n1\n1\n1\n0\n",
+          "expected": "0.000000\n0.420735\n0.583589\n",
+          "explanation": "Wq is 0, so all weights are equal, and the value of token i is sin(i). The outputs are the means of 0; of 0 and 0.841471; and of 0, 0.841471 and 0.909297."
+        },
+        {
+          "input": "1\n3 2 2 1 1 3\n1 1 1\n1 0 1\n0 0\n0 2\n0\n0\n1\n1\n1\n0\n",
+          "expected": "0.000000\n0.420735\n0.583589\n",
+          "explanation": "A chat of three tokens again, now in three chunks. The embeddings change only the second number of each row, which Wv leaves out, so the outputs stay the same as in sample 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1 1 1\n1\n0\n0.5 -0.5\n1\n1\n1\n1\n2\n3\n",
+          "note": "one token"
+        },
+        {
+          "input": "1\n2 2 2 1 2 2\n1 1\n1 0\n1 0\n0 1\n1\n0.5\n1\n-1\n1 2\n3 4\n",
+          "note": "two tokens, one at a time"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2 1 2\n2 2\n0 1 1 0\n10 -10\n10 10\n10 -10\n10 10\n10 10\n-10 10\n10\n-10\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n3 1 8 8 2 2\n2 1\n0 0 0\n0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8\n1 0 0 0 0 0 0 0\n0 1 0 0 0 0 0 0\n0 0 1 0 0 0 0 0\n0 0 0 1 0 0 0 0\n0 0 0 0 1 0 0 0\n0 0 0 0 0 1 0 0\n0 0 0 0 0 0 1 0\n0 0 0 0 0 0 0 1\n1 0 0 0 0 0 0 0\n0 1 0 0 0 0 0 0\n0 0 1 0 0 0 0 0\n0 0 0 1 0 0 0 0\n0 0 0 0 1 0 0 0\n0 0 0 0 0 1 0 0\n0 0 0 0 0 0 1 0\n0 0 0 0 0 0 0 1\n1 2\n2 1\n1 3\n3 1\n1 4\n4 1\n1 5\n5 1\n",
+          "note": "widest rows, a vocabulary of one word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 1 1 1\n4\n0 1 0 1\n1 0\n0 1\n1\n0.5\n0.5\n1\n3\n-2\n",
+          "note": "everything in one chunk: the broken program is right here"
+        },
+        {
+          "input": "1\n6 3 4 2 2 2\n3 3\n0 1 2 0 1 2\n1 0 0 1\n0 1 1 0\n0.5 0.5 0 0\n1 0\n0 1\n1 1\n0 2\n1 1\n0 1\n2 0\n1 0\n4 0\n0 4\n1 1\n-3 2\n",
+          "note": "the same words said again: only the places differ"
+        },
+        {
+          "input": "1\n8 2 2 1 1 2\n7 1\n0 0 1 0 1 1 0 1\n0.2 0.1\n-0.4 0.3\n1.5\n-1\n0.5\n1\n6\n-5\n",
+          "note": "a long first chunk, then one token"
+        },
+        {
+          "input": "1\n8 2 2 1 1 2\n1 7\n0 0 1 0 1 1 0 1\n0.2 0.1\n-0.4 0.3\n1.5\n-1\n0.5\n1\n6\n-5\n",
+          "note": "one token first, then a long chunk"
+        },
+        {
+          "input": "2\n2 1 2 1 1 2\n1 1\n0 0\n1 1\n1\n1\n1\n0\n5\n2\n3 1 2 1 1 2\n2 1\n0 0 0\n1 1\n1\n1\n1\n0\n5\n2\n",
+          "note": "two chats: the second one counts from 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          8,
+          "huge"
+        ],
+        [
+          15,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          "blocks"
+        ],
+        [
+          22,
+          1,
+          3000,
+          "prompt"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          "ones"
+        ],
+        [
+          32,
+          60,
+          60,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "In the first chunk nothing is kept yet. Which lines of `feed` give the right thing only when nothing is kept?",
+    "There is more than one fault. Take a chat of 3 tokens fed as 1 and 2. For the second chunk write down by hand every array that `feed` makes, line by line, and compare each with the formulas of the statement.",
+    "Read the number of kept rows before you add the new ones. The places of the chunk start at that number, and row `r` of the mask must leave that many more columns open."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 (k + m))",
+      "space": "O(n (k + m))",
+      "summary": "Forget the chunks and work out every output from the formulas on the whole chat."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 (k + m))",
+      "space": "O(n (k + m))",
+      "summary": "Read how many rows are kept, start the places of the chunk at that number, and open that many more columns in every row of the mask."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "What the outputs must follow, for one chat of eight tokens read at once. Token by token, two waves show the sin and cos numbers of its place row, and bars show how it shares its attention over itself and the tokens before it. A control picks the fast or the slow pair of waves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"u","kind":"choice","label":{"en":"Pair u of the place row","hi-Latn":"Place row ka pair u"},"values":["0","1"],"start":0}],"marks":[{"type":"line","points":[[0,0],[0.125,0.1247],[0.25,0.2474],[0.375,0.3663],[0.5,0.4794],[0.625,0.5851],[0.75,0.6816],[0.875,0.7675],[1,0.8415],[1.125,0.9023],[1.25,0.949],[1.375,0.9809],[1.5,0.9975],[1.625,0.9985],[1.75,0.984],[1.875,0.9541],[2,0.9093],[2.125,0.8503],[2.25,0.7781],[2.375,0.6937],[2.5,0.5985],[2.625,0.4939],[2.75,0.3817],[2.875,0.2634],[3,0.1411],[3.125,0.0166],[3.25,-0.1082],[3.375,-0.2313],[3.5,-0.3508],[3.625,-0.4648],[3.75,-0.5716],[3.875,-0.6694],[4,-0.7568],[4.125,-0.8324],[4.25,-0.895],[4.375,-0.9436],[4.5,-0.9775],[4.625,-0.9962],[4.75,-0.9993],[4.875,-0.9868],[5,-0.9589],[5.125,-0.9161],[5.25,-0.8589],[5.375,-0.7884],[5.5,-0.7055],[5.625,-0.6117],[5.75,-0.5083],[5.875,-0.3969],[6,-0.2794],[6.125,-0.1575],[6.25,-0.0332],[6.375,0.0917],[6.5,0.2151],[6.625,0.3352],[6.75,0.45],[6.875,0.5579],[7,0.657]],"tone":"main"},{"type":"line","points":[[0,1],[0.125,0.9922],[0.25,0.9689],[0.375,0.9305],[0.5,0.8776],[0.625,0.811],[0.75,0.7317],[0.875,0.641],[1,0.5403],[1.125,0.4312],[1.25,0.3153],[1.375,0.1945],[1.5,0.0707],[1.625,-0.0542],[1.75,-0.1782],[1.875,-0.2995],[2,-0.4161],[2.125,-0.5263],[2.25,-0.6282],[2.375,-0.7203],[2.5,-0.8011],[2.625,-0.8695],[2.75,-0.9243],[2.875,-0.9647],[3,-0.99],[3.125,-0.9999],[3.25,-0.9941],[3.375,-0.9729],[3.5,-0.9365],[3.625,-0.8854],[3.75,-0.8206],[3.875,-0.7429],[4,-0.6536],[4.125,-0.5542],[4.25,-0.4461],[4.375,-0.331],[4.5,-0.2108],[4.625,-0.0873],[4.75,0.0376],[4.875,0.1619],[5,0.2837],[5.125,0.401],[5.25,0.5121],[5.375,0.6152],[5.5,0.7087],[5.625,0.7911],[5.75,0.8612],[5.875,0.9178],[6,0.9602],[6.125,0.9875],[6.25,0.9994],[6.375,0.9958],[6.5,0.9766],[6.625,0.9421],[6.75,0.893],[6.875,0.8299],[7,0.7539]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,1]],"tone":"second","shape":"square"},{"type":"dots","points":[[1,0.8415]],"tone":"main"},{"type":"dots","points":[[1,0.5403]],"tone":"second","shape":"square"},{"type":"dots","points":[[2,0.9093]],"tone":"main"},{"type":"dots","points":[[2,-0.4161]],"tone":"second","shape":"square"},{"type":"dots","points":[[3,0.1411]],"tone":"main"},{"type":"dots","points":[[3,-0.99]],"tone":"second","shape":"square"},{"type":"dots","points":[[4,-0.7568]],"tone":"main"},{"type":"dots","points":[[4,-0.6536]],"tone":"second","shape":"square"},{"type":"dots","points":[[5,-0.9589]],"tone":"main"},{"type":"dots","points":[[5,0.2837]],"tone":"second","shape":"square"},{"type":"dots","points":[[6,-0.2794]],"tone":"main"},{"type":"dots","points":[[6,0.9602]],"tone":"second","shape":"square"},{"type":"dots","points":[[7,0.657]],"tone":"main"},{"type":"dots","points":[[7,0.7539]],"tone":"second","shape":"square"},{"type":"line","points":[[0,0],[0.125,0.0125],[0.25,0.025],[0.375,0.0375],[0.5,0.05],[0.625,0.0625],[0.75,0.0749],[0.875,0.0874],[1,0.0998],[1.125,0.1123],[1.25,0.1247],[1.375,0.1371],[1.5,0.1494],[1.625,0.1618],[1.75,0.1741],[1.875,0.1864],[2,0.1987],[2.125,0.2109],[2.25,0.2231],[2.375,0.2353],[2.5,0.2474],[2.625,0.2595],[2.75,0.2715],[2.875,0.2836],[3,0.2955],[3.125,0.3074],[3.25,0.3193],[3.375,0.3311],[3.5,0.3429],[3.625,0.3546],[3.75,0.3663],[3.875,0.3779],[4,0.3894],[4.125,0.4009],[4.25,0.4123],[4.375,0.4237],[4.5,0.435],[4.625,0.4462],[4.75,0.4573],[4.875,0.4684],[5,0.4794],[5.125,0.4904],[5.25,0.5012],[5.375,0.512],[5.5,0.5227],[5.625,0.5333],[5.75,0.5438],[5.875,0.5543],[6,0.5646],[6.125,0.5749],[6.25,0.5851],[6.375,0.5952],[6.5,0.6052],[6.625,0.6151],[6.75,0.6249],[6.875,0.6346],[7,0.6442]],"tone":"main"},{"type":"line","points":[[0,1],[0.125,0.9999],[0.25,0.9997],[0.375,0.9993],[0.5,0.9988],[0.625,0.998],[0.75,0.9972],[0.875,0.9962],[1,0.995],[1.125,0.9937],[1.25,0.9922],[1.375,0.9906],[1.5,0.9888],[1.625,0.9868],[1.75,0.9847],[1.875,0.9825],[2,0.9801],[2.125,0.9775],[2.25,0.9748],[2.375,0.9719],[2.5,0.9689],[2.625,0.9657],[2.75,0.9624],[2.875,0.959],[3,0.9553],[3.125,0.9516],[3.25,0.9477],[3.375,0.9436],[3.5,0.9394],[3.625,0.935],[3.75,0.9305],[3.875,0.9259],[4,0.9211],[4.125,0.9161],[4.25,0.911],[4.375,0.9058],[4.5,0.9004],[4.625,0.8949],[4.75,0.8893],[4.875,0.8835],[5,0.8776],[5.125,0.8715],[5.25,0.8653],[5.375,0.859],[5.5,0.8525],[5.625,0.8459],[5.75,0.8392],[5.875,0.8323],[6,0.8253],[6.125,0.8182],[6.25,0.811],[6.375,0.8036],[6.5,0.7961],[6.625,0.7885],[6.75,0.7807],[6.875,0.7728],[7,0.7648]],"tone":"second","dashed":true},{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,1]],"tone":"second","shape":"square"},{"type":"dots","points":[[1,0.0998]],"tone":"main"},{"type":"dots","points":[[1,0.995]],"tone":"second","shape":"square"},{"type":"dots","points":[[2,0.1987]],"tone":"main"},{"type":"dots","points":[[2,0.9801]],"tone":"second","shape":"square"},{"type":"dots","points":[[3,0.2955]],"tone":"main"},{"type":"dots","points":[[3,0.9553]],"tone":"second","shape":"square"},{"type":"dots","points":[[4,0.3894]],"tone":"main"},{"type":"dots","points":[[4,0.9211]],"tone":"second","shape":"square"},{"type":"dots","points":[[5,0.4794]],"tone":"main"},{"type":"dots","points":[[5,0.8776]],"tone":"second","shape":"square"},{"type":"dots","points":[[6,0.5646]],"tone":"main"},{"type":"dots","points":[[6,0.8253]],"tone":"second","shape":"square"},{"type":"dots","points":[[7,0.6442]],"tone":"main"},{"type":"dots","points":[[7,0.7648]],"tone":"second","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Token 0, 'kal', has place 0: sin 0.00, cos 1.00. It can look only at itself.","hi-Latn":"Token 0, 'kal', ka place 0 hai: sin 0.00, cos 1.00. Wo sirf khud ko dekh sakta hai."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,2,3],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[100,0,0,0,0,0,0,0],"range":[0,100],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Where 'kal' looks, in %","hi-Latn":"'kal' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"0","tone":"main"},{"label":"sin","value":"0.00","tone":"main"},{"label":"cos","value":"1.00","tone":"second"}]},{"caption":{"en":"Token 1, 'match', has place 1: sin 0.84, cos 0.54. It looks at tokens 0 to 1, most at 'kal' (91%).","hi-Latn":"Token 1, 'match', ka place 1 hai: sin 0.84, cos 0.54. Wo tokens 0 se 1 ko dekhta hai, sabse zyada 'kal' ko (91%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,4,5],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[91,9,0,0,0,0,0,0],"range":[0,100],"tones":["second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Where 'match' looks, in %","hi-Latn":"'match' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"1","tone":"main"},{"label":"sin","value":"0.84","tone":"main"},{"label":"cos","value":"0.54","tone":"second"}]},{"caption":{"en":"Token 2, 'hai', has place 2: sin 0.91, cos -0.42. It looks at tokens 0 to 2, most at 'kal' (94%).","hi-Latn":"Token 2, 'hai', ka place 2 hai: sin 0.91, cos -0.42. Wo tokens 0 se 2 ko dekhta hai, sabse zyada 'kal' ko (94%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,6,7],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[94,4,3,0,0,0,0,0],"range":[0,100],"tones":["second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Where 'hai' looks, in %","hi-Latn":"'hai' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"2","tone":"main"},{"label":"sin","value":"0.91","tone":"main"},{"label":"cos","value":"-0.42","tone":"second"}]},{"caption":{"en":"Token 3, 'kab', has place 3: sin 0.14, cos -0.99. It looks at tokens 0 to 3, most at 'kal' (46%).","hi-Latn":"Token 3, 'kab', ka place 3 hai: sin 0.14, cos -0.99. Wo tokens 0 se 3 ko dekhta hai, sabse zyada 'kal' ko (46%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,8,9],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[46,16,15,22,0,0,0,0],"range":[0,100],"tones":["second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Where 'kab' looks, in %","hi-Latn":"'kab' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"3","tone":"main"},{"label":"sin","value":"0.14","tone":"main"},{"label":"cos","value":"-0.99","tone":"second"}]},{"caption":{"en":"Token 4, '?', has place 4: sin -0.76, cos -0.65. It looks at tokens 0 to 4, most at '?' (54%).","hi-Latn":"Token 4, '?', ka place 4 hai: sin -0.76, cos -0.65. Wo tokens 0 se 4 ko dekhta hai, sabse zyada '?' ko (54%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,10,11],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[6,18,15,7,54,0,0,0],"range":[0,100],"tones":["second","second","second","second","main","mute","mute","mute"],"title":{"en":"Where '?' looks, in %","hi-Latn":"'?' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"4","tone":"main"},{"label":"sin","value":"-0.76","tone":"main"},{"label":"cos","value":"-0.65","tone":"second"}]},{"caption":{"en":"Token 5, 'shaam', has place 5: sin -0.96, cos 0.28. It looks at tokens 0 to 5, most at 'shaam' (70%).","hi-Latn":"Token 5, 'shaam', ka place 5 hai: sin -0.96, cos 0.28. Wo tokens 0 se 5 ko dekhta hai, sabse zyada 'shaam' ko (70%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,12,13],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[23,1,1,3,3,70,0,0],"range":[0,100],"tones":["second","second","second","second","second","main","mute","mute"],"title":{"en":"Where 'shaam' looks, in %","hi-Latn":"'shaam' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"5","tone":"main"},{"label":"sin","value":"-0.96","tone":"main"},{"label":"cos","value":"0.28","tone":"second"}]},{"caption":{"en":"Token 6, 'ko', has place 6: sin -0.28, cos 0.96. It looks at tokens 0 to 6, most at 'shaam' (56%).","hi-Latn":"Token 6, 'ko', ka place 6 hai: sin -0.28, cos 0.96. Wo tokens 0 se 6 ko dekhta hai, sabse zyada 'shaam' ko (56%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,14,15],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[18,1,1,3,3,56,19,0],"range":[0,100],"tones":["second","second","second","second","second","second","main","mute"],"title":{"en":"Where 'ko' looks, in %","hi-Latn":"'ko' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"6","tone":"main"},{"label":"sin","value":"-0.28","tone":"main"},{"label":"cos","value":"0.96","tone":"second"}]},{"caption":{"en":"Token 7, '7', has place 7: sin 0.66, cos 0.75. It looks at tokens 0 to 7, most at 'shaam' (37%).","hi-Latn":"Token 7, '7', ka place 7 hai: sin 0.66, cos 0.75. Wo tokens 0 se 7 ko dekhta hai, sabse zyada 'shaam' ko (37%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,16,17],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[26,1,1,3,8,37,14,9],"range":[0,100],"tones":["second","second","second","second","second","second","second","main"],"title":{"en":"Where '7' looks, in %","hi-Latn":"'7' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"7","tone":"main"},{"label":"sin","value":"0.66","tone":"main"},{"label":"cos","value":"0.75","tone":"second"}]}]},{"frames":[{"caption":{"en":"Token 0, 'kal', has place 0: sin 0.00, cos 1.00. It can look only at itself.","hi-Latn":"Token 0, 'kal', ka place 0 hai: sin 0.00, cos 1.00. Wo sirf khud ko dekh sakta hai."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[18,19,20,21],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[100,0,0,0,0,0,0,0],"range":[0,100],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Where 'kal' looks, in %","hi-Latn":"'kal' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"0","tone":"main"},{"label":"sin","value":"0.00","tone":"main"},{"label":"cos","value":"1.00","tone":"second"}]},{"caption":{"en":"Token 1, 'match', has place 1: sin 0.10, cos 1.00. It looks at tokens 0 to 1, most at 'kal' (91%).","hi-Latn":"Token 1, 'match', ka place 1 hai: sin 0.10, cos 1.00. Wo tokens 0 se 1 ko dekhta hai, sabse zyada 'kal' ko (91%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[18,19,22,23],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[91,9,0,0,0,0,0,0],"range":[0,100],"tones":["second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Where 'match' looks, in %","hi-Latn":"'match' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"1","tone":"main"},{"label":"sin","value":"0.10","tone":"main"},{"label":"cos","value":"1.00","tone":"second"}]},{"caption":{"en":"Token 2, 'hai', has place 2: sin 0.20, cos 0.98. It looks at tokens 0 to 2, most at 'kal' (94%).","hi-Latn":"Token 2, 'hai', ka place 2 hai: sin 0.20, cos 0.98. Wo tokens 0 se 2 ko dekhta hai, sabse zyada 'kal' ko (94%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[18,19,24,25],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[94,4,3,0,0,0,0,0],"range":[0,100],"tones":["second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Where 'hai' looks, in %","hi-Latn":"'hai' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"2","tone":"main"},{"label":"sin","value":"0.20","tone":"main"},{"label":"cos","value":"0.98","tone":"second"}]},{"caption":{"en":"Token 3, 'kab', has place 3: sin 0.30, cos 0.96. It looks at tokens 0 to 3, most at 'kal' (46%).","hi-Latn":"Token 3, 'kab', ka place 3 hai: sin 0.30, cos 0.96. Wo tokens 0 se 3 ko dekhta hai, sabse zyada 'kal' ko (46%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[18,19,26,27],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[46,16,15,22,0,0,0,0],"range":[0,100],"tones":["second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Where 'kab' looks, in %","hi-Latn":"'kab' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"3","tone":"main"},{"label":"sin","value":"0.30","tone":"main"},{"label":"cos","value":"0.96","tone":"second"}]},{"caption":{"en":"Token 4, '?', has place 4: sin 0.39, cos 0.92. It looks at tokens 0 to 4, most at '?' (54%).","hi-Latn":"Token 4, '?', ka place 4 hai: sin 0.39, cos 0.92. Wo tokens 0 se 4 ko dekhta hai, sabse zyada '?' ko (54%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[18,19,28,29],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[6,18,15,7,54,0,0,0],"range":[0,100],"tones":["second","second","second","second","main","mute","mute","mute"],"title":{"en":"Where '?' looks, in %","hi-Latn":"'?' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"4","tone":"main"},{"label":"sin","value":"0.39","tone":"main"},{"label":"cos","value":"0.92","tone":"second"}]},{"caption":{"en":"Token 5, 'shaam', has place 5: sin 0.48, cos 0.88. It looks at tokens 0 to 5, most at 'shaam' (70%).","hi-Latn":"Token 5, 'shaam', ka place 5 hai: sin 0.48, cos 0.88. Wo tokens 0 se 5 ko dekhta hai, sabse zyada 'shaam' ko (70%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[18,19,30,31],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[23,1,1,3,3,70,0,0],"range":[0,100],"tones":["second","second","second","second","second","main","mute","mute"],"title":{"en":"Where 'shaam' looks, in %","hi-Latn":"'shaam' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"5","tone":"main"},{"label":"sin","value":"0.48","tone":"main"},{"label":"cos","value":"0.88","tone":"second"}]},{"caption":{"en":"Token 6, 'ko', has place 6: sin 0.56, cos 0.83. It looks at tokens 0 to 6, most at 'shaam' (56%).","hi-Latn":"Token 6, 'ko', ka place 6 hai: sin 0.56, cos 0.83. Wo tokens 0 se 6 ko dekhta hai, sabse zyada 'shaam' ko (56%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[18,19,32,33],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[18,1,1,3,3,56,19,0],"range":[0,100],"tones":["second","second","second","second","second","second","main","mute"],"title":{"en":"Where 'ko' looks, in %","hi-Latn":"'ko' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"6","tone":"main"},{"label":"sin","value":"0.56","tone":"main"},{"label":"cos","value":"0.83","tone":"second"}]},{"caption":{"en":"Token 7, '7', has place 7: sin 0.64, cos 0.76. It looks at tokens 0 to 7, most at 'shaam' (37%).","hi-Latn":"Token 7, '7', ka place 7 hai: sin 0.64, cos 0.76. Wo tokens 0 se 7 ko dekhta hai, sabse zyada 'shaam' ko (37%)."},"panels":[{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[18,19,34,35],"xLabel":{"en":"place","hi-Latn":"jagah"},"yLabel":{"en":"number in the place row","hi-Latn":"place row ka number"},"title":{"en":"Circle: sin. Square: cos","hi-Latn":"Circle: sin. Square: cos"}},{"type":"bars","names":["kal","match","hai","kab","?","shaam","ko","7"],"values":[26,1,1,3,8,37,14,9],"range":[0,100],"tones":["second","second","second","second","second","second","second","main"],"title":{"en":"Where '7' looks, in %","hi-Latn":"'7' kahan dekhta hai, % mein"}}],"readouts":[{"label":"Token","value":"7","tone":"main"},{"label":"sin","value":"0.64","tone":"main"},{"label":"cos","value":"0.76","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A cached decoder is right for the first chunk and wrong after it. What do you check first?",
+    "back": "Everything that counts from 0 inside a chunk: the places of the new tokens and the causal mask. Both must be shifted by the number of kept rows."
+  },
+  "related": [
+    "ml-speak-one-token-at-a-time",
+    "ml-reading-then-writing-work",
+    "ml-uneven-queue-one-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosra jawab galat aata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, chats ki ginti. Har chat mein: ek line mein `n` (tokens), `w` (vocabulary size), `d`, `k`, `m` aur `c` (chunks); ek line mein `c` chunk sizes, jinka sum `n` hai; ek line mein `n` token ids, `0` se `w - 1` tak; `E` ki `w` rows (har ek mein `d` numbers); phir `Wq`, `Wk` aur `Wv` ki `d` rows.",
+      "output_format": "Har chat ke liye `n` lines, har token ki ek, order mein: uske `m` output numbers 6 decimals ke saath. `0.000002` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n`, aur sab chats milakar `n` ka jod zyada se zyada `4000`\n- `1 ≤ chunk size ≤ 1500`\n- `1 ≤ w ≤ 50`\n- `2 ≤ d ≤ 8`, aur `d` even hai\n- `1 ≤ k, m ≤ 8`\n- `E` aur weights ka har number `-10` se `10` tak, zyada se zyada `3` decimals",
+      "statement_rules": {
+        "output_when_empty": "Har chunk mein kam se kam ek token hota hai; chat ka pehla token sirf khud ko dekhta hai.",
+        "floating": "Numbers 0.000002 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Pehle chunk mein abhi kuch rakha nahi hai. `feed` ki kaunsi lines sirf tab sahi hain jab kuch rakha na ho?",
+        "Galti ek se zyada hai. 3 tokens ki chat lo jo 1 aur 2 mein di jaati hai. Doosre chunk ke liye haath se, line by line, har wo array likho jo `feed` banata hai, aur har ek ko statement ke formulas se milao.",
+        "Nayi rows jodne se pehle rakhi hui rows ki ginti padho. Chunk ke places usi number se shuru hote hain, aur mask ki row `r` ko utne hi aur columns khule chhodne hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chunks ko bhool jao aur poori chat par har output seedha formulas se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rakhi hui rows ki ginti padho, chunk ke places usi number se shuru karo, aur mask ki har row mein utne hi aur columns kholo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Wq 0 hai, isliye saare weights barabar hain, aur token i ki value sin(i) hai. Outputs ye means hain: 0 ka; 0 aur 0.841471 ka; aur 0, 0.841471, 0.909297 ka."
+            },
+            {
+              "explanation": "Phir se teen tokens ki chat, ab teen chunks mein. Embeddings har row ka sirf doosra number badalti hain, jise Wv chhod deta hai, isliye outputs sample 1 jaise hi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Outputs ko kya follow karna hai, aath tokens ki ek chat ke liye jo ek saath padhi jaati hai. Token by token, do waves uski place row ke sin aur cos numbers dikhati hain, aur bars dikhate hain ki wo apna attention khud par aur pehle ke tokens par kaise baantta hai. Control se tez ya dheemi waves ka pair chuno."
+        }
+      ],
+      "revision_card": {
+        "front": "Cache wala decoder pehle chunk par sahi hai aur uske baad galat. Sabse pehle kya dekhoge?",
+        "back": "Jo bhi chunk ke andar 0 se ginta hai: naye tokens ke places aur causal mask. Dono ko rakhi hui rows ki ginti se khisakna chahiye."
+      }
+    }
+  }
+}

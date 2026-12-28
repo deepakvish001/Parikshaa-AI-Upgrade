@@ -1,0 +1,23 @@
+import sys
+import numpy as np
+
+
+def first_good(rel, ks):
+    pass
+
+
+def main():
+    data = np.array(sys.stdin.buffer.read().split(), dtype=np.int64)
+    at = 1
+    for _ in range(int(data[0])):
+        q, m, c = (int(x) for x in data[at:at + 3])
+        at += 3
+        rel = data[at:at + q * m].reshape(q, m)
+        at += q * m
+        ks = data[at:at + c]
+        at += c
+        for pair in zip(*first_good(rel, ks)):
+            print("%.6f %.6f" % pair)
+
+
+main()

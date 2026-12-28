@@ -1,6 +1,6 @@
 import { DEFAULT_VIDEO_HOSTS, problemExtrasProblems, readProblemExtras, type ProblemExtras } from "@parikshaa/core";
 import type { ContentType } from "@parikshaa/store";
-import type { DsaItem, SqlItem } from "./content/types.js";
+import type { DsaItem, SqlItem, WebItem } from "./content/types.js";
 
 /**
  * A DSA or SQL problem's extras (migration 0100, TP1 lane L4a; @parikshaa/core problem-extras.ts): what publishing
@@ -17,7 +17,7 @@ const APPROACH_NAMES: Readonly<Record<string, string>> = { brute: "Brute force",
  * editorial carries them), related slugs, topics, patterns, the companies it claims, and (v1.2) its `check` as the
  * predict question, doubts, follow-ups, facts and video.
  */
-function extrasInput(item: DsaItem | SqlItem): Record<string, unknown> {
+function extrasInput(item: DsaItem | SqlItem | WebItem): Record<string, unknown> {
   const check = item.check;
   return {
     hints: item.hints,
@@ -35,7 +35,7 @@ function extrasInput(item: DsaItem | SqlItem): Record<string, unknown> {
 }
 
 /** A DSA or SQL problem's extras as its live row keeps them: what core would not take is left out (the gates refuse it first). */
-export function extrasOf(item: DsaItem | SqlItem): ProblemExtras {
+export function extrasOf(item: DsaItem | SqlItem | WebItem): ProblemExtras {
   return readProblemExtras(extrasInput(item));
 }
 
@@ -55,8 +55,8 @@ export function videoHost(url: string): string | null {
  * Learn does not play inside the page by default, a warning (it opens as a link).
  */
 export function extrasRules(type: ContentType, item: unknown, r: { readonly errors: string[]; readonly warnings: string[] }): void {
-  if (type !== "dsa-problem" && type !== "sql-problem") return;
-  const problem = item as DsaItem | SqlItem;
+  if (type !== "dsa-problem" && type !== "sql-problem" && type !== "web-problem") return;
+  const problem = item as DsaItem | SqlItem | WebItem;
   for (const message of problemExtrasProblems(extrasInput(problem))) r.errors.push(`extras: ${message}`);
   const check = problem.check;
   if (check !== undefined) {

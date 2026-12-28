@@ -27,8 +27,8 @@ import { VisualStore, type StoredVisualKind, type VisualAlt, type VisualFrom, ty
  */
 
 export type ContentNamespace = "problem" | "lesson";
-export type ContentType = "dsa-problem" | "sql-problem" | "mcq" | "lesson" | "project" | "system-design";
-export const CONTENT_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson", "project", "system-design"];
+export type ContentType = "dsa-problem" | "sql-problem" | "web-problem" | "mcq" | "lesson" | "project" | "system-design";
+export const CONTENT_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "web-problem", "mcq", "lesson", "project", "system-design"];
 export const namespaceOf = (type: ContentType): ContentNamespace => (type === "lesson" ? "lesson" : "problem");
 
 export type UploadItemStatus = "pending" | "checking" | "passed" | "failed" | "skipped";
@@ -1075,7 +1075,7 @@ export class ContentStore {
     return this.#sql.transaction(async (tx) => {
       const rows = await tx.query<{ slug: string }>(
         `SELECT slug FROM content_items WHERE org_id = $1 AND namespace = 'problem' AND type = ANY($2) AND slug = ANY($3)`,
-        [orgId, ["dsa-problem", "sql-problem", "mcq"] satisfies ContentType[], [...new Set(slugs)]],
+        [orgId, ["dsa-problem", "sql-problem", "web-problem", "mcq"] satisfies ContentType[], [...new Set(slugs)]],
       );
       return new Set(rows.map((r) => r.slug));
     }, staff(orgId));
@@ -1522,14 +1522,14 @@ export class ContentStore {
         `SELECT k.namespace, k.slug, k.type, k.version, k.published_version, k.kept,
                 CASE WHEN k.kept THEN k.item END AS item,
                 CASE WHEN k.kept AND k.type = 'mcq' THEN k.built->'values' END AS values,
-                CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem') AND jsonb_typeof(k.built->'tests') = 'array'
+                CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem', 'web-problem') AND jsonb_typeof(k.built->'tests') = 'array'
                      THEN (SELECT coalesce(jsonb_agg(CASE WHEN t->>'id' IN (SELECT v->'data'->'input'->>'test'
                                                                              FROM jsonb_array_elements(CASE WHEN k.type = 'dsa-problem' AND jsonb_typeof(k.item->'visuals') = 'array'
                                                                                                             THEN k.item->'visuals' ELSE '[]'::jsonb END) AS v)
                                                           THEN t ELSE t - 'input' - 'expected' END ORDER BY n), '[]'::jsonb)
                              FROM jsonb_array_elements(k.built->'tests') WITH ORDINALITY AS x(t, n)
                             WHERE t->'hidden' = 'false'::jsonb) END AS shown,
-                CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem') AND jsonb_typeof(k.built->'storedTests') = 'object' THEN k.built->'storedTests' END AS stored,
+                CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem', 'web-problem') AND jsonb_typeof(k.built->'storedTests') = 'object' THEN k.built->'storedTests' END AS stored,
                 CASE WHEN k.kept AND k.type = 'dsa-problem' AND jsonb_typeof(k.built->'visuals') = 'array' THEN k.built->'visuals' END AS visuals,
                 CASE WHEN k.kept AND jsonb_typeof(k.built->'media') = 'object' THEN k.built->'media' END AS pictures,
                 CASE WHEN k.kept THEN k.children END AS children,

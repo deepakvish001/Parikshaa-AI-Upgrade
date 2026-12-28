@@ -29,6 +29,7 @@ beforeEach(async () => {
   await mkdir(web);
   await mkdir(consoleRoot);
   await writeFile(join(web, "index.html"), "<!doctype html><title>candidate</title>");
+  await writeFile(join(web, "studio-preview.html"), "<!doctype html><title>preview</title>");
   await writeFile(join(consoleRoot, "index.html"), "<!doctype html><title>console</title>");
   await mkdir(join(web, "assets"));
   await writeFile(join(web, "assets", "app.js"), "export const x = 1;\n");
@@ -110,13 +111,20 @@ describe("serving the clients", () => {
     expect(String(practice.headers["content-security-policy"])).toContain("frame-src https://*.razorpay.com");
     // And frames a lesson's video from the privacy-friendly players only (TP1 L3).
     const lesson = await app.inject({ method: "GET", url: "/practice/nit-practice/lessons/two-pointers", headers: html });
-    expect(String(lesson.headers["content-security-policy"])).toContain("frame-src https://*.razorpay.com https://www.youtube-nocookie.com https://player.vimeo.com;");
+    expect(String(lesson.headers["content-security-policy"])).toContain("frame-src https://*.razorpay.com https://www.youtube-nocookie.com https://player.vimeo.com 'self';");
     expect(String(staff.headers["content-security-policy"])).not.toContain("youtube");
 
     // JSON carries the plain headers, not a page's policy.
     const api = await app.inject({ method: "GET", url: "/health" });
     expect(api.headers["content-security-policy"]).toBeUndefined();
     expect(api.headers["referrer-policy"]).toBe("no-referrer");
+  });
+
+  it("sends Code Studio's preview page with a policy of its own, which a page of this site may frame", async () => {
+    const preview = await app.inject({ method: "GET", url: "/studio-preview.html", headers: html });
+    expect(preview.payload).toContain("preview");
+    expect(String(preview.headers["content-security-policy"])).toMatch(/^sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:;.*frame-ancestors 'self'$/);
+    expect(preview.headers["x-frame-options"]).toBe("SAMEORIGIN");
   });
 
   it("still answers API routes rather than the shell", async () => {

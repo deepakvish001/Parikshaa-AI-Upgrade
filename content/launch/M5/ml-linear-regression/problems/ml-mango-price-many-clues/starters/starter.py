@@ -1,0 +1,25 @@
+import sys
+import numpy as np
+
+
+def price_from_clues(X, y, X_new):
+    # TODO: your code here
+    return np.zeros(X.shape[1] + 1), np.zeros(len(X_new))
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        n, d, m = int(data[at]), int(data[at + 1]), int(data[at + 2])
+        at += 3
+        sold = np.array(data[at:at + n * (d + 1)], dtype=np.float64).reshape(n, d + 1)
+        at += n * (d + 1)
+        X_new = np.array(data[at:at + m * d], dtype=np.float64).reshape(m, d)
+        at += m * d
+        theta, new = price_from_clues(sold[:, :d], sold[:, d], X_new)
+        print(" ".join("%.9f" % v for v in theta))
+        print(" ".join("%.9f" % v for v in new))
+
+
+main()

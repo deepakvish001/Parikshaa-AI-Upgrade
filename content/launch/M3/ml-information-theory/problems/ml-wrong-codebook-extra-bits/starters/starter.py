@@ -1,0 +1,21 @@
+import sys
+import numpy as np
+
+
+def old_book_cost(new_counts, old_counts):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        k = int(data[at])
+        new_counts = np.array(data[at + 1:at + 1 + k], dtype=np.int64)
+        old_counts = np.array(data[at + 1 + k:at + 1 + 2 * k], dtype=np.int64)
+        at += 1 + 2 * k
+        old, wasted = old_book_cost(new_counts, old_counts)
+        print("%.9f %.9f" % (old, wasted))
+
+
+main()

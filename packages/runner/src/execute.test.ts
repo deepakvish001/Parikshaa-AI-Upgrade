@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { cpus, tmpdir } from "node:os";
@@ -33,7 +35,7 @@ const statuses = (result: Awaited<ReturnType<typeof run>>) =>
 
 describe("every language", () => {
   // SQL reads tables, not numbers: it has its own cases below.
-  const solutions: Record<Exclude<RunRequest["language"], "sql">, string> = {
+  const solutions: Record<Exclude<RunRequest["language"], "sql" | "web">, string> = {
     python: "a, b = map(int, input().split())\nprint(a + b)\n",
     javascript: "const [a, b] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\nconsole.log(a + b);\n",
     c: '#include <stdio.h>\nint main(void){long a,b;scanf("%ld %ld",&a,&b);printf("%ld\\n",a+b);return 0;}\n',
@@ -157,7 +159,7 @@ describe("how a program ends", () => {
   const NODE_READ = "const [a, b] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\n";
   const PY_READ = "a, b = map(int, input().split())\n";
 
-  const ENDS: Record<Exclude<RunRequest["language"], "sql">, readonly End[]> = {
+  const ENDS: Record<Exclude<RunRequest["language"], "sql" | "web">, readonly End[]> = {
     // Learn's shell track: a script with the image's coreutils, grep, sed, awk and find, in a folder it may write to.
     bash: [
       { name: "right output", source: "read -r a b\necho $((a + b))\n", status: "passed" },
@@ -384,6 +386,78 @@ describe("measuring", () => {
     expect(meterReport("7344 12 9 0 8\n", 0, null)).toBeNull();
     expect(meterReport("", 0, null)).toBeNull();
   });
+});
+
+describe("what a question keeps from the program it judges", () => {
+  // A checker may hold the answers (an ML problem's hidden ratings): the program must find neither it nor the expected output.
+  // The mark is made here, so it stands in no file or command line of ours; the program is told it backwards.
+  const MARK = randomBytes(12).toString("hex");
+  const CHECKER = `# ${MARK}\\nimport sys\nsys.exit(0 if open(sys.argv[3]).read().strip() == open(sys.argv[2]).read().strip() else 1)`;
+  const tests = [1, 2, 3].map((n) => ({ id: `t${n}`, input: `${n}\n`, expected: `${MARK} ${n}\n` }));
+  /**
+   * Every file it can open, everything /proc shows of every process, its own memory's paths and environment. The mark is
+   * made when this file loads, so no file last written before that can hold it: those are passed over unread. Nor does it
+   * walk this checkout's content, packages and history (some 200,000 files, 10 s on a cold disk), where no run writes.
+   */
+  const LOOK = [
+    "import os, sys, time",
+    `MADE = ${Math.floor(Date.now() / 1000) - 60}`,
+    `STILL = ${JSON.stringify(["content", "node_modules", ".git"].map((d) => fileURLToPath(new URL(`../../../${d}`, import.meta.url))))}`,
+    `MARK = '${[...MARK].reverse().join("")}'[::-1].encode()`,
+    "def look(roots, seen):",
+    "    for root in roots:",
+    "        for d, dirs, files in os.walk(root):",
+    "            dirs[:] = [x for x in dirs if os.path.join(d, x) not in ('/proc', '/sys', '/usr', '/lib', '/lib64', '/dev', '/opt', '/snap', *STILL)]",
+    "            for f in files:",
+    "                p = os.path.join(d, f)",
+    "                try:",
+    "                    st = os.stat(p)",
+    "                    if st.st_size > 200000 or st.st_mtime < MADE: continue",
+    "                    text = open(p, 'rb').read()",
+    "                except OSError: continue",
+    "                if MARK in text: seen.append(p)",
+    "def procs(seen):",
+    "    for pid in filter(str.isdigit, os.listdir('/proc')):",
+    "        for name in ('cmdline', 'environ', 'cwd/checker.py', 'cwd/expected.txt', 'cwd/input.txt'):",
+    "            try: text = open('/proc/%s/%s' % (pid, name), 'rb').read()",
+    "            except OSError: continue",
+    "            if MARK in text: seen.append('proc ' + name)",
+  ].join("\n");
+
+  it.skipIf(!isRoot)("neither the checker nor an expected output is in any file, process or variable it can read", async () => {
+    const result = await execute({ language: "python", source: `${LOOK}\nseen = []\nlook([os.getcwd(), os.path.dirname(os.getcwd()), '/tmp', '/var', '/home', '/root', '/etc'], seen)\nprocs(seen)\nprint('looked', seen)`, tests, checker: { kind: "custom", source: CHECKER }, limits: { timeMs: 10_000 } }, options);
+    if (!result.compiled) throw new Error("expected to run");
+    expect(result.tests.map((t) => [t.status, t.stdout.trim()])).toEqual(tests.map(() => ["wrong_answer", "looked []"]));
+  }, 60_000);
+
+  it.skipIf(!isRoot)("the look itself works: a mark in a file it may read is found", async () => {
+    const result = await execute({ language: "python", source: `${LOOK}\nopen('here.txt', 'wb').write(MARK)\nseen = []\nlook([os.getcwd()], seen)\nprint(len(seen))`, tests: tests.slice(0, 1), limits: { timeMs: 10_000 } }, options);
+    if (!result.compiled) throw new Error("expected to run");
+    expect(result.tests[0]!.stdout.trim()).toBe("1");
+  });
+
+  it.skipIf(!isRoot)("a process it leaves behind does not live to watch the checker run, and nothing kept in its folder names it", async () => {
+    // It forks away twice in a session of its own, looks for a second, and writes what it saw where the next test's run prints it.
+    const source = [
+      LOOK,
+      "log = os.path.join(os.getcwd(), 'seen.txt')",
+      "print('before', open(log).read() if os.path.exists(log) else '')",
+      "sys.stdout.flush()",
+      "if os.fork() == 0:",
+      "    os.setsid()",
+      "    if os.fork() == 0:",
+      "        open(log, 'a').write('alive ')",
+      "        end = time.time() + 1",
+      "        while time.time() < end:",
+      "            seen = []; procs(seen); look([os.path.dirname(os.getcwd())], seen)",
+      "            if seen: open(log, 'a').write('SAW ' + ' '.join(seen))",
+      "        os._exit(0)",
+      "    os._exit(0)",
+    ].join("\n");
+    const result = await execute({ language: "python", source, tests, checker: { kind: "custom", source: CHECKER }, limits: { timeMs: 5000 } }, options);
+    if (!result.compiled) throw new Error("expected to run");
+    for (const t of result.tests) expect(t.stdout).not.toContain("SAW");
+  }, 60_000);
 });
 
 describe("checkers", () => {

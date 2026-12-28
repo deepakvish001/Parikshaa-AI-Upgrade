@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pairs-remade-every-layer",
+  "version": 1,
+  "title": "Pairs made afresh at every layer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2610,
+  "tags": {
+    "topics": [
+      "numpy",
+      "object-detection",
+      "matching",
+      "gradients"
+    ],
+    "patterns": [
+      "assignment-problem",
+      "set-prediction",
+      "backward-pass"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "After \"End-to-End Object Detection with Transformers\" (Nicolas Carion and others, 2020), with its losses at every decoder layer. The method section, the numbers and the tests are our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 20
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `K`, `S`, `Q`, `C`; a line with `a`, `b`, `g`, `v0`; for each picture a line with `M` and then `M` lines with a class and a box; then for each layer, each picture and each guess a line with `C + 1` scores and the 4 box numbers.",
+  "output_format": "For every case and every layer: one line a picture with the guess of each object, counted from 0 (`-` if there is no object); a line with the number of changed objects and the class, box and GIoU loss; a line with the `C + 1` sums of `d_scores`; a line with the 4 sums of `d_boxes`. After the last layer a line with the loss of the decoder and the lengths of `d_scores` and `d_boxes`. Numbers have 8 decimals; a difference up to `0.000001` is accepted (of the value itself where it is above 1).",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ K ≤ 6`\n- `1 ≤ S ≤ 4`\n- `1 ≤ Q ≤ 100`\n- `0 ≤ M ≤ min(Q, 30)`\n- `1 ≤ C ≤ 10`\n- `0 ≤ a, b, g ≤ 10`, not all 0\n- `0.01 ≤ v0 ≤ 1`\n- `-900 ≤ score ≤ 900`\n- `0 ≤ cx, cy ≤ 1` and `0.01 ≤ w, h ≤ 1`, at most 3 decimals\n- The best choice of pairs beats every other one by more than `0.00001`.\n- In one picture no edge of a guess lies on an edge of a true box, and no box number of a guess equals the same number of a true box, so every derivative exists.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -900,
+      "max": 900
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A picture without objects pairs nothing; all its guesses have the target \"nothing\". If the whole batch has no object, D is 1 and both box losses are 0.",
+    "ties": "The best choice of pairs is unique.",
+    "floating": "Numbers are compared with a tolerance of 0.000001; the pairs must be right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-in-the-cost.py"
+      },
+      "expect": "WA",
+      "why": "Uses the logarithm of the probability in the cost, as in the loss, though the cost takes the probability itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-takes-the-cheapest-left.py"
+      },
+      "expect": "WA",
+      "why": "Lets each object in turn take the cheapest free guess, so an early one can spoil the sum for a later one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-layer-pairs-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the pairs of the first layer for the whole decoder, though each layer pairs its own guesses."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-mean-of-class-loss.py"
+      },
+      "expect": "WA",
+      "why": "Divides the weighted class losses by the number of guesses and not by the sum of their weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-surrounding-box-taken-as-fixed.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that moving a guess also changes the surrounding box, so guesses that do not touch their object get a wrong pull."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1\n1 5 2 0.5\n1\n0 0.5 0.5 0.4 0.4\n0 0 0.65 0.45 0.3 0.2\n0 0 0.15 0.25 0.1 0.3\n0 2 0.95 0.85 0.2 0.2\n2 0 0.55 0.52 0.36 0.5\n",
+          "expected": "0\n0 0.69314718 0.50000000 0.87777778\n-0.16666667 0.16666667\n9.31604938 -5.00000000 -5.06419753 -7.97530864\n1\n1 0.12692801 0.21000000 0.39794275\n-0.03973431 0.03973431\n12.06578160 5.00000000 -5.63328850 7.71767579\n6.92151626 0.54181725 21.51557495\n",
+          "explanation": "In layer 1 guess 0 shares 0.04 with the object, U is 0.18 and A is 0.2, so GIoU is 0.1222 and the cost is -0.5 + 2.5 - 0.2444 = 1.7556. Guess 1 costs 5.4444, so guess 0 is taken. Both probabilities are 0.5, which gives the class loss 0.6931. In layer 2 guess 1 is the cheaper one: one object changed."
+        },
+        {
+          "input": "1\n1 2 2 2\n2 1 1 0.1\n2\n1 0.300 0.300 0.200 0.200\n0 0.600 0.600 0.400 0.200\n0\n1.00 0.00 0.50 0.351 0.321 0.221 0.181\n0.00 2.00 -1.00 0.581 0.555 0.301 0.301\n0.50 0.50 0.50 0.501 0.501 0.101 0.101\n-1.00 0.00 3.00 0.201 0.801 0.301 0.101\n",
+          "expected": "0 1\n-\n0 1.80298423 0.18800000 0.53483528\n-0.31297845 0.06192096 0.25105749\n2.71557139 3.09627349 -1.36665510 0.79931324\n4.32880375 1.44259217 5.39575373\n",
+          "explanation": "Picture 1 has two objects: guess 0 goes to the first and guess 1 to the second. Picture 2 has none, so its line is a dash and both its guesses learn nothing, with weight 0.1. The class loss divides by 1 + 1 + 0.1 + 0.1 = 2.2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1 5 2 0.1\n1\n0 0.4 0.4 0.2 0.2\n0.3 -0.2 0.45 0.43 0.32 0.1\n",
+          "note": "one guess, one object"
+        },
+        {
+          "input": "1\n1 1 1 1\n1 5 2 0.1\n0\n2 -1 0.5 0.5 0.5 0.5\n",
+          "note": "one guess and nothing to find"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3 2\n2 5 2 1\n3\n0 0 0 1 1\n1 1 1 1 1\n0 0.5 0.5 0.01 0.01\n0.1 0.2 0.3 0.031 0.043 0.901 0.803\n0.4 -0.5 0.6 0.957 0.931 0.905 0.871\n0.7 0.8 -0.9 0.521 0.533 0.211 0.013\n0.9 0.8 0.7 0.537 0.529 0.107 0.119\n-0.6 0.5 0.4 0.061 0.027 0.813 0.703\n0.3 0.2 0.1 0.971 0.963 0.807 0.609\n",
+          "note": "as many objects as guesses, boxes that stick out"
+        },
+        {
+          "input": "1\n1 1 3 2\n1 5 2 0.1\n1\n1 0.5 0.5 0.3 0.3\n900 -900 900 0.45 0.43 0.21 0.25\n-900 900 -900 0.31 0.77 0.21 0.25\n900 -900 -900 0.63 0.61 0.33 0.27\n",
+          "note": "scores at both ends of their range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1\n1 5 2 0.1\n0\n0\n1 0 0.3 0.3 0.2 0.2\n0 1 0.3 0.3 0.2 0.2\n2 0 0.3 0.3 0.2 0.2\n0 3 0.3 0.3 0.2 0.2\n0 0 0.3 0.3 0.2 0.2\n0 0 0.3 0.3 0.2 0.2\n-1 0 0.3 0.3 0.2 0.2\n0 -2 0.3 0.3 0.2 0.2\n",
+          "note": "no object in the whole batch"
+        },
+        {
+          "input": "1\n1 1 2 1\n1 5 2 0.1\n2\n0 0.5 0.5 0.2 0.2\n0 0.52 0.5 0.2 0.2\n0 0 0.511 0.503 0.21 0.19\n0 0 0.803 0.701 0.23 0.17\n",
+          "note": "the cheapest guess of both objects is the same one"
+        },
+        {
+          "input": "1\n1 3 1 1\n1 1 1 0.1\n1\n0 0.5 0.5 0.6 0.6\n1\n0 0.5 0.5 0.1 0.1\n1\n0 0.1 0.1 0.1 0.1\n0 0 0.45 0.52 0.11 0.13\n0 0 0.45 0.52 0.7 0.8\n0 0 0.93 0.87 0.11 0.13\n",
+          "note": "a guess inside its object, a guess around its object and one far away"
+        },
+        {
+          "input": "1\n2 1 3 3\n1 0 0 0.3\n2\n2 0.4 0.4 0.2 0.2\n0 0.6 0.6 0.2 0.2\n2 0 1 0 0.35 0.31 0.13 0.15\n0 0 3 0 0.71 0.75 0.13 0.15\n1 0 2 1 0.55 0.53 0.13 0.15\n0 0 1 0 0.35 0.31 0.13 0.15\n3 0 2 0 0.71 0.75 0.13 0.15\n1 1 1 1 0.55 0.53 0.13 0.15\n",
+          "note": "only the class counts in the cost"
+        },
+        {
+          "input": "1\n1 3 3 1\n1 5 2 0.05\n3\n0 0.2 0.2 0.1 0.1\n0 0.5 0.5 0.3 0.1\n0 0.8 0.8 0.1 0.3\n0\n1\n0 0.5 0.2 0.2 0.2\n1 0 0.49 0.53 0.31 0.13\n0 1 0.77 0.71 0.13 0.27\n0 0 0.23 0.17 0.09 0.11\n0 0 0.23 0.17 0.09 0.11\n1 1 0.23 0.17 0.09 0.11\n0 2 0.23 0.17 0.09 0.11\n3 1 0.41 0.27 0.31 0.13\n0 1 0.77 0.71 0.13 0.27\n1 0 0.53 0.23 0.17 0.11\n",
+          "note": "very uneven numbers of objects in the pictures"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          4,
+          "any"
+        ],
+        [
+          13,
+          25,
+          5,
+          "crowd"
+        ],
+        [
+          14,
+          20,
+          4,
+          "empty"
+        ],
+        [
+          15,
+          20,
+          4,
+          "loud"
+        ],
+        [
+          16,
+          20,
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          "full"
+        ],
+        [
+          22,
+          2,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          100,
+          "herd"
+        ],
+        [
+          32,
+          30,
+          8,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Check the parts alone: the pairs on a table of 3 guesses and 2 objects by hand, then the losses, and the gradient against a small change of one number at a time.",
+    "An object that takes its cheapest guess can push another to a very dear one. Add the objects one at a time and let the earlier ones move to other guesses when that lowers the sum. For the gradient, write the shared area and the surrounding box with the four edges and see which box owns each edge.",
+    "For one object more, look for the cheapest chain \"take this guess, its owner takes another one\". It is a shortest path; a price on each row and column keeps its steps from being negative. The score gradient is weight times (p minus the target) over the sum of weights. An edge of the guess moves the shared area only if it is the inner one. It moves the surrounding box only if it is the outer one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K S Q^M)",
+      "space": "O(K S Q C)",
+      "summary": "Try every way to give the objects different guesses, compute the losses with plain loops, and get the box gradient by moving each box number a hair up and down."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K S (Q C + M^2 Q))",
+      "space": "O(K S Q C)",
+      "summary": "Give the objects their guesses one at a time along the cheapest chain of exchanges, found as a shortest path with prices on rows and columns; the losses and their gradients then follow in closed form."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left two true boxes and three guesses that move from layer to layer. On the right the cost of each guess for each object, with the chosen pairs marked. As the guesses move, an object may change its guess. The buttons change how much the class counts in the cost.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"weight","kind":"choice","label":{"en":"Weight of the class","hi-Latn":"Class ka weight"},"values":["0","2","8"],"start":1}],"marks":[{"type":"rects","boxes":[[0.13,0.41,0.43,0.83],[0.53,0.23,0.87,0.53]],"tone":"main"},{"type":"words","at":[0.07,0.62],"text":{"en":"A","hi-Latn":"A"},"tone":"main"},{"type":"words","at":[0.6,0.15],"text":{"en":"B","hi-Latn":"B"},"tone":"main"},{"type":"rects","boxes":[[0.27,0.43,0.49,0.65],[0.75,0.6,0.93,0.84]],"tone":"good","labels":["1 for A","3 for B"]},{"type":"rects","boxes":[[0.39,0.74,0.65,0.94]],"tone":"second","labels":["2"]},{"type":"rects","boxes":[[0.321,0.396,0.563,0.628],[0.766,0.496,0.938,0.72]],"tone":"good","labels":["1 for A","3 for B"]},{"type":"rects","boxes":[[0.342,0.674,0.606,0.914]],"tone":"second","labels":["2"]},{"type":"rects","boxes":[[0.294,0.608,0.562,0.888],[0.372,0.362,0.636,0.606]],"tone":"good","labels":["2 for A","1 for B"]},{"type":"rects","boxes":[[0.782,0.392,0.946,0.6]],"tone":"second","labels":["3"]},{"type":"rects","boxes":[[0.246,0.542,0.518,0.862],[0.423,0.328,0.709,0.584]],"tone":"good","labels":["2 for A","1 for B"]},{"type":"rects","boxes":[[0.798,0.288,0.954,0.48]],"tone":"second","labels":["3"]},{"type":"rects","boxes":[[0.198,0.476,0.474,0.836],[0.474,0.294,0.782,0.562]],"tone":"good","labels":["2 for A","1 for B"]},{"type":"rects","boxes":[[0.814,0.184,0.962,0.36]],"tone":"second","labels":["3"]},{"type":"rects","boxes":[[0.15,0.41,0.43,0.81],[0.525,0.26,0.855,0.54]],"tone":"good","labels":["2 for A","1 for B"]},{"type":"rects","boxes":[[0.83,0.08,0.97,0.24]],"tone":"second","labels":["3"]},{"type":"rects","boxes":[[0.342,0.674,0.606,0.914],[0.321,0.396,0.563,0.628]],"tone":"good","labels":["2 for A","1 for B"]},{"type":"rects","boxes":[[0.766,0.496,0.938,0.72]],"tone":"second","labels":["3"]},{"type":"rects","boxes":[[0.39,0.74,0.65,0.94],[0.27,0.43,0.49,0.65]],"tone":"good","labels":["2 for A","1 for B"]},{"type":"rects","boxes":[[0.75,0.6,0.93,0.84]],"tone":"second","labels":["3"]}],"scenes":[{"frames":[{"caption":{"en":"Layer 1: A gets guess 1 and B gets guess 3, together 6.26, the smallest sum. Guess 2 learns to say nothing.","hi-Latn":"Layer 1: A ko guess 1 aur B ko guess 3, milkar 6.26, sabse chhota sum. Guess 2 kuch nahi kehna seekhta hai."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,3,4],"xLabel":"x","yLabel":"y","title":{"en":"Layer 1: true boxes and guesses","hi-Latn":"Layer 1: asli boxes aur guesses"}},{"type":"cells","rows":[["1.95","4.21"],["4.29","5.20"],["5.82","4.31"]],"tones":[["good",null],[null,null],[null,"good"]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"6.26","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 2: A gets guess 1 and B gets guess 3, together 6.29, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 2: A ko guess 1 aur B ko guess 3, milkar 6.29, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,5,6],"xLabel":"x","yLabel":"y","title":{"en":"Layer 2: true boxes and guesses","hi-Latn":"Layer 2: asli boxes aur guesses"}},{"type":"cells","rows":[["2.59","3.32"],["3.30","4.96"],["5.57","3.70"]],"tones":[["good",null],[null,null],[null,"good"]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"6.29","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 3: A gets guess 2 and B gets guess 1, together 4.56, the smallest sum. Changed since the last layer: 2.","hi-Latn":"Layer 3: A ko guess 2 aur B ko guess 1, milkar 4.56, sabse chhota sum. Pichhli layer se badle: 2."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,7,8],"xLabel":"x","yLabel":"y","title":{"en":"Layer 3: true boxes and guesses","hi-Latn":"Layer 3: asli boxes aur guesses"}},{"type":"cells","rows":[["3.22","2.33"],["2.23","4.73"],["6.38","2.93"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"4.56","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"2","tone":"bad"}]},{"caption":{"en":"Layer 4: A gets guess 2 and B gets guess 1, together 2.33, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 4: A ko guess 2 aur B ko guess 1, milkar 2.33, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,9,10],"xLabel":"x","yLabel":"y","title":{"en":"Layer 4: true boxes and guesses","hi-Latn":"Layer 4: asli boxes aur guesses"}},{"type":"cells","rows":[["3.77","1.26"],["1.07","4.68"],["7.32","2.27"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"2.33","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 5: A gets guess 2 and B gets guess 1, together -0.16, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 5: A ko guess 2 aur B ko guess 1, milkar -0.16, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,11,12],"xLabel":"x","yLabel":"y","title":{"en":"Layer 5: true boxes and guesses","hi-Latn":"Layer 5: asli boxes aur guesses"}},{"type":"cells","rows":[["4.31","0.07"],["-0.22","4.83"],["8.19","3.32"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-0.16","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 6: A gets guess 2 and B gets guess 1, together -2.82, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 6: A ko guess 2 aur B ko guess 1, milkar -2.82, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,13,14],"xLabel":"x","yLabel":"y","title":{"en":"Layer 6: true boxes and guesses","hi-Latn":"Layer 6: asli boxes aur guesses"}},{"type":"cells","rows":[["4.94","-1.34"],["-1.48","4.98"],["9.03","4.54"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-2.82","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Layer 1: A gets guess 1 and B gets guess 3, together 4.97, the smallest sum. Guess 2 learns to say nothing.","hi-Latn":"Layer 1: A ko guess 1 aur B ko guess 3, milkar 4.97, sabse chhota sum. Guess 2 kuch nahi kehna seekhta hai."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,3,4],"xLabel":"x","yLabel":"y","title":{"en":"Layer 1: true boxes and guesses","hi-Latn":"Layer 1: asli boxes aur guesses"}},{"type":"cells","rows":[["1.67","2.78"],["2.91","4.92"],["5.37","3.31"]],"tones":[["good",null],[null,null],[null,"good"]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"4.97","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 2: A gets guess 2 and B gets guess 1, together 3.50, the smallest sum. Changed since the last layer: 2.","hi-Latn":"Layer 2: A ko guess 2 aur B ko guess 1, milkar 3.50, sabse chhota sum. Pichhli layer se badle: 2."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,15,16],"xLabel":"x","yLabel":"y","title":{"en":"Layer 2: true boxes and guesses","hi-Latn":"Layer 2: asli boxes aur guesses"}},{"type":"cells","rows":[["2.40","1.75"],["1.75","4.78"],["5.24","2.84"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"3.50","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"2","tone":"bad"}]},{"caption":{"en":"Layer 3: A gets guess 2 and B gets guess 1, together 1.21, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 3: A ko guess 2 aur B ko guess 1, milkar 1.21, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,7,8],"xLabel":"x","yLabel":"y","title":{"en":"Layer 3: true boxes and guesses","hi-Latn":"Layer 3: asli boxes aur guesses"}},{"type":"cells","rows":[["3.09","0.66"],["0.55","4.61"],["6.15","2.26"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"1.21","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 4: A gets guess 2 and B gets guess 1, together -1.20, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 4: A ko guess 2 aur B ko guess 1, milkar -1.20, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,9,10],"xLabel":"x","yLabel":"y","title":{"en":"Layer 4: true boxes and guesses","hi-Latn":"Layer 4: asli boxes aur guesses"}},{"type":"cells","rows":[["3.68","-0.50"],["-0.70","4.61"],["7.18","1.78"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-1.20","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 5: A gets guess 2 and B gets guess 1, together -3.83, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 5: A ko guess 2 aur B ko guess 1, milkar -3.83, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,11,12],"xLabel":"x","yLabel":"y","title":{"en":"Layer 5: true boxes and guesses","hi-Latn":"Layer 5: asli boxes aur guesses"}},{"type":"cells","rows":[["4.25","-1.76"],["-2.07","4.78"],["8.11","2.99"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-3.83","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 6: A gets guess 2 and B gets guess 1, together -6.58, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 6: A ko guess 2 aur B ko guess 1, milkar -6.58, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,13,14],"xLabel":"x","yLabel":"y","title":{"en":"Layer 6: true boxes and guesses","hi-Latn":"Layer 6: asli boxes aur guesses"}},{"type":"cells","rows":[["4.91","-3.21"],["-3.37","4.95"],["8.98","4.33"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-6.58","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Layer 1: A gets guess 2 and B gets guess 1, together -2.72, the smallest sum. Guess 3 learns to say nothing.","hi-Latn":"Layer 1: A ko guess 2 aur B ko guess 1, milkar -2.72, sabse chhota sum. Guess 3 kuch nahi kehna seekhta hai."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,17,18],"xLabel":"x","yLabel":"y","title":{"en":"Layer 1: true boxes and guesses","hi-Latn":"Layer 1: asli boxes aur guesses"}},{"type":"cells","rows":[["0.80","-1.49"],["-1.23","4.08"],["4.02","0.31"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-2.72","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 2: A gets guess 2 and B gets guess 1, together -5.84, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 2: A ko guess 2 aur B ko guess 1, milkar -5.84, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,15,16],"xLabel":"x","yLabel":"y","title":{"en":"Layer 2: true boxes and guesses","hi-Latn":"Layer 2: asli boxes aur guesses"}},{"type":"cells","rows":[["1.81","-2.95"],["-2.89","4.22"],["4.23","0.27"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-5.84","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 3: A gets guess 2 and B gets guess 1, together -8.86, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 3: A ko guess 2 aur B ko guess 1, milkar -8.86, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,7,8],"xLabel":"x","yLabel":"y","title":{"en":"Layer 3: true boxes and guesses","hi-Latn":"Layer 3: asli boxes aur guesses"}},{"type":"cells","rows":[["2.70","-4.37"],["-4.48","4.25"],["5.46","0.23"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-8.86","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 4: A gets guess 2 and B gets guess 1, together -11.82, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 4: A ko guess 2 aur B ko guess 1, milkar -11.82, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,9,10],"xLabel":"x","yLabel":"y","title":{"en":"Layer 4: true boxes and guesses","hi-Latn":"Layer 4: asli boxes aur guesses"}},{"type":"cells","rows":[["3.43","-5.79"],["-6.03","4.38"],["6.74","0.30"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-11.82","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 5: A gets guess 2 and B gets guess 1, together -14.84, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 5: A ko guess 2 aur B ko guess 1, milkar -14.84, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,11,12],"xLabel":"x","yLabel":"y","title":{"en":"Layer 5: true boxes and guesses","hi-Latn":"Layer 5: asli boxes aur guesses"}},{"type":"cells","rows":[["4.09","-7.24"],["-7.60","4.64"],["7.85","1.99"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-14.84","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]},{"caption":{"en":"Layer 6: A gets guess 2 and B gets guess 1, together -17.89, the smallest sum. Changed since the last layer: 0.","hi-Latn":"Layer 6: A ko guess 2 aur B ko guess 1, milkar -17.89, sabse chhota sum. Pichhli layer se badle: 0."},"panels":[{"type":"plot","x":[0,1.02],"y":[0,1],"marks":[0,1,2,13,14],"xLabel":"x","yLabel":"y","title":{"en":"Layer 6: true boxes and guesses","hi-Latn":"Layer 6: asli boxes aur guesses"}},{"type":"cells","rows":[["4.81","-8.83"],["-9.06","4.86"],["8.84","3.69"]],"tones":[[null,"good"],["good",null],[null,null]],"rowNames":["guess 1","guess 2","guess 3"],"colNames":["A","B"],"title":{"en":"Cost of each pair","hi-Latn":"Har jodi ki cost"}}],"readouts":[{"label":"Sum","value":"-17.89","tone":"good"},{"label":{"en":"Changed","hi-Latn":"Badla"},"value":"0","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is special about the training loss of DETR and its decoder layers?",
+    "back": "Each layer pairs its own guesses with the objects one to one, by the smallest total cost of class probability, L1 and GIoU. Unpaired guesses learn \"nothing\" with a small weight. The pairs are constants for the gradient."
+  },
+  "related": [
+    "ml-one-to-one-box-assignment",
+    "ml-two-cars-one-overlap-table",
+    "ml-parking-box-three-forms",
+    "ml-keep-one-box-per-car"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har layer par naye sire se jodi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `K`, `S`, `Q`, `C`; ek line mein `a`, `b`, `g`, `v0`; har picture ke liye ek line mein `M` aur phir `M` lines mein ek class aur ek box; phir har layer, har picture aur har guess ke liye ek line mein `C + 1` scores aur box ke 4 numbers.",
+      "output_format": "Har case aur har layer ke liye: har picture ki ek line mein har object ka guess, 0 se ginkar (`-` agar koi object nahi); ek line mein badle hue objects ki ginti aur class, box aur GIoU loss; ek line mein `d_scores` ke `C + 1` sums; ek line mein `d_boxes` ke 4 sums. Aakhri layer ke baad ek line mein decoder ka loss aur `d_scores` aur `d_boxes` ki lambai. Numbers 8 decimals ke saath; `0.000001` tak ka farq chalega (jahan value 1 se badi hai wahan value ka itna hissa).",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ K ≤ 6`\n- `1 ≤ S ≤ 4`\n- `1 ≤ Q ≤ 100`\n- `0 ≤ M ≤ min(Q, 30)`\n- `1 ≤ C ≤ 10`\n- `0 ≤ a, b, g ≤ 10`, teeno 0 nahi\n- `0.01 ≤ v0 ≤ 1`\n- `-900 ≤ score ≤ 900`\n- `0 ≤ cx, cy ≤ 1` aur `0.01 ≤ w, h ≤ 1`, zyada se zyada 3 decimals\n- Jodiyon ka sabse achha chunav har doosre se `0.00001` se zyada behtar hai.\n- Ek picture mein guess ka koi edge asli box ke edge par nahi padta, aur guess ka koi box number asli box ke usi number ke barabar nahi hota, isliye har derivative maujood hai.",
+      "statement_rules": {
+        "output_when_empty": "Bina objects wali picture mein koi jodi nahi banti; uske saare guesses ka target \"kuch nahi\" hai. Agar poore batch mein koi object nahi, to D 1 hai aur dono box losses 0 hain.",
+        "ties": "Jodiyon ka sabse achha chunav ek hi hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain; jodiyan sahi honi chahiye."
+      },
+      "hints": [
+        "Hisson ko akele jaancho: 3 guesses aur 2 objects ki table par jodiyan haath se, phir losses, aur gradient ko ek ek number ko zara sa badalkar.",
+        "Jo object apna sabse sasta guess le leta hai wo doosre ko bahut mehenge par dhakel sakta hai. Objects ko ek ek karke jodo, aur pehle walon ko doosre guess par jaane do jab usse sum ghatta ho. Gradient ke liye common area aur baahar wale box ko chaar edges se likho aur dekho har edge kis box ka hai.",
+        "Ek aur object ke liye sabse sasti chain \"ye guess lo, uska maalik doosra le\" dhoondho. Ye shortest path hai; har row aur column par ek price uske kadam negative nahi hone deti. Score ka gradient weight guna (p minus target) hai, weights ke sum se bhaag. Guess ka edge common area ko tabhi hilata hai jab wo andar wala ho. Baahar wale box ko wo tabhi hilata hai jab wo baahar wala ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Objects ko alag alag guesses dene ka har tareeka aazmao, losses plain loops se nikalo, aur box ka gradient har box number ko zara sa upar neeche karke lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Objects ko ek ek karke guess do, adla badli ki sabse sasti chain par, jo rows aur columns ki prices ke saath shortest path se milti hai; losses aur unke gradients phir seedhe formula se nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Layer 1 mein guess 0 object ke saath 0.04 share karta hai, U 0.18 aur A 0.2 hai, isliye GIoU 0.1222 aur cost -0.5 + 2.5 - 0.2444 = 1.7556 hai. Guess 1 ki cost 5.4444 hai, isliye guess 0 liya. Dono probabilities 0.5 hain, jisse class loss 0.6931 aata hai. Layer 2 mein guess 1 sasta hai: ek object badla."
+            },
+            {
+              "explanation": "Picture 1 mein do objects hain: guess 0 pehle ko milta hai aur guess 1 doosre ko. Picture 2 mein koi nahi, isliye uski line ek dash hai aur uske dono guesses kuch nahi seekhte hain, weight 0.1 ke saath. Class loss 1 + 1 + 0.1 + 0.1 = 2.2 se bhaag deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein do asli boxes aur teen guesses jo har layer par khisakte hain. Daayein har object ke liye har guess ki cost, chuni hui jodiyan nishaan ke saath. Guesses ke khisakne par object ka guess badal sakta hai. Buttons badalte hain ki cost mein class kitni ginti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "DETR ke training loss aur uski decoder layers mein khaas kya hai?",
+        "back": "Har layer apne guesses ko objects ke saath ek se ek jodti hai, class probability, L1 aur GIoU ki sabse chhoti kul cost se. Bina jodi wale guesses chhote weight ke saath \"kuch nahi\" seekhte hain. Gradient ke liye jodiyan constant hain."
+      }
+    }
+  }
+}

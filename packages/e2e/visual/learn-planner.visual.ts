@@ -16,7 +16,9 @@ test.beforeAll(async ({ request }, info) => {
   token = await setupOnce(info, async () => {
     await seedPlanner(request, SITE);
     const token = (await ok(request, "post", `/practice/${SITE}/signup`, { name: "Meera Iyer", email: `meera@${SITE}.test`, password: "Practice-pass-1" }))["token"] as string;
-    const deadline = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+    // A day in India, as the planner counts: after 18:30 UTC it is tomorrow there.
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000 + 5.5 * 3_600_000).toISOString().slice(0, 10);
+    const deadline = day(90);
     const draft = { answers: { aim: "first-job", experience: "student", companies: "campus", region: "india" }, template: "campus", codeLang: "cpp", deadline, subjects: [{ subject: "dsa", level: "basics" }], dailyMinutes: 120, weekendMinutes: null, offDays: [], removed: [], onlyFits: false };
     const { id } = await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "subjects", draft }, token);
     await ok(request, "post", `/practice/${SITE}/planner`, { draft: id }, token);
@@ -28,7 +30,6 @@ test.beforeAll(async ({ request }, info) => {
     await ok(request, "post", `/practice/${SITE}/planner/plans/${plans.find((p) => p.name === "Campus placement")!.id}/open`, {}, token);
     const { tasks } = (await (await request.get(`/api/practice/${SITE}/planner/tasks`, { headers })).json()) as { tasks: { id: string }[] };
     await ok(request, "put", `/practice/${SITE}/plan/tasks/${tasks[0]!.id}`, { done: true }, token);
-    const day = (n: number) => new Date(Date.now() + n * 86_400_000 + 5.5 * 3_600_000).toISOString().slice(0, 10);
     await ok(request, "post", `/practice/${SITE}/planner/adjust`, { preview: false, span: { from: day(1), to: day(1), minutes: 0, kind: "off", reason: "Going home" }, fit: "move" }, token);
     // Another draft, for the wizard's page.
     await ok(request, "put", `/practice/${SITE}/planner/draft`, { step: "subjects", draft }, token);
@@ -37,12 +38,14 @@ test.beforeAll(async ({ request }, info) => {
 });
 
 /**
- * What the date changes, masked. A mask is as wide as its text ("Thu 24 Dec", "Fri 25 Dec"), so each day drew another
- * picture: those that end with their text are given one size first.
+ * What the date changes, masked: the days it names, and a prep's small bars, whose weeks start on Mondays. A mask is as
+ * wide as its text ("Thu 24 Dec", "Fri 25 Dec"), so each day drew another picture: those that end with their text are
+ * given one size first.
  */
 const dated = async (page: Page) => {
-  await page.addStyleTag({ content: ".lc-dayrow .ln-faint { display: inline-block; width: 5.5rem; overflow: hidden; white-space: nowrap; }" });
-  return [page.locator(".ln-dated"), page.locator(".lc-sub"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint")];
+  // Today has a line around it, a hair outside the mask over the days: around another column each morning.
+  await page.addStyleTag({ content: ".lc-dayrow .ln-faint { display: inline-block; width: 5.5rem; overflow: hidden; white-space: nowrap; } .mb-day { border-color: transparent !important; box-shadow: none !important; }" });
+  return [page.locator(".ln-dated"), page.locator(".lc-sub"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint"), page.locator(".pl-weeks")];
 };
 
 for (const theme of ["dark", "light"] as const) {
@@ -65,6 +68,8 @@ for (const theme of ["dark", "light"] as const) {
       await page.getByRole("button", { name: "Adjust" }).click();
       const adjust = page.getByRole("dialog", { name: "Adjust my prep" });
       await expect(adjust.getByText(/to a new day/)).toBeVisible();
+      // As wide whatever day it names: "Sat 28 Mar" is narrower than "Sun 29 Mar".
+      await adjust.getByText(/^Your last day/).evaluate((el) => (el.style.cssText = "display: inline-block; width: 13rem; overflow: hidden; white-space: nowrap;"));
       await expect(adjust).toHaveScreenshot(`learn-planner-adjust-${width}-${theme}.png`, { mask: [adjust.locator('input[type="date"]'), adjust.getByText(/^Your last day/)] });
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "History" }).click();

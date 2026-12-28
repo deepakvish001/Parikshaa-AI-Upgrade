@@ -1,0 +1,854 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-visitor-vehicle-pass",
+  "version": 1,
+  "title": "A gate pass for a visitor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "html",
+      "forms"
+    ],
+    "patterns": [
+      "pattern-with-a-tied-hint"
+    ],
+    "extra": [
+      "validation",
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a pattern on a field with a hint tied to it is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w0",
+      "module": "Rules of a form without a script",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are three separate jobs: the shape of the value, the words in the browser's message, and the hint under the field. Each has its own attribute on the `<input>`.",
+    "Write the shape part by part, from left to right. In a `pattern`, `[A-F]` is one letter, `[0-9]{3,4}` is 3 or 4 digits, and the whole value must fit. An empty field is not tested.",
+    "`title` holds the words for the message. The hint is an element with an `id`, outside the label, and `aria-describedby` on the field holds that `id`. Only Desk code is `required`."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        }
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "gate.js",
+        "content": {
+          "$file": "start/gate.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "index.html",
+      "content": {
+        "$file": "reference/index.html"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "hint-not-tied",
+      "why": "The hints stand under the fields, but nothing ties them, so a screen reader does not read them with the field.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/hint-not-tied/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehicle-forced",
+      "why": "Vehicle number is required too, so a visitor on foot gets no pass.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/vehicle-forced/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-letters-only",
+      "why": "The third part takes exactly 2 letters, so a right number with 1 or 3 letters is refused.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/two-letters-only/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-or-more",
+      "why": "The digits are written {3,}, which means 3 or more, so C-12045 goes through.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/three-or-more/index.html"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "desk-shape",
+      "hidden": false,
+      "title": {
+        "en": "C-1204 is right, C1204 is not",
+        "hg": "C-1204 sahi hai, C1204 nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "C-1204",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "C-1204 is a right value, but the browser refuses it.",
+            "hg": "C-1204 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "C1204",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "C1204 should be refused, but the browser accepts it.",
+            "hg": "C1204 rukna chahiye, par browser use maan raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehicle-shape",
+      "hidden": false,
+      "title": {
+        "en": "KA 05 MN 1234 is right, KA05MN1234 is not",
+        "hg": "KA 05 MN 1234 sahi hai, KA05MN1234 nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "KA 05 MN 1234",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "KA 05 MN 1234 is a right value, but the browser refuses it.",
+            "hg": "KA 05 MN 1234 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "KA05MN1234",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "KA05MN1234 should be refused, but the browser accepts it.",
+            "hg": "KA05MN1234 rukna chahiye, par browser use maan raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "hidden": false,
+      "title": {
+        "en": "The messages and the hints that stay",
+        "hg": "Message ke shabd aur tike rehne wale hints"
+      },
+      "steps": [
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Desk code"
+          },
+          "name": "title",
+          "is": "One letter from A to F, a hyphen, 3 or 4 digits",
+          "say": {
+            "en": "The browser's message for Desk code must also say \"One letter from A to F, a hyphen, 3 or 4 digits\".",
+            "hg": "Desk code ke liye browser ke message me \"One letter from A to F, a hyphen, 3 or 4 digits\" bhi hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "name": "title",
+          "is": "Like KA 05 MN 1234, in capital letters with spaces",
+          "say": {
+            "en": "The browser's message for Vehicle number must also say \"Like KA 05 MN 1234, in capital letters with spaces\".",
+            "hg": "Vehicle number ke liye browser ke message me \"Like KA 05 MN 1234, in capital letters with spaces\" bhi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#desk-hint"
+          },
+          "is": "Example: C-1204"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#vehicle-hint"
+          },
+          "is": "Example: KA 05 MN 1234. Leave it empty if you come on foot."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"][aria-describedby~=\"desk-hint\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "A screen reader does not read desk-hint together with Desk code. Tie the two.",
+            "hg": "Screen reader desk-hint ko Desk code ke saath nahi padhta. Dono ko jodo."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"][aria-describedby~=\"vehicle-hint\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "A screen reader does not read vehicle-hint together with Vehicle number. Tie the two.",
+            "hg": "Screen reader vehicle-hint ko Vehicle number ke saath nahi padhta. Dono ko jodo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "printed",
+      "hidden": false,
+      "title": {
+        "en": "The pass is printed",
+        "hg": "Pass print hota hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Visitor name"
+          },
+          "text": "Farah Naqvi",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "C-1204",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "KA 05 MN 1234",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Print the pass"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pass-name"
+          },
+          "is": "Farah Naqvi"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pass-desk"
+          },
+          "is": "C-1204"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pass-vehicle"
+          },
+          "is": "KA 05 MN 1234"
+        }
+      ]
+    },
+    {
+      "id": "on-foot",
+      "hidden": true,
+      "title": {
+        "en": "No desk code, then a visitor on foot",
+        "hg": "Pehle bina desk code, phir paidal aaya visitor"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Visitor name"
+          },
+          "text": "Joseph",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Print the pass"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pass-desk"
+          },
+          "is": "not printed",
+          "say": {
+            "en": "This pass should not be printed.",
+            "hg": "Ye pass print nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Desk code"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "F-301",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Desk code"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pass-name"
+          },
+          "is": "Joseph",
+          "say": {
+            "en": "A visitor on foot leaves Vehicle number empty and should still get a pass.",
+            "hg": "Paidal aane wala Vehicle number khaali chhodta hai, use phir bhi pass milna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pass-desk"
+          },
+          "is": "F-301"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pass-vehicle"
+          },
+          "is": "On foot"
+        }
+      ]
+    },
+    {
+      "id": "desk-edges",
+      "hidden": true,
+      "title": {
+        "en": "Other desk codes, right and wrong",
+        "hg": "Doosre desk codes, sahi aur galat"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "A-100",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "A-100 is a right value, but the browser refuses it.",
+            "hg": "A-100 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "F-9999",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "F-9999 is a right value, but the browser refuses it.",
+            "hg": "F-9999 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "G-301",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "G-301 should be refused, but the browser accepts it.",
+            "hg": "G-301 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "c-1204",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "c-1204 should be refused, but the browser accepts it.",
+            "hg": "c-1204 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "C-12",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "C-12 should be refused, but the browser accepts it.",
+            "hg": "C-12 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "C-12045",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "C-12045 should be refused, but the browser accepts it.",
+            "hg": "C-12045 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "CC-1204",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "CC-1204 should be refused, but the browser accepts it.",
+            "hg": "CC-1204 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "C-1204 B",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"desk\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "C-1204 B should be refused, but the browser accepts it.",
+            "hg": "C-1204 B rukna chahiye, par browser use maan raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehicle-edges",
+      "hidden": true,
+      "title": {
+        "en": "Other vehicle numbers, right and wrong",
+        "hg": "Doosre vehicle numbers, sahi aur galat"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "MH 12 A 7788",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "MH 12 A 7788 is a right value, but the browser refuses it.",
+            "hg": "MH 12 A 7788 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "DL 08 CAB 4321",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "DL 08 CAB 4321 is a right value, but the browser refuses it.",
+            "hg": "DL 08 CAB 4321 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "TN 9 B 1234",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "TN 9 B 1234 should be refused, but the browser accepts it.",
+            "hg": "TN 9 B 1234 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "ka 05 mn 1234",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "ka 05 mn 1234 should be refused, but the browser accepts it.",
+            "hg": "ka 05 mn 1234 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "KA 05 MNOP 1234",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "KA 05 MNOP 1234 should be refused, but the browser accepts it.",
+            "hg": "KA 05 MNOP 1234 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "KA 05 MN 12345",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "KA 05 MN 12345 should be refused, but the browser accepts it.",
+            "hg": "KA 05 MN 12345 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "KA  05 MN 1234",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "KA  05 MN 1234 should be refused, but the browser accepts it.",
+            "hg": "KA  05 MN 1234 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "My KA 05 MN 1234",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"vehicle\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "My KA 05 MN 1234 should be refused, but the browser accepts it.",
+            "hg": "My KA 05 MN 1234 rukna chahiye, par browser use maan raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hint-stays",
+      "hidden": true,
+      "title": {
+        "en": "The hint is still seen while someone types, on a phone too",
+        "hg": "Type karte waqt bhi hint dikhta hai, phone par bhi"
+      },
+      "width": 360,
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Desk code"
+          },
+          "text": "D-55",
+          "clear": true
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#desk-hint"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "UP 32",
+          "clear": true
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#vehicle-hint"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "label #desk-hint, label #vehicle-hint"
+          },
+          "is": 0,
+          "say": {
+            "en": "The hint must stand outside the label.",
+            "hg": "Hint label ke bahar hona chahiye."
+          }
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels"
+        },
+        {
+          "expect": "a11y",
+          "rule": "ids"
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Does `pattern` test an empty field? And part of a value?",
+    "back": "An empty field passes: use `required` for that. The whole value must fit, not a part of it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Visitor ke liye gate pass",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen alag kaam hain: value ki shape, browser ke message ke shabd, aur field ke neeche ka hint. Har kaam ka `<input>` par apna attribute hai.",
+        "Shape ko left se right, hissa-hissa likho. `pattern` me `[A-F]` ek letter hai, `[0-9]{3,4}` 3 ya 4 digits hain, aur poori value ko fit hona hota hai. Khaali field jaancha nahi jaata.",
+        "Message ke shabd `title` me rehte hain. Hint label ke bahar ek element hai jiski apni `id` hai, aur field par `aria-describedby` me wahi `id` aati hai. Sirf Desk code `required` hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Kya `pattern` khaali field ko jaanchta hai? Aur value ke ek hisse ko?",
+        "back": "Khaali field pass ho jaata hai: uske liye `required` lo. Poori value ko fit hona hota hai, ek hisse ko nahi."
+      }
+    }
+  }
+}

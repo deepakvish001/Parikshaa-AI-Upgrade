@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileQuestion, PencilLine } from "lucide-react";
 import { Seg } from "@parikshaa/brand/kit";
@@ -28,6 +28,17 @@ import { Banner, EmptyState, SkeletonRows } from "./kit.tsx";
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
+
+const ScenePreview = lazy(() => import("./ScenePreview.tsx"));
+
+/** A problem's interactive picture (`visuals`, kind `scene`), with its alt text in `language`; null without one. */
+export function sceneOf(item: unknown, language: string): { readonly doc: unknown; readonly alt: string } | null {
+  const visuals = (of: unknown): Record<string, unknown>[] => (isObject(of) && Array.isArray(of.visuals) ? of.visuals.filter(isObject) : []);
+  const scene = visuals(item).find((v) => v.kind === "scene");
+  if (scene === undefined) return null;
+  const over = isObject(item) && isObject(item.translations) ? visuals(item.translations[language]).find((v) => v.id === scene.id) : undefined;
+  return { doc: scene.data, alt: text(over?.alt) || text(scene.alt) };
+}
 
 /**
  * An item's texts in one language as Markdown for its preview: its own (`text_language`), or its translation laid over
@@ -139,6 +150,7 @@ export function ContentItem({
   const own = d.languages[0] ?? "en";
   const other = own === HINGLISH ? "en" : HINGLISH;
   const shown = language ?? own;
+  const scene = sceneOf(d.item, shown);
   const live = d.publishedVersion !== null && d.publishedVersion === d.version && d.publishedHash === d.hash;
   const later = NOT_ON_LEARN[d.type];
   const newer = d.report !== null && d.report.uploadId !== d.uploadId ? d.report : null;
@@ -250,6 +262,11 @@ export function ContentItem({
       <div className="content-preview" data-content lang={shown} tabIndex={0} role="region" aria-label={`Preview, ${LANGUAGE_NAMES[shown] ?? shown}`}>
         <Markdown source={previewOf(d.item, shown)} headingBase={3} />
       </div>
+      {scene === null ? null : (
+        <Suspense fallback={<SkeletonRows rows={3} />}>
+          <ScenePreview doc={scene.doc} alt={scene.alt} lang={shown} />
+        </Suspense>
+      )}
 
       <div className="bar">
         <strong>Last check</strong>

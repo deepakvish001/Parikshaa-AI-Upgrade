@@ -35,6 +35,7 @@ interface Job {
   "timeout-minutes"?: number;
   needs?: string[];
   if?: string;
+  strategy?: { "fail-fast"?: boolean; matrix: Record<string, string[]> };
   services?: Record<string, { image: string; ports?: string[]; env?: Record<string, string> }>;
   steps: Step[];
 }
@@ -90,13 +91,22 @@ describe("ci.yml: e2e in two halves", () => {
     }
   });
 
-  it("installs three browsers for Playwright and only Chromium for the rest", () => {
-    expect(browsersOf(browsers)).toEqual(["chromium", "firefox", "webkit"]);
+  it("gives each of the three browsers a machine of its own, with that browser alone, and only Chromium to the rest", () => {
+    // One browser's failure says nothing of the others: each runs to its end.
+    expect(browsers.strategy).toEqual({ "fail-fast": false, matrix: { browser: ["chromium", "firefox", "webkit"] } });
+    expect(setupStep(browsers)?.with?.["browsers"]).toBe("${{ matrix.browser }}");
     expect(browsersOf(ops)).toEqual(["chromium"]);
   });
 
   it("runs Playwright in one half and visual, perf, chaos, load, the drill and the RDS import in the other", () => {
-    expect(commands(browsers)).toEqual(["npx playwright test"]);
+    const [judge, playwright, ...more] = browsers.steps.filter((s) => s.run !== undefined);
+    expect(more).toEqual([]);
+    expect(playwright).toMatchObject({ run: 'npx playwright test --project="$BROWSER"', env: { BROWSER: "${{ matrix.browser }}" } });
+    expect(playwright?.if).toBeUndefined();
+    // The web judge takes the program production has, and the run stops if it is not there.
+    expect(judge?.if).toBe("matrix.browser == 'chromium'");
+    expect(judge?.run).toContain('test -x "$shell"');
+    expect(judge?.run).toContain('echo "CHROMIUM_PATH=$shell" >>"$GITHUB_ENV"');
     const opsRuns = commands(ops);
     const order = [
       "npm run visual -w @parikshaa/e2e",
@@ -113,13 +123,13 @@ describe("ci.yml: e2e in two halves", () => {
     expect(opsRuns.some((c) => c.includes("playwright test"))).toBe(false);
   });
 
-  it("uploads each half's report under its own name, only on failure", () => {
+  it("uploads each half's report under its own name, a browser's also when it was cut off, only then", () => {
     const uploads = [browsers, ops].map((j) => j.steps.filter((s) => s.uses === "actions/upload-artifact@v7"));
     expect(uploads.map((u) => u.length)).toEqual([1, 1]);
     const [b, o] = uploads.map((u) => u[0]);
-    expect(b?.with?.["name"]).toBe("playwright-report");
+    expect(b?.with?.["name"]).toBe("playwright-report-${{ matrix.browser }}");
     expect(o?.with?.["name"]).toBe("e2e-ops-report");
-    expect([b?.if, o?.if]).toEqual(["failure()", "failure()"]);
+    expect([b?.if, o?.if]).toEqual(["failure() || cancelled()", "failure()"]);
     expect(String(b?.with?.["path"])).toContain("packages/e2e/playwright-report");
     expect(String(o?.with?.["path"])).toContain("packages/e2e/visual-report");
   });
@@ -658,7 +668,7 @@ describe("staging-admin.yml: Learn's commands", () => {
   const inputs = (admin.on["workflow_dispatch"] as { inputs: Record<string, { options?: string[]; default?: unknown }> }).inputs;
   /** The step's own script up to where it would reach the machine, printing the command it made. */
   const made = (env: Record<string, string>) =>
-    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", DRY_RUN: "true", ...env } });
+    spawnSync("bash", ["-c", `${run!.run!.split("install -m 700")[0]}\necho "$cli$script"`], { encoding: "utf8", env: { PATH: process.env["PATH"], VM_USER: "ubuntu", VM_HOST: "vm.test", SITE: "demo", DRY_RUN: "true", ...env } });
   const COMMANDS = {
     "landing-on": "learn-landing-cli.js --site 'demo' --on",
     "landing-off": "learn-landing-cli.js --site 'demo' --off",
@@ -666,6 +676,8 @@ describe("staging-admin.yml: Learn's commands", () => {
     "close-for-review": "learn-review-cli.js --site 'demo' --close",
     "streak-backfill": "learn-streak-cli.js backfill --site 'demo'",
     "potd-fill": "learn-potd-cli.js --site 'demo'",
+    "web-judge-on": "web-judge-vm.sh on",
+    "web-judge-off": "web-judge-vm.sh off",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {
@@ -681,8 +693,15 @@ describe("staging-admin.yml: Learn's commands", () => {
     expect(made({ COMMAND, DRY_RUN: "maybe" }).status).toBe(1);
   });
 
+  it("shows the web judge's state with the box ticked or not, and runs its script on staging's machine, not in the API's container", () => {
+    for (const DRY_RUN of ["true", "false"]) expect(made({ COMMAND: "web-judge-status", DRY_RUN }).stdout.trim()).toBe("web-judge-vm.sh status");
+    const shell = run!.run!;
+    expect(shell).toContain("sudo ./scripts/$script </dev/null");
+    expect(admin.jobs["run"]).toMatchObject({ environment: "staging" });
+  });
+
   it("refuses a command that has no dry run while the box is ticked, and says why", () => {
-    const others = inputs["command"]!.options!.filter((c) => !(c in COMMANDS));
+    const others = inputs["command"]!.options!.filter((c) => !(c in COMMANDS) && c !== "web-judge-status");
     expect(others).toEqual(["pack-hide", "pack-show", "contest-seed", "confirm-email"]);
     for (const COMMAND of others) {
       const ticked = made({ COMMAND, PACK: "cs-fundamentals", LEARNER_EMAIL: "asha@example.com" });

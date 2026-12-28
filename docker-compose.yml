@@ -118,6 +118,11 @@ services:
       JUDGE0_URL: ${JUDGE0_URL:-}
       JUDGE0_TOKEN: ${JUDGE0_TOKEN:-}
       RUNNER_TOKEN: ${RUNNER_TOKEN:?set RUNNER_TOKEN (32+ characters)}
+      # Optional: Code Studio's web judge (the webjudge service below, WEB_JUDGE=on in setup-server.sh). Unset: web
+      # projects run in the learner's browser only, and Submit says the judge is not there.
+      WEB_RUNNER_URL: ${WEB_RUNNER_URL:-}
+      # Optional: a domain of its own for Code Studio's preview, e.g. https://preview.example.in (docs/learn/WEB-STUDIO.md).
+      STUDIO_PREVIEW_ORIGIN: ${STUDIO_PREVIEW_ORIGIN:-}
       # The judge's queue in front of the runner. JUDGE_CONCURRENCY: programs sent to it
       # at once; set it to the runner's slots, which are the machine's CPUs (8 when unset,
       # more than a small VM's runner has: the rest then wait inside the runner, where
@@ -141,7 +146,7 @@ services:
       # Behind a reverse proxy on the same machine, publish on 127.0.0.1:3000 only
       # (setup-server.sh does): Docker's published ports go around ufw.
       - "${API_ADDRESS:-3000}:3000"
-    networks: [default, sandbox]
+    networks: [default, sandbox, websandbox]
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -186,6 +191,30 @@ services:
     # sets RUNNER_CPUS to all of a machine with fewer than four.
     cpus: ${RUNNER_CPUS:-4}
 
+  # Judges Code Studio's web projects in headless Chromium. Off unless asked for: `--profile webjudge`, which
+  # setup-server.sh adds when WEB_JUDGE=on. The same sandbox as the runner above (see its notes on SYS_ADMIN, which is
+  # gVisor's own, and on exec), on an internal network of its own, so neither judge can reach the other.
+  webjudge:
+    profiles: [webjudge]
+    build:
+      context: .
+      dockerfile: Dockerfile.webjudge
+    runtime: runsc
+    restart: unless-stopped
+    cap_add: [SYS_ADMIN]
+    environment:
+      RUNNER_ISOLATION: gvisor
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?set RUNNER_TOKEN (32+ characters)}
+      # Browsers at once: one unless set, each with up to about 500 MB.
+      RUNNER_SLOTS: ${WEB_JUDGE_SLOTS:-1}
+    networks: [websandbox]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777,exec
+    mem_limit: ${WEB_JUDGE_MEMORY:-1g}
+    pids_limit: 512
+    cpus: 1
+
 volumes:
   parikshaa-data:
 
@@ -193,4 +222,7 @@ networks:
   default: {}
   # Internal: no gateway, so nothing on it can reach the internet.
   sandbox:
+    internal: true
+  # The web judge's, as closed as the runner's.
+  websandbox:
     internal: true

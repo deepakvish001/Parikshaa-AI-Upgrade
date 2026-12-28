@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-copied-reviews-by-pieces",
+  "version": 1,
+  "title": "Reviews copied with small changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "text",
+      "hashing"
+    ],
+    "patterns": [
+      "shingling",
+      "min-hash"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of comparing texts by their short pieces and by the smallest hash values (Broder's MinHash).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Counting words",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `k`, `m`, `p` and `need`. The next line has the `m` values of `a`, the next one the `m` values of `b`. Then come `n` lines, one review each: small English letters with single spaces between words.",
+  "output_format": "For every case first the number of pairs, then one line a pair: `i`, `j`, the estimate and `J`, the last two with 6 decimals. A difference up to `0.000002` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 200`\n- `1 ≤ k ≤ 8`\n- `1 ≤ need ≤ m ≤ 128`\n- `257 ≤ p ≤ 2147483647`, `p` is prime\n- `1 ≤ a[i] < p, 0 ≤ b[i] < p`\n- all reviews of a test together have at most `400000` characters, none is empty",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 257,
+      "max": 2147483647
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 128
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pair agrees often enough, return an empty list; the program prints 0.",
+    "ties": "Pairs go by i, then by j.",
+    "floating": "Numbers are compared with a tolerance of 0.000002."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remainder-after-smallest.py"
+      },
+      "expect": "WA",
+      "why": "Finds the smallest a*x + b first and takes the remainder afterwards, which picks another piece as soon as values wrap around p."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-repeated-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Uses the number of places in the review instead of the number of different pieces, so repeated pieces make the union too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-short-reviews.py"
+      },
+      "expect": "WA",
+      "why": "Treats a review shorter than k as having no pieces, so two equal short reviews are never reported."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-loops.py"
+      },
+      "expect": "TLE",
+      "why": "Right answers, but it works out every hash of every piece one by one in plain Python, tens of millions of steps in the largest test."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 4 2147483647 2\n7 90 411 1100\n5 1000 20 3\ngood chai\ngood chaat\ncold lassi\n",
+          "expected": "1\n0 1 1.000000 0.666667\n",
+          "explanation": "Reviews 0 and 1 share 6 of their 9 different pieces, so `J` = 6/9. Their signatures agree in 4 of 4 entries. Review 2 agrees with neither."
+        },
+        {
+          "input": "1\n2 2 3 2147483647 3\n12 500 77\n0 9 400\ntea\nmilk\n",
+          "expected": "0\n",
+          "explanation": "The pieces te, ea and mi, il, lk have nothing in common, so no entry agrees and no pair is reported."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2 257 1\n5 9\n0 1\nchai\n",
+          "note": "one review: no pair"
+        },
+        {
+          "input": "1\n2 1 1 257 1\n3\n4\na\na\n",
+          "note": "two equal reviews of one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 8 3 2147483647 3\n2147483646 1 99999\n2147483646 0 7\nok\nok\nokay\n",
+          "note": "two equal reviews shorter than k"
+        },
+        {
+          "input": "1\n3 4 2 1009 1\n1008 17\n1008 3\nchai\nchaii\nchai\n",
+          "note": "reviews exactly k long and one letter longer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 4 1009 1\n5 77 900 1000\n1 2 3 4\naaaaaaaaaa\naaa\naaab\n",
+          "note": "one piece repeated many times"
+        },
+        {
+          "input": "1\n2 2 4 65537 4\n40000 5 777 65536\n3 60000 12 0\nababa\nbabab\n",
+          "note": "same pieces in another order"
+        },
+        {
+          "input": "1\n4 3 5 257 1\n200 100 50 25 12\n1 2 3 4 5\nthe dal is good\nthe dal was good\nour rice is cold\ndal\n",
+          "note": "small p: different pieces may get the same number"
+        },
+        {
+          "input": "1\n3 5 6 2147483647 2\n2147483646 2147483645 2147483000 2000000000 1999999999 1234567890\n2147483646 0 5 2147483646 1000000000 987654321\npaneer was fresh today\npaneer was fresh again\npaneer is fresh today\n",
+          "note": "numbers close to the largest p"
+        },
+        {
+          "input": "1\n3 2 4 1000003 1\n11 222 3333 44444\n0 0 0 0\na b c\nabc\nab c\n",
+          "note": "spaces are characters too"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          10,
+          "repeat"
+        ],
+        [
+          13,
+          40,
+          7,
+          5,
+          "short"
+        ],
+        [
+          14,
+          30,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          6,
+          20,
+          "repeat"
+        ],
+        [
+          16,
+          40,
+          8,
+          6,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          2600,
+          "wide"
+        ],
+        [
+          22,
+          4,
+          100,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          60,
+          30,
+          "repeat"
+        ],
+        [
+          32,
+          40,
+          60,
+          6,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the pieces of \"mast\" for `k` = 2 and for `k` = 6. Which data type throws repeats away for you?",
+    "For one review, line up its piece numbers as a column and `a` as a row: one table holds every hash of every piece, and the smallest value of each column is the signature.",
+    "Take the remainder in every cell before looking for the smallest. Then compare the signature table with itself to count equal entries of all pairs, and work out `J` only for the pairs you report."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L · m + n^2 · (m + L / n))",
+      "space": "O(L + n · m)",
+      "summary": "Follow the definition with plain loops: hash every piece with every pair of numbers, then compare all pairs of signatures entry by entry."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L · m + n^2 · m)",
+      "space": "O(L + n^2 · m)",
+      "summary": "Build each signature as column minima of one hash table, compare all signatures at once, and measure the true likeness only for reported pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two short reviews cut into 3-letter pieces, one row a piece. At each step a new rule gives every piece a number and the smallest number of each review lights up. A plot shows the share of agreeing steps settling near the true likeness.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[{"type":"segments","pairs":[[0,0.4,21,0.4]],"tone":"second","dashed":true},{"type":"dots","points":[[1,1]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,0.5]],"tone":"main"},{"type":"dots","points":[[2,0.5]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667]],"tone":"main"},{"type":"dots","points":[[3,0.6667]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5]],"tone":"main"},{"type":"dots","points":[[4,0.5]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6]],"tone":"main"},{"type":"dots","points":[[5,0.6]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667]],"tone":"main"},{"type":"dots","points":[[6,0.6667]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714]],"tone":"main"},{"type":"dots","points":[[7,0.5714]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5]],"tone":"main"},{"type":"dots","points":[[8,0.5]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556]],"tone":"main"},{"type":"dots","points":[[9,0.5556]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5]],"tone":"main"},{"type":"dots","points":[[10,0.5]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455]],"tone":"main"},{"type":"dots","points":[[11,0.5455]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5]],"tone":"main"},{"type":"dots","points":[[12,0.5]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5],[13,0.4615]],"tone":"main"},{"type":"dots","points":[[13,0.4615]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5],[13,0.4615],[14,0.5]],"tone":"main"},{"type":"dots","points":[[14,0.5]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5],[13,0.4615],[14,0.5],[15,0.4667]],"tone":"main"},{"type":"dots","points":[[15,0.4667]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5],[13,0.4615],[14,0.5],[15,0.4667],[16,0.4375]],"tone":"main"},{"type":"dots","points":[[16,0.4375]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5],[13,0.4615],[14,0.5],[15,0.4667],[16,0.4375],[17,0.4118]],"tone":"main"},{"type":"dots","points":[[17,0.4118]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5],[13,0.4615],[14,0.5],[15,0.4667],[16,0.4375],[17,0.4118],[18,0.3889]],"tone":"main"},{"type":"dots","points":[[18,0.3889]],"tone":"bad","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5],[13,0.4615],[14,0.5],[15,0.4667],[16,0.4375],[17,0.4118],[18,0.3889],[19,0.4211]],"tone":"main"},{"type":"dots","points":[[19,0.4211]],"tone":"good","big":true},{"type":"line","points":[[1,1],[2,0.5],[3,0.6667],[4,0.5],[5,0.6],[6,0.6667],[7,0.5714],[8,0.5],[9,0.5556],[10,0.5],[11,0.5455],[12,0.5],[13,0.4615],[14,0.5],[15,0.4667],[16,0.4375],[17,0.4118],[18,0.3889],[19,0.4211],[20,0.4]],"tone":"main"},{"type":"dots","points":[[20,0.4]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Rule 1: both reviews have smallest number 2, from a shared piece. 1 of 1 rules agree.","hi-Latn":"Rule 1: dono reviews ki sabse chhoti value 2 hai, saanjhe piece se. 1 mein se 1 rule barabar."},"panels":[{"type":"cells","rows":[["nic",444,444],["ice",96,96],["ce_",2,2],["e_d",108,108],["_do",452,null],["dos",260,null],["osa",132,null],["_da",null,182],["dah",null,392],["ahi",null,42]],"tones":[["main",null,null],["main",null,null],["main","good","good"],["main",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 1","hi-Latn":"Rule 1 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,1],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"1.00","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 2: the smallest numbers are 158 and 79, so it does not agree. 1 of 2 rules agree.","hi-Latn":"Rule 2: sabse chhoti values 158 aur 79 hain, isliye barabar nahi. 2 mein se 1 rule barabar."},"panels":[{"type":"cells","rows":[["nic",199,199],["ice",326,326],["ce_",432,432],["e_d",270,270],["_do",328,null],["dos",226,null],["osa",158,null],["_da",null,91],["dah",null,109],["ahi",null,79]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,"bad"]],"title":{"en":"Numbers of the pieces under rule 2","hi-Latn":"Rule 2 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,2,3],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.50","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 3: both reviews have smallest number 21, from a shared piece. 2 of 3 rules agree.","hi-Latn":"Rule 3: dono reviews ki sabse chhoti value 21 hai, saanjhe piece se. 3 mein se 2 rules barabar."},"panels":[{"type":"cells","rows":[["nic",21,21],["ice",332,332],["ce_",69,69],["e_d",132,132],["_do",54,null],["dos",260,null],["osa",231,null],["_da",null,63],["dah",null,56],["ahi",null,234]],"tones":[["main","good","good"],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 3","hi-Latn":"Rule 3 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,4,5],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.67","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 4: the smallest numbers are 88 and 57, so it does not agree. 2 of 4 rules agree.","hi-Latn":"Rule 4: sabse chhoti values 88 aur 57 hain, isliye barabar nahi. 4 mein se 2 rules barabar."},"panels":[{"type":"cells","rows":[["nic",262,262],["ice",375,375],["ce_",265,265],["e_d",113,113],["_do",420,null],["dos",121,null],["osa",88,null],["_da",null,327],["dah",null,233],["ahi",null,57]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,"bad"]],"title":{"en":"Numbers of the pieces under rule 4","hi-Latn":"Rule 4 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,6,7],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.50","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 5: both reviews have smallest number 19, from a shared piece. 3 of 5 rules agree.","hi-Latn":"Rule 5: dono reviews ki sabse chhoti value 19 hai, saanjhe piece se. 5 mein se 3 rules barabar."},"panels":[{"type":"cells","rows":[["nic",391,391],["ice",77,77],["ce_",365,365],["e_d",19,19],["_do",186,null],["dos",116,null],["osa",402,null],["_da",null,493],["dah",null,476],["ahi",null,338]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main","good","good"],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 5","hi-Latn":"Rule 5 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,8,9],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.60","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 6: both reviews have smallest number 13, from a shared piece. 4 of 6 rules agree.","hi-Latn":"Rule 6: dono reviews ki sabse chhoti value 13 hai, saanjhe piece se. 6 mein se 4 rules barabar."},"panels":[{"type":"cells","rows":[["nic",123,123],["ice",138,138],["ce_",13,13],["e_d",430,430],["_do",484,null],["dos",303,null],["osa",16,null],["_da",null,401],["dah",null,22],["ahi",null,321]],"tones":[["main",null,null],["main",null,null],["main","good","good"],["main",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 6","hi-Latn":"Rule 6 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,10,11],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.67","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 7: the smallest numbers are 86 and 68, so it does not agree. 4 of 7 rules agree.","hi-Latn":"Rule 7: sabse chhoti values 86 aur 68 hain, isliye barabar nahi. 7 mein se 4 rules barabar."},"panels":[{"type":"cells","rows":[["nic",106,106],["ice",86,86],["ce_",419,419],["e_d",362,362],["_do",290,null],["dos",365,null],["osa",415,null],["_da",null,68],["dah",null,407],["ahi",null,341]],"tones":[["main",null,null],["main","bad",null],["main",null,null],["main",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,"bad"],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 7","hi-Latn":"Rule 7 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,12,13],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.57","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 8: the smallest numbers are 63 and 50, so it does not agree. 4 of 8 rules agree.","hi-Latn":"Rule 8: sabse chhoti values 63 aur 50 hain, isliye barabar nahi. 8 mein se 4 rules barabar."},"panels":[{"type":"cells","rows":[["nic",277,277],["ice",105,105],["ce_",374,374],["e_d",283,283],["_do",63,null],["dos",209,null],["osa",140,null],["_da",null,50],["dah",null,171],["ahi",null,302]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,"bad"],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 8","hi-Latn":"Rule 8 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,14,15],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.50","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 9: both reviews have smallest number 27, from a shared piece. 5 of 9 rules agree.","hi-Latn":"Rule 9: dono reviews ki sabse chhoti value 27 hai, saanjhe piece se. 9 mein se 5 rules barabar."},"panels":[{"type":"cells","rows":[["nic",225,225],["ice",252,252],["ce_",27,27],["e_d",79,79],["_do",276,null],["dos",50,null],["osa",232,null],["_da",null,426],["dah",null,143],["ahi",null,282]],"tones":[["main",null,null],["main",null,null],["main","good","good"],["main",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 9","hi-Latn":"Rule 9 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,16,17],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.56","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 10: the smallest numbers are 122 and 225, so it does not agree. 5 of 10 rules agree.","hi-Latn":"Rule 10: sabse chhoti values 122 aur 225 hain, isliye barabar nahi. 10 mein se 5 rules barabar."},"panels":[{"type":"cells","rows":[["nic",225,225],["ice",398,398],["ce_",287,287],["e_d",306,306],["_do",330,null],["dos",305,null],["osa",122,null],["_da",null,404],["dah",null,291],["ahi",null,313]],"tones":[["main",null,"bad"],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 10","hi-Latn":"Rule 10 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,18,19],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.50","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 11: both reviews have smallest number 12, from a shared piece. 6 of 11 rules agree.","hi-Latn":"Rule 11: dono reviews ki sabse chhoti value 12 hai, saanjhe piece se. 11 mein se 6 rules barabar."},"panels":[{"type":"cells","rows":[["nic",36,36],["ice",225,225],["ce_",147,147],["e_d",12,12],["_do",393,null],["dos",308,null],["osa",85,null],["_da",null,445],["dah",null,460],["ahi",null,435]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main","good","good"],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 11","hi-Latn":"Rule 11 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,20,21],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.55","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 12: the smallest numbers are 12 and 159, so it does not agree. 6 of 12 rules agree.","hi-Latn":"Rule 12: sabse chhoti values 12 aur 159 hain, isliye barabar nahi. 12 mein se 6 rules barabar."},"panels":[{"type":"cells","rows":[["nic",471,471],["ice",228,228],["ce_",257,257],["e_d",288,288],["_do",12,null],["dos",50,null],["osa",408,null],["_da",null,159],["dah",null,211],["ahi",null,457]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,"bad"],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 12","hi-Latn":"Rule 12 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,22,23],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.50","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 13: the smallest numbers are 3 and 70, so it does not agree. 6 of 13 rules agree.","hi-Latn":"Rule 13: sabse chhoti values 3 aur 70 hain, isliye barabar nahi. 13 mein se 6 rules barabar."},"panels":[{"type":"cells","rows":[["nic",303,303],["ice",429,429],["ce_",377,377],["e_d",287,287],["_do",42,null],["dos",318,null],["osa",3,null],["_da",null,243],["dah",null,253],["ahi",null,70]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,"bad"]],"title":{"en":"Numbers of the pieces under rule 13","hi-Latn":"Rule 13 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,24,25],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.46","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 14: both reviews have smallest number 28, from a shared piece. 7 of 14 rules agree.","hi-Latn":"Rule 14: dono reviews ki sabse chhoti value 28 hai, saanjhe piece se. 14 mein se 7 rules barabar."},"panels":[{"type":"cells","rows":[["nic",136,136],["ice",28,28],["ce_",429,429],["e_d",221,221],["_do",431,null],["dos",337,null],["osa",108,null],["_da",null,330],["dah",null,464],["ahi",null,407]],"tones":[["main",null,null],["main","good","good"],["main",null,null],["main",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 14","hi-Latn":"Rule 14 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,26,27],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.50","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 15: the smallest numbers are 14 and 38, so it does not agree. 7 of 15 rules agree.","hi-Latn":"Rule 15: sabse chhoti values 14 aur 38 hain, isliye barabar nahi. 15 mein se 7 rules barabar."},"panels":[{"type":"cells","rows":[["nic",365,365],["ice",211,211],["ce_",330,330],["e_d",440,440],["_do",185,null],["dos",14,null],["osa",399,null],["_da",null,272],["dah",null,38],["ahi",null,428]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,"bad"],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 15","hi-Latn":"Rule 15 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,28,29],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.47","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 16: the smallest numbers are 189 and 34, so it does not agree. 7 of 16 rules agree.","hi-Latn":"Rule 16: sabse chhoti values 189 aur 34 hain, isliye barabar nahi. 16 mein se 7 rules barabar."},"panels":[{"type":"cells","rows":[["nic",242,242],["ice",196,196],["ce_",413,413],["e_d",232,232],["_do",266,null],["dos",189,null],["osa",304,null],["_da",null,454],["dah",null,86],["ahi",null,34]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,"bad"]],"title":{"en":"Numbers of the pieces under rule 16","hi-Latn":"Rule 16 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,30,31],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.44","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 17: the smallest numbers are 16 and 89, so it does not agree. 7 of 17 rules agree.","hi-Latn":"Rule 17: sabse chhoti values 16 aur 89 hain, isliye barabar nahi. 17 mein se 7 rules barabar."},"panels":[{"type":"cells","rows":[["nic",148,148],["ice",137,137],["ce_",395,395],["e_d",189,189],["_do",349,null],["dos",16,null],["osa",293,null],["_da",null,177],["dah",null,89],["ahi",null,402]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,"bad"],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 17","hi-Latn":"Rule 17 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,32,33],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.41","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 18: the smallest numbers are 196 and 61, so it does not agree. 7 of 18 rules agree.","hi-Latn":"Rule 18: sabse chhoti values 196 aur 61 hain, isliye barabar nahi. 18 mein se 7 rules barabar."},"panels":[{"type":"cells","rows":[["nic",326,326],["ice",253,253],["ce_",196,196],["e_d",462,462],["_do",299,null],["dos",448,null],["osa",381,null],["_da",null,337],["dah",null,252],["ahi",null,61]],"tones":[["main",null,null],["main",null,null],["main","bad",null],["main",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,"bad"]],"title":{"en":"Numbers of the pieces under rule 18","hi-Latn":"Rule 18 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,34,35],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.39","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 19: both reviews have smallest number 43, from a shared piece. 8 of 19 rules agree.","hi-Latn":"Rule 19: dono reviews ki sabse chhoti value 43 hai, saanjhe piece se. 19 mein se 8 rules barabar."},"panels":[{"type":"cells","rows":[["nic",43,43],["ice",356,356],["ce_",409,409],["e_d",328,328],["_do",357,null],["dos",306,null],["osa",272,null],["_da",null,488],["dah",null,497],["ahi",null,482]],"tones":[["main","good","good"],["main",null,null],["main",null,null],["main",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 19","hi-Latn":"Rule 19 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,36,37],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.42","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]},{"caption":{"en":"Rule 20: the smallest numbers are 31 and 77, so it does not agree. 8 of 20 rules agree.","hi-Latn":"Rule 20: sabse chhoti values 31 aur 77 hain, isliye barabar nahi. 20 mein se 8 rules barabar."},"panels":[{"type":"cells","rows":[["nic",431,431],["ice",100,100],["ce_",197,197],["e_d",77,77],["_do",83,null],["dos",451,null],["osa",31,null],["_da",null,351],["dah",null,198],["ahi",null,453]],"tones":[["main",null,null],["main",null,null],["main",null,null],["main",null,"bad"],["mute",null,null],["mute",null,null],["mute","bad",null],["mute",null,null],["mute",null,null],["mute",null,null]],"title":{"en":"Numbers of the pieces under rule 20","hi-Latn":"Rule 20 mein pieces ke numbers"},"colNames":["piece","review 1","review 2"]},{"type":"plot","x":[0,21],"y":[0,1.05],"marks":[0,38,39],"xLabel":{"en":"rules used","hi-Latn":"lage hue rules"},"yLabel":{"en":"share that agrees","hi-Latn":"barabar rules ka hissa"}}],"readouts":[{"label":{"en":"Estimate","hi-Latn":"Andaaza"},"value":"0.40","tone":"main"},{"label":{"en":"True likeness","hi-Latn":"Asli samaanta"},"value":"0.40","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the share of equal smallest-hash entries of two texts estimate?",
+    "back": "The likeness of their piece sets, shared pieces over all pieces. The piece with the smallest hash in the union is equally likely to be any of them, and entries agree when it is a shared one."
+  },
+  "related": [
+    "ml-chat-words-in-few-boxes",
+    "ml-recipe-search-by-angle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Thoda badal kar copy kiye gaye reviews",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `k`, `m`, `p` aur `need` se shuru hota hai. Agli line mein `a` ki `m` values hain, uske baad wali mein `b` ki `m` values. Phir `n` lines hain, har ek mein ek review: chhote English letters, words ke beech ek space.",
+      "output_format": "Har case ke liye pehle pairs ki ginti, phir har pair ki ek line: `i`, `j`, estimate aur `J`, aakhri do 6 decimals ke saath. `0.000002` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 200`\n- `1 ≤ k ≤ 8`\n- `1 ≤ need ≤ m ≤ 128`\n- `257 ≤ p ≤ 2147483647`, `p` prime hai\n- `1 ≤ a[i] < p, 0 ≤ b[i] < p`\n- ek test ke saare reviews milakar zyada se zyada `400000` characters, koi khaali nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi pair kaafi entries mein barabar na ho to khaali list return karo; program 0 print karta hai.",
+        "ties": "Pairs pehle i, phir j ke kram mein.",
+        "floating": "Numbers 0.000002 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "\"mast\" ke pieces `k` = 2 aur `k` = 6 ke liye likho. Kaunsa data type dohraav khud hata deta hai?",
+        "Ek review ke piece numbers ko column aur `a` ko row maano: ek hi table mein har piece ka har hash aa jaata hai, aur har column ki sabse chhoti value signature hai.",
+        "Sabse chhoti value dhoondne se pehle har cell mein remainder lo. Phir signature table ko khud se compare karke sab pairs ki barabar entries gino, aur `J` sirf report hone wale pairs ka nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Definition par seedhe loops se chalo: har piece ko har number pair se hash karo, phir signatures ke har pair ko entry by entry compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har signature ek hash table ke columns ki sabse chhoti values se banao, sab signatures ek saath compare karo, aur asli samaanta sirf report hone wale pairs ki nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reviews 0 aur 1 ke 9 alag pieces mein se 6 saanjhe hain, isliye `J` = 6/9. Unke signatures 4 mein se 4 entries mein barabar hain. Review 2 kisi se nahi milta."
+            },
+            {
+              "explanation": "Pieces te, ea aur mi, il, lk mein kuch saanjha nahi hai, isliye koi entry barabar nahi aur koi pair report nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do chhote reviews 3-letter pieces mein kate hue, har piece ki ek row. Har step par naya rule har piece ko number deta hai aur dono reviews ki sabse chhoti value chamakti hai. Plot dikhata hai ki barabar steps ka hissa asli samaanta ke paas aata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do texts ki sabse chhoti hash wali entries mein barabar hisse se kya andaaza milta hai?",
+        "back": "Unke piece sets ki samaanta, saanjhe pieces bata saare pieces. Union mein sabse chhota hash kisi bhi piece ka barabar chance se ho sakta hai, aur entry tab barabar hoti hai jab wo piece saanjha ho."
+      }
+    }
+  }
+}

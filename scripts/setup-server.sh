@@ -161,7 +161,7 @@ OPTIONAL=(MSG91_AUTH_KEY MSG91_TEMPLATE_ID WHATSAPP_TOKEN WHATSAPP_PHONE_NUMBER_
   RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET
   PARIKSHAA_SUPPLIER_NAME PARIKSHAA_SUPPLIER_GSTIN PARIKSHAA_SUPPLIER_ADDRESS PARIKSHAA_SUPPLIER_SAC PARIKSHAA_BANK_ACCOUNT_NAME PARIKSHAA_BANK_ACCOUNT PARIKSHAA_BANK_IFSC PARIKSHAA_BANK_NAME LEVER_API_URL
   SUPABASE_URL SUPABASE_SECRET_KEY MEDIA_BUCKET LEARN_TESTS_BUCKET TESTS_CACHE_MB PARIKSHAA_OPERATORS RUNNER_BACKEND JUDGE0_URL JUDGE0_TOKEN
-  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS)
+  EXPORT_PART_MB EXPORT_TMP_DIR ROOT_SITE ROBOTS WEB_JUDGE STUDIO_PREVIEW_ORIGIN)
 for name in "${OPTIONAL[@]}"; do
   printf -v "$name" '%s' "$(value "$name")"
   [[ "${!name}" != *"'"* && "${!name}" != *$'\n'* ]] || die "$name cannot contain a single quote or a line break."
@@ -169,6 +169,12 @@ done
 # The practice site at the address itself, and a staging copy kept out of search engines (docs/STAGING.md, 2c).
 [[ "$ROOT_SITE" =~ ^([a-z0-9][a-z0-9-]*)?$ ]] || die "ROOT_SITE should be a practice site's name, such as demo, not $ROOT_SITE."
 [[ "$ROBOTS" == "" || "$ROBOTS" == noindex ]] || die "ROBOTS is noindex or empty, not $ROBOTS."
+
+# Code Studio's web judge (docs/learn/WEB-STUDIO.md): a second sandboxed container, off unless WEB_JUDGE=on.
+[[ "$WEB_JUDGE" == "" || "$WEB_JUDGE" == on || "$WEB_JUDGE" == off ]] || die "WEB_JUDGE is on or off, not $WEB_JUDGE."
+[[ "$STUDIO_PREVIEW_ORIGIN" =~ ^(https://[a-z0-9.-]+)?$ ]] || die "STUDIO_PREVIEW_ORIGIN should be https:// and a domain, with nothing after it, not $STUDIO_PREVIEW_ORIGIN."
+WEB_RUNNER_URL=""
+[[ "$WEB_JUDGE" != on ]] || WEB_RUNNER_URL="http://webjudge:4000"
 
 secret POSTGRES_PASSWORD 24
 secret PARIKSHAA_APP_PASSWORD 24
@@ -218,6 +224,9 @@ umask 077
   echo
   echo "# The code runner's CPUs: four, or all of a smaller machine (worked out on every run)"
   echo "RUNNER_CPUS='$RUNNER_CPUS'"
+  echo
+  echo "# Code Studio's web judge: WEB_JUDGE=on starts it, and its address follows"
+  echo "WEB_RUNNER_URL='$WEB_RUNNER_URL'"
   echo
   echo "# The model"
   echo "ANTHROPIC_API_KEY='$ANTHROPIC_API_KEY'"
@@ -363,12 +372,20 @@ ufw --force enable >/dev/null
 
 say "Building and starting Parikshaa (the first build takes a few minutes)"
 compose=(docker compose --project-directory "$REPO" --env-file "$ENV_FILE")
+services=(api runner)
+if [[ "$WEB_JUDGE" == on ]]; then
+  compose+=(--profile webjudge)
+  services+=(webjudge)
+else
+  # Turned off after having been on: its container goes, the rest stay.
+  "${compose[@]}" --profile webjudge rm --stop --force webjudge >/dev/null 2>&1 || true
+fi
 if [[ -z "$DATABASE_URL" ]]; then
   "${compose[@]}" up -d --build
 else
   # The database is Supabase's: only the API and the runner run here.
   compose+=(-f "$REPO/docker-compose.yml" -f "$REPO/deploy/vm/external-db.yml")
-  "${compose[@]}" up -d --build api runner
+  "${compose[@]}" up -d --build "${services[@]}"
 fi
 
 say "Waiting for it to answer"
@@ -398,6 +415,22 @@ fi
 
 # Last of the setup, so HTTPS and backups are in place even when it fails.
 check_runner
+if [[ "$WEB_JUDGE" == on ]]; then
+  say "Waiting for the web judge"
+  judged=false
+  for _ in $(seq 1 30); do
+    if "${compose[@]}" exec -T api node -e 'fetch(process.env.WEB_RUNNER_URL + "/health").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))' >/dev/null 2>&1; then
+      judged=true
+      break
+    fi
+    sleep 2
+  done
+  # Only Code Studio's Submit needs it, so the rest of the deploy stands.
+  if [[ "$judged" == true ]]; then echo "The web judge answers: it opened and judged a page at start."; else
+    "${compose[@]}" logs --tail 30 webjudge >&2 || true
+    echo "WARNING: the web judge is not up (its log is above): Code Studio's Submit will say so. See docs/learn/WEB-STUDIO.md." >&2
+  fi
+fi
 
 say "The server check"
 here="$(curl -fsS -4 https://api.ipify.org 2>/dev/null || true)"

@@ -66,6 +66,39 @@ const TRACK_COURSES = [
   ["learn-shell", "systems", null, "learn-shell", "Shell by solving", "Sawaal hal karke shell", "50 problems: commands, pipes, grep, sed, awk and scripts, in Bash.", "50 sawaal: commands, pipes, grep, sed, awk aur scripts, Bash me.", "pen", "dots", "Bash"],
 ];
 
+/**
+ * Machine Learning and AI (docs/learn/ML-AI-PLAN.md): one path of parts, each a course of a track of its own. The parts are the
+ * tracks of docs/content/curriculum/language-tracks.json with `"family": "ml"`, in their order there, with their titles and code
+ * language; only the lines are here, by slug: [English line, Hinglish line, tone, motif]. No line has a count: a part shows the
+ * real one once its problems are live, and is not listed before.
+ */
+const ML_LINES = {
+  "ml-m0": ["Arrays, shapes and speed: the tools every later part leans on.", "Arrays, shapes aur raftaar: aage ke har hisse ke auzaar.", "teal", "grid"],
+  "ml-m1": ["Vectors, matrices, least squares, eigenvalues and SVD, each one built in code.", "Vectors, matrices, least squares, eigenvalues aur SVD, sab code me bana kar.", "ai", "grid"],
+  "ml-m2": ["Derivatives, gradients and matrix calculus, up to gradient descent and Newton's method.", "Derivatives, gradients aur matrix calculus, gradient descent aur Newton ke tareeke tak.", "coin", "waves"],
+  "ml-m3": ["Bayes, distributions, estimates, A/B tests, information and simulation.", "Bayes, distributions, estimates, A/B test, information aur simulation.", "pen", "dots"],
+  "ml-m4": ["Clean it, split it, find the leaks, and measure a model honestly.", "Data saaf karo, baanto, leak pakdo, aur model ko imaandari se naapo.", "teal", "lines"],
+  "ml-m5": ["Linear and logistic regression, SVM, kernels, naive Bayes and nearest neighbours.", "Linear aur logistic regression, SVM, kernels, naive Bayes aur nearest neighbours.", "pen", "lines"],
+  "ml-m6": ["Decision trees, forests, boosting, clustering, PCA, recommenders and time series.", "Decision trees, forests, boosting, clustering, PCA, recommenders aur time series.", "teal", "dots"],
+  "ml-m7": ["One neuron, then backprop by hand, then an autograd and a training loop of your own.", "Ek neuron, phir haath se backprop, phir apna autograd aur training loop.", "ai", "dots"],
+  "ml-m8": ["Optimizers, learning rates, normalisation, and finding the bug in someone's training run.", "Optimizers, learning rates, normalisation, aur kisi ki training me bug dhoondhna.", "coin", "lines"],
+  "ml-m9": ["Images as arrays, convolution, CNNs, detection, segmentation and vision transformers.", "Image ek array, convolution, CNN, detection, segmentation aur vision transformers.", "pen", "grid"],
+  "ml-m10": ["Clean and count words, then embeddings, RNNs, tagging and judging text.", "Shabd saaf karo aur gino, phir embeddings, RNN, tagging aur text ki jaanch.", "coin", "dots"],
+  "ml-m11": ["Tokenizers, attention, the transformer block, scaling laws and fine-tuning.", "Tokenizer, attention, transformer block, scaling laws aur fine-tuning.", "ai", "waves"],
+  "ml-m12": ["KV cache, batching, quantisation, RAG, agents and system design in numbers.", "KV cache, batching, quantisation, RAG, agents aur numbers me system design.", "teal", "waves"],
+  "ml-m13": ["VAEs, GANs, diffusion and flow matching, then bandits, policy gradients and planning.", "VAE, GAN, diffusion aur flow matching, phir bandits, policy gradients aur planning.", "coin", "grid"],
+  "ml-m14": ["Races on unseen data, olympiad theory, papers turned into code, and interview mocks.", "Anjaan data par race, olympiad theory, paper se code, aur interview ke mocks.", "pen", "waves"],
+};
+const ML_COURSES = JSON.parse(readFileSync(new URL("../docs/content/curriculum/language-tracks.json", import.meta.url), "utf8"))
+  .tracks.filter((t) => t.family === "ml")
+  .map((t, i) => {
+    const line = ML_LINES[t.slug];
+    if (line === undefined) throw new Error(`No line for the ML part ${t.slug}: add one to scripts/learn-launch-course.mjs`);
+    const [en, hg, tone, motif] = line;
+    return [t.slug, "ml", t.language, t.slug, t.title, t.title_hg, en, hg, tone, motif, `ML · ${i + 1}`];
+  });
+TRACK_COURSES.push(...ML_COURSES);
+
 /** A sheet's levels. */
 const LEVELS = [
   { tier: 1, label: "Warm-up", difficulties: ["easy"] },

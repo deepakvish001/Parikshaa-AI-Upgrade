@@ -11,7 +11,7 @@
 #
 #   SHA             the commit to import from (github.sha)
 #   FETCH_TOKEN     the job's own read-only token, for git fetch (over SSH's input, never a command line)
-#   STAGES          stage folders under content/launch, e.g. "S0 S1 S2"
+#   STAGES          stage folders under content/launch, e.g. "S0 S1 S2", or "M0 M1" (Machine Learning and AI, M0 to M14)
 #   PUBLISH         true: publish every item that passed. false: check and keep drafts only
 #   GATES           produce (repository content its lane validated) or full
 #   CONCURRENCY     items checked at once: 1 to 4, or settings (or unset) for the machine's own
@@ -77,7 +77,7 @@ fi
 read -r -a stages <<<"${STAGES:-}"
 ((${#stages[@]} > 0)) || die "Name at least one stage, e.g. S0 S1 S2."
 for s in "${stages[@]}"; do
-  [[ "$s" =~ ^[A-Z][A-Z0-9]{0,15}$ ]] || die "A stage is a folder of content/launch (S0, SQL, PYTHON, …), not '$s'."
+  [[ "$s" =~ ^[A-Z][A-Z0-9]{0,15}$ ]] || die "A stage is a folder of content/launch (S0, M0, SQL, PYTHON, …), not '$s'."
 done
 [[ "$VM_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "VM_USER must be a user name."
 [[ "$VM_HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || die "VM_HOST must be a host name or address."

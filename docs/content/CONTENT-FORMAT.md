@@ -504,7 +504,7 @@ summary there too.
 **Stored as** a `practice_problems` row: `question` = `{kind: "code", stem, language: "python", languages, starters,
 inputFormat, outputFormat, constraints, tests, checker, limits: {timeMs, memoryMb}}`; tests are materialised from
 the test plan (`id` = `<group>-<n>`, weight 1, `explanation` on samples); `editorial` with `[[code-tabs]]` replaced by
-the references; `hint` = `hints[0]`; `tags` = topics + patterns + extra; `published: false` until a reviewer
+the references; `hint` = `hints[0]`; `tags` = topics + patterns + extra (an ML or web problem's without its patterns, which name the trick: only staff see them); `published: false` until a reviewer
 publishes.
 
 ## 5. SQL problem (`sql-problem@1`)

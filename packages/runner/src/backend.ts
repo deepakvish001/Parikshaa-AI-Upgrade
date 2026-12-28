@@ -1,5 +1,39 @@
-import { HttpCodeRunner, type CodeRunner, type RunnerUnavailable } from "./client.js";
+import { HttpCodeRunner, RunnerUnavailable, type CodeRunner } from "./client.js";
+import type { RunRequest, RunResult } from "./execute.js";
 import { FallbackCodeRunner, Judge0CodeRunner } from "./judge0.js";
+import { WEB } from "./languages.js";
+
+/** Every program to the code runner, every web project to the web judge; whichever is not set up says so. */
+export class WebRoutedRunner implements CodeRunner {
+  readonly #code: CodeRunner | undefined;
+  readonly #web: CodeRunner | undefined;
+
+  constructor(code: CodeRunner | undefined, web: CodeRunner | undefined) {
+    this.#code = code;
+    this.#web = web;
+  }
+
+  run(request: RunRequest): Promise<RunResult> {
+    const runner = request.language === WEB ? this.#web : this.#code;
+    if (runner === undefined) return Promise.reject(new RunnerUnavailable(request.language === WEB ? "No web judge is configured (WEB_RUNNER_URL)" : "No code runner is configured"));
+    return runner.run(request);
+  }
+}
+
+/** The web judge at `WEB_RUNNER_URL`, with `WEB_RUNNER_TOKEN` (or `RUNNER_TOKEN`); undefined when it is not set. */
+export function webRunnerFromEnv(env: Readonly<Record<string, string | undefined>>): CodeRunner | undefined {
+  const url = env["WEB_RUNNER_URL"];
+  if (url === undefined || url === "") return undefined;
+  const token = env["WEB_RUNNER_TOKEN"] || env["RUNNER_TOKEN"];
+  if (token === undefined || token === "") throw new Error("Missing required environment variable: WEB_RUNNER_TOKEN (or RUNNER_TOKEN)");
+  return new HttpCodeRunner(url, token);
+}
+
+/** A runner with the web judge beside it, where there is one; the runner itself where there is none. */
+export function withWebRunner(code: CodeRunner, env: Readonly<Record<string, string | undefined>>): CodeRunner {
+  const web = webRunnerFromEnv(env);
+  return web === undefined ? code : new WebRoutedRunner(code, web);
+}
 
 /**
  * Which runner the API uses, from its environment (docs/F1-GO-LIVE-PLAN.md §5.1):
@@ -9,6 +43,9 @@ import { FallbackCodeRunner, Judge0CodeRunner } from "./judge0.js";
  * - `RUNNER_BACKEND=judge0`: Judge0 at `JUDGE0_URL`, with `JUDGE0_TOKEN`; and,
  *   when `RUNNER_URL` is set too, the in-house runner whenever Judge0 cannot
  *   be reached.
+ *
+ * With `WEB_RUNNER_URL`, web projects (Code Studio) go to the web judge there, whatever the backend; without it they
+ * cannot be judged, and everything else is as it was.
  *
  * A setting that names a backend without what it needs fails at boot.
  */
@@ -27,11 +64,11 @@ export function runnerFromEnv(
 
   const runnerUrl = value("RUNNER_URL");
   const inHouse = runnerUrl === undefined ? undefined : new HttpCodeRunner(runnerUrl, required("RUNNER_TOKEN"));
-  if (backend === "gvisor") return inHouse;
+  if (backend === "gvisor") return inHouse === undefined ? undefined : withWebRunner(inHouse, env);
 
   const timeout = value("JUDGE0_TIMEOUT_MS");
   const judge0 = new Judge0CodeRunner(required("JUDGE0_URL"), required("JUDGE0_TOKEN"), timeout === undefined ? {} : { timeoutMs: Number.parseInt(timeout, 10) });
-  return inHouse === undefined ? judge0 : new FallbackCodeRunner(judge0, inHouse, { onFallback });
+  return withWebRunner(inHouse === undefined ? judge0 : new FallbackCodeRunner(judge0, inHouse, { onFallback }), env);
 }
 
 /**
@@ -59,14 +96,14 @@ export function contentRunnerFromEnv(env: Readonly<Record<string, string | undef
   if (own !== undefined) {
     const token = value("CONTENT_RUNNER_TOKEN") ?? value("RUNNER_TOKEN");
     if (token === undefined) throw new Error("Missing required environment variable: CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN)");
-    return new HttpCodeRunner(own, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
+    return withWebRunner(new HttpCodeRunner(own, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS }), env);
   }
   if ((value("RUNNER_BACKEND") ?? "gvisor") !== "judge0") return undefined;
   const runnerUrl = value("RUNNER_URL");
   if (runnerUrl === undefined) return null;
   const token = value("RUNNER_TOKEN");
   if (token === undefined) throw new Error("Missing required environment variable: RUNNER_TOKEN");
-  return new HttpCodeRunner(runnerUrl, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
+  return withWebRunner(new HttpCodeRunner(runnerUrl, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS }), env);
 }
 
 /**
@@ -83,5 +120,5 @@ export function sharedContentClientFromEnv(env: Readonly<Record<string, string |
   if (runnerUrl === undefined) return undefined;
   const token = value("RUNNER_TOKEN");
   if (token === undefined) throw new Error("Missing required environment variable: RUNNER_TOKEN");
-  return new HttpCodeRunner(runnerUrl, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
+  return withWebRunner(new HttpCodeRunner(runnerUrl, token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS }), env);
 }

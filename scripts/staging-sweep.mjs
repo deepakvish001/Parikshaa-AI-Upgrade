@@ -77,7 +77,7 @@ export function expectedFromRepo(root, track = "dsa-cp") {
         // Its dry runs come with the editorial, which a signed-out reader never gets (T4 checks they stay away). Each is
         // served once its trace builds (the visuals command; T3 checks the ones it opens): ~28 of S0-S5's 1,672 do not
         // yet (CONTENT-TODO Kaam 3, the owner's), and show their alt text.
-        problems.push({ stage, slug: item.slug, visuals: Array.isArray(item.visuals) ? item.visuals.length : 0 });
+        problems.push({ stage, slug: item.slug, visuals: Array.isArray(item.visuals) ? item.visuals.filter((v) => v?.kind !== "scene").length : 0 });
       }
     }
   }

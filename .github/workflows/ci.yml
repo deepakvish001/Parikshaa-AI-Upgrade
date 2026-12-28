@@ -41,6 +41,10 @@ jobs:
       - run: sudo -E env "PATH=$PATH" npx vitest run
         working-directory: packages/runner
 
+      # The web judge's too: its browser in a slot's sandbox, against hostile pages. The hosted image has Chrome.
+      - run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
+        working-directory: packages/webjudge
+
       - run: npm run build -w @parikshaa/web
       - run: npm run build -w @parikshaa/console
 
@@ -108,6 +112,13 @@ jobs:
           push: false
           cache-from: type=gha,scope=runner
           cache-to: type=gha,mode=max,scope=runner
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.webjudge
+          push: false
+          cache-from: type=gha,scope=webjudge
+          cache-to: type=gha,mode=max,scope=webjudge
 
   # docs/DEPLOY-AWS.md: the AWS setup is code, held to what it promises
   # without an AWS account. The Terraform is formatted and valid, its tests
@@ -166,6 +177,12 @@ jobs:
           shellcheck -x scripts/content-import.sh scripts/content-import-vm.sh scripts/content-import-precheck.sh scripts/test/content-import.test.sh
           scripts/test/content-import.test.sh
 
+      # Code Studio's web judge on staging's machine, on and off (docs/learn/WEB-STUDIO.md), against a fake docker.
+      - name: Web judge script
+        run: |
+          shellcheck -x scripts/web-judge-vm.sh scripts/test/web-judge.test.sh
+          scripts/test/web-judge.test.sh
+
       # The sessions' autosave hook (docs/HIRE-HANDOFF.md §7), against a scratch remote.
       - name: Autosave script
         run: |
@@ -189,9 +206,16 @@ jobs:
   # Each half has 45 minutes and should need under 30, with the browsers
   # from the Actions cache (the e2e-setup action) rather than downloaded,
   # which took anything from 0.6 to 22.8 minutes in November 2026.
+  # Since 28 Dec 2026 each browser has a machine of its own: the three
+  # together, 591 tests, no longer fitted into 45 minutes on one.
   e2e-browsers:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      # One browser's failure says nothing of the others: let each finish.
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     services:
       postgres:
         image: postgres:16
@@ -206,15 +230,26 @@ jobs:
 
       - uses: ./.github/actions/e2e-setup
         with:
-          browsers: chromium firefox webkit
+          browsers: ${{ matrix.browser }}
 
-      - run: npx playwright test
+      # The web judge in the e2e server takes the program production has (Dockerfile.webjudge), Playwright's
+      # headless shell. The runner image's own /usr/bin/chromium, read from a cold disk, once took over 20 s to start.
+      - name: The web judge's Chromium
+        if: matrix.browser == 'chromium'
+        run: |
+          shell="$(find ~/.cache/ms-playwright -path '*chromium_headless_shell*' -type f \( -name chrome-headless-shell -o -name headless_shell \) | head -1)"
+          test -x "$shell"
+          echo "CHROMIUM_PATH=$shell" >>"$GITHUB_ENV"
+
+      - run: npx playwright test --project="$BROWSER"
         working-directory: packages/e2e
+        env:
+          BROWSER: ${{ matrix.browser }}
 
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: failure() || cancelled()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
             packages/e2e/playwright-report
             packages/e2e/test-results

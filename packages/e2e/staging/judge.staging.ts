@@ -190,13 +190,15 @@ for (const s of all) {
     if (s.expect === "passed" && s.language === "cpp") {
       const view = await as(page, me.token, "GET", `/problems/${s.problem}`);
       expect(view.status).toBe(200);
-      const body = JSON.parse(view.text) as { editorial: string | null; editorialLocked: boolean; visuals?: readonly { readonly key?: unknown }[] };
+      const body = JSON.parse(view.text) as { editorial: string | null; editorialLocked: boolean; visuals?: readonly { readonly key?: unknown; readonly kind?: unknown }[] };
+      // The editorial's: its scene comes with the statement, locked or not.
+      const dryRuns = (body.visuals ?? []).filter((v) => v.kind !== "scene");
       expect(body.editorialLocked === false && typeof body.editorial === "string" && body.editorial !== "", "the editorial opens once solved").toBe(true);
       // A reader without the player (the old practice pages) gets each marker as its alt text (3B, VF17).
       expect(RAW_MARKER.test(body.editorial ?? ""), "no raw marker without embeds=1").toBe(false);
       const want = visualsOf.get(s.problem) ?? 0;
       // An absent or empty visuals[] (lane 2C serves the field, 3A fills it) is waiting, unless asked for.
-      const served = Array.isArray(body.visuals) ? body.visuals.length : 0;
+      const served = dryRuns.length;
       if (served === 0 && !EXPECT_VISUALS) {
         metric("editorialVisualsWaiting", 1);
         return;
@@ -214,7 +216,7 @@ for (const s of all) {
       expect(drawn.status).toBe(200);
       const editorial = (JSON.parse(drawn.text) as { editorial: string | null }).editorial ?? "";
       const marked = [...new Set([...editorial.matchAll(/\[\[visual:([a-z0-9-]+)\]\]/g)].map((m) => m[1]!))].sort();
-      const keys = [...new Set((body.visuals ?? []).map((v) => String(v.key)))].sort();
+      const keys = [...new Set(dryRuns.map((v) => String(v.key)))].sort();
       expect(marked, "a marker for each dry run served, and none for one not served").toEqual(keys);
     }
   });

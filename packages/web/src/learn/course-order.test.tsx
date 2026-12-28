@@ -2,7 +2,7 @@ import { configure, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProblemSummary } from "../practice/client.ts";
-import { continueAt, courseProblems } from "./course-order.ts";
+import { continueAt, coursePath, courseProblems, orderFamily } from "./course-order.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { courseSequenceIn, problemReturnPath } from "./sequence.ts";
 
@@ -64,6 +64,14 @@ describe("the pure parts", () => {
     expect([s.prev?.path, s.next?.path, s.index, s.total]).toEqual(["problems/p1?order=course", "problems/p3?order=course", 1, 3]);
     expect(courseSequenceIn([p(1, null)], "gone").index).toBeNull();
     expect(problemReturnPath("p2", "?order=course")).toBe("problems/p2?order=course");
+  });
+});
+
+describe("whose order a problem was opened from", () => {
+  it("is its page's: the course's, ML's or the web's, kept through signing in", () => {
+    expect([coursePath("two-sum"), coursePath("ml-dot-product"), coursePath("web-login-form")]).toEqual(["problems/two-sum?order=course", "problems/ml-dot-product?order=ml", "problems/web-login-form?order=web"]);
+    expect(["?order=course", "?order=ml", "?order=web", "?order=other", ""].map(orderFamily)).toEqual(["dsa", "ml", "web", null, null]);
+    expect(problemReturnPath("ml-dot-product", "?order=ml")).toBe("problems/ml-dot-product?order=ml");
   });
 });
 

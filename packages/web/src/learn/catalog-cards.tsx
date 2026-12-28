@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import type { CatalogStats, CourseCard, SheetCard } from "@parikshaa/core/browser";
-import { lineOf, lookOf } from "./catalog-look.ts";
+import { lineOf, lookOf, mlPart } from "./catalog-look.ts";
 import { Bar, toneClass } from "./box.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { BookOpen } from "./icons.tsx";
@@ -23,6 +23,7 @@ export const CC = {
   popular: ["Most popular"],
   fresh: ["New"],
   done: ["Done"],
+  part: ["Part {n}"],
   lessonN: ["{n} lesson"],
   lessons: ["{n} lessons"],
   problemN: ["{n} problem"],
@@ -78,6 +79,7 @@ export function CatalogCard({ card, heading: H = "h3", small = false }: { readon
   const { t } = useLearn();
   const lang = langOf(card.textLanguage);
   const { picture, tone } = lookOf(card);
+  const part = card.kind === "course" ? mlPart(card.slug) : null;
   const outlined = !card.live && card.kind === "course" && card.outlined === true;
   const badge = !card.live ? (outlined ? CC.outlined : CC.soon) : card.badge === "popular" ? CC.popular : card.badge === "new" ? CC.fresh : null;
   const progress = card.live && card.progress !== null && card.progress.done > 0 && card.progress.total > 0 ? card.progress : null;
@@ -90,6 +92,11 @@ export function CatalogCard({ card, heading: H = "h3", small = false }: { readon
       <span className="cat-top">
         <img src={art(picture)} alt="" width="118" height="118" loading="lazy" />
         <span className="cat-words">
+          {part === null ? null : (
+            <>
+              <span className="cat-part">{fill(t(CC.part), { n: part })}</span>{" "}
+            </>
+          )}
           <H className="cat-title" data-content lang={lang}>
             {card.title}
           </H>{" "}

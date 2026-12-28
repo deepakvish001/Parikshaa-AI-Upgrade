@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-slowest-one-in-hundred",
+  "version": 1,
+  "title": "The slowest one in a hundred",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "latency",
+      "percentiles"
+    ],
+    "patterns": [
+      "merge-counts",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken report, numbers and tests; the classic mistake of combining percentiles of several servers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `s`, `m` and `q`: servers, values and percents. Then come a line with the `m` values, `s` lines with `m` counts each, and a line with the `q` percents.",
+  "output_format": "For every case one line with `q` whole numbers, separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 1000, 1 ≤ m ≤ 5000, 1 ≤ q ≤ 100`\n- the sum of `s · m` over all cases is at most `60000`\n- `1 ≤ value ≤ 10^9`, each value larger than the one before it\n- `0 ≤ count ≤ 10^9`, and every case has a count above `0`\n- `1 ≤ p ≤ 100`, whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of s times m over all cases is at most 60000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one request. A server without requests changes nothing.",
+    "ties": "Requests with the same time stand next to each other; the value at the rank is the same whichever comes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weighs-the-answers.py"
+      },
+      "expect": "WA",
+      "why": "Still finds one answer for each server and only weighs them by traffic; the mean of answers is not a waiting time of anybody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-place-too-far.py"
+      },
+      "expect": "WA",
+      "why": "Goes past the value whose running count is exactly the rank, so the answer jumps to the next value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-a-fraction-up.py"
+      },
+      "expect": "WA",
+      "why": "Divides p by 100 first; 0.55 · 100 is a little more than 55 for the computer, so rounding up gives 56."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4 3\n10 20 50 400\n90 8 2 0\n0 0 0 10\n50 95 99\n",
+          "expected": "10 400 400\n",
+          "explanation": "Together there are 110 requests. The ranks are 55, 105 and 109. The first 90 took 10 ms and the last 10 took 400 ms."
+        },
+        {
+          "input": "1\n1 3 3\n5 7 9\n3 1 4\n20 60 100\n",
+          "expected": "5 9 9\n",
+          "explanation": "One server with 8 requests: ranks 2, 5 and 8 in the row 5 5 5 7 9 9 9 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n7\n1\n1 100\n",
+          "note": "one request"
+        },
+        {
+          "input": "1\n2 2 3\n3 8\n1 0\n0 1\n50 51 100\n",
+          "note": "two servers, one request each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 4\n999999999 1000000000\n1000000000 1000000000\n1000000000 1000000000\n1 50 51 100\n",
+          "note": "largest counts and values"
+        },
+        {
+          "input": "1\n1 2 4\n10 1000000000\n99 1\n1 98 99 100\n",
+          "note": "exactly one hundred requests, the last one slow"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 5\n1 2 3 4\n7 0 20 0\n0 48 0 25\n7 14 28 55 56\n",
+          "note": "a hundred requests with a step at place 55 and at place 7"
+        },
+        {
+          "input": "1\n4 3 3\n10 20 30\n0 0 0\n5 4 1\n0 0 0\n0 0 2\n50 95 99\n",
+          "note": "servers that had no requests"
+        },
+        {
+          "input": "1\n2 3 3\n12 15 900\n1000 995 0\n0 0 5\n50 95 99\n",
+          "note": "a big fast server and a tiny slow one"
+        },
+        {
+          "input": "1\n3 3 3\n4 5 6\n0 9 0\n0 1 0\n0 30 0\n1 50 100\n",
+          "note": "all requests took the same time"
+        },
+        {
+          "input": "1\n2 3 4\n100 200 300\n10 5 0\n0 5 0\n50 51 100 99\n",
+          "note": "the rank falls exactly on the end of a group"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          5,
+          5,
+          "idle"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          5,
+          "slow"
+        ],
+        [
+          14,
+          30,
+          4,
+          12,
+          8,
+          "hundred"
+        ],
+        [
+          15,
+          40,
+          1,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          3,
+          20,
+          30,
+          "hundred"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12,
+          5000,
+          100,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1000,
+          60,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60,
+          1000,
+          100,
+          "huge"
+        ],
+        [
+          32,
+          50,
+          6,
+          40,
+          100,
+          "hundred"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the first sample by hand: write the 110 requests in one row. Which one is number 105? Now follow the starter: at what moment does a number appear that nobody waited for?",
+    "Take each line of the starter and write down, for the first sample, what it holds: `seen`, `rank`, `place`, and the numbers behind `place`. Up to which line is every number a true one, and what question does that line answer?",
+    "The starter finds one answer for each server and takes the mean of the answers, and that is nobody's waiting time. Counts may be added, answers may not: add the rows of `counts` first, then look for the rank in the running sum of that one row. Keep the rounding up in whole numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "summary": "Write down every single request of every server in one long list, sort it and pick the place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s · m + q log m)",
+      "space": "O(m)",
+      "summary": "Add the counts of all servers, take the running sum and find for each p the first place where it reaches the rank."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars count 1000 requests by waiting time. A curve shows the share answered within each time; a dashed line marks the wanted percent and an upright line the waiting time that belongs to it. The slider sets the percent.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"p","kind":"slider","label":{"en":"Percent p","hi-Latn":"Percent p"},"values":["10","19","20","50","54","55","75","90","95","99","100"],"start":3}],"marks":[{"type":"line","points":[[20,19],[40,54],[60,76.2],[80,86.7],[120,90.9],[200,94.2],[350,98],[600,100]],"tone":"main"},{"type":"dots","points":[[20,19],[40,54],[60,76.2],[80,86.7],[120,90.9],[200,94.2],[350,98],[600,100]],"tone":"main"},{"type":"segments","pairs":[[0,10,640,10]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[20,0,20,105]],"tone":"good"},{"type":"segments","pairs":[[0,19,640,19]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[20,0,20,105]],"tone":"good"},{"type":"segments","pairs":[[0,20,640,20]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[40,0,40,105]],"tone":"good"},{"type":"segments","pairs":[[0,50,640,50]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[40,0,40,105]],"tone":"good"},{"type":"segments","pairs":[[0,54,640,54]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[40,0,40,105]],"tone":"good"},{"type":"segments","pairs":[[0,55,640,55]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[60,0,60,105]],"tone":"good"},{"type":"segments","pairs":[[0,75,640,75]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[60,0,60,105]],"tone":"good"},{"type":"segments","pairs":[[0,90,640,90]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[120,0,120,105]],"tone":"good"},{"type":"segments","pairs":[[0,95,640,95]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[350,0,350,105]],"tone":"good"},{"type":"segments","pairs":[[0,99,640,99]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[600,0,600,105]],"tone":"good"},{"type":"segments","pairs":[[0,100,640,100]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[600,0,600,105]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Number 100 of the 1000 requests in order took 20 ms, so P10 is 20 ms. 810 requests took longer.","hi-Latn":"1000 requests mein kram se number 100 ne 20 ms liye, isliye P10 20 ms hai. 810 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[2,0,1,3],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"100"},{"label":"P10","value":"20 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 190 of the 1000 requests in order took 20 ms, so P19 is 20 ms. 810 requests took longer.","hi-Latn":"1000 requests mein kram se number 190 ne 20 ms liye, isliye P19 20 ms hai. 810 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","bad","bad","bad","bad","bad","bad","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[4,0,1,5],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"190"},{"label":"P19","value":"20 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 200 of the 1000 requests in order took 40 ms, so P20 is 40 ms. 460 requests took longer.","hi-Latn":"1000 requests mein kram se number 200 ne 40 ms liye, isliye P20 40 ms hai. 460 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[6,0,1,7],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"200"},{"label":"P20","value":"40 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 500 of the 1000 requests in order took 40 ms, so P50 is 40 ms. 460 requests took longer.","hi-Latn":"1000 requests mein kram se number 500 ne 40 ms liye, isliye P50 40 ms hai. 460 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[8,0,1,9],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"500"},{"label":"P50","value":"40 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 540 of the 1000 requests in order took 40 ms, so P54 is 40 ms. 460 requests took longer.","hi-Latn":"1000 requests mein kram se number 540 ne 40 ms liye, isliye P54 40 ms hai. 460 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","bad","bad","bad","bad","bad","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[10,0,1,11],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"540"},{"label":"P54","value":"40 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 550 of the 1000 requests in order took 60 ms, so P55 is 60 ms. 238 requests took longer.","hi-Latn":"1000 requests mein kram se number 550 ne 60 ms liye, isliye P55 60 ms hai. 238 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[12,0,1,13],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"550"},{"label":"P55","value":"60 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 750 of the 1000 requests in order took 60 ms, so P75 is 60 ms. 238 requests took longer.","hi-Latn":"1000 requests mein kram se number 750 ne 60 ms liye, isliye P75 60 ms hai. 238 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","main","bad","bad","bad","bad","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[14,0,1,15],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"750"},{"label":"P75","value":"60 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 900 of the 1000 requests in order took 120 ms, so P90 is 120 ms. 91 requests took longer.","hi-Latn":"1000 requests mein kram se number 900 ne 120 ms liye, isliye P90 120 ms hai. 91 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","main","main","main","bad","bad","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[16,0,1,17],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"900"},{"label":"P90","value":"120 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 950 of the 1000 requests in order took 350 ms, so P95 is 350 ms. 20 requests took longer.","hi-Latn":"1000 requests mein kram se number 950 ne 350 ms liye, isliye P95 350 ms hai. 20 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[18,0,1,19],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"950"},{"label":"P95","value":"350 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 990 of the 1000 requests in order took 600 ms, so P99 is 600 ms. 0 requests took longer.","hi-Latn":"1000 requests mein kram se number 990 ne 600 ms liye, isliye P99 600 ms hai. 0 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[20,0,1,21],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"990"},{"label":"P99","value":"600 ms","tone":"good"}]}]},{"frames":[{"caption":{"en":"Number 1000 of the 1000 requests in order took 600 ms, so P100 is 600 ms. 0 requests took longer.","hi-Latn":"1000 requests mein kram se number 1000 ne 600 ms liye, isliye P100 600 ms hai. 0 requests ne isse zyada time liya."},"panels":[{"type":"bars","names":["20 ms","40 ms","60 ms","80 ms","120 ms","200 ms","350 ms","600 ms"],"values":[190,350,222,105,42,33,38,20],"range":[0,360],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"All requests (red: took longer)","hi-Latn":"Saari requests (laal: zyada time)"}},{"type":"plot","x":[0,640],"y":[0,105],"marks":[22,0,1,23],"xLabel":{"en":"waiting time in ms","hi-Latn":"intezaar ka time, ms mein"},"yLabel":{"en":"% answered","hi-Latn":"% ko jawab mila"},"title":{"en":"Share answered in time","hi-Latn":"Kitna hissa time par hua"}}],"readouts":[{"label":{"en":"Place in order","hi-Latn":"Kram mein jagah"},"value":"1000"},{"label":"P100","value":"600 ms","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the P99 of several servers together?",
+    "back": "Add their histograms (counts for each waiting time) and take the percentile of the sum. Never average the servers' own P99s: a mean of percentiles is no percentile."
+  },
+  "related": [
+    "ml-first-word-and-speed",
+    "ml-counter-waits-a-little",
+    "ml-second-answer-goes-wrong"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sau mein sabse dheema ek",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `s`, `m` aur `q` hain: servers, values aur percents. Phir ek line mein `m` values, `s` lines jinmein har ek mein `m` counts, aur ek line mein `q` percents.",
+      "output_format": "Har case ke liye ek line mein `q` whole numbers, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ s ≤ 1000, 1 ≤ m ≤ 5000, 1 ≤ q ≤ 100`\n- sab cases milakar `s · m` ka jod zyada se zyada `60000`\n- `1 ≤ value ≤ 10^9`, har value apne se pehli value se badi\n- `0 ≤ count ≤ 10^9`, aur har case mein kam se kam ek count `0` se zyada hai\n- `1 ≤ p ≤ 100`, poore number",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek request hoti hai. Bina requests wala server kuch nahi badalta.",
+        "ties": "Barabar time wali requests saath khadi hoti hain; pehle koi bhi aaye, rank wali value wahi rehti hai."
+      },
+      "hints": [
+        "Pehla sample haath se karo: 110 requests ko ek line mein likho. Number 105 kaunsi hai? Ab starter ke peeche chalo: kis pal aisa number aata hai jitna kisi ne wait nahi kiya?",
+        "Starter ki har line lo aur pehle sample ke liye likho ki usme kya hai: `seen`, `rank`, `place`, aur `place` ke peeche wale numbers. Kis line tak har number sach hai, aur wo line kis sawaal ka jawab hai?",
+        "Starter har server ka ek jawab nikalta hai aur jawabon ka mean leta hai, aur wo kisi ka waiting time nahi hai. Counts jod sakte ho, jawab nahi: pehle `counts` ki rows jodo, phir us ek row ke running sum mein rank dhoondo. Upar round karna whole numbers mein hi rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har server ki har request ko ek lambi list mein likho, sort karo aur jagah wali value uthao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare servers ke counts jodo, running sum lo aur har p ke liye pehli jagah dhoondo jahan wo rank tak pahunchta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Milakar 110 requests hain. Ranks 55, 105 aur 109 hain. Pehli 90 ne 10 ms liye aur aakhri 10 ne 400 ms."
+            },
+            {
+              "explanation": "Ek server, 8 requests: row 5 5 5 7 9 9 9 9 mein ranks 2, 5 aur 8."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bars 1000 requests ko waiting time ke hisaab se ginte hain. Curve batati hai har time tak kitna hissa ho gaya; dashed line maanga gaya percent hai aur khadi line uska waiting time. Slider percent badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai servers ka ek saath P99 kaise nikalte hain?",
+        "back": "Unke histograms (har waiting time ke counts) jodo aur sum ka percentile lo. Servers ke apne P99 ka average kabhi mat lo: percentiles ka mean koi percentile nahi hai."
+      }
+    }
+  }
+}

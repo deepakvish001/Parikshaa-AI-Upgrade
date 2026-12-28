@@ -1,0 +1,576 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-hall-ticket-correction",
+  "version": 1,
+  "title": "Correct your hall ticket",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "html",
+      "forms"
+    ],
+    "patterns": [
+      "readonly-against-disabled"
+    ],
+    "extra": [
+      "form-data",
+      "fieldset"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a field that is closed but still sent, against one that is not sent, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w0",
+      "module": "Rules of a form without a script",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Ask two questions about each field: can the student change it, and must the board receive it? The answers are not the same for all of them.",
+    "HTML has two attributes that close a field. With one of them the value is still sent and the text can be copied. With the other the field is switched off and nothing is sent. A `<fieldset>` can be switched off too.",
+    "Roll number gets `readonly`, Exam centre and the `<fieldset>` get `disabled`. A `<select>` has no `readonly`, so Exam session needs another element that holds the same `name` and value."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        }
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "board.js",
+        "content": {
+          "$file": "start/board.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "index.html",
+      "content": {
+        "$file": "reference/index.html"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "roll-switched-off",
+      "why": "Roll number is disabled, so it cannot be copied and never reaches the board.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/roll-switched-off/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "session-readonly-select",
+      "why": "readonly is written on the select. HTML has no such rule for a select, so the student can still pick another session.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/session-readonly-select/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "centre-only-locked",
+      "why": "Exam centre is readonly, so its value is still sent.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/centre-only-locked/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-by-one",
+      "why": "Each subject field is disabled on its own, so a field that is added to the group later stays open.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/one-by-one/index.html"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "roll",
+      "hidden": false,
+      "title": {
+        "en": "Roll number can be reached, not changed",
+        "hg": "Roll number tak pahunch sakte hain, badal nahi sakte"
+      },
+      "steps": [
+        {
+          "expect": "value",
+          "on": {
+            "label": "Roll number"
+          },
+          "is": "0418273"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"roll\"]:enabled"
+          },
+          "is": 1,
+          "say": {
+            "en": "Roll number is switched off, so nobody can select and copy it.",
+            "hg": "Roll number switch off hai, isliye koi use select ya copy nahi kar sakta."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"roll\"]:read-only"
+          },
+          "is": 1,
+          "say": {
+            "en": "A student can still change the roll number.",
+            "hg": "Student abhi bhi roll number badal sakta hai."
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "label": "Roll number"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Roll number"
+          }
+        }
+      ]
+    },
+    {
+      "id": "centre",
+      "hidden": false,
+      "title": {
+        "en": "Exam centre is switched off",
+        "hg": "Exam centre switch off hai"
+      },
+      "steps": [
+        {
+          "expect": "value",
+          "on": {
+            "label": "Exam centre"
+          },
+          "is": "Govt. Girls School, Rewa"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Exam centre"
+          },
+          "say": {
+            "en": "Exam centre is still a working part of the form. It should be switched off.",
+            "hg": "Exam centre abhi bhi form ka chalta hua hissa hai. Use switch off hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "subjects",
+      "hidden": false,
+      "title": {
+        "en": "The whole Subjects group is closed",
+        "hg": "Subjects ka poora group band hai"
+      },
+      "steps": [
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Physics"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Mathematics"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Language of the paper"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "fieldset:disabled [name=\"subject\"]"
+          },
+          "is": 4,
+          "say": {
+            "en": "Close the group itself. A subject that is added later must be closed too.",
+            "hg": "Group ko hi band karo. Baad me joda gaya subject bhi band hona chahiye."
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Physics"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Mathematics"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sent",
+      "hidden": false,
+      "title": {
+        "en": "The board receives four values",
+        "hg": "Board ko chaar values milti hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student's name"
+          },
+          "text": "Pooja Kushwah",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the correction"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received li",
+            "text": "roll: 0418273"
+          },
+          "is": 1,
+          "say": {
+            "en": "The roll number did not reach the board.",
+            "hg": "Roll number board tak nahi pahuncha."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received li",
+            "text": "session: March 2027"
+          },
+          "is": 1,
+          "say": {
+            "en": "The exam session must reach the board, one time.",
+            "hg": "Exam session board tak ek baar pahunchna chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received li",
+            "text": "student: Pooja Kushwah"
+          },
+          "is": 1,
+          "say": {
+            "en": "The new name did not reach the board.",
+            "hg": "Naya naam board tak nahi pahuncha."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received li",
+            "text": "born: 2009-08-14"
+          },
+          "is": 1,
+          "say": {
+            "en": "The date of birth did not reach the board.",
+            "hg": "Date of birth board tak nahi pahunchi."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received li"
+          },
+          "is": 4,
+          "say": {
+            "en": "The board should receive four values only: roll, session, student and born.",
+            "hg": "Board ko sirf chaar values milni chahiye: roll, session, student aur born."
+          }
+        }
+      ]
+    },
+    {
+      "id": "session-closed",
+      "hidden": true,
+      "title": {
+        "en": "Nobody can pick another exam session",
+        "hg": "Koi doosra exam session nahi chun sakta"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"session\"]:enabled"
+          },
+          "is": 1,
+          "say": {
+            "en": "Exam session must be part of what the form sends.",
+            "hg": "Exam session form ke saath jaana chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "select[name=\"session\"]:enabled option:enabled:not(:checked)"
+          },
+          "is": 0,
+          "say": {
+            "en": "A student can still pick another exam session.",
+            "hg": "Student abhi bhi doosra exam session chun sakta hai."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input[name=\"session\"]:not([type=\"hidden\"]):read-write"
+          },
+          "is": 0,
+          "say": {
+            "en": "A student can still type another exam session.",
+            "hg": "Student abhi bhi doosra exam session likh sakta hai."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Exam session"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Exam session"
+          },
+          "is": "March 2027"
+        }
+      ]
+    },
+    {
+      "id": "typing",
+      "hidden": true,
+      "title": {
+        "en": "Typing into Roll number changes nothing, Enter still sends",
+        "hg": "Roll number me type karne se kuchh nahi badalta, Enter phir bhi bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "label": "Roll number"
+          }
+        },
+        {
+          "do": "press",
+          "key": "9"
+        },
+        {
+          "do": "press",
+          "key": "Backspace"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Roll number"
+          },
+          "is": "0418273"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Date of birth"
+          },
+          "text": "2008-11-02",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Roll number"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received li",
+            "text": "roll: 0418273"
+          },
+          "is": 1,
+          "say": {
+            "en": "The roll number did not reach the board.",
+            "hg": "Roll number board tak nahi pahuncha."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received li",
+            "text": "born: 2008-11-02"
+          },
+          "is": 1,
+          "say": {
+            "en": "The new date of birth did not reach the board.",
+            "hg": "Nayi date of birth board tak nahi pahunchi."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#received li"
+          },
+          "is": 4,
+          "say": {
+            "en": "The board should receive four values only: roll, session, student and born.",
+            "hg": "Board ko sirf chaar values milni chahiye: roll, session, student aur born."
+          }
+        }
+      ]
+    },
+    {
+      "id": "still-open",
+      "hidden": true,
+      "title": {
+        "en": "The two open fields keep their rule, on a phone too",
+        "hg": "Dono khule fields ka rule bana hua hai, phone par bhi"
+      },
+      "width": 360,
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student's name"
+          },
+          "text": "P",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Backspace",
+          "on": {
+            "label": "Student's name"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Student's name"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send the correction"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#received-note"
+          },
+          "is": "Nothing yet"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Student's name"
+          }
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels"
+        },
+        {
+          "expect": "a11y",
+          "rule": "ids"
+        },
+        {
+          "expect": "noErrors"
+        },
+        {
+          "expect": "fits"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A field must not change, but its value must be sent. `readonly` or `disabled`?",
+    "back": "`readonly`. A `disabled` field is never sent and cannot get the focus. A `<select>` or a checkbox has no `readonly`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hall ticket me correction",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har field ke baare me do sawaal poocho: kya student ise badal sakta hai, aur kya board ko ye milna chahiye? Sabka jawab ek jaisa nahi hai.",
+        "HTML me field band karne ke do attributes hain. Ek ke saath value phir bhi jaati hai aur text copy ho sakta hai. Doosre ke saath field switch off ho jaata hai aur kuchh nahi jaata. `<fieldset>` bhi switch off ho sakta hai.",
+        "Roll number ko `readonly` milta hai, Exam centre aur `<fieldset>` ko `disabled`. `<select>` me `readonly` nahi hota, isliye Exam session ko doosra element chahiye jisme wahi `name` aur value ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Field badalna nahi chahiye, par uski value jaani chahiye. `readonly` ya `disabled`?",
+        "back": "`readonly`. `disabled` field kabhi nahi jaata aur us par focus bhi nahi aata. `<select>` aur checkbox me `readonly` hota hi nahi."
+      }
+    }
+  }
+}

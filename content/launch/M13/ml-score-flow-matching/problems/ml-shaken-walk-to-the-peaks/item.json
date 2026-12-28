@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shaken-walk-to-the-peaks",
+  "version": 1,
+  "title": "The shaken walk to the peaks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "numpy",
+      "langevin",
+      "sampling",
+      "score-function"
+    ],
+    "patterns": [
+      "log-sum-exp",
+      "annealing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of annealed Langevin sampling with the score of a Gaussian mixture.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Score and flow matching",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line `n d K L T eps`. Then come one line each for `w`, `var` and `sigmas`, `K` lines with the centres, `n` lines with the starting points, and `L * T * n` lines of noise with `d` numbers each: level by level, step by step, grain by grain.",
+  "output_format": "For every case `n` lines with the last positions, then one line with the `K` shares. All numbers have 6 decimals. A difference up to `0.000002` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ d, K, L ≤ 8`\n- `1 ≤ T ≤ 50`\n- the sum of `L * T * n * d` over all cases is at most `40000`\n- `0 < w ≤ 100`\n- `0.01 ≤ var ≤ 100`\n- `0.1 ≤ sigma ≤ 20`\n- `0 < eps`, and `eps` is at most the square of the last `sigma`\n- every number of `X`, `M` and `Z` is from `-1000` to `1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 400
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one grain, one place, one level and one step.",
+    "floating": "Every number is compared with a tolerance of 0.000002."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes `exp` without removing the largest log first, so a grain far from every place divides 0 by 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-step-everywhere.py"
+      },
+      "expect": "WA",
+      "why": "Uses the base step on every level, so the walk on the blurred levels is far too short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-dimensional-constant.py"
+      },
+      "expect": "WA",
+      "why": "Uses the normalising constant of one dimension, which gives wide places too much say when `d` is above 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-arrow-without-blur.py"
+      },
+      "expect": "WA",
+      "why": "Follows the arrow of the sharp density on every level and never adds the blur to the variance."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0.64\n1\n3\n1\n0\n4\n0.5\n",
+          "expected": "4.080000\n1.000000\n",
+          "explanation": "The blurred variance is 3 + 1 = 4, so the arrow at 4 is -1. Half a step of 0.64 takes 0.32 off, and the noise adds 0.8 times 0.5."
+        },
+        {
+          "input": "1\n1 1 2 2 1 0.25\n1 1\n1 1\n2 1\n-3\n3\n0\n1\n0\n",
+          "expected": "1.107215\n0.001301 0.998699\n",
+          "explanation": "At 0 the two pulls cancel, and on blur 2 the step is 0.25 times 4 = 1, so the noise alone moves the grain to 1. On blur 1 the step is 0.25 and the right place already pulls it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0.1\n2\n1\n1\n5\n5\n0\n",
+          "note": "starts at the centre, no shaking"
+        },
+        {
+          "input": "1\n1 2 1 1 1 0.5\n1\n0.5\n1\n0 0\n1 -2\n0.3 0.1\n",
+          "note": "one grain in two dimensions"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1 2 0.01\n1 1\n0.01 0.01\n0.1\n-1\n1\n1000\n-1000\n0\n0\n1\n-1\n",
+          "note": "far out: every density is 0 in a float"
+        },
+        {
+          "input": "1\n1 2 2 2 1 4\n100 0.1\n0.01 100\n20 2\n3 3\n-3 -3\n0 0\n0.5 0.5\n-1 1\n",
+          "note": "largest eps on the last level, smallest variance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 1 2 0.5\n1 1\n0.2 5\n1\n1 1 1\n-1 -1 -1\n0 0 0\n0.5 0.4 0.3\n0 0 0\n0 0 0\n0.1 0.1 0.1\n0.2 -0.2 0.2\n",
+          "note": "places of different width in three dimensions"
+        },
+        {
+          "input": "1\n1 1 3 1 1 0.2\n10 20 5\n1 1 1\n0.5\n-2\n0\n2\n0.7\n0.3\n",
+          "note": "weights that do not add up to 1"
+        },
+        {
+          "input": "1\n2 2 2 2 1 0.3\n1 3\n1 1\n2 1\n1 1\n1 1\n0 0\n4 -4\n0 1\n1 0\n0.5 0.5\n-0.5 -0.5\n",
+          "note": "the same place twice"
+        },
+        {
+          "input": "1\n1 1 2 1 2 0.4\n1 1\n0.5 0.5\n0.7\n-2\n2\n0\n0\n0\n",
+          "note": "exactly in the middle"
+        },
+        {
+          "input": "1\n1 2 2 3 1 1\n1 2\n1 0.5\n1 2 3\n-1 0\n1 0\n0.2 0.2\n0.1 0\n0 0.1\n-0.2 0.3\n",
+          "note": "levels that grow instead of shrinking"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          3,
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          4,
+          4,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          3,
+          2,
+          3,
+          3,
+          2,
+          "up"
+        ],
+        [
+          14,
+          20,
+          3,
+          3,
+          4,
+          2,
+          3,
+          "far"
+        ],
+        [
+          15,
+          25,
+          5,
+          2,
+          2,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          4,
+          5,
+          5,
+          3,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          2,
+          6,
+          5,
+          8,
+          "full"
+        ],
+        [
+          22,
+          4,
+          100,
+          4,
+          5,
+          4,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          3,
+          6,
+          4,
+          6,
+          "farfull"
+        ],
+        [
+          32,
+          30,
+          4,
+          6,
+          6,
+          4,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one single place the arrow is the way to its centre divided by its blurred variance. What happens to that when several places share the density?",
+    "The gradient of a log of a sum is an average of the single arrows. Each place counts with the chance that the point came from it.",
+    "Work with the logs of weight times density and take off the largest before `exp`. The normalising constant depends on the variance and on `d`, so it stays inside that log."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L T n K d)",
+      "space": "O(n d + K)",
+      "summary": "Move one grain at a time with plain loops: for each place its log chance, for each coordinate the weighted pull."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L T n K d)",
+      "space": "O(n K d)",
+      "summary": "Move all grains together: a stable softmax over the places gives each grain's chances, and the arrow is the chance-weighted average of the pulls to the centres."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two hills of density on a line and eight grains that all start on the far left. Press Play: with a small blur only they stay on the near hill, with a large blur first some of them reach the far one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Blur levels","hi-Latn":"Blur ke levels"},"values":[{"en":"small only","hi-Latn":"sirf chhote"},{"en":"large to small","hi-Latn":"bade se chhote"}],"start":1}],"marks":[{"type":"line","points":[[-11,0],[-10.833,0],[-10.667,0],[-10.5,0],[-10.333,0],[-10.167,0],[-10,0],[-9.833,0],[-9.667,0],[-9.5,0],[-9.333,0],[-9.167,0],[-9,0],[-8.833,0],[-8.667,0],[-8.5,0],[-8.333,0],[-8.167,0],[-8,0],[-7.833,0],[-7.667,0],[-7.5,0],[-7.333,0],[-7.167,0],[-7,0],[-6.833,0],[-6.667,0],[-6.5,0],[-6.333,0.000001006],[-6.167,0.000003251],[-6,0.000009957],[-5.833,0.0000287],[-5.667,0.00007744],[-5.5,0.0001978],[-5.333,0.0004756],[-5.167,0.001071],[-5,0.002283],[-4.833,0.004577],[-4.667,0.008607],[-4.5,0.01529],[-4.333,0.02558],[-4.167,0.04016],[-4,0.05951],[-3.833,0.083],[-3.667,0.1088],[-3.5,0.1345],[-3.333,0.1564],[-3.167,0.1712],[-3,0.1765],[-2.833,0.1712],[-2.667,0.1564],[-2.5,0.1345],[-2.333,0.1088],[-2.167,0.083],[-2,0.05951],[-1.833,0.04016],[-1.667,0.02558],[-1.5,0.01529],[-1.333,0.008607],[-1.167,0.004577],[-1,0.002283],[-0.833,0.001071],[-0.667,0.0004758],[-0.5,0.0001985],[-0.333,0.00007978],[-0.167,0.00003629],[0,0.00003319],[0.167,0.00007023],[0.333,0.0001817],[0.5,0.0004619],[0.667,0.00111],[0.833,0.0025],[1,0.005326],[1.167,0.01068],[1.333,0.02008],[1.5,0.03569],[1.667,0.05968],[1.833,0.0937],[2,0.1389],[2.167,0.1937],[2.333,0.2539],[2.5,0.3138],[2.667,0.365],[2.833,0.3995],[3,0.4117],[3.167,0.3995],[3.333,0.365],[3.5,0.3138],[3.667,0.2539],[3.833,0.1937],[4,0.1389],[4.167,0.0937],[4.333,0.05968],[4.5,0.03569],[4.667,0.02008],[4.833,0.01068],[5,0.005326],[5.167,0.0025],[5.333,0.00111],[5.5,0.0004616],[5.667,0.0001807],[5.833,0.00006698],[6,0.00002323],[6.167,0.000007585],[6.333,0.000002347],[6.5,0],[6.667,0],[6.833,0],[7,0],[7.167,0],[7.333,0],[7.5,0],[7.667,0],[7.833,0],[8,0],[8.167,0],[8.333,0],[8.5,0],[8.667,0],[8.833,0],[9,0],[9.167,0],[9.333,0],[9.5,0],[9.667,0],[9.833,0],[10,0],[10.167,0],[10.333,0],[10.5,0],[10.667,0],[10.833,0],[11,0]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,0.5147]],"tone":"mute","dashed":true},{"type":"dots","points":[[-6.4,-0.04632],[-6.1,-0.04632],[-5.8,-0.04632],[-5.5,-0.04632],[-5.2,-0.04632],[-4.9,-0.04632],[-4.6,-0.04632],[-4.3,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-5.332,-0.04632],[-4.617,-0.04632],[-4.887,-0.04632],[-4.512,-0.04632],[-4.244,-0.04632],[-5.086,-0.04632],[-4.356,-0.04632],[-3.976,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-4.426,-0.04632],[-4.078,-0.04632],[-3.905,-0.04632],[-3.384,-0.04632],[-3.378,-0.04632],[-4.56,-0.04632],[-3.526,-0.04632],[-3.58,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-3.997,-0.04632],[-4.021,-0.04632],[-2.774,-0.04632],[-3.032,-0.04632],[-3.306,-0.04632],[-5.123,-0.04632],[-3.689,-0.04632],[-3.675,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-3.395,-0.04632],[-3.382,-0.04632],[-3.65,-0.04632],[-2.91,-0.04632],[-3.392,-0.04632],[-4.38,-0.04632],[-2.589,-0.04632],[-3.575,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-3.734,-0.04632],[-3.232,-0.04632],[-3.714,-0.04632],[-3.572,-0.04632],[-3.204,-0.04632],[-3.447,-0.04632],[-3.055,-0.04632],[-3.393,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-3.709,-0.04632],[-3.631,-0.04632],[-4.066,-0.04632],[-2.664,-0.04632],[-2.745,-0.04632],[-3.404,-0.04632],[-3.717,-0.04632],[-2.677,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-3.704,-0.04632],[-4.069,-0.04632],[-3.185,-0.04632],[-2.933,-0.04632],[-2.742,-0.04632],[-2.679,-0.04632],[-3.312,-0.04632],[-2.43,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-3.59,-0.04632],[-4.073,-0.04632],[-3.322,-0.04632],[-3.402,-0.04632],[-2.656,-0.04632],[-2.697,-0.04632],[-2.319,-0.04632],[-2.502,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-2.824,-0.04632],[-4.042,-0.04632],[-3.217,-0.04632],[-2.234,-0.04632],[-2.678,-0.04632],[-3.118,-0.04632],[-3.141,-0.04632],[-1.647,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-2.743,-0.04632],[-3.73,-0.04632],[-2.919,-0.04632],[-2.947,-0.04632],[-2.823,-0.04632],[-3.313,-0.04632],[-2.565,-0.04632],[-1.207,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-2.509,-0.04632],[-3.878,-0.04632],[-2.876,-0.04632],[-3.044,-0.04632],[-2.747,-0.04632],[-3.441,-0.04632],[-3.556,-0.04632],[-1.088,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[-2.876,-0.04632],[-4.179,-0.04632],[-2.476,-0.04632],[-3.413,-0.04632],[-3.118,-0.04632],[-3.469,-0.04632],[-3.609,-0.04632],[-0.7781,-0.04632]],"tone":"main","big":true},{"type":"line","points":[[-11,0.004332],[-10.833,0.004709],[-10.667,0.005109],[-10.5,0.005538],[-10.333,0.005992],[-10.167,0.006472],[-10,0.006982],[-9.833,0.007521],[-9.667,0.008086],[-9.5,0.008685],[-9.333,0.009313],[-9.167,0.009969],[-9,0.01066],[-8.833,0.01138],[-8.667,0.01213],[-8.5,0.01292],[-8.333,0.01373],[-8.167,0.01458],[-8,0.01546],[-7.833,0.01637],[-7.667,0.01731],[-7.5,0.01828],[-7.333,0.01928],[-7.167,0.02031],[-7,0.02137],[-6.833,0.02245],[-6.667,0.02356],[-6.5,0.0247],[-6.333,0.02586],[-6.167,0.02705],[-6,0.02826],[-5.833,0.02949],[-5.667,0.03074],[-5.5,0.03201],[-5.333,0.03331],[-5.167,0.03461],[-5,0.03593],[-4.833,0.03727],[-4.667,0.03862],[-4.5,0.03999],[-4.333,0.04136],[-4.167,0.04274],[-4,0.04414],[-3.833,0.04554],[-3.667,0.04693],[-3.5,0.04834],[-3.333,0.04976],[-3.167,0.05116],[-3,0.05257],[-2.833,0.05398],[-2.667,0.05537],[-2.5,0.05677],[-2.333,0.05815],[-2.167,0.05952],[-2,0.06088],[-1.833,0.06222],[-1.667,0.06353],[-1.5,0.06483],[-1.333,0.06611],[-1.167,0.06735],[-1,0.06856],[-0.833,0.06974],[-0.667,0.07088],[-0.5,0.07198],[-0.333,0.07303],[-0.167,0.07403],[0,0.07498],[0.167,0.07587],[0.333,0.07669],[0.5,0.07746],[0.667,0.07816],[0.833,0.07878],[1,0.07933],[1.167,0.0798],[1.333,0.08018],[1.5,0.08048],[1.667,0.0807],[1.833,0.08082],[2,0.08085],[2.167,0.08078],[2.333,0.08062],[2.5,0.08036],[2.667,0.08],[2.833,0.07955],[3,0.07899],[3.167,0.07834],[3.333,0.0776],[3.5,0.07675],[3.667,0.07581],[3.833,0.07479],[4,0.07367],[4.167,0.07247],[4.333,0.0712],[4.5,0.06984],[4.667,0.0684],[4.833,0.06691],[5,0.06534],[5.167,0.06372],[5.333,0.06206],[5.5,0.06033],[5.667,0.05857],[5.833,0.05678],[6,0.05495],[6.167,0.0531],[6.333,0.05124],[6.5,0.04936],[6.667,0.04748],[6.833,0.0456],[7,0.04372],[7.167,0.04185],[7.333,0.04001],[7.5,0.03817],[7.667,0.03636],[7.833,0.0346],[8,0.03285],[8.167,0.03114],[8.333,0.02949],[8.5,0.02786],[8.667,0.02628],[8.833,0.02476],[9,0.02328],[9.167,0.02186],[9.333,0.02049],[9.5,0.01917],[9.667,0.01791],[9.833,0.01671],[10,0.01555],[10.167,0.01445],[10.333,0.01342],[10.5,0.01243],[10.667,0.01149],[10.833,0.01062],[11,0.009785]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,0.09874]],"tone":"mute","dashed":true},{"type":"dots","points":[[-6.4,-0.008887],[-6.1,-0.008887],[-5.8,-0.008887],[-5.5,-0.008887],[-5.2,-0.008887],[-4.9,-0.008887],[-4.6,-0.008887],[-4.3,-0.008887]],"tone":"main","big":true},{"type":"dots","points":[[-2.59,-0.008887],[2.001,-0.008887],[-2.062,-0.008887],[-0.4093,-0.008887],[0.5882,-0.008887],[-9.237,-0.008887],[-3.727,-0.008887],[-2.246,-0.008887]],"tone":"main","big":true},{"type":"dots","points":[[1.437,-0.008887],[2.943,-0.008887],[3.677,-0.008887],[7.439,-0.008887],[5.481,-0.008887],[-5.214,-0.008887],[2.793,-0.008887],[0.1487,-0.008887]],"tone":"main","big":true},{"type":"dots","points":[[2.045,-0.008887],[-0.3304,-0.008887],[10.04,-0.008887],[5.718,-0.008887],[3.464,-0.008887],[-10.46,-0.008887],[-0.3565,-0.008887],[-1.786,-0.008887]],"tone":"main","big":true},{"type":"line","points":[[-11,0.00003383],[-10.833,0.00004601],[-10.667,0.00006206],[-10.5,0.00008331],[-10.333,0.0001111],[-10.167,0.000147],[-10,0.0001936],[-9.833,0.0002532],[-9.667,0.0003286],[-9.5,0.0004243],[-9.333,0.0005444],[-9.167,0.000693],[-9,0.0008777],[-8.833,0.001104],[-8.667,0.001379],[-8.5,0.001713],[-8.333,0.002114],[-8.167,0.002589],[-8,0.003154],[-7.833,0.003817],[-7.667,0.004586],[-7.5,0.005479],[-7.333,0.006504],[-7.167,0.007664],[-7,0.008982],[-6.833,0.01046],[-6.667,0.01209],[-6.5,0.01389],[-6.333,0.01587],[-6.167,0.01799],[-6,0.02028],[-5.833,0.02271],[-5.667,0.02526],[-5.5,0.02793],[-5.333,0.03069],[-5.167,0.03349],[-5,0.03633],[-4.833,0.03916],[-4.667,0.04192],[-4.5,0.04462],[-4.333,0.0472],[-4.167,0.04961],[-4,0.05183],[-3.833,0.05383],[-3.667,0.05557],[-3.5,0.05705],[-3.333,0.05825],[-3.167,0.05915],[-3,0.05976],[-2.833,0.06011],[-2.667,0.06019],[-2.5,0.06006],[-2.333,0.05974],[-2.167,0.05928],[-2,0.05874],[-1.833,0.05817],[-1.667,0.05764],[-1.5,0.05721],[-1.333,0.05696],[-1.167,0.05693],[-1,0.0572],[-0.833,0.05783],[-0.667,0.05885],[-0.5,0.06031],[-0.333,0.06225],[-0.167,0.06465],[0,0.06756],[0.167,0.07094],[0.333,0.07475],[0.5,0.079],[0.667,0.0836],[0.833,0.08846],[1,0.09356],[1.167,0.09878],[1.333,0.104],[1.5,0.1091],[1.667,0.1141],[1.833,0.1188],[2,0.123],[2.167,0.1268],[2.333,0.13],[2.5,0.1325],[2.667,0.1343],[2.833,0.1353],[3,0.1355],[3.167,0.1349],[3.333,0.1335],[3.5,0.1312],[3.667,0.1282],[3.833,0.1245],[4,0.1201],[4.167,0.1151],[4.333,0.1096],[4.5,0.1038],[4.667,0.09755],[4.833,0.09116],[5,0.08462],[5.167,0.07803],[5.333,0.07154],[5.5,0.06512],[5.667,0.0589],[5.833,0.05297],[6,0.0473],[6.167,0.04196],[6.333,0.03701],[6.5,0.03241],[6.667,0.0282],[6.833,0.0244],[7,0.02096],[7.167,0.01788],[7.333,0.01518],[7.5,0.01278],[7.667,0.0107],[7.833,0.008907],[8,0.007359],[8.167,0.00604],[8.333,0.004932],[8.5,0.003996],[8.667,0.003217],[8.833,0.002577],[9,0.002048],[9.167,0.001617],[9.333,0.00127],[9.5,0.0009901],[9.667,0.0007667],[9.833,0.0005908],[10,0.0004517],[10.167,0.000343],[10.333,0.0002593],[10.5,0.0001944],[10.667,0.0001448],[10.833,0.0001074],[11,0.00007894]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,0.1694]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.868,-0.01525],[2.464,-0.01525],[2.047,-0.01525],[3.993,-0.01525],[2.678,-0.01525],[-5.011,-0.01525],[5.384,-0.01525],[-1.899,-0.01525]],"tone":"main","big":true},{"type":"dots","points":[[1.235,-0.01525],[2.972,-0.01525],[1.308,-0.01525],[0.6496,-0.01525],[2.626,-0.01525],[-1.224,-0.01525],[2.396,-0.01525],[-2.015,-0.01525]],"tone":"main","big":true},{"type":"dots","points":[[1.302,-0.01525],[0.6728,-0.01525],[-0.9032,-0.01525],[4.92,-0.01525],[4.539,-0.01525],[-1.271,-0.01525],[-1.039,-0.01525],[1.171,-0.01525]],"tone":"main","big":true},{"type":"line","points":[[-11,0],[-10.833,0],[-10.667,0],[-10.5,0],[-10.333,0],[-10.167,0],[-10,0],[-9.833,0],[-9.667,0],[-9.5,0],[-9.333,0],[-9.167,0],[-9,0],[-8.833,0],[-8.667,0],[-8.5,0],[-8.333,0.000001864],[-8.167,0.000003644],[-8,0.000007001],[-7.833,0.00001317],[-7.667,0.00002415],[-7.5,0.00004351],[-7.333,0.00007673],[-7.167,0.000132],[-7,0.0002231],[-6.833,0.000369],[-6.667,0.0005956],[-6.5,0.0009438],[-6.333,0.001464],[-6.167,0.002217],[-6,0.003294],[-5.833,0.004791],[-5.667,0.006807],[-5.5,0.009486],[-5.333,0.01294],[-5.167,0.01725],[-5,0.02254],[-4.833,0.02883],[-4.667,0.03605],[-4.5,0.04418],[-4.333,0.053],[-4.167,0.06217],[-4,0.07145],[-3.833,0.08038],[-3.667,0.08846],[-3.5,0.09535],[-3.333,0.1006],[-3.167,0.1038],[-3,0.105],[-2.833,0.1038],[-2.667,0.1006],[-2.5,0.09535],[-2.333,0.08846],[-2.167,0.08039],[-2,0.07147],[-1.833,0.0622],[-1.667,0.05305],[-1.5,0.04428],[-1.333,0.03623],[-1.167,0.02914],[-1,0.02306],[-0.833,0.01811],[-0.667,0.01433],[-0.5,0.01169],[-0.333,0.01022],[-0.167,0.009963],[0,0.01098],[0.167,0.0134],[0.333,0.01735],[0.5,0.02308],[0.667,0.03079],[0.833,0.04061],[1,0.05281],[1.167,0.0674],[1.333,0.08419],[1.5,0.1031],[1.667,0.1237],[1.833,0.1451],[2,0.1667],[2.167,0.1876],[2.333,0.2064],[2.5,0.2225],[2.667,0.2347],[2.833,0.2423],[3,0.2449],[3.167,0.2423],[3.333,0.2347],[3.5,0.2225],[3.667,0.2064],[3.833,0.1876],[4,0.1667],[4.167,0.1451],[4.333,0.1237],[4.5,0.1031],[4.667,0.08411],[4.833,0.06727],[5,0.05259],[5.167,0.04024],[5.333,0.03019],[5.5,0.02213],[5.667,0.01588],[5.833,0.01118],[6,0.007686],[6.167,0.005172],[6.333,0.003415],[6.5,0.002202],[6.667,0.00139],[6.833,0.0008609],[7,0.0005205],[7.167,0.0003081],[7.333,0.000179],[7.5,0.0001015],[7.667,0.00005634],[7.833,0.00003072],[8,0.00001634],[8.167,0.000008502],[8.333,0.000004349],[8.5,0.000002169],[8.667,0.000001058],[8.833,0],[9,0],[9.167,0],[9.333,0],[9.5,0],[9.667,0],[9.833,0],[10,0],[10.167,0],[10.333,0],[10.5,0],[10.667,0],[10.833,0],[11,0]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,0.3062]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.839,-0.02755],[0.5657,-0.02755],[-0.3468,-0.02755],[3.494,-0.02755],[3.914,-0.02755],[-0.8266,-0.02755],[-1.76,-0.02755],[3.01,-0.02755]],"tone":"main","big":true},{"type":"dots","points":[[2.329,-0.02755],[1.018,-0.02755],[-2.023,-0.02755],[1.995,-0.02755],[3.786,-0.02755],[-1.651,-0.02755],[0.3933,-0.02755],[3.648,-0.02755]],"tone":"main","big":true},{"type":"dots","points":[[3.942,-0.02755],[1.525,-0.02755],[-2.455,-0.02755],[4.809,-0.02755],[3.568,-0.02755],[-3.254,-0.02755],[0.3824,-0.02755],[5.509,-0.02755]],"tone":"main","big":true},{"type":"dots","points":[[3.789,-0.04632],[1.969,-0.04632],[-2.389,-0.04632],[3.777,-0.04632],[3.348,-0.04632],[-3.407,-0.04632],[1.713,-0.04632],[5.596,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[3.861,-0.04632],[1.913,-0.04632],[-2.508,-0.04632],[3.459,-0.04632],[3.372,-0.04632],[-3.507,-0.04632],[1.247,-0.04632],[5.471,-0.04632]],"tone":"main","big":true},{"type":"dots","points":[[3.381,-0.04632],[1.676,-0.04632],[-2.22,-0.04632],[2.937,-0.04632],[2.965,-0.04632],[-3.514,-0.04632],[1.559,-0.04632],[5.61,-0.04632]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"All eight grains start left of both hills. The curve is the density with blur 0.4.","hi-Latn":"Aathon kan dono pahadiyon ke baayein se shuru hote hain. Curve blur 0.4 wali density hai."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,2],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 4 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 4 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,3],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 8 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 8 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,4],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 12 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 12 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,5],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 16 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 16 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,6],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 20 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 20 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,7],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 24 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 24 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,8],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 28 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 28 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,9],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 32 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 32 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,10],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 36 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 36 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,11],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 40 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 40 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,12],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 44 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 44 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,13],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 48 steps done: 0 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 48 steps ho gaye: 8 mein se 0 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,14],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]}]},{"frames":[{"caption":{"en":"All eight grains start left of both hills. The curve is the density with blur 4.0.","hi-Latn":"Aathon kan dono pahadiyon ke baayein se shuru hote hain. Curve blur 4.0 wali density hai."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.01777,0.09874],"marks":[15,16,17],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"4.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"0 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 4.0, 4 steps done: 2 of 8 grains are on the right side.","hi-Latn":"Blur 4.0, 4 steps ho gaye: 8 mein se 2 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.01777,0.09874],"marks":[15,16,18],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"4.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"2 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 4.0, 8 steps done: 7 of 8 grains are on the right side.","hi-Latn":"Blur 4.0, 8 steps ho gaye: 8 mein se 7 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.01777,0.09874],"marks":[15,16,19],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"4.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"7 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 4.0, 12 steps done: 4 of 8 grains are on the right side.","hi-Latn":"Blur 4.0, 12 steps ho gaye: 8 mein se 4 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.01777,0.09874],"marks":[15,16,20],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"4.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"4 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 2.0, 16 steps done: 6 of 8 grains are on the right side.","hi-Latn":"Blur 2.0, 16 steps ho gaye: 8 mein se 6 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.0305,0.1694],"marks":[21,22,23],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"2.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"6 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 2.0, 20 steps done: 6 of 8 grains are on the right side.","hi-Latn":"Blur 2.0, 20 steps ho gaye: 8 mein se 6 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.0305,0.1694],"marks":[21,22,24],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"2.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"6 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 2.0, 24 steps done: 5 of 8 grains are on the right side.","hi-Latn":"Blur 2.0, 24 steps ho gaye: 8 mein se 5 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.0305,0.1694],"marks":[21,22,25],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"2.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"5 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 1.0, 28 steps done: 5 of 8 grains are on the right side.","hi-Latn":"Blur 1.0, 28 steps ho gaye: 8 mein se 5 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.05511,0.3062],"marks":[26,27,28],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"1.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"5 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 1.0, 32 steps done: 6 of 8 grains are on the right side.","hi-Latn":"Blur 1.0, 32 steps ho gaye: 8 mein se 6 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.05511,0.3062],"marks":[26,27,29],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"1.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"6 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 1.0, 36 steps done: 6 of 8 grains are on the right side.","hi-Latn":"Blur 1.0, 36 steps ho gaye: 8 mein se 6 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.05511,0.3062],"marks":[26,27,30],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"1.0","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"6 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 40 steps done: 6 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 40 steps ho gaye: 8 mein se 6 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,31],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"6 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 44 steps done: 6 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 44 steps ho gaye: 8 mein se 6 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,32],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"6 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]},{"caption":{"en":"Blur 0.4, 48 steps done: 6 of 8 grains are on the right side.","hi-Latn":"Blur 0.4, 48 steps ho gaye: 8 mein se 6 kan daayein taraf hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-0.09264,0.5147],"marks":[0,1,33],"xLabel":"position","yLabel":"density"}],"readouts":[{"label":"Blur","value":"0.4","tone":"second"},{"label":{"en":"Right side","hi-Latn":"Daayein taraf"},"value":"6 of 8","tone":"main"},{"label":{"en":"Weight of the right hill","hi-Latn":"Daayi pahadi ka weight"},"value":"70%"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does annealed Langevin sampling move a point, and what is the score of a Gaussian mixture?",
+    "back": "Half a step along the score plus noise times the root of the step, on blur levels from large to small, with the step scaled by the square of the blur. The mixture's score is the average of the pulls to the centres, weighted by a stable softmax."
+  },
+  "related": [
+    "ml-arrow-to-the-crowd",
+    "ml-learn-arrow-from-noise",
+    "ml-two-looks-each-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hilte hue peaks tak ka safar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n d K L T eps` hai. Phir `w`, `var` aur `sigmas` ki ek ek line, `K` lines mein centres, `n` lines mein shuruaati points, aur `L * T * n` lines noise ki, har ek mein `d` numbers: level ke baad level, step ke baad step, kan ke baad kan.",
+      "output_format": "Har case ke liye `n` lines mein aakhri positions, phir ek line mein `K` shares. Saare numbers 6 decimals ke saath. `0.000002` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ d, K, L ≤ 8`\n- `1 ≤ T ≤ 50`\n- saare cases mein `L * T * n * d` ka jod zyada se zyada `40000`\n- `0 < w ≤ 100`\n- `0.01 ≤ var ≤ 100`\n- `0.1 ≤ sigma ≤ 20`\n- `0 < eps`, aur `eps` aakhri `sigma` ke square se zyada nahi\n- `X`, `M` aur `Z` ka har number `-1000` se `1000` tak",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek kan, ek jagah, ek level aur ek step hamesha hota hai.",
+        "floating": "Har number 0.000002 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Sirf ek jagah ho to teer uske centre tak ka raasta hai, uske blurred variance se bhaag dekar. Kai jagah density baant rahi hon to kya hoga?",
+        "Sum ke log ka gradient alag alag teeron ka average hai. Har jagah utni ginti hai jitna chance hai ki point wahan se aaya.",
+        "Weight guna density ke log ke saath kaam karo aur `exp` se pehle sabse bada ghata do. Normalising constant variance aur `d` par depend karta hai, isliye wo us log ke andar rehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek kan ko seedhe loops se chalao: har jagah ka log chance, aur har coordinate ka weighted khichaav."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare kan ek saath chalao: jagahon par stable softmax har kan ke chances deta hai, aur teer centres ki taraf khichaav ka un chances se weighted average hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Blurred variance 3 + 1 = 4 hai, isliye 4 par teer -1 hai. 0.64 ke step ka aadha 0.32 ghatata hai, aur noise 0.8 guna 0.5 jodta hai."
+            },
+            {
+              "explanation": "0 par dono khichaav kat jaate hain, aur blur 2 par step 0.25 guna 4 = 1 hai, isliye sirf noise kan ko 1 par le jaata hai. Blur 1 par step 0.25 hai aur daayein wali jagah use kheench rahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek line par density ki do pahadiyan aur aath kan jo sab baayein se shuru hote hain. Play dabao: sirf chhote blur mein wo paas wali pahadi par rehte hain, pehle bade blur ke saath kuch door wali tak pahunchte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Annealed Langevin sampling point ko kaise chalati hai, aur Gaussian mixture ka score kya hai?",
+        "back": "Score ki taraf aadha step plus step ke root guna noise, bade blur se chhote blur tak, aur step blur ke square se scale hota hai. Mixture ka score centres ki taraf khichaav ka average hai, stable softmax se weighted."
+      }
+    }
+  }
+}

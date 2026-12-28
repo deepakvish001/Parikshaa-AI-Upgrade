@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-shed-memory-bill",
+  "version": 1,
+  "title": "Will it fit in one shed?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "memory",
+      "model-parallel"
+    ],
+    "patterns": [
+      "memory-accounting",
+      "sharding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own model, prices and tests; the classic idea is counting the memory a training run needs on each device.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Many GPUs, on paper",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `L d f V T cap m`, then `m` lines `k g z`, one for each plan.",
+  "output_format": "For every case `m` lines with the three whole numbers of each plan, then one line with the number of the best plan.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 200, 1 ≤ d ≤ 20000, 1 ≤ f ≤ 80000`\n- `1 ≤ V ≤ 500000, 1 ≤ T ≤ 100000`\n- `1 ≤ cap ≤ 1000000000000`\n- `1 ≤ m`, the sum of `m` over all cases is at most `20000`\n- `1 ≤ k ≤ 64, 1 ≤ g ≤ 1024, 0 ≤ z ≤ 3`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 500000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "cap",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 1024
+    },
+    {
+      "name": "z",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one plan. If no plan can hold a row, the last line is 0.",
+    "ties": "Fewer sheds k · g first, then the earlier plan."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-exact-copy.py"
+      },
+      "expect": "WA",
+      "why": "Charges Adam only for its two running averages, 8 bytes a number instead of 12."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-lines-too.py"
+      },
+      "expect": "WA",
+      "why": "Divides the lines of d numbers by k as well, although every shed keeps all of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-word-table-down.py"
+      },
+      "expect": "WA",
+      "why": "Uses V // k rows of the word table, too few for the shed with the largest part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-by-one-shed.py"
+      },
+      "expect": "WA",
+      "why": "Picks the plan with the most rows in one shed and forgets that g groups work at the same time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 4 8 10 2 3000 3\n1 1 0\n2 1 0\n1 2 1\n",
+          "expected": "2880 112 1\n1536 72 20\n1800 112 10\n2\n",
+          "explanation": "Plan 1 has P = 40 + 128 + 12 = 180 numbers at 16 bytes. Plans 2 and 3 both train on 20 rows at once with 2 sheds, so the earlier one wins."
+        },
+        {
+          "input": "1\n2 4 4 7 3 600 2\n2 1 0\n4 3 3\n",
+          "expected": "2112 192 0\n416 144 1\n2\n",
+          "explanation": "Plan 1 needs 132 numbers at 16 bytes, more than the shed has. In plan 2 there are 76 numbers and a share is 26, so 416 bytes; one row of 144 fits after that."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1\n1 1 0\n",
+          "note": "the smallest model and shed"
+        },
+        {
+          "input": "1\n1 1 1 1 1 200 1\n1 1 0\n",
+          "note": "the smallest model with a little room"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n200 20000 80000 500000 100000 1000000000000 4\n1 1 0\n1 1024 3\n50 1024 3\n16 1024 2\n",
+          "note": "the largest model"
+        },
+        {
+          "input": "2\n1 4 8 10 2 2992 1\n1 1 0\n1 4 8 10 2 2991 1\n1 1 0\n",
+          "note": "one row fits exactly, then misses by one byte"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 8 8 3 1 5000 2\n8 1 0\n4 1 0\n",
+          "note": "more parts than rows in the word table"
+        },
+        {
+          "input": "1\n1 1 1 1 1 300 4\n1 100 0\n1 100 1\n1 100 2\n1 100 3\n",
+          "note": "more groups than numbers: a share is one number"
+        },
+        {
+          "input": "1\n1 4 8 10 2 3000 3\n1 20 0\n2 1 0\n1 2 1\n",
+          "note": "a tie in rows won by fewer sheds that come later"
+        },
+        {
+          "input": "1\n3 6 6 20 2 50 3\n1 1 0\n2 2 3\n3 4 3\n",
+          "note": "nothing fits in any plan"
+        },
+        {
+          "input": "1\n2 4 8 9 2 6000 3\n4 1 0\n1 16 3\n2 4 1\n",
+          "note": "few rows in one shed, but many groups"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "tight"
+        ],
+        [
+          13,
+          40,
+          8,
+          "tie"
+        ],
+        [
+          14,
+          60,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          5,
+          "real"
+        ],
+        [
+          16,
+          60,
+          4,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          330,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          6600,
+          "full"
+        ],
+        [
+          32,
+          60,
+          330,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do one plan on paper first. Write down which parts get smaller with `k`, which get smaller with `g`, and which never do.",
+    "Find $P$ once for every plan. Then the bill is three amounts, weights 2, gradients 2 and Adam 12 bytes a number, and each is charged for either $P$ or $\\lceil P/g \\rceil$ numbers.",
+    "Columns `k`, `g` and `z` can be handled as whole arrays: pick `P` or the share with `np.where(z >= ...)`. Round up with whole numbers, `(P + g - 1) // g`. For the best plan compare rows in one shed times `g`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · (L + log cap))",
+      "space": "O(1)",
+      "summary": "Walk through the model table by table for each plan, then look for the largest batch by doubling and halving."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(m)",
+      "summary": "Write the numbers in one shed as a formula of k, charge each kind of memory for all of them or for one share, and do it for all plans as arrays."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars for what one shed of 40 GB holds: weights, gradients, Adam, stored rows and the room left. One control changes how many sheds the model is cut across, the other what the four groups share.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"cut","kind":"choice","label":{"en":"Model cut across","hi-Latn":"Model kitne sheds mein"},"values":["1","2","4","8"],"start":0},{"id":"share","kind":"choice","label":{"en":"Sharing z","hi-Latn":"Baantna z"},"values":["0","1","2","3"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Model cut across 1 shed, z = 0: nothing is shared. Before any row the shed holds 21.0 GB; 21 rows of 0.91 GB fit in the rest.","hi-Latn":"Model 1 shed mein kata, z = 0: kuch nahi baanta. Row aane se pehle shed mein 21.0 GB hai; baaki mein 0.91 GB ki 21 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[2.62,2.62,15.73,19.03,0.01],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"21.0 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"21","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"84","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"4","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 1 shed, z = 1: Adam is shared. Before any row the shed holds 9.2 GB; 34 rows of 0.91 GB fit in the rest.","hi-Latn":"Model 1 shed mein kata, z = 1: sirf Adam baanta. Row aane se pehle shed mein 9.2 GB hai; baaki mein 0.91 GB ki 34 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[2.62,2.62,3.93,30.8,0.02],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"9.2 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"34","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"136","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"4","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 1 shed, z = 2: Adam and gradients are shared. Before any row the shed holds 7.2 GB; 36 rows of 0.91 GB fit in the rest.","hi-Latn":"Model 1 shed mein kata, z = 2: Adam aur gradients baante. Row aane se pehle shed mein 7.2 GB hai; baaki mein 0.91 GB ki 36 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[2.62,0.66,3.93,32.61,0.18],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"7.2 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"36","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"144","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"4","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 1 shed, z = 3: everything is shared. Before any row the shed holds 5.2 GB; 38 rows of 0.91 GB fit in the rest.","hi-Latn":"Model 1 shed mein kata, z = 3: sab kuch baanta. Row aane se pehle shed mein 5.2 GB hai; baaki mein 0.91 GB ki 38 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.66,0.66,3.93,34.43,0.33],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"5.2 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"38","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"152","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"4","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 2 sheds, z = 0: nothing is shared. Before any row the shed holds 10.5 GB; 53 rows of 0.55 GB fit in the rest.","hi-Latn":"Model 2 sheds mein kata, z = 0: kuch nahi baanta. Row aane se pehle shed mein 10.5 GB hai; baaki mein 0.55 GB ki 53 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[1.31,1.31,7.86,29.34,0.17],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"10.5 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"53","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"212","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 2 sheds, z = 1: Adam is shared. Before any row the shed holds 4.6 GB; 63 rows of 0.55 GB fit in the rest.","hi-Latn":"Model 2 sheds mein kata, z = 1: sirf Adam baanta. Row aane se pehle shed mein 4.6 GB hai; baaki mein 0.55 GB ki 63 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[1.31,1.31,1.97,34.88,0.53],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"4.6 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"63","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"252","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 2 sheds, z = 2: Adam and gradients are shared. Before any row the shed holds 3.6 GB; 65 rows of 0.55 GB fit in the rest.","hi-Latn":"Model 2 sheds mein kata, z = 2: Adam aur gradients baante. Row aane se pehle shed mein 3.6 GB hai; baaki mein 0.55 GB ki 65 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[1.31,0.33,1.97,35.99,0.41],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"3.6 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"65","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"260","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 2 sheds, z = 3: everything is shared. Before any row the shed holds 2.6 GB; 67 rows of 0.55 GB fit in the rest.","hi-Latn":"Model 2 sheds mein kata, z = 3: sab kuch baanta. Row aane se pehle shed mein 2.6 GB hai; baaki mein 0.55 GB ki 67 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.33,0.33,1.97,37.09,0.28],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"2.6 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"67","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"268","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"8","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 4 sheds, z = 0: nothing is shared. Before any row the shed holds 5.2 GB; 92 rows of 0.38 GB fit in the rest.","hi-Latn":"Model 4 sheds mein kata, z = 0: kuch nahi baanta. Row aane se pehle shed mein 5.2 GB hai; baaki mein 0.38 GB ki 92 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.66,0.66,3.93,34.73,0.03],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"5.2 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"92","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"368","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"16","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 4 sheds, z = 1: Adam is shared. Before any row the shed holds 2.3 GB; 99 rows of 0.38 GB fit in the rest.","hi-Latn":"Model 4 sheds mein kata, z = 1: sirf Adam baanta. Row aane se pehle shed mein 2.3 GB hai; baaki mein 0.38 GB ki 99 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.66,0.66,0.98,37.37,0.33],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"2.3 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"99","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"396","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"16","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 4 sheds, z = 2: Adam and gradients are shared. Before any row the shed holds 1.8 GB; 101 rows of 0.38 GB fit in the rest.","hi-Latn":"Model 4 sheds mein kata, z = 2: Adam aur gradients baante. Row aane se pehle shed mein 1.8 GB hai; baaki mein 0.38 GB ki 101 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.66,0.16,0.98,38.13,0.07],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"1.8 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"101","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"404","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"16","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 4 sheds, z = 3: everything is shared. Before any row the shed holds 1.3 GB; 102 rows of 0.38 GB fit in the rest.","hi-Latn":"Model 4 sheds mein kata, z = 3: sab kuch baanta. Row aane se pehle shed mein 1.3 GB hai; baaki mein 0.38 GB ki 102 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.16,0.16,0.98,38.5,0.19],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"1.3 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"102","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"408","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"16","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 8 sheds, z = 0: nothing is shared. Before any row the shed holds 2.6 GB; 129 rows of 0.29 GB fit in the rest.","hi-Latn":"Model 8 sheds mein kata, z = 0: kuch nahi baanta. Row aane se pehle shed mein 2.6 GB hai; baaki mein 0.29 GB ki 129 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.33,0.33,1.97,37.33,0.04],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"2.6 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"129","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"516","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"32","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 8 sheds, z = 1: Adam is shared. Before any row the shed holds 1.1 GB; 134 rows of 0.29 GB fit in the rest.","hi-Latn":"Model 8 sheds mein kata, z = 1: sirf Adam baanta. Row aane se pehle shed mein 1.1 GB hai; baaki mein 0.29 GB ki 134 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.33,0.33,0.49,38.78,0.07],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"1.1 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"134","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"536","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"32","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 8 sheds, z = 2: Adam and gradients are shared. Before any row the shed holds 0.9 GB; 135 rows of 0.29 GB fit in the rest.","hi-Latn":"Model 8 sheds mein kata, z = 2: Adam aur gradients baante. Row aane se pehle shed mein 0.9 GB hai; baaki mein 0.29 GB ki 135 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.33,0.08,0.49,39.07,0.03],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"0.9 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"135","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"540","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"32","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Model cut across 8 sheds, z = 3: everything is shared. Before any row the shed holds 0.7 GB; 135 rows of 0.29 GB fit in the rest.","hi-Latn":"Model 8 sheds mein kata, z = 3: sab kuch baanta. Row aane se pehle shed mein 0.7 GB hai; baaki mein 0.29 GB ki 135 rows aati hain."},"panels":[{"type":"bars","names":["weights","gradients","Adam","rows","room left"],"values":[0.08,0.08,0.49,39.07,0.27],"range":[0,40],"tones":["main","second","bad","good","mute"],"title":{"en":"GB in one shed of 40 GB","hi-Latn":"40 GB ke ek shed mein GB"}}],"readouts":[{"label":{"en":"Before rows","hi-Latn":"Rows se pehle"},"value":"0.7 GB","tone":"main"},{"label":{"en":"Rows in one shed","hi-Latn":"Ek shed mein rows"},"value":"135","tone":"good"},{"label":{"en":"Rows in all 4 groups","hi-Latn":"Saare 4 groups mein rows"},"value":"540","tone":"good"},{"label":{"en":"Sheds used","hi-Latn":"Kitne shed lage"},"value":"32","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one device hold when a model trains with Adam in half precision?",
+    "back": "For each number: weight 2 bytes, gradient 2, Adam 12 (two averages and an exact copy). Cutting the model shrinks all of it but the uncut lines; sharing between groups shrinks Adam first. What is left holds the rows."
+  },
+  "related": [
+    "ml-belt-average-uneven-sheds",
+    "ml-split-weight-two-ways",
+    "ml-each-shed-keeps-a-slice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya ye ek shed mein aayega?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `L d f V T cap m` wali line se shuru hota hai, phir `m` lines `k g z`, har plan ke liye ek.",
+      "output_format": "Har case ke liye `m` lines jinmein har plan ke teen poore numbers hain, phir ek line mein sabse achhe plan ka number.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 200, 1 ≤ d ≤ 20000, 1 ≤ f ≤ 80000`\n- `1 ≤ V ≤ 500000, 1 ≤ T ≤ 100000`\n- `1 ≤ cap ≤ 1000000000000`\n- `1 ≤ m`, sab cases milakar `m` ka jod zyada se zyada `20000`\n- `1 ≤ k ≤ 64, 1 ≤ g ≤ 1024, 0 ≤ z ≤ 3`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek plan hamesha hota hai. Agar koi plan ek row bhi nahi rakh sakta, to aakhri line 0 hai.",
+        "ties": "Pehle kam sheds k · g, phir pehle aane wala plan."
+      },
+      "hints": [
+        "Pehle ek plan kaagaz par karo. Likho ki kaunse hisse `k` se chhote hote hain, kaunse `g` se, aur kaunse kabhi nahi.",
+        "Har plan ke liye $P$ ek baar nikaalo. Phir bill teen rakam hai, weights 2, gradients 2 aur Adam 12 bytes har number, aur har ek ya to $P$ ya $\\lceil P/g \\rceil$ numbers par lagti hai.",
+        "Columns `k`, `g` aur `z` ko poore arrays ki tarah chala sakte ho: `np.where(z >= ...)` se `P` ya hissa chuno. Upar ki taraf round poore numbers se karo, `(P + g - 1) // g`. Sabse achhe plan ke liye ek shed ki rows guna `g` ki tulna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plan ke liye model ki ek ek table par chalo, phir doubling aur halving se sabse bada batch dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek shed ke numbers ko k ke formula mein likho, har tarah ki memory ko poore par ya ek hisse par lagao, aur saare plans ke liye arrays mein karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plan 1 mein P = 40 + 128 + 12 = 180 numbers hain, har ek 16 bytes. Plans 2 aur 3 dono 2 sheds se ek saath 20 rows par train karte hain, isliye pehle wala jeetta hai."
+            },
+            {
+              "explanation": "Plan 1 ko 132 numbers chahiye, har ek 16 bytes, shed se zyada. Plan 2 mein 76 numbers hain aur ek hissa 26 hai, isliye 416 bytes; uske baad 144 ki ek row aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "40 GB ke ek shed mein kya kya hai, uske bars: weights, gradients, Adam, rakhi hui rows aur bachi jagah. Ek control badalta hai ki model kitne sheds mein kata hai, doosra ki chaar groups kya baantte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Half precision mein Adam se training ke waqt ek device kya kya rakhta hai?",
+        "back": "Har number par: weight 2 bytes, gradient 2, Adam 12 (do averages aur ek exact copy). Model kaatne se sab chhota hota hai siwa un lines ke jo nahi katti; groups mein baantne se pehle Adam chhota hota hai. Jo bachta hai usme rows aati hain."
+      }
+    }
+  }
+}

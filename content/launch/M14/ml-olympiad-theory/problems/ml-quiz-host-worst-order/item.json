@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-quiz-host-worst-order",
+  "version": 1,
+  "title": "The quiz host who asks in the worst order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2640,
+  "tags": {
+    "topics": [
+      "numpy",
+      "online-learning",
+      "capacity",
+      "adversarial"
+    ],
+    "patterns": [
+      "game-values",
+      "memoisation",
+      "mistake-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is N. Littlestone's mistake bound and its tree dimension (1988), here with a price for each question.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 15
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `r`, `n`; then a line with the `n` prices; then `r` lines with the `n` answers of one rule each.",
+  "output_format": "For every case one line with `B`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10, 1 ≤ r ≤ 300`\n- the sum of `3^n` over all cases is at most `200000`\n- `1 ≤ price ≤ 1000`, whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one rule. When only one rule is possible the answer is 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follows-the-majority.py"
+      },
+      "expect": "WA",
+      "why": "Lets the guest answer what most of the possible rules say; the smaller group can be the one in which the host still has the dearer questions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-the-rules.py"
+      },
+      "expect": "WA",
+      "why": "Says that each mistake at least halves the possible rules, so their logarithm times the top price is the answer; that is only a limit from above."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-only-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Uses the rule for equal prices, where a question costs only when both halves have the same value; with prices the cheaper half plus the price can still be larger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-guest-picks-the-questions.py"
+      },
+      "expect": "WA",
+      "why": "Takes the kindest question instead of the cruellest one; that is the game in which the guest may choose what to ask."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 2\n3 5\n0 0\n0 1\n1 1\n4 2\n3 5\n0 0\n0 1\n1 0\n1 1\n",
+          "expected": "5\n8\n",
+          "explanation": "Case 1: answer 0 to question 1 and 1 to question 2. If the host makes question 1 wrong, only the rule 1 1 is left: 3 in all. If question 2 is wrong, only 0 0 is left: 5. In case 2 both answers are free, so both questions can cost: 3 + 5."
+        },
+        {
+          "input": "2\n2 3\n9 9 9\n1 0 1\n1 0 1\n4 3\n4 4 4\n0 0 0\n0 0 1\n0 1 1\n1 1 1\n",
+          "expected": "0\n8\n",
+          "explanation": "Case 1: both rows are the same rule, so nothing is unknown. In case 2 the host starts with the middle question: whatever she says, he calls it wrong and two rules are left, which differ in one more question."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7\n1\n",
+          "note": "one rule, one question"
+        },
+        {
+          "input": "1\n2 1\n7\n0\n1\n",
+          "note": "two rules, one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n32 5\n1000 1000 1000 1000 1000\n0 0 0 0 0\n0 0 0 0 1\n0 0 0 1 0\n0 0 0 1 1\n0 0 1 0 0\n0 0 1 0 1\n0 0 1 1 0\n0 0 1 1 1\n0 1 0 0 0\n0 1 0 0 1\n0 1 0 1 0\n0 1 0 1 1\n0 1 1 0 0\n0 1 1 0 1\n0 1 1 1 0\n0 1 1 1 1\n1 0 0 0 0\n1 0 0 0 1\n1 0 0 1 0\n1 0 0 1 1\n1 0 1 0 0\n1 0 1 0 1\n1 0 1 1 0\n1 0 1 1 1\n1 1 0 0 0\n1 1 0 0 1\n1 1 0 1 0\n1 1 0 1 1\n1 1 1 0 0\n1 1 1 0 1\n1 1 1 1 0\n1 1 1 1 1\n",
+          "note": "all patterns of five questions with the largest price: everything can be lost"
+        },
+        {
+          "input": "1\n2 10\n5 9 2 8 1 7 3 6 4 10\n0 0 0 0 0 0 0 0 0 0\n1 1 1 1 1 1 1 1 1 1\n",
+          "note": "ten questions, but the two rules differ in all of them: one mistake tells everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 6\n2 4 6 8 10 12\n0 0 0 0 0 0\n1 0 0 0 0 0\n0 1 0 0 0 0\n0 0 1 0 0 0\n0 0 0 1 0 0\n0 0 0 0 1 0\n0 0 0 0 0 1\n",
+          "note": "at most one yes: many rules, one mistake is enough"
+        },
+        {
+          "input": "1\n5 4\n2 1 1 50\n0 0 0 0\n0 1 0 0\n0 0 1 0\n1 0 0 0\n1 0 0 1\n",
+          "note": "three rules on one side with cheap questions, two on the other with a dear one"
+        },
+        {
+          "input": "1\n3 3\n1000 2 3\n1 0 0\n1 1 0\n1 0 1\n",
+          "note": "a question on which all rules agree has the largest price"
+        },
+        {
+          "input": "1\n6 2\n4 6\n1 1\n1 1\n0 1\n1 1\n1 1\n1 1\n",
+          "note": "many copies of one rule and one other rule"
+        },
+        {
+          "input": "1\n5 3\n10 4 3\n0 0 0\n0 0 1\n0 1 0\n0 1 1\n1 0 0\n",
+          "note": "halves of unequal value where the price still matters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          6,
+          "tree"
+        ],
+        [
+          14,
+          40,
+          4,
+          8,
+          "any"
+        ],
+        [
+          15,
+          40,
+          4,
+          6,
+          "steps"
+        ],
+        [
+          16,
+          20,
+          5,
+          8,
+          "tree"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          10,
+          300,
+          "fullany"
+        ],
+        [
+          22,
+          3,
+          10,
+          300,
+          "fullfew"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          7,
+          40,
+          "tree"
+        ],
+        [
+          32,
+          50,
+          7,
+          60,
+          "steps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After some rounds all that matters is which rules are still possible. For which of them can the host no longer hurt the guest at all?",
+    "Say question `x` splits the possible rules into those that say 0 and those that say 1. If you knew the value of both smaller games, what would each of her two answers risk?",
+    "The value of a set is the largest, over all questions that split it, of the smaller of `max(V0, price + V1)` and `max(V1, price + V0)`. Sets come back by many roads, at most `3^n` of them, so remember their values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n n! 2^n) in the worst case",
+      "space": "O(n r)",
+      "summary": "Try budgets from 0 up. For each one play the whole game: a budget is safe when for every question some answer leaves both replies of the host safe."
+    },
+    {
+      "name": "optimal",
+      "time": "O(3^n n) set operations",
+      "space": "O(3^n)",
+      "summary": "Keep the possible rules as the bits of one whole number. The value of a set comes from the values of its two halves for each question, and each set is worked out once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A tree of games. Each box holds the rules that are still possible, named by letters; the host asks one question and the box splits in two. When the tree is full, the number of mistakes he can force is worked out from the bottom to the top.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rules","kind":"choice","label":{"en":"Rules","hi-Latn":"Rules"},"values":[{"en":"four steps","hi-Latn":"chaar steps"},{"en":"one yes at most","hi-Latn":"max ek haan"},{"en":"all patterns","hi-Latn":"saare patterns"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"All 4 rules are possible. Every question costs 1 here.","hi-Latn":"Saare 4 rules mumkin hain. Yahan har sawaal 1 ka hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"main"}],"edges":[],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 1"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"4","tone":"main"}]},{"caption":{"en":"With abcd left the host asks q2. Right answer 0 leaves ab, right answer 1 leaves cd.","hi-Latn":"abcd bache hain to host q2 poochta hai. Sahi jawab 0 par ab bachta hai, 1 par cd."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"main"},{"id":"n1","x":0.25,"y":0.51,"text":"ab","tone":"mute"},{"id":"n4","x":0.75,"y":0.51,"text":"cd","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n0","to":"n4"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 1"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"4","tone":"main"}]},{"caption":{"en":"With ab left the host asks q3. Right answer 0 leaves a, right answer 1 leaves b.","hi-Latn":"ab bache hain to host q3 poochta hai. Sahi jawab 0 par a bachta hai, 1 par b."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.51,"text":"ab","tone":"main"},{"id":"n2","x":0.125,"y":0.96,"text":"a","tone":"mute"},{"id":"n3","x":0.375,"y":0.96,"text":"b","tone":"mute"},{"id":"n4","x":0.75,"y":0.51,"text":"cd","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n1","to":"n3"},{"from":"n0","to":"n4"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 1"],["1 1 1"]],"tones":[["main"],["main"],["mute"],["mute"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"2","tone":"main"}]},{"caption":{"en":"With cd left the host asks q1. Right answer 0 leaves c, right answer 1 leaves d.","hi-Latn":"cd bache hain to host q1 poochta hai. Sahi jawab 0 par c bachta hai, 1 par d."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.51,"text":"ab","tone":"mute"},{"id":"n2","x":0.125,"y":0.96,"text":"a","tone":"mute"},{"id":"n3","x":0.375,"y":0.96,"text":"b","tone":"mute"},{"id":"n4","x":0.75,"y":0.51,"text":"cd","tone":"main"},{"id":"n5","x":0.625,"y":0.96,"text":"c","tone":"mute"},{"id":"n6","x":0.875,"y":0.96,"text":"d","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n1","to":"n3"},{"from":"n0","to":"n4"},{"from":"n4","to":"n5"},{"from":"n4","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 1"],["1 1 1"]],"tones":[["mute"],["mute"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"2","tone":"main"}]},{"caption":{"en":"Mistakes that can be forced from the boxes of this level: 0, 0, 0, 0.","hi-Latn":"Is level ke boxes se karwayi ja sakne wali galtiyan: 0, 0, 0, 0."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.51,"text":"ab","tone":"mute"},{"id":"n2","x":0.125,"y":0.96,"text":"a: 0","tone":"main"},{"id":"n3","x":0.375,"y":0.96,"text":"b: 0","tone":"main"},{"id":"n4","x":0.75,"y":0.51,"text":"cd","tone":"mute"},{"id":"n5","x":0.625,"y":0.96,"text":"c: 0","tone":"main"},{"id":"n6","x":0.875,"y":0.96,"text":"d: 0","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n1","to":"n3"},{"from":"n0","to":"n4"},{"from":"n4","to":"n5"},{"from":"n4","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 1"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"Mistakes that can be forced from the boxes of this level: 1, 1.","hi-Latn":"Is level ke boxes se karwayi ja sakne wali galtiyan: 1, 1."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.51,"text":"ab: 1","tone":"main"},{"id":"n2","x":0.125,"y":0.96,"text":"a: 0","tone":"good"},{"id":"n3","x":0.375,"y":0.96,"text":"b: 0","tone":"good"},{"id":"n4","x":0.75,"y":0.51,"text":"cd: 1","tone":"main"},{"id":"n5","x":0.625,"y":0.96,"text":"c: 0","tone":"good"},{"id":"n6","x":0.875,"y":0.96,"text":"d: 0","tone":"good"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n1","to":"n3"},{"from":"n0","to":"n4"},{"from":"n4","to":"n5"},{"from":"n4","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 1"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"1","tone":"bad"}]},{"caption":{"en":"At the top: the host can force 2 mistakes with these 4 rules.","hi-Latn":"Sabse upar: in 4 rules ke saath host 2 galtiyan karwa sakta hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd: 2","tone":"main"},{"id":"n1","x":0.25,"y":0.51,"text":"ab: 1","tone":"good"},{"id":"n2","x":0.125,"y":0.96,"text":"a: 0","tone":"good"},{"id":"n3","x":0.375,"y":0.96,"text":"b: 0","tone":"good"},{"id":"n4","x":0.75,"y":0.51,"text":"cd: 1","tone":"good"},{"id":"n5","x":0.625,"y":0.96,"text":"c: 0","tone":"good"},{"id":"n6","x":0.875,"y":0.96,"text":"d: 0","tone":"good"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n1","to":"n3"},{"from":"n0","to":"n4"},{"from":"n4","to":"n5"},{"from":"n4","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 1"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"2","tone":"bad"}]}]},{"frames":[{"caption":{"en":"All 4 rules are possible. Every question costs 1 here.","hi-Latn":"Saare 4 rules mumkin hain. Yahan har sawaal 1 ka hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"main"}],"edges":[],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["1 0 0"],["0 1 0"],["0 0 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"4","tone":"main"}]},{"caption":{"en":"With abcd left the host asks q1. Right answer 0 leaves acd, right answer 1 leaves b.","hi-Latn":"abcd bache hain to host q1 poochta hai. Sahi jawab 0 par acd bachta hai, 1 par b."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"main"},{"id":"n1","x":0.25,"y":0.36,"text":"acd","tone":"mute"},{"id":"n6","x":0.75,"y":0.36,"text":"b","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n0","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["1 0 0"],["0 1 0"],["0 0 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"4","tone":"main"}]},{"caption":{"en":"With acd left the host asks q2. Right answer 0 leaves ad, right answer 1 leaves c.","hi-Latn":"acd bache hain to host q2 poochta hai. Sahi jawab 0 par ad bachta hai, 1 par c."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"acd","tone":"main"},{"id":"n2","x":0.125,"y":0.66,"text":"ad","tone":"mute"},{"id":"n5","x":0.375,"y":0.66,"text":"c","tone":"mute"},{"id":"n6","x":0.75,"y":0.36,"text":"b","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n1","to":"n5"},{"from":"n0","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["1 0 0"],["0 1 0"],["0 0 1"]],"tones":[["main"],["mute"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"3","tone":"main"}]},{"caption":{"en":"With ad left the host asks q3. Right answer 0 leaves a, right answer 1 leaves d.","hi-Latn":"ad bache hain to host q3 poochta hai. Sahi jawab 0 par a bachta hai, 1 par d."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"acd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ad","tone":"main"},{"id":"n3","x":0.0625,"y":0.96,"text":"a","tone":"mute"},{"id":"n4","x":0.1875,"y":0.96,"text":"d","tone":"mute"},{"id":"n5","x":0.375,"y":0.66,"text":"c","tone":"mute"},{"id":"n6","x":0.75,"y":0.36,"text":"b","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n0","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["1 0 0"],["0 1 0"],["0 0 1"]],"tones":[["main"],["mute"],["mute"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"2","tone":"main"}]},{"caption":{"en":"Mistakes that can be forced from the boxes of this level: 0, 0.","hi-Latn":"Is level ke boxes se karwayi ja sakne wali galtiyan: 0, 0."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"acd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ad","tone":"mute"},{"id":"n3","x":0.0625,"y":0.96,"text":"a: 0","tone":"main"},{"id":"n4","x":0.1875,"y":0.96,"text":"d: 0","tone":"main"},{"id":"n5","x":0.375,"y":0.66,"text":"c","tone":"mute"},{"id":"n6","x":0.75,"y":0.36,"text":"b","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n0","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["1 0 0"],["0 1 0"],["0 0 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"Mistakes that can be forced from the boxes of this level: 1, 0.","hi-Latn":"Is level ke boxes se karwayi ja sakne wali galtiyan: 1, 0."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"acd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ad: 1","tone":"main"},{"id":"n3","x":0.0625,"y":0.96,"text":"a: 0","tone":"good"},{"id":"n4","x":0.1875,"y":0.96,"text":"d: 0","tone":"good"},{"id":"n5","x":0.375,"y":0.66,"text":"c: 0","tone":"main"},{"id":"n6","x":0.75,"y":0.36,"text":"b","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n0","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["1 0 0"],["0 1 0"],["0 0 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"1","tone":"bad"}]},{"caption":{"en":"Mistakes that can be forced from the boxes of this level: 1, 0.","hi-Latn":"Is level ke boxes se karwayi ja sakne wali galtiyan: 1, 0."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"acd: 1","tone":"main"},{"id":"n2","x":0.125,"y":0.66,"text":"ad: 1","tone":"good"},{"id":"n3","x":0.0625,"y":0.96,"text":"a: 0","tone":"good"},{"id":"n4","x":0.1875,"y":0.96,"text":"d: 0","tone":"good"},{"id":"n5","x":0.375,"y":0.66,"text":"c: 0","tone":"good"},{"id":"n6","x":0.75,"y":0.36,"text":"b: 0","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n0","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["1 0 0"],["0 1 0"],["0 0 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"1","tone":"bad"}]},{"caption":{"en":"At the top: the host can force 1 mistake with these 4 rules.","hi-Latn":"Sabse upar: in 4 rules ke saath host 1 galti karwa sakta hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcd: 1","tone":"main"},{"id":"n1","x":0.25,"y":0.36,"text":"acd: 1","tone":"good"},{"id":"n2","x":0.125,"y":0.66,"text":"ad: 1","tone":"good"},{"id":"n3","x":0.0625,"y":0.96,"text":"a: 0","tone":"good"},{"id":"n4","x":0.1875,"y":0.96,"text":"d: 0","tone":"good"},{"id":"n5","x":0.375,"y":0.66,"text":"c: 0","tone":"good"},{"id":"n6","x":0.75,"y":0.36,"text":"b: 0","tone":"good"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n0","to":"n6"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["1 0 0"],["0 1 0"],["0 0 1"]],"tones":[["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"1","tone":"bad"}]}]},{"frames":[{"caption":{"en":"All 8 rules are possible. Every question costs 1 here.","hi-Latn":"Saare 8 rules mumkin hain. Yahan har sawaal 1 ka hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"main"}],"edges":[],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"8","tone":"main"}]},{"caption":{"en":"With abcdefgh left the host asks q1. Right answer 0 leaves abcd, right answer 1 leaves efgh.","hi-Latn":"abcdefgh bache hain to host q1 poochta hai. Sahi jawab 0 par abcd bachta hai, 1 par efgh."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"main"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"mute"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n0","to":"n8"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"8","tone":"main"}]},{"caption":{"en":"With abcd left the host asks q2. Right answer 0 leaves ab, right answer 1 leaves cd.","hi-Latn":"abcd bache hain to host q2 poochta hai. Sahi jawab 0 par ab bachta hai, 1 par cd."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"main"},{"id":"n2","x":0.125,"y":0.66,"text":"ab","tone":"mute"},{"id":"n5","x":0.375,"y":0.66,"text":"cd","tone":"mute"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n1","to":"n5"},{"from":"n0","to":"n8"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"4","tone":"main"}]},{"caption":{"en":"With efgh left the host asks q2. Right answer 0 leaves ef, right answer 1 leaves gh.","hi-Latn":"efgh bache hain to host q2 poochta hai. Sahi jawab 0 par ef bachta hai, 1 par gh."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ab","tone":"mute"},{"id":"n5","x":0.375,"y":0.66,"text":"cd","tone":"mute"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"main"},{"id":"n9","x":0.625,"y":0.66,"text":"ef","tone":"mute"},{"id":"n12","x":0.875,"y":0.66,"text":"gh","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n1","to":"n5"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n8","to":"n12"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["mute"],["mute"],["mute"],["mute"],["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"4","tone":"main"}]},{"caption":{"en":"With ab left the host asks q3. Right answer 0 leaves a, right answer 1 leaves b.","hi-Latn":"ab bache hain to host q3 poochta hai. Sahi jawab 0 par a bachta hai, 1 par b."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ab","tone":"main"},{"id":"n3","x":0.0625,"y":0.96,"text":"a","tone":"mute"},{"id":"n4","x":0.1875,"y":0.96,"text":"b","tone":"mute"},{"id":"n5","x":0.375,"y":0.66,"text":"cd","tone":"mute"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"mute"},{"id":"n9","x":0.625,"y":0.66,"text":"ef","tone":"mute"},{"id":"n12","x":0.875,"y":0.66,"text":"gh","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n8","to":"n12"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["main"],["main"],["mute"],["mute"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"2","tone":"main"}]},{"caption":{"en":"With cd left the host asks q3. Right answer 0 leaves c, right answer 1 leaves d.","hi-Latn":"cd bache hain to host q3 poochta hai. Sahi jawab 0 par c bachta hai, 1 par d."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ab","tone":"mute"},{"id":"n3","x":0.0625,"y":0.96,"text":"a","tone":"mute"},{"id":"n4","x":0.1875,"y":0.96,"text":"b","tone":"mute"},{"id":"n5","x":0.375,"y":0.66,"text":"cd","tone":"main"},{"id":"n6","x":0.3125,"y":0.96,"text":"c","tone":"mute"},{"id":"n7","x":0.4375,"y":0.96,"text":"d","tone":"mute"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"mute"},{"id":"n9","x":0.625,"y":0.66,"text":"ef","tone":"mute"},{"id":"n12","x":0.875,"y":0.66,"text":"gh","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n5","to":"n6"},{"from":"n5","to":"n7"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n8","to":"n12"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["mute"],["mute"],["main"],["main"],["mute"],["mute"],["mute"],["mute"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"2","tone":"main"}]},{"caption":{"en":"With ef left the host asks q3. Right answer 0 leaves e, right answer 1 leaves f.","hi-Latn":"ef bache hain to host q3 poochta hai. Sahi jawab 0 par e bachta hai, 1 par f."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ab","tone":"mute"},{"id":"n3","x":0.0625,"y":0.96,"text":"a","tone":"mute"},{"id":"n4","x":0.1875,"y":0.96,"text":"b","tone":"mute"},{"id":"n5","x":0.375,"y":0.66,"text":"cd","tone":"mute"},{"id":"n6","x":0.3125,"y":0.96,"text":"c","tone":"mute"},{"id":"n7","x":0.4375,"y":0.96,"text":"d","tone":"mute"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"mute"},{"id":"n9","x":0.625,"y":0.66,"text":"ef","tone":"main"},{"id":"n10","x":0.5625,"y":0.96,"text":"e","tone":"mute"},{"id":"n11","x":0.6875,"y":0.96,"text":"f","tone":"mute"},{"id":"n12","x":0.875,"y":0.66,"text":"gh","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n5","to":"n6"},{"from":"n5","to":"n7"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n9","to":"n10"},{"from":"n9","to":"n11"},{"from":"n8","to":"n12"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["mute"],["mute"],["mute"],["mute"],["main"],["main"],["mute"],["mute"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"2","tone":"main"}]},{"caption":{"en":"With gh left the host asks q3. Right answer 0 leaves g, right answer 1 leaves h.","hi-Latn":"gh bache hain to host q3 poochta hai. Sahi jawab 0 par g bachta hai, 1 par h."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ab","tone":"mute"},{"id":"n3","x":0.0625,"y":0.96,"text":"a","tone":"mute"},{"id":"n4","x":0.1875,"y":0.96,"text":"b","tone":"mute"},{"id":"n5","x":0.375,"y":0.66,"text":"cd","tone":"mute"},{"id":"n6","x":0.3125,"y":0.96,"text":"c","tone":"mute"},{"id":"n7","x":0.4375,"y":0.96,"text":"d","tone":"mute"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"mute"},{"id":"n9","x":0.625,"y":0.66,"text":"ef","tone":"mute"},{"id":"n10","x":0.5625,"y":0.96,"text":"e","tone":"mute"},{"id":"n11","x":0.6875,"y":0.96,"text":"f","tone":"mute"},{"id":"n12","x":0.875,"y":0.66,"text":"gh","tone":"main"},{"id":"n13","x":0.8125,"y":0.96,"text":"g","tone":"mute"},{"id":"n14","x":0.9375,"y":0.96,"text":"h","tone":"mute"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n5","to":"n6"},{"from":"n5","to":"n7"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n9","to":"n10"},{"from":"n9","to":"n11"},{"from":"n8","to":"n12"},{"from":"n12","to":"n13"},{"from":"n12","to":"n14"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["mute"],["mute"],["mute"],["mute"],["mute"],["mute"],["main"],["main"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":"rules","value":"2","tone":"main"}]},{"caption":{"en":"Mistakes that can be forced from the boxes of this level: 0, 0, 0, 0, 0, 0, 0, 0.","hi-Latn":"Is level ke boxes se karwayi ja sakne wali galtiyan: 0, 0, 0, 0, 0, 0, 0, 0."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ab","tone":"mute"},{"id":"n3","x":0.0625,"y":0.96,"text":"a: 0","tone":"main"},{"id":"n4","x":0.1875,"y":0.96,"text":"b: 0","tone":"main"},{"id":"n5","x":0.375,"y":0.66,"text":"cd","tone":"mute"},{"id":"n6","x":0.3125,"y":0.96,"text":"c: 0","tone":"main"},{"id":"n7","x":0.4375,"y":0.96,"text":"d: 0","tone":"main"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"mute"},{"id":"n9","x":0.625,"y":0.66,"text":"ef","tone":"mute"},{"id":"n10","x":0.5625,"y":0.96,"text":"e: 0","tone":"main"},{"id":"n11","x":0.6875,"y":0.96,"text":"f: 0","tone":"main"},{"id":"n12","x":0.875,"y":0.66,"text":"gh","tone":"mute"},{"id":"n13","x":0.8125,"y":0.96,"text":"g: 0","tone":"main"},{"id":"n14","x":0.9375,"y":0.96,"text":"h: 0","tone":"main"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n5","to":"n6"},{"from":"n5","to":"n7"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n9","to":"n10"},{"from":"n9","to":"n11"},{"from":"n8","to":"n12"},{"from":"n12","to":"n13"},{"from":"n12","to":"n14"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"0","tone":"bad"}]},{"caption":{"en":"Mistakes that can be forced from the boxes of this level: 1, 1, 1, 1.","hi-Latn":"Is level ke boxes se karwayi ja sakne wali galtiyan: 1, 1, 1, 1."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd","tone":"mute"},{"id":"n2","x":0.125,"y":0.66,"text":"ab: 1","tone":"main"},{"id":"n3","x":0.0625,"y":0.96,"text":"a: 0","tone":"good"},{"id":"n4","x":0.1875,"y":0.96,"text":"b: 0","tone":"good"},{"id":"n5","x":0.375,"y":0.66,"text":"cd: 1","tone":"main"},{"id":"n6","x":0.3125,"y":0.96,"text":"c: 0","tone":"good"},{"id":"n7","x":0.4375,"y":0.96,"text":"d: 0","tone":"good"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh","tone":"mute"},{"id":"n9","x":0.625,"y":0.66,"text":"ef: 1","tone":"main"},{"id":"n10","x":0.5625,"y":0.96,"text":"e: 0","tone":"good"},{"id":"n11","x":0.6875,"y":0.96,"text":"f: 0","tone":"good"},{"id":"n12","x":0.875,"y":0.66,"text":"gh: 1","tone":"main"},{"id":"n13","x":0.8125,"y":0.96,"text":"g: 0","tone":"good"},{"id":"n14","x":0.9375,"y":0.96,"text":"h: 0","tone":"good"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n5","to":"n6"},{"from":"n5","to":"n7"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n9","to":"n10"},{"from":"n9","to":"n11"},{"from":"n8","to":"n12"},{"from":"n12","to":"n13"},{"from":"n12","to":"n14"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"1","tone":"bad"}]},{"caption":{"en":"Mistakes that can be forced from the boxes of this level: 2, 2.","hi-Latn":"Is level ke boxes se karwayi ja sakne wali galtiyan: 2, 2."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh","tone":"mute"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd: 2","tone":"main"},{"id":"n2","x":0.125,"y":0.66,"text":"ab: 1","tone":"good"},{"id":"n3","x":0.0625,"y":0.96,"text":"a: 0","tone":"good"},{"id":"n4","x":0.1875,"y":0.96,"text":"b: 0","tone":"good"},{"id":"n5","x":0.375,"y":0.66,"text":"cd: 1","tone":"good"},{"id":"n6","x":0.3125,"y":0.96,"text":"c: 0","tone":"good"},{"id":"n7","x":0.4375,"y":0.96,"text":"d: 0","tone":"good"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh: 2","tone":"main"},{"id":"n9","x":0.625,"y":0.66,"text":"ef: 1","tone":"good"},{"id":"n10","x":0.5625,"y":0.96,"text":"e: 0","tone":"good"},{"id":"n11","x":0.6875,"y":0.96,"text":"f: 0","tone":"good"},{"id":"n12","x":0.875,"y":0.66,"text":"gh: 1","tone":"good"},{"id":"n13","x":0.8125,"y":0.96,"text":"g: 0","tone":"good"},{"id":"n14","x":0.9375,"y":0.96,"text":"h: 0","tone":"good"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n5","to":"n6"},{"from":"n5","to":"n7"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n9","to":"n10"},{"from":"n9","to":"n11"},{"from":"n8","to":"n12"},{"from":"n12","to":"n13"},{"from":"n12","to":"n14"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"2","tone":"bad"}]},{"caption":{"en":"At the top: the host can force 3 mistakes with these 8 rules.","hi-Latn":"Sabse upar: in 8 rules ke saath host 3 galtiyan karwa sakta hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.5,"y":0.06,"text":"abcdefgh: 3","tone":"main"},{"id":"n1","x":0.25,"y":0.36,"text":"abcd: 2","tone":"good"},{"id":"n2","x":0.125,"y":0.66,"text":"ab: 1","tone":"good"},{"id":"n3","x":0.0625,"y":0.96,"text":"a: 0","tone":"good"},{"id":"n4","x":0.1875,"y":0.96,"text":"b: 0","tone":"good"},{"id":"n5","x":0.375,"y":0.66,"text":"cd: 1","tone":"good"},{"id":"n6","x":0.3125,"y":0.96,"text":"c: 0","tone":"good"},{"id":"n7","x":0.4375,"y":0.96,"text":"d: 0","tone":"good"},{"id":"n8","x":0.75,"y":0.36,"text":"efgh: 2","tone":"good"},{"id":"n9","x":0.625,"y":0.66,"text":"ef: 1","tone":"good"},{"id":"n10","x":0.5625,"y":0.96,"text":"e: 0","tone":"good"},{"id":"n11","x":0.6875,"y":0.96,"text":"f: 0","tone":"good"},{"id":"n12","x":0.875,"y":0.66,"text":"gh: 1","tone":"good"},{"id":"n13","x":0.8125,"y":0.96,"text":"g: 0","tone":"good"},{"id":"n14","x":0.9375,"y":0.96,"text":"h: 0","tone":"good"}],"edges":[{"from":"n0","to":"n1"},{"from":"n1","to":"n2"},{"from":"n2","to":"n3"},{"from":"n2","to":"n4"},{"from":"n1","to":"n5"},{"from":"n5","to":"n6"},{"from":"n5","to":"n7"},{"from":"n0","to":"n8"},{"from":"n8","to":"n9"},{"from":"n9","to":"n10"},{"from":"n9","to":"n11"},{"from":"n8","to":"n12"},{"from":"n12","to":"n13"},{"from":"n12","to":"n14"}],"title":{"en":"Rules that remain (0 left, 1 right)","hi-Latn":"Bache hue rules (0 baayein, 1 daayein)"}},{"type":"cells","rows":[["0 0 0"],["0 0 1"],["0 1 0"],["0 1 1"],["1 0 0"],["1 0 1"],["1 1 0"],["1 1 1"]],"tones":[["main"],["main"],["main"],["main"],["main"],["main"],["main"],["main"]],"rowNames":["a","b","c","d","e","f","g","h"],"colNames":["q1 q2 q3"],"title":{"en":"Rules in play","hi-Latn":"Khel mein rules"}}],"readouts":[{"label":{"en":"forced so far","hi-Latn":"ab tak majboori mein"},"value":"3","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How many mistakes can a teacher force on the best learner for a finite set of rules?",
+    "back": "The value of a set of rules is the largest over questions of min(max(V0, c + V1), max(V1, c + V0)). With price 1 it is the depth of the deepest full mistake tree. Not log2 of the number of rules, which is only a limit from above."
+  },
+  "related": [
+    "ml-kites-parted-by-a-string",
+    "ml-warn-now-or-ask-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Quiz host jo sabse bure order mein poochta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `r`, `n` se shuru hota hai; phir ek line mein `n` prices; phir `r` lines, har ek mein ek rule ke `n` jawab.",
+      "output_format": "Har case ke liye ek line mein `B`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10, 1 ≤ r ≤ 300`\n- sab cases milakar `3^n` ka jod zyada se zyada `200000`\n- `1 ≤ price ≤ 1000`, poore number",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek rule hamesha hota hai. Ek hi rule mumkin ho to jawab 0 hai."
+      },
+      "hints": [
+        "Kuch rounds ke baad sirf ye maayne rakhta hai ki kaunse rules abhi mumkin hain. Kin sets par host guest ka kuch nahi bigaad sakta?",
+        "Maan lo sawaal `x` mumkin rules ko 0 kehne walon aur 1 kehne walon mein baantta hai. Dono chhote games ki value pata ho to uske do jawabon mein se har ek kya risk leta hai?",
+        "Ek set ki value, use baantne wale saare sawaalon par, `max(V0, price + V1)` aur `max(V1, price + V0)` mein se chhote ki sabse badi value hai. Sets kai raaston se laut kar aate hain, zyada se zyada `3^n`, isliye unki values yaad rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Budgets 0 se upar aazmao. Har ek ke liye poora game khelo: budget safe hai jab har sawaal ke liye koi jawab ho jiske baad host ke dono replies safe rahen."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mumkin rules ko ek whole number ke bits mein rakho. Set ki value har sawaal ke do hisson ki values se aati hai, aur har set sirf ek baar nikala jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: sawaal 1 par 0 aur sawaal 2 par 1 jawab do. Host sawaal 1 ko galat kare to sirf rule 1 1 bachta hai: kul 3. Sawaal 2 galat ho to sirf 0 0 bachta hai: 5. Case 2 mein dono jawab azaad hain, isliye dono sawaal paise le sakte hain: 3 + 5."
+            },
+            {
+              "explanation": "Case 1: dono rows ek hi rule hain, isliye kuch chhupa nahi. Case 2 mein host beech wale sawaal se shuru karta hai: wo jo bhi kahe, use galat batata hai aur do rules bachte hain, jo ek aur sawaal mein alag hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Games ka ek ped. Har box mein wo rules hain jo abhi mumkin hain, letters ke naam se; host ek sawaal poochta hai aur box do mein bantta hai. Ped poora hone par wo kitni galtiyan karwa sakta hai, ye neeche se upar tak nikalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Rules ke ek finite set par teacher sabse achhe learner se kitni galtiyan karwa sakta hai?",
+        "back": "Rules ke set ki value sawaalon par min(max(V0, c + V1), max(V1, c + V0)) ki sabse badi value hai. Price 1 par ye sabse gehre poore mistake tree ki depth hai. Rules ki ginti ka log2 nahi, wo sirf upar ki limit hai."
+      }
+    }
+  }
+}

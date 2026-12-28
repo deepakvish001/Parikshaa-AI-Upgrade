@@ -81,10 +81,10 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => `INV-${Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")}`;
 
 /** The links at the top of the outside pages, each while its screen is on. */
-const NAV: readonly (readonly [LearnScreenId, string])[] = [["practice", "Problems"], ["courses", "Courses"], ["study-plans", "Study Plans"], ["aptitude", "Aptitude"], ["contests", "Contests"]];
+const NAV: readonly (readonly [LearnScreenId, string])[] = [["practice", "DSA Problems"], ["ml", "ML Problems"], ["web", "Web Problems"], ["courses", "Courses"], ["study-plans", "Study Plans"], ["aptitude", "Aptitude"], ["contests", "Contests"]];
 /** The links at the foot, by column: Learn's screens, each while it is on. */
 const FOOT: readonly (readonly [string, readonly (readonly [LearnScreenId, string])[]])[] = [
-  ["Practise", [["practice", "Problems"], ["study-plans", "Study Plans"], ["sql", "SQL"], ["interview", "Mock Interview"], ["contests", "Contests"], ["leaderboard", "Leaderboard"]]],
+  ["Practise", [["practice", "DSA Problems"], ["ml", "ML Problems"], ["web", "Web Problems"], ["study-plans", "Study Plans"], ["sql", "SQL"], ["interview", "Mock Interview"], ["contests", "Contests"], ["leaderboard", "Leaderboard"]]],
   ["Learn", [["courses", "Courses"], ["core-cs", "Core CS"], ["aptitude", "Aptitude"], ["build", "Projects"], ["roadmap", "Roadmap"], ["ide", "Code editor"]]],
 ];
 

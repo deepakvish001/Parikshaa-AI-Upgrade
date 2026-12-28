@@ -1,0 +1,26 @@
+import sys
+import numpy as np
+
+
+def ring_state(buffers, sizes, s):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    out = []
+    for _ in range(int(data[0])):
+        k, n, s = (int(v) for v in data[at:at + 3])
+        at += 3
+        sizes = np.array(data[at:at + k], dtype=np.int64)
+        at += k
+        buffers = np.array(data[at:at + k * n], dtype=np.float64).reshape(k, n)
+        at += k * n
+        state, carried = ring_state(buffers, sizes, s)
+        out += [" ".join("%.6f" % v for v in row) for row in state]
+        out.append(" ".join(str(int(v)) for v in carried))
+    print("\n".join(out))
+
+
+main()

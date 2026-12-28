@@ -1,0 +1,827 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-number-plate-field",
+  "version": 1,
+  "title": "The vehicle number at the gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "events"
+    ],
+    "patterns": [
+      "format-while-typing",
+      "cursor-position"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of tidying a field while someone types is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Reading what is typed",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Tidy the whole text after each key and write it back. Then try a correction in the middle of a number, two letters in a row, and watch the cursor.",
+    "A field can tell how many characters stand before the cursor, and it can be told where to put it. Ask before you write the new text.",
+    "Take the part of the text before the cursor and tidy it in the same way. The length of what is left is the new place of the cursor."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "cursor-jumps",
+      "why": "Writes the tidy text and leaves the cursor at the end, so a correction in the middle is torn apart.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/cursor-jumps/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "forgets-what-went-away",
+      "why": "Puts the cursor back by its old number, one place too far when a space before it went away.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/forgets-what-went-away/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "longer-is-fine",
+      "why": "The pattern has no end, so a number with a digit too many counts as complete.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/longer-is-fine/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-spaces-go",
+      "why": "Takes out spaces, but leaves dashes and dots in the field.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/only-spaces-go/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "small-and-spaces",
+      "hidden": false,
+      "title": {
+        "en": "Small letters and spaces",
+        "hg": "Chhote letters aur space"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "mh 12 b",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "MH12B"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not a complete number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "mh 12 b 1234",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "MH12B1234"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complete"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 1,
+          "say": {
+            "en": "#status should have the class complete now",
+            "hg": "Ab #status par class complete honi chahiye"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "dashes",
+      "hidden": false,
+      "title": {
+        "en": "Dashes and dots go away",
+        "hg": "Dash aur dot hat jaate hain"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "MH-12-AB-1234",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "MH12AB1234"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complete"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 1,
+          "say": {
+            "en": "#status should have the class complete now",
+            "hg": "Ab #status par class complete honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "ka.05/mn.78",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "KA05MN78"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not a complete number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-again",
+      "hidden": false,
+      "title": {
+        "en": "Emptied again",
+        "hg": "Phir se khaali"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "DL03C7788",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complete"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 1,
+          "say": {
+            "en": "#status should have the class complete now",
+            "hg": "Ab #status par class complete honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Type the vehicle number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": " - ",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Type the vehicle number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact-form",
+      "hidden": true,
+      "title": {
+        "en": "Too much, too little, wrong order",
+        "hg": "Zyada, kam, galat kram"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "MH12AB12345",
+          "clear": true
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "MH12AB12345"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not a complete number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "GJ1AB1234",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not a complete number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "TN09ABC1234",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not a complete number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "1MH12AB1234",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not a complete number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "TN09BC4321",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complete"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 1,
+          "say": {
+            "en": "#status should have the class complete now",
+            "hg": "Ab #status par class complete honi chahiye"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "letters-in-the-middle",
+      "hidden": true,
+      "title": {
+        "en": "Two letters typed in the middle",
+        "hg": "Beech me do letters"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "mh121234",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "b"
+        },
+        {
+          "do": "press",
+          "key": "c"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "MH12BC1234",
+          "say": {
+            "en": "The cursor is not where it should be: after these keys in the middle the field should say MH12BC1234",
+            "hg": "Cursor sahi jagah par nahi hai: beech me ye keys dabane ke baad field me MH12BC1234 hona chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complete"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 1,
+          "say": {
+            "en": "#status should have the class complete now",
+            "hg": "Ab #status par class complete honi chahiye"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Backspace"
+        },
+        {
+          "do": "press",
+          "key": "d"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "MH12BD1234",
+          "say": {
+            "en": "The cursor is not where it should be: after these keys in the middle the field should say MH12BD1234",
+            "hg": "Cursor sahi jagah par nahi hai: beech me ye keys dabane ke baad field me MH12BD1234 hona chahiye"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "do": "press",
+          "key": "x"
+        },
+        {
+          "do": "press",
+          "key": "y"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "XYMH12BD1234",
+          "say": {
+            "en": "The cursor is not where it should be: after these keys in the middle the field should say XYMH12BD1234",
+            "hg": "Cursor sahi jagah par nahi hai: beech me ye keys dabane ke baad field me XYMH12BD1234 hona chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Not a complete number"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 0,
+          "say": {
+            "en": "#status should not have the class complete now",
+            "hg": "Ab #status par class complete nahi honi chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "space-in-the-middle",
+      "hidden": true,
+      "title": {
+        "en": "A space in the middle",
+        "hg": "Beech me ek space"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "text": "KA051234",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "ArrowLeft"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "do": "press",
+          "key": "m"
+        },
+        {
+          "do": "press",
+          "key": "-"
+        },
+        {
+          "do": "press",
+          "key": "n"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "KA05MN1234",
+          "say": {
+            "en": "The cursor is not where it should be: after these keys in the middle the field should say KA05MN1234",
+            "hg": "Cursor sahi jagah par nahi hai: beech me ye keys dabane ke baad field me KA05MN1234 hona chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complete"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 1,
+          "say": {
+            "en": "#status should have the class complete now",
+            "hg": "Ab #status par class complete honi chahiye"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Home"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "do": "press",
+          "key": "Delete"
+        },
+        {
+          "do": "press",
+          "key": "Delete"
+        },
+        {
+          "do": "press",
+          "key": "g"
+        },
+        {
+          "do": "press",
+          "key": "j"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Vehicle number"
+          },
+          "is": "GJ05MN1234",
+          "say": {
+            "en": "The cursor is not where it should be: after these keys in the middle the field should say GJ05MN1234",
+            "hg": "Cursor sahi jagah par nahi hai: beech me ye keys dabane ke baad field me GJ05MN1234 hona chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Complete"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#status.complete"
+          },
+          "is": 1,
+          "say": {
+            "en": "#status should have the class complete now",
+            "hg": "Ab #status par class complete honi chahiye"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A script writes a new `value` while someone types. What happens to the cursor?",
+    "back": "It jumps to the end. Read `selectionStart` before, and put it back with `setSelectionRange` after."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate par gaadi ka number",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har key ke baad poora text saaf karke wapas likho. Phir number ke beech me sudhaar karke dekho, lagataar do letters, aur cursor par nazar rakho.",
+        "Field bata sakta hai ki cursor se pehle kitne characters hain, aur use bataya ja sakta hai ki cursor kahan rakhna hai. Naya text likhne se pehle poochho.",
+        "Cursor se pehle wala text lo aur use usi tarah saaf karo. Jo bachta hai uski length hi cursor ki nayi jagah hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Koi type kar raha hai aur script nayi `value` likhta hai. Cursor ka kya hota hai?",
+        "back": "Wo ant me kood jaata hai. Pehle `selectionStart` padho, aur baad me `setSelectionRange` se wapas rakho."
+      }
+    }
+  }
+}

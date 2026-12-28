@@ -1,0 +1,496 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pairs-that-push-the-list",
+  "version": 1,
+  "title": "Pushing a search list into order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2320,
+  "tags": {
+    "topics": [
+      "numpy",
+      "retrieval",
+      "ranking",
+      "paper-to-code"
+    ],
+    "patterns": [
+      "lambda-gradients",
+      "pairwise-loss",
+      "newton-step"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The method follows LambdaRank and LambdaMART, described in \"From RankNet to LambdaRank to LambdaMART: An Overview\" (Christopher Burges, 2010), told in our own words; the given trees, the constant in the divisor of a leaf, the numbers and the tests are our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with the line `Q M rounds k sigma rate reg`. Then follow: a line with the `Q` sizes, a line with the grades of all rows, a line with their scores, and `rounds` lines with the leaf number of every row.",
+  "output_format": "For every case: a line with the pushes of round 1, a line with its bends, `rounds` lines with the `M` values of the leaves, and a line with the `rounds + 1` mean NDCGs. All numbers have 8 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ Q ≤ 200`, `1 ≤ rounds ≤ 10` and `1 ≤ M ≤ 30`\n- a query has from `1` to `1000` rows, and all cases together have at most `12000` rows\n- `1 ≤ k ≤ 1000`, and `k` may be larger than a query\n- `0.1 ≤ sigma ≤ 3`, `0.01 ≤ rate ≤ 1` and `0.01 ≤ reg ≤ 10`\n- the given scores are from `-500` to `500`\n- in every round two scores of one query are either exactly equal by the rules or more than `0.000000001` apart",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "sigma",
+      "type": "float",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "reg",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "grade",
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -500,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every query has at least one row; an empty leaf has the value 0, and a query with Z = 0 has NDCG 1 and no pushes.",
+    "ties": "With equal scores the row that comes first in the input ranks first.",
+    "floating": "Numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-taken-for-ranks.py"
+      },
+      "expect": "WA",
+      "why": "Reads the sorted order as if it were the ranks, which only agrees when the sort is its own inverse."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-row-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by rising score and turns the list around, which puts the later of two equal rows first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ideal-of-the-whole-list.py"
+      },
+      "expect": "WA",
+      "why": "Works out the best DCG over all places and not only the top k, so the quality can never reach 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bend-with-one-sigma.py"
+      },
+      "expect": "WA",
+      "why": "Differentiates the push but forgets that the inner slope brings out sigma a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-useful-queries.py"
+      },
+      "expect": "WA",
+      "why": "Gives a query without any good row the NDCG 0 where the text says 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pair-by-pair-loops.py"
+      },
+      "expect": "TLE",
+      "why": "Visits every pair of rows in Python, half a million pairs and more for each long query."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 5 1 1 1\n3\n0 2 1\n0 0 0\n0 1 1\n",
+          "expected": "-0.22132220 0.18852888 0.03279332\n0.11066110 0.09426444 0.05245623\n-0.19927069 0.19300446\n0.65900180 1.00000000\n",
+          "explanation": "All scores are equal, so the rows rank 1, 2, 3 in input order and every p is 1/2. The gains are 0, 3, 1, and Z = 3 + 0.6309 = 3.6309. A swap of rows 1 and 2 is worth 3 · 0.3691 / 3.6309 = 0.3050, of rows 1 and 3 it is 0.1377, of rows 2 and 3 it is 0.0721. Row 1 loses to both: -(0.3050 + 0.1377) / 2 = -0.2213. After the round row 1 is last and the NDCG is 1."
+        },
+        {
+          "input": "1\n3 3 2 2 2 0.5 0.1\n4 2 1\n1 0 3 2 0 0 4\n0.5 1.5 -0.5 0.1 0.3 0.2 7\n0 1 1 2 0 1 2\n2 1 0 0 1 1 1\n",
+          "expected": "-0.87259492 -2.25513047 2.29588777 0.83183762 0.00000000 0.00000000 0.00000000\n0.31762158 0.14596244 0.23439233 0.19433198 0.00000000 0.00000000 0.00000000\n-2.08943922 0.08484833 2.82618841\n5.06535869 -6.61136105 1.87535235\n0.69031616 0.73761513 0.94466374\n",
+          "explanation": "Query 2 has only grade 0 and query 3 has one row: both have NDCG 1 and no pushes. In query 1 the best row stands at place 4, outside the top 2, and gets the strongest push up."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0.1 1\n1\n4\n2.5\n0\n",
+          "note": "one row"
+        },
+        {
+          "input": "1\n1 2 2 5 1 1 0.01\n2\n0 1\n1 0\n0 1\n0 1\n",
+          "note": "two rows in the wrong order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2 2 5 3 1 0.01\n2\n0 4\n500 -500\n0 1\n1 0\n1 2 1 5 3 1 0.01\n2\n4 0\n500 -500\n0 1\n",
+          "note": "scores 1000 apart with a steep curve: the exponential overflows"
+        },
+        {
+          "input": "1\n2 4 3 1 1 1 0.01\n4 3\n1 2 0 3 0 1 2\n0.4 0.3 0.2 0.1 3 2 1\n0 1 2 3 0 1 2\n0 1 2 3 0 1 2\n3 2 1 0 3 2 1\n",
+          "note": "only the first place counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 3 1 1 1\n2 3\n0 0 0 0 0\n1 2 3 4 5\n0 1 0 1 0\n1 1 1 1 1\n",
+          "note": "no good row anywhere"
+        },
+        {
+          "input": "1\n2 2 1 3 1 1 0.1\n3 2\n3 3 3 0 1\n1 2 3 4 5\n0 1 0 1 0\n",
+          "note": "the same good grade in the whole query"
+        },
+        {
+          "input": "1\n1 5 2 9 1 0.5 0.1\n5\n0 4 0 2 4\n1 1 1 1 1\n0 1 2 3 4\n4 3 2 1 0\n",
+          "note": "ties in score with different grades"
+        },
+        {
+          "input": "1\n2 7 1 4 0.5 0.3 1\n3 3\n2 0 1 0 3 1\n0.1 0.2 0.3 0.6 0.5 0.4\n5 2 5 5 2 2\n",
+          "note": "leaves with no rows, and rows of two queries in one leaf"
+        },
+        {
+          "input": "1\n1 4 1 4 2 1 0.1\n4\n3 0 1 2\n0.3 0.2 0.1 0.9\n0 1 2 3\n",
+          "note": "a rotation: the order and the ranks are different lists"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          15,
+          "mix",
+          3,
+          6,
+          3
+        ],
+        [
+          12,
+          15,
+          "mix",
+          4,
+          8,
+          4
+        ],
+        [
+          13,
+          15,
+          "tie",
+          3,
+          7,
+          2
+        ],
+        [
+          14,
+          15,
+          "cut",
+          3,
+          8,
+          3
+        ],
+        [
+          15,
+          15,
+          "far",
+          3,
+          6,
+          2
+        ],
+        [
+          16,
+          15,
+          "flat",
+          4,
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "long",
+          10,
+          1000,
+          1
+        ],
+        [
+          22,
+          1,
+          "many",
+          200,
+          50,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "long",
+          12,
+          1000,
+          3
+        ],
+        [
+          32,
+          40,
+          "cut",
+          5,
+          40,
+          5
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sorting tells you which row stands at place 1. You need the opposite: at which place row 1 stands. Get that right first and check it with the NDCG.",
+    "For one query, make square tables whose entry at (i, j) belongs to the pair, and a mask for the pairs where i is better. What do the row sums and the column sums of such a table mean?",
+    "Pushes are row sums minus column sums of the masked table, bends are row sums plus column sums. Hold the exponent inside a safe range, and add up the leaves over the rows of all queries together before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds · sum of size^2)",
+      "space": "O(rows)",
+      "summary": "Go through every pair of rows of every query with two loops, work out its swap and add the push and the bend to both rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds · sum of size^2), in whole tables",
+      "space": "O(size^2) for the largest query",
+      "summary": "Turn the sort into ranks once per query, build for each grade a table of pushes and one of bends against all lower grades, and read both rows and columns of them; leaves are added up over all queries with a count by leaf number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One search list of seven rows, place 1 to 7. One set of bars shows the grade of the row at each place, green when that grade belongs there. The other set shows the push that row gets now. Round by round the high grades move to the front.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sigma","kind":"choice","label":{"en":"Steepness","hi-Latn":"Steepness"},"values":["0.5","1","1.5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Round 0: NDCG 0.526. The strongest push is +0.30, on the grade 4 row at place 7.","hi-Latn":"Round 0: NDCG 0.526. Sabse tez push +0.30 hai, grade 4 wali row par jo jagah 7 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0,3,1,0,2,1,4],"range":[0,4],"tones":["mute","good","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[-0.27,0.03,-0.04,-0.04,0.02,0,0.3],"range":[-0.4477,0.3582],"tones":["second","main","second","second","main","second","main"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.526","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 1: NDCG 0.541. The strongest push is +0.25, on the grade 4 row at place 6.","hi-Latn":"Round 1: NDCG 0.541. Sabse tez push +0.25 hai, grade 4 wali row par jo jagah 6 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0,3,1,0,2,4,1],"range":[0,4],"tones":["mute","good","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[-0.24,0.03,-0.03,-0.03,0.02,0.25,0],"range":[-0.4477,0.3582],"tones":["second","main","second","second","main","main","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.541","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 2: NDCG 0.677. The strongest push is +0.17, on the grade 4 row at place 5.","hi-Latn":"Round 2: NDCG 0.677. Sabse tez push +0.17 hai, grade 4 wali row par jo jagah 5 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,0,1,0,4,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.06,-0.1,-0.05,-0.05,0.17,0,-0.03],"range":[-0.4477,0.3582],"tones":["main","second","second","second","main","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.677","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Round 3: NDCG 0.677. The strongest push is +0.16, on the grade 4 row at place 5.","hi-Latn":"Round 3: NDCG 0.677. Sabse tez push +0.16 hai, grade 4 wali row par jo jagah 5 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,0,1,0,4,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.05,-0.09,-0.05,-0.04,0.16,0,-0.02],"range":[-0.4477,0.3582],"tones":["main","second","second","second","main","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.677","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Round 4: NDCG 0.707. The strongest push is +0.14, on the grade 4 row at place 4.","hi-Latn":"Round 4: NDCG 0.707. Sabse tez push +0.14 hai, grade 4 wali row par jo jagah 4 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,0,1,4,0,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.06,-0.08,-0.04,0.14,-0.04,-0.01,-0.03],"range":[-0.4477,0.3582],"tones":["main","second","second","main","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.707","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Round 5: NDCG 0.751. The strongest push is +0.14, on the grade 4 row at place 3.","hi-Latn":"Round 5: NDCG 0.751. Sabse tez push +0.14 hai, grade 4 wali row par jo jagah 3 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,0,4,1,0,2,1],"range":[0,4],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.06,-0.06,0.14,-0.04,-0.05,-0.02,-0.03],"range":[-0.4477,0.3582],"tones":["main","second","main","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.751","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 6: NDCG 0.842. The strongest push is +0.18, on the grade 4 row at place 2.","hi-Latn":"Round 6: NDCG 0.842. Sabse tez push +0.18 hai, grade 4 wali row par jo jagah 2 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,4,0,1,0,2,1],"range":[0,4],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.08,0.18,-0.06,-0.06,-0.06,-0.04,-0.05],"range":[-0.4477,0.3582],"tones":["main","main","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.842","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 7: NDCG 0.842. The strongest push is +0.17, on the grade 4 row at place 2.","hi-Latn":"Round 7: NDCG 0.842. Sabse tez push +0.17 hai, grade 4 wali row par jo jagah 2 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,4,0,1,0,2,1],"range":[0,4],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.07,0.17,-0.06,-0.05,-0.06,-0.03,-0.04],"range":[-0.4477,0.3582],"tones":["main","main","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.842","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 8: NDCG 0.842. The strongest push is +0.15, on the grade 4 row at place 2.","hi-Latn":"Round 8: NDCG 0.842. Sabse tez push +0.15 hai, grade 4 wali row par jo jagah 2 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,4,0,1,0,2,1],"range":[0,4],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.07,0.15,-0.05,-0.05,-0.05,-0.03,-0.04],"range":[-0.4477,0.3582],"tones":["main","main","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.842","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 0: NDCG 0.526. The strongest push is +0.71, on the grade 4 row at place 7.","hi-Latn":"Round 0: NDCG 0.526. Sabse tez push +0.71 hai, grade 4 wali row par jo jagah 7 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0,3,1,0,2,1,4],"range":[0,4],"tones":["mute","good","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[-0.63,0.03,-0.1,-0.08,0.06,0.01,0.71],"range":[-1.058,0.8466],"tones":["second","main","second","second","main","main","main"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.526","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 1: NDCG 0.677. The strongest push is +0.37, on the grade 4 row at place 5.","hi-Latn":"Round 1: NDCG 0.677. Sabse tez push +0.37 hai, grade 4 wali row par jo jagah 5 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,0,1,0,4,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.02,-0.21,-0.1,-0.07,0.37,0.01,-0.02],"range":[-1.058,0.8466],"tones":["main","second","second","second","main","main","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.677","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Round 2: NDCG 0.842. The strongest push is +0.34, on the grade 4 row at place 2.","hi-Latn":"Round 2: NDCG 0.842. Sabse tez push +0.34 hai, grade 4 wali row par jo jagah 2 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,4,0,1,0,2,1],"range":[0,4],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.1,0.34,-0.12,-0.11,-0.11,-0.05,-0.06],"range":[-1.058,0.8466],"tones":["main","main","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.842","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 3: NDCG 0.842. The strongest push is +0.24, on the grade 4 row at place 2.","hi-Latn":"Round 3: NDCG 0.842. Sabse tez push +0.24 hai, grade 4 wali row par jo jagah 2 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,4,0,1,0,2,1],"range":[0,4],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.08,0.24,-0.09,-0.08,-0.08,-0.03,-0.04],"range":[-1.058,0.8466],"tones":["main","main","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.842","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 4: NDCG 0.842. The strongest push is +0.18, on the grade 4 row at place 2.","hi-Latn":"Round 4: NDCG 0.842. Sabse tez push +0.18 hai, grade 4 wali row par jo jagah 2 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,4,0,1,0,2,1],"range":[0,4],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.06,0.18,-0.07,-0.06,-0.06,-0.02,-0.03],"range":[-1.058,0.8466],"tones":["main","main","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.842","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 5: NDCG 0.978. The strongest push is +0.29, on the grade 4 row at place 1.","hi-Latn":"Round 5: NDCG 0.978. Sabse tez push +0.29 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,0,1,0,2,1],"range":[0,4],"tones":["good","good","mute","good","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.29,-0.02,-0.08,-0.07,-0.06,-0.03,-0.03],"range":[-1.058,0.8466],"tones":["main","second","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.978","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Round 6: NDCG 0.985. The strongest push is +0.19, on the grade 4 row at place 1.","hi-Latn":"Round 6: NDCG 0.985. Sabse tez push +0.19 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,0,2,0,1],"range":[0,4],"tones":["good","good","mute","mute","mute","good","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.19,-0.01,-0.04,-0.06,-0.02,-0.05,-0.02],"range":[-1.058,0.8466],"tones":["main","second","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.985","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Round 7: NDCG 0.985. The strongest push is +0.14, on the grade 4 row at place 1.","hi-Latn":"Round 7: NDCG 0.985. Sabse tez push +0.14 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,0,2,0,1],"range":[0,4],"tones":["good","good","mute","mute","mute","good","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.14,0,-0.03,-0.05,-0.01,-0.04,-0.02],"range":[-1.058,0.8466],"tones":["main","second","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.985","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Round 8: NDCG 0.985. The strongest push is +0.11, on the grade 4 row at place 1.","hi-Latn":"Round 8: NDCG 0.985. Sabse tez push +0.11 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,0,2,0,1],"range":[0,4],"tones":["good","good","mute","mute","mute","good","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.11,0,-0.03,-0.04,-0.01,-0.03,-0.01],"range":[-1.058,0.8466],"tones":["main","main","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.985","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 0: NDCG 0.526. The strongest push is +1.12, on the grade 4 row at place 7.","hi-Latn":"Round 0: NDCG 0.526. Sabse tez push +1.12 hai, grade 4 wali row par jo jagah 7 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0,3,1,0,2,1,4],"range":[0,4],"tones":["mute","good","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[-1,0.02,-0.15,-0.12,0.1,0.03,1.12],"range":[-1.686,1.349],"tones":["second","main","second","second","main","main","main"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.526","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Round 1: NDCG 0.845. The strongest push is +0.43, on the grade 4 row at place 2.","hi-Latn":"Round 1: NDCG 0.845. Sabse tez push +0.43 hai, grade 4 wali row par jo jagah 2 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[3,4,1,0,0,2,1],"range":[0,4],"tones":["mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.05,0.43,-0.12,-0.15,-0.13,-0.04,-0.04],"range":[-1.686,1.349],"tones":["main","main","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.845","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Round 2: NDCG 0.981. The strongest push is +0.41, on the grade 4 row at place 1.","hi-Latn":"Round 2: NDCG 0.981. Sabse tez push +0.41 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,0,0,2,1],"range":[0,4],"tones":["good","good","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.41,-0.05,-0.11,-0.11,-0.09,-0.03,-0.03],"range":[-1.686,1.349],"tones":["main","second","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.981","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"2 of 7","tone":"good"}]},{"caption":{"en":"Round 3: NDCG 0.981. The strongest push is +0.16, on the grade 4 row at place 1.","hi-Latn":"Round 3: NDCG 0.981. Sabse tez push +0.16 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,0,0,2,1],"range":[0,4],"tones":["good","good","mute","mute","mute","mute","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.16,0,-0.05,-0.05,-0.04,0,-0.01],"range":[-1.686,1.349],"tones":["main","second","second","second","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.981","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"2 of 7","tone":"good"}]},{"caption":{"en":"Round 4: NDCG 0.985. The strongest push is +0.11, on the grade 4 row at place 1.","hi-Latn":"Round 4: NDCG 0.985. Sabse tez push +0.11 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,0,2,0,1],"range":[0,4],"tones":["good","good","mute","mute","mute","good","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.11,0.01,-0.03,-0.04,0,-0.04,-0.01],"range":[-1.686,1.349],"tones":["main","main","second","second","main","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.985","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Round 5: NDCG 0.985. The strongest push is +0.09, on the grade 4 row at place 1.","hi-Latn":"Round 5: NDCG 0.985. Sabse tez push +0.09 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,0,2,0,1],"range":[0,4],"tones":["good","good","mute","mute","mute","good","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.09,0.01,-0.03,-0.03,0,-0.03,-0.01],"range":[-1.686,1.349],"tones":["main","main","second","second","main","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.985","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Round 6: NDCG 0.991. The strongest push is +0.07, on the grade 4 row at place 1.","hi-Latn":"Round 6: NDCG 0.991. Sabse tez push +0.07 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,2,0,0,1],"range":[0,4],"tones":["good","good","mute","mute","mute","good","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.07,0.01,-0.02,0.01,-0.03,-0.03,-0.01],"range":[-1.686,1.349],"tones":["main","main","second","main","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.991","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Round 7: NDCG 0.991. The strongest push is +0.06, on the grade 4 row at place 1.","hi-Latn":"Round 7: NDCG 0.991. Sabse tez push +0.06 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,2,0,0,1],"range":[0,4],"tones":["good","good","mute","mute","mute","good","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.06,0.01,-0.02,0.01,-0.03,-0.03,-0.01],"range":[-1.686,1.349],"tones":["main","main","second","main","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.991","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Round 8: NDCG 0.991. The strongest push is +0.05, on the grade 4 row at place 1.","hi-Latn":"Round 8: NDCG 0.991. Sabse tez push +0.05 hai, grade 4 wali row par jo jagah 1 par hai."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[4,3,1,2,0,0,1],"range":[0,4],"tones":["good","good","mute","mute","mute","good","mute"],"title":{"en":"Grade of the row at each place","hi-Latn":"Har jagah wali row ka grade"}},{"type":"bars","names":["1","2","3","4","5","6","7"],"values":[0.05,0.01,-0.01,0.01,-0.03,-0.03,-0.01],"range":[-1.686,1.349],"tones":["main","main","second","main","second","second","second"],"title":{"en":"Its push now: plus is to the front","hi-Latn":"Uska push: plus yaani aage ki taraf"}}],"readouts":[{"label":"NDCG","value":"0.991","tone":"main"},{"label":{"en":"In place","hi-Latn":"Sahi jagah par"},"value":"3 of 7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does LambdaRank get a gradient from NDCG, which has no slope?",
+    "back": "For each pair with different grades take the RankNet push sigma · p and multiply it by how much NDCG would change if the two rows swapped now. Better row up, worse row down. The bend sigma² · p(1 - p) · change gives LambdaMART's leaf value: pushes over bends."
+  },
+  "related": [
+    "ml-recipe-ranking-per-user",
+    "ml-gain-from-slope-and-bend",
+    "ml-pull-pairs-push-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Search list ko sahi kram mein dhakelna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `Q M rounds k sigma rate reg` se shuru hota hai. Phir aate hain: ek line mein `Q` sizes, ek line mein saari rows ke grades, ek line mein unke scores, aur `rounds` lines mein har row ka leaf number.",
+      "output_format": "Har case ke liye: ek line mein round 1 ke pushes, ek line mein uske bends, `rounds` lines mein leaves ki `M` values, aur ek line mein `rounds + 1` mean NDCG. Sab numbers 8 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ Q ≤ 200`, `1 ≤ rounds ≤ 10` aur `1 ≤ M ≤ 30`\n- ek query mein `1` se `1000` tak rows hain, aur saare cases milakar zyada se zyada `12000` rows\n- `1 ≤ k ≤ 1000`, aur `k` query se bada bhi ho sakta hai\n- `0.1 ≤ sigma ≤ 3`, `0.01 ≤ rate ≤ 1` aur `0.01 ≤ reg ≤ 10`\n- diye hue scores `-500` se `500` tak hain\n- har round mein ek query ke do scores ya to niyam se bilkul barabar hain ya unka farq `0.000000001` se zyada hai",
+      "statement_rules": {
+        "output_when_empty": "Har query mein kam se kam ek row hai; khaali leaf ki value 0 hai, aur Z = 0 wali query ka NDCG 1 hai aur koi push nahi.",
+        "ties": "Barabar scores mein input mein pehle aane wali row ka rank pehle hai.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sorting batata hai ki jagah 1 par kaunsi row hai. Tumhe ulta chahiye: row 1 kis jagah par hai. Pehle isse sahi karo aur NDCG se jaancho.",
+        "Ek query ke liye square tables banao jinki entry (i, j) us pair ki ho, aur ek mask un pairs ka jahan i behtar hai. Aisi table ke row sums aur column sums ka kya matlab hai?",
+        "Push masked table ke row sums minus column sums hain, bend row sums plus column sums. Exponent ko surakshit range mein rakho, aur leaves ka sum saari queries ki rows par ek saath jodo, phir divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query ki rows ke har pair par do loops se jao, uski adla-badli nikalo aur push aur bend dono rows mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har query ke liye sort ko ranks mein badlo, har grade ke liye saare chhote grades ke against pushes ki ek table aur bends ki ek table banao, aur unki rows aur columns dono padho; leaves ka sum leaf number ke hisaab se saari queries par jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saare scores barabar hain, isliye rows input ke order mein rank 1, 2, 3 paati hain aur har p 1/2 hai. Gains 0, 3, 1 hain, aur Z = 3 + 0.6309 = 3.6309. Rows 1 aur 2 ki adla-badli 3 · 0.3691 / 3.6309 = 0.3050 ki hai, rows 1 aur 3 ki 0.1377, rows 2 aur 3 ki 0.0721. Row 1 dono se haarti hai: -(0.3050 + 0.1377) / 2 = -0.2213. Round ke baad row 1 aakhri hai aur NDCG 1 hai."
+            },
+            {
+              "explanation": "Query 2 mein sirf grade 0 hai aur query 3 mein ek hi row: dono ka NDCG 1 hai aur koi push nahi. Query 1 mein sabse achhi row jagah 4 par hai, top 2 ke bahar, aur use upar ka sabse tez push milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat rows ki ek search list, jagah 1 se 7. Pehle bars har jagah wali row ka grade dikhate hain, hara jab wo grade wahin ka ho. Doosre bars batate hain ki us row ko abhi kitna push milta hai. Har round mein bade grade aage aate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "NDCG ka koi slope nahi hai, phir LambdaRank gradient kaise paata hai?",
+        "back": "Alag grade wale har pair ke liye RankNet ka push sigma · p lo aur use is se guna karo ki dono rows abhi jagah badlein to NDCG kitna badlega. Behtar row upar, kharab neeche. Bend sigma² · p(1 - p) · badlaav se LambdaMART ki leaf value milti hai: push bhaag bend."
+      }
+    }
+  }
+}

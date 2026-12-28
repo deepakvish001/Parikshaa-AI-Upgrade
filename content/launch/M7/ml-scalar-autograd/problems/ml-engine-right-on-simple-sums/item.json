@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-engine-right-on-simple-sums",
+  "version": 1,
+  "title": "The engine that is right only on simple sums",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "debugging"
+    ],
+    "patterns": [
+      "find-the-bug",
+      "topological-sort",
+      "slope-accumulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken engine, reports, tape form and tests; the classic trouble of a value that is used more than once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A scalar autograd",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, the number of tape lines. Then `n` lines, each one of: `leaf v`, `add i j`, `mul i j`, `tanh i`, where `i` and `j` are earlier lines.",
+  "output_format": "One line a case: the value of the last tape line, then the slopes of all leaves in tape order, all with 6 decimals. A leaf that the last line does not use has slope 0. A difference up to `0.000002`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- the sum of `n` over all cases is at most `20000`\n- `-1000 ≤ v ≤ 1000`, at most 3 decimals\n- every value and every slope is at most `1000000` in size",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 4998
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 4998
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tape always has at least one line, and the first line is a leaf.",
+    "floating": "All numbers are compared with a tolerance of 0.000002, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-but-pushes-again-and-again.py"
+      },
+      "expect": "WA",
+      "why": "Repairs only the adding; a middle entry used twice is still met twice, and its second push sends the first share once more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pushes-once-but-too-soon.py"
+      },
+      "expect": "WA",
+      "why": "Lets each entry push at the first meeting, when a share from a longer way round has not arrived yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-times-but-not-plus.py"
+      },
+      "expect": "WA",
+      "why": "Changes the product after the first report and leaves the sum replacing slopes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-right-order-old-pushes.py"
+      },
+      "expect": "WA",
+      "why": "Puts the entries in the right order but still lets each product replace what is already in the slope."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2\nleaf 5\nmul 0 0\n4\nleaf 3\nleaf 2\nmul 0 1\nmul 2 2\n",
+          "expected": "25.000000 10.000000\n36.000000 24.000000 36.000000\n",
+          "explanation": "These are the two reports. In case 2 the result is (3 times 2) squared = 36. With 3.001 instead of 3 it is about 36.024, so the slope is 24; with 2.001 instead of 2 it is about 36.036, so the slope is 36."
+        },
+        {
+          "input": "1\n6\nleaf 4\nleaf 7\nleaf -1\nmul 0 2\nadd 3 0\nadd 4 4\n",
+          "expected": "0.000000 0.000000 0.000000 8.000000\n",
+          "explanation": "The result is 2 times (4 times -1, plus 4), which is 0. With 4.001 instead of 4 it is still 0, so the slope is 0. With -0.999 instead of -1 it is 0.008, so the slope is 8. The 7 is not used."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nleaf -3\n",
+          "note": "one leaf alone"
+        },
+        {
+          "input": "1\n2\nleaf 2\nadd 0 0\n",
+          "note": "an entry plus itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\nleaf 1000\nleaf 1000\nmul 0 1\n",
+          "note": "the largest value and slope"
+        },
+        {
+          "input": "1\n4\nleaf 1\ntanh 0\nadd 0 1\nleaf 9\n",
+          "note": "the last line is a leaf: all others have slope 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\nleaf 2\nleaf 3\nmul 0 1\nleaf 0.5\nmul 2 3\nmul 4 3\nadd 2 5\n",
+          "note": "a short and a long way from the result to the same middle entry"
+        },
+        {
+          "input": "1\n6\nleaf 0.5\ntanh 0\ntanh 1\ntanh 2\nadd 3 1\nmul 4 4\n",
+          "note": "the same with the long way on the left"
+        },
+        {
+          "input": "1\n5\nleaf 1\nleaf 2\nadd 0 1\nadd 2 2\nadd 3 2\n",
+          "note": "the middle entry of a sum used three times"
+        },
+        {
+          "input": "1\n5\nleaf 3\nleaf -1\nmul 0 1\nadd 2 0\nadd 3 0\n",
+          "note": "shares that cancel to 0"
+        },
+        {
+          "input": "1\n7\nleaf 0.3\ntanh 0\ntanh 0\nmul 0 1\nadd 3 2\nmul 4 0\ntanh 5\n",
+          "note": "tanh of an entry that is used by three others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "small"
+        ],
+        [
+          12,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          10,
+          "middle"
+        ],
+        [
+          14,
+          40,
+          7,
+          "small"
+        ],
+        [
+          15,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          8,
+          "tree"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          5000,
+          "chain"
+        ],
+        [
+          32,
+          60,
+          40,
+          "middle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the smallest tape that fails, `x * x` at 5. Follow `settle` by hand with the code as it stands, and write down `x.slope` after every line that touches it.",
+    "Do the same for `m = x * w`, then `m * m`. List every call of `push` in the order it happens, with the slopes at that moment. Work out by nudges what each slope should be, and look for the first call where the two part.",
+    "There are two faults. An entry gets one share of slope for every place it is used, so the shares must be added. And it may push once only, after all entries made from it have pushed: a list with every parent before its child, read from the end, gives exactly that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · leaves)",
+      "space": "O(n)",
+      "summary": "For each leaf alone, walk the tape forwards and carry along how fast every line changes with that leaf; no slope is ever sent back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Let every push add to the slope instead of replacing it, and let settle call each push once, from the end of a list in which every parent stands before its child."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One number x feeds two boxes a and b, and both make the result r. x is raised by 0.001, all values are worked out again, and the change of r gives the slope of x that an engine should find. The slider picks x.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"x","kind":"slider","label":{"en":"x","hi-Latn":"x"},"values":["0.5","1","1.5","2","2.5","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"x = 0.5 gives a = 1.5, b = 1.5 and the result r = 2.25.","hi-Latn":"x = 0.5 se a = 1.5, b = 1.5 aur result r = 2.25 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 0.5","tone":"main"},{"id":"a","x":0.5,"y":0.08,"text":"a = 1.5","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 1.5","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 2.25","tone":"main"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","0.5",null],["a","1.5",null],["b","1.5",null],["r","2.25",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"0.5"},{"label":"Result","value":"2.25"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"Raise x by 0.001 and work everything out again: r becomes 2.256.","hi-Latn":"x ko 0.001 badhao aur sab kuch dobara nikaalo: r ab 2.256 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 0.501","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 1.503","tone":"second"},{"id":"b","x":0.5,"y":0.92,"text":"b = 1.501","tone":"second"},{"id":"r","x":1,"y":0.5,"text":"r = 2.256","tone":"second"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","0.5","0.501"],["a","1.5","1.503"],["b","1.5","1.501"],["r","2.25","2.256"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"0.501"},{"label":"Result","value":"2.256"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"r moved by 0.0060. Divide by 0.001: about 6.0. A right engine must give x this slope.","hi-Latn":"r 0.0060 hila. 0.001 se bhaag do: lagbhag 6.0. Sahi engine ko x ka yahi slope dena chahiye."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 0.501","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 1.503","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 1.501","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 2.256","tone":"good"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","0.5","0.501"],["a","1.5","1.503"],["b","1.5","1.501"],["r","2.25","2.256"]],"tones":[[null,null,"second"],[null,null,null],[null,null,null],[null,null,"good"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"0.501"},{"label":"Result","value":"2.256"},{"label":"Rate","value":"6.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"x = 1 gives a = 3, b = 2 and the result r = 6.","hi-Latn":"x = 1 se a = 3, b = 2 aur result r = 6 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 1","tone":"main"},{"id":"a","x":0.5,"y":0.08,"text":"a = 3","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 2","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 6","tone":"main"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","1",null],["a","3",null],["b","2",null],["r","6",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"1"},{"label":"Result","value":"6"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"Raise x by 0.001 and work everything out again: r becomes 6.009.","hi-Latn":"x ko 0.001 badhao aur sab kuch dobara nikaalo: r ab 6.009 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 1.001","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 3.003","tone":"second"},{"id":"b","x":0.5,"y":0.92,"text":"b = 2.001","tone":"second"},{"id":"r","x":1,"y":0.5,"text":"r = 6.009","tone":"second"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","1","1.001"],["a","3","3.003"],["b","2","2.001"],["r","6","6.009"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"1.001"},{"label":"Result","value":"6.009"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"r moved by 0.0090. Divide by 0.001: about 9.0. A right engine must give x this slope.","hi-Latn":"r 0.0090 hila. 0.001 se bhaag do: lagbhag 9.0. Sahi engine ko x ka yahi slope dena chahiye."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 1.001","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 3.003","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 2.001","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 6.009","tone":"good"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","1","1.001"],["a","3","3.003"],["b","2","2.001"],["r","6","6.009"]],"tones":[[null,null,"second"],[null,null,null],[null,null,null],[null,null,"good"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"1.001"},{"label":"Result","value":"6.009"},{"label":"Rate","value":"9.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"x = 1.5 gives a = 4.5, b = 2.5 and the result r = 11.25.","hi-Latn":"x = 1.5 se a = 4.5, b = 2.5 aur result r = 11.25 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 1.5","tone":"main"},{"id":"a","x":0.5,"y":0.08,"text":"a = 4.5","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 2.5","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 11.25","tone":"main"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","1.5",null],["a","4.5",null],["b","2.5",null],["r","11.25",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"1.5"},{"label":"Result","value":"11.25"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"Raise x by 0.001 and work everything out again: r becomes 11.262.","hi-Latn":"x ko 0.001 badhao aur sab kuch dobara nikaalo: r ab 11.262 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 1.501","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 4.503","tone":"second"},{"id":"b","x":0.5,"y":0.92,"text":"b = 2.501","tone":"second"},{"id":"r","x":1,"y":0.5,"text":"r = 11.262","tone":"second"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","1.5","1.501"],["a","4.5","4.503"],["b","2.5","2.501"],["r","11.25","11.262"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"1.501"},{"label":"Result","value":"11.262"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"r moved by 0.0120. Divide by 0.001: about 12.0. A right engine must give x this slope.","hi-Latn":"r 0.0120 hila. 0.001 se bhaag do: lagbhag 12.0. Sahi engine ko x ka yahi slope dena chahiye."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 1.501","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 4.503","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 2.501","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 11.262","tone":"good"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","1.5","1.501"],["a","4.5","4.503"],["b","2.5","2.501"],["r","11.25","11.262"]],"tones":[[null,null,"second"],[null,null,null],[null,null,null],[null,null,"good"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"1.501"},{"label":"Result","value":"11.262"},{"label":"Rate","value":"12.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"x = 2 gives a = 6, b = 3 and the result r = 18.","hi-Latn":"x = 2 se a = 6, b = 3 aur result r = 18 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 2","tone":"main"},{"id":"a","x":0.5,"y":0.08,"text":"a = 6","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 3","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 18","tone":"main"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","2",null],["a","6",null],["b","3",null],["r","18",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"2"},{"label":"Result","value":"18"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"Raise x by 0.001 and work everything out again: r becomes 18.015.","hi-Latn":"x ko 0.001 badhao aur sab kuch dobara nikaalo: r ab 18.015 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 2.001","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 6.003","tone":"second"},{"id":"b","x":0.5,"y":0.92,"text":"b = 3.001","tone":"second"},{"id":"r","x":1,"y":0.5,"text":"r = 18.015","tone":"second"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","2","2.001"],["a","6","6.003"],["b","3","3.001"],["r","18","18.015"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"2.001"},{"label":"Result","value":"18.015"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"r moved by 0.0150. Divide by 0.001: about 15.0. A right engine must give x this slope.","hi-Latn":"r 0.0150 hila. 0.001 se bhaag do: lagbhag 15.0. Sahi engine ko x ka yahi slope dena chahiye."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 2.001","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 6.003","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 3.001","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 18.015","tone":"good"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","2","2.001"],["a","6","6.003"],["b","3","3.001"],["r","18","18.015"]],"tones":[[null,null,"second"],[null,null,null],[null,null,null],[null,null,"good"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"2.001"},{"label":"Result","value":"18.015"},{"label":"Rate","value":"15.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"x = 2.5 gives a = 7.5, b = 3.5 and the result r = 26.25.","hi-Latn":"x = 2.5 se a = 7.5, b = 3.5 aur result r = 26.25 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 2.5","tone":"main"},{"id":"a","x":0.5,"y":0.08,"text":"a = 7.5","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 3.5","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 26.25","tone":"main"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","2.5",null],["a","7.5",null],["b","3.5",null],["r","26.25",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"2.5"},{"label":"Result","value":"26.25"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"Raise x by 0.001 and work everything out again: r becomes 26.268.","hi-Latn":"x ko 0.001 badhao aur sab kuch dobara nikaalo: r ab 26.268 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 2.501","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 7.503","tone":"second"},{"id":"b","x":0.5,"y":0.92,"text":"b = 3.501","tone":"second"},{"id":"r","x":1,"y":0.5,"text":"r = 26.268","tone":"second"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","2.5","2.501"],["a","7.5","7.503"],["b","3.5","3.501"],["r","26.25","26.268"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"2.501"},{"label":"Result","value":"26.268"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"r moved by 0.0180. Divide by 0.001: about 18.0. A right engine must give x this slope.","hi-Latn":"r 0.0180 hila. 0.001 se bhaag do: lagbhag 18.0. Sahi engine ko x ka yahi slope dena chahiye."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 2.501","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 7.503","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 3.501","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 26.268","tone":"good"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","2.5","2.501"],["a","7.5","7.503"],["b","3.5","3.501"],["r","26.25","26.268"]],"tones":[[null,null,"second"],[null,null,null],[null,null,null],[null,null,"good"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"2.501"},{"label":"Result","value":"26.268"},{"label":"Rate","value":"18.0","tone":"main"}]}]},{"frames":[{"caption":{"en":"x = 3 gives a = 9, b = 4 and the result r = 36.","hi-Latn":"x = 3 se a = 9, b = 4 aur result r = 36 bante hain."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 3","tone":"main"},{"id":"a","x":0.5,"y":0.08,"text":"a = 9","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 4","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 36","tone":"main"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","3",null],["a","9",null],["b","4",null],["r","36",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"3"},{"label":"Result","value":"36"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"Raise x by 0.001 and work everything out again: r becomes 36.021.","hi-Latn":"x ko 0.001 badhao aur sab kuch dobara nikaalo: r ab 36.021 hai."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 3.001","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 9.003","tone":"second"},{"id":"b","x":0.5,"y":0.92,"text":"b = 4.001","tone":"second"},{"id":"r","x":1,"y":0.5,"text":"r = 36.021","tone":"second"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","3","3.001"],["a","9","9.003"],["b","4","4.001"],["r","36","36.021"]],"tones":[[null,null,"second"],[null,null,"second"],[null,null,"second"],[null,null,"second"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"3.001"},{"label":"Result","value":"36.021"},{"label":"Rate","value":"?","tone":"main"}]},{"caption":{"en":"r moved by 0.0210. Divide by 0.001: about 21.0. A right engine must give x this slope.","hi-Latn":"r 0.0210 hila. 0.001 se bhaag do: lagbhag 21.0. Sahi engine ko x ka yahi slope dena chahiye."},"panels":[{"type":"net","nodes":[{"id":"x","x":0,"y":0.5,"text":"x = 3.001","tone":"second"},{"id":"a","x":0.5,"y":0.08,"text":"a = 9.003","tone":"mute"},{"id":"b","x":0.5,"y":0.92,"text":"b = 4.001","tone":"mute"},{"id":"r","x":1,"y":0.5,"text":"r = 36.021","tone":"good"}],"edges":[{"from":"x","to":"a","text":"× 3","tone":"mute"},{"from":"x","to":"b","text":"+ 1","tone":"mute"},{"from":"a","to":"r","tone":"mute"},{"from":"b","to":"r","tone":"mute"}],"title":{"en":"How r = a × b is made from x","hi-Latn":"r = a × b, x se kaise banta hai"}},{"type":"cells","rows":[["x","3","3.001"],["a","9","9.003"],["b","4","4.001"],["r","36","36.021"]],"tones":[[null,null,"second"],[null,null,null],[null,null,null],[null,null,"good"]],"colNames":["name","before","after"],"title":{"en":"Values before and after the nudge","hi-Latn":"Hilane se pehle aur baad ki values"}}],"readouts":[{"label":"x","value":"3.001"},{"label":"Result","value":"36.021"},{"label":"Rate","value":"21.0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An entry is used in two places. What must an engine do so that its slope comes out right?",
+    "back": "Add every share instead of replacing the slope, and let the entry push only once, after all entries made from it have pushed: reverse topological order."
+  },
+  "related": [
+    "ml-push-through-plus-times",
+    "ml-ledger-order-first",
+    "ml-wipe-before-next-round"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Engine jo sirf seedhe hisaab par sahi hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` se shuru hota hai, tape ki lines ki ginti. Phir `n` lines, har ek inmein se: `leaf v`, `add i j`, `mul i j`, `tanh i`, jahan `i` aur `j` pehle ki lines hain.",
+      "output_format": "Har case ke liye ek line: tape ki aakhri line ki value, phir saari leaves ke slopes tape ke kram mein, sab 6 decimals ke saath. Jo leaf aakhri line mein nahi lagti uska slope 0 hai. `0.000002` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- saare cases mein `n` ka jod zyada se zyada `20000`\n- `-1000 ≤ v ≤ 1000`, zyada se zyada 3 decimals\n- har value aur har slope size mein zyada se zyada `1000000`",
+      "statement_rules": {
+        "output_when_empty": "Tape mein hamesha kam se kam ek line hoti hai, aur pehli line leaf hoti hai.",
+        "floating": "Saare numbers 0.000002 ki chhoot ke saath dekhe jaate hain, seedhi ya relative."
+      },
+      "hints": [
+        "Sabse chhota tape lo jo galat hai, `x * x` jab x 5 hai. Code jaisa hai waisa, `settle` ko haath se chalao, aur `x.slope` ko chhoone wali har line ke baad uski value likho.",
+        "Yahi `m = x * w`, phir `m * m` ke liye karo. `push` ki har call ko usi kram mein likho jisme wo hoti hai, us waqt ke slopes ke saath. Zara hilakar nikaalo ki har slope kitna hona chahiye, aur wo pehli call dhoondho jahan dono alag hote hain.",
+        "Do galtiyan hain. Entry jitni jagah lagti hai, har jagah se slope ka ek hissa milta hai, isliye hisse jodne hain. Aur entry sirf ek baar push kare, jab usse bani saari entries push kar chuki hon: aisi list jisme har parent apne child se pehle ho, ant se padhne par theek yahi deti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har leaf ke liye alag se tape ko aage chalo aur saath rakho ki har line us leaf ke saath kitni tezi se badalti hai; koi slope peeche nahi bheja jaata."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har push slope ko badalne ke bajaye usme jode, aur settle har push ko ek hi baar bulaye, us list ke ant se jisme har parent apne child se pehle hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yahi do shikayatein hain. Case 2 mein result (3 times 2) ka square = 36 hai. 3 ki jagah 3.001 ho to lagbhag 36.024, isliye slope 24; 2 ki jagah 2.001 ho to lagbhag 36.036, isliye slope 36."
+            },
+            {
+              "explanation": "Result 2 times (4 times -1, plus 4) hai, yaani 0. 4 ki jagah 4.001 ho to bhi 0 hai, isliye slope 0. -1 ki jagah -0.999 ho to 0.008 hai, isliye slope 8. 7 lagta hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek number x do boxes a aur b mein jaata hai, aur dono se result r banta hai. x ko 0.001 badhakar saari values dobara nikaali jaati hain, aur r ke badlaav se x ka wo slope milta hai jo engine ko dena chahiye. Slider x chunta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek entry do jagah lagti hai. Uska slope sahi aaye iske liye engine ko kya karna chahiye?",
+        "back": "Slope badalne ke bajaye har hissa jodo, aur entry ko sirf ek baar push karne do, jab usse bani saari entries push kar chuki hon: reverse topological order."
+      }
+    }
+  }
+}

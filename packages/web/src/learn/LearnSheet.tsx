@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { lazy } from "../lazy-chunk.ts";
-import { isPlanGroup, PLAN_GROUPS, type SheetItem } from "@parikshaa/core/browser";
+import { familyOf, isPlanGroup, PLAN_GROUPS, type SheetItem } from "@parikshaa/core/browser";
 import { Empty } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { Menu, TabPanel, Tabs } from "@parikshaa/brand/ui";
@@ -111,7 +111,7 @@ export function Sheet({ track: asked }: { readonly track: string | null }) {
       else trackSlug = asked;
     } else {
       sheetSlug = (bare.find((s) => s.track !== null && s.track === planned) ?? bare[0])?.slug ?? null;
-      if (sheetSlug === null) trackSlug = tracks.data?.find((x) => x.slug === planned)?.slug ?? tracks.data?.[0]?.slug ?? null;
+      if (sheetSlug === null) trackSlug = tracks.data?.find((x) => x.slug === planned)?.slug ?? tracks.data?.find((x) => familyOf(x.slug) === "dsa")?.slug ?? tracks.data?.[0]?.slug ?? null;
     }
   }
   const sheet = useSheet(sheetSlug);

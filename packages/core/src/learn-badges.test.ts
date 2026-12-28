@@ -56,7 +56,7 @@ describe("badges", () => {
     ...EMPTY_FACTS,
     longest: 3,
     streakDays: days("2026-01-01", "ppp"),
-    solved: [...solve(3), ...solve(3, { difficulty: "hard", sql: true, tags: ["dp"] })],
+    solved: [...solve(3), ...solve(3, { difficulty: "hard", sql: true, tags: ["dp"] }), ...solve(1, { difficulty: "medium", family: "ml", tags: ["metrics"] })],
     lessons: ["a", "b"],
     courses: [{ slug: "one", done: 4, total: 4 }, { slug: "two", done: 1, total: 4 }, { slug: "empty", done: 0, total: 0 }],
     potd: ["x"],
@@ -68,6 +68,8 @@ describe("badges", () => {
     [{ type: "solved", count: 6 }, { earned: true }],
     [{ type: "solved", count: 1, difficulty: "hard" }, { earned: true }],
     [{ type: "solved", count: 4, subject: "sql" }, { earned: false, have: 3 }],
+    // An ML problem is a problem solved, and none of DSA's.
+    [{ type: "solved", count: 4, subject: "dsa" }, { earned: false, have: 3 }],
     [{ type: "solved", count: 3, tag: "hashing" }, { earned: true, at: "2026-01-03T00:00:00.000Z" }],
     [{ type: "patterns", patterns: 2, each: 3 }, { earned: true }],
     [{ type: "patterns", patterns: 3, each: 3 }, { earned: false, have: 2 }],

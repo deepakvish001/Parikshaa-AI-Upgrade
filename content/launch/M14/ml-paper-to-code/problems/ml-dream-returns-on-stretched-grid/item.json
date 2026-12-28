@@ -1,0 +1,492 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-dream-returns-on-stretched-grid",
+  "version": 1,
+  "title": "Learning inside a dream, rewards of any size",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reinforcement-learning",
+      "world-models"
+    ],
+    "patterns": [
+      "lambda-return",
+      "two-hot-target"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own method section, numbers and tests, about the actor and critic updates of DreamerV3 (Danijar Hafner and others, \"Mastering Diverse Domains through World Models\", 2023). Simplified: the critic's extra pull towards its slow copy is left out, and the gradient sizes are our own addition.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 17
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `U B H K A` (`U` is the number of updates) and a line `Z gamma lambda delta eta`. Each update has `B` lines with `H` values of `m`; `B` lines with `H` values of `e`; `B · (H + 1)` lines with `K` critic logits, dream by dream and inside a dream step by step; and `B · H` lines, in the same order, with `A` actor logits and then the action, counted from 0.",
+  "output_format": "For every update two lines: the six numbers in the order of the text, then the `H` returns of the first dream. All numbers have 8 decimals. A difference up to `0.000001` is accepted (relative for values above 1).",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ U ≤ 8`, `1 ≤ B ≤ 32`, `1 ≤ H ≤ 30`\n- `2 ≤ K ≤ 63`, `2 ≤ A ≤ 10`\n- the sum of `U · B · (H + 1) · K` over all cases is at most `70000`\n- `1 ≤ Z ≤ 10`, `-10 ≤ m ≤ 10`\n- `gamma`, `lambda`, `delta` and `eta` are from `0` to `1`\n- every logit is from `-50` to `50`, with at most `4` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "U",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 63
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "Z",
+      "type": "float",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lambda",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "delta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "eta",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one update, one dream and one step.",
+    "ties": "A return exactly on a bin gives that bin the whole weight.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, relative for values above 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distances-between-logs.py"
+      },
+      "expect": "WA",
+      "why": "Splits the weight by distances between symlog values, so the target's mean is no longer the return."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-floor-under-the-scale.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the scale itself, so small returns are blown up although the text keeps the divisor at 1 or more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-of-this-state.py"
+      },
+      "expect": "WA",
+      "why": "Mixes in the value of the state it stands on instead of the next one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-range-inside-each-dream.py"
+      },
+      "expect": "WA",
+      "why": "Takes the percentiles inside each dream and averages them, not over all returns of the update."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-entropy-without-its-log.py"
+      },
+      "expect": "WA",
+      "why": "Forgets in the gradient that the probabilities inside the entropy move too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 3 2\n1 0.9 0.95 0.99 0.1\n0.5\n0\n0 0 0\n0 0 0\n0 0 1\n",
+          "expected": "0.00000000 0.50000000 1.09861229 0.38034460 0.44346279 0.45871521\n0.64872127\n",
+          "explanation": "The bins are -1.718282, 0 and 1.718282, both values are 0, and the return is symexp(0.5) = 0.648721. One return has no range, so S is 0 and the divisor 1. The target is (0, 0.622459, 0.377541), so C is log 3. J is 0.648721 · 0.693147 - 0.1 · 0.693147 = 0.380344."
+        },
+        {
+          "input": "1\n2 2 2 4 2\n3 0.9 0.5 0.5 0.05\n1 0.5\n2.5 -0.5\n2 1\n-1 3\n0 1 1 0\n0 0 2 0\n1 0 0 1\n0 2 1 0\n0 0 1 1\n0 1 0 0\n0.5 0 0\n0 1 1\n-1 0 1\n0 0 0\n-1 2\n0 3\n1 1\n2 -2\n0 1 0 0\n0 0 1 0\n0 1 1 0\n1 1 0 0\n0 0 0 2\n0 0 1 1\n0 1 1\n1 0 0\n0 0 1\n2 0 0\n",
+          "expected": "5.53841687 0.88012624 1.47429457 0.00327210 0.34388884 0.28591705\n2.39424354 0.64872127\n11.31694278 2.01566345 1.19112008 0.30610782 0.26506869 0.27424459\n0.55342535 6.38905610\n",
+          "explanation": "Two updates of one run. The second scale is half of the first one plus half of the new range."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 2\n2 1 1 0 0\n-1\n0\n1 0\n0 1\n0 0 0\n",
+          "note": "two bins, one step"
+        },
+        {
+          "input": "1\n1 1 2 3 2\n1 1 0 0.5 1\n0.2 -0.3\n1 -1\n0 1 0\n1 0 0\n0 0 1\n1 0 0\n0 1 1\n",
+          "note": "nothing is discounted and nothing is mixed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 5 2\n10 1 1 0 1\n10\n-10\n50\n-50\n50 -50 0 0 0\n0 0 0 0 50\n0 0 0 0 0\n-50 50 0 0 0\n50 -50 0\n50 -50 1\n",
+          "note": "largest rewards on the widest grid"
+        },
+        {
+          "input": "1\n2 1 2 3 2\n1 0 0 0 0\n1 2\n0 0\n0 0 1\n1 0 0\n0 1 0\n1 2 0\n2 1 0\n-1 -2\n3 3\n0 0 1\n1 0 0\n0 1 0\n1 2 1\n2 1 1\n",
+          "note": "gamma, lambda, delta and eta all 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 3 3\n1 0.9 0.9 0.5 0.1\n4 5\n-4 -5\n2 2\n2 2\n0 1 0\n1 0 0\n0 0 1\n0 1 0\n1 0 0\n0 0 1\n1 0 0 1\n0 1 0 2\n0 0 1 0\n1 1 0 1\n",
+          "note": "returns outside the grid on both sides"
+        },
+        {
+          "input": "1\n2 1 3 5 2\n5 0.99 0.95 0.9 0.01\n0 0 0\n1 1 1\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n0 0 0 0 0\n1 0 0\n0 1 0\n1 1 1\n0 0 0\n2 2 2\n1 1 1 1 1\n2 2 2 2 2\n3 3 3 3 3\n4 4 4 4 4\n0 0 1\n2 0 1\n0 2 1\n",
+          "note": "all rewards 0 and a flat critic: every return is 0, on the middle bin"
+        },
+        {
+          "input": "1\n1 1 4 3 2\n3 0.99 0.95 0 0.05\n0.5 1 3 3\n20 -40 20 20\n0 1 0\n0 0 1\n1 0 0\n0 2 0\n0 0 3\n1 0 0\n0 1 0\n1 1 1\n0 0 1\n",
+          "note": "the dream ends in the middle"
+        },
+        {
+          "input": "1\n2 2 1 3 2\n2 0.9 0.5 1 0.1\n2\n-2\n0\n0\n0 1 0\n1 0 0\n0 0 1\n0 1 0\n1 0 1\n0 1 1\n1\n-1\n1\n1\n0 1 0\n1 0 0\n0 0 1\n0 1 0\n1 0 1\n0 1 1\n",
+          "note": "delta is 1: the scale stays 0"
+        },
+        {
+          "input": "1\n1 1 2 4 3\n4 0.95 0.95 0 0.5\n-2 1\n3 3\n0 0 1 0\n0 1 0 0\n1 0 0 0\n40 -40 0 1\n40 -40 0 0\n",
+          "note": "the actor is almost sure of a bad action"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          3,
+          3,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          3,
+          4,
+          4,
+          7,
+          "tiny"
+        ],
+        [
+          13,
+          12,
+          2,
+          4,
+          5,
+          7,
+          "outside"
+        ],
+        [
+          14,
+          10,
+          2,
+          4,
+          5,
+          9,
+          "ends"
+        ],
+        [
+          15,
+          10,
+          3,
+          3,
+          4,
+          6,
+          "sharp"
+        ],
+        [
+          16,
+          8,
+          4,
+          4,
+          6,
+          11,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5,
+          16,
+          15,
+          41,
+          "full"
+        ],
+        [
+          22,
+          2,
+          2,
+          8,
+          30,
+          63,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8,
+          32,
+          5,
+          41,
+          "full"
+        ],
+        [
+          32,
+          30,
+          2,
+          6,
+          6,
+          13,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Check the target alone first: the weights of `h(y)` times the bins must give back `y` exactly, for every `y` inside the grid.",
+    "The bins are not equally far apart, so measure distances between the stretched values and not between their logs. For the gradients, start from one row of logits: how does the log of a softmax change with each logit?",
+    "For one row, the critic's gradient is softmax minus target. The actor's is minus the scaled advantage times (one-hot of the action minus softmax), plus `eta · pi · (log pi + entropy)`. Divide both by `B · H`; the critic's row at step `H` gets no gradient."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(U B H (K^2 + A^2))",
+      "space": "O(B H K)",
+      "summary": "Take one dream, one step and one logit at a time, sort the returns by hand, and build each gradient from the full table of derivatives of a softmax."
+    },
+    {
+      "name": "optimal",
+      "time": "O(U B H (K + A + \\log(B H)))",
+      "space": "O(B H K)",
+      "summary": "One backward walk over the steps gives the returns of all dreams; the targets, the losses and both closed-form gradients are array operations."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of one dream with its rewards, chances to go on, next values and returns; the row of returns fills from the last step to the first. Under it, seven bins that lie far apart outside, and the two bars that hold the return of the step just worked out.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lambda","kind":"choice","label":{"en":"Lambda","hi-Latn":"Lambda"},"values":["0","0.5","0.95"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Step 5: return 11.37. Bin 6.4 gets weight 0.61 and bin 19.1 gets 0.39: their mean is the return again.","hi-Latn":"Step 5: return 11.37. Bin 6.4 par 0.61 weight aur bin 19.1 par 0.39: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,null,null,"11.37"]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"main"]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.6075,0.3925],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"11.37","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"11.37","tone":"good"}]},{"caption":{"en":"Step 4: return 2.42. Bin 1.7 gets weight 0.85 and bin 6.4 gets 0.15: their mean is the return again.","hi-Latn":"Step 4: return 2.42. Bin 1.7 par 0.85 weight aur bin 6.4 par 0.15: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,null,"2.42","11.37"]],"tones":[[null,null,null,null,"second",null],[null,null,null,null,"second",null],[null,null,null,null,"second",null],[null,null,null,null,"main","third"]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0.8487,0.1513,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","main","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"2.42","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"2.42","tone":"good"}]},{"caption":{"en":"Step 3: return -1.15. Bin -1.7 gets weight 0.67 and bin 0.0 gets 0.33: their mean is the return again.","hi-Latn":"Step 3: return -1.15. Bin -1.7 par 0.67 weight aur bin 0.0 par 0.33: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,"-1.15","2.42","11.37"]],"tones":[[null,null,null,"second",null,null],[null,null,null,"second",null,null],[null,null,null,"second",null,null],[null,null,null,"main","third",null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0.6664,0.3336,0,0,0],"range":[0,1],"tones":["mute","mute","main","main","mute","mute","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"-1.15","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"-1.15","tone":"good"}]},{"caption":{"en":"Step 2: return 10.80. Bin 6.4 gets weight 0.65 and bin 19.1 gets 0.35: their mean is the return again.","hi-Latn":"Step 2: return 10.80. Bin 6.4 par 0.65 weight aur bin 19.1 par 0.35: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,"10.80","-1.15","2.42","11.37"]],"tones":[[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"main","third",null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.6522,0.3478],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"10.80","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"10.80","tone":"good"}]},{"caption":{"en":"Step 1: return 3.72. Bin 1.7 gets weight 0.57 and bin 6.4 gets 0.43: their mean is the return again.","hi-Latn":"Step 1: return 3.72. Bin 1.7 par 0.57 weight aur bin 6.4 par 0.43: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,"3.72","10.80","-1.15","2.42","11.37"]],"tones":[[null,"second",null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null],[null,"main","third",null,null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0.5706,0.4294,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","main","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"3.72","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"3.72","tone":"good"}]},{"caption":{"en":"Step 0: return 3.32. Bin 1.7 gets weight 0.66 and bin 6.4 gets 0.34: their mean is the return again.","hi-Latn":"Step 0: return 3.32. Bin 1.7 par 0.66 weight aur bin 6.4 par 0.34: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],["3.32","3.72","10.80","-1.15","2.42","11.37"]],"tones":[["second",null,null,null,null,null],["second",null,null,null,null,null],["second",null,null,null,null,null],["main","third",null,null,null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0.6568,0.3432,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","main","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"3.32","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"3.32","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 5: return 11.37. Bin 6.4 gets weight 0.61 and bin 19.1 gets 0.39: their mean is the return again.","hi-Latn":"Step 5: return 11.37. Bin 6.4 par 0.61 weight aur bin 19.1 par 0.39: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,null,null,"11.37"]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"main"]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.6075,0.3925],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"11.37","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"11.37","tone":"good"}]},{"caption":{"en":"Step 4: return 3.33. Bin 1.7 gets weight 0.65 and bin 6.4 gets 0.35: their mean is the return again.","hi-Latn":"Step 4: return 3.33. Bin 1.7 par 0.65 weight aur bin 6.4 par 0.35: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,null,"3.33","11.37"]],"tones":[[null,null,null,null,"second",null],[null,null,null,null,"second",null],[null,null,null,null,"second",null],[null,null,null,null,"main","third"]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0.6543,0.3457,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","main","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"3.33","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"3.33","tone":"good"}]},{"caption":{"en":"Step 3: return -0.15. Bin -1.7 gets weight 0.09 and bin 0.0 gets 0.91: their mean is the return again.","hi-Latn":"Step 3: return -0.15. Bin -1.7 par 0.09 weight aur bin 0.0 par 0.91: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,"-0.15","3.33","11.37"]],"tones":[[null,null,null,"second",null,null],[null,null,null,"second",null,null],[null,null,null,"second",null,null],[null,null,null,"main","third",null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0.08592,0.9141,0,0,0],"range":[0,1],"tones":["mute","mute","main","main","mute","mute","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"-0.15","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"-0.15","tone":"good"}]},{"caption":{"en":"Step 2: return 9.84. Bin 6.4 gets weight 0.73 and bin 19.1 gets 0.27: their mean is the return again.","hi-Latn":"Step 2: return 9.84. Bin 6.4 par 0.73 weight aur bin 19.1 par 0.27: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,"9.84","-0.15","3.33","11.37"]],"tones":[[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"main","third",null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.7285,0.2715],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"9.84","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"9.84","tone":"good"}]},{"caption":{"en":"Step 1: return 6.44. Bin 6.4 gets weight 1.00 and bin 19.1 gets 0.00: their mean is the return again.","hi-Latn":"Step 1: return 6.44. Bin 6.4 par 1.00 weight aur bin 19.1 par 0.00: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,"6.44","9.84","-0.15","3.33","11.37"]],"tones":[[null,"second",null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null],[null,"main","third",null,null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.9959,0.00406],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"6.44","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"6.44","tone":"good"}]},{"caption":{"en":"Step 0: return 4.94. Bin 1.7 gets weight 0.31 and bin 6.4 gets 0.69: their mean is the return again.","hi-Latn":"Step 0: return 4.94. Bin 1.7 par 0.31 weight aur bin 6.4 par 0.69: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],["4.94","6.44","9.84","-0.15","3.33","11.37"]],"tones":[["second",null,null,null,null,null],["second",null,null,null,null,null],["second",null,null,null,null,null],["main","third",null,null,null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0.3104,0.6896,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","main","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"4.94","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"4.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 5: return 11.37. Bin 6.4 gets weight 0.61 and bin 19.1 gets 0.39: their mean is the return again.","hi-Latn":"Step 5: return 11.37. Bin 6.4 par 0.61 weight aur bin 19.1 par 0.39: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,null,null,"11.37"]],"tones":[[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"second"],[null,null,null,null,null,"main"]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.6075,0.3925],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"11.37","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"11.37","tone":"good"}]},{"caption":{"en":"Step 4: return 4.15. Bin 1.7 gets weight 0.48 and bin 6.4 gets 0.52: their mean is the return again.","hi-Latn":"Step 4: return 4.15. Bin 1.7 par 0.48 weight aur bin 6.4 par 0.52: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,null,"4.15","11.37"]],"tones":[[null,null,null,null,"second",null],[null,null,null,null,"second",null],[null,null,null,null,"second",null],[null,null,null,null,"main","third"]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0.4793,0.5207,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","main","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"4.15","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"4.15","tone":"good"}]},{"caption":{"en":"Step 3: return 1.41. Bin 0.0 gets weight 0.18 and bin 1.7 gets 0.82: their mean is the return again.","hi-Latn":"Step 3: return 1.41. Bin 0.0 par 0.18 weight aur bin 1.7 par 0.82: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,null,"1.41","4.15","11.37"]],"tones":[[null,null,null,"second",null,null],[null,null,null,"second",null,null],[null,null,null,"second",null,null],[null,null,null,"main","third",null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0.1772,0.8228,0,0],"range":[0,1],"tones":["mute","mute","mute","main","main","mute","mute"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"1.41","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"1.41","tone":"good"}]},{"caption":{"en":"Step 2: return 10.30. Bin 6.4 gets weight 0.69 and bin 19.1 gets 0.31: their mean is the return again.","hi-Latn":"Step 2: return 10.30. Bin 6.4 par 0.69 weight aur bin 19.1 par 0.31: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,null,"10.30","1.41","4.15","11.37"]],"tones":[[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"second",null,null,null],[null,null,"main","third",null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.6918,0.3082],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"10.30","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"10.30","tone":"good"}]},{"caption":{"en":"Step 1: return 9.30. Bin 6.4 gets weight 0.77 and bin 19.1 gets 0.23: their mean is the return again.","hi-Latn":"Step 1: return 9.30. Bin 6.4 par 0.77 weight aur bin 19.1 par 0.23: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],[null,"9.30","10.30","1.41","4.15","11.37"]],"tones":[[null,"second",null,null,null,null],[null,"second",null,null,null,null],[null,"second",null,null,null,null],[null,"main","third",null,null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.7709,0.2291],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"9.30","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"9.30","tone":"good"}]},{"caption":{"en":"Step 0: return 8.95. Bin 6.4 gets weight 0.80 and bin 19.1 gets 0.20: their mean is the return again.","hi-Latn":"Step 0: return 8.95. Bin 6.4 par 0.80 weight aur bin 19.1 par 0.20: unka mean phir wahi return hai."},"panels":[{"type":"cells","rows":[["0.5","0.0","9.0","-2.0","1.0","4.0"],["0.99","0.98","0.95","0.90","0.30","0.97"],["3.0","4.0","2.0","1.0","5.0","8.0"],["8.95","9.30","10.30","1.41","4.15","11.37"]],"tones":[["second",null,null,null,null,null],["second",null,null,null,null,null],["second",null,null,null,null,null],["main","third",null,null,null,null]],"rowNames":["reward","go on","next v","return"],"colNames":["0","1","2","3","4","5"],"title":{"en":"One dream, step by step","hi-Latn":"Ek sapna, step by step"}},{"type":"bars","names":["-19.1","-6.4","-1.7","0.0","1.7","6.4","19.1"],"values":[0,0,0,0,0,0.7984,0.2016],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","main"],"title":{"en":"Its place on the bins","hi-Latn":"Bins par uski jagah"}}],"readouts":[{"label":"Return","value":"8.95","tone":"main"},{"label":{"en":"Mean of the bins","hi-Latn":"Bins ka mean"},"value":"8.95","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does one critic learn returns of 0.01 and of 10,000 without tuning?",
+    "back": "It gives chances on bins that are symexp-spaced. A return is split between its two neighbour bins so that their mean is the return, and the loss is a cross-entropy, whose gradient never grows with the size of the return."
+  },
+  "related": [
+    "ml-two-layer-full-return",
+    "ml-strict-and-kind-critics"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sapne ke andar seekhna, reward chahe jitna bada",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line `U B H K A` hai (`U` updates ki ginti) aur doosri `Z gamma lambda delta eta`. Har update mein `B` lines hain `m` ki `H` values ke saath; `B` lines `e` ki `H` values ke saath; `B · (H + 1)` lines `K` critic logits ke saath, ek ek sapna karke aur sapne ke andar step by step; aur `B · H` lines, isi kram mein, `A` actor logits aur phir action, ginti 0 se.",
+      "output_format": "Har update ke liye do lines: text ke kram mein chhe numbers, phir pehle sapne ke `H` returns. Saare numbers 8 decimals ke saath. `0.000001` tak ka farq chalega (1 se badi values ke liye relative).",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `1 ≤ U ≤ 8`, `1 ≤ B ≤ 32`, `1 ≤ H ≤ 30`\n- `2 ≤ K ≤ 63`, `2 ≤ A ≤ 10`\n- saare cases mein `U · B · (H + 1) · K` ka jod zyada se zyada `70000`\n- `1 ≤ Z ≤ 10`, `-10 ≤ m ≤ 10`\n- `gamma`, `lambda`, `delta` aur `eta` `0` se `1` tak\n- har logit `-50` se `50` tak, zyada se zyada `4` decimals ke saath",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek update, ek sapna aur ek step hamesha hota hai.",
+        "ties": "Theek bin par pada return us bin ko poora weight deta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, 1 se badi values ke liye relative."
+      },
+      "hints": [
+        "Pehle sirf target check karo: `h(y)` ke weights guna bins se theek wahi `y` wapas aana chahiye, grid ke andar ke har `y` ke liye.",
+        "Bins barabar doori par nahi hain, isliye doori phaili hui values ke beech naapo, unke logs ke beech nahi. Gradients ke liye logits ki ek row se shuru karo: softmax ka log har logit ke saath kaise badalta hai?",
+        "Ek row ke liye critic ka gradient softmax minus target hai. Actor ka minus scaled advantage guna (action ka one-hot minus softmax), plus `eta · pi · (log pi + entropy)` hai. Dono ko `B · H` se divide karo; step `H` wali critic row ko koi gradient nahi milta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek sapna, ek step aur ek logit lo, returns ko khud sort karo, aur har gradient softmax ke derivatives ki poori table se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Steps par ek ulta safar saare sapnon ke returns deta hai; targets, losses aur dono closed-form gradients array operations hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bins -1.718282, 0 aur 1.718282 hain, dono values 0 hain, aur return symexp(0.5) = 0.648721 hai. Ek hi return ka koi range nahi, isliye S 0 aur divisor 1 hai. Target (0, 0.622459, 0.377541) hai, isliye C log 3 hai. J 0.648721 · 0.693147 - 0.1 · 0.693147 = 0.380344 hai."
+            },
+            {
+              "explanation": "Ek hi run ke do updates. Doosra scale pehle ka aadha plus naye range ka aadha hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek sapne ki table: rewards, aage chalne ke chance, agli values aur returns; returns ki row aakhri step se pehle step ki taraf bharti hai. Uske neeche saat bins jo bahar door door hain, aur wo do bars jo abhi nikle return ko pakadti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi critic bina tuning ke 0.01 aur 10,000 ke returns kaise seekhta hai?",
+        "back": "Wo symexp doori wale bins par chances deta hai. Return apne do padosi bins mein aise bant-ta hai ki unka mean wahi return ho, aur loss cross-entropy hai, jiska gradient return ke size ke saath kabhi nahi badhta."
+      }
+    }
+  }
+}

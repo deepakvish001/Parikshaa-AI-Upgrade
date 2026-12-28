@@ -1,3 +1,4 @@
+import { guardScene } from "@parikshaa/core/scene";
 import type { ContentType } from "@parikshaa/store";
 import type { DsaItem, LessonItem } from "./content/types.js";
 import type { RuleContext, RuleReport } from "./content-rules.js";
@@ -24,7 +25,14 @@ export function visualProblems(type: ContentType, item: unknown, r: RuleReport, 
   if (type === "dsa-problem") {
     const dsa = item as DsaItem;
     // A dry run traces the Python reference; a language track's problem is about its own language, so it may have none.
-    if (dsa.languages.length === 1 && (dsa.visuals ?? []).length === 0) return;
+    const scenes = (dsa.visuals ?? []).filter((v) => v.kind === "scene");
+    // The interactive picture under a statement (an ML problem's): one, and one the page can draw.
+    if (scenes.length > 1) r.errors.push("visuals: at most one scene");
+    for (const v of scenes) {
+      const checked = guardScene(v.data);
+      if (!checked.ok) r.errors.push(`visuals: ${checked.error}`);
+    }
+    if (dsa.languages.length === 1 && (dsa.visuals ?? []).length === scenes.length) return;
     if (!(dsa.visuals ?? []).some((v) => v.kind === "dry-run")) r.errors.push("visuals: at least one dry-run visual");
     if (!dsa.editorial.includes("[[visual:")) r.errors.push("editorial: no [[visual:...]] marker");
   } else if (type === "lesson") {
