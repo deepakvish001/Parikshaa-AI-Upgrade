@@ -5,7 +5,7 @@ editorials, wrong solutions and translations are as in [WEB-PROBLEM.md](WEB-PROB
 
 Two whole items, always valid, show every step but `db`:
 [web-milk-ledger-bill](../../content/launch/W6/web-node-command-line/problems/web-milk-ledger-bill) (a program: `run`, `output`, `exit`, `file`) and
-[web-lost-and-found-desk](../../content/launch/W7/web-express-first-api/problems/web-lost-and-found-desk) (Express: `request`, `together`, `restart`, cookies, `log`).
+[web-lost-and-found-desk](../../content/launch/W7/web-express-interview-rounds/problems/web-lost-and-found-desk) (Express: `request`, `together`, `restart`, cookies, `log`).
 
 ## Setup
 
