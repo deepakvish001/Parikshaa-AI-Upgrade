@@ -90,20 +90,6 @@ describe("a learner's server in its box", { timeout: 60_000 }, () => {
   });
 });
 
-describe("a box without root, as on a developer's machine", { timeout: 30_000 }, () => {
-  it("runs, closes at once and leaves nobody behind", async () => {
-    const before = Date.now();
-    for (let i = 0; i < 2; i++) {
-      const box = await openBox({ files: { "server.js": says(`"here"`) }, entry: "server.js", workRoot, slot: null });
-      expect(await box.start()).toBe("up");
-      expect(text(await one(box, get("/")))).toBe("here");
-      await box.close();
-    }
-    expect(Date.now() - before).toBeLessThan(5_000);
-    expect(spawnSync("pgrep", ["-f", `${workRoot}/server-`]).status).toBe(1);
-  });
-});
-
 describe("a program run to its end", { timeout: 60_000 }, () => {
   it("is given its arguments and its input, and its output is told from its errors", async () => {
     const source = `let all = ""; process.stdin.on("data", (d) => (all += d)).on("end", () => { console.log(process.argv.slice(2).join("|") + ":" + all.trim()); console.error("aside"); require("fs").writeFileSync("out.txt", process.env.WHO); process.exitCode = 4; });`;

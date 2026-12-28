@@ -36,11 +36,10 @@ export interface WebSite {
   readonly token: string;
   readonly learner: { readonly authorization: string };
   /** Turns the switch, as the console does. */
-  readonly turn: (request: APIRequestContext, on: boolean, node?: boolean) => Promise<void>;
+  readonly turn: (request: APIRequestContext, on: boolean) => Promise<void>;
 }
 
-/** `own`: items of a test's own, uploaded with the first stage's manifest. */
-export async function seedWebSite(request: APIRequestContext, stages: readonly string[], only: readonly string[], own: readonly Record<string, any>[] = []): Promise<WebSite> {
+export async function seedWebSite(request: APIRequestContext, stages: readonly string[], only: readonly string[]): Promise<WebSite> {
   const owner = await seedPrepOrganisation(hashPassword);
   const ok = async (response: Awaited<ReturnType<APIRequestContext["get"]>>) => {
     expect(response.ok(), `${response.url()} ${response.status()} ${await response.text()}`).toBe(true);
@@ -53,11 +52,10 @@ export async function seedWebSite(request: APIRequestContext, stages: readonly s
   await turnOnTwoStep(request, signed.token as string, owner.password);
 
   let found = 0;
-  for (const [i, stage] of stages.entries()) {
+  for (const stage of stages) {
     const manifest = readItem(join(LAUNCH, stage, "manifest.json"));
-    const items = itemsOf(stage).filter((it) => only.includes(it["slug"] as string));
+    const items = itemsOf(stage).filter((i) => only.includes(i["slug"] as string));
     found += items.length;
-    if (i === 0) items.push(...own);
     const { id } = await ok(
       await request.post("/api/practice-admin/content/uploads", { headers, data: { name: "web.json", file: Buffer.from(JSON.stringify({ ...manifest, items })).toString("base64") } }),
     );
@@ -70,10 +68,10 @@ export async function seedWebSite(request: APIRequestContext, stages: readonly s
   }
   expect(found).toBe(only.length);
 
-  const turn = async (request: APIRequestContext, on: boolean, node = false) => {
+  const turn = async (request: APIRequestContext, on: boolean) => {
     const { config, version } = await ok(await request.get("/api/practice-admin/learn-config", { headers }));
     const screens = config.screens.map((s: { id: string }) => (["practice", "web"].includes(s.id) ? { ...s, state: "on" } : s));
-    await ok(await request.put("/api/practice-admin/learn-config", { headers, data: { version, config: { ...config, launch: false, screens, features: { ...config.features, webStudio: on, serverStudio: node } } } }));
+    await ok(await request.put("/api/practice-admin/learn-config", { headers, data: { version, config: { ...config, launch: false, screens, features: { ...config.features, webStudio: on } } } }));
   };
   const signup = await ok(await request.post(`/api/practice/${site}/signup`, { data: { name: "Asha Verma", email: `asha.${site}@learners.e2e.test`, password: "a long enough password" } }));
   return { site, token: signup.token as string, learner: { authorization: `Bearer ${signup.token as string}` }, turn };
