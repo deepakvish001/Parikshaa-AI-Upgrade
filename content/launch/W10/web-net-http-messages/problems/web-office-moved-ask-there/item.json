@@ -1,0 +1,548 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-office-moved-ask-there",
+  "version": 1,
+  "title": "The ration office has moved",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "http",
+      "simulation",
+      "security"
+    ],
+    "patterns": [
+      "state-simulation",
+      "hash-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, addresses and tests; the rules are those by which browsers follow HTTP redirects.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "HTTP requests and responses",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. Then `m` lines `address status location`, with `-` for a missing location. Then `q` lines `method address body pass`, the last two `yes` or `no`.",
+  "output_format": "For every request one line: `status method address body pass` in the same form, or `too many`.",
+  "constraints": "- `0 ≤ m ≤ 8000`, `1 ≤ q ≤ 5000`\n- `200 ≤ status ≤ 599`\n- An address or location has at most 60 characters; no address stands twice in the table\n- A location is a full address or begins with one single `/`; there are no `#` parts\n- The method is `GET`, `HEAD`, `POST`, `PUT`, `PATCH` or `DELETE`; `GET` and `HEAD` come without a body",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 8000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "min": 200,
+      "max": 599
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request; with an empty table every address answers 200.",
+    "no_answer": "A request that would need a 21st redirect gives `too many`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-searches-the-whole-table.js"
+      },
+      "expect": "TLE",
+      "why": "Looks through the whole table at every step, up to 21 times for each request."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stops-after-nineteen.js"
+      },
+      "expect": "WA",
+      "why": "Counts the first request as a redirect too, so the 20th redirect is refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-old-codes-change-all.js"
+      },
+      "expect": "WA",
+      "why": "Turns every method into GET with 301 and 302, though only POST changes there."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-head-becomes-get.js"
+      },
+      "expect": "WA",
+      "why": "Turns HEAD into GET with 303, so a request that wanted no body gets one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-scheme.js"
+      },
+      "expect": "WA",
+      "why": "Compares only host and port, so a step from https to http keeps the pass."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-follows-every-three-hundred.js"
+      },
+      "expect": "WA",
+      "why": "Follows any 3xx answer that has a location, also 300, 304 and 305."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\nhttps://ration.test/form 302 /new\nhttps://ration.test/new 308 https://school.test/desk\nhttp://ration.test/ 301 https://ration.test/\nPOST https://ration.test/form yes yes\nPUT https://ration.test/form yes yes\nGET http://ration.test/ no yes\n",
+          "expected": "200 GET https://school.test/desk no no\n200 PUT https://school.test/desk yes no\n200 GET https://ration.test/ no no\n",
+          "explanation": "`302` turns `POST` into `GET` and drops the body, but `PUT` stays with its body. The school is another origin, so the pass goes. In the last request `http` and `https` are two origins."
+        },
+        {
+          "input": "4 4\nhttp://a.test/x 303 /y\nhttp://a.test/y 304 /x\nhttp://a.test/p 307 /p\nhttp://a.test/q 301 -\nDELETE http://a.test/x yes yes\nHEAD http://a.test/x no yes\nPOST http://a.test/p yes no\nPOST http://a.test/q yes yes\n",
+          "expected": "304 GET http://a.test/y no yes\n304 HEAD http://a.test/y no yes\ntoo many\n301 POST http://a.test/q yes yes\n",
+          "explanation": "`303` turns `DELETE` into `GET` but leaves `HEAD`. `304` is final although it has a location. `/p` sends to itself for ever. `301` without a location is final."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\nPOST http://a.test/ yes yes\n",
+          "note": "an empty table"
+        },
+        {
+          "input": "1 1\nhttp://a.test/ 301 /b\nGET http://a.test/ no yes\n",
+          "note": "one redirect to the same origin"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "21 2\nhttp://a.test/r0 307 /r1\nhttp://a.test/r1 307 /r2\nhttp://a.test/r2 307 /r3\nhttp://a.test/r3 307 /r4\nhttp://a.test/r4 307 /r5\nhttp://a.test/r5 307 /r6\nhttp://a.test/r6 307 /r7\nhttp://a.test/r7 307 /r8\nhttp://a.test/r8 307 /r9\nhttp://a.test/r9 307 /r10\nhttp://a.test/r10 307 /r11\nhttp://a.test/r11 307 /r12\nhttp://a.test/r12 307 /r13\nhttp://a.test/r13 307 /r14\nhttp://a.test/r14 307 /r15\nhttp://a.test/r15 307 /r16\nhttp://a.test/r16 307 /r17\nhttp://a.test/r17 307 /r18\nhttp://a.test/r18 307 /r19\nhttp://a.test/r19 307 /r20\nhttp://a.test/r20 307 /r21\nPOST http://a.test/r1 yes yes\nPOST http://a.test/r0 yes yes\n",
+          "note": "exactly 20 redirects from r1, 21 from r0"
+        },
+        {
+          "input": "21 1\nhttp://a.test/r1 308 /r2\nhttp://a.test/r2 308 /r3\nhttp://a.test/r3 308 /r4\nhttp://a.test/r4 308 /r5\nhttp://a.test/r5 308 /r6\nhttp://a.test/r6 308 /r7\nhttp://a.test/r7 308 /r8\nhttp://a.test/r8 308 /r9\nhttp://a.test/r9 308 /r10\nhttp://a.test/r10 308 /r11\nhttp://a.test/r11 308 /r12\nhttp://a.test/r12 308 /r13\nhttp://a.test/r13 308 /r14\nhttp://a.test/r14 308 /r15\nhttp://a.test/r15 308 /r16\nhttp://a.test/r16 308 /r17\nhttp://a.test/r17 308 /r18\nhttp://a.test/r18 308 /r19\nhttp://a.test/r19 308 /r20\nhttp://a.test/r20 308 /r21\nhttp://a.test/r21 302 -\nPATCH http://a.test/r1 yes yes\n",
+          "note": "after 20 redirects a redirect status without a location is still final"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nhttps://a.test/out 307 https://b.test/in\nhttps://b.test/in 307 https://a.test/home\nPUT https://a.test/out yes yes\nPUT https://b.test/in yes yes\n",
+          "note": "away and back home: the pass stays lost"
+        },
+        {
+          "input": "2 1\nhttps://a.test/out 302 https://b.test/in\nhttps://b.test/in 302 /last\nPOST https://a.test/out yes yes\n",
+          "note": "a short location belongs to the address that answered, not to the first one"
+        },
+        {
+          "input": "3 3\nhttp://a.test/x 308 http://a.test:81/x\nhttp://a.test:81/x 308 http://a.test:81/y\nhttps://a.test/x 308 http://a.test/z\nPATCH http://a.test/x yes yes\nPATCH http://a.test:81/x yes yes\nPATCH https://a.test/x yes yes\n",
+          "note": "only the port or only the scheme differs"
+        },
+        {
+          "input": "3 9\nhttp://a.test/1 301 /end\nhttp://a.test/2 302 /end\nhttp://a.test/3 303 /end\nDELETE http://a.test/1 yes yes\nPATCH http://a.test/2 yes yes\nHEAD http://a.test/2 no yes\nPOST http://a.test/1 no yes\nPUT http://a.test/3 no no\nHEAD http://a.test/3 no yes\nGET http://a.test/3 no yes\nPOST http://a.test/3 yes yes\nPATCH http://a.test/3 yes yes\n",
+          "note": "every method with 301, 302, 303"
+        },
+        {
+          "input": "4 4\nhttp://a.test/x 307 http://a.test/x/\nhttp://a.test/x/ 404 -\nhttp://a.test/X 303 http://a.test/y?go=/x\nhttp://a.test/y 500 /x\nPOST http://a.test/x yes yes\nPOST http://a.test/X yes yes\nPOST http://a.test/y yes yes\nGET http://a.test/y?go=/x no no\n",
+          "note": "a full location of the same origin, a slash more, another letter case"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\nhttp://a.test/0 300 /9\nhttp://a.test/4 304 /9\nhttp://a.test/5 305 /9\nhttp://a.test/6 306 /9\nhttp://a.test/9 309 /0\nhttp://a.test/a 399 https://b.test/\nPOST http://a.test/0 yes yes\nGET http://a.test/4 no yes\nPUT http://a.test/5 yes no\nHEAD http://a.test/6 no no\nPATCH http://a.test/9 no yes\nDELETE http://a.test/a yes yes\n",
+          "note": "all other 3xx numbers are final"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          12,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          5,
+          15,
+          "home"
+        ],
+        [
+          16,
+          8,
+          20,
+          "home"
+        ],
+        [
+          17,
+          6,
+          20,
+          "scheme"
+        ],
+        [
+          18,
+          9,
+          20,
+          "scheme"
+        ],
+        [
+          19,
+          6,
+          20,
+          "see"
+        ],
+        [
+          20,
+          9,
+          20,
+          "see"
+        ],
+        [
+          21,
+          6,
+          20,
+          "old"
+        ],
+        [
+          22,
+          9,
+          20,
+          "old"
+        ],
+        [
+          23,
+          6,
+          20,
+          "keep"
+        ],
+        [
+          24,
+          8,
+          20,
+          "other"
+        ],
+        [
+          25,
+          12,
+          20,
+          "other"
+        ],
+        [
+          26,
+          24,
+          20,
+          "chain"
+        ],
+        [
+          27,
+          25,
+          20,
+          "chain"
+        ],
+        [
+          28,
+          7,
+          12,
+          "ring"
+        ],
+        [
+          29,
+          21,
+          12,
+          "ring"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          6000,
+          5000,
+          "mix"
+        ],
+        [
+          32,
+          6000,
+          5000,
+          "other"
+        ],
+        [
+          33,
+          6000,
+          5000,
+          "see"
+        ],
+        [
+          34,
+          50,
+          5000,
+          "mix"
+        ],
+        [
+          35,
+          6000,
+          5000,
+          "scheme"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          8000,
+          5000,
+          "full"
+        ],
+        [
+          42,
+          8000,
+          5000,
+          "full"
+        ],
+        [
+          43,
+          40,
+          5000,
+          "chain"
+        ],
+        [
+          44,
+          30,
+          5000,
+          "ring"
+        ],
+        [
+          45,
+          50,
+          5000,
+          "old"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one round first: given the request as it is now and one answer, what does the next request look like?",
+    "Four things travel with you: method, address, body, pass. Keep them in variables and change them only by the rules; finding an address in the table must be quick.",
+    "Put the table into a `Map`. For the origin, find the first `/` after `://` and cut there. Compare the origins of this step only, not with the very first address, and check for the 20 before you follow."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * m)",
+      "space": "O(1)",
+      "summary": "Play every step by the rules and search the table from its top each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + q)",
+      "space": "O(m)",
+      "summary": "A map finds each answer in one step, and no request takes more than 21 answers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four offices stand as boxes, two of one origin and two of others. A request walks from box to box along arrows, and a table under it shows its method, body and pass, which turn red when they change or fall away.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"method","kind":"choice","label":{"en":"Method","hi-Latn":"Method"},"values":["POST","PUT"],"start":0},{"id":"first","kind":"choice","label":{"en":"First answer","hi-Latn":"Pehla answer"},"values":["302","308"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The request sets out for the old office.","hi-Latn":"Request purane office ke liye nikalti hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"main"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"mute"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","tone":"mute"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["POST","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"0"}]},{"caption":{"en":"Old office answers 302: ask at the Hall.","hi-Latn":"Old office ka answer 302: Hall mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"main"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"mute"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["POST","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"0"},{"label":"Status","value":"302","tone":"main"}]},{"caption":{"en":"At the Hall: method POST becomes GET, the body is dropped.","hi-Latn":"Hall par: method POST se GET hua, body gir gayi."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"main"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","yes"]],"tones":[["bad","bad",null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"1"}]},{"caption":{"en":"Hall answers 307: ask at the School.","hi-Latn":"Hall ka answer 307: School mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"main"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"main"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"1"},{"label":"Status","value":"307","tone":"main"}]},{"caption":{"en":"At the School: another origin, the pass is dropped.","hi-Latn":"School par: doosra origin, pass gir gaya."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"main"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[[null,null,"bad"]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"2"}]},{"caption":{"en":"School answers 303: ask at the Help desk.","hi-Latn":"School ka answer 303: Help desk mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"main"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"main"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"2"},{"label":"Status","value":"303","tone":"main"}]},{"caption":{"en":"At the Help desk: nothing has changed.","hi-Latn":"Help desk par: kuch nahi badla."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"second"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"main"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"second"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"3"}]},{"caption":{"en":"The help desk answers 200. This is the final answer.","hi-Latn":"Help desk ka answer 200 hai. Yahi final answer hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"second"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"good"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"second"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"3"},{"label":"Status","value":"200","tone":"good"}]}]},{"frames":[{"caption":{"en":"The request sets out for the old office.","hi-Latn":"Request purane office ke liye nikalti hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"main"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"mute"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","tone":"mute"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["POST","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"0"}]},{"caption":{"en":"Old office answers 308: ask at the Hall.","hi-Latn":"Old office ka answer 308: Hall mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"main"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"mute"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"main"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["POST","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"0"},{"label":"Status","value":"308","tone":"main"}]},{"caption":{"en":"At the Hall: nothing has changed.","hi-Latn":"Hall par: kuch nahi badla."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"main"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["POST","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"1"}]},{"caption":{"en":"Hall answers 307: ask at the School.","hi-Latn":"Hall ka answer 307: School mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"main"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"main"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["POST","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"1"},{"label":"Status","value":"307","tone":"main"}]},{"caption":{"en":"At the School: another origin, the pass is dropped.","hi-Latn":"School par: doosra origin, pass gir gaya."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"main"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["POST","yes","no"]],"tones":[[null,null,"bad"]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"2"}]},{"caption":{"en":"School answers 303: ask at the Help desk.","hi-Latn":"School ka answer 303: Help desk mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"main"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"main"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["POST","yes","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"2"},{"label":"Status","value":"303","tone":"main"}]},{"caption":{"en":"At the Help desk: method POST becomes GET, the body is dropped.","hi-Latn":"Help desk par: method POST se GET hua, body gir gayi."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"second"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"main"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"second"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[["bad","bad",null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"3"}]},{"caption":{"en":"The help desk answers 200. This is the final answer.","hi-Latn":"Help desk ka answer 200 hai. Yahi final answer hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"second"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"good"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"second"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"3"},{"label":"Status","value":"200","tone":"good"}]}]},{"frames":[{"caption":{"en":"The request sets out for the old office.","hi-Latn":"Request purane office ke liye nikalti hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"main"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"mute"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","tone":"mute"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"0"}]},{"caption":{"en":"Old office answers 302: ask at the Hall.","hi-Latn":"Old office ka answer 302: Hall mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"main"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"mute"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"main"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"0"},{"label":"Status","value":"302","tone":"main"}]},{"caption":{"en":"At the Hall: nothing has changed.","hi-Latn":"Hall par: kuch nahi badla."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"main"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"1"}]},{"caption":{"en":"Hall answers 307: ask at the School.","hi-Latn":"Hall ka answer 307: School mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"main"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"main"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"1"},{"label":"Status","value":"307","tone":"main"}]},{"caption":{"en":"At the School: another origin, the pass is dropped.","hi-Latn":"School par: doosra origin, pass gir gaya."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"main"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","no"]],"tones":[[null,null,"bad"]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"2"}]},{"caption":{"en":"School answers 303: ask at the Help desk.","hi-Latn":"School ka answer 303: Help desk mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"main"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"main"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"2"},{"label":"Status","value":"303","tone":"main"}]},{"caption":{"en":"At the Help desk: method PUT becomes GET, the body is dropped.","hi-Latn":"Help desk par: method PUT se GET hua, body gir gayi."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"second"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"main"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"second"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[["bad","bad",null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"3"}]},{"caption":{"en":"The help desk answers 200. This is the final answer.","hi-Latn":"Help desk ka answer 200 hai. Yahi final answer hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"second"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"good"}],"edges":[{"from":"A","to":"B","text":"302","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"second"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"3"},{"label":"Status","value":"200","tone":"good"}]}]},{"frames":[{"caption":{"en":"The request sets out for the old office.","hi-Latn":"Request purane office ke liye nikalti hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"main"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"mute"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","tone":"mute"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"0"}]},{"caption":{"en":"Old office answers 308: ask at the Hall.","hi-Latn":"Old office ka answer 308: Hall mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"main"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"mute"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"main"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"0"},{"label":"Status","value":"308","tone":"main"}]},{"caption":{"en":"At the Hall: nothing has changed.","hi-Latn":"Hall par: kuch nahi badla."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"main"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","tone":"mute"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"1"}]},{"caption":{"en":"Hall answers 307: ask at the School.","hi-Latn":"Hall ka answer 307: School mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"main"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"mute"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"main"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","yes"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"1"},{"label":"Status","value":"307","tone":"main"}]},{"caption":{"en":"At the School: another origin, the pass is dropped.","hi-Latn":"School par: doosra origin, pass gir gaya."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"main"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","tone":"mute"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","no"]],"tones":[[null,null,"bad"]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"2"}]},{"caption":{"en":"School answers 303: ask at the Help desk.","hi-Latn":"School ka answer 303: Help desk mein poochho."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"main"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"mute"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"main"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["PUT","yes","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"2"},{"label":"Status","value":"303","tone":"main"}]},{"caption":{"en":"At the Help desk: method PUT becomes GET, the body is dropped.","hi-Latn":"Help desk par: method PUT se GET hua, body gir gayi."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"second"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"main"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"second"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[["bad","bad",null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"3"}]},{"caption":{"en":"The help desk answers 200. This is the final answer.","hi-Latn":"Help desk ka answer 200 hai. Yahi final answer hai."},"panels":[{"type":"net","nodes":[{"id":"A","x":0.14,"y":0.2,"text":"Old office","tone":"second"},{"id":"B","x":0.86,"y":0.2,"text":"Hall","tone":"second"},{"id":"C","x":0.86,"y":0.85,"text":"School","tone":"second"},{"id":"D","x":0.14,"y":0.85,"text":"Help desk","tone":"good"}],"edges":[{"from":"A","to":"B","text":"308","tone":"second"},{"from":"B","to":"C","text":"307","tone":"second"},{"from":"C","to":"D","text":"303","tone":"second"}],"title":{"en":"The way of the request","hi-Latn":"Request ka raasta"}},{"type":"cells","rows":[["GET","no","no"]],"tones":[[null,null,null]],"colNames":["method","body","pass"],"title":{"en":"What it carries","hi-Latn":"Uske saath kya hai"}}],"readouts":[{"label":"Redirects","value":"3"},{"label":"Status","value":"200","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which redirect codes may turn a `POST` into a `GET`, and which never do?",
+    "back": "`301` and `302` do it for `POST` (old habit of browsers), `303` for everything but `GET` and `HEAD`. `307` and `308` keep method and body. On a new origin the `Authorization` header is dropped."
+  },
+  "related": [
+    "web-first-digit-of-the-answer",
+    "web-next-page-from-this-page",
+    "web-gate-pass-in-the-header",
+    "web-notice-board-that-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ration office ki jagah badal gayi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Phir `m` lines `address status location`, gayab location ke liye `-`. Phir `q` lines `method address body pass`, aakhri do `yes` ya `no`.",
+      "output_format": "Har request ke liye ek line: `status method address body pass` usi roop mein, ya `too many`.",
+      "constraints": "- `0 ≤ m ≤ 8000`, `1 ≤ q ≤ 5000`\n- `200 ≤ status ≤ 599`\n- Address ya location mein zyada se zyada 60 characters hain; koi address table mein do baar nahi hai\n- Location poora address hai ya ek hi `/` se shuru hoti hai; `#` wale parts nahi hain\n- Method `GET`, `HEAD`, `POST`, `PUT`, `PATCH` ya `DELETE` hai; `GET` aur `HEAD` bina body ke aate hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai; table khaali ho to har address 200 deta hai.",
+        "no_answer": "Jis request ko 21va redirect chahiye, uska jawab `too many` hai."
+      },
+      "hints": [
+        "Pehle ek round likho: request abhi jaisi hai aur ek answer mila, to agli request kaisi hogi?",
+        "Chaar cheezein tumhare saath chalti hain: method, address, body, pass. Inhe variables mein rakho aur sirf rules se badlo; table mein address jaldi milna chahiye.",
+        "Table ko `Map` mein daalo. Origin ke liye `://` ke baad ka pehla `/` dhoondho aur wahan kaato. Sirf is step ke origins milao, sabse pehle address se nahi, aur follow karne se pehle 20 ki jaanch karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step rules se chalao aur table ko har baar upar se dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map har answer ek step mein dhoondh leta hai, aur kisi request ko 21 se zyada answers nahi lagte."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`302` `POST` ko `GET` bana deta hai aur body gira deta hai, par `PUT` apni body ke saath rehta hai. School doosra origin hai, isliye pass girta hai. Aakhri request mein `http` aur `https` do origins hain."
+            },
+            {
+              "explanation": "`303` `DELETE` ko `GET` bana deta hai par `HEAD` ko rehne deta hai. `304` location ke bawajood final hai. `/p` hamesha khud par bhejta hai. Bina location ka `301` final hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar offices boxes hain, do ek hi origin ke aur do doosre ke. Request arrows par box se box jaati hai, aur neeche ki table uska method, body aur pass dikhati hai, jo badalne ya girne par laal ho jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunse redirect codes `POST` ko `GET` bana sakte hain, aur kaunse kabhi nahi?",
+        "back": "`301` aur `302` `POST` ke liye (browsers ki purani aadat), `303` `GET` aur `HEAD` ko chhod kar sabke liye. `307` aur `308` method aur body rakhte hain. Naye origin par `Authorization` header gir jaata hai."
+      }
+    }
+  }
+}

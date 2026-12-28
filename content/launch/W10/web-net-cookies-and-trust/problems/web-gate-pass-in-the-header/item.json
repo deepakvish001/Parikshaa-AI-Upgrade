@@ -1,0 +1,513 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-gate-pass-in-the-header",
+  "version": 1,
+  "title": "The guard reads the slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "http",
+      "security",
+      "strings"
+    ],
+    "patterns": [
+      "header-parsing",
+      "map-lookup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the rules follow RFC 7617 (Basic), RFC 6750 (Bearer) and RFC 9110 (401 and 403).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Cookies, login and trust",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `u`, `k` and `q`. Then come\n\n- `u` lines `name paths password`: the paths are joined by commas; the password is the rest of the line and may hold spaces and colons;\n- `k` lines `token name until`;\n- `q` lines `time path header`, the requests: the header's value is the rest of the line, or `-` when there is no header.",
+  "output_format": "For every request one line: `401`, `403`, or `200` and the name.",
+  "constraints": "- `1 ≤ u ≤ 3000`, `0 ≤ k ≤ 3000`, `1 ≤ q ≤ 10000`\n- `0 ≤ time, until ≤ 10^9`; the requests may come in any order of time\n- names are different, tokens are different, and every token's owner is one of the names\n- a name holds 1 to 12 letters, digits and `_`\n- a password holds 1 to 30 visible characters or spaces, no space at its ends and never two side by side",
+  "constraints_structured": [
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "until",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "header",
+      "type": "string",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "no_answer": "A visitor who cannot be recognised gets `401`, whatever the path is.",
+    "case": "Only the scheme ignores capital and small letters."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-password-cut-short.js"
+      },
+      "expect": "WA",
+      "why": "Splits at every colon and keeps only the second piece, so a password with a colon in it loses its end."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-scheme-letter-for-letter.js"
+      },
+      "expect": "WA",
+      "why": "Knows only `Basic` and `Bearer` written exactly so, but the scheme's capital and small letters do not matter."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-good-at-the-end-time.js"
+      },
+      "expect": "WA",
+      "why": "Still takes a token at the very second at which it ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-path-before-person.js"
+      },
+      "expect": "WA",
+      "why": "Answers `403` for a known name with a wrong password when the path is not in the list, and so skips the question who it is."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1 6\nasha /gate,/store lamp 7\nravi /gate moon\nk-81 asha 100\n10 /store Basic YXNoYTpsYW1wIDc=\n20 /store Basic cmF2aTptb29u\n30 /gate Basic cmF2aTpzdW4=\n40 /gate Bearer k-81\n120 /gate Bearer k-81\n50 /gate -\n",
+          "expected": "200 asha\n403\n401\n200 asha\n401\n401\n",
+          "explanation": "The first code reads `asha:lamp 7`, and `/store` is in her list. Ravi's password is right, but `/store` is not in his list: `403`. The third request has a wrong password. The token is good at 40 but not at 120. The last request has no header."
+        },
+        {
+          "input": "2 2 7\nom /lift,/roof 4:30 tea\nOm /roof x\nT9 om 60\nt9 Om 80\n5 /roof basic b206NDozMCB0ZWE=\n5 /roof BASIC b206NA==\n59 /lift bearer T9\n60 /lift Bearer T9\n60 /lift Bearer t9\n7 /lift Digest b206NDozMCB0ZWE=\n8 /lift Basic b20=\n",
+          "expected": "200 om\n401\n200 om\n401\n403\n401\n401\n",
+          "explanation": "The password of `om` is `4:30 tea`, so the second request, with only `4`, fails. Token `T9` is good at 59 and has ended at 60. `t9` is another token and belongs to `Om`, who may only go to `/roof`. `Digest` is another scheme, and the last code holds no colon."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\na / b\n0 / Basic YTpi\n",
+          "note": "one user, no token, right password"
+        },
+        {
+          "input": "1 0 1\na / b\n0 / -\n",
+          "note": "no header"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 4\nasha /gate key\nt1 asha 1000000000\nt2 asha 0\n999999999 /gate Bearer t1\n1000000000 /gate Bearer t1\n0 /gate Bearer t2\n0 /gate Bearer t1\n",
+          "note": "the largest times"
+        },
+        {
+          "input": "1 0 3\nasha /gate :: : :: a b c : d e f :: x y:\n0 /gate Basic YXNoYTo6OiA6IDo6IGEgYiBjIDogZCBlIGYgOjogeCB5Og==\n0 /gate Basic YXNoYTo6OiA6IDo6IGEgYiBjIDogZCBlIGYgOjogeCB5\n0 /gate Basic YXNoYTo=\n",
+          "note": "a long password of colons and spaces"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 6\nasha /gate key\nkey asha 50\n1 /gate Basic\n1 /gate Bearer\n1 /gate Basic OmtleQ==\n1 /gate Basic a2V5OmFzaGE=\n1 /gate Bearer asha\n1 /gate key\n",
+          "note": "only a scheme, or an empty name"
+        },
+        {
+          "input": "2 1 4\nasha /gate key\nravi /roof key\ntk ravi 9\n1 /roof Basic YXNoYTpLZXk=\n1 /roof Basic YXNoYTprZXk=\n1 /gate Bearer tk\n9 /gate Bearer tk\n",
+          "note": "a wrong password for a path that is not allowed"
+        },
+        {
+          "input": "2 1 5\nconstructor /gate toString\nasha /gate key\ntoString asha 5\n1 /gate Basic Y29uc3RydWN0b3I6dG9TdHJpbmc=\n1 /gate Basic dmFsdWVPZjprZXk=\n1 /gate Bearer toString\n1 /gate Bearer valueOf\n1 /gate Basic dG9TdHJpbmc6YXNoYQ==\n",
+          "note": "names that every object in JavaScript has"
+        },
+        {
+          "input": "1 0 5\nasha /store,/roof/a key\n1 /store/keys Basic YXNoYTprZXk=\n1 /Store Basic YXNoYTprZXk=\n1 /roof Basic YXNoYTprZXk=\n1 /roof/a Basic YXNoYTprZXk=\n1 / Basic YXNoYTprZXk=\n",
+          "note": "paths are compared whole"
+        },
+        {
+          "input": "2 2 6\nasha /gate चाबी₹5\nravi /gate été\na+b/c== asha 10\na-b._~ ravi 10\n1 /gate Basic YXNoYTrgpJrgpL7gpKzgpYDigrk1\n1 /gate Basic cmF2aTpldGU=\n1 /gate Basic cmF2aTrDqXTDqQ==\n1 /gate Bearer a+b/c==\n1 /gate Bearer a+b/c\n1 /gate Bearer a-b._~\n",
+          "note": "passwords with letters of other scripts, tokens with signs"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 4\nasha /gate key\ntk asha 3\n3 /gate Bearer tk\n4 /gate Bearer tk\n1 /gate Bearer Tk\n1 /gate Digest tk\n",
+          "note": "nobody is recognised"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          2,
+          12,
+          "case"
+        ],
+        [
+          4,
+          5,
+          3,
+          12,
+          "case"
+        ],
+        [
+          5,
+          4,
+          0,
+          12,
+          "colon"
+        ],
+        [
+          6,
+          5,
+          1,
+          14,
+          "colon"
+        ],
+        [
+          7,
+          6,
+          2,
+          14,
+          "far"
+        ],
+        [
+          8,
+          6,
+          6,
+          14,
+          "tokens"
+        ],
+        [
+          9,
+          7,
+          8,
+          20,
+          "tokens"
+        ],
+        [
+          10,
+          8,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          5,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          5,
+          25,
+          "colon"
+        ],
+        [
+          13,
+          10,
+          8,
+          25,
+          "case"
+        ],
+        [
+          14,
+          1,
+          5,
+          15,
+          "tokens"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          3000,
+          10000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          3000,
+          10000,
+          "case"
+        ],
+        [
+          23,
+          100,
+          3000,
+          10000,
+          "tokens"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          10,
+          9000,
+          "colon"
+        ],
+        [
+          32,
+          10,
+          3000,
+          10000,
+          "tokens"
+        ],
+        [
+          33,
+          300,
+          100,
+          900,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it in two separate steps: first find out who the visitor is, and only then look at the path.",
+    "Cut the header at the space after the scheme and compare the scheme in small letters. Each scheme then leads to a name, or to nobody.",
+    "For `Basic`, use `indexOf(\":\")` and take the two sides with `slice`; `split(\":\")` gives too many pieces for some passwords. For `Bearer`, the token is good only while `now < until`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (u + k))",
+      "space": "O(u + k)",
+      "summary": "For every request walk over the whole list of users or tokens until the right line is found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(u + k + q)",
+      "space": "O(u + k)",
+      "summary": "Cut the header once and look the name or the token up in a map. The work for a request grows only with the length of its header."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A request walks down a map of checks: first its scheme, then its password or its token, then its path. It ends at 401, 403 or 200. A small table shows what has been read from the header so far. Four requests can be chosen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"request","kind":"choice","label":{"en":"Request","hi-Latn":"Request"},"values":["1","2","3","4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The request arrives at time 20. Its header starts with Basic, so it goes to that check.","hi-Latn":"Request time 20 par aayi. Header Basic se shuru hota hai, isliye wo us check par jaati hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"main"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Basic","b206dGVh"],[null,null],["/store","at 20"]],"tones":[["main",null],[null,null],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"not known","tone":"mute"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"The code reads om:tea. The password of om is right.","hi-Latn":"Code mein om:tea likha hai. om ka password sahi hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"main"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic","tone":"second"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Basic","b206dGVh"],["om","tea"],["/store","at 20"]],"tones":[[null,"main"],[null,"good"],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"om","tone":"good"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"The visitor is om. The list of om holds /gate and /store. The request wants /store.","hi-Latn":"Visitor om hai. om ki list mein /gate aur /store hain. Request ko /store chahiye."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"second"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"main"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic","tone":"second"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path","tone":"second"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Basic","b206dGVh"],["om","tea"],["/store","at 20"]],"tones":[[null,null],[null,"good"],["main",null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"om","tone":"good"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"/store is in the list. The answer is 200 for om.","hi-Latn":"/store list mein hai. Jawab om ke liye 200 hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"second"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"second"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"good"}],"edges":[{"from":"scheme","to":"Basic","tone":"second"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path","tone":"second"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200","tone":"second"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Basic","b206dGVh"],["om","tea"],["/store","at 20"]],"tones":[[null,null],[null,"good"],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"om","tone":"good"},{"label":"Answer","value":"200","tone":"good"}]}]},{"frames":[{"caption":{"en":"The request arrives at time 25. Its header starts with Basic, so it goes to that check.","hi-Latn":"Request time 25 par aayi. Header Basic se shuru hota hai, isliye wo us check par jaati hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"main"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Basic","b206Y3Vw"],[null,null],["/gate","at 25"]],"tones":[["main",null],[null,null],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"not known","tone":"mute"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"The code reads om:cup. The password of om is wrong.","hi-Latn":"Code mein om:cup likha hai. om ka password galat hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"main"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic","tone":"second"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Basic","b206Y3Vw"],["om","cup"],["/gate","at 25"]],"tones":[[null,"main"],[null,"bad"],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"not known","tone":"mute"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"Nobody is recognised. The answer is 401, and the path is not looked at.","hi-Latn":"Koi pehchana nahi gaya. Jawab 401 hai, aur path dekha hi nahi jaata."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"second"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"bad"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic","tone":"second"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401","tone":"second"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Basic","b206Y3Vw"],["om","cup"],["/gate","at 25"]],"tones":[[null,null],[null,"bad"],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"not known","tone":"mute"},{"label":"Answer","value":"401","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The request arrives at time 30. Its header starts with Bearer, so it goes to that check.","hi-Latn":"Request time 30 par aayi. Header Bearer se shuru hota hai, isliye wo us check par jaati hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"main"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Bearer","gate-77"],[null,null],["/roof","at 30"]],"tones":[["main",null],[null,null],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"not known","tone":"mute"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"The token belongs to om and is good until 50. It is 30 now.","hi-Latn":"Token om ka hai aur 50 tak chalta hai. Abhi 30 hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"main"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer","tone":"second"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Bearer","gate-77"],["om","end 50"],["/roof","at 30"]],"tones":[[null,"main"],[null,"good"],[null,"main"]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"om","tone":"good"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"The visitor is om. The list of om holds /gate and /store. The request wants /roof.","hi-Latn":"Visitor om hai. om ki list mein /gate aur /store hain. Request ko /roof chahiye."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"second"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"main"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer","tone":"second"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path","tone":"second"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Bearer","gate-77"],["om","end 50"],["/roof","at 30"]],"tones":[[null,null],[null,"good"],["main",null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"om","tone":"good"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"We know om, but /roof is not in the list. The answer is 403.","hi-Latn":"Hum om ko jaante hain, par /roof list mein nahi. Jawab 403 hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"second"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"second"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"bad"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer","tone":"second"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path","tone":"second"},{"from":"path","to":"403","tone":"second"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Bearer","gate-77"],["om","end 50"],["/roof","at 30"]],"tones":[[null,null],[null,"good"],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"om","tone":"good"},{"label":"Answer","value":"403","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The request arrives at time 64. Its header starts with Bearer, so it goes to that check.","hi-Latn":"Request time 64 par aayi. Header Bearer se shuru hota hai, isliye wo us check par jaati hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"main"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"mute"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Bearer","gate-77"],[null,null],["/gate","at 64"]],"tones":[["main",null],[null,null],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"not known","tone":"mute"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"The token belongs to om and is good until 50. It is 64 now.","hi-Latn":"Token om ka hai aur 50 tak chalta hai. Abhi 64 hai."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"main"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"mute"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer","tone":"second"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Bearer","gate-77"],["om","end 50"],["/gate","at 64"]],"tones":[[null,"main"],[null,"bad"],[null,"main"]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"not known","tone":"mute"},{"label":"Answer","value":"-","tone":"mute"}]},{"caption":{"en":"Nobody is recognised. The answer is 401, and the path is not looked at.","hi-Latn":"Koi pehchana nahi gaya. Jawab 401 hai, aur path dekha hi nahi jaata."},"panels":[{"type":"net","nodes":[{"id":"scheme","x":0.5,"y":0.07,"text":"scheme?","tone":"second"},{"id":"Basic","x":0.16,"y":0.38,"text":"password?","tone":"mute"},{"id":"Bearer","x":0.84,"y":0.38,"text":"token?","tone":"second"},{"id":"401","x":0.5,"y":0.38,"text":"401","tone":"bad"},{"id":"path","x":0.5,"y":0.68,"text":"path?","tone":"mute"},{"id":"403","x":0.2,"y":0.94,"text":"403","tone":"mute"},{"id":"200","x":0.8,"y":0.94,"text":"200","tone":"mute"}],"edges":[{"from":"scheme","to":"Basic"},{"from":"scheme","to":"Bearer","tone":"second"},{"from":"Basic","to":"401"},{"from":"Bearer","to":"401","tone":"second"},{"from":"Basic","to":"path"},{"from":"Bearer","to":"path"},{"from":"path","to":"403"},{"from":"path","to":"200"}],"title":{"en":"The way through the checks","hi-Latn":"Checks ka raasta"}},{"type":"cells","rows":[["Bearer","gate-77"],["om","end 50"],["/gate","at 64"]],"tones":[[null,null],[null,"bad"],[null,null]],"rowNames":["header","read","path, time"],"title":{"en":"The request","hi-Latn":"Request"}}],"readouts":[{"label":"Visitor","value":"not known","tone":"mute"},{"label":"Answer","value":"401","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the difference between `401` and `403`, and where does `name:password` split?",
+    "back": "`401`: the server does not know who you are. `403`: it knows you, but you may not do this. A Basic pair splits at its first colon; the password may hold more."
+  },
+  "related": [
+    "web-four-letters-for-three-bytes",
+    "web-library-card-for-an-hour",
+    "web-labels-on-the-envelope"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Guard parchi padhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `u`, `k` aur `q` hain. Phir aate hain\n\n- `u` lines `name paths password`: paths comma se jude hain; password line ka baaki hissa hai aur usme spaces aur colons ho sakte hain;\n- `k` lines `token name until`;\n- `q` lines `time path header`, yaani requests: header ki value line ka baaki hissa hai, ya header na ho to `-`.",
+      "output_format": "Har request ke liye ek line: `401`, `403`, ya `200` aur name.",
+      "constraints": "- `1 ≤ u ≤ 3000`, `0 ≤ k ≤ 3000`, `1 ≤ q ≤ 10000`\n- `0 ≤ time, until ≤ 10^9`; requests time ke kisi bhi kram mein aa sakti hain\n- names alag alag hain, tokens alag alag hain, aur har token ka maalik in names mein se ek hai\n- name mein 1 se 12 letters, digits aur `_` hain\n- password mein 1 se 30 dikhne wale characters ya spaces hain, siron par space nahi aur do spaces kabhi saath saath nahi",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "no_answer": "Jo visitor pehchana na jaaye use `401` milta hai, path kuch bhi ho.",
+        "case": "Sirf scheme mein bade chhote letters ka farq nahi dekha jaata."
+      },
+      "hints": [
+        "Ise do alag kadam mein karo: pehle pata karo visitor kaun hai, aur tabhi path dekho.",
+        "Header ko scheme ke baad wale space par kaato aur scheme ko chhote letters mein compare karo. Har scheme ek name tak le jaati hai, ya kisi tak nahi.",
+        "`Basic` ke liye `indexOf(\":\")` lo aur `slice` se dono taraf ka hissa lo; kuch passwords par `split(\":\")` zyada tukde deta hai. `Bearer` ka token tabhi tak chalta hai jab tak `now < until` ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har request ke liye users ya tokens ki poori list dekho jab tak sahi line na mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Header ko ek baar kaato aur name ya token ko map mein dhoondho. Ek request ka kaam sirf uske header ki length se badhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla code `asha:lamp 7` hai, aur `/store` uski list mein hai. Ravi ka password sahi hai, par `/store` uski list mein nahi: `403`. Teesri request ka password galat hai. Token 40 par chalta hai par 120 par nahi. Aakhri request mein header nahi hai."
+            },
+            {
+              "explanation": "`om` ka password `4:30 tea` hai, isliye sirf `4` wali doosri request fail hoti hai. Token `T9` 59 par chalta hai aur 60 par khatam ho chuka hai. `t9` doosra token hai aur `Om` ka hai, jo sirf `/roof` ja sakta hai. `Digest` doosra scheme hai, aur aakhri code mein colon nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek request checks ke map par neeche chalti hai: pehle uska scheme, phir password ya token, phir path. Wo 401, 403 ya 200 par khatam hoti hai. Chhoti table dikhati hai ki header se ab tak kya padha gaya. Chaar requests chuni ja sakti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "`401` aur `403` mein kya farq hai, aur `name:password` kahan se kat-ta hai?",
+        "back": "`401`: server nahi jaanta tum kaun ho. `403`: wo jaanta hai, par tumhe ye karne ki ijaazat nahi. Basic ki jodi pehle colon par kat-ti hai; password mein aur colons ho sakte hain."
+      }
+    }
+  }
+}
