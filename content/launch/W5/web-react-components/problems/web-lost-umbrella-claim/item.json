@@ -1,0 +1,895 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-lost-umbrella-claim",
+  "version": 1,
+  "title": "The lost umbrella",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "dialog"
+    ],
+    "patterns": [
+      "modal-dialog",
+      "controlled-component",
+      "focus-return"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of a dialog whose open state belongs to its parent is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Components for everyone",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The browser has an element for a box in front of the page. It keeps the focus inside, closes on Escape and gives the focus back.",
+    "Two sides know whether the box is open: the page and the browser. When `open` changes, tell the browser. When the browser closes the box, tell the page.",
+    "The dialog reports every closing with an event: pass that on as `onClose`. Draw the form only while `open` is true, and look after closing whether the focus landed on anything."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "found.ts",
+        "content": {
+          "$file": "start/found.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "desk.tsx",
+        "content": {
+          "$file": "start/desk.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "claim-box.tsx",
+        "content": {
+          "$file": "start/claim-box.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "claim-box.tsx",
+      "content": {
+        "$file": "reference/claim-box.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "page-not-told",
+      "why": "Escape closes the box, but the page is not told, so the same thing cannot be opened again.",
+      "files": [
+        {
+          "path": "claim-box.tsx",
+          "content": {
+            "$file": "wrong/page-not-told/claim-box.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-name-stays",
+      "why": "The field lives on while the box is closed, so the next opening shows the old name and the old message.",
+      "files": [
+        {
+          "path": "claim-box.tsx",
+          "content": {
+            "$file": "wrong/old-name-stays/claim-box.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-id-for-all",
+      "why": "Every box uses the same id for its heading, so each box has the name of the first thing.",
+      "files": [
+        {
+          "path": "claim-box.tsx",
+          "content": {
+            "$file": "wrong/one-id-for-all/claim-box.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-lost-after-claim",
+      "why": "After a claim the button is gone, and the focus is nowhere.",
+      "files": [
+        {
+          "path": "claim-box.tsx",
+          "content": {
+            "$file": "wrong/focus-lost-after-claim/claim-box.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "opens",
+      "hidden": false,
+      "title": {
+        "en": "The box opens, named and with the focus in the field",
+        "hg": "Box khulta hai, naam ke saath, aur focus field me"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Black umbrella"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Claim: Black umbrella"
+          },
+          "say": {
+            "en": "There is no box with the role dialog and the name `Claim: Black umbrella` to be seen.",
+            "hg": "Role dialog aur naam `Claim: Black umbrella` wala box nahi dikhta."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "label": "Name of the owner"
+          },
+          "min": 1,
+          "say": {
+            "en": "The field should have the label `Name of the owner`.",
+            "hg": "Field ka label `Name of the owner` hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": "",
+          "say": {
+            "en": "The field should be empty when the box opens.",
+            "hg": "Box khulne par field khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "claim",
+      "hidden": false,
+      "title": {
+        "en": "Give it closes the box, and the row has the name",
+        "hg": "Give it box band karta hai, aur row me naam aata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Black umbrella"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "css": "input:focus"
+          },
+          "text": "Asha",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "dialog[open] button, dialog[open] input[type=submit], [role=\"dialog\"] button, [role=\"dialog\"] input[type=submit]",
+            "name": "Give it"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog"
+          },
+          "say": {
+            "en": "The box should be closed now.",
+            "hg": "Box ab band hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".given",
+            "nth": 0
+          },
+          "is": "Given to Asha"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#title"
+          },
+          "say": {
+            "en": "The Claim button is gone, so the focus should be on the heading (`rest`).",
+            "hg": "Claim button ab nahi hai, isliye focus heading (`rest`) par hona chahiye."
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "escape",
+      "hidden": false,
+      "title": {
+        "en": "Escape closes the box, the focus goes back",
+        "hg": "Escape box band karta hai, focus wapas jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Red scarf"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Claim: Red scarf"
+          },
+          "say": {
+            "en": "There is no box with the role dialog and the name `Claim: Red scarf` to be seen.",
+            "hg": "Role dialog aur naam `Claim: Red scarf` wala box nahi dikhta."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog"
+          },
+          "say": {
+            "en": "The box should be closed now.",
+            "hg": "Box ab band hona chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Claim Red scarf"
+          },
+          "say": {
+            "en": "After closing, the focus should be on the button `Claim Red scarf`.",
+            "hg": "Band hone ke baad focus button `Claim Red scarf` par hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-name",
+      "hidden": false,
+      "title": {
+        "en": "An empty name is not taken",
+        "hg": "Khaali naam nahi chalta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Steel tiffin"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "dialog[open] button, dialog[open] input[type=submit], [role=\"dialog\"] button, [role=\"dialog\"] input[type=submit]",
+            "name": "Give it"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Write a name first"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".given"
+          },
+          "is": 0
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "open-again",
+      "hidden": true,
+      "title": {
+        "en": "After Escape the same thing opens again, and another one too",
+        "hg": "Escape ke baad wahi cheez phir khulti hai, aur doosri bhi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Black umbrella"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Claim: Black umbrella"
+          },
+          "say": {
+            "en": "There is no box with the role dialog and the name `Claim: Black umbrella` to be seen.",
+            "hg": "Role dialog aur naam `Claim: Black umbrella` wala box nahi dikhta."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog"
+          },
+          "say": {
+            "en": "The box should be closed now.",
+            "hg": "Box ab band hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 100
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Black umbrella"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Claim: Black umbrella"
+          },
+          "say": {
+            "en": "There is no box with the role dialog and the name `Claim: Black umbrella` to be seen.",
+            "hg": "Role dialog aur naam `Claim: Black umbrella` wala box nahi dikhta."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Escape"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog"
+          },
+          "say": {
+            "en": "The box should be closed now.",
+            "hg": "Box ab band hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 100
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Physics book"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "dialog",
+            "name": "Claim: Physics book"
+          },
+          "say": {
+            "en": "There is no box with the role dialog and the name `Claim: Physics book` to be seen.",
+            "hg": "Role dialog aur naam `Claim: Physics book` wala box nahi dikhta."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fresh",
+      "hidden": true,
+      "title": {
+        "en": "Not now closes, and the next opening starts empty",
+        "hg": "Not now band karta hai, agli baar sab khaali"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Steel tiffin"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "css": "input:focus"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "dialog[open] button, dialog[open] input[type=submit], [role=\"dialog\"] button, [role=\"dialog\"] input[type=submit]",
+            "name": "Give it"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "alert"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "css": "input:focus"
+          },
+          "text": "Ravi",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "dialog[open] button, dialog[open] input[type=submit], [role=\"dialog\"] button, [role=\"dialog\"] input[type=submit]",
+            "name": "Not now"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog"
+          },
+          "say": {
+            "en": "The box should be closed now.",
+            "hg": "Box ab band hona chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Claim Steel tiffin"
+          },
+          "say": {
+            "en": "After closing, the focus should be on the button `Claim Steel tiffin`.",
+            "hg": "Band hone ke baad focus button `Claim Steel tiffin` par hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 100
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Steel tiffin"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": "",
+          "say": {
+            "en": "The field should be empty when the box opens.",
+            "hg": "Box khulne par field khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "alert"
+          },
+          "say": {
+            "en": "The message of the last opening should be gone.",
+            "hg": "Pichhli baar ka message ab nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-claim",
+      "hidden": true,
+      "title": {
+        "en": "Enter in the field claims too, also for the next thing",
+        "hg": "Field me Enter se bhi claim hota hai, agli cheez ka bhi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Physics book"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "css": "input:focus"
+          },
+          "text": "Meera",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog"
+          },
+          "say": {
+            "en": "The box should be closed now.",
+            "hg": "Box ab band hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".given",
+            "nth": 0
+          },
+          "is": "Given to Meera"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#title"
+          },
+          "say": {
+            "en": "The Claim button is gone, so the focus should be on the heading (`rest`).",
+            "hg": "Claim button ab nahi hai, isliye focus heading (`rest`) par hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 100
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Red scarf"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": "",
+          "say": {
+            "en": "The field should be empty when the box opens.",
+            "hg": "Box khulne par field khaali hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "css": "input:focus"
+          },
+          "text": "Joseph",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "dialog"
+          },
+          "say": {
+            "en": "The box should be closed now.",
+            "hg": "Box ab band hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".given",
+            "nth": 0
+          },
+          "is": "Given to Joseph"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".given",
+            "nth": 1
+          },
+          "is": "Given to Meera"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "#title"
+          },
+          "say": {
+            "en": "The Claim button is gone, so the focus should be on the heading (`rest`).",
+            "hg": "Claim button ab nahi hai, isliye focus heading (`rest`) par hona chahiye."
+          }
+        },
+        {
+          "expect": "stays"
+        }
+      ]
+    },
+    {
+      "id": "modal",
+      "hidden": true,
+      "title": {
+        "en": "Nothing behind the open box takes the focus",
+        "hg": "Khule box ke peeche kuch focus nahi leta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Claim Steel tiffin"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The focus should be in the field of the open box.",
+            "hg": "Focus khule box ke field me hona chahiye."
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Claim Red scarf"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input:focus"
+          },
+          "is": 1,
+          "say": {
+            "en": "The page behind the box still takes the focus. The box must be modal.",
+            "hg": "Box ke peeche ka page ab bhi focus leta hai. Box modal hona chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "The open state of a dialog belongs to the parent. What must the component do when Escape closes it?",
+    "back": "Tell the parent, for example with the dialog's `close` event. Else the parent still thinks it is open, and the next opening changes nothing."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Khoya hua chhata",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Browser me page ke aage aane wale box ke liye apna element hai. Wo focus andar rakhta hai, Escape par band hota hai aur focus wapas deta hai.",
+        "Do log jaante hain ki box khula hai: page aur browser. Jab `open` badle, browser ko batao. Jab browser box band kare, page ko batao.",
+        "Dialog har baar band hone par ek event deta hai: use `onClose` tak pahunchao. Form tabhi banao jab `open` true ho, aur band hone ke baad dekho ki focus kahin pahuncha ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Dialog khula hai ya nahi, ye parent rakhta hai. Escape se band hone par component kya kare?",
+        "back": "Parent ko bataye, jaise dialog ke `close` event se. Warna parent use khula hi samajhta hai, aur agli baar kholne par kuch nahi badalta."
+      }
+    }
+  }
+}
