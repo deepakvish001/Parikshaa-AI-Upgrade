@@ -20,7 +20,7 @@ function switchOff() {
 onButton.addEventListener("click", () => {
   if (timer !== null) return;
   show(true);
-  timer = setTimeout(switchOff, 2000);
+  timer = setTimeout(switchOff, 10000);
 });
 
 offButton.addEventListener("click", switchOff);

@@ -5,7 +5,7 @@ Revision card ke front par shlok hai aur back par uska meaning. **`turn.css` aur
 **Palatna**
 
 - "Turn the card" use palatta hai, aur agli baar dabane par wapas. Jab back upar hai tab uska `aria-pressed` `"true"` hai, warna `"false"`.
-- `#card` khud `transform` se ghoomta hai, `0.6s` ke transition ke saath. Back seedha padha jaata hai, ulta (mirror) nahi.
+- `#card` khud `transform` se ghoomta hai, `0.4s` ke transition ke saath. Back seedha padha jaata hai, ulta (mirror) nahi.
 - Palatna poora hone par doosri taraf gayi side par `visibility: hidden` hai, isliye Tab uska button nahi paata.
 
 **Keys aur focus**

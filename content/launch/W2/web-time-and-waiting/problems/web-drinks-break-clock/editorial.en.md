@@ -16,9 +16,9 @@ endsAt = phoneNow() + BREAK_MS;
 const msLeft = Math.max(0, endsAt - phoneNow());
 ```
 
-`Math.max` keeps the end at zero. After 160 seconds of a 150 second break, `endsAt - phoneNow()` is `-10000`, and nobody should see that.
+`Math.max` keeps the end at zero. After 160 seconds of a 145 second break, `endsAt - phoneNow()` is `-15000`, and nobody should see that.
 
-**3. Write it as a clock.** `Math.ceil` makes 149.2 seconds `150`, so the board starts at `2:30` and says `0:00` only when it is really over. `padStart` gives `1:09`, not `1:9`:
+**3. Write it as a clock.** `Math.ceil` makes 144.2 seconds `145`, so the board starts at `2:25` and says `0:00` only when it is really over. `padStart` gives `1:09`, not `1:9`:
 
 ```js
 const seconds = Math.ceil(ms / 1000);

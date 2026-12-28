@@ -1,7 +1,7 @@
 // The scorer's phone. Read only.
 
-// How long a drinks break is, in milliseconds: 2 minutes 30 seconds.
-const BREAK_MS = 150000;
+// How long a drinks break is, in milliseconds: 2 minutes 25 seconds.
+const BREAK_MS = 145000;
 
 let slept = 0;
 
