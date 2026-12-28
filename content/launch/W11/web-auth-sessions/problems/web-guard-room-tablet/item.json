@@ -1,0 +1,1057 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-guard-room-tablet",
+  "version": 1,
+  "title": "The tablet in the guard room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "login",
+      "cookies"
+    ],
+    "patterns": [
+      "idle-timeout",
+      "absolute-timeout"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Sessions and cookies",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "To decide whether a session is over, the server needs to know two moments about it. Which of them changes, and which one never does?",
+    "Keep both moments and the two limits with the session at login. In `findSession` compare them with `now()` first, and only then count this request as use.",
+    "If `now()` minus the last use, or `now()` minus the start, is at or over its limit: delete the id and return `undefined`. Otherwise set the last use to `now()` and return the badge. Give `maxAge` to the cookie only when `remember` is true."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "session.js",
+        "content": {
+          "$file": "start/session.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "guards.js",
+        "content": {
+          "$file": "start/guards.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "session.js",
+      "content": {
+        "$file": "reference/session.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-when-unused",
+      "why": "Has no limit in any case, so whoever keeps using a stolen id stays in for ever.",
+      "files": [
+        {
+          "path": "session.js",
+          "content": {
+            "$file": "wrong/only-when-unused/session.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "use-does-not-count",
+      "why": "Never moves the last use, so a guard at work is thrown out after 30 minutes.",
+      "files": [
+        {
+          "path": "session.js",
+          "content": {
+            "$file": "wrong/use-does-not-count/session.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remembered-for-ever",
+      "why": "Gives a remembered login an end in the cookie alone; on the server it lives for ever.",
+      "files": [
+        {
+          "path": "session.js",
+          "content": {
+            "$file": "wrong/remembered-for-ever/session.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "comes-back-to-life",
+      "why": "Counts the use before it looks, so one refused request makes the ended session young again.",
+      "files": [
+        {
+          "path": "session.js",
+          "content": {
+            "$file": "wrong/comes-back-to-life/session.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-tablet-in-use",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Used again and again, it stays open",
+        "hg": "Baar-baar use ho to khula rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-12",
+            "password": "a whistle under the pillow"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "sid="
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Secure"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "SameSite=Lax"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Path=/"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "lacks": "Max-Age",
+          "say": {
+            "en": "A normal login's cookie should carry no Max-Age: it goes when the browser closes.",
+            "hg": "Normal login ki cookie me Max-Age nahi hona chahiye: wo browser band hote hi jaati hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "lacks": "Expires",
+          "say": {
+            "en": "A normal login's cookie should carry no Expires: it goes when the browser closes.",
+            "hg": "Normal login ki cookie me Expires nahi hona chahiye: wo browser band hote hi jaati hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 29
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "guard": "Dorji",
+            "inside": [
+              "Plumber for B-302",
+              "Milk van"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 29
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 29
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "left-on-the-table",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "30 minutes without use",
+        "hg": "30 minutes bina use ke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-15",
+            "password": "torch light on wet leaves"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/practice/sessions"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sessions": 1
+          },
+          "say": {
+            "en": "The number of sessions on the server is not right. Ended ones are removed when their id comes, living ones stay.",
+            "hg": "Server par sessions ki ginti sahi nahi hai. Khatam hue session apni id aane par hat jaate hain, zinda wale rehte hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session lay unused up to its limit and still lets people in.",
+            "hg": "Session apni limit tak bina use ke pada raha, aur phir bhi andar aane deta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session was over, and the request that came too late has brought it back to life.",
+            "hg": "Session khatam ho chuka tha, aur der se aayi request ne use wapas zinda kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/sessions"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sessions": 0
+          },
+          "say": {
+            "en": "The number of sessions on the server is not right. Ended ones are removed when their id comes, living ones stay.",
+            "hg": "Server par sessions ki ginti sahi nahi hai. Khatam hue session apni id aane par hat jaate hain, zinda wale rehte hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-15",
+            "password": "torch light on wet leaves"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "a-long-shift",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "12 hours, in use all the time",
+        "hg": "12 hours, lagataar use me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-21",
+            "password": "peanuts in a paper cone"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 29,
+            "times": 24
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 23
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session was used all the time, but its limit in any case has come. It should be over.",
+            "hg": "Session lagataar use hua, par har haal me wali limit aa chuki hai. Use khatam hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/sessions"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sessions": 0
+          },
+          "say": {
+            "en": "The number of sessions on the server is not right. Ended ones are removed when their id comes, living ones stay.",
+            "hg": "Server par sessions ki ginti sahi nahi hai. Khatam hue session apni id aane par hat jaate hain, zinda wale rehte hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "remember-me",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "A remembered login, six days later",
+        "hg": "Yaad rakha hua login, chhe din baad"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-12",
+            "password": "a whistle under the pillow",
+            "remember": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Max-Age=2592000",
+          "say": {
+            "en": "The cookie of a remembered login should say Max-Age=2592000, so that it outlives the browser.",
+            "hg": "Yaad rakhe hue login ki cookie me Max-Age=2592000 hona chahiye, taaki wo browser band hone ke baad bhi rahe."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Secure"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "SameSite=Lax"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Path=/"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 8640
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 8640
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-week-in-a-drawer",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Remembered, then unused for 7 days",
+        "hg": "Yaad rakha hua, phir 7 days bina use ke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-15",
+            "password": "torch light on wet leaves",
+            "remember": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 10079
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 10080
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session lay unused up to its limit and still lets people in.",
+            "hg": "Session apni limit tak bina use ke pada raha, aur phir bhi andar aane deta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session was over, and the request that came too late has brought it back to life.",
+            "hg": "Session khatam ho chuka tha, aur der se aayi request ne use wapas zinda kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/sessions"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sessions": 0
+          },
+          "say": {
+            "en": "The number of sessions on the server is not right. Ended ones are removed when their id comes, living ones stay.",
+            "hg": "Server par sessions ki ginti sahi nahi hai. Khatam hue session apni id aane par hat jaate hain, zinda wale rehte hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-month-in-use",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Remembered, and in use for 30 days",
+        "hg": "Yaad rakha hua, aur 30 days tak use me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-21",
+            "password": "peanuts in a paper cone",
+            "remember": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 8640,
+            "times": 4
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 8639
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session was used all the time, but its limit in any case has come. It should be over.",
+            "hg": "Session lagataar use hua, par har haal me wali limit aa chuki hai. Use khatam hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session was used all the time, but its limit in any case has come. It should be over.",
+            "hg": "Session lagataar use hua, par har haal me wali limit aa chuki hai. Use khatam hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-21",
+            "password": "peanuts in a paper cone"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "each-its-own-time",
+      "hidden": true,
+      "title": {
+        "en": "Several logins, each with its own time",
+        "hg": "Kai logins, har ek ka apna time"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-12",
+            "password": "a whistle under the pillow"
+          },
+          "save": {
+            "tablet": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-12",
+            "password": "a whistle under the pillow"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "G-15",
+            "password": "torch light on wet leaves",
+            "remember": true
+          },
+          "save": {
+            "home": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/inside"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/inside",
+          "headers": {
+            "cookie": "sid=an-id-nobody-has"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/practice/sessions"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sessions": 3
+          },
+          "say": {
+            "en": "The number of sessions on the server is not right. Ended ones are removed when their id comes, living ones stay.",
+            "hg": "Server par sessions ki ginti sahi nahi hai. Khatam hue session apni id aane par hat jaate hain, zinda wale rehte hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 29
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside",
+          "headers": {
+            "cookie": "{{tablet}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session lay unused up to its limit and still lets people in.",
+            "hg": "Session apni limit tak bina use ke pada raha, aur phir bhi andar aane deta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/sessions"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sessions": 2
+          },
+          "say": {
+            "en": "The number of sessions on the server is not right. Ended ones are removed when their id comes, living ones stay.",
+            "hg": "Server par sessions ki ginti sahi nahi hai. Khatam hue session apni id aane par hat jaate hain, zinda wale rehte hain."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.guard",
+          "is": "Dorji"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 30
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The session lay unused up to its limit and still lets people in.",
+            "hg": "Session apni limit tak bina use ke pada raha, aur phir bhi andar aane deta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/inside",
+          "headers": {
+            "cookie": "{{home}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session was in use and inside both limits, but the server had ended it.",
+            "hg": "Session use me tha aur dono limits ke andar tha, phir bhi server ne use khatam kar diya."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.guard",
+          "is": "Rajamma"
+        },
+        {
+          "do": "request",
+          "path": "/practice/sessions"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "sessions": 1
+          },
+          "say": {
+            "en": "The number of sessions on the server is not right. Ended ones are removed when their id comes, living ones stay.",
+            "hg": "Server par sessions ki ginti sahi nahi hai. Khatam hue session apni id aane par hat jaate hain, zinda wale rehte hain."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Guard room ka tablet",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Session khatam hua ya nahi, yeh tay karne ke liye server ko uske do time pata hone chahiye. Kaunsa badalta hai, aur kaunsa kabhi nahi?",
+        "Login par dono time aur dono limits session ke saath rakho. `findSession` me pehle unhe `now()` se compare karo, aur uske baad hi is request ko use gino.",
+        "Agar `now()` minus pichhla use, ya `now()` minus start, apni limit ke barabar ya zyada hai: id ko delete karo aur `undefined` return karo. Warna pichhle use ko `now()` karo aur badge return karo. Cookie ko `maxAge` tabhi do jab `remember` true ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

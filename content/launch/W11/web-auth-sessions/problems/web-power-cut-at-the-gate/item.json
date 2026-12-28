@@ -1,0 +1,973 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-power-cut-at-the-gate",
+  "version": 1,
+  "title": "A power cut at the gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "login",
+      "cookies"
+    ],
+    "patterns": [
+      "sessions-in-a-store",
+      "hashed-session-id"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Sessions and cookies",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The browser and the file each need something about the id. Do both of them need the same thing?",
+    "The id itself goes to the browser and is then forgotten. The file gets only its hash. When a cookie comes, make the hash of what came and look for that.",
+    "Write one helper with `createHash` for SHA-256 and `digest` for hex, and give it a text even if the cookie is missing or odd. `start` adds a row with `saveRows`, `find` reads with `readRows`, `end` saves the list without that row."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "records.js",
+        "content": {
+          "$file": "start/records.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sessions.json",
+        "content": {
+          "$file": "start/sessions.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "sessions.js",
+      "content": {
+        "$file": "reference/sessions.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "id-beside-the-hash",
+      "why": "Writes the hash and keeps the id beside it, so the hash protects nobody.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/id-beside-the-hash/sessions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hash-opens-too",
+      "why": "Takes the hash from the file as an id as well, so a copied file is enough to get in.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/hash-opens-too/sessions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "falls-over-without-a-cookie",
+      "why": "Makes the hash of whatever came, so a request without a cookie, or with an object in it, gets 500.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/falls-over-without-a-cookie/sessions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "comes-back-after-the-cut",
+      "why": "Ends a session in memory alone; the file still has the row, and the next restart brings it back.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/comes-back-after-the-cut/sessions.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "after-the-cut",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Still logged in after a restart",
+        "hg": "Restart ke baad bhi logged in"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-212",
+            "password": "candles in the top drawer"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-212",
+            "name": "Iqbal"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-212",
+            "name": "Iqbal"
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The restart has logged this person out. Their session should be in sessions.json.",
+            "hg": "Restart ne is person ko logout kar diya. Uska session sessions.json me hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-212",
+            "name": "Iqbal"
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The restart has logged this person out. Their session should be in sessions.json.",
+            "hg": "Restart ne is person ko logout kar diya. Uska session sessions.json me hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "from-the-file",
+      "hidden": false,
+      "title": {
+        "en": "The session that is in the file already",
+        "hg": "Jo session file me pehle se hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=practice-id-of-tashi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session that was in sessions.json from the start does not open. Is the SHA-256 of the id's text, in hex, compared with idHash?",
+            "hg": "Jo session shuru se sessions.json me tha, wo khulta nahi. Kya id ke text ka SHA-256, hex me, idHash se compare hota hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "B-305",
+            "name": "Tashi"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=practice-id-of-nobody"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A cookie that is missing or holds junk is nobody: the answer is 401.",
+            "hg": "Cookie na ho ya usme kachra ho, to wo koi nahi hai: jawab 401 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "headers": {
+            "cookie": "sid=practice-id-of-tashi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=practice-id-of-tashi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended by a logout, and it opens again.",
+            "hg": "Yeh session logout se khatam ho chuka tha, aur phir se khul raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-copied-file",
+      "hidden": false,
+      "title": {
+        "en": "A copy of the file opens nothing",
+        "hg": "File ki copy se kuch nahi khulta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-116",
+            "password": "the fan stops at supper"
+          },
+          "save": {
+            "s": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/practice/copied-file"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.opened",
+          "is": 0,
+          "say": {
+            "en": "Something in sessions.json opens a session when it is sent as the id. A copy of the file should open nothing.",
+            "hg": "sessions.json me kuch aisa hai jo id ki tarah bhejne par session khol deta hai. File ki copy se kuch nahi khulna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields",
+          "is": [
+            "idHash",
+            "personId",
+            "startedAt"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=9a1593f7445cdee5f7a56e108d72d5af5c863098643bb190ac59b882628d76b1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The hash from the file was taken as an id. Whoever copies the file is logged in.",
+            "hg": "File ka hash id maan liya gaya. Jisne file copy ki wo logged in hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{s}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-116",
+            "name": "Sarojini"
+          }
+        }
+      ]
+    },
+    {
+      "id": "logout-then-the-cut",
+      "hidden": true,
+      "title": {
+        "en": "A logout, then a restart",
+        "hg": "Logout, phir restart"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-212",
+            "password": "candles in the top drawer"
+          },
+          "save": {
+            "desk": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-212",
+            "password": "candles in the top drawer"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended by a logout, and it opens again.",
+            "hg": "Yeh session logout se khatam ho chuka tha, aur phir se khul raha hai."
+          }
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended by a logout, and it opens again.",
+            "hg": "Yeh session logout se khatam ho chuka tha, aur phir se khul raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Another person's session is gone. A login or a logout should leave the other rows as they are.",
+            "hg": "Kisi aur ka session gayab hai. Login ya logout se baaki rows waisi hi rehni chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-212",
+            "name": "Iqbal"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=practice-id-of-tashi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Another person's session is gone. A login or a logout should leave the other rows as they are.",
+            "hg": "Kisi aur ka session gayab hai. Login ya logout se baaki rows waisi hi rehni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended by a logout, and it opens again.",
+            "hg": "Yeh session logout se khatam ho chuka tha, aur phir se khul raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-file",
+      "hidden": true,
+      "title": {
+        "en": "Another file, and people coming and going",
+        "hg": "Doosri file, aur log aate-jaate"
+      },
+      "files": {
+        "sessions.json": "[{\"idHash\":\"badc2c53cec77f23474df16f822c758f80431d381d265a8b64ae19de4008c875\",\"personId\":\"p2\",\"startedAt\":1769931000000},{\"idHash\":\"c0b35b12e2f41be1be8d8a6026f5a0c99d75b0142e8759771e17db27e3008834\",\"personId\":\"p1\",\"startedAt\":1769941800000}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=practice-id-of-the-gate-phone"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The session that was in sessions.json from the start does not open. Is the SHA-256 of the id's text, in hex, compared with idHash?",
+            "hg": "Jo session shuru se sessions.json me tha, wo khulta nahi. Kya id ke text ka SHA-256, hex me, idHash se compare hota hai?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-212",
+            "name": "Iqbal"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=badc2c53cec77f23474df16f822c758f80431d381d265a8b64ae19de4008c875"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The hash from the file was taken as an id. Whoever copies the file is logged in.",
+            "hg": "File ka hash id maan liya gaya. Jisne file copy ki wo logged in hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-116",
+            "password": "the fan stops at supper"
+          },
+          "save": {
+            "s": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/practice/copied-file"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.opened",
+          "is": 0,
+          "say": {
+            "en": "Something in sessions.json opens a session when it is sent as the id. A copy of the file should open nothing.",
+            "hg": "sessions.json me kuch aisa hai jo id ki tarah bhejne par session khol deta hai. File ki copy se kuch nahi khulna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields",
+          "is": [
+            "idHash",
+            "personId",
+            "startedAt"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "is": 3
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "headers": {
+            "cookie": "sid=practice-id-of-the-gate-phone"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=practice-id-of-the-gate-phone"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended by a logout, and it opens again.",
+            "hg": "Yeh session logout se khatam ho chuka tha, aur phir se khul raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=practice-id-of-the-lift-phone"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Another person's session is gone. A login or a logout should leave the other rows as they are.",
+            "hg": "Kisi aur ka session gayab hai. Login ya logout se baaki rows waisi hi rehni chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-116",
+            "name": "Sarojini"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{s}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The restart has logged this person out. Their session should be in sessions.json.",
+            "hg": "Restart ne is person ko logout kar diya. Uska session sessions.json me hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/copied-file"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.opened",
+          "is": 0,
+          "say": {
+            "en": "Something in sessions.json opens a session when it is sent as the id. A copy of the file should open nothing.",
+            "hg": "sessions.json me kuch aisa hai jo id ki tarah bhejne par session khol deta hai. File ki copy se kuch nahi khulna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.fields",
+          "is": [
+            "idHash",
+            "personId",
+            "startedAt"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.rows",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "junk-in-the-cookie",
+      "hidden": true,
+      "title": {
+        "en": "An empty file, and junk in the cookie",
+        "hg": "Khaali file, aur cookie me kachra"
+      },
+      "files": {
+        "sessions.json": "[]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-212",
+            "password": "candles in the top drawer"
+          },
+          "save": {
+            "mine": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid="
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A cookie that is missing or holds junk is nobody: the answer is 401.",
+            "hg": "Cookie na ho ya usme kachra ho, to wo koi nahi hai: jawab 401 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=undefined"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A cookie that is missing or holds junk is nobody: the answer is 401.",
+            "hg": "Cookie na ho ya usme kachra ho, to wo koi nahi hai: jawab 401 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=p1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A cookie that is missing or holds junk is nobody: the answer is 401.",
+            "hg": "Cookie na ho ya usme kachra ho, to wo koi nahi hai: jawab 401 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=j%3A%7B%22idHash%22%3A%22p1%22%7D"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A cookie that is missing or holds junk is nobody: the answer is 401.",
+            "hg": "Cookie na ho ya usme kachra ho, to wo koi nahi hai: jawab 401 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=j%3A%7B%22toString%22%3A1%7D"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A cookie that is missing or holds junk is nobody: the answer is 401.",
+            "hg": "Cookie na ho ya usme kachra ho, to wo koi nahi hai: jawab 401 hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=%E0%A4%A"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A cookie that is missing or holds junk is nobody: the answer is 401.",
+            "hg": "Cookie na ho ya usme kachra ho, to wo koi nahi hai: jawab 401 hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "headers": {
+            "cookie": "sid="
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "headers": {
+            "cookie": "sid=j%3A%5B%22p1%22%5D"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "headers": {
+            "cookie": "sid=nobody"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Another person's session is gone. A login or a logout should leave the other rows as they are.",
+            "hg": "Kisi aur ka session gayab hai. Login ya logout se baaki rows waisi hi rehni chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-212",
+            "name": "Iqbal"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate par bijli gayi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Browser aur file, dono ko id ke baare me kuch chahiye. Kya dono ko ek hi cheez chahiye?",
+        "Id khud browser ko jaati hai, aur phir server use bhool jaata hai. File ko sirf uska hash milta hai. Cookie aaye to jo aaya uska hash banao, aur use dhoondho.",
+        "Ek helper likho jisme SHA-256 ke liye `createHash` ho aur hex ke liye `digest`, aur cookie na ho ya ajeeb ho tab bhi use ek text do. `start` `saveRows` se ek row jodta hai, `find` `readRows` se padhta hai, `end` us row ke bina list save karta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

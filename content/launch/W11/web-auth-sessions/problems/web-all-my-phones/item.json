@@ -1,0 +1,1448 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-all-my-phones",
+  "version": 1,
+  "title": "All my phones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "login",
+      "cookies",
+      "express"
+    ],
+    "patterns": [
+      "list-and-end-sessions",
+      "public-id-for-a-secret",
+      "end-sessions-on-password-change"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Sessions and cookies",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the list as a person who stands behind Padma and reads the screen. What could they do with each value they see? Then ask of every route whose sessions it can touch.",
+    "Write one helper that gives only the sessions of the person who asks, and let all four routes start from it. A session needs a second name that can be shown. It must not lead back to the secret one, and must not change when another session ends.",
+    "The SHA-256 of the secret id is such a name, and so is a random one that you keep in the session. To end one, look for that name among the person's own. After a change of password delete all of the person's sessions, then call `startSession` for this device."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "phones.js",
+        "content": {
+          "$file": "start/phones.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "phones.js",
+      "content": {
+        "$file": "reference/phones.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "the-neighbours-too",
+      "why": "Looks for the id among everybody's sessions, so one person can end another's.",
+      "files": [
+        {
+          "path": "phones.js",
+          "content": {
+            "$file": "wrong/the-neighbours-too/phones.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "everybody-out",
+      "why": "Ends every other session on the server, not only the person's own.",
+      "files": [
+        {
+          "path": "phones.js",
+          "content": {
+            "$file": "wrong/everybody-out/phones.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "place-in-the-list",
+      "why": "Uses 1, 2, 3 as public ids; they move up when one ends, and the wrong phone is logged out.",
+      "files": [
+        {
+          "path": "phones.js",
+          "content": {
+            "$file": "wrong/place-in-the-list/phones.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-thief-stays",
+      "why": "Gives this device a new id after a change of password, and leaves all the others logged in.",
+      "files": [
+        {
+          "path": "phones.js",
+          "content": {
+            "$file": "wrong/the-thief-stays/phones.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-list",
+      "hidden": false,
+      "title": {
+        "en": "My devices, and no secret in the list",
+        "hg": "Mere devices, aur list me koi secret nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Laptop"
+          },
+          "save": {
+            "laptop": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Phone"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 10
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{laptop}}"
+          },
+          "save": {
+            "a": "$[0].id",
+            "b": "$[1].id"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "{{a}}",
+              "device": "Laptop",
+              "lastUsed": "2026-02-02T03:45:00.000Z",
+              "current": true
+            },
+            {
+              "id": "{{b}}",
+              "device": "Phone",
+              "lastUsed": "2026-02-02T03:35:00.000Z",
+              "current": false
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0].id",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid={{a}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The id from the list opens the session when it is sent as the cookie. Whoever sees the list can log in with it.",
+            "hg": "List wali id ko cookie me bhejo to session khul jaata hai. Jo list dekh le wo usse andar aa sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid={{b}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The id from the list opens the session when it is sent as the cookie. Whoever sees the list can log in with it.",
+            "hg": "List wali id ko cookie me bhejo to session khul jaata hai. Jo list dekh le wo usse andar aa sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "{{a}}",
+              "device": "Laptop",
+              "lastUsed": "2026-02-02T03:45:00.000Z",
+              "current": false
+            },
+            {
+              "id": "{{b}}",
+              "device": "Phone",
+              "lastUsed": "2026-02-02T03:45:00.000Z",
+              "current": true
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/sessions"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "end-one",
+      "hidden": false,
+      "title": {
+        "en": "The old phone is sold",
+        "hg": "Purana phone bik gaya"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Old phone"
+          },
+          "save": {
+            "old": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "New phone"
+          },
+          "save": {
+            "new": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{new}}"
+          },
+          "save": {
+            "a": "$[0].id",
+            "b": "$[1].id"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].device",
+          "is": [
+            "Old phone",
+            "New phone"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/{{a}}",
+          "headers": {
+            "cookie": "{{new}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{old}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended, and it still opens.",
+            "hg": "Yeh session khatam kiya gaya tha, aur ab bhi khul raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{new}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].device",
+          "is": [
+            "New phone"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/no-such-id",
+          "headers": {
+            "cookie": "{{new}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such session"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/{{b}}",
+          "headers": {
+            "cookie": "{{new}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204,
+          "say": {
+            "en": "The id does not point to the same session as before. It should stay the same as long as the session lives, also when another one ends.",
+            "hg": "Id ab usi session ki nahi hai jiski pehle thi. Jab tak session zinda hai tab tak id wahi rehni chahiye, doosra session khatam hone par bhi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{new}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended, and it still opens.",
+            "hg": "Yeh session khatam kiya gaya tha, aur ab bhi khul raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "end-the-others",
+      "hidden": false,
+      "title": {
+        "en": "All the others at once",
+        "hg": "Baaki sab ek saath"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Office computer"
+          },
+          "save": {
+            "office": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Phone"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Tablet"
+          },
+          "save": {
+            "tablet": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sessions/end-others",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{office}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended, and it still opens.",
+            "hg": "Yeh session khatam kiya gaya tha, aur ab bhi khul raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{tablet}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended, and it still opens.",
+            "hg": "Yeh session khatam kiya gaya tha, aur ab bhi khul raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This session should have stayed, and it is gone.",
+            "hg": "Yeh session rehna chahiye tha, aur gayab hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "D-107",
+            "name": "Padma",
+            "device": "Phone"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].device",
+          "is": [
+            "Phone"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sessions/end-others",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This session should have stayed, and it is gone.",
+            "hg": "Yeh session rehna chahiye tha, aur gayab hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-password",
+      "hidden": false,
+      "title": {
+        "en": "A new password throws the thief out",
+        "hg": "Naya password chor ko bahar karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Laptop"
+          },
+          "save": {
+            "laptop": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Thief's phone"
+          },
+          "save": {
+            "thief": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/password",
+          "json": {
+            "current": "paper lanterns in the kitchen",
+            "next": "a swing under the banyan"
+          },
+          "headers": {
+            "cookie": "{{thief}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{laptop}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This session should have stayed, and it is gone.",
+            "hg": "Yeh session rehna chahiye tha, aur gayab hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/password",
+          "json": {
+            "current": "paper lanterns in the courtyard",
+            "next": "a swing under the banyan"
+          },
+          "headers": {
+            "cookie": "{{laptop}}"
+          },
+          "save": {
+            "fresh": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "sid="
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{thief}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The password is new, and a device that was logged in with the old one is still in.",
+            "hg": "Password naya hai, aur purane password se logged in device ab bhi andar hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{laptop}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "After the change of password this device's old cookie still opens. It should have a new id.",
+            "hg": "Password badalne ke baad is device ki purani cookie ab bhi khul rahi hai. Use nayi id milni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{fresh}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This session should have stayed, and it is gone.",
+            "hg": "Yeh session rehna chahiye tha, aur gayab hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].device",
+          "is": [
+            "Laptop"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$[0].current",
+          "is": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Thief's phone"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "a swing under the banyan",
+            "device": "Phone"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        }
+      ]
+    },
+    {
+      "id": "the-neighbour",
+      "hidden": true,
+      "title": {
+        "en": "A neighbour's devices",
+        "hg": "Padosi ke devices"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-318",
+            "password": "the goat ate the newspaper",
+            "device": "Irfan's phone"
+          },
+          "save": {
+            "irfan": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-107",
+            "password": "paper lanterns in the courtyard",
+            "device": "Phone"
+          },
+          "save": {
+            "padma": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{irfan}}"
+          },
+          "save": {
+            "i": "$[0].id"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].device",
+          "is": [
+            "Irfan's phone"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{padma}}"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].device",
+          "is": [
+            "Phone"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/{{i}}",
+          "headers": {
+            "cookie": "{{padma}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "The id of another person's session should get 404, just as an unknown one does.",
+            "hg": "Kisi aur person ke session ki id ko 404 milna chahiye, theek waise hi jaise anjaan id ko."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such session"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A neighbour's session was ended by somebody who has no right to it.",
+            "hg": "Padosi ka session kisi aise ne khatam kar diya jiska us par koi haq nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sessions/end-others",
+          "headers": {
+            "cookie": "{{padma}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A neighbour's session was ended by somebody who has no right to it.",
+            "hg": "Padosi ka session kisi aise ne khatam kar diya jiska us par koi haq nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/password",
+          "json": {
+            "current": "paper lanterns in the courtyard",
+            "next": "a swing under the banyan"
+          },
+          "headers": {
+            "cookie": "{{padma}}"
+          },
+          "save": {
+            "fresh": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A neighbour's session was ended by somebody who has no right to it.",
+            "hg": "Padosi ka session kisi aise ne khatam kar diya jiska us par koi haq nahi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/{{i}}",
+          "headers": {
+            "cookie": "{{fresh}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "The id of another person's session should get 404, just as an unknown one does.",
+            "hg": "Kisi aur person ke session ki id ko 404 milna chahiye, theek waise hi jaise anjaan id ko."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/{{i}}",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{irfan}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended, and it still opens.",
+            "hg": "Yeh session khatam kiya gaya tha, aur ab bhi khul raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{fresh}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This session should have stayed, and it is gone.",
+            "hg": "Yeh session rehna chahiye tha, aur gayab hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "three-of-one-name",
+      "hidden": true,
+      "title": {
+        "en": "Three phones of the same name",
+        "hg": "Ek hi naam ke teen phones"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-318",
+            "password": "the goat ate the newspaper",
+            "device": "Phone"
+          },
+          "save": {
+            "x": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-318",
+            "password": "the goat ate the newspaper",
+            "device": "Phone"
+          },
+          "save": {
+            "y": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-318",
+            "password": "the goat ate the newspaper",
+            "device": "Phone"
+          },
+          "save": {
+            "z": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-318",
+            "password": "the goat ate the newspaper",
+            "device": "Laptop"
+          },
+          "save": {
+            "me": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{me}}"
+          },
+          "save": {
+            "a": "$[0].id",
+            "b": "$[1].id",
+            "c": "$[2].id",
+            "d": "$[3].id"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[*].current",
+          "is": [
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/{{a}}",
+          "headers": {
+            "cookie": "{{me}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/clock",
+          "json": {
+            "minutes": 3
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{z}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This session should have stayed, and it is gone.",
+            "hg": "Yeh session rehna chahiye tha, aur gayab hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/{{b}}",
+          "headers": {
+            "cookie": "{{me}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{z}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The id does not point to the same session as before. It should stay the same as long as the session lives, also when another one ends.",
+            "hg": "Id ab usi session ki nahi hai jiski pehle thi. Jab tak session zinda hai tab tak id wahi rehni chahiye, doosra session khatam hone par bhi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{y}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "This session was ended, and it still opens.",
+            "hg": "Yeh session khatam kiya gaya tha, aur ab bhi khul raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/sessions/{{a}}",
+          "headers": {
+            "cookie": "{{me}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such session"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sessions",
+          "headers": {
+            "cookie": "{{me}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": "{{c}}",
+              "device": "Phone",
+              "lastUsed": "2026-02-02T03:33:00.000Z",
+              "current": false
+            },
+            {
+              "id": "{{d}}",
+              "device": "Laptop",
+              "lastUsed": "2026-02-02T03:33:00.000Z",
+              "current": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-change-that-fails",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "A change that fails, then one that works",
+        "hg": "Ek badlaav jo fail hota hai, phir ek jo chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-318",
+            "password": "the goat ate the newspaper",
+            "device": "Tablet"
+          },
+          "save": {
+            "tablet": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-318",
+            "password": "the goat ate the newspaper",
+            "device": "Laptop"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/password",
+          "json": {
+            "current": "the goat ate the newspaper",
+            "next": "too short"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/password",
+          "json": {
+            "current": "the goat ate the newspaper"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/password",
+          "json": {
+            "current": "a swing under the banyan",
+            "next": "a swing under the banyan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/sessions"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].device",
+          "is": [
+            "Tablet",
+            "Laptop"
+          ],
+          "say": {
+            "en": "This session should have stayed, and it is gone.",
+            "hg": "Yeh session rehna chahiye tha, aur gayab hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/password",
+          "json": {
+            "current": "the goat ate the newspaper",
+            "next": "a swing under the banyan"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Secure"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "SameSite=Lax"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Path=/"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This session should have stayed, and it is gone.",
+            "hg": "Yeh session rehna chahiye tha, aur gayab hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-318",
+            "name": "Irfan",
+            "device": "Laptop"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sessions"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].device",
+          "is": [
+            "Laptop"
+          ],
+          "say": {
+            "en": "The password is new, and a device that was logged in with the old one is still in.",
+            "hg": "Password naya hai, aur purane password se logged in device ab bhi andar hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{tablet}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The password is new, and a device that was logged in with the old one is still in.",
+            "hg": "Password naya hai, aur purane password se logged in device ab bhi andar hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mere saare phones",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "List ko us aadmi ki nazar se dekho jo Padma ke peeche khada screen padh raha hai. Har value se wo kya kar sakta hai? Phir har route se poocho ki wo kiske sessions ko chhoo sakta hai.",
+        "Ek helper likho jo sirf poochne wale person ke sessions de, aur chaaron routes usi se shuru karo. Session ko ek doosra naam chahiye jo dikhaya ja sake. Usse secret id tak koi raasta na ho, aur doosra session khatam hone par wo badle nahi.",
+        "Secret id ka SHA-256 aisa naam hai, aur ek random naam bhi jo aap session me rakhte ho. Ek ko khatam karne ke liye us naam ko person ke apne sessions me dhoondho. Password badalne ke baad person ke saare sessions delete karo, phir is device ke liye `startSession` bulao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
