@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-blend-of-surprises",
+  "version": 1,
+  "title": "Praise for the robots when the shift bell rings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "advantage",
+      "gae",
+      "time-limits"
+    ],
+    "patterns": [
+      "backward-recursion",
+      "bootstrapping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own colony robots, numbers and tests; the classic idea is generalised advantage estimation, after a paper by Schulman and others.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Policy gradients",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c`, the number of cases. Each case starts with `T`, `N`, `gamma` and `lam`. Then come `T` lines with the `N` rewards, `T` lines with the `N` values and one line with the `N` numbers of `tail`. Next is a line with `m`, the number of trip ends, and `m` lines `t i kind value`: the row and the robot (counted from 0), the kind (1 delivered, 2 bell, 3 both) and the number for `boot`. The program makes the tables `done`, `cut` and `boot` from them, with 0 in all other cells.",
+  "output_format": "For every case `T` lines with the praise of the `N` robots, then one line with the `N` mean targets, all with 7 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ T ≤ 1000, 1 ≤ N ≤ 2000, and the sum of T · N ≤ 30000`\n- `0 ≤ gamma ≤ 1, 0 ≤ lam ≤ 1`\n- `-100 ≤ rewards, values, tail, boot ≤ 100`\n- `0 ≤ m ≤ T · N, and no cell comes twice`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of T times N over all cases is at most 30000"
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "rewards",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "values",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step and one robot; m may be 0.",
+    "ties": "If a cell is delivered and cut, it counts as delivered.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-praise-flows-over-the-bell.py"
+      },
+      "expect": "WA",
+      "why": "Uses boot after the bell but lets the praise of the next trip flow back into the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bell-beats-the-delivery.py"
+      },
+      "expect": "WA",
+      "why": "When a parcel is delivered just as the bell rings, it still adds the value of the place, though nothing follows a delivery."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tail-after-a-delivery.py"
+      },
+      "expect": "WA",
+      "why": "Puts tail in after the ends are handled, so a trip that ends in the last row is followed by the value of a new trip."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-end-stops-all-robots.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether any robot ended in this row, and then cuts the praise of all the others too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 0.5 0.5\n1\n2\n3\n1\n2\n4\n0\n2\n8\n2\n1 0 1 0\n3 0 2 6\n",
+          "expected": "0.5000000\n-2.0000000\n4.5000000\n2.0000000\n3.2500000\n",
+          "explanation": "The parcel is delivered in row 1, so its surprise is 2 + 0 - 4 = -2. The bell rings in row 3 where the place was worth 6: 1 + 0.5 · 6 - 2 = 2, and the tail 8 belongs to the next trip. Row 2 has 3 + 0.5 · 2 - 0 = 4 plus a quarter of 2. Row 0 has 1 plus a quarter of -2. The targets 2.5, 2, 4.5 and 4 have the mean 3.25."
+        },
+        {
+          "input": "1\n2 2 1 0.5\n1 0\n2 4\n1 2\n3 1\n2 5\n0\n",
+          "expected": "3.5000000 3.0000000\n1.0000000 8.0000000\n4.2500000 7.0000000\n",
+          "explanation": "No trip ends. In the last row the surprises are 2 + 2 - 3 = 1 and 4 + 5 - 1 = 8. In the first row they are 1 + 3 - 1 = 3 and 0 + 1 - 2 = -1; with half of the later praise that is 3.5 and 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.5 0.9\n1\n2\n4\n0\n",
+          "note": "one step, no end: tail counts"
+        },
+        {
+          "input": "1\n1 1 0.5 0.9\n1\n2\n4\n1\n0 0 1 0\n",
+          "note": "one step that delivers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 1\n100 -100\n100 -100\n100 -100\n-100 100\n-100 100\n-100 100\n100 -100\n0\n",
+          "note": "gamma 1 and lam 1 with the largest numbers"
+        },
+        {
+          "input": "1\n2 3 0 1\n1 2 3\n4 5 6\n9 8 7\n1 1 1\n50 50 50\n1\n0 1 2 40\n",
+          "note": "gamma 0: only the own reward"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 1\n1\n1\n10\n10\n0\n0\n0\n0\n0\n1\n1 0 2 5\n",
+          "note": "the bell in the middle: value yes, praise no"
+        },
+        {
+          "input": "1\n3 1 0.9 0.9\n1\n2\n3\n1\n1\n1\n50\n2\n1 0 3 60\n2 0 3 -70\n",
+          "note": "delivered at the very moment of the bell"
+        },
+        {
+          "input": "1\n2 3 0.9 0.5\n0 0 0\n5 6 7\n1 1 1\n2 2 2\n30 40 50\n3\n1 2 1 0\n1 0 1 0\n1 1 1 0\n",
+          "note": "all robots deliver in the last row"
+        },
+        {
+          "input": "1\n3 2 1 0.5\n0 0\n0 0\n8 8\n0 0\n0 0\n0 0\n0 0\n1\n1 0 1 0\n",
+          "note": "one robot ends, its neighbour drives on"
+        },
+        {
+          "input": "1\n4 1 0.5 1\n1\n2\n3\n4\n4\n3\n2\n1\n9\n4\n0 0 1 0\n1 0 2 6\n2 0 1 0\n3 0 2 -6\n",
+          "note": "every row ends a trip, by turns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          4,
+          "any"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          "last"
+        ],
+        [
+          14,
+          30,
+          7,
+          2,
+          "bells"
+        ],
+        [
+          15,
+          20,
+          6,
+          4,
+          "none"
+        ],
+        [
+          16,
+          40,
+          10,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          30,
+          "full"
+        ],
+        [
+          22,
+          1,
+          15,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          16,
+          "bells"
+        ],
+        [
+          32,
+          40,
+          40,
+          16,
+          "last"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two questions are mixed here. What is the worth of what follows this step? And may praise flow back over this step's end? Answer them one after the other for each kind of end.",
+    "First make a table with the worth of what follows for every cell: the next row, with `tail` under the last one, then put in `boot` and 0 where a trip ends. The surprises come from it in one line.",
+    "The praise of a step is its surprise plus `gamma · lam` times the praise of the next row, and that second part is dropped after both kinds of end. Go from the last row up, all robots at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N T^2)",
+      "space": "O(T N)",
+      "summary": "For every cell walk forwards to the end of its trip and add each surprise with its power of gamma times lam."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T N)",
+      "space": "O(T N)",
+      "summary": "One table holds the worth of what follows, a second one says where praise may flow back; then one sweep from the last row up for all robots."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten steps of one robot with a wall where a parcel was delivered and one where the shift bell rang. Bars show the surprise of each step. Play goes from the last step back and draws the praise; below, bars show how much each surprise counts for the step. The control sets lambda.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"lambda","hi-Latn":"lambda"},"values":["0","0.6","1"],"start":1}],"marks":[{"type":"segments","pairs":[[3.5,-1.2,3.5,3]],"tone":"good"},{"type":"words","at":[3.5,3.35],"text":{"en":"delivered","hi-Latn":"delivered"},"tone":"good"},{"type":"segments","pairs":[[6.5,-1.2,6.5,3]],"tone":"bad","dashed":true},{"type":"words","at":[6.5,3.35],"text":{"en":"bell","hi-Latn":"ghanti"},"tone":"bad"},{"type":"segments","pairs":[[-0.5,0,9.5,0]],"tone":"mute"},{"type":"rects","boxes":[[-0.3,0,0.3,0.25],[0.7,0,1.3,0.2],[1.7,0,2.3,1.6],[2.7,0,3.3,1],[3.7,0,4.3,0.3],[4.7,-0.3,5.3,0],[5.7,0,6.3,0.6],[6.7,0,7.3,0.25],[7.7,0,8.3,0.4],[8.7,0,9.3,0.8]],"tone":"second"},{"type":"dots","points":[[9,0.8]],"tone":"main","big":true},{"type":"dots","points":[[9,0.8]],"tone":"main"},{"type":"dots","points":[[8,0.4]],"tone":"main","big":true},{"type":"dots","points":[[8,0.4]],"tone":"main"},{"type":"dots","points":[[7,0.25]],"tone":"main","big":true},{"type":"dots","points":[[7,0.25]],"tone":"main"},{"type":"dots","points":[[6,0.6]],"tone":"main","big":true},{"type":"dots","points":[[6,0.6]],"tone":"main"},{"type":"dots","points":[[5,-0.3]],"tone":"main","big":true},{"type":"dots","points":[[5,-0.3]],"tone":"main"},{"type":"dots","points":[[4,0.3]],"tone":"main","big":true},{"type":"dots","points":[[4,0.3]],"tone":"main"},{"type":"dots","points":[[3,1]],"tone":"main","big":true},{"type":"dots","points":[[3,1]],"tone":"main"},{"type":"dots","points":[[2,1.6]],"tone":"main","big":true},{"type":"dots","points":[[2,1.6]],"tone":"main"},{"type":"dots","points":[[1,0.2]],"tone":"main","big":true},{"type":"dots","points":[[1,0.2]],"tone":"main"},{"type":"dots","points":[[0,0.25]],"tone":"main","big":true},{"type":"dots","points":[[8,0.832]],"tone":"main","big":true},{"type":"dots","points":[[8,0.832]],"tone":"main"},{"type":"dots","points":[[7,0.6993]],"tone":"main","big":true},{"type":"dots","points":[[7,0.6993]],"tone":"main"},{"type":"dots","points":[[5,0.024]],"tone":"main","big":true},{"type":"dots","points":[[5,0.024]],"tone":"main"},{"type":"dots","points":[[4,0.313]],"tone":"main","big":true},{"type":"dots","points":[[4,0.313]],"tone":"main"},{"type":"dots","points":[[2,2.14]],"tone":"main","big":true},{"type":"dots","points":[[2,2.14]],"tone":"main"},{"type":"dots","points":[[1,1.356]],"tone":"main","big":true},{"type":"dots","points":[[1,1.356]],"tone":"main"},{"type":"dots","points":[[0,0.982]],"tone":"main","big":true},{"type":"dots","points":[[8,1.12]],"tone":"main","big":true},{"type":"dots","points":[[8,1.12]],"tone":"main"},{"type":"dots","points":[[7,1.258]],"tone":"main","big":true},{"type":"dots","points":[[7,1.258]],"tone":"main"},{"type":"dots","points":[[5,0.24]],"tone":"main","big":true},{"type":"dots","points":[[5,0.24]],"tone":"main"},{"type":"dots","points":[[4,0.516]],"tone":"main","big":true},{"type":"dots","points":[[4,0.516]],"tone":"main"},{"type":"dots","points":[[2,2.5]],"tone":"main","big":true},{"type":"dots","points":[[2,2.5]],"tone":"main"},{"type":"dots","points":[[1,2.45]],"tone":"main","big":true},{"type":"dots","points":[[1,2.45]],"tone":"main"},{"type":"dots","points":[[0,2.455]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 9 is the last row, but the trip goes on: the place ahead is worth 2.0. Surprise and praise are 0.80.","hi-Latn":"Step 9 aakhri row hai, par trip chalti rahegi: aage ki jagah ki keemat 2.0 hai. Surprise aur shabaashi 0.80."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,6],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,0,0,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.80","tone":"second"},{"label":"praise","value":"0.80","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"Step 8: surprise 0.40, blended with later ones of the same trip: praise 0.40.","hi-Latn":"Step 8: surprise 0.40, usi trip ke baad walon ke saath milkar: shabaashi 0.40."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,7,8],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,0,1,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.40","tone":"second"},{"label":"praise","value":"0.40","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"Step 7: surprise 0.25, blended with later ones of the same trip: praise 0.25.","hi-Latn":"Step 7: surprise 0.25, usi trip ke baad walon ke saath milkar: shabaashi 0.25."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,9,7,10],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,1,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","main","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.25","tone":"second"},{"label":"praise","value":"0.25","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"At step 6 the bell rang. The place was worth 4.0, so the surprise is 0.60; the next trip does not count.","hi-Latn":"Step 6 par ghanti baji. Jagah ki keemat 4.0 thi, isliye surprise 0.60 hai; agli trip nahi ginti."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,11,9,7,12],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,1,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.60","tone":"second"},{"label":"praise","value":"0.60","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"Step 5: surprise -0.30, blended with later ones of the same trip: praise -0.30.","hi-Latn":"Step 5: surprise -0.30, usi trip ke baad walon ke saath milkar: shabaashi -0.30."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,13,11,9,7,14],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,1,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"-0.30","tone":"second"},{"label":"praise","value":"-0.30","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"Step 4: surprise 0.30, blended with later ones of the same trip: praise 0.30.","hi-Latn":"Step 4: surprise 0.30, usi trip ke baad walon ke saath milkar: shabaashi 0.30."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,15,13,11,9,7,16],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,1,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.30","tone":"second"},{"label":"praise","value":"0.30","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"Step 3 delivered the parcel: nothing follows. Surprise 1.00, and praise from later trips stays out.","hi-Latn":"Step 3 mein parcel deliver hua: aage kuch nahi. Surprise 1.00, aur baad ki trips ki shabaashi bahar rehti hai."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,17,15,13,11,9,7,18],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,1,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"1.00","tone":"second"},{"label":"praise","value":"1.00","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"Step 2: surprise 1.60, blended with later ones of the same trip: praise 1.60.","hi-Latn":"Step 2: surprise 1.60, usi trip ke baad walon ke saath milkar: shabaashi 1.60."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,19,17,15,13,11,9,7,20],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,1,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"1.60","tone":"second"},{"label":"praise","value":"1.60","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"Step 1: surprise 0.20, blended with later ones of the same trip: praise 0.20.","hi-Latn":"Step 1: surprise 0.20, usi trip ke baad walon ke saath milkar: shabaashi 0.20."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,21,19,17,15,13,11,9,7,22],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,1,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.20","tone":"second"},{"label":"praise","value":"0.20","tone":"main"},{"label":"lambda","value":"0"}]},{"caption":{"en":"Step 0: surprise 0.25, blended with later ones of the same trip: praise 0.25.","hi-Latn":"Step 0: surprise 0.25, usi trip ke baad walon ke saath milkar: shabaashi 0.25."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,23,21,19,17,15,13,11,9,7,24],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[1,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.25","tone":"second"},{"label":"praise","value":"0.25","tone":"main"},{"label":"lambda","value":"0"}]}]},{"frames":[{"caption":{"en":"Step 9 is the last row, but the trip goes on: the place ahead is worth 2.0. Surprise and praise are 0.80.","hi-Latn":"Step 9 aakhri row hai, par trip chalti rahegi: aage ki jagah ki keemat 2.0 hai. Surprise aur shabaashi 0.80."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,6],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,0,0,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.80","tone":"second"},{"label":"praise","value":"0.80","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"Step 8: surprise 0.40, blended with later ones of the same trip: praise 0.83.","hi-Latn":"Step 8: surprise 0.40, usi trip ke baad walon ke saath milkar: shabaashi 0.83."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,7,25],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,0,1,0.54],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","second"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.40","tone":"second"},{"label":"praise","value":"0.83","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"Step 7: surprise 0.25, blended with later ones of the same trip: praise 0.70.","hi-Latn":"Step 7: surprise 0.25, usi trip ke baad walon ke saath milkar: shabaashi 0.70."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,26,7,27],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,1,0.54,0.2916],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","main","second","second"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.25","tone":"second"},{"label":"praise","value":"0.70","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"At step 6 the bell rang. The place was worth 4.0, so the surprise is 0.60; the next trip does not count.","hi-Latn":"Step 6 par ghanti baji. Jagah ki keemat 4.0 thi, isliye surprise 0.60 hai; agli trip nahi ginti."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,28,26,7,12],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,1,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.60","tone":"second"},{"label":"praise","value":"0.60","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"Step 5: surprise -0.30, blended with later ones of the same trip: praise 0.02.","hi-Latn":"Step 5: surprise -0.30, usi trip ke baad walon ke saath milkar: shabaashi 0.02."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,13,28,26,7,29],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,1,0.54,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","second","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"-0.30","tone":"second"},{"label":"praise","value":"0.02","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"Step 4: surprise 0.30, blended with later ones of the same trip: praise 0.31.","hi-Latn":"Step 4: surprise 0.30, usi trip ke baad walon ke saath milkar: shabaashi 0.31."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,30,13,28,26,7,31],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,1,0.54,0.2916,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","second","second","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.30","tone":"second"},{"label":"praise","value":"0.31","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"Step 3 delivered the parcel: nothing follows. Surprise 1.00, and praise from later trips stays out.","hi-Latn":"Step 3 mein parcel deliver hua: aage kuch nahi. Surprise 1.00, aur baad ki trips ki shabaashi bahar rehti hai."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,32,30,13,28,26,7,18],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,1,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"1.00","tone":"second"},{"label":"praise","value":"1.00","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"Step 2: surprise 1.60, blended with later ones of the same trip: praise 2.14.","hi-Latn":"Step 2: surprise 1.60, usi trip ke baad walon ke saath milkar: shabaashi 2.14."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,19,32,30,13,28,26,7,33],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,1,0.54,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","main","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"1.60","tone":"second"},{"label":"praise","value":"2.14","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"Step 1: surprise 0.20, blended with later ones of the same trip: praise 1.36.","hi-Latn":"Step 1: surprise 0.20, usi trip ke baad walon ke saath milkar: shabaashi 1.36."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,34,19,32,30,13,28,26,7,35],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,1,0.54,0.2916,0,0,0,0,0,0],"range":[0,1],"tones":["mute","main","second","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.20","tone":"second"},{"label":"praise","value":"1.36","tone":"main"},{"label":"lambda","value":"0.6"}]},{"caption":{"en":"Step 0: surprise 0.25, blended with later ones of the same trip: praise 0.98.","hi-Latn":"Step 0: surprise 0.25, usi trip ke baad walon ke saath milkar: shabaashi 0.98."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,36,34,19,32,30,13,28,26,7,37],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[1,0.54,0.2916,0.1575,0,0,0,0,0,0],"range":[0,1],"tones":["main","second","second","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.25","tone":"second"},{"label":"praise","value":"0.98","tone":"main"},{"label":"lambda","value":"0.6"}]}]},{"frames":[{"caption":{"en":"Step 9 is the last row, but the trip goes on: the place ahead is worth 2.0. Surprise and praise are 0.80.","hi-Latn":"Step 9 aakhri row hai, par trip chalti rahegi: aage ki jagah ki keemat 2.0 hai. Surprise aur shabaashi 0.80."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,6],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,0,0,1],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","main"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.80","tone":"second"},{"label":"praise","value":"0.80","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"Step 8: surprise 0.40, blended with later ones of the same trip: praise 1.12.","hi-Latn":"Step 8: surprise 0.40, usi trip ke baad walon ke saath milkar: shabaashi 1.12."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,7,38],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,0,1,0.9],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","second"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.40","tone":"second"},{"label":"praise","value":"1.12","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"Step 7: surprise 0.25, blended with later ones of the same trip: praise 1.26.","hi-Latn":"Step 7: surprise 0.25, usi trip ke baad walon ke saath milkar: shabaashi 1.26."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,39,7,40],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,0,1,0.9,0.81],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","main","second","second"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.25","tone":"second"},{"label":"praise","value":"1.26","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"At step 6 the bell rang. The place was worth 4.0, so the surprise is 0.60; the next trip does not count.","hi-Latn":"Step 6 par ghanti baji. Jagah ki keemat 4.0 thi, isliye surprise 0.60 hai; agli trip nahi ginti."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,41,39,7,12],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,0,1,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","main","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.60","tone":"second"},{"label":"praise","value":"0.60","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"Step 5: surprise -0.30, blended with later ones of the same trip: praise 0.24.","hi-Latn":"Step 5: surprise -0.30, usi trip ke baad walon ke saath milkar: shabaashi 0.24."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,13,41,39,7,42],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,0,1,0.9,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","main","second","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"-0.30","tone":"second"},{"label":"praise","value":"0.24","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"Step 4: surprise 0.30, blended with later ones of the same trip: praise 0.52.","hi-Latn":"Step 4: surprise 0.30, usi trip ke baad walon ke saath milkar: shabaashi 0.52."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,43,13,41,39,7,44],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,0,1,0.9,0.81,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","main","second","second","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.30","tone":"second"},{"label":"praise","value":"0.52","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"Step 3 delivered the parcel: nothing follows. Surprise 1.00, and praise from later trips stays out.","hi-Latn":"Step 3 mein parcel deliver hua: aage kuch nahi. Surprise 1.00, aur baad ki trips ki shabaashi bahar rehti hai."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,45,43,13,41,39,7,18],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,0,1,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"1.00","tone":"second"},{"label":"praise","value":"1.00","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"Step 2: surprise 1.60, blended with later ones of the same trip: praise 2.50.","hi-Latn":"Step 2: surprise 1.60, usi trip ke baad walon ke saath milkar: shabaashi 2.50."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,19,45,43,13,41,39,7,46],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,0,1,0.9,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","main","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"1.60","tone":"second"},{"label":"praise","value":"2.50","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"Step 1: surprise 0.20, blended with later ones of the same trip: praise 2.45.","hi-Latn":"Step 1: surprise 0.20, usi trip ke baad walon ke saath milkar: shabaashi 2.45."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,47,19,45,43,13,41,39,7,48],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[0,1,0.9,0.81,0,0,0,0,0,0],"range":[0,1],"tones":["mute","main","second","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.20","tone":"second"},{"label":"praise","value":"2.45","tone":"main"},{"label":"lambda","value":"1"}]},{"caption":{"en":"Step 0: surprise 0.25, blended with later ones of the same trip: praise 2.46.","hi-Latn":"Step 0: surprise 0.25, usi trip ke baad walon ke saath milkar: shabaashi 2.46."},"panels":[{"type":"plot","x":[-0.5,9.5],"y":[-1.2,3.7],"marks":[0,1,2,3,4,5,49,47,19,45,43,13,41,39,7,50],"xLabel":"step","title":{"en":"Bars: surprise, dots: praise","hi-Latn":"Bars: surprise, dots: shabaashi"}},{"type":"bars","names":["s0","s1","s2","s3","s4","s5","s6","s7","s8","s9"],"values":[1,0.9,0.81,0.729,0,0,0,0,0,0],"range":[0,1],"tones":["main","second","second","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"How much each surprise counts here","hi-Latn":"Yahan har surprise kitna ginta hai"}}],"readouts":[{"label":"surprise","value":"0.25","tone":"second"},{"label":"praise","value":"2.46","tone":"main"},{"label":"lambda","value":"1"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In generalised advantage estimation, how do a true end and a time-out differ?",
+    "back": "After a true end the next value is 0, after a time-out it is the critic's value of the last place. Both stop the backward sum, because the next row belongs to a new episode."
+  },
+  "related": [
+    "ml-credit-only-for-later",
+    "ml-player-and-critic-step",
+    "ml-do-not-jump-too-far"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shift ki ghanti baje to robots ki shabaashi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` hai, cases ki ginti. Har case `T`, `N`, `gamma` aur `lam` se shuru hota hai. Phir `T` lines mein `N` rewards, `T` lines mein `N` values aur ek line mein `tail` ke `N` numbers. Phir ek line mein `m`, trips ke ant ki ginti, aur `m` lines `t i kind value`: row aur robot (ginti 0 se), kind (1 delivered, 2 ghanti, 3 dono) aur `boot` ka number. Program inse `done`, `cut` aur `boot` ki tables banata hai, baaki saare cells mein 0.",
+      "output_format": "Har case ke liye `T` lines mein `N` robots ki shabaashi, phir ek line mein `N` mean targets, sab 7 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ c ≤ 60`\n- `1 ≤ T ≤ 1000, 1 ≤ N ≤ 2000, and the sum of T · N ≤ 30000`\n- `0 ≤ gamma ≤ 1, 0 ≤ lam ≤ 1`\n- `-100 ≤ rewards, values, tail, boot ≤ 100`\n- `0 ≤ m ≤ T · N, and no cell comes twice`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step aur ek robot hamesha hota hai; m 0 ho sakta hai.",
+        "ties": "Agar cell delivered bhi hai aur cut bhi, to wo delivered gina jaata hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Yahan do sawaal mile hue hain. Is step ke baad ki keemat kya hai? Aur kya shabaashi is step ke ant ke paar peeche aa sakti hai? Har tarah ke ant ke liye dono ka jawab alag alag do.",
+        "Pehle har cell ke liye aage ki keemat ki table banao: agli row, aakhri ke neeche `tail`, phir jahan trip khatam ho wahan `boot` ya 0 rakho. Surprises usse ek line mein nikalte hain.",
+        "Ek step ki shabaashi uska surprise plus `gamma · lam` guna agli row ki shabaashi hai, aur ye doosra hissa dono tarah ke ant ke baad hat jaata hai. Aakhri row se upar chalo, saare robots ek saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell se uski trip ke ant tak aage chalo aur har surprise ko gamma guna lam ki power ke saath jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek table mein aage ki keemat hai, doosri batati hai ki shabaashi kahan peeche ja sakti hai; phir saare robots ke liye aakhri row se upar ek safar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Parcel row 1 mein deliver hota hai, isliye surprise 2 + 0 - 4 = -2 hai. Row 3 mein ghanti bajti hai jahan jagah ki keemat 6 thi: 1 + 0.5 · 6 - 2 = 2, aur tail 8 agli trip ka hai. Row 2 mein 3 + 0.5 · 2 - 0 = 4 plus 2 ka chauthai hai. Row 0 mein 1 plus -2 ka chauthai. Targets 2.5, 2, 4.5 aur 4 ka mean 3.25 hai."
+            },
+            {
+              "explanation": "Koi trip khatam nahi hoti. Aakhri row mein surprises 2 + 2 - 3 = 1 aur 4 + 5 - 1 = 8 hain. Pehli row mein 1 + 3 - 1 = 3 aur 0 + 1 - 2 = -1; baad ki aadhi shabaashi ke saath 3.5 aur 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek robot ke das steps, ek deewar jahan parcel deliver hua aur ek jahan shift ki ghanti baji. Bars har step ka surprise dikhate hain. Play aakhri step se peeche jaata hai aur shabaashi banata hai; neeche bars batate hain ki is step ke liye kaunsa surprise kitna ginta hai. Control lambda badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Generalised advantage estimation mein asli ant aur time-out mein kya farq hai?",
+        "back": "Asli ant ke baad agli value 0 hai, time-out ke baad aakhri jagah ki critic wali value. Dono peeche aane wale sum ko rokte hain, kyunki agli row nayi episode ki hai."
+      }
+    }
+  }
+}

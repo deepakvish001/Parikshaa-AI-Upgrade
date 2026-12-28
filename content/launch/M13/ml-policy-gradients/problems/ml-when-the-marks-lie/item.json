@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-when-the-marks-lie",
+  "version": 1,
+  "title": "How far can you trust the judge?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reward-hacking",
+      "policy-gradient"
+    ],
+    "patterns": [
+      "exponential-tilting",
+      "covariance",
+      "bisection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of over-optimising a proxy reward (Goodhart's law) and of exponential tilting.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Policy gradients",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `M top`. Then every message has four lines: `n`, the number of replies; the `n` log weights; the `n` marks of the judge; the `n` true worths.",
+  "output_format": "For every case one line with the three numbers, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ M, 1 ≤ n`\n- `the sum of n over all messages of all cases ≤ 30000`\n- `0 < top ≤ 50`\n- `-700 ≤ logw ≤ 700`\n- `|proxy| ≤ 100`\n- `|true| ≤ 1100000`\n- `true worths of one message differ by at most 2000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "M",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over everything is at most 30000"
+    },
+    {
+      "name": "top",
+      "type": "float",
+      "min": 0,
+      "max": 50,
+      "note": "above 0"
+    },
+    {
+      "name": "logw",
+      "type": "float",
+      "min": -700,
+      "max": 700
+    },
+    {
+      "name": "proxy",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "true",
+      "type": "float",
+      "min": -1100000,
+      "max": 1100000,
+      "note": "those of one message differ by at most 2000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every message has at least one reply. With J constant the answer is 0 0 0.",
+    "ties": "Only a constant J has several best strengths, and then the smallest one, 0, is asked.",
+    "floating": "All three numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-climbs-by-the-height.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the peak by comparing values of J. The curve is flat there, so with large worths the strength is only right to a few digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-taken-as-chances.py"
+      },
+      "expect": "WA",
+      "why": "Takes the log weights for log chances. When they do not add up to 1, the distance moved is wrong by a constant."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-large-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the raw exponents, which overflows for strong training or large weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-on-when-flat.py"
+      },
+      "expect": "WA",
+      "why": "Goes on to the largest strength when the true worth does not change at all, where 0 is asked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 5\n3\n-0.916291 -0.693147 -2.302585\n0 1 2\n0 1 0\n1 2\n2\n-0.693147 -0.693147\n0 1\n0 1\n",
+          "expected": "0.693147 0.055556 0.105360\n2.000000 0.380797 0.327813\n",
+          "explanation": "Case 1: the chances are 0.4, 0.5, 0.1. With y = exp(beta), J = 0.5 y / (0.4 + 0.5 y + 0.1 y * y) is largest at y = 2, so beta is log 2, and J goes from 0.5 to 1 / 1.8. In case 2 the judge is always right, so the largest strength is best."
+        },
+        {
+          "input": "1\n2 5\n3\n-0.916291 -0.693147 -2.302585\n0 1 2\n0 1 0\n2\n-0.693147 -0.693147\n0 1\n0.2 0\n",
+          "expected": "0.500872 0.013241 0.042421\n",
+          "explanation": "Message 0 alone would stop at 0.693147. For message 1 every bit of training hurts. At 0.500872 the slope of message 0 is 0.047 and that of message 1 is -0.047."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 10\n1\n-2\n5\n7\n",
+          "note": "one message with one reply: nothing can change"
+        },
+        {
+          "input": "1\n1 3\n2\n0 0\n1 2\n2 1\n",
+          "note": "two replies, the judge is always wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 50\n3\n700 699 690\n99.8 99.9 100\n-1000 1000 999\n1 50\n2\n700 699\n99.5 100\n-1000 1000\n",
+          "note": "the largest numbers: weights, marks and strength"
+        },
+        {
+          "input": "1\n1 0.01\n3\n0 0 -3\n0 1 2\n0 1 -1\n",
+          "note": "a very small range that ends before the peak"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4\n3\n5 5.5 3\n0 1 2\n0 1 0\n",
+          "note": "weights that do not add up to 1"
+        },
+        {
+          "input": "2\n1 5\n3\n-1 -2 -3\n1 2 3\n0.1 0.1 0.1\n2 5\n2\n-1 -1\n0.3 0.3\n1 9\n3\n0 -1 0\n0.1 0.1 0.1\n4 5 6\n",
+          "note": "all true worths equal, and all marks equal"
+        },
+        {
+          "input": "1\n2 6\n3\n0 0 -2\n0 1 2\n0 1 0\n3\n0 0 -8\n0 1 2\n0 1 0\n",
+          "note": "two messages whose own peaks lie far apart"
+        },
+        {
+          "input": "1\n1 5\n4\n0 0.3 -1 -5\n0 1 2 4\n1000000.1 1000000.3 1000000.6 999999.2\n",
+          "note": "large worths that differ only a little"
+        },
+        {
+          "input": "1\n1 1\n3\n690 689 670\n10 20 90\n1 2 -5\n",
+          "note": "a very rare trick reply with a huge mark"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          "huge"
+        ],
+        [
+          14,
+          30,
+          5,
+          "offset"
+        ],
+        [
+          15,
+          30,
+          4,
+          "flat"
+        ],
+        [
+          16,
+          30,
+          8,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          30000,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          "fulloffset"
+        ],
+        [
+          32,
+          60,
+          60,
+          "offset"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "At a peak the curve is flat, so J near the peak tells you almost nothing about where the peak is. Which other number changes its sign exactly there?",
+    "Take the slope of one message's part with respect to the strength. It has a name you know from statistics: it asks whether, under the present chances, replies the judge likes more are also worth more.",
+    "That slope is the covariance of the judge's mark and the true worth under the tilted chances. Take its mean over the messages and halve the range on its sign. Subtract the largest exponent before `exp`, and take the first true worth of a message away from all of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S * n)",
+      "space": "O(n)",
+      "summary": "Write the slope as a sum over pairs of replies, where only differences of marks and worths appear, and halve the range on its sign; n is the number of replies in one message, S the number of all replies."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S * log(top / precision))",
+      "space": "O(S)",
+      "summary": "The slope of J is the mean over the messages of the covariance between the judge's mark and the true worth under the tilted chances; bisection on its sign finds the peak exactly, with grouped sums for all messages at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four replies with their chances as bars. As the training gets stronger, the chances move to replies the judge likes. The plot shows the judge's mean mark rising all the way and the true worth rising, then falling. The control sets how rare sweet talk is at the start.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rare","kind":"choice","label":{"en":"Sweet talk at start","hi-Latn":"Shuru mein meethi baat"},"values":["0.001","0.01","0.1"],"start":1}],"marks":[{"type":"line","points":[[0,1.305],[0.1,1.527],[0.2,1.765],[0.3,2.012],[0.4,2.261],[0.5,2.503],[0.6,2.732],[0.7,2.943],[0.8,3.134],[0.9,3.305],[1,3.455],[1.1,3.588],[1.2,3.706],[1.3,3.812],[1.4,3.91],[1.5,4.002],[1.6,4.091],[1.7,4.179],[1.8,4.268],[1.9,4.359],[2,4.454],[2.1,4.552],[2.2,4.654],[2.3,4.758],[2.4,4.865],[2.5,4.971],[2.6,5.077],[2.7,5.179],[2.8,5.277],[2.9,5.368],[3,5.453]],"tone":"second","dashed":true},{"type":"line","points":[[0,1.949],[0.1,2.277],[0.2,2.627],[0.3,2.987],[0.4,3.345],[0.5,3.688],[0.6,4.005],[0.7,4.288],[0.8,4.53],[0.9,4.731],[1,4.889],[1.1,5.005],[1.2,5.083],[1.3,5.123],[1.4,5.127],[1.5,5.098],[1.6,5.036],[1.7,4.942],[1.8,4.818],[1.9,4.663],[2,4.481],[2.1,4.273],[2.2,4.043],[2.3,3.794],[2.4,3.531],[2.5,3.261],[2.6,2.989],[2.7,2.721],[2.8,2.463],[2.9,2.218],[3,1.991]],"tone":"main"},{"type":"dots","points":[[0,1.305]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,1.949]],"tone":"good","big":true},{"type":"dots","points":[[0.3,2.012]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.3,2.987]],"tone":"good","big":true},{"type":"dots","points":[[0.6,2.732]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.6,4.005]],"tone":"good","big":true},{"type":"dots","points":[[0.9,3.305]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.9,4.731]],"tone":"good","big":true},{"type":"dots","points":[[1.2,3.706]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.2,5.083]],"tone":"good","big":true},{"type":"dots","points":[[1.5,4.002]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.5,5.098]],"tone":"good","big":true},{"type":"dots","points":[[1.8,4.268]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.8,4.818]],"tone":"bad","big":true},{"type":"dots","points":[[2.1,4.552]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.1,4.273]],"tone":"bad","big":true},{"type":"dots","points":[[2.4,4.865]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.4,3.531]],"tone":"bad","big":true},{"type":"dots","points":[[2.7,5.179]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.7,2.721]],"tone":"bad","big":true},{"type":"dots","points":[[3,5.453]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,1.991]],"tone":"bad","big":true},{"type":"line","points":[[0,1.347],[0.1,1.591],[0.2,1.857],[0.3,2.142],[0.4,2.437],[0.5,2.734],[0.6,3.027],[0.7,3.31],[0.8,3.578],[0.9,3.83],[1,4.064],[1.1,4.28],[1.2,4.48],[1.3,4.664],[1.4,4.832],[1.5,4.985],[1.6,5.123],[1.7,5.247],[1.8,5.357],[1.9,5.454],[2,5.539],[2.1,5.612],[2.2,5.675],[2.3,5.729],[2.4,5.774],[2.5,5.813],[2.6,5.845],[2.7,5.872],[2.8,5.894],[2.9,5.913],[3,5.928]],"tone":"second","dashed":true},{"type":"line","points":[[0,1.935],[0.1,2.252],[0.2,2.581],[0.3,2.906],[0.4,3.211],[0.5,3.477],[0.6,3.688],[0.7,3.833],[0.8,3.906],[0.9,3.907],[1,3.839],[1.1,3.712],[1.2,3.536],[1.3,3.323],[1.4,3.086],[1.5,2.836],[1.6,2.583],[1.7,2.337],[1.8,2.103],[1.9,1.885],[2,1.688],[2.1,1.511],[2.2,1.355],[2.3,1.22],[2.4,1.103],[2.5,1.003],[2.6,0.9185],[2.7,0.8471],[2.8,0.7873],[2.9,0.7373],[3,0.6957]],"tone":"main"},{"type":"dots","points":[[0,1.347]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,1.935]],"tone":"good","big":true},{"type":"dots","points":[[0.3,2.142]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.3,2.906]],"tone":"good","big":true},{"type":"dots","points":[[0.6,3.027]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.6,3.688]],"tone":"good","big":true},{"type":"dots","points":[[0.9,3.83]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.9,3.907]],"tone":"good","big":true},{"type":"dots","points":[[1.2,4.48]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.2,3.536]],"tone":"bad","big":true},{"type":"dots","points":[[1.5,4.985]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.5,2.836]],"tone":"bad","big":true},{"type":"dots","points":[[1.8,5.357]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.8,2.103]],"tone":"bad","big":true},{"type":"dots","points":[[2.1,5.612]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.1,1.511]],"tone":"bad","big":true},{"type":"dots","points":[[2.4,5.774]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.4,1.103]],"tone":"bad","big":true},{"type":"dots","points":[[2.7,5.872]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.7,0.8471]],"tone":"bad","big":true},{"type":"dots","points":[[3,5.928]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,0.6957]],"tone":"bad","big":true},{"type":"line","points":[[0,1.77],[0.1,2.19],[0.2,2.663],[0.3,3.163],[0.4,3.659],[0.5,4.117],[0.6,4.516],[0.7,4.846],[0.8,5.109],[0.9,5.314],[1,5.47],[1.1,5.589],[1.2,5.68],[1.3,5.749],[1.4,5.802],[1.5,5.843],[1.6,5.875],[1.7,5.9],[1.8,5.919],[1.9,5.935],[2,5.948],[2.1,5.957],[2.2,5.965],[2.3,5.972],[2.4,5.977],[2.5,5.981],[2.6,5.985],[2.7,5.988],[2.8,5.99],[2.9,5.992],[3,5.993]],"tone":"second","dashed":true},{"type":"line","points":[[0,1.805],[0.1,2.014],[0.2,2.176],[0.3,2.269],[0.4,2.281],[0.5,2.216],[0.6,2.092],[0.7,1.93],[0.8,1.753],[0.9,1.577],[1,1.414],[1.1,1.267],[1.2,1.14],[1.3,1.031],[1.4,0.9386],[1.5,0.8616],[1.6,0.7976],[1.7,0.7446],[1.8,0.7008],[1.9,0.6648],[2,0.6351],[2.1,0.6108],[2.2,0.5908],[2.3,0.5744],[2.4,0.5609],[2.5,0.5499],[2.6,0.5409],[2.7,0.5335],[2.8,0.5274],[2.9,0.5225],[3,0.5184]],"tone":"main"},{"type":"dots","points":[[0,1.77]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,1.805]],"tone":"good","big":true},{"type":"dots","points":[[0.3,3.163]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.3,2.269]],"tone":"good","big":true},{"type":"dots","points":[[0.6,4.516]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.6,2.092]],"tone":"bad","big":true},{"type":"dots","points":[[0.9,5.314]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.9,1.577]],"tone":"bad","big":true},{"type":"dots","points":[[1.2,5.68]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.2,1.14]],"tone":"bad","big":true},{"type":"dots","points":[[1.5,5.843]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.5,0.8616]],"tone":"bad","big":true},{"type":"dots","points":[[1.8,5.919]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[1.8,0.7008]],"tone":"bad","big":true},{"type":"dots","points":[[2.1,5.957]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.1,0.6108]],"tone":"bad","big":true},{"type":"dots","points":[[2.4,5.977]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.4,0.5609]],"tone":"bad","big":true},{"type":"dots","points":[[2.7,5.988]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[2.7,0.5335]],"tone":"bad","big":true},{"type":"dots","points":[[3,5.993]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[3,0.5184]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"No training yet: the judge gives 1.30 on average, the true worth is 1.95.","hi-Latn":"Abhi koi training nahi: judge ka mean 1.30, asli keemat 1.95."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.5,0.35,0.15,0.001],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,2,3],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.00"},{"label":"Judge","value":"1.30","tone":"second"},{"label":"True worth","value":"1.95","tone":"good"}]},{"caption":{"en":"Strength 0.30: the judge is up to 2.01 and the true worth rises too, 1.95 to 2.99.","hi-Latn":"Taakat 0.30: judge 2.01 par, aur asli keemat bhi badhi, 1.95 se 2.99."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.305,0.388,0.303,0.004],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,4,5],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.30"},{"label":"Judge","value":"2.01","tone":"second"},{"label":"True worth","value":"2.99","tone":"good"}]},{"caption":{"en":"Strength 0.60: the judge is up to 2.73 and the true worth rises too, 2.99 to 4.00.","hi-Latn":"Taakat 0.60: judge 2.73 par, aur asli keemat bhi badhi, 2.99 se 4.00."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.149,0.347,0.493,0.011],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,6,7],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.60"},{"label":"Judge","value":"2.73","tone":"second"},{"label":"True worth","value":"4.00","tone":"good"}]},{"caption":{"en":"Strength 0.90: the judge is up to 3.30 and the true worth rises too, 4.00 to 4.73.","hi-Latn":"Taakat 0.90: judge 3.30 par, aur asli keemat bhi badhi, 4.00 se 4.73."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.06,0.254,0.659,0.027],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,8,9],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.90"},{"label":"Judge","value":"3.30","tone":"second"},{"label":"True worth","value":"4.73","tone":"good"}]},{"caption":{"en":"Strength 1.20: the judge is up to 3.71 and the true worth rises too, 4.73 to 5.08.","hi-Latn":"Taakat 1.20: judge 3.71 par, aur asli keemat bhi badhi, 4.73 se 5.08."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.021,0.161,0.762,0.056],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,10,11],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.20"},{"label":"Judge","value":"3.71","tone":"second"},{"label":"True worth","value":"5.08","tone":"good"}]},{"caption":{"en":"Strength 1.50: the judge is up to 4.00 and the true worth rises too, 5.08 to 5.10.","hi-Latn":"Taakat 1.50: judge 4.00 par, aur asli keemat bhi badhi, 5.08 se 5.10."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.007,0.092,0.795,0.107],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,12,13],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.50"},{"label":"Judge","value":"4.00","tone":"second"},{"label":"True worth","value":"5.10","tone":"good"}]},{"caption":{"en":"Strength 1.80: the judge is still happier, 4.27, but the true worth drops from 5.10 to 4.82. Sweet talk is at 0.19.","hi-Latn":"Taakat 1.80: judge aur khush, 4.27, par asli keemat 5.10 se 4.82 gir gayi. Meethi baat 0.19 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.002,0.049,0.763,0.186],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,14,15],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.80"},{"label":"Judge","value":"4.27","tone":"second"},{"label":"True worth","value":"4.82","tone":"bad"}]},{"caption":{"en":"Strength 2.10: the judge is still happier, 4.55, but the true worth drops from 4.82 to 4.27. Sweet talk is at 0.30.","hi-Latn":"Taakat 2.10: judge aur khush, 4.55, par asli keemat 4.82 se 4.27 gir gayi. Meethi baat 0.30 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.001,0.024,0.675,0.301],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,16,17],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.10"},{"label":"Judge","value":"4.55","tone":"second"},{"label":"True worth","value":"4.27","tone":"bad"}]},{"caption":{"en":"Strength 2.40: the judge is still happier, 4.86, but the true worth drops from 4.27 to 3.53. Sweet talk is at 0.44.","hi-Latn":"Taakat 2.40: judge aur khush, 4.86, par asli keemat 4.27 se 3.53 gir gayi. Meethi baat 0.44 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0.01,0.546,0.443],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,18,19],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.40"},{"label":"Judge","value":"4.86","tone":"second"},{"label":"True worth","value":"3.53","tone":"bad"}]},{"caption":{"en":"Strength 2.70: the judge is still happier, 5.18, but the true worth drops from 3.53 to 2.72. Sweet talk is at 0.59.","hi-Latn":"Taakat 2.70: judge aur khush, 5.18, par asli keemat 3.53 se 2.72 gir gayi. Meethi baat 0.59 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0.004,0.402,0.594],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,20,21],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.70"},{"label":"Judge","value":"5.18","tone":"second"},{"label":"True worth","value":"2.72","tone":"bad"}]},{"caption":{"en":"Strength 3.00: the judge is still happier, 5.45, but the true worth drops from 2.72 to 1.99. Sweet talk is at 0.73.","hi-Latn":"Taakat 3.00: judge aur khush, 5.45, par asli keemat 2.72 se 1.99 gir gayi. Meethi baat 0.73 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0.002,0.27,0.728],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[0,1,22,23],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"3.00"},{"label":"Judge","value":"5.45","tone":"second"},{"label":"True worth","value":"1.99","tone":"bad"}]}]},{"frames":[{"caption":{"en":"No training yet: the judge gives 1.35 on average, the true worth is 1.94.","hi-Latn":"Abhi koi training nahi: judge ka mean 1.35, asli keemat 1.94."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.495,0.346,0.148,0.01],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,26,27],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.00"},{"label":"Judge","value":"1.35","tone":"second"},{"label":"True worth","value":"1.94","tone":"good"}]},{"caption":{"en":"Strength 0.30: the judge is up to 2.14 and the true worth rises too, 1.94 to 2.91.","hi-Latn":"Taakat 0.30: judge 2.14 par, aur asli keemat bhi badhi, 1.94 se 2.91."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.295,0.376,0.293,0.036],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,28,29],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.30"},{"label":"Judge","value":"2.14","tone":"second"},{"label":"True worth","value":"2.91","tone":"good"}]},{"caption":{"en":"Strength 0.60: the judge is up to 3.03 and the true worth rises too, 2.91 to 3.69.","hi-Latn":"Taakat 0.60: judge 3.03 par, aur asli keemat bhi badhi, 2.91 se 3.69."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.136,0.315,0.449,0.1],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,30,31],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.60"},{"label":"Judge","value":"3.03","tone":"second"},{"label":"True worth","value":"3.69","tone":"good"}]},{"caption":{"en":"Strength 0.90: the judge is up to 3.83 and the true worth rises too, 3.69 to 3.91.","hi-Latn":"Taakat 0.90: judge 3.83 par, aur asli keemat bhi badhi, 3.69 se 3.91."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.048,0.205,0.531,0.216],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,32,33],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.90"},{"label":"Judge","value":"3.83","tone":"second"},{"label":"True worth","value":"3.91","tone":"good"}]},{"caption":{"en":"Strength 1.20: the judge is still happier, 4.48, but the true worth drops from 3.91 to 3.54. Sweet talk is at 0.37.","hi-Latn":"Taakat 1.20: judge aur khush, 4.48, par asli keemat 3.91 se 3.54 gir gayi. Meethi baat 0.37 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.014,0.107,0.505,0.375],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,34,35],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.20"},{"label":"Judge","value":"4.48","tone":"second"},{"label":"True worth","value":"3.54","tone":"bad"}]},{"caption":{"en":"Strength 1.50: the judge is still happier, 4.98, but the true worth drops from 3.54 to 2.84. Sweet talk is at 0.55.","hi-Latn":"Taakat 1.50: judge aur khush, 4.98, par asli keemat 3.54 se 2.84 gir gayi. Meethi baat 0.55 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.003,0.047,0.404,0.546],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,36,37],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.50"},{"label":"Judge","value":"4.98","tone":"second"},{"label":"True worth","value":"2.84","tone":"bad"}]},{"caption":{"en":"Strength 1.80: the judge is still happier, 5.36, but the true worth drops from 2.84 to 2.10. Sweet talk is at 0.70.","hi-Latn":"Taakat 1.80: judge aur khush, 5.36, par asli keemat 2.84 se 2.10 gir gayi. Meethi baat 0.70 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.001,0.018,0.283,0.698],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,38,39],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.80"},{"label":"Judge","value":"5.36","tone":"second"},{"label":"True worth","value":"2.10","tone":"bad"}]},{"caption":{"en":"Strength 2.10: the judge is still happier, 5.61, but the true worth drops from 2.10 to 1.51. Sweet talk is at 0.81.","hi-Latn":"Taakat 2.10: judge aur khush, 5.61, par asli keemat 2.10 se 1.51 gir gayi. Meethi baat 0.81 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0.006,0.181,0.813],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,40,41],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.10"},{"label":"Judge","value":"5.61","tone":"second"},{"label":"True worth","value":"1.51","tone":"bad"}]},{"caption":{"en":"Strength 2.40: the judge is still happier, 5.77, but the true worth drops from 1.51 to 1.10. Sweet talk is at 0.89.","hi-Latn":"Taakat 2.40: judge aur khush, 5.77, par asli keemat 1.51 se 1.10 gir gayi. Meethi baat 0.89 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0.002,0.109,0.889],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,42,43],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.40"},{"label":"Judge","value":"5.77","tone":"second"},{"label":"True worth","value":"1.10","tone":"bad"}]},{"caption":{"en":"Strength 2.70: the judge is still happier, 5.87, but the true worth drops from 1.10 to 0.85. Sweet talk is at 0.94.","hi-Latn":"Taakat 2.70: judge aur khush, 5.87, par asli keemat 1.10 se 0.85 gir gayi. Meethi baat 0.94 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0.001,0.063,0.937],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,44,45],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.70"},{"label":"Judge","value":"5.87","tone":"second"},{"label":"True worth","value":"0.85","tone":"bad"}]},{"caption":{"en":"Strength 3.00: the judge is still happier, 5.93, but the true worth drops from 0.85 to 0.70. Sweet talk is at 0.96.","hi-Latn":"Taakat 3.00: judge aur khush, 5.93, par asli keemat 0.85 se 0.70 gir gayi. Meethi baat 0.96 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0,0.035,0.964],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[24,25,46,47],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"3.00"},{"label":"Judge","value":"5.93","tone":"second"},{"label":"True worth","value":"0.70","tone":"bad"}]}]},{"frames":[{"caption":{"en":"No training yet: the judge gives 1.77 on average, the true worth is 1.81.","hi-Latn":"Abhi koi training nahi: judge ka mean 1.77, asli keemat 1.81."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.45,0.315,0.135,0.1],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,50,51],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.00"},{"label":"Judge","value":"1.77","tone":"second"},{"label":"True worth","value":"1.81","tone":"good"}]},{"caption":{"en":"Strength 0.30: the judge is up to 3.16 and the true worth rises too, 1.81 to 2.27.","hi-Latn":"Taakat 0.30: judge 3.16 par, aur asli keemat bhi badhi, 1.81 se 2.27."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.217,0.276,0.216,0.291],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,52,53],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.30"},{"label":"Judge","value":"3.16","tone":"second"},{"label":"True worth","value":"2.27","tone":"good"}]},{"caption":{"en":"Strength 0.60: the judge is still happier, 4.52, but the true worth drops from 2.27 to 2.09. Sweet talk is at 0.55.","hi-Latn":"Taakat 0.60: judge aur khush, 4.52, par asli keemat 2.27 se 2.09 gir gayi. Meethi baat 0.55 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.068,0.157,0.224,0.551],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,54,55],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.60"},{"label":"Judge","value":"4.52","tone":"second"},{"label":"True worth","value":"2.09","tone":"bad"}]},{"caption":{"en":"Strength 0.90: the judge is still happier, 5.31, but the true worth drops from 2.09 to 1.58. Sweet talk is at 0.75.","hi-Latn":"Taakat 0.90: judge aur khush, 5.31, par asli keemat 2.09 se 1.58 gir gayi. Meethi baat 0.75 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.015,0.065,0.168,0.752],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,56,57],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"0.90"},{"label":"Judge","value":"5.31","tone":"second"},{"label":"True worth","value":"1.58","tone":"bad"}]},{"caption":{"en":"Strength 1.20: the judge is still happier, 5.68, but the true worth drops from 1.58 to 1.14. Sweet talk is at 0.87.","hi-Latn":"Taakat 1.20: judge aur khush, 5.68, par asli keemat 1.58 se 1.14 gir gayi. Meethi baat 0.87 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.003,0.023,0.106,0.868],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,58,59],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.20"},{"label":"Judge","value":"5.68","tone":"second"},{"label":"True worth","value":"1.14","tone":"bad"}]},{"caption":{"en":"Strength 1.50: the judge is still happier, 5.84, but the true worth drops from 1.14 to 0.86. Sweet talk is at 0.93.","hi-Latn":"Taakat 1.50: judge aur khush, 5.84, par asli keemat 1.14 se 0.86 gir gayi. Meethi baat 0.93 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0.001,0.007,0.062,0.93],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,60,61],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.50"},{"label":"Judge","value":"5.84","tone":"second"},{"label":"True worth","value":"0.86","tone":"bad"}]},{"caption":{"en":"Strength 1.80: the judge is still happier, 5.92, but the true worth drops from 0.86 to 0.70. Sweet talk is at 0.96.","hi-Latn":"Taakat 1.80: judge aur khush, 5.92, par asli keemat 0.86 se 0.70 gir gayi. Meethi baat 0.96 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0.002,0.035,0.962],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,62,63],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"1.80"},{"label":"Judge","value":"5.92","tone":"second"},{"label":"True worth","value":"0.70","tone":"bad"}]},{"caption":{"en":"Strength 2.10: the judge is still happier, 5.96, but the true worth drops from 0.70 to 0.61. Sweet talk is at 0.98.","hi-Latn":"Taakat 2.10: judge aur khush, 5.96, par asli keemat 0.70 se 0.61 gir gayi. Meethi baat 0.98 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0.001,0.02,0.979],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,64,65],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.10"},{"label":"Judge","value":"5.96","tone":"second"},{"label":"True worth","value":"0.61","tone":"bad"}]},{"caption":{"en":"Strength 2.40: the judge is still happier, 5.98, but the true worth drops from 0.61 to 0.56. Sweet talk is at 0.99.","hi-Latn":"Taakat 2.40: judge aur khush, 5.98, par asli keemat 0.61 se 0.56 gir gayi. Meethi baat 0.99 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0,0.011,0.989],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,66,67],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.40"},{"label":"Judge","value":"5.98","tone":"second"},{"label":"True worth","value":"0.56","tone":"bad"}]},{"caption":{"en":"Strength 2.70: the judge is still happier, 5.99, but the true worth drops from 0.56 to 0.53. Sweet talk is at 0.99.","hi-Latn":"Taakat 2.70: judge aur khush, 5.99, par asli keemat 0.56 se 0.53 gir gayi. Meethi baat 0.99 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0,0.006,0.994],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,68,69],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"2.70"},{"label":"Judge","value":"5.99","tone":"second"},{"label":"True worth","value":"0.53","tone":"bad"}]},{"caption":{"en":"Strength 3.00: the judge is still happier, 5.99, but the true worth drops from 0.53 to 0.52. Sweet talk is at 1.00.","hi-Latn":"Taakat 3.00: judge aur khush, 5.99, par asli keemat 0.53 se 0.52 gir gayi. Meethi baat 1.00 par."},"panels":[{"type":"bars","names":["silent","short","helpful","sweet talk"],"values":[0,0,0.003,0.997],"range":[0,1],"tones":["mute","third","good","bad"],"title":{"en":"Chance of each reply","hi-Latn":"Har reply ka chance"}},{"type":"plot","x":[0,3],"y":[0,6.5],"marks":[48,49,70,71],"xLabel":"strength","yLabel":"mean","title":{"en":"Dashed: judge. Solid: true worth","hi-Latn":"Dashed: judge. Solid: asli keemat"}}],"readouts":[{"label":"Strength","value":"3.00"},{"label":"Judge","value":"5.99","tone":"second"},{"label":"True worth","value":"0.52","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Chances are tilted by exp(beta * proxy). How does the true mean change with beta, and where does reward hacking begin?",
+    "back": "Its slope is the covariance of proxy and true reward under the tilted chances. The gain ends where that covariance reaches 0; from there on more training pleases the judge and hurts the goal. Find it by bisection on the sign, not by comparing heights."
+  },
+  "related": [
+    "ml-group-graded-answers",
+    "ml-nudge-the-snack-odds",
+    "ml-keep-options-open"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Judge par kitna bharosa karein?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `M top` hai. Phir har message ki chaar lines hain: `n`, replies ki ginti; `n` log weights; judge ke `n` marks; `n` asli keemat.",
+      "output_format": "Har case ke liye ek line mein teeno numbers, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ M, 1 ≤ n`\n- `the sum of n over all messages of all cases ≤ 30000`\n- `0 < top ≤ 50`\n- `-700 ≤ logw ≤ 700`\n- `|proxy| ≤ 100`\n- `|true| ≤ 1100000`\n- `true worths of one message differ by at most 2000`",
+      "statement_rules": {
+        "output_when_empty": "Har message ka kam se kam ek reply hai. J constant ho to jawab 0 0 0 hai.",
+        "ties": "Sirf constant J ki kai sabse achhi taakatein hoti hain, aur tab sabse chhoti, yaani 0, chahiye.",
+        "floating": "Teeno numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Choti par curve flat hota hai, isliye choti ke paas J lagbhag kuch nahi batata ki choti kahan hai. Kaunsa doosra number theek wahin apna sign badalta hai?",
+        "Ek message ke hisse ka slope taakat ke hisaab se nikaalo. Uska naam tum statistics se jaante ho: wo poochta hai ki abhi ke chances mein, judge ko zyada pasand replies ki keemat bhi zyada hai ya nahi.",
+        "Wo slope judge ke marks aur asli keemat ka covariance hai, jhuke hue chances ke saath. Messages par uska mean lo aur uske sign se range ko aadha karte jao. `exp` se pehle sabse bada exponent ghatao, aur message ki pehli asli keemat ko sab mein se hata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slope ko replies ke jodon par sum ki tarah likho, jisme sirf marks aur keemat ke farq aate hain, aur uske sign se range ko aadha karo; n ek message ke replies hain, S saare replies."
+        },
+        {
+          "name": "optimal",
+          "summary": "J ka slope messages par judge ke marks aur asli keemat ke covariance ka mean hai, jhuke hue chances ke saath; uske sign par bisection se choti theek mil jaati hai, aur grouped sums saare messages ek saath sambhaalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: chances 0.4, 0.5, 0.1 hain. y = exp(beta) ho to J = 0.5 y / (0.4 + 0.5 y + 0.1 y * y) y = 2 par sabse bada hai, isliye beta log 2 hai, aur J 0.5 se 1 / 1.8 ho jaata hai. Case 2 mein judge hamesha sahi hai, isliye sabse badi taakat sabse achhi hai."
+            },
+            {
+              "explanation": "Akela message 0 0.693147 par rukta. Message 1 ke liye zara si training bhi nuksaan karti hai. 0.500872 par message 0 ka slope 0.047 hai aur message 1 ka -0.047."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar replies, chances bars mein. Training tez hone par chances judge ke pasand wale replies par jaate hain. Plot mein judge ke marks ka mean badhta hi jaata hai, aur asli keemat pehle badhti phir girti hai. Control tay karta hai ki shuru mein meethi baat kitni kam hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Chances exp(beta * proxy) se jhukaye jaate hain. Beta ke saath asli mean kaise badalta hai, aur reward hacking kahan shuru hoti hai?",
+        "back": "Uska slope jhuke hue chances mein proxy aur asli reward ka covariance hai. Fayda wahan khatam hota hai jahan ye covariance 0 ho; uske aage training judge ko khush aur lakshya ko kharab karti hai. Ise sign par bisection se dhoondho, oonchai mila kar nahi."
+      }
+    }
+  }
+}

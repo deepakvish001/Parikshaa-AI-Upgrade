@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-score-against-the-others",
+  "version": 1,
+  "title": "Every slogan is measured by its sisters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "rloo",
+      "policy-gradient"
+    ],
+    "patterns": [
+      "leave-one-out",
+      "grouped-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of REINFORCE with a leave-one-out baseline (RLOO).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Policy gradients",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `N T V`. Then every slogan has `T + 3` lines: `group reward`; its `T` tokens; its `T` mask values; and `T` lines with `V` scores each.",
+  "output_format": "For every case: a line with the loss, a line with the `N` advantages, then one line a slogan with its `T * V` gradient numbers, place after place. All have 6 decimals, and a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, T`\n- `2 ≤ V ≤ 50`\n- `the sum of N * T * V over all cases ≤ 40000`\n- `0 ≤ group ≤ 1000000000`\n- `-100 ≤ reward ≤ 100`\n- `-1000 ≤ logits ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 50,
+      "note": "the sum of N * T * V is at most 40000"
+    },
+    {
+      "name": "group",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "reward",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "logits",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every stall has one slogan, the loss and all gradients are 0. A slogan may have no place that counts; it still counts for its stall's mean and for n_g.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-slogan-weighs-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of all slogans that were kept, so a stall with many slogans counts for more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-over-the-places.py"
+      },
+      "expect": "WA",
+      "why": "Averages the log chances of a slogan and does not add them up, so long slogans learn too little."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-neighbours-are-sisters.py"
+      },
+      "expect": "WA",
+      "why": "Starts a new stall whenever the number changes, so slogans of one stall that stand apart are split."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-raw-scores.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the scores as they are, which overflows for scores near 1000."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n7 3.0\n0\n1\n0.0 0.0\n7 0.0\n1\n1\n0.0 1.098612\n7 0.0\n1\n1\n0.0 0.0\n2 5.0\n0\n1\n1.0 0.0\n",
+          "expected": "0.202733\n3.000000 -1.500000 -1.500000 0.000000\n-0.500000 0.500000\n-0.125000 0.125000\n-0.250000 0.250000\n0.000000 0.000000\n",
+          "explanation": "Stall 7 has the marks 3, 0, 0. The first slogan is 3 above the others; each of the other two is 0 - 1.5. Stall 2 has one slogan and is left out, so G = 1 and each weight is A / 3."
+        },
+        {
+          "input": "1\n4 2 3\n1 2.0\n0 -1\n1 0\n0.693147 0.0 0.0\n5.0 0.0 0.0\n1 1.0\n-1 2\n0 1\n0.0 9.0 0.0\n0.0 0.0 0.0\n5 4.0\n1 1\n1 0\n0.0 0.0 0.0\n0.0 0.0 0.0\n5 4.0\n0 -1\n1 0\n1.0 2.0 3.0\n0.0 0.0 0.0\n",
+          "expected": "-0.101366\n1.000000 -1.000000 0.000000 0.000000\n-0.125000 0.062500 0.062500 0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000 -0.083333 -0.083333 0.166667\n0.000000 0.000000 0.000000 0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000 0.000000 0.000000 0.000000\n",
+          "explanation": "Two stalls with two slogans each, so each weight is A / 4. The first slogan's counted place has the chances 0.5, 0.25, 0.25. Places with mask 0 get a gradient of 0, and equal marks in stall 5 teach nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2\n0 5\n1\n1\n0.5 -0.5\n",
+          "note": "one slogan alone"
+        },
+        {
+          "input": "1\n2 1 2\n3 1\n0\n1\n0 1\n3 4\n1\n1\n1 0\n",
+          "note": "two slogans, one place each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n1000000000 100\n0\n1\n-1000 1000\n1000000000 -100\n0\n1\n1000 -1000\n",
+          "note": "largest marks, largest scores"
+        },
+        {
+          "input": "1\n2 2 2\n0 3\n-1 -1\n0 0\n1 2\n3 4\n0 1\n0 1\n0 0\n1 2\n3 4\n",
+          "note": "no place counts at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 2\n4 1\n0\n1\n0 0\n9 5\n1\n1\n0 1\n4 7\n1\n1\n1 0\n9 2\n0\n1\n0 0\n4 2\n0\n1\n0.5 0\n",
+          "note": "the sisters stand apart"
+        },
+        {
+          "input": "1\n6 1 2\n1 1\n0\n1\n0 0\n1 2\n0\n1\n0 0\n1 3\n0\n1\n0 0\n1 4\n0\n1\n0 0.5\n2 0\n1\n1\n0 0\n2 10\n1\n1\n0 0.3\n",
+          "note": "stalls of very different size"
+        },
+        {
+          "input": "1\n3 3 2\n5 6\n0 1 1\n1 1 1\n0 0\n0 1\n1 0\n5 2\n1 -1 -1\n1 0 0\n0 0\n0 0\n0 0\n5 1\n-1 0 1\n0 1 1\n7 7\n0 2\n0.5 0\n",
+          "note": "long and short slogans"
+        },
+        {
+          "input": "1\n3 1 3\n1 4\n0\n1\n1 2 3\n2 5\n1\n1\n1 2 3\n3 6\n2\n1\n1 2 3\n",
+          "note": "every stall is left out"
+        },
+        {
+          "input": "1\n2 2 3\n8 1\n2 0\n1 1\n1000 999 998.5\n-1000 -999 -1000\n8 3\n1 1\n1 1\n999 1000 1000\n0 1000 0\n",
+          "note": "scores near 1000 that are almost equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          8,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          8,
+          4,
+          3,
+          "tail"
+        ],
+        [
+          13,
+          20,
+          8,
+          2,
+          5,
+          "ties"
+        ],
+        [
+          14,
+          20,
+          8,
+          2,
+          4,
+          "lonely"
+        ],
+        [
+          15,
+          20,
+          6,
+          3,
+          5,
+          "huge"
+        ],
+        [
+          16,
+          5,
+          30,
+          5,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          20,
+          10,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40,
+          20,
+          50,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          2,
+          4,
+          "crowd"
+        ],
+        [
+          32,
+          60,
+          10,
+          3,
+          12,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You do not need the list of the others. What do you get when you take one mark away from the sum of the whole stall?",
+    "Give the stalls new numbers 0, 1, 2 and so on, whatever their order. One pass then gives the sum and the count of each stall, and picking by these numbers brings them back to the slogans.",
+    "Collect all that stands in front of a log chance in one weight for the slogan: -A / (G * n). The slope for the scores of a place is that weight times the mask times (one-hot of the token minus the chances)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N^2 + N * T * V)",
+      "space": "O(N * T * V)",
+      "summary": "For every slogan walk through all slogans to find its sisters, then work through its places one score at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N log N + N * T * V)",
+      "space": "O(N * T * V)",
+      "summary": "Number the stalls, get their sums and counts in one pass, take the slogan's own mark out of the sum for the mean of the others, and put one weight a slogan on the softmax slopes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five slogans of one stall with their marks as bars. One after another, a slogan is compared with the mean of the other four, and an arrow shows how far it is above or below. The control changes the mark of slogan C.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mark","kind":"slider","label":{"en":"Mark of slogan C","hi-Latn":"Slogan C ke marks"},"values":["0","2","5","8","10"],"start":3}],"marks":[{"type":"segments","pairs":[[0.4,0,5.6,0]],"tone":"mute"},{"type":"arrows","pairs":[[1,0,1,3.5]],"tone":"good"},{"type":"words","at":[1.32,1.75],"text":{"en":"+3.50"},"tone":"good"},{"type":"arrows","pairs":[[2,0,2,-0.25]],"tone":"bad"},{"type":"words","at":[2.32,-0.125],"text":{"en":"-0.25"},"tone":"bad"},{"type":"arrows","pairs":[[3,0,3,-4]],"tone":"bad"},{"type":"words","at":[3.32,-2],"text":{"en":"-4.00"},"tone":"bad"},{"type":"arrows","pairs":[[4,0,4,2.25]],"tone":"good"},{"type":"words","at":[4.32,1.125],"text":{"en":"+2.25"},"tone":"good"},{"type":"arrows","pairs":[[5,0,5,-1.5]],"tone":"bad"},{"type":"words","at":[5.32,-0.75],"text":{"en":"-1.50"},"tone":"bad"},{"type":"arrows","pairs":[[1,0,1,3]],"tone":"good"},{"type":"words","at":[1.32,1.5],"text":{"en":"+3.00"},"tone":"good"},{"type":"arrows","pairs":[[2,0,2,-0.75]],"tone":"bad"},{"type":"words","at":[2.32,-0.375],"text":{"en":"-0.75"},"tone":"bad"},{"type":"arrows","pairs":[[3,0,3,-2]],"tone":"bad"},{"type":"words","at":[3.32,-1],"text":{"en":"-2.00"},"tone":"bad"},{"type":"arrows","pairs":[[4,0,4,1.75]],"tone":"good"},{"type":"words","at":[4.32,0.875],"text":{"en":"+1.75"},"tone":"good"},{"type":"arrows","pairs":[[5,0,5,-2]],"tone":"bad"},{"type":"words","at":[5.32,-1],"text":{"en":"-2.00"},"tone":"bad"},{"type":"arrows","pairs":[[1,0,1,2.25]],"tone":"good"},{"type":"words","at":[1.32,1.125],"text":{"en":"+2.25"},"tone":"good"},{"type":"arrows","pairs":[[2,0,2,-1.5]],"tone":"bad"},{"type":"words","at":[2.32,-0.75],"text":{"en":"-1.50"},"tone":"bad"},{"type":"arrows","pairs":[[3,0,3,1]],"tone":"good"},{"type":"words","at":[3.32,0.5],"text":{"en":"+1.00"},"tone":"good"},{"type":"arrows","pairs":[[4,0,4,1]],"tone":"good"},{"type":"words","at":[4.32,0.5],"text":{"en":"+1.00"},"tone":"good"},{"type":"arrows","pairs":[[5,0,5,-2.75]],"tone":"bad"},{"type":"words","at":[5.32,-1.375],"text":{"en":"-2.75"},"tone":"bad"},{"type":"arrows","pairs":[[1,0,1,1.5]],"tone":"good"},{"type":"words","at":[1.32,0.75],"text":{"en":"+1.50"},"tone":"good"},{"type":"arrows","pairs":[[2,0,2,-2.25]],"tone":"bad"},{"type":"words","at":[2.32,-1.125],"text":{"en":"-2.25"},"tone":"bad"},{"type":"arrows","pairs":[[3,0,3,4]],"tone":"good"},{"type":"words","at":[3.32,2],"text":{"en":"+4.00"},"tone":"good"},{"type":"arrows","pairs":[[4,0,4,0.25]],"tone":"good"},{"type":"words","at":[4.32,0.125],"text":{"en":"+0.25"},"tone":"good"},{"type":"arrows","pairs":[[5,0,5,-3.5]],"tone":"bad"},{"type":"words","at":[5.32,-1.75],"text":{"en":"-3.50"},"tone":"bad"},{"type":"arrows","pairs":[[1,0,1,1]],"tone":"good"},{"type":"words","at":[1.32,0.5],"text":{"en":"+1.00"},"tone":"good"},{"type":"arrows","pairs":[[2,0,2,-2.75]],"tone":"bad"},{"type":"words","at":[2.32,-1.375],"text":{"en":"-2.75"},"tone":"bad"},{"type":"arrows","pairs":[[3,0,3,6]],"tone":"good"},{"type":"words","at":[3.32,3],"text":{"en":"+6.00"},"tone":"good"},{"type":"arrows","pairs":[[4,0,4,-0.25]],"tone":"bad"},{"type":"words","at":[4.32,-0.125],"text":{"en":"-0.25"},"tone":"bad"},{"type":"arrows","pairs":[[5,0,5,-4]],"tone":"bad"},{"type":"words","at":[5.32,-2],"text":{"en":"-4.00"},"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Five slogans for one stall. Is a mark of 6 good? Only the others can tell.","hi-Latn":"Ek stall ke paanch slogans. Kya 6 marks achhe hain? Ye sirf baaki slogans bata sakte hain."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,0,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"-"},{"label":"Others","value":"-"},{"label":"Advantage","value":"-"}]},{"caption":{"en":"Slogan A has 6. The others have 3, 0, 5, 2, mean 2.50. So A is at +3.50.","hi-Latn":"Slogan A ke 6 hain. Baaki ke 3, 0, 5, 2, mean 2.50. Isliye A +3.50 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,0,5,2],"range":[0,10],"tones":["main","second","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,1,2],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"6","tone":"main"},{"label":"Others","value":"2.50","tone":"second"},{"label":"Advantage","value":"+3.50","tone":"good"}]},{"caption":{"en":"Slogan B has 3. The others have 6, 0, 5, 2, mean 3.25. So B is at -0.25.","hi-Latn":"Slogan B ke 3 hain. Baaki ke 6, 0, 5, 2, mean 3.25. Isliye B -0.25 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,0,5,2],"range":[0,10],"tones":["second","main","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,1,2,3,4],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"3","tone":"main"},{"label":"Others","value":"3.25","tone":"second"},{"label":"Advantage","value":"-0.25","tone":"bad"}]},{"caption":{"en":"Slogan C has 0. The others have 6, 3, 5, 2, mean 4.00. So C is at -4.00.","hi-Latn":"Slogan C ke 0 hain. Baaki ke 6, 3, 5, 2, mean 4.00. Isliye C -4.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,0,5,2],"range":[0,10],"tones":["second","second","main","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,1,2,3,4,5,6],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"0","tone":"main"},{"label":"Others","value":"4.00","tone":"second"},{"label":"Advantage","value":"-4.00","tone":"bad"}]},{"caption":{"en":"Slogan D has 5. The others have 6, 3, 0, 2, mean 2.75. So D is at +2.25.","hi-Latn":"Slogan D ke 5 hain. Baaki ke 6, 3, 0, 2, mean 2.75. Isliye D +2.25 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,0,5,2],"range":[0,10],"tones":["second","second","second","main","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"5","tone":"main"},{"label":"Others","value":"2.75","tone":"second"},{"label":"Advantage","value":"+2.25","tone":"good"}]},{"caption":{"en":"Slogan E has 2. The others have 6, 3, 0, 5, mean 3.50. So E is at -1.50.","hi-Latn":"Slogan E ke 2 hain. Baaki ke 6, 3, 0, 5, mean 3.50. Isliye E -1.50 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,0,5,2],"range":[0,10],"tones":["second","second","second","second","main"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"2","tone":"main"},{"label":"Others","value":"3.50","tone":"second"},{"label":"Advantage","value":"-1.50","tone":"bad"}]},{"caption":{"en":"Slogans like A, D become more likely, the others less. The five advantages add up to 0.","hi-Latn":"A, D jaise slogans ke chance badhte hain, baaki ke ghatte hain. Paanchon advantages ka jod 0 hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,0,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,1,2,3,4,5,6,7,8,9,10],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Upwards","value":"2","tone":"good"},{"label":"Sum","value":"0"}]}]},{"frames":[{"caption":{"en":"Five slogans for one stall. Is a mark of 6 good? Only the others can tell.","hi-Latn":"Ek stall ke paanch slogans. Kya 6 marks achhe hain? Ye sirf baaki slogans bata sakte hain."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,2,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"-"},{"label":"Others","value":"-"},{"label":"Advantage","value":"-"}]},{"caption":{"en":"Slogan A has 6. The others have 3, 2, 5, 2, mean 3.00. So A is at +3.00.","hi-Latn":"Slogan A ke 6 hain. Baaki ke 3, 2, 5, 2, mean 3.00. Isliye A +3.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,2,5,2],"range":[0,10],"tones":["main","second","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,11,12],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"6","tone":"main"},{"label":"Others","value":"3.00","tone":"second"},{"label":"Advantage","value":"+3.00","tone":"good"}]},{"caption":{"en":"Slogan B has 3. The others have 6, 2, 5, 2, mean 3.75. So B is at -0.75.","hi-Latn":"Slogan B ke 3 hain. Baaki ke 6, 2, 5, 2, mean 3.75. Isliye B -0.75 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,2,5,2],"range":[0,10],"tones":["second","main","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,11,12,13,14],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"3","tone":"main"},{"label":"Others","value":"3.75","tone":"second"},{"label":"Advantage","value":"-0.75","tone":"bad"}]},{"caption":{"en":"Slogan C has 2. The others have 6, 3, 5, 2, mean 4.00. So C is at -2.00.","hi-Latn":"Slogan C ke 2 hain. Baaki ke 6, 3, 5, 2, mean 4.00. Isliye C -2.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,2,5,2],"range":[0,10],"tones":["second","second","main","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,11,12,13,14,15,16],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"2","tone":"main"},{"label":"Others","value":"4.00","tone":"second"},{"label":"Advantage","value":"-2.00","tone":"bad"}]},{"caption":{"en":"Slogan D has 5. The others have 6, 3, 2, 2, mean 3.25. So D is at +1.75.","hi-Latn":"Slogan D ke 5 hain. Baaki ke 6, 3, 2, 2, mean 3.25. Isliye D +1.75 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,2,5,2],"range":[0,10],"tones":["second","second","second","main","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,11,12,13,14,15,16,17,18],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"5","tone":"main"},{"label":"Others","value":"3.25","tone":"second"},{"label":"Advantage","value":"+1.75","tone":"good"}]},{"caption":{"en":"Slogan E has 2. The others have 6, 3, 2, 5, mean 4.00. So E is at -2.00.","hi-Latn":"Slogan E ke 2 hain. Baaki ke 6, 3, 2, 5, mean 4.00. Isliye E -2.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,2,5,2],"range":[0,10],"tones":["second","second","second","second","main"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,11,12,13,14,15,16,17,18,19,20],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"2","tone":"main"},{"label":"Others","value":"4.00","tone":"second"},{"label":"Advantage","value":"-2.00","tone":"bad"}]},{"caption":{"en":"Slogans like A, D become more likely, the others less. The five advantages add up to 0.","hi-Latn":"A, D jaise slogans ke chance badhte hain, baaki ke ghatte hain. Paanchon advantages ka jod 0 hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,2,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,11,12,13,14,15,16,17,18,19,20],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Upwards","value":"2","tone":"good"},{"label":"Sum","value":"0"}]}]},{"frames":[{"caption":{"en":"Five slogans for one stall. Is a mark of 6 good? Only the others can tell.","hi-Latn":"Ek stall ke paanch slogans. Kya 6 marks achhe hain? Ye sirf baaki slogans bata sakte hain."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,5,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"-"},{"label":"Others","value":"-"},{"label":"Advantage","value":"-"}]},{"caption":{"en":"Slogan A has 6. The others have 3, 5, 5, 2, mean 3.75. So A is at +2.25.","hi-Latn":"Slogan A ke 6 hain. Baaki ke 3, 5, 5, 2, mean 3.75. Isliye A +2.25 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,5,5,2],"range":[0,10],"tones":["main","second","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,21,22],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"6","tone":"main"},{"label":"Others","value":"3.75","tone":"second"},{"label":"Advantage","value":"+2.25","tone":"good"}]},{"caption":{"en":"Slogan B has 3. The others have 6, 5, 5, 2, mean 4.50. So B is at -1.50.","hi-Latn":"Slogan B ke 3 hain. Baaki ke 6, 5, 5, 2, mean 4.50. Isliye B -1.50 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,5,5,2],"range":[0,10],"tones":["second","main","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,21,22,23,24],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"3","tone":"main"},{"label":"Others","value":"4.50","tone":"second"},{"label":"Advantage","value":"-1.50","tone":"bad"}]},{"caption":{"en":"Slogan C has 5. The others have 6, 3, 5, 2, mean 4.00. So C is at +1.00.","hi-Latn":"Slogan C ke 5 hain. Baaki ke 6, 3, 5, 2, mean 4.00. Isliye C +1.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,5,5,2],"range":[0,10],"tones":["second","second","main","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,21,22,23,24,25,26],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"5","tone":"main"},{"label":"Others","value":"4.00","tone":"second"},{"label":"Advantage","value":"+1.00","tone":"good"}]},{"caption":{"en":"Slogan D has 5. The others have 6, 3, 5, 2, mean 4.00. So D is at +1.00.","hi-Latn":"Slogan D ke 5 hain. Baaki ke 6, 3, 5, 2, mean 4.00. Isliye D +1.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,5,5,2],"range":[0,10],"tones":["second","second","second","main","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,21,22,23,24,25,26,27,28],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"5","tone":"main"},{"label":"Others","value":"4.00","tone":"second"},{"label":"Advantage","value":"+1.00","tone":"good"}]},{"caption":{"en":"Slogan E has 2. The others have 6, 3, 5, 5, mean 4.75. So E is at -2.75.","hi-Latn":"Slogan E ke 2 hain. Baaki ke 6, 3, 5, 5, mean 4.75. Isliye E -2.75 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,5,5,2],"range":[0,10],"tones":["second","second","second","second","main"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,21,22,23,24,25,26,27,28,29,30],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"2","tone":"main"},{"label":"Others","value":"4.75","tone":"second"},{"label":"Advantage","value":"-2.75","tone":"bad"}]},{"caption":{"en":"Slogans like A, C, D become more likely, the others less. The five advantages add up to 0.","hi-Latn":"A, C, D jaise slogans ke chance badhte hain, baaki ke ghatte hain. Paanchon advantages ka jod 0 hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,5,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,21,22,23,24,25,26,27,28,29,30],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Upwards","value":"3","tone":"good"},{"label":"Sum","value":"0"}]}]},{"frames":[{"caption":{"en":"Five slogans for one stall. Is a mark of 6 good? Only the others can tell.","hi-Latn":"Ek stall ke paanch slogans. Kya 6 marks achhe hain? Ye sirf baaki slogans bata sakte hain."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,8,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"-"},{"label":"Others","value":"-"},{"label":"Advantage","value":"-"}]},{"caption":{"en":"Slogan A has 6. The others have 3, 8, 5, 2, mean 4.50. So A is at +1.50.","hi-Latn":"Slogan A ke 6 hain. Baaki ke 3, 8, 5, 2, mean 4.50. Isliye A +1.50 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,8,5,2],"range":[0,10],"tones":["main","second","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,31,32],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"6","tone":"main"},{"label":"Others","value":"4.50","tone":"second"},{"label":"Advantage","value":"+1.50","tone":"good"}]},{"caption":{"en":"Slogan B has 3. The others have 6, 8, 5, 2, mean 5.25. So B is at -2.25.","hi-Latn":"Slogan B ke 3 hain. Baaki ke 6, 8, 5, 2, mean 5.25. Isliye B -2.25 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,8,5,2],"range":[0,10],"tones":["second","main","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,31,32,33,34],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"3","tone":"main"},{"label":"Others","value":"5.25","tone":"second"},{"label":"Advantage","value":"-2.25","tone":"bad"}]},{"caption":{"en":"Slogan C has 8. The others have 6, 3, 5, 2, mean 4.00. So C is at +4.00.","hi-Latn":"Slogan C ke 8 hain. Baaki ke 6, 3, 5, 2, mean 4.00. Isliye C +4.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,8,5,2],"range":[0,10],"tones":["second","second","main","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,31,32,33,34,35,36],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"8","tone":"main"},{"label":"Others","value":"4.00","tone":"second"},{"label":"Advantage","value":"+4.00","tone":"good"}]},{"caption":{"en":"Slogan D has 5. The others have 6, 3, 8, 2, mean 4.75. So D is at +0.25.","hi-Latn":"Slogan D ke 5 hain. Baaki ke 6, 3, 8, 2, mean 4.75. Isliye D +0.25 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,8,5,2],"range":[0,10],"tones":["second","second","second","main","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,31,32,33,34,35,36,37,38],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"5","tone":"main"},{"label":"Others","value":"4.75","tone":"second"},{"label":"Advantage","value":"+0.25","tone":"good"}]},{"caption":{"en":"Slogan E has 2. The others have 6, 3, 8, 5, mean 5.50. So E is at -3.50.","hi-Latn":"Slogan E ke 2 hain. Baaki ke 6, 3, 8, 5, mean 5.50. Isliye E -3.50 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,8,5,2],"range":[0,10],"tones":["second","second","second","second","main"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,31,32,33,34,35,36,37,38,39,40],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"2","tone":"main"},{"label":"Others","value":"5.50","tone":"second"},{"label":"Advantage","value":"-3.50","tone":"bad"}]},{"caption":{"en":"Slogans like A, C, D become more likely, the others less. The five advantages add up to 0.","hi-Latn":"A, C, D jaise slogans ke chance badhte hain, baaki ke ghatte hain. Paanchon advantages ka jod 0 hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,8,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,31,32,33,34,35,36,37,38,39,40],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Upwards","value":"3","tone":"good"},{"label":"Sum","value":"0"}]}]},{"frames":[{"caption":{"en":"Five slogans for one stall. Is a mark of 6 good? Only the others can tell.","hi-Latn":"Ek stall ke paanch slogans. Kya 6 marks achhe hain? Ye sirf baaki slogans bata sakte hain."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,10,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"-"},{"label":"Others","value":"-"},{"label":"Advantage","value":"-"}]},{"caption":{"en":"Slogan A has 6. The others have 3, 10, 5, 2, mean 5.00. So A is at +1.00.","hi-Latn":"Slogan A ke 6 hain. Baaki ke 3, 10, 5, 2, mean 5.00. Isliye A +1.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,10,5,2],"range":[0,10],"tones":["main","second","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,41,42],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"6","tone":"main"},{"label":"Others","value":"5.00","tone":"second"},{"label":"Advantage","value":"+1.00","tone":"good"}]},{"caption":{"en":"Slogan B has 3. The others have 6, 10, 5, 2, mean 5.75. So B is at -2.75.","hi-Latn":"Slogan B ke 3 hain. Baaki ke 6, 10, 5, 2, mean 5.75. Isliye B -2.75 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,10,5,2],"range":[0,10],"tones":["second","main","second","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,41,42,43,44],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"3","tone":"main"},{"label":"Others","value":"5.75","tone":"second"},{"label":"Advantage","value":"-2.75","tone":"bad"}]},{"caption":{"en":"Slogan C has 10. The others have 6, 3, 5, 2, mean 4.00. So C is at +6.00.","hi-Latn":"Slogan C ke 10 hain. Baaki ke 6, 3, 5, 2, mean 4.00. Isliye C +6.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,10,5,2],"range":[0,10],"tones":["second","second","main","second","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,41,42,43,44,45,46],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"10","tone":"main"},{"label":"Others","value":"4.00","tone":"second"},{"label":"Advantage","value":"+6.00","tone":"good"}]},{"caption":{"en":"Slogan D has 5. The others have 6, 3, 10, 2, mean 5.25. So D is at -0.25.","hi-Latn":"Slogan D ke 5 hain. Baaki ke 6, 3, 10, 2, mean 5.25. Isliye D -0.25 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,10,5,2],"range":[0,10],"tones":["second","second","second","main","second"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,41,42,43,44,45,46,47,48],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"5","tone":"main"},{"label":"Others","value":"5.25","tone":"second"},{"label":"Advantage","value":"-0.25","tone":"bad"}]},{"caption":{"en":"Slogan E has 2. The others have 6, 3, 10, 5, mean 6.00. So E is at -4.00.","hi-Latn":"Slogan E ke 2 hain. Baaki ke 6, 3, 10, 5, mean 6.00. Isliye E -4.00 par hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,10,5,2],"range":[0,10],"tones":["second","second","second","second","main"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,41,42,43,44,45,46,47,48,49,50],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Mark","value":"2","tone":"main"},{"label":"Others","value":"6.00","tone":"second"},{"label":"Advantage","value":"-4.00","tone":"bad"}]},{"caption":{"en":"Slogans like A, C become more likely, the others less. The five advantages add up to 0.","hi-Latn":"A, C jaise slogans ke chance badhte hain, baaki ke ghatte hain. Paanchon advantages ka jod 0 hai."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[6,3,10,5,2],"range":[0,10],"tones":["mute","mute","mute","mute","mute"],"title":{"en":"Marks from the children","hi-Latn":"Bachchon ke marks"}},{"type":"plot","x":[0.4,5.6],"y":[-8,8],"marks":[0,41,42,43,44,45,46,47,48,49,50],"xLabel":"slogan (1 = A ... 5 = E)","yLabel":"above / below","title":{"en":"Compared with the other four","hi-Latn":"Baaki chaar se tulna"}}],"readouts":[{"label":"Upwards","value":"2","tone":"good"},{"label":"Sum","value":"0"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the baseline in RLOO, and how do you get it without a double loop?",
+    "back": "For each answer, the mean reward of the other answers to the same prompt: (sum - r) / (n - 1). It never uses the answer's own reward, so the gradient stays unbiased. The advantage equals n / (n - 1) times (r - group mean)."
+  },
+  "related": [
+    "ml-quietest-baseline",
+    "ml-credit-only-for-later",
+    "ml-group-graded-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har slogan ko uski behnein naapti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `N T V` hai. Phir har slogan ki `T + 3` lines hain: `group reward`; uske `T` tokens; uski `T` mask values; aur `T` lines, har ek mein `V` scores.",
+      "output_format": "Har case ke liye: ek line mein loss, ek line mein `N` advantages, phir har slogan ki ek line jisme uske `T * V` gradient numbers hain, jagah ke baad jagah. Sab 6 decimals ke saath, aur `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, T`\n- `2 ≤ V ≤ 50`\n- `the sum of N * T * V over all cases ≤ 40000`\n- `0 ≤ group ≤ 1000000000`\n- `-100 ≤ reward ≤ 100`\n- `-1000 ≤ logits ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Jab har stall ka ek hi slogan ho, loss aur saare gradients 0 hain. Kisi slogan ki koi jagah na ginti ho, ye ho sakta hai; phir bhi wo stall ke mean aur n_g mein gina jaata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Tumhe baaki slogans ki list nahi chahiye. Poore stall ke sum mein se ek mark hata do to kya milta hai?",
+        "Stalls ko naye number 0, 1, 2 waghera do, unka kram kuch bhi ho. Phir ek hi baar mein har stall ka sum aur ginti mil jaati hai, aur inhi numbers se wo slogans tak wapas aate hain.",
+        "Log chance ke aage jo kuch hai use slogan ke ek weight mein jama karo: -A / (G * n). Ek jagah ke scores ka slope hai ye weight guna mask guna (token ka one-hot minus chances)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har slogan ke liye saare slogans mein ghoom kar uski behnein dhoondho, phir uski jagahon par ek ek score lekar kaam karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stalls ko number do, ek baar mein unke sum aur ginti nikaalo, baaki ke mean ke liye sum mein se slogan ka apna mark hatao, aur softmax ke slopes par har slogan ka ek weight lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stall 7 ke marks 3, 0, 0 hain. Pehla slogan baaki se 3 upar hai; baaki do mein se har ek 0 - 1.5 hai. Stall 2 ka ek hi slogan hai, wo chhoot jaata hai, isliye G = 1 aur har weight A / 3 hai."
+            },
+            {
+              "explanation": "Do stalls, har ek ke do slogans, isliye har weight A / 4 hai. Pehle slogan ki gini hui jagah ke chances 0.5, 0.25, 0.25 hain. Mask 0 wali jagah ka gradient 0 hai, aur stall 5 ke barabar marks kuch nahi sikhate."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek stall ke paanch slogans, marks bars mein. Ek ek karke har slogan baaki chaar ke mean se milaya jaata hai, aur teer dikhata hai ki wo kitna upar ya neeche hai. Control slogan C ke marks badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "RLOO mein baseline kya hai, aur double loop ke bina kaise milti hai?",
+        "back": "Har answer ke liye usi prompt ke baaki answers ka mean reward: (sum - r) / (n - 1). Isme answer ka apna reward nahi hota, isliye gradient unbiased rehta hai. Advantage n / (n - 1) guna (r - group mean) ke barabar hai."
+      }
+    }
+  }
+}

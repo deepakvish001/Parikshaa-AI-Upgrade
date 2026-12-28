@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-nudge-the-snack-odds",
+  "version": 1,
+  "title": "Nudge the odds of the next snack",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "policy-gradient",
+      "softmax"
+    ],
+    "patterns": [
+      "softmax-gradient",
+      "matrix-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own snack counter story, numbers and tests; the classic idea is the gradient of the log-probability of a linear softmax policy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Policy gradients",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `k` and `d`. Then come `k` lines with the `d` weights of a snack, and `n` lines, one a visitor: the `d` numbers seen, the snack suggested (counted from 0) and the points.",
+  "output_format": "For every case first a line with $J$, then `k` lines with the `d` numbers of the gradient, all with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, and the sum of n ≤ 10000`\n- `1 ≤ k ≤ 200, 1 ≤ d ≤ 8`\n- `-100 ≤ theta ≤ 100, -10 ≤ seen ≤ 10`\n- `-50 ≤ points ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "theta",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "seen",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "picks",
+      "type": "int",
+      "min": 0,
+      "max": 199
+    },
+    {
+      "name": "points",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one visitor, one snack and one number seen.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-the-raw-score.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the raw scores, which overflows to infinity for a score above 709 and turns the answer into nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-snack-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds the visitors' shares with grad[picks] +=, which keeps only one of the visitors who got the same snack."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-a-lost-chance.py"
+      },
+      "expect": "WA",
+      "why": "Takes the log of the finished chance with a tiny number added, so a very unlikely snack gets about -27 and not its true log."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n0 0\n0 0\n1 2 0 4\n3 0 1 2\n",
+          "expected": "-2.07944154\n-0.50000000 2.00000000\n0.50000000 -2.00000000\n",
+          "explanation": "Both chances are 0.5, so J = (4 + 2) · ln 0.5 / 2 = -2.0794. The first visitor pulls snack 0 by 4 · 0.5 · (1, 2) = (2, 4), the second pushes it by -2 · 0.5 · (3, 0) = (-3, 0). The mean of the two is (-0.5, 2), and snack 1 moves the other way."
+        },
+        {
+          "input": "1\n1 3 1\n2\n0\n1\n1 2 -3\n",
+          "expected": "4.22281789\n1.99572287\n0.27009172\n-2.26581459\n",
+          "explanation": "The chances are 0.6652, 0.0900 and 0.2447. Snack 2 was suggested and lost 3 points, so its weight goes down by 3 · (1 - 0.2447) = 2.2658, and the other two share the same amount upwards."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n3\n2 0 5\n",
+          "note": "one snack only: nothing can move"
+        },
+        {
+          "input": "1\n1 2 1\n1\n-1\n0.5 1 10\n",
+          "note": "one visitor, two snacks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2\n100 100\n-100 -100\n100 99\n10 10 1 50\n",
+          "note": "largest weights and numbers seen, the unlikely snack was suggested"
+        },
+        {
+          "input": "1\n2 2 1\n0.5\n-0.5\n1 0 0\n-1 1 0\n",
+          "note": "smallest shapes with zero points"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1\n100\n99.9\n99.8\n10 1 7\n9 2 -4\n",
+          "note": "scores above 709 but close to each other"
+        },
+        {
+          "input": "1\n2 2 2\n90 90\n90 89\n-10 -10 0 6\n10 10 1 6\n",
+          "note": "all scores far below zero in one row and far above in the other"
+        },
+        {
+          "input": "1\n4 3 2\n0.2 0.1\n0 -0.3\n0.5 0.5\n1 1 1 3\n2 0 1 5\n-1 2 1 -2\n0.5 0.5 1 8\n",
+          "note": "every visitor got the same snack"
+        },
+        {
+          "input": "1\n1 2 1\n50\n0\n2 1 1\n",
+          "note": "a chance that is far below the smallest shown number"
+        },
+        {
+          "input": "2\n2 4 3\n1 2 3\n4 5 6\n7 8 9\n1 1 1\n0 0 0 2 9\n0 0 0 2 -3\n1 3 2\n1 0\n0 1\n1 1\n1 -1 2 12\n",
+          "note": "nothing seen: only J counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          5,
+          5,
+          3,
+          "huge"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          3,
+          "far"
+        ],
+        [
+          15,
+          20,
+          6,
+          5,
+          2,
+          "flat"
+        ],
+        [
+          16,
+          40,
+          12,
+          6,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          200,
+          8,
+          "full"
+        ],
+        [
+          22,
+          5,
+          2000,
+          60,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          200,
+          8,
+          8,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          150,
+          5,
+          6,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one visitor and write the log of the chance as a difference: the score of the suggested snack minus the log of the sum. Now ask how it changes when one score moves a little.",
+    "For one visitor, the change per score is 1 for the suggested snack and 0 for the others, minus the chance of each snack. By the chain rule each score then hands its share on to the `d` weights, times what was seen.",
+    "Put these differences, times the points, in a table with a row a visitor and a column a snack. One matrix product with `seen` adds up all visitors. For large scores take the row's largest score away before `exp`, and keep the log chance as a score minus a log."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k d)",
+      "space": "O(k d)",
+      "summary": "Take the visitors one by one, work out all chances with plain sums and add this visitor's share to every weight."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k d)",
+      "space": "O(n k)",
+      "summary": "Build the table of points times (picked minus chance) for all visitors at once and multiply its transpose with what was seen."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars for the chances of four snacks, and below them the path of each chance over seven visitors. After each visitor the weights take a small step along the gradient. The control sets how many points a samosa brings.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"samosa","kind":"choice","label":{"en":"Points for a samosa","hi-Latn":"Samosa ke points"},"values":["-1","0.5","2"],"start":2}],"marks":[{"type":"dots","points":[[0,0.25]],"tone":"main"},{"type":"dots","points":[[0,0.25]],"tone":"second"},{"type":"dots","points":[[0,0.25]],"tone":"third"},{"type":"dots","points":[[0,0.25]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189]],"tone":"main"},{"type":"dots","points":[[1,0.2189]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433]],"tone":"second"},{"type":"dots","points":[[1,0.3433]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189]],"tone":"third"},{"type":"dots","points":[[1,0.2189]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189]],"tone":"mute"},{"type":"dots","points":[[1,0.2189]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1484]],"tone":"main"},{"type":"dots","points":[[2,0.1484]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3861]],"tone":"second"},{"type":"dots","points":[[2,0.3861]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328]],"tone":"third"},{"type":"dots","points":[[2,0.2328]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328]],"tone":"mute"},{"type":"dots","points":[[2,0.2328]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1484],[3,0.1524]],"tone":"main"},{"type":"dots","points":[[3,0.1524]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3861],[3,0.4411]],"tone":"second"},{"type":"dots","points":[[3,0.4411]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.1583]],"tone":"third"},{"type":"dots","points":[[3,0.1583]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.2482]],"tone":"mute"},{"type":"dots","points":[[3,0.2482]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1484],[3,0.1524],[4,0.09551]],"tone":"main"},{"type":"dots","points":[[4,0.09551]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3861],[3,0.4411],[4,0.4938]],"tone":"second"},{"type":"dots","points":[[4,0.4938]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.1583],[4,0.156]],"tone":"third"},{"type":"dots","points":[[4,0.156]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.2482],[4,0.2547]],"tone":"mute"},{"type":"dots","points":[[4,0.2547]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1484],[3,0.1524],[4,0.09551],[5,0.09469]],"tone":"main"},{"type":"dots","points":[[5,0.09469]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3861],[3,0.4411],[4,0.4938],[5,0.4476]],"tone":"second"},{"type":"dots","points":[[5,0.4476]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.1583],[4,0.156],[5,0.1526]],"tone":"third"},{"type":"dots","points":[[5,0.1526]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.2482],[4,0.2547],[5,0.3052]],"tone":"mute"},{"type":"dots","points":[[5,0.3052]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1484],[3,0.1524],[4,0.09551],[5,0.09469],[6,0.08978]],"tone":"main"},{"type":"dots","points":[[6,0.08978]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3861],[3,0.4411],[4,0.4938],[5,0.4476],[6,0.4974]],"tone":"second"},{"type":"dots","points":[[6,0.4974]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.1583],[4,0.156],[5,0.1526],[6,0.09468]],"tone":"third"},{"type":"dots","points":[[6,0.09468]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.2482],[4,0.2547],[5,0.3052],[6,0.3181]],"tone":"mute"},{"type":"dots","points":[[6,0.3181]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1484],[3,0.1524],[4,0.09551],[5,0.09469],[6,0.08978],[7,0.05194]],"tone":"main"},{"type":"dots","points":[[7,0.05194]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3861],[3,0.4411],[4,0.4938],[5,0.4476],[6,0.4974],[7,0.5422]],"tone":"second"},{"type":"dots","points":[[7,0.5422]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.1583],[4,0.156],[5,0.1526],[6,0.09468],[7,0.08608]],"tone":"third"},{"type":"dots","points":[[7,0.08608]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2328],[3,0.2482],[4,0.2547],[5,0.3052],[6,0.3181],[7,0.3198]],"tone":"mute"},{"type":"dots","points":[[7,0.3198]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2621]],"tone":"main"},{"type":"dots","points":[[2,0.2621]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3192]],"tone":"second"},{"type":"dots","points":[[2,0.3192]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093]],"tone":"third"},{"type":"dots","points":[[2,0.2093]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093]],"tone":"mute"},{"type":"dots","points":[[2,0.2093]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2621],[3,0.2836]],"tone":"main"},{"type":"dots","points":[[3,0.2836]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3192],[3,0.3543]],"tone":"second"},{"type":"dots","points":[[3,0.3543]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.141]],"tone":"third"},{"type":"dots","points":[[3,0.141]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.2211]],"tone":"mute"},{"type":"dots","points":[[3,0.2211]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2621],[3,0.2836],[4,0.3308]],"tone":"main"},{"type":"dots","points":[[4,0.3308]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3192],[3,0.3543],[4,0.3248]],"tone":"second"},{"type":"dots","points":[[4,0.3248]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.141],[4,0.1356]],"tone":"third"},{"type":"dots","points":[[4,0.1356]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.2211],[4,0.2089]],"tone":"mute"},{"type":"dots","points":[[4,0.2089]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2621],[3,0.2836],[4,0.3308],[5,0.3101]],"tone":"main"},{"type":"dots","points":[[5,0.3101]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3192],[3,0.3543],[4,0.3248],[5,0.3049]],"tone":"second"},{"type":"dots","points":[[5,0.3049]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.141],[4,0.1356],[5,0.1329]],"tone":"third"},{"type":"dots","points":[[5,0.1329]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.2211],[4,0.2089],[5,0.2521]],"tone":"mute"},{"type":"dots","points":[[5,0.2521]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2621],[3,0.2836],[4,0.3308],[5,0.3101],[6,0.3306]],"tone":"main"},{"type":"dots","points":[[6,0.3306]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3192],[3,0.3543],[4,0.3248],[5,0.3049],[6,0.3243]],"tone":"second"},{"type":"dots","points":[[6,0.3243]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.141],[4,0.1356],[5,0.1329],[6,0.08337]],"tone":"third"},{"type":"dots","points":[[6,0.08337]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.2211],[4,0.2089],[5,0.2521],[6,0.2618]],"tone":"mute"},{"type":"dots","points":[[6,0.2618]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2621],[3,0.2836],[4,0.3308],[5,0.3101],[6,0.3306],[7,0.3789]],"tone":"main"},{"type":"dots","points":[[7,0.3789]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.3192],[3,0.3543],[4,0.3248],[5,0.3049],[6,0.3243],[7,0.2972]],"tone":"second"},{"type":"dots","points":[[7,0.2972]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.141],[4,0.1356],[5,0.1329],[6,0.08337],[7,0.08066]],"tone":"third"},{"type":"dots","points":[[7,0.08066]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.2093],[3,0.2211],[4,0.2089],[5,0.2521],[6,0.2618],[7,0.2433]],"tone":"mute"},{"type":"dots","points":[[7,0.2433]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.4196]],"tone":"main"},{"type":"dots","points":[[2,0.4196]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.2392]],"tone":"second"},{"type":"dots","points":[[2,0.2392]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706]],"tone":"third"},{"type":"dots","points":[[2,0.1706]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706]],"tone":"mute"},{"type":"dots","points":[[2,0.1706]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.4196],[3,0.4715]],"tone":"main"},{"type":"dots","points":[[3,0.4715]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.2392],[3,0.2478]],"tone":"second"},{"type":"dots","points":[[3,0.2478]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1093]],"tone":"third"},{"type":"dots","points":[[3,0.1093]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1714]],"tone":"mute"},{"type":"dots","points":[[3,0.1714]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.4196],[3,0.4715],[4,0.6307]],"tone":"main"},{"type":"dots","points":[[4,0.6307]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.2392],[3,0.2478],[4,0.1648]],"tone":"second"},{"type":"dots","points":[[4,0.1648]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1093],[4,0.08234]],"tone":"third"},{"type":"dots","points":[[4,0.08234]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1714],[4,0.1221]],"tone":"mute"},{"type":"dots","points":[[4,0.1221]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.4196],[3,0.4715],[4,0.6307],[5,0.5849]],"tone":"main"},{"type":"dots","points":[[5,0.5849]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.2392],[3,0.2478],[4,0.1648],[5,0.1698]],"tone":"second"},{"type":"dots","points":[[5,0.1698]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1093],[4,0.08234],[5,0.08638]],"tone":"third"},{"type":"dots","points":[[5,0.08638]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1714],[4,0.1221],[5,0.159]],"tone":"mute"},{"type":"dots","points":[[5,0.159]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.4196],[3,0.4715],[4,0.6307],[5,0.5849],[6,0.6491]],"tone":"main"},{"type":"dots","points":[[6,0.6491]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.2392],[3,0.2478],[4,0.1648],[5,0.1698],[6,0.1563]],"tone":"second"},{"type":"dots","points":[[6,0.1563]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1093],[4,0.08234],[5,0.08638],[6,0.04885]],"tone":"third"},{"type":"dots","points":[[6,0.04885]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1714],[4,0.1221],[5,0.159],[6,0.1457]],"tone":"mute"},{"type":"dots","points":[[6,0.1457]],"tone":"mute"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.4196],[3,0.4715],[4,0.6307],[5,0.5849],[6,0.6491],[7,0.7415]],"tone":"main"},{"type":"dots","points":[[7,0.7415]],"tone":"main"},{"type":"line","points":[[0,0.25],[1,0.3433],[2,0.2392],[3,0.2478],[4,0.1648],[5,0.1698],[6,0.1563],[7,0.1131]],"tone":"second"},{"type":"dots","points":[[7,0.1131]],"tone":"second"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1093],[4,0.08234],[5,0.08638],[6,0.04885],[7,0.03894]],"tone":"third"},{"type":"dots","points":[[7,0.03894]],"tone":"third"},{"type":"line","points":[[0,0.25],[1,0.2189],[2,0.1706],[3,0.1714],[4,0.1221],[5,0.159],[6,0.1457],[7,0.1064]],"tone":"mute"},{"type":"dots","points":[[7,0.1064]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Before the first visitor all four snacks have the same chance, 0.25.","hi-Latn":"Pehle visitor se pehle chaaron snacks ka chance barabar hai, 0.25."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[0,1,2,3],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.25","tone":"main"},{"label":"Bhel","value":"0.25","tone":"second"},{"label":"Jalebi","value":"0.25","tone":"third"},{"label":"Corn","value":"0.25","tone":"mute"}]},{"caption":{"en":"Visitor 1 got Bhel: +1 points. Its chance goes up from 0.25 to 0.34; the others make room.","hi-Latn":"Visitor 1 ko Bhel mila: +1 points. Uska chance 0.25 se 0.34 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.2189,0.3433,0.2189,0.2189],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[4,5,6,7,8,9,10,11],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.22","tone":"main"},{"label":"Bhel","value":"0.34","tone":"second"},{"label":"Jalebi","value":"0.22","tone":"third"},{"label":"Corn","value":"0.22","tone":"mute"}]},{"caption":{"en":"Visitor 2 got Samosa: -1 points. Its chance goes down from 0.22 to 0.15; the others gain a little.","hi-Latn":"Visitor 2 ko Samosa mila: -1 points. Uska chance 0.22 se 0.15 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.1484,0.3861,0.2328,0.2328],"range":[0,1],"tones":["bad","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[12,13,14,15,16,17,18,19],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.15","tone":"main"},{"label":"Bhel","value":"0.39","tone":"second"},{"label":"Jalebi","value":"0.23","tone":"third"},{"label":"Corn","value":"0.23","tone":"mute"}]},{"caption":{"en":"Visitor 3 got Jalebi: -1 points. Its chance goes down from 0.23 to 0.16; the others gain a little.","hi-Latn":"Visitor 3 ko Jalebi mila: -1 points. Uska chance 0.23 se 0.16 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.1524,0.4411,0.1583,0.2482],"range":[0,1],"tones":["mute","mute","bad","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[20,21,22,23,24,25,26,27],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.15","tone":"main"},{"label":"Bhel","value":"0.44","tone":"second"},{"label":"Jalebi","value":"0.16","tone":"third"},{"label":"Corn","value":"0.25","tone":"mute"}]},{"caption":{"en":"Visitor 4 got Samosa: -1 points. Its chance goes down from 0.15 to 0.10; the others gain a little.","hi-Latn":"Visitor 4 ko Samosa mila: -1 points. Uska chance 0.15 se 0.10 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.09551,0.4938,0.156,0.2547],"range":[0,1],"tones":["bad","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[28,29,30,31,32,33,34,35],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.10","tone":"main"},{"label":"Bhel","value":"0.49","tone":"second"},{"label":"Jalebi","value":"0.16","tone":"third"},{"label":"Corn","value":"0.25","tone":"mute"}]},{"caption":{"en":"Visitor 5 got Corn: +0.5 points. Its chance goes up from 0.25 to 0.31; the others make room.","hi-Latn":"Visitor 5 ko Corn mila: +0.5 points. Uska chance 0.25 se 0.31 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.09469,0.4476,0.1526,0.3052],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[36,37,38,39,40,41,42,43],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.09","tone":"main"},{"label":"Bhel","value":"0.45","tone":"second"},{"label":"Jalebi","value":"0.15","tone":"third"},{"label":"Corn","value":"0.31","tone":"mute"}]},{"caption":{"en":"Visitor 6 got Jalebi: -1 points. Its chance goes down from 0.15 to 0.09; the others gain a little.","hi-Latn":"Visitor 6 ko Jalebi mila: -1 points. Uska chance 0.15 se 0.09 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.08978,0.4974,0.09468,0.3181],"range":[0,1],"tones":["mute","mute","bad","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[44,45,46,47,48,49,50,51],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.09","tone":"main"},{"label":"Bhel","value":"0.50","tone":"second"},{"label":"Jalebi","value":"0.09","tone":"third"},{"label":"Corn","value":"0.32","tone":"mute"}]},{"caption":{"en":"Visitor 7 got Samosa: -1 points. Its chance goes down from 0.09 to 0.05; the others gain a little.","hi-Latn":"Visitor 7 ko Samosa mila: -1 points. Uska chance 0.09 se 0.05 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.05194,0.5422,0.08608,0.3198],"range":[0,1],"tones":["bad","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[52,53,54,55,56,57,58,59],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.05","tone":"main"},{"label":"Bhel","value":"0.54","tone":"second"},{"label":"Jalebi","value":"0.09","tone":"third"},{"label":"Corn","value":"0.32","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Before the first visitor all four snacks have the same chance, 0.25.","hi-Latn":"Pehle visitor se pehle chaaron snacks ka chance barabar hai, 0.25."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[0,1,2,3],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.25","tone":"main"},{"label":"Bhel","value":"0.25","tone":"second"},{"label":"Jalebi","value":"0.25","tone":"third"},{"label":"Corn","value":"0.25","tone":"mute"}]},{"caption":{"en":"Visitor 1 got Bhel: +1 points. Its chance goes up from 0.25 to 0.34; the others make room.","hi-Latn":"Visitor 1 ko Bhel mila: +1 points. Uska chance 0.25 se 0.34 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.2189,0.3433,0.2189,0.2189],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[4,5,6,7,8,9,10,11],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.22","tone":"main"},{"label":"Bhel","value":"0.34","tone":"second"},{"label":"Jalebi","value":"0.22","tone":"third"},{"label":"Corn","value":"0.22","tone":"mute"}]},{"caption":{"en":"Visitor 2 got Samosa: +0.5 points. Its chance goes up from 0.22 to 0.26; the others make room.","hi-Latn":"Visitor 2 ko Samosa mila: +0.5 points. Uska chance 0.22 se 0.26 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.2621,0.3192,0.2093,0.2093],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[60,61,62,63,64,65,66,67],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.26","tone":"main"},{"label":"Bhel","value":"0.32","tone":"second"},{"label":"Jalebi","value":"0.21","tone":"third"},{"label":"Corn","value":"0.21","tone":"mute"}]},{"caption":{"en":"Visitor 3 got Jalebi: -1 points. Its chance goes down from 0.21 to 0.14; the others gain a little.","hi-Latn":"Visitor 3 ko Jalebi mila: -1 points. Uska chance 0.21 se 0.14 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.2836,0.3543,0.141,0.2211],"range":[0,1],"tones":["mute","mute","bad","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[68,69,70,71,72,73,74,75],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.28","tone":"main"},{"label":"Bhel","value":"0.35","tone":"second"},{"label":"Jalebi","value":"0.14","tone":"third"},{"label":"Corn","value":"0.22","tone":"mute"}]},{"caption":{"en":"Visitor 4 got Samosa: +0.5 points. Its chance goes up from 0.28 to 0.33; the others make room.","hi-Latn":"Visitor 4 ko Samosa mila: +0.5 points. Uska chance 0.28 se 0.33 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.3308,0.3248,0.1356,0.2089],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[76,77,78,79,80,81,82,83],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.33","tone":"main"},{"label":"Bhel","value":"0.32","tone":"second"},{"label":"Jalebi","value":"0.14","tone":"third"},{"label":"Corn","value":"0.21","tone":"mute"}]},{"caption":{"en":"Visitor 5 got Corn: +0.5 points. Its chance goes up from 0.21 to 0.25; the others make room.","hi-Latn":"Visitor 5 ko Corn mila: +0.5 points. Uska chance 0.21 se 0.25 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.3101,0.3049,0.1329,0.2521],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[84,85,86,87,88,89,90,91],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.31","tone":"main"},{"label":"Bhel","value":"0.30","tone":"second"},{"label":"Jalebi","value":"0.13","tone":"third"},{"label":"Corn","value":"0.25","tone":"mute"}]},{"caption":{"en":"Visitor 6 got Jalebi: -1 points. Its chance goes down from 0.13 to 0.08; the others gain a little.","hi-Latn":"Visitor 6 ko Jalebi mila: -1 points. Uska chance 0.13 se 0.08 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.3306,0.3243,0.08337,0.2618],"range":[0,1],"tones":["mute","mute","bad","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[92,93,94,95,96,97,98,99],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.33","tone":"main"},{"label":"Bhel","value":"0.32","tone":"second"},{"label":"Jalebi","value":"0.08","tone":"third"},{"label":"Corn","value":"0.26","tone":"mute"}]},{"caption":{"en":"Visitor 7 got Samosa: +0.5 points. Its chance goes up from 0.33 to 0.38; the others make room.","hi-Latn":"Visitor 7 ko Samosa mila: +0.5 points. Uska chance 0.33 se 0.38 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.3789,0.2972,0.08066,0.2433],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[100,101,102,103,104,105,106,107],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.38","tone":"main"},{"label":"Bhel","value":"0.30","tone":"second"},{"label":"Jalebi","value":"0.08","tone":"third"},{"label":"Corn","value":"0.24","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Before the first visitor all four snacks have the same chance, 0.25.","hi-Latn":"Pehle visitor se pehle chaaron snacks ka chance barabar hai, 0.25."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.25,0.25,0.25,0.25],"range":[0,1],"tones":["mute","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[0,1,2,3],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.25","tone":"main"},{"label":"Bhel","value":"0.25","tone":"second"},{"label":"Jalebi","value":"0.25","tone":"third"},{"label":"Corn","value":"0.25","tone":"mute"}]},{"caption":{"en":"Visitor 1 got Bhel: +1 points. Its chance goes up from 0.25 to 0.34; the others make room.","hi-Latn":"Visitor 1 ko Bhel mila: +1 points. Uska chance 0.25 se 0.34 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.2189,0.3433,0.2189,0.2189],"range":[0,1],"tones":["mute","good","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[4,5,6,7,8,9,10,11],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.22","tone":"main"},{"label":"Bhel","value":"0.34","tone":"second"},{"label":"Jalebi","value":"0.22","tone":"third"},{"label":"Corn","value":"0.22","tone":"mute"}]},{"caption":{"en":"Visitor 2 got Samosa: +2 points. Its chance goes up from 0.22 to 0.42; the others make room.","hi-Latn":"Visitor 2 ko Samosa mila: +2 points. Uska chance 0.22 se 0.42 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.4196,0.2392,0.1706,0.1706],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[108,109,110,111,112,113,114,115],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.42","tone":"main"},{"label":"Bhel","value":"0.24","tone":"second"},{"label":"Jalebi","value":"0.17","tone":"third"},{"label":"Corn","value":"0.17","tone":"mute"}]},{"caption":{"en":"Visitor 3 got Jalebi: -1 points. Its chance goes down from 0.17 to 0.11; the others gain a little.","hi-Latn":"Visitor 3 ko Jalebi mila: -1 points. Uska chance 0.17 se 0.11 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.4715,0.2478,0.1093,0.1714],"range":[0,1],"tones":["mute","mute","bad","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[116,117,118,119,120,121,122,123],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.47","tone":"main"},{"label":"Bhel","value":"0.25","tone":"second"},{"label":"Jalebi","value":"0.11","tone":"third"},{"label":"Corn","value":"0.17","tone":"mute"}]},{"caption":{"en":"Visitor 4 got Samosa: +2 points. Its chance goes up from 0.47 to 0.63; the others make room.","hi-Latn":"Visitor 4 ko Samosa mila: +2 points. Uska chance 0.47 se 0.63 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.6307,0.1648,0.08234,0.1221],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[124,125,126,127,128,129,130,131],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.63","tone":"main"},{"label":"Bhel","value":"0.16","tone":"second"},{"label":"Jalebi","value":"0.08","tone":"third"},{"label":"Corn","value":"0.12","tone":"mute"}]},{"caption":{"en":"Visitor 5 got Corn: +0.5 points. Its chance goes up from 0.12 to 0.16; the others make room.","hi-Latn":"Visitor 5 ko Corn mila: +0.5 points. Uska chance 0.12 se 0.16 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.5849,0.1698,0.08638,0.159],"range":[0,1],"tones":["mute","mute","mute","good"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[132,133,134,135,136,137,138,139],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.58","tone":"main"},{"label":"Bhel","value":"0.17","tone":"second"},{"label":"Jalebi","value":"0.09","tone":"third"},{"label":"Corn","value":"0.16","tone":"mute"}]},{"caption":{"en":"Visitor 6 got Jalebi: -1 points. Its chance goes down from 0.09 to 0.05; the others gain a little.","hi-Latn":"Visitor 6 ko Jalebi mila: -1 points. Uska chance 0.09 se 0.05 gira; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.6491,0.1563,0.04885,0.1457],"range":[0,1],"tones":["mute","mute","bad","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[140,141,142,143,144,145,146,147],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.65","tone":"main"},{"label":"Bhel","value":"0.16","tone":"second"},{"label":"Jalebi","value":"0.05","tone":"third"},{"label":"Corn","value":"0.15","tone":"mute"}]},{"caption":{"en":"Visitor 7 got Samosa: +2 points. Its chance goes up from 0.65 to 0.74; the others make room.","hi-Latn":"Visitor 7 ko Samosa mila: +2 points. Uska chance 0.65 se 0.74 chadha; baaki usi hisaab se hilte hain."},"panels":[{"type":"bars","names":["Samosa","Bhel","Jalebi","Corn"],"values":[0.7415,0.1131,0.03894,0.1064],"range":[0,1],"tones":["good","mute","mute","mute"],"title":{"en":"Chance of each snack","hi-Latn":"Har snack ka chance"}},{"type":"plot","x":[0,7.5],"y":[0,1],"marks":[148,149,150,151,152,153,154,155],"xLabel":"visitors","yLabel":"chance","title":{"en":"The path so far, visitor by visitor","hi-Latn":"Ab tak ka raasta, visitor ek ek karke"}}],"readouts":[{"label":"Samosa","value":"0.74","tone":"main"},{"label":"Bhel","value":"0.11","tone":"second"},{"label":"Jalebi","value":"0.04","tone":"third"},{"label":"Corn","value":"0.11","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the gradient of the log-probability of the chosen action with respect to the scores of a softmax policy?",
+    "back": "One for the chosen action and zero for the rest, minus the probabilities. It sums to zero. Times the return and the features it gives the policy gradient of the weights."
+  },
+  "related": [
+    "ml-credit-only-for-later",
+    "ml-quietest-baseline",
+    "ml-keep-options-open"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agle snack ke odds ko halka dhakka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `k` aur `d` se shuru hota hai. Phir `k` lines mein ek ek snack ki `d` weights, aur `n` lines, har visitor ki ek: dekhe gaye `d` numbers, suggest kiya snack (ginti 0 se) aur points.",
+      "output_format": "Har case ke liye pehle ek line mein $J$, phir `k` lines mein gradient ke `d` numbers, sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 10000, and the sum of n ≤ 10000`\n- `1 ≤ k ≤ 200, 1 ≤ d ≤ 8`\n- `-100 ≤ theta ≤ 100, -10 ≤ seen ≤ 10`\n- `-50 ≤ points ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek visitor, ek snack aur ek dekha hua number hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek visitor lo aur chance ke log ko antar ki tarah likho: suggest kiye snack ka score minus sum ka log. Ab socho ki ek score thoda hile to ye kitna badalta hai.",
+        "Ek visitor ke liye har score ka badlaav suggest kiye snack par 1 aur baaki par 0 hai, minus us snack ka chance. Chain rule se har score apna hissa `d` weights ko deta hai, dekhe gaye numbers se guna karke.",
+        "In antaron ko points se guna karke ek table mein rakho, har visitor ki row aur har snack ka column. `seen` ke saath ek matrix product saare visitors jod deta hai. Bade scores ke liye `exp` se pehle row ka sabse bada score ghatao, aur log chance ko score minus log hi rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Visitors ko ek ek karke lo, saare chances seedhe sum se nikalo aur har weight mein is visitor ka hissa jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare visitors ke liye ek saath points guna (chuna hua minus chance) ki table banao aur uske transpose ko dekhe gaye numbers se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono chances 0.5 hain, isliye J = (4 + 2) · ln 0.5 / 2 = -2.0794. Pehla visitor snack 0 ko 4 · 0.5 · (1, 2) = (2, 4) se kheenchta hai, doosra use -2 · 0.5 · (3, 0) = (-3, 0) se dhakelta hai. Dono ka mean (-0.5, 2) hai, aur snack 1 ulti taraf jaata hai."
+            },
+            {
+              "explanation": "Chances 0.6652, 0.0900 aur 0.2447 hain. Snack 2 suggest hua aur 3 points gaye, isliye uska weight 3 · (1 - 0.2447) = 2.2658 neeche jaata hai, aur baaki dono utna hi upar baant lete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar snacks ke chances ke bars, aur neeche saat visitors tak har chance ka raasta. Har visitor ke baad weights gradient ki taraf chhota kadam lete hain. Control batata hai ki samosa kitne points laata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Softmax policy mein chune hue action ki log-probability ka scores ke hisaab se gradient kya hai?",
+        "back": "Chune hue action par 1 aur baaki par 0, minus probabilities. Iska sum zero hota hai. Return aur features se guna karo to weights ka policy gradient milta hai."
+      }
+    }
+  }
+}

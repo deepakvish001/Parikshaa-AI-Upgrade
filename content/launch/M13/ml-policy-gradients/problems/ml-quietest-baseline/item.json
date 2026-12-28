@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-quietest-baseline",
+  "version": 1,
+  "title": "The par score that calms the learner",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "baseline",
+      "variance",
+      "policy-gradient"
+    ],
+    "patterns": [
+      "weighted-least-squares",
+      "softmax-gradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own ring toss story, numbers and tests; the classic idea is the constant baseline of least variance for the score-function gradient.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Policy gradients",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `m` and `k`. Then come one line with the `m` shares, `m` lines with the `k` scores of a mark, and `m` lines with the `k` points of a mark.",
+  "output_format": "For every case one line: the best par score, $V(0)$ and $V$ at the best par score, with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 2000, 1 ≤ k ≤ 50, and the sum of m · k ≤ 60000`\n- `0 ≤ share ≤ 1; the shares of a case add up to 1`\n- `-4 ≤ scores ≤ 4`\n- `-20 ≤ points ≤ 20`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50,
+      "note": "the sum of m times k over all cases is at most 60000"
+    },
+    {
+      "name": "share",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "scores",
+      "type": "float",
+      "min": -4,
+      "max": 4
+    },
+    {
+      "name": "points",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If k is 1 the answer is 0 for all three numbers.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-of-each-mark-then-mean.py"
+      },
+      "expect": "WA",
+      "why": "Finds the best par score of every mark on its own and takes their mean by share; the marks with large lessons must count more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-shares-in-the-best.py"
+      },
+      "expect": "WA",
+      "why": "Weighs all marks alike when it looks for the par score, though some marks hardly ever come."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-care-for-a-single-throw.py"
+      },
+      "expect": "WA",
+      "why": "With one throw every lesson is zero, and the mean of the weights divides 0 by 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2\n1\n0 0\n10 4\n",
+          "expected": "7.00000000 24.50000000 0.00000000\n",
+          "explanation": "Both throws have the chance 0.5. Without a par score the lessons are (5, -5) and (-2, 2) with the mean (1.5, -1.5): V = 0.5 · 50 + 0.5 · 8 - 4.5 = 24.5. With par 7 both lessons are (1.5, -1.5), so nothing jumps."
+        },
+        {
+          "input": "1\n2 3\n0.5 0.5\n1 0 0\n1 0 0\n6 2 1\n0 3 8\n",
+          "expected": "3.36573964 9.76762673 3.21708309\n",
+          "explanation": "Both marks have the chances 0.5761, 0.2119 and 0.2119. The first throw comes often, but its lesson is small: it weighs 0.1553 and each of the others 0.2115. The column means of the points are 3, 2.5 and 4.5, so the par score is (0.1553 · 3 + 0.2115 · 7) / 0.5783 = 3.3657. It takes V from 9.7676 to 3.2171."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n2\n9\n",
+          "note": "one mark, one throw"
+        },
+        {
+          "input": "1\n3 1\n0.2 0.3 0.5\n1\n-1\n0\n5\n6\n-7\n",
+          "note": "one throw but three marks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n0.25 0.75\n4 -4\n-4 4\n20 -20\n-20 20\n",
+          "note": "largest points and scores"
+        },
+        {
+          "input": "1\n2 3\n1 0\n0 1 2\n4 -4 0\n3 5 1\n20 -20 20\n",
+          "note": "a mark that never comes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n0.4 0.6\n0 1 -1\n2 0 0\n7 7 7\n7 7 7\n",
+          "note": "all points equal: the par score is that number and nothing jumps"
+        },
+        {
+          "input": "1\n1 3\n1\n2 0 -1\n1 5 9\n",
+          "note": "unequal chances: the mean of the points is not the answer"
+        },
+        {
+          "input": "1\n2 2\n0.5 0.5\n0 0\n4 -4\n2 4\n-10 -12\n",
+          "note": "one calm mark and one that is nearly sure, with other points"
+        },
+        {
+          "input": "1\n2 2\n0.95 0.05\n0 0.5\n0.5 0\n1 2\n20 18\n",
+          "note": "a rare mark with large points"
+        },
+        {
+          "input": "1\n3 2\n0.2 0.3 0.5\n0 0\n1 0\n0 2\n-1 -2\n-3 -4\n-5 -9\n",
+          "note": "all points below zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          4,
+          5,
+          "sharp"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          "rare"
+        ],
+        [
+          15,
+          40,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          8,
+          6,
+          "sharp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          50,
+          "full"
+        ],
+        [
+          22,
+          2,
+          2000,
+          15,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          60,
+          10,
+          "rare"
+        ],
+        [
+          32,
+          50,
+          40,
+          20,
+          "sharp"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only the row of the mark that came is not zero in a lesson. What is that row when throw `a` was picked, and what is the sum of its squares without the points?",
+    "The mean lesson does not depend on `b`, so only the mean of $(r - b)^2$ times that sum of squares, call it `q`, matters. In `b` this is a parabola.",
+    "Its lowest point is the mean of `r · q` divided by the mean of `q`, both over all marks together. For the last part of $V$ square the mean lesson of each mark, and remember that its share is inside the square."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m k^2)",
+      "space": "O(m k)",
+      "summary": "Build the lesson of every mark and throw entry by entry, get V at three par scores and find the lowest point of the parabola through them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m k)",
+      "space": "O(m k)",
+      "summary": "The squared size of a lesson has a closed form in the chances; the best par score is the mean of the points weighed by it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three arrows: the lesson of each of three throws, with a cross at their mean. Below, the curve of the jumpiness over the par score. Play moves the par score; the arrows open and close while the cross stays.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"habit","kind":"choice","label":{"en":"What the robot throws","hi-Latn":"Robot ke throws"},"values":["mixed","mostly Near","mostly Far"],"start":1}],"marks":[{"type":"arrows","pairs":[[0,0,8.1,-7.532e-17]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-3,4.33]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.2,-1.732]],"tone":"third"},{"type":"dots","points":[[1.98,0.7794]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0,20.92],[0.4,18.22],[0.8,15.74],[1.2,13.47],[1.6,11.41],[2,9.563],[2.4,7.927],[2.8,6.501],[3.2,5.287],[3.6,4.283],[4,3.491],[4.4,2.911],[4.8,2.541],[5.2,2.383],[5.6,2.435],[6,2.699],[6.4,3.175],[6.8,3.861],[7.2,4.759],[7.6,5.867],[8,7.187],[8.4,8.719],[8.8,10.46],[9.2,12.41],[9.6,14.58],[10,16.96]],"tone":"mute"},{"type":"segments","pairs":[[0,0,0,20.92]],"tone":"main"},{"type":"dots","points":[[0,20.92]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,7.2,1.19e-17]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.4,3.464]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.6,-0.866]],"tone":"third"},{"type":"segments","pairs":[[1,0,1,14.58]],"tone":"main"},{"type":"dots","points":[[1,14.58]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,6.3,9.912e-17]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.8,2.598]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0,0]],"tone":"third"},{"type":"segments","pairs":[[2,0,2,9.563]],"tone":"main"},{"type":"dots","points":[[2,9.563]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,5.4,2.38e-17]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.2,1.732]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.6,0.866]],"tone":"third"},{"type":"segments","pairs":[[3,0,3,5.867]],"tone":"main"},{"type":"dots","points":[[3,5.867]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,4.5,-1.11e-16]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.6,0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.2,1.732]],"tone":"third"},{"type":"segments","pairs":[[4,0,4,3.491]],"tone":"main"},{"type":"dots","points":[[4,3.491]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.7,1.19e-17]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.6,-0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,2.4,3.464]],"tone":"third"},{"type":"segments","pairs":[[6,0,6,2.699]],"tone":"main"},{"type":"dots","points":[[6,2.699]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.8,2.975e-18]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.2,-1.732]],"tone":"second"},{"type":"arrows","pairs":[[0,0,3,4.33]],"tone":"third"},{"type":"segments","pairs":[[7,0,7,4.283]],"tone":"main"},{"type":"dots","points":[[7,4.283]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.9,1.487e-18]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.8,-2.598]],"tone":"second"},{"type":"arrows","pairs":[[0,0,3.6,5.196]],"tone":"third"},{"type":"segments","pairs":[[8,0,8,7.187]],"tone":"main"},{"type":"dots","points":[[8,7.187]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0,0]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.4,-3.464]],"tone":"second"},{"type":"arrows","pairs":[[0,0,4.2,6.062]],"tone":"third"},{"type":"segments","pairs":[[9,0,9,11.41]],"tone":"main"},{"type":"dots","points":[[9,11.41]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,3.33,-4.64e-17]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.18,-0.2598]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.98,2.858]],"tone":"third"},{"type":"segments","pairs":[[5.3,0,5.3,23.01]],"tone":"good","dashed":true},{"type":"dots","points":[[5.3,2.376]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,4.05,-0.7794]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-5.25,3.897]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-2.1,-1.905]],"tone":"third"},{"type":"dots","points":[[1.575,0.0433]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0,12.52],[0.4,10.76],[0.8,9.149],[1.2,7.685],[1.6,6.369],[2,5.199],[2.4,4.177],[2.8,3.301],[3.2,2.573],[3.6,1.993],[4,1.559],[4.4,1.273],[4.8,1.133],[5.2,1.141],[5.6,1.297],[6,1.599],[6.4,2.049],[6.8,2.645],[7.2,3.389],[7.6,4.281],[8,5.319],[8.4,6.505],[8.8,7.837],[9.2,9.317],[9.6,10.94],[10,12.72]],"tone":"mute"},{"type":"segments","pairs":[[0,0,0,12.52]],"tone":"main"},{"type":"dots","points":[[0,12.52]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,3.6,-0.6928]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-4.2,3.118]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.05,-0.9526]],"tone":"third"},{"type":"segments","pairs":[[1,0,1,8.399]],"tone":"main"},{"type":"dots","points":[[1,8.399]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,3.15,-0.6062]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-3.15,2.338]],"tone":"second"},{"type":"segments","pairs":[[2,0,2,5.199]],"tone":"main"},{"type":"dots","points":[[2,5.199]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.7,-0.5196]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2.1,1.559]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.05,0.9526]],"tone":"third"},{"type":"segments","pairs":[[3,0,3,2.919]],"tone":"main"},{"type":"dots","points":[[3,2.919]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.25,-0.433]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.05,0.7794]],"tone":"second"},{"type":"arrows","pairs":[[0,0,2.1,1.905]],"tone":"third"},{"type":"segments","pairs":[[4,0,4,1.559]],"tone":"main"},{"type":"dots","points":[[4,1.559]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.35,-0.2598]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.05,-0.7794]],"tone":"second"},{"type":"arrows","pairs":[[0,0,4.2,3.811]],"tone":"third"},{"type":"segments","pairs":[[6,0,6,1.599]],"tone":"main"},{"type":"dots","points":[[6,1.599]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.9,-0.1732]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.1,-1.559]],"tone":"second"},{"type":"arrows","pairs":[[0,0,5.25,4.763]],"tone":"third"},{"type":"segments","pairs":[[7,0,7,2.999]],"tone":"main"},{"type":"dots","points":[[7,2.999]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.45,-0.0866]],"tone":"main"},{"type":"arrows","pairs":[[0,0,3.15,-2.338]],"tone":"second"},{"type":"arrows","pairs":[[0,0,6.3,5.716]],"tone":"third"},{"type":"segments","pairs":[[8,0,8,5.319]],"tone":"main"},{"type":"dots","points":[[8,5.319]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,4.2,-3.118]],"tone":"second"},{"type":"arrows","pairs":[[0,0,7.35,6.668]],"tone":"third"},{"type":"segments","pairs":[[9,0,9,8.559]],"tone":"main"},{"type":"dots","points":[[9,8.559]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.81,-0.3483]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.02283,0.01694]],"tone":"second"},{"type":"arrows","pairs":[[0,0,3.127,2.837]],"tone":"third"},{"type":"segments","pairs":[[4.978,0,4.978,13.99]],"tone":"good","dashed":true},{"type":"dots","points":[[4.978,1.119]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,12.15,3.897]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.75,6.495]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.3,-0.866]],"tone":"third"},{"type":"dots","points":[[0.855,1.083]],"tone":"good","shape":"cross","big":true},{"type":"line","points":[[0,15.68],[0.4,13.72],[0.8,11.9],[1.2,10.24],[1.6,8.721],[2,7.349],[2.4,6.125],[2.8,5.049],[3.2,4.119],[3.6,3.337],[4,2.701],[4.4,2.213],[4.8,1.873],[5.2,1.679],[5.6,1.633],[6,1.733],[6.4,1.981],[6.8,2.377],[7.2,2.919],[7.6,3.609],[8,4.445],[8.4,5.429],[8.8,6.561],[9.2,7.839],[9.6,9.265],[10,10.84]],"tone":"mute"},{"type":"segments","pairs":[[0,0,0,15.68]],"tone":"main"},{"type":"dots","points":[[0,15.68]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,10.8,3.464]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.6,5.196]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.15,-0.433]],"tone":"third"},{"type":"segments","pairs":[[1,0,1,11.05]],"tone":"main"},{"type":"dots","points":[[1,11.05]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,9.45,3.031]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.45,3.897]],"tone":"second"},{"type":"segments","pairs":[[2,0,2,7.349]],"tone":"main"},{"type":"dots","points":[[2,7.349]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,8.1,2.598]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.3,2.598]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.15,0.433]],"tone":"third"},{"type":"segments","pairs":[[3,0,3,4.565]],"tone":"main"},{"type":"dots","points":[[3,4.565]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,6.75,2.165]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.15,1.299]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.3,0.866]],"tone":"third"},{"type":"segments","pairs":[[4,0,4,2.701]],"tone":"main"},{"type":"dots","points":[[4,2.701]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,4.05,1.299]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.15,-1.299]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.6,1.732]],"tone":"third"},{"type":"segments","pairs":[[6,0,6,1.733]],"tone":"main"},{"type":"dots","points":[[6,1.733]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,2.7,0.866]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.3,-2.598]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.75,2.165]],"tone":"third"},{"type":"segments","pairs":[[7,0,7,2.629]],"tone":"main"},{"type":"dots","points":[[7,2.629]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,1.35,0.433]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.45,-3.897]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.9,2.598]],"tone":"third"},{"type":"segments","pairs":[[8,0,8,4.445]],"tone":"main"},{"type":"dots","points":[[8,4.445]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,0.6,-5.196]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1.05,3.031]],"tone":"third"},{"type":"segments","pairs":[[9,0,9,7.181]],"tone":"main"},{"type":"dots","points":[[9,7.181]],"tone":"main","big":true},{"type":"arrows","pairs":[[0,0,4.69,1.504]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.07891,-0.6834]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.5289,1.527]],"tone":"third"},{"type":"segments","pairs":[[5.526,0,5.526,17.25]],"tone":"good","dashed":true},{"type":"dots","points":[[5.526,1.63]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Without a par score all throws are praised, and the arrows are long: V = 20.92. The cross marks what they teach on average.","hi-Latn":"Par score ke bina har throw ki tareef hoti hai aur arrows lambe hain: V = 20.92. Cross batata hai ki average mein wo kya sikhate hain."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[0,1,2,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,5,6],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"0","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"Par score 1: Near counts as +8, Mid as +4, Far as +1. V = 14.58, and the cross has not moved.","hi-Latn":"Par score 1: Near +8, Mid +4, Far +1 gina jaata hai. V = 14.58, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[7,8,9,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,10,11],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"1","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"Par score 2: Near counts as +7, Mid as +3, Far as +0. V = 9.56, and the cross has not moved.","hi-Latn":"Par score 2: Near +7, Mid +3, Far +0 gina jaata hai. V = 9.56, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[12,13,14,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,15,16],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"2","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"Par score 3: Near counts as +6, Mid as +2, Far as -1. V = 5.87, and the cross has not moved.","hi-Latn":"Par score 3: Near +6, Mid +2, Far -1 gina jaata hai. V = 5.87, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[17,18,19,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,20,21],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"3","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"Par score 4: Near counts as +5, Mid as +1, Far as -2. V = 3.49, and the cross has not moved.","hi-Latn":"Par score 4: Near +5, Mid +1, Far -2 gina jaata hai. V = 3.49, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[22,23,24,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,25,26],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"4","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"Par score 6: Near counts as +3, Mid as -1, Far as -4. V = 2.70, and the cross has not moved.","hi-Latn":"Par score 6: Near +3, Mid -1, Far -4 gina jaata hai. V = 2.70, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[27,28,29,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,30,31],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"6","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"Par score 7: Near counts as +2, Mid as -2, Far as -5. V = 4.28, and the cross has not moved.","hi-Latn":"Par score 7: Near +2, Mid -2, Far -5 gina jaata hai. V = 4.28, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[32,33,34,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,35,36],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"7","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"Par score 8: Near counts as +1, Mid as -3, Far as -6. V = 7.19, and the cross has not moved.","hi-Latn":"Par score 8: Near +1, Mid -3, Far -6 gina jaata hai. V = 7.19, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[37,38,39,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,40,41],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"8","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"Par score 9: Near counts as +0, Mid as -4, Far as -7. V = 11.41, and the cross has not moved.","hi-Latn":"Par score 9: Near +0, Mid -4, Far -7 gina jaata hai. V = 11.41, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[42,43,44,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,45,46],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"9","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]},{"caption":{"en":"The calmest par score here is 5.30 with V = 2.38. The mean of the points is 5.70, which is not the same.","hi-Latn":"Yahan sabse shaant par score 5.30 hai, V = 2.38. Points ka mean 5.70 hai, jo alag hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[47,48,49,3],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,23.01],"marks":[4,50,51],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"5.3","tone":"main"},{"label":"Near","value":"0.40","tone":"main"},{"label":"Mid","value":"0.30","tone":"second"},{"label":"Far","value":"0.30","tone":"third"}]}]},{"frames":[{"caption":{"en":"Without a par score all throws are praised, and the arrows are long: V = 12.52. The cross marks what they teach on average.","hi-Latn":"Par score ke bina har throw ki tareef hoti hai aur arrows lambe hain: V = 12.52. Cross batata hai ki average mein wo kya sikhate hain."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[52,53,54,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,57,58],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"0","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"Par score 1: Near counts as +8, Mid as +4, Far as +1. V = 8.40, and the cross has not moved.","hi-Latn":"Par score 1: Near +8, Mid +4, Far +1 gina jaata hai. V = 8.40, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[59,60,61,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,62,63],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"1","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"Par score 2: Near counts as +7, Mid as +3, Far as +0. V = 5.20, and the cross has not moved.","hi-Latn":"Par score 2: Near +7, Mid +3, Far +0 gina jaata hai. V = 5.20, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[64,65,14,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,66,67],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"2","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"Par score 3: Near counts as +6, Mid as +2, Far as -1. V = 2.92, and the cross has not moved.","hi-Latn":"Par score 3: Near +6, Mid +2, Far -1 gina jaata hai. V = 2.92, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[68,69,70,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,71,72],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"3","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"Par score 4: Near counts as +5, Mid as +1, Far as -2. V = 1.56, and the cross has not moved.","hi-Latn":"Par score 4: Near +5, Mid +1, Far -2 gina jaata hai. V = 1.56, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[73,74,75,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,76,77],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"4","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"Par score 6: Near counts as +3, Mid as -1, Far as -4. V = 1.60, and the cross has not moved.","hi-Latn":"Par score 6: Near +3, Mid -1, Far -4 gina jaata hai. V = 1.60, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[78,79,80,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,81,82],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"6","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"Par score 7: Near counts as +2, Mid as -2, Far as -5. V = 3.00, and the cross has not moved.","hi-Latn":"Par score 7: Near +2, Mid -2, Far -5 gina jaata hai. V = 3.00, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[83,84,85,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,86,87],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"7","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"Par score 8: Near counts as +1, Mid as -3, Far as -6. V = 5.32, and the cross has not moved.","hi-Latn":"Par score 8: Near +1, Mid -3, Far -6 gina jaata hai. V = 5.32, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[88,89,90,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,91,92],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"8","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"Par score 9: Near counts as +0, Mid as -4, Far as -7. V = 8.56, and the cross has not moved.","hi-Latn":"Par score 9: Near +0, Mid -4, Far -7 gina jaata hai. V = 8.56, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[42,93,94,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,95,96],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"9","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]},{"caption":{"en":"The calmest par score here is 4.98 with V = 1.12. The mean of the points is 7.50, which is not the same.","hi-Latn":"Yahan sabse shaant par score 4.98 hai, V = 1.12. Points ka mean 7.50 hai, jo alag hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[97,98,99,55],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,13.99],"marks":[56,100,101],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"4.978","tone":"main"},{"label":"Near","value":"0.70","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.10","tone":"third"}]}]},{"frames":[{"caption":{"en":"Without a par score all throws are praised, and the arrows are long: V = 15.68. The cross marks what they teach on average.","hi-Latn":"Par score ke bina har throw ki tareef hoti hai aur arrows lambe hain: V = 15.68. Cross batata hai ki average mein wo kya sikhate hain."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[102,103,104,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,107,108],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"0","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"Par score 1: Near counts as +8, Mid as +4, Far as +1. V = 11.05, and the cross has not moved.","hi-Latn":"Par score 1: Near +8, Mid +4, Far +1 gina jaata hai. V = 11.05, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[109,110,111,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,112,113],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"1","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"Par score 2: Near counts as +7, Mid as +3, Far as +0. V = 7.35, and the cross has not moved.","hi-Latn":"Par score 2: Near +7, Mid +3, Far +0 gina jaata hai. V = 7.35, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[114,115,14,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,116,117],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"2","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"Par score 3: Near counts as +6, Mid as +2, Far as -1. V = 4.57, and the cross has not moved.","hi-Latn":"Par score 3: Near +6, Mid +2, Far -1 gina jaata hai. V = 4.57, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[118,119,120,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,121,122],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"3","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"Par score 4: Near counts as +5, Mid as +1, Far as -2. V = 2.70, and the cross has not moved.","hi-Latn":"Par score 4: Near +5, Mid +1, Far -2 gina jaata hai. V = 2.70, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[123,124,125,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,126,127],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"4","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"Par score 6: Near counts as +3, Mid as -1, Far as -4. V = 1.73, and the cross has not moved.","hi-Latn":"Par score 6: Near +3, Mid -1, Far -4 gina jaata hai. V = 1.73, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[128,129,130,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,131,132],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"6","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"Par score 7: Near counts as +2, Mid as -2, Far as -5. V = 2.63, and the cross has not moved.","hi-Latn":"Par score 7: Near +2, Mid -2, Far -5 gina jaata hai. V = 2.63, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[133,134,135,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,136,137],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"7","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"Par score 8: Near counts as +1, Mid as -3, Far as -6. V = 4.45, and the cross has not moved.","hi-Latn":"Par score 8: Near +1, Mid -3, Far -6 gina jaata hai. V = 4.45, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[138,139,140,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,141,142],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"8","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"Par score 9: Near counts as +0, Mid as -4, Far as -7. V = 7.18, and the cross has not moved.","hi-Latn":"Par score 9: Near +0, Mid -4, Far -7 gina jaata hai. V = 7.18, aur cross nahi hila."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[42,143,144,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,145,146],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"9","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]},{"caption":{"en":"The calmest par score here is 5.53 with V = 1.63. The mean of the points is 3.30, which is not the same.","hi-Latn":"Yahan sabse shaant par score 5.53 hai, V = 1.63. Points ka mean 3.30 hai, jo alag hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-9,9],"marks":[147,148,149,105],"title":{"en":"An arrow a throw, cross: their mean","hi-Latn":"Har throw ka arrow, cross: unka mean"}},{"type":"plot","x":[0,10],"y":[0,17.25],"marks":[106,150,151],"xLabel":"par score b","yLabel":"V(b)"}],"readouts":[{"label":"par","value":"5.526","tone":"main"},{"label":"Near","value":"0.10","tone":"main"},{"label":"Mid","value":"0.20","tone":"second"},{"label":"Far","value":"0.70","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which constant baseline makes the policy gradient least noisy?",
+    "back": "The mean of the returns weighed by the squared size of grad log pi, not the plain mean. Any constant leaves the mean gradient as it is, since grad log pi has mean zero."
+  },
+  "related": [
+    "ml-nudge-the-snack-odds",
+    "ml-score-against-the-others"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Par score jo seekhne wale ko shaant kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m` aur `k` se shuru hota hai. Phir ek line mein `m` shares, `m` lines mein har mark ke `k` scores, aur `m` lines mein har mark ke `k` points.",
+      "output_format": "Har case ke liye ek line: sabse achha par score, $V(0)$ aur us par score par $V$, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 2000, 1 ≤ k ≤ 50, and the sum of m · k ≤ 60000`\n- `0 ≤ share ≤ 1; the shares of a case add up to 1`\n- `-4 ≤ scores ≤ 4`\n- `-20 ≤ points ≤ 20`",
+      "statement_rules": {
+        "output_when_empty": "Agar k 1 hai to teeno numbers 0 hain.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Lesson mein sirf us mark ki row zero nahi hoti jo aaya. Throw `a` chuna gaya to wo row kya hai, aur points ke bina uske squares ka sum kya hai?",
+        "Mean lesson `b` par depend nahi karta, isliye sirf $(r - b)^2$ guna us squares ke sum, use `q` kaho, ka mean maayne rakhta hai. `b` mein ye ek parabola hai.",
+        "Uska sabse neecha point `r · q` ka mean bhaag `q` ka mean hai, dono saare marks par ek saath. $V$ ke aakhri hisse ke liye har mark ke mean lesson ka square lo, aur yaad rakho ki uska share square ke andar hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mark aur throw ka lesson entry entry banao, teen par scores par V nikalo aur unse guzarne wale parabola ka sabse neecha point dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lesson ke squared size ka chances mein closed form hai; sabse achha par score points ka wo mean hai jo isi se tola gaya ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono throws ka chance 0.5 hai. Par score ke bina lessons (5, -5) aur (-2, 2) hain, mean (1.5, -1.5): V = 0.5 · 50 + 0.5 · 8 - 4.5 = 24.5. Par 7 par dono lessons (1.5, -1.5) hain, isliye kuch nahi uchhalta."
+            },
+            {
+              "explanation": "Dono marks ke chances 0.5761, 0.2119 aur 0.2119 hain. Pehla throw aksar aata hai, par uska lesson chhota hai: uska weight 0.1553 hai aur baaki dono ka 0.2115. Points ke column means 3, 2.5 aur 4.5 hain, isliye par score (0.1553 · 3 + 0.2115 · 7) / 0.5783 = 3.3657 hai. Isse V 9.7676 se 3.2171 ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar teen arrows: teen throws ke lessons, aur unke mean par ek cross. Neeche par score ke saath uchhal ki curve. Play par score ko chalata hai; arrows khulte aur band hote hain par cross wahin rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa constant baseline policy gradient ko sabse kam noisy banata hai?",
+        "back": "Returns ka wo mean jo grad log pi ke squared size se tola gaya ho, seedha mean nahi. Koi bhi constant mean gradient ko nahi badalta, kyunki grad log pi ka mean zero hai."
+      }
+    }
+  }
+}

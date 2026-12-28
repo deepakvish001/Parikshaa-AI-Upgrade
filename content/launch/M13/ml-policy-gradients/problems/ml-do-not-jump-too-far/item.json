@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-do-not-jump-too-far",
+  "version": 1,
+  "title": "Learn from old games, but in small jumps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ppo",
+      "policy-gradient"
+    ],
+    "patterns": [
+      "clipped-objective",
+      "early-stopping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of proximal policy optimisation with a clipped ratio and a KL stop (Schulman et al., 2017), with our own rule that undoes the last epoch.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Policy gradients",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d A epochs size lr clip limit`: turns, features, moves, most epochs, block size and three numbers. Then come `n` lines, one a turn: `act old_logp adv` and the `d` features. Then `d` rows of `theta` with `A` numbers.",
+  "output_format": "For every case two lines: the number of epochs kept and $K$ with 6 decimals; then the numbers of `theta` row after row with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 5000`\n- `1 ≤ d ≤ 8`\n- `2 ≤ A ≤ 6`\n- `1 ≤ epochs ≤ 15`\n- `1 ≤ size ≤ 5000`\n- `0 < lr ≤ 2`\n- `0.05 ≤ clip ≤ 0.9`\n- `0 < limit ≤ 10`\n- `-20 ≤ old_logp ≤ 0, |adv| ≤ 5, |X| ≤ 2, |theta| ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "epochs",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "may be larger than n"
+    },
+    {
+      "name": "lr",
+      "type": "float",
+      "min": 0,
+      "max": 2,
+      "note": "above 0"
+    },
+    {
+      "name": "clip",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "0.05 to 0.9"
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "above 0"
+    },
+    {
+      "name": "old_logp",
+      "type": "float",
+      "min": -20,
+      "max": 0
+    },
+    {
+      "name": "adv",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one turn. When the first epoch is undone, the starting weights are returned with 0 epochs.",
+    "ties": "When both parts of the min are equal, the first one gives the slope. An epoch with K equal to the limit is kept.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-outside-means-no-slope.py"
+      },
+      "expect": "WA",
+      "why": "Drops every turn whose ratio is outside the range, also those that went the wrong way and should be pulled back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-measures-the-last-block.py"
+      },
+      "expect": "WA",
+      "why": "Decides the stop from the turns of the last block only and not from the whole log."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-block-size.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the asked block size even when the last block is shorter, so its step is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-short-block.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the last block when it is not full, so some turns are never used."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2 2 2 1.0 0.2 0.5\n0 -0.693147 1.0 1.0\n1 -0.693147 -1.0 1.0\n0.0 0.0\n",
+          "expected": "2 0.120114\n0.500000 -0.500000\n",
+          "explanation": "Epoch 1 moves theta by 0.5. The good move now has ratio 1.462, above 1.2, and the bad one 0.538, below 0.8. Both sit on the flat part, so epoch 2 changes nothing. K is 0.120114."
+        },
+        {
+          "input": "1\n2 1 2 5 2 1.0 0.5 0.2\n0 -0.693147 1.0 1.0\n1 -0.693147 -1.0 1.0\n0.0 0.0\n",
+          "expected": "1 0.120114\n0.500000 -0.500000\n",
+          "explanation": "With clip 0.5 both ratios are still inside the range, so epoch 2 moves on to 0.893. There K is 0.355, above 0.2: the epoch is undone and only one is kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1 1 0.5 0.2 1\n0 -0.7 2 1\n0.1 0.1\n",
+          "note": "one turn, one epoch"
+        },
+        {
+          "input": "1\n1 2 3 4 5 1 0.2 0.5\n2 -1.1 0 1 -1\n0.1 0.2 0.3\n0.3 0.2 0.1\n",
+          "note": "an advantage of 0 teaches nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 15 3 2 0.9 0.001\n0 -0.5 5 2\n1 -0.8 -5 2\n0 -0.6 5 1\n0.2 -0.2\n",
+          "note": "the first epoch already goes too far"
+        },
+        {
+          "input": "1\n3 2 2 3 1 0.3 0.05 10\n0 -0.6 1.5 1 0\n1 -0.7 1 0 1\n1 -0.9 -2 1 1\n0 0\n0 0\n",
+          "note": "blocks of one turn, smallest clip"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2 3 4 0.5 0.2 5\n0 -0.1 2 1\n1 -3 -2 1\n0 -0.2 1 0.5\n1 -2.5 -1 -0.5\n0.1 -0.1\n",
+          "note": "ratios outside the range on the wrong side must still be pulled back"
+        },
+        {
+          "input": "1\n5 2 3 4 3 0.8 0.2 1\n0 -1.1 1 1 0\n1 -1 -1 0 1\n2 -1.2 2 1 1\n0 -1 1.5 -1 1\n1 -1.1 2 1 -1\n0 0 0\n0 0 0\n",
+          "note": "the last block is short"
+        },
+        {
+          "input": "1\n2 1 3 3 5000 1 0.3 0.5\n0 -1.1 1 1\n2 -1.1 0.5 -1\n0 0.1 0\n",
+          "note": "a block size larger than the log"
+        },
+        {
+          "input": "1\n4 2 2 6 2 1.5 0.9 0.15\n0 -0.693147 5 2 0\n0 -0.693147 5 2 0\n0 -0.693147 0.1 0 0.1\n1 -0.693147 0.1 0 0.1\n0 0\n0 0\n",
+          "note": "one block calm, the other far away"
+        },
+        {
+          "input": "1\n3 2 3 5 2 1 0.2 0.4\n0 -1 -1 1 0.5\n0 -1.2 -2 0.5 1\n1 -1.1 -3 -1 1\n0.1 0 0\n0 0.1 0\n",
+          "note": "all advantages negative"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          "moved"
+        ],
+        [
+          13,
+          30,
+          7,
+          "signs"
+        ],
+        [
+          14,
+          30,
+          8,
+          "whole"
+        ],
+        [
+          15,
+          20,
+          20,
+          "moved"
+        ],
+        [
+          16,
+          15,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          150,
+          "moved"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          "moved"
+        ],
+        [
+          32,
+          1,
+          4999,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one turn. For which ratios does the loss still change when the ratio changes a little? Draw it once for a positive and once for a negative advantage.",
+    "When the first part of the `min` is chosen, the slope with respect to the scores is A * r * (one-hot of the move minus the chances). When the clipped part is strictly smaller, that turn adds nothing.",
+    "Keep a real copy of the weights at the start of every epoch. After the last block compute the ratios of all turns again with the new weights; only that number decides."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(epochs * n * d * A)",
+      "space": "O(n + d * A)",
+      "summary": "Take each turn of a block on its own, add its slope to a table of plain numbers, and measure all turns after the epoch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(epochs * n * d * A)",
+      "space": "O(n + d * A)",
+      "summary": "Each block is two matrix products: scores from the features, then features times the slopes, with the slopes of clipped turns set to 0; a copy of the weights lets a too-long epoch be undone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight turns slide along two bent lines, one for good moves and one for bad ones, while the bot learns. Below, the distance from the old bot grows; with a wide clip range it passes the limit. The control sets the clip range.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"clip","kind":"choice","label":{"en":"Clip range","hi-Latn":"Clip range"},"values":["0.1","0.2","0.5"],"start":1}],"marks":[{"type":"rects","boxes":[[0.9,-2.05,1.1,2.05]],"tone":"mute"},{"type":"line","points":[[0,0],[1.1,1.1],[2.05,1.1]],"tone":"second"},{"type":"line","points":[[0,-0.9],[0.9,-0.9],[2.05,-2.05]],"tone":"third"},{"type":"words","at":[0.35,1.5],"text":{"en":"good moves","hi-Latn":"achhi chaalein"},"tone":"second"},{"type":"words","at":[0.35,-1.6],"text":{"en":"bad moves","hi-Latn":"kharab chaalein"},"tone":"third"},{"type":"dots","points":[[1,1],[1,1],[1,1],[1,-1],[1,1],[1,1],[1,-1],[1,-1]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.04,10,0.04]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"good","big":true},{"type":"dots","points":[[1.062,1.062],[1.018,1.018],[0.997,0.997],[1.066,-1.066],[1.072,1.072],[1.082,1.082],[0.9605,-0.9605],[0.9963,-0.9963]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.001326]],"tone":"main"},{"type":"dots","points":[[1,0.001326]],"tone":"good","big":true},{"type":"dots","points":[[1.037,1.037],[0.9938,0.9938],[1.131,-1.131],[0.9212,-0.9212],[0.9924,-0.9924]],"tone":"main","big":true},{"type":"dots","points":[[1.124,1.1],[1.144,1.1],[1.163,1.1]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039]],"tone":"main"},{"type":"dots","points":[[2,0.005039]],"tone":"good","big":true},{"type":"dots","points":[[1.067,1.067],[0.962,0.962],[1.142,-1.142],[0.9719,-0.9719]],"tone":"main","big":true},{"type":"dots","points":[[1.108,1.1],[1.131,1.1],[1.157,1.1],[0.8997,-0.9]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.005308]],"tone":"main"},{"type":"dots","points":[[3,0.005308]],"tone":"good","big":true},{"type":"dots","points":[[1.092,1.092],[1.068,1.068],[0.9566,0.9566],[1.131,-1.131],[0.9038,-0.9038],[0.9687,-0.9687]],"tone":"main","big":true},{"type":"dots","points":[[1.114,1.1],[1.139,1.1]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.005308],[4,0.004429]],"tone":"main"},{"type":"dots","points":[[4,0.004429]],"tone":"good","big":true},{"type":"dots","points":[[1.088,1.088],[0.9403,0.9403],[1.154,-1.154],[0.9577,-0.9577]],"tone":"main","big":true},{"type":"dots","points":[[1.101,1.1],[1.128,1.1],[1.159,1.1],[0.8825,-0.9]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.005308],[4,0.004429],[5,0.006068]],"tone":"main"},{"type":"dots","points":[[5,0.006068]],"tone":"good","big":true},{"type":"dots","points":[[1.085,1.085],[1.09,1.09],[0.9349,0.9349],[1.143,-1.143],[0.9546,-0.9546]],"tone":"main","big":true},{"type":"dots","points":[[1.11,1.1],[1.142,1.1],[0.8865,-0.9]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.005308],[4,0.004429],[5,0.006068],[6,0.00521]],"tone":"main"},{"type":"dots","points":[[6,0.00521]],"tone":"good","big":true},{"type":"dots","points":[[1.095,1.095],[1.082,1.082],[0.9448,0.9448],[1.144,-1.144],[0.9609,-0.9609]],"tone":"main","big":true},{"type":"dots","points":[[1.119,1.1],[1.149,1.1],[0.8906,-0.9]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.005308],[4,0.004429],[5,0.006068],[6,0.00521],[7,0.005296]],"tone":"main"},{"type":"dots","points":[[7,0.005296]],"tone":"good","big":true},{"type":"dots","points":[[1.073,1.073],[0.9547,0.9547],[1.145,-1.145],[0.9671,-0.9671]],"tone":"main","big":true},{"type":"dots","points":[[1.104,1.1],[1.128,1.1],[1.156,1.1],[0.8947,-0.9]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.005308],[4,0.004429],[5,0.006068],[6,0.00521],[7,0.005296],[8,0.005431]],"tone":"main"},{"type":"dots","points":[[8,0.005431]],"tone":"good","big":true},{"type":"dots","points":[[1.088,1.088],[1.075,1.075],[0.9493,0.9493],[1.134,-1.134],[0.964,-0.964]],"tone":"main","big":true},{"type":"dots","points":[[1.111,1.1],[1.138,1.1],[0.8988,-0.9]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.005308],[4,0.004429],[5,0.006068],[6,0.00521],[7,0.005296],[8,0.005431],[9,0.004569]],"tone":"main"},{"type":"dots","points":[[9,0.004569]],"tone":"good","big":true},{"type":"dots","points":[[1.098,1.098],[1.067,1.067],[0.9592,0.9592],[1.134,-1.134],[0.903,-0.903],[0.9703,-0.9703]],"tone":"main","big":true},{"type":"dots","points":[[1.12,1.1],[1.146,1.1]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.005308],[4,0.004429],[5,0.006068],[6,0.00521],[7,0.005296],[8,0.005431],[9,0.004569],[10,0.0047]],"tone":"main"},{"type":"dots","points":[[10,0.0047]],"tone":"good","big":true},{"type":"rects","boxes":[[0.8,-2.05,1.2,2.05]],"tone":"mute"},{"type":"line","points":[[0,0],[1.2,1.2],[2.05,1.2]],"tone":"second"},{"type":"line","points":[[0,-0.8],[0.8,-0.8],[2.05,-2.05]],"tone":"third"},{"type":"dots","points":[[1.124,1.124],[1.037,1.037],[0.9938,0.9938],[1.131,-1.131],[1.144,1.144],[1.163,1.163],[0.9212,-0.9212],[0.9924,-0.9924]],"tone":"main","big":true},{"type":"dots","points":[[1.184,1.184],[1.056,1.056],[0.9903,0.9903],[1.194,-1.194],[0.8824,-0.8824],[0.9883,-0.9883]],"tone":"main","big":true},{"type":"dots","points":[[1.212,1.2],[1.24,1.2]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069]],"tone":"main"},{"type":"dots","points":[[3,0.01069]],"tone":"good","big":true},{"type":"dots","points":[[1.192,1.192],[1.076,1.076],[0.9733,0.9733],[1.217,-1.217],[0.8608,-0.8608],[0.9769,-0.9769]],"tone":"main","big":true},{"type":"dots","points":[[1.225,1.2],[1.259,1.2]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01273]],"tone":"main"},{"type":"dots","points":[[4,0.01273]],"tone":"good","big":true},{"type":"dots","points":[[1.096,1.096],[0.9565,0.9565],[1.24,-1.24],[0.8393,-0.8393],[0.9655,-0.9655]],"tone":"main","big":true},{"type":"dots","points":[[1.201,1.2],[1.238,1.2],[1.278,1.2]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01273],[5,0.01504]],"tone":"main"},{"type":"dots","points":[[5,0.01504]],"tone":"good","big":true},{"type":"dots","points":[[1.186,1.186],[1.125,1.125],[0.9248,0.9248],[1.251,-1.251],[0.818,-0.818],[0.945,-0.945]],"tone":"main","big":true},{"type":"dots","points":[[1.227,1.2],[1.273,1.2]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01273],[5,0.01504],[6,0.01591]],"tone":"main"},{"type":"dots","points":[[6,0.01591]],"tone":"good","big":true},{"type":"dots","points":[[1.195,1.195],[1.145,1.145],[0.9084,0.9084],[1.274,-1.274],[0.9338,-0.9338]],"tone":"main","big":true},{"type":"dots","points":[[1.24,1.2],[1.292,1.2],[0.797,-0.8]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01273],[5,0.01504],[6,0.01591],[7,0.0187]],"tone":"main"},{"type":"dots","points":[[7,0.0187]],"tone":"good","big":true},{"type":"dots","points":[[1.138,1.138],[0.9173,0.9173],[1.276,-1.276],[0.8001,-0.8001],[0.9395,-0.9395]],"tone":"main","big":true},{"type":"dots","points":[[1.204,1.2],[1.249,1.2],[1.299,1.2]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01273],[5,0.01504],[6,0.01591],[7,0.0187],[8,0.019]],"tone":"main"},{"type":"dots","points":[[8,0.019]],"tone":"good","big":true},{"type":"dots","points":[[1.19,1.19],[1.166,1.166],[0.8861,0.8861],[1.287,-1.287],[0.9192,-0.9192]],"tone":"main","big":true},{"type":"dots","points":[[1.238,1.2],[1.295,1.2],[0.7792,-0.8]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01273],[5,0.01504],[6,0.01591],[7,0.0187],[8,0.019],[9,0.02041]],"tone":"main"},{"type":"dots","points":[[9,0.02041]],"tone":"good","big":true},{"type":"dots","points":[[1.199,1.199],[1.159,1.159],[0.895,0.895],[1.289,-1.289],[0.9248,-0.9248]],"tone":"main","big":true},{"type":"dots","points":[[1.247,1.2],[1.303,1.2],[0.7822,-0.8]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01273],[5,0.01504],[6,0.01591],[7,0.0187],[8,0.019],[9,0.02041],[10,0.02066]],"tone":"main"},{"type":"dots","points":[[10,0.02066]],"tone":"good","big":true},{"type":"rects","boxes":[[0.5,-2.05,1.5,2.05]],"tone":"mute"},{"type":"line","points":[[0,0],[1.5,1.5],[2.05,1.5]],"tone":"second"},{"type":"line","points":[[0,-0.5],[0.5,-0.5],[2.05,-2.05]],"tone":"third"},{"type":"dots","points":[[1.184,1.184],[1.056,1.056],[0.9903,0.9903],[1.194,-1.194],[1.212,1.212],[1.24,1.24],[0.8824,-0.8824],[0.9883,-0.9883]],"tone":"main","big":true},{"type":"dots","points":[[1.24,1.24],[1.075,1.075],[0.986,0.986],[1.254,-1.254],[1.277,1.277],[1.313,1.313],[0.8441,-0.8441],[0.9838,-0.9838]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01779]],"tone":"main"},{"type":"dots","points":[[4,0.01779]],"tone":"good","big":true},{"type":"dots","points":[[1.293,1.293],[1.094,1.094],[0.9808,0.9808],[1.312,-1.312],[1.338,1.338],[1.38,1.38],[0.8067,-0.8067],[0.9787,-0.9787]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01779],[5,0.02591]],"tone":"main"},{"type":"dots","points":[[5,0.02591]],"tone":"good","big":true},{"type":"dots","points":[[1.343,1.343],[1.114,1.114],[0.9746,0.9746],[1.365,-1.365],[1.393,1.393],[1.441,1.441],[0.7703,-0.7703],[0.9731,-0.9731]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01779],[5,0.02591],[6,0.03467]],"tone":"main"},{"type":"dots","points":[[6,0.03467]],"tone":"good","big":true},{"type":"dots","points":[[1.388,1.388],[1.134,1.134],[0.9672,0.9672],[1.415,-1.415],[1.444,1.444],[1.497,1.497],[0.735,-0.735],[0.9668,-0.9668]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1,0.001326],[2,0.005039],[3,0.01069],[4,0.01779],[5,0.02591],[6,0.03467],[7,0.04378]],"tone":"main"},{"type":"dots","points":[[7,0.04378]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Nothing has changed yet: every ratio is 1 and the distance is 0.","hi-Latn":"Abhi kuch nahi badla: har ratio 1 hai aur doori 0."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,5],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,7,8],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.000","tone":"good"},{"label":"Largest ratio","value":"1.00"}]},{"caption":{"en":"Step 1: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.001.","hi-Latn":"Step 1: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.001."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,9],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,10,11],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.001","tone":"good"},{"label":"Largest ratio","value":"1.08"}]},{"caption":{"en":"Step 2: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 2: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,12,13],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,14,15],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.16"}]},{"caption":{"en":"Step 3: 4 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 3: 8 mein se 4 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,16,17],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,18,19],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"4 of 8","tone":"bad"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.16"}]},{"caption":{"en":"Step 4: 2 of 8 turns sit on a flat part (squares) and push no more. Distance 0.004.","hi-Latn":"Step 4: 8 mein se 2 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.004."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,20,21],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,22,23],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"2 of 8","tone":"bad"},{"label":"Distance","value":"0.004","tone":"good"},{"label":"Largest ratio","value":"1.14"}]},{"caption":{"en":"Step 5: 4 of 8 turns sit on a flat part (squares) and push no more. Distance 0.006.","hi-Latn":"Step 5: 8 mein se 4 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.006."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,24,25],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,26,27],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"4 of 8","tone":"bad"},{"label":"Distance","value":"0.006","tone":"good"},{"label":"Largest ratio","value":"1.16"}]},{"caption":{"en":"Step 6: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 6: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,28,29],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,30,31],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.14"}]},{"caption":{"en":"Step 7: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 7: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,32,33],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,34,35],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.15"}]},{"caption":{"en":"Step 8: 4 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 8: 8 mein se 4 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,36,37],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,38,39],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"4 of 8","tone":"bad"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.16"}]},{"caption":{"en":"Step 9: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 9: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,40,41],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,42,43],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.14"}]},{"caption":{"en":"Step 10: 2 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 10: 8 mein se 2 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[0,1,2,3,4,44,45],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,46,47],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"2 of 8","tone":"bad"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.15"}]}]},{"frames":[{"caption":{"en":"Nothing has changed yet: every ratio is 1 and the distance is 0.","hi-Latn":"Abhi kuch nahi badla: har ratio 1 hai aur doori 0."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,5],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,7,8],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.000","tone":"good"},{"label":"Largest ratio","value":"1.00"}]},{"caption":{"en":"Step 1: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.001.","hi-Latn":"Step 1: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.001."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,9],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,10,11],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.001","tone":"good"},{"label":"Largest ratio","value":"1.08"}]},{"caption":{"en":"Step 2: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 2: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,51],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,14,15],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.16"}]},{"caption":{"en":"Step 3: 2 of 8 turns sit on a flat part (squares) and push no more. Distance 0.011.","hi-Latn":"Step 3: 8 mein se 2 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.011."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,52,53],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,54,55],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"2 of 8","tone":"bad"},{"label":"Distance","value":"0.011","tone":"good"},{"label":"Largest ratio","value":"1.24"}]},{"caption":{"en":"Step 4: 2 of 8 turns sit on a flat part (squares) and push no more. Distance 0.013.","hi-Latn":"Step 4: 8 mein se 2 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.013."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,56,57],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,58,59],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"2 of 8","tone":"bad"},{"label":"Distance","value":"0.013","tone":"good"},{"label":"Largest ratio","value":"1.26"}]},{"caption":{"en":"Step 5: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.015.","hi-Latn":"Step 5: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.015."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,60,61],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,62,63],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.015","tone":"good"},{"label":"Largest ratio","value":"1.28"}]},{"caption":{"en":"Step 6: 2 of 8 turns sit on a flat part (squares) and push no more. Distance 0.016.","hi-Latn":"Step 6: 8 mein se 2 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.016."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,64,65],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,66,67],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"2 of 8","tone":"bad"},{"label":"Distance","value":"0.016","tone":"good"},{"label":"Largest ratio","value":"1.27"}]},{"caption":{"en":"Step 7: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.019.","hi-Latn":"Step 7: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.019."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,68,69],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,70,71],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.019","tone":"good"},{"label":"Largest ratio","value":"1.29"}]},{"caption":{"en":"Step 8: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.019.","hi-Latn":"Step 8: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.019."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,72,73],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,74,75],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.019","tone":"good"},{"label":"Largest ratio","value":"1.30"}]},{"caption":{"en":"Step 9: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.020.","hi-Latn":"Step 9: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.020."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,76,77],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,78,79],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.020","tone":"good"},{"label":"Largest ratio","value":"1.30"}]},{"caption":{"en":"Step 10: 3 of 8 turns sit on a flat part (squares) and push no more. Distance 0.021.","hi-Latn":"Step 10: 8 mein se 3 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.021."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[48,49,50,3,4,80,81],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,82,83],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"3 of 8","tone":"bad"},{"label":"Distance","value":"0.021","tone":"good"},{"label":"Largest ratio","value":"1.30"}]}]},{"frames":[{"caption":{"en":"Nothing has changed yet: every ratio is 1 and the distance is 0.","hi-Latn":"Abhi kuch nahi badla: har ratio 1 hai aur doori 0."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[84,85,86,3,4,5],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,7,8],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.000","tone":"good"},{"label":"Largest ratio","value":"1.00"}]},{"caption":{"en":"Step 1: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.001.","hi-Latn":"Step 1: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.001."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[84,85,86,3,4,9],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,10,11],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.001","tone":"good"},{"label":"Largest ratio","value":"1.08"}]},{"caption":{"en":"Step 2: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.005.","hi-Latn":"Step 2: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.005."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[84,85,86,3,4,51],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,14,15],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.005","tone":"good"},{"label":"Largest ratio","value":"1.16"}]},{"caption":{"en":"Step 3: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.011.","hi-Latn":"Step 3: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.011."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[84,85,86,3,4,87],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,54,55],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.011","tone":"good"},{"label":"Largest ratio","value":"1.24"}]},{"caption":{"en":"Step 4: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.018.","hi-Latn":"Step 4: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.018."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[84,85,86,3,4,88],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,89,90],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.018","tone":"good"},{"label":"Largest ratio","value":"1.31"}]},{"caption":{"en":"Step 5: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.026.","hi-Latn":"Step 5: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.026."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[84,85,86,3,4,91],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,92,93],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.026","tone":"good"},{"label":"Largest ratio","value":"1.38"}]},{"caption":{"en":"Step 6: 0 of 8 turns sit on a flat part (squares) and push no more. Distance 0.035.","hi-Latn":"Step 6: 8 mein se 0 baariyan flat hisse par hain (chaukor) aur ab nahi dhakelti. Doori 0.035."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[84,85,86,3,4,94],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,95,96],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.035","tone":"good"},{"label":"Largest ratio","value":"1.44"}]},{"caption":{"en":"Step 7: the distance 0.044 is over 0.04. Too far: this step is taken back.","hi-Latn":"Step 7: doori 0.044, 0.04 se zyada. Bahut door: ye step wapas liya jaata hai."},"panels":[{"type":"plot","x":[0,2.05],"y":[-2.05,2.05],"marks":[84,85,86,3,4,97],"xLabel":"ratio now / then","yLabel":"part of the goal"},{"type":"plot","x":[0,10],"y":[0,0.06],"marks":[6,98,99],"xLabel":"step","yLabel":"distance","title":{"en":"Distance so far (dashed: limit)","hi-Latn":"Ab tak ki doori (dashed: limit)"}}],"readouts":[{"label":"Held","value":"0 of 8","tone":"mute"},{"label":"Distance","value":"0.044","tone":"bad"},{"label":"Largest ratio","value":"1.50"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a turn give no gradient under the PPO clip, and why check KL as well?",
+    "back": "Only when the clipped part is strictly smaller: A > 0 with r above 1 + c, or A < 0 with r below 1 - c. The clip stops a turn's own push, but shared weights may still carry its ratio further, so the KL of all turns decides when to stop."
+  },
+  "related": [
+    "ml-player-and-critic-step",
+    "ml-nudge-the-snack-odds",
+    "ml-blend-of-surprises"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane games se seekho, par chhoti chhalaang mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n d A epochs size lr clip limit` hai: baariyan, features, chaalein, zyada se zyada epochs, block size aur teen numbers. Phir `n` lines hain, har baari ki ek: `act old_logp adv` aur `d` features. Phir `theta` ki `d` rows, har ek mein `A` numbers.",
+      "output_format": "Har case ke liye do lines: rakhe gaye epochs aur $K$ 6 decimals ke saath; phir `theta` ke numbers row ke baad row, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 5000`\n- `1 ≤ d ≤ 8`\n- `2 ≤ A ≤ 6`\n- `1 ≤ epochs ≤ 15`\n- `1 ≤ size ≤ 5000`\n- `0 < lr ≤ 2`\n- `0.05 ≤ clip ≤ 0.9`\n- `0 < limit ≤ 10`\n- `-20 ≤ old_logp ≤ 0, |adv| ≤ 5, |X| ≤ 2, |theta| ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek baari hamesha hoti hai. Pehla epoch hi wapas liya jaaye to shuruaati weights 0 epochs ke saath return hote hain.",
+        "ties": "Min ke dono hisse barabar hon to pehla slope deta hai. Jis epoch ka K limit ke barabar ho wo rakha jaata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek baari dekho. Kaun se ratios par ratio thoda badalne se loss ab bhi badalta hai? Ek baar positive aur ek baar negative advantage ke liye banao.",
+        "Jab `min` ka pehla hissa chuna jaata hai, scores ke hisaab se slope A * r * (chaal ka one-hot minus chances) hai. Jab clip wala hissa saaf chhota ho, wo baari kuch nahi jodti.",
+        "Har epoch ki shuruaat mein weights ki asli copy rakho. Aakhri block ke baad naye weights se saari baariyon ke ratio dobara nikaalo; sirf wahi number faisla karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Block ki har baari ko alag lo, uska slope saade numbers ke table mein jodo, aur epoch ke baad saari baariyan naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har block do matrix products hai: features se scores, phir features guna slopes, jisme clip hui baariyon ke slope 0 hain; weights ki copy se zyada lamba epoch wapas liya ja sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Epoch 1 theta ko 0.5 khiskata hai. Achhi chaal ka ratio ab 1.462 hai, 1.2 se upar, aur kharab ka 0.538, 0.8 se neeche. Dono flat hisse par hain, isliye epoch 2 kuch nahi badalta. K 0.120114 hai."
+            },
+            {
+              "explanation": "Clip 0.5 ke saath dono ratio ab bhi range ke andar hain, isliye epoch 2 0.893 tak jaata hai. Wahan K 0.355 hai, 0.2 se zyada: ye epoch wapas liya jaata hai aur sirf ek rakha jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath baariyan do mudi hui lines par khisakti hain, ek achhi chaalon ki aur ek kharab ki, jab bot seekhta hai. Neeche purane bot se doori badhti hai; clip range badi ho to limit paar ho jaati hai. Control clip range tay karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "PPO clip mein kaunsi baari gradient nahi deti, aur KL bhi kyun dekhein?",
+        "back": "Sirf jab clip wala hissa saaf chhota ho: A > 0 aur r 1 + c se upar, ya A < 0 aur r 1 - c se neeche. Clip baari ka apna dhakka rokta hai, par saanjhe weights uska ratio aage le ja sakte hain, isliye saari baariyon ka KL tay karta hai kab rukna hai."
+      }
+    }
+  }
+}
