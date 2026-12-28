@@ -18,7 +18,7 @@ Saari states 0 hain to har step peeche size aadha karta hai, aur 0.25 ab bhi 0.2
 
 ## Samasya samjho
 
-- Ek step ke slopes hain $(1 - h_{t,i}^2) \, U_{ji}$: row `i` nayi jagah hai, column `j` purani.
+- Ek step ke slopes hain $(1 - h_{t,i}^2) \cdot U_{ji}$: row `i` nayi jagah hai, column `j` purani.
 - tanh ka slope us state se banta hai jo step banata hai.
 - Floor se neeche wala sabse chhota lag gina jaata hai, chahe baad ka size bada ho.
 

@@ -2,7 +2,7 @@ A microphone cuts the sound of a train name into $T$ short frames. For every fra
 
 A frame path picks one symbol for each frame. It is read like this: first every run of equal neighbours becomes one symbol, then all the silences are removed. So `1 1 0 1 2 2` is read as `1 1 2`, and `1 1 1 2 2 0` is read as `1 2`.
 
-We know the right label, but not which frame belongs to which sound. So we want the chance of the label over **all** the paths that are read as exactly this label:
+We know the right label, but not which frame belongs to which sound. So we want the chance of the label over **all** the paths $\pi$ that are read as exactly this label:
 
 $$\log P = \log \sum_{\pi\ \text{read as label}} \; \prod_{t=1}^{T} p_t(\pi_t)$$
 

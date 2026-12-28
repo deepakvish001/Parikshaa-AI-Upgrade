@@ -11,4 +11,4 @@ Blank par state **bilkul waisi hi rehti hai**.
 - `last`: har line ki aakhri jagah ke baad ki state;
 - `mean`: line ki sirf **asli** jagahon ki states ka average.
 
-Jis line mein koi asli jagah nahi, use dono mein zeros milte hain. Inputs ko mat badalna. Jagahon par loop theek hai; lines par loop bahut dheema hai.
+Jis line mein koi asli jagah nahi, use dono mein zeros milte hain. Inputs ko mat badalna. Jagahon par loop theek hai, par plain Python mein ek ek number par kaam karna bahut dheema hai.

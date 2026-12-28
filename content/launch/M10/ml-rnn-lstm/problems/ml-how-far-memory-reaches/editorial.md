@@ -18,7 +18,7 @@ With all states at 0, each step back halves the size, and 0.25 is still not belo
 
 ## Understand The Problem
 
-- One step has the slopes $(1 - h_{t,i}^2) \, U_{ji}$: row `i` is the new place, column `j` the old one.
+- One step has the slopes $(1 - h_{t,i}^2) \cdot U_{ji}$: row `i` is the new place, column `j` the old one.
 - The tanh slope uses the state the step makes.
 - The smallest lag below the floor counts, even if a later size is larger.
 
