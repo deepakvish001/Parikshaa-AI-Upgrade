@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-relu-sigmoid-pass-back",
+  "version": 1,
+  "title": "What gets back through the bend",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "activation-functions"
+    ],
+    "patterns": [
+      "elementwise-backward",
+      "numerical-stability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea of the backward step of an activation layer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Backprop by hand",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `name`, `n` and `m`; then come the `n` rows of `Z` and the `n` rows of `G`, each with `m` numbers.",
+  "output_format": "For every case `n` lines with `m` numbers each, the gradient for the scores, with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted. If your function changed an input, the line `an input was changed` is printed instead.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 1000`\n- `the sum of n · m over all cases ≤ 30000`\n- `-1000 ≤ z ≤ 1000`\n- `-1000000 ≤ g ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n * m over all cases is at most 30000"
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "g",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relu-open-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Lets the gradient through where the score is exactly 0, though the slope there is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-infinity-over-infinity.py"
+      },
+      "expect": "WA",
+      "why": "Uses exp(-z) / (1 + exp(-z)) squared, which gives nan for a score near -1000."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-sigmoid.py"
+      },
+      "expect": "WA",
+      "why": "Puts the raw score into s(1 - s), as if it were already the sigmoid's output."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-the-input.py"
+      },
+      "expect": "WA",
+      "why": "Sets cells of the incoming gradient to 0 in place, so the caller's array is spoiled."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nrelu 2 3\n1.50 -2.00 0.00\n-0.50 3.00 0.20\n4.00 5.00 6.00\n7.00 -8.00 9.00\nsigmoid 1 1\n0.00\n8.00\n",
+          "expected": "4.000000 0.000000 0.000000\n0.000000 -8.000000 9.000000\n2.000000\n",
+          "explanation": "In case 1 only the scores 1.5, 3 and 0.2 are above 0, so only their gradients come through, the negative one too. In case 2 the sigmoid at 0 is 0.5 and its slope is 0.25, so 8 becomes 2."
+        },
+        {
+          "input": "2\nsigmoid 1 3\n0.00 1000.00 -1000.00\n4.00 5.00 6.00\nrelu 2 1\n-3.00\n2.00\n1.00\n-1.00\n",
+          "expected": "1.000000 0.000000 0.000000\n0.000000\n-1.000000\n",
+          "explanation": "Far out on both sides the sigmoid is flat, so nothing gets back there. In case 2 only the second row has a score above 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrelu 1 1\n0.01\n-5.00\n",
+          "note": "one ReLU cell that is open"
+        },
+        {
+          "input": "1\nsigmoid 1 1\n1.00\n10.00\n",
+          "note": "one sigmoid cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nsigmoid 1 4\n1000.00 -1000.00 999.00 -999.00\n1000000.00 1000000.00 -1000000.00 -1000000.00\nrelu 1 4\n1000.00 -1000.00 999.00 -999.00\n1000000.00 1000000.00 -1000000.00 -1000000.00\n",
+          "note": "the largest scores and gradients"
+        },
+        {
+          "input": "1\nsigmoid 1 6\n709.00 710.00 746.00 -709.00 -710.00 -746.00\n1000000.00 1000000.00 1000000.00 1000000.00 1000000.00 1000000.00\n",
+          "note": "scores around the place where exp stops fitting"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrelu 2 2\n0.00 0.00\n0.00 0.00\n1.00 2.00\n3.00 4.00\n",
+          "note": "a ReLU layer with every score 0"
+        },
+        {
+          "input": "1\nsigmoid 3 1\n-0.50\n-0.50\n-0.50\n0.00\n-12.00\n12.00\n",
+          "note": "incoming gradient zero, negative and positive at the same score"
+        },
+        {
+          "input": "1\nrelu 1 6\n-0.01 0.01 0.00 5.00 -5.00 1.00\n-1.00 -1.00 -1.00 1.00 1.00 0.00\n",
+          "note": "one row, many columns"
+        },
+        {
+          "input": "1\nsigmoid 2 3\n12.00 -12.00 16.00\n-16.00 8.00 -8.00\n1000000.00 -1000000.00 1000000.00\n1000000.00 500000.00 500000.00\n",
+          "note": "scores where the slope is small but the gradient is large"
+        },
+        {
+          "input": "1\nsigmoid 2 2\n0.00 1.00\n0.50 0.25\n100.00 100.00\n100.00 100.00\n",
+          "note": "whole numbers from 0 to 1, which could be mistaken for outputs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          3,
+          6,
+          "far"
+        ],
+        [
+          14,
+          30,
+          4,
+          4,
+          "mid"
+        ],
+        [
+          15,
+          40,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          6,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          30,
+          "full"
+        ],
+        [
+          22,
+          2,
+          15,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          20,
+          "zero"
+        ],
+        [
+          32,
+          60,
+          20,
+          20,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each output depends on one score only. So look at one cell: how much does $a$ move when $z$ moves a little?",
+    "The answer for a cell is its incoming gradient times the slope of the bend at that cell's score. The sign of the incoming gradient plays no part in choosing the slope.",
+    "For ReLU the slope is 1 where the score is above 0, else 0. For the sigmoid first work out $s$ safely, then use $s(1-s)$; no large power ever has to be divided by another."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Visit the cells one by one and pick the slope of each score by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Build the array of slopes from the scores in one go, with a sigmoid that only takes exp of numbers at or below 0, and multiply it cell by cell with the incoming gradient."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The curve of ReLU or of the sigmoid with a dot that moves from left to right and a short line that touches the curve there. Bars compare the gradient that comes in with the one that gets back.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bend","kind":"choice","label":{"en":"Bend","hi-Latn":"Mod"},"values":["ReLU","sigmoid"],"start":0}],"marks":[{"type":"line","points":[[-7,0],[0,0],[6.4,6.4]],"tone":"second"},{"type":"line","points":[[-7.2,0],[-4.8,0]],"tone":"main"},{"type":"dots","points":[[-6,0]],"tone":"main","big":true},{"type":"line","points":[[-5.2,0],[-2.8,0]],"tone":"main"},{"type":"dots","points":[[-4,0]],"tone":"main","big":true},{"type":"line","points":[[-4.2,0],[-1.8,0]],"tone":"main"},{"type":"dots","points":[[-3,0]],"tone":"main","big":true},{"type":"line","points":[[-3.2,0],[-0.8,0]],"tone":"main"},{"type":"dots","points":[[-2,0]],"tone":"main","big":true},{"type":"line","points":[[-2.2,0],[0.2,0]],"tone":"main"},{"type":"dots","points":[[-1,0]],"tone":"main","big":true},{"type":"line","points":[[-1.2,0],[1.2,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"line","points":[[-0.2,-0.2],[2.2,2.2]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"line","points":[[0.8,0.8],[3.2,3.2]],"tone":"main"},{"type":"dots","points":[[2,2]],"tone":"main","big":true},{"type":"line","points":[[1.8,1.8],[4.2,4.2]],"tone":"main"},{"type":"dots","points":[[3,3]],"tone":"main","big":true},{"type":"line","points":[[2.8,2.8],[5.2,5.2]],"tone":"main"},{"type":"dots","points":[[4,4]],"tone":"main","big":true},{"type":"line","points":[[3.8,3.8],[6.2,6.2]],"tone":"main"},{"type":"dots","points":[[5,5]],"tone":"main","big":true},{"type":"line","points":[[-7,0.0009111],[-6.825,0.001085],[-6.65,0.001292],[-6.475,0.001539],[-6.3,0.001833],[-6.125,0.002183],[-5.95,0.002599],[-5.775,0.003095],[-5.6,0.003684],[-5.425,0.004386],[-5.25,0.00522],[-5.075,0.006212],[-4.9,0.007392],[-4.725,0.008793],[-4.55,0.01046],[-4.375,0.01243],[-4.2,0.01477],[-4.025,0.01755],[-3.85,0.02084],[-3.675,0.02472],[-3.5,0.02931],[-3.325,0.03472],[-3.15,0.04109],[-2.975,0.04857],[-2.8,0.05732],[-2.625,0.06755],[-2.45,0.07944],[-2.275,0.09321],[-2.1,0.1091],[-1.925,0.1273],[-1.75,0.148],[-1.575,0.1715],[-1.4,0.1978],[-1.225,0.2271],[-1.05,0.2592],[-0.875,0.2942],[-0.7,0.3318],[-0.525,0.3717],[-0.35,0.4134],[-0.175,0.4564],[0,0.5],[0.175,0.5436],[0.35,0.5866],[0.525,0.6283],[0.7,0.6682],[0.875,0.7058],[1.05,0.7408],[1.225,0.7729],[1.4,0.8022],[1.575,0.8285],[1.75,0.852],[1.925,0.8727],[2.1,0.8909],[2.275,0.9068],[2.45,0.9206],[2.625,0.9325],[2.8,0.9427],[2.975,0.9514],[3.15,0.9589],[3.325,0.9653],[3.5,0.9707],[3.675,0.9753],[3.85,0.9792],[4.025,0.9825],[4.2,0.9852],[4.375,0.9876],[4.55,0.9895],[4.725,0.9912],[4.9,0.9926],[5.075,0.9938],[5.25,0.9948],[5.425,0.9956],[5.6,0.9963],[5.775,0.9969],[5.95,0.9974],[6.125,0.9978],[6.3,0.9982],[6.475,0.9985],[6.65,0.9987],[6.825,0.9989],[7,0.9991]],"tone":"second"},{"type":"line","points":[[-7.2,-0.0004872],[-4.8,0.005432]],"tone":"main"},{"type":"dots","points":[[-6,0.002473]],"tone":"main","big":true},{"type":"line","points":[[-5.2,-0.003209],[-2.8,0.03918]],"tone":"main"},{"type":"dots","points":[[-4,0.01799]],"tone":"main","big":true},{"type":"line","points":[[-4.2,-0.006786],[-1.8,0.1016]],"tone":"main"},{"type":"dots","points":[[-3,0.04743]],"tone":"main","big":true},{"type":"line","points":[[-3.2,-0.006789],[-0.8,0.2452]],"tone":"main"},{"type":"dots","points":[[-2,0.1192]],"tone":"main","big":true},{"type":"line","points":[[-2.2,0.03301],[0.2,0.5049]],"tone":"main"},{"type":"dots","points":[[-1,0.2689]],"tone":"main","big":true},{"type":"line","points":[[-1.2,0.2],[1.2,0.8]],"tone":"main"},{"type":"dots","points":[[0,0.5]],"tone":"main","big":true},{"type":"line","points":[[-0.2,0.4951],[2.2,0.967]],"tone":"main"},{"type":"dots","points":[[1,0.7311]],"tone":"main","big":true},{"type":"line","points":[[0.8,0.7548],[3.2,1.007]],"tone":"main"},{"type":"dots","points":[[2,0.8808]],"tone":"main","big":true},{"type":"line","points":[[1.8,0.8984],[4.2,1.007]],"tone":"main"},{"type":"dots","points":[[3,0.9526]],"tone":"main","big":true},{"type":"line","points":[[2.8,0.9608],[5.2,1.003]],"tone":"main"},{"type":"dots","points":[[4,0.982]],"tone":"main","big":true},{"type":"line","points":[[3.8,0.9853],[6.2,1.001]],"tone":"main"},{"type":"dots","points":[[5,0.9933]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"At z = -6 the curve's slope is 0.000. Of the 2 that comes in, 0.000 gets back.","hi-Latn":"z = -6 par curve ka slope 0.000 hai. Jo 2 aata hai, usme se 0.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,1,2],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.000","tone":"second"},{"label":"Slope","value":"0.000","tone":"main"},{"label":"Gets back","value":"0.000","tone":"bad"}]},{"caption":{"en":"At z = -4 the curve's slope is 0.000. Of the 2 that comes in, 0.000 gets back.","hi-Latn":"z = -4 par curve ka slope 0.000 hai. Jo 2 aata hai, usme se 0.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,3,4],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.000","tone":"second"},{"label":"Slope","value":"0.000","tone":"main"},{"label":"Gets back","value":"0.000","tone":"bad"}]},{"caption":{"en":"At z = -3 the curve's slope is 0.000. Of the 2 that comes in, 0.000 gets back.","hi-Latn":"z = -3 par curve ka slope 0.000 hai. Jo 2 aata hai, usme se 0.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,5,6],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.000","tone":"second"},{"label":"Slope","value":"0.000","tone":"main"},{"label":"Gets back","value":"0.000","tone":"bad"}]},{"caption":{"en":"At z = -2 the curve's slope is 0.000. Of the 2 that comes in, 0.000 gets back.","hi-Latn":"z = -2 par curve ka slope 0.000 hai. Jo 2 aata hai, usme se 0.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,7,8],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.000","tone":"second"},{"label":"Slope","value":"0.000","tone":"main"},{"label":"Gets back","value":"0.000","tone":"bad"}]},{"caption":{"en":"At z = -1 the curve's slope is 0.000. Of the 2 that comes in, 0.000 gets back.","hi-Latn":"z = -1 par curve ka slope 0.000 hai. Jo 2 aata hai, usme se 0.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,9,10],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.000","tone":"second"},{"label":"Slope","value":"0.000","tone":"main"},{"label":"Gets back","value":"0.000","tone":"bad"}]},{"caption":{"en":"At z = 0 the curve's slope is 0.000. Of the 2 that comes in, 0.000 gets back.","hi-Latn":"z = 0 par curve ka slope 0.000 hai. Jo 2 aata hai, usme se 0.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,11,12],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.000","tone":"second"},{"label":"Slope","value":"0.000","tone":"main"},{"label":"Gets back","value":"0.000","tone":"bad"}]},{"caption":{"en":"At z = 1 the curve's slope is 1.000. Of the 2 that comes in, 2.000 gets back.","hi-Latn":"z = 1 par curve ka slope 1.000 hai. Jo 2 aata hai, usme se 2.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,13,14],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,2],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"1.000","tone":"second"},{"label":"Slope","value":"1.000","tone":"main"},{"label":"Gets back","value":"2.000","tone":"good"}]},{"caption":{"en":"At z = 2 the curve's slope is 1.000. Of the 2 that comes in, 2.000 gets back.","hi-Latn":"z = 2 par curve ka slope 1.000 hai. Jo 2 aata hai, usme se 2.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,15,16],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,2],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"2.000","tone":"second"},{"label":"Slope","value":"1.000","tone":"main"},{"label":"Gets back","value":"2.000","tone":"good"}]},{"caption":{"en":"At z = 3 the curve's slope is 1.000. Of the 2 that comes in, 2.000 gets back.","hi-Latn":"z = 3 par curve ka slope 1.000 hai. Jo 2 aata hai, usme se 2.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,17,18],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,2],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"3.000","tone":"second"},{"label":"Slope","value":"1.000","tone":"main"},{"label":"Gets back","value":"2.000","tone":"good"}]},{"caption":{"en":"At z = 4 the curve's slope is 1.000. Of the 2 that comes in, 2.000 gets back.","hi-Latn":"z = 4 par curve ka slope 1.000 hai. Jo 2 aata hai, usme se 2.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,19,20],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,2],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"4.000","tone":"second"},{"label":"Slope","value":"1.000","tone":"main"},{"label":"Gets back","value":"2.000","tone":"good"}]},{"caption":{"en":"At z = 5 the curve's slope is 1.000. Of the 2 that comes in, 2.000 gets back.","hi-Latn":"z = 5 par curve ka slope 1.000 hai. Jo 2 aata hai, usme se 2.000 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-1.3,6.5],"marks":[0,21,22],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,2],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"5.000","tone":"second"},{"label":"Slope","value":"1.000","tone":"main"},{"label":"Gets back","value":"2.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"At z = -6 the curve's slope is 0.002. Of the 2 that comes in, 0.005 gets back.","hi-Latn":"z = -6 par curve ka slope 0.002 hai. Jo 2 aata hai, usme se 0.005 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,24,25],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.004933],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.002","tone":"second"},{"label":"Slope","value":"0.002","tone":"main"},{"label":"Gets back","value":"0.005","tone":"bad"}]},{"caption":{"en":"At z = -4 the curve's slope is 0.018. Of the 2 that comes in, 0.035 gets back.","hi-Latn":"z = -4 par curve ka slope 0.018 hai. Jo 2 aata hai, usme se 0.035 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,26,27],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.03533],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.018","tone":"second"},{"label":"Slope","value":"0.018","tone":"main"},{"label":"Gets back","value":"0.035","tone":"bad"}]},{"caption":{"en":"At z = -3 the curve's slope is 0.045. Of the 2 that comes in, 0.090 gets back.","hi-Latn":"z = -3 par curve ka slope 0.045 hai. Jo 2 aata hai, usme se 0.090 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,28,29],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.09035],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.047","tone":"second"},{"label":"Slope","value":"0.045","tone":"main"},{"label":"Gets back","value":"0.090","tone":"bad"}]},{"caption":{"en":"At z = -2 the curve's slope is 0.105. Of the 2 that comes in, 0.210 gets back.","hi-Latn":"z = -2 par curve ka slope 0.105 hai. Jo 2 aata hai, usme se 0.210 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,30,31],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.21],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.119","tone":"second"},{"label":"Slope","value":"0.105","tone":"main"},{"label":"Gets back","value":"0.210","tone":"good"}]},{"caption":{"en":"At z = -1 the curve's slope is 0.197. Of the 2 that comes in, 0.393 gets back.","hi-Latn":"z = -1 par curve ka slope 0.197 hai. Jo 2 aata hai, usme se 0.393 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,32,33],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.3932],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.269","tone":"second"},{"label":"Slope","value":"0.197","tone":"main"},{"label":"Gets back","value":"0.393","tone":"good"}]},{"caption":{"en":"At z = 0 the curve's slope is 0.250. Of the 2 that comes in, 0.500 gets back.","hi-Latn":"z = 0 par curve ka slope 0.250 hai. Jo 2 aata hai, usme se 0.500 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,34,35],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.5],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.500","tone":"second"},{"label":"Slope","value":"0.250","tone":"main"},{"label":"Gets back","value":"0.500","tone":"good"}]},{"caption":{"en":"At z = 1 the curve's slope is 0.197. Of the 2 that comes in, 0.393 gets back.","hi-Latn":"z = 1 par curve ka slope 0.197 hai. Jo 2 aata hai, usme se 0.393 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,36,37],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.3932],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.731","tone":"second"},{"label":"Slope","value":"0.197","tone":"main"},{"label":"Gets back","value":"0.393","tone":"good"}]},{"caption":{"en":"At z = 2 the curve's slope is 0.105. Of the 2 that comes in, 0.210 gets back.","hi-Latn":"z = 2 par curve ka slope 0.105 hai. Jo 2 aata hai, usme se 0.210 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,38,39],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.21],"range":[0,2.2],"tones":["second","good"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.881","tone":"second"},{"label":"Slope","value":"0.105","tone":"main"},{"label":"Gets back","value":"0.210","tone":"good"}]},{"caption":{"en":"At z = 3 the curve's slope is 0.045. Of the 2 that comes in, 0.090 gets back.","hi-Latn":"z = 3 par curve ka slope 0.045 hai. Jo 2 aata hai, usme se 0.090 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,40,41],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.09035],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.953","tone":"second"},{"label":"Slope","value":"0.045","tone":"main"},{"label":"Gets back","value":"0.090","tone":"bad"}]},{"caption":{"en":"At z = 4 the curve's slope is 0.018. Of the 2 that comes in, 0.035 gets back.","hi-Latn":"z = 4 par curve ka slope 0.018 hai. Jo 2 aata hai, usme se 0.035 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,42,43],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.03533],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.982","tone":"second"},{"label":"Slope","value":"0.018","tone":"main"},{"label":"Gets back","value":"0.035","tone":"bad"}]},{"caption":{"en":"At z = 5 the curve's slope is 0.007. Of the 2 that comes in, 0.013 gets back.","hi-Latn":"z = 5 par curve ka slope 0.007 hai. Jo 2 aata hai, usme se 0.013 laut kar jaata hai."},"panels":[{"type":"plot","x":[-7,7],"y":[-0.24,1.2],"marks":[23,44,45],"xLabel":"score z","yLabel":"output a","title":{"en":"The bend at this score","hi-Latn":"Is score par mod"}},{"type":"bars","names":["comes in","gets back"],"values":[2,0.0133],"range":[0,2.2],"tones":["second","bad"],"title":{"en":"Gradient","hi-Latn":"Gradient"}}],"readouts":[{"label":"Output","value":"0.993","tone":"second"},{"label":"Slope","value":"0.007","tone":"main"},{"label":"Gets back","value":"0.013","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does an activation layer hand back when a gradient comes in?",
+    "back": "Incoming gradient times the slope at the score, cell by cell. ReLU: keep it where the score is above 0, else 0. Sigmoid: times s(1 - s), at most a quarter."
+  },
+  "related": [
+    "ml-slope-times-slope-chain",
+    "ml-units-that-never-wake",
+    "ml-two-layer-full-return"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mod ke paar kya laut kar aata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `name`, `n` aur `m` hain; phir `Z` ki `n` rows aur `G` ki `n` rows aati hain, har ek mein `m` numbers.",
+      "output_format": "Har case ke liye `n` lines, har ek mein `m` numbers: scores ka gradient, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega. Agar function ne koi input badal diya, to iski jagah line `an input was changed` print hoti hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 1000`\n- `the sum of n · m over all cases ≤ 30000`\n- `-1000 ≤ z ≤ 1000`\n- `-1000000 ≤ g ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot (absolute ya relative) ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har output sirf ek score par tika hai. Isliye ek cell dekho: $z$ zara sa hile to $a$ kitna hilta hai?",
+        "Ek cell ka jawab uska incoming gradient guna us cell ke score par mod ka slope hai. Slope chunne mein incoming gradient ke sign ka koi kaam nahi.",
+        "ReLU ka slope wahan 1 hai jahan score 0 se upar ho, warna 0. Sigmoid ke liye pehle $s$ surakshit tareeke se nikaalo, phir $s(1-s)$ lo; kabhi badi power ko badi power se divide nahi karna padta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cells ko ek ek karke dekho aur har score ka slope haath se chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Scores se slopes ka array ek saath banao, aisi sigmoid se jo sirf 0 ya usse chhote numbers ka exp leti hai, aur use incoming gradient se cell by cell guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein sirf scores 1.5, 3 aur 0.2 zero se upar hain, isliye sirf unke gradients guzarte hain, negative wala bhi. Case 2 mein 0 par sigmoid 0.5 hai aur slope 0.25, isliye 8 ka 2 ban jaata hai."
+            },
+            {
+              "explanation": "Dono taraf bahut door sigmoid sapaat hai, isliye wahan se kuch nahi lautta. Case 2 mein sirf doosri row ka score 0 se upar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "ReLU ya sigmoid ka curve, jis par ek dot baayein se daayein chalta hai aur wahan curve ko chhoone wali chhoti line hai. Bars aane wale gradient ko laut kar jaane wale se milate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Gradient aane par activation layer peeche kya deti hai?",
+        "back": "Incoming gradient guna score par slope, cell by cell. ReLU: jahan score 0 se upar ho wahan rakho, warna 0. Sigmoid: s(1 - s) se guna, zyada se zyada ek chauthai."
+      }
+    }
+  }
+}
