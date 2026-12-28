@@ -1,6 +1,6 @@
-import { onlyOnJudge, runWebCheck, WEB_SCREEN, type WebCheck, type WebFiles, type WebWords } from "@parikshaa/core/web";
+import { onlyOnJudge, runWebCheck, WEB_SCREEN, type WebCheck, type WebFiles, type WebHost, type WebLeaving, type WebWords } from "@parikshaa/core/web";
 import type { Page } from "./builder.ts";
-import { frameHost, openFrame } from "./frame.ts";
+import { frameHost, openFrame, type PreviewFrame } from "./frame.ts";
 
 /** A visible check's result in the browser. `judge`: only Submit can tell (it needs a real pointer). */
 export type CheckResult = { readonly state: "passed" } | { readonly state: "failed"; readonly message: WebWords; readonly step?: number } | { readonly state: "judge" };
@@ -29,12 +29,64 @@ export async function runChecks(checks: readonly WebCheck[], files: WebFiles, pa
         told(i, { state: "judge" });
         continue;
       }
-      const frame = openFrame({ into: box, ...page, entry, title: "Check", focus: true, width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
-      const el = box.lastElementChild as HTMLIFrameElement;
-      el.tabIndex = -1;
+      let width = check.width ?? WEB_SCREEN.width;
+      let el!: HTMLIFrameElement;
+      const errors: string[] = [];
+      const first: { left: WebLeaving | null } = { left: null };
+      const openAt = (path: string): PreviewFrame => {
+        const made = openFrame({ into: box, ...page, entry: path, title: "Check", focus: true, width, height: check.height ?? WEB_SCREEN.height, hear: (message) => message.kind === "open" && go(message.path) });
+        el = box.lastElementChild as HTMLIFrameElement;
+        el.tabIndex = -1;
+        return made;
+      };
+      // A link to another page of the project goes there, as on the judge: a frame of its own in the old one's place.
+      const go = (path: string) => {
+        const old = frame;
+        errors.push(...old.errors());
+        first.left ??= old.left();
+        frame = openAt(path);
+        old.close();
+        ready = frame.loaded;
+        ready.catch(() => undefined);
+      };
+      let frame = openAt(entry);
+      let ready = frame.loaded;
       try {
-        await frame.loaded;
-        const outcome = await runWebCheck(check, frameHost(frame, { width: (px) => void (el.style.width = `${px}px`) }), files);
+        await ready;
+        const host = (): WebHost => frameHost(frame, { width: (px) => void (el.style.width = `${(width = px)}px`) });
+        const outcome = await runWebCheck(
+          check,
+          {
+            probe: async (op) => {
+              for (;;) {
+                await ready;
+                const asked = frame;
+                try {
+                  return await host().probe(op);
+                } catch (error) {
+                  // The page went to another while it was asked: that one is asked instead.
+                  if (frame === asked) throw error;
+                }
+              }
+            },
+            act: async (deed) => {
+              await ready;
+              const on = frame;
+              try {
+                return await host().act(deed);
+              } catch (error) {
+                // What it did took the page away: it was done.
+                if (frame === on) throw error;
+                return null;
+              }
+            },
+            resize: (px) => host().resize(px),
+            errors: () => [...errors, ...frame.errors()],
+            left: () => first.left ?? frame.left(),
+            sleep: (ms) => host().sleep(ms),
+          },
+          files,
+        );
         told(i, outcome.ok ? { state: "passed" } : { state: "failed", message: outcome.message!, ...(outcome.step === undefined ? {} : { step: outcome.step }) });
       } catch {
         told(i, { state: "failed", message: STUCK });

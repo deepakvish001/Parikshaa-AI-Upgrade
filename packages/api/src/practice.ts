@@ -30,11 +30,14 @@ import {
   type ProblemQA,
   type CodeQuestion,
   decodeWebFiles,
-  encodeWebFiles,
+  encodeProject,
+  ownServerCheck,
+  serverRunOf,
   isWebQuestion,
   submittedFiles,
   WEB_LANGUAGE,
   webSetupOf,
+  type ServerRuns,
   type OrgId,
   type Question,
   type TextLanguage,
@@ -84,7 +87,7 @@ import {
 import { courseHeadings, type CourseHeadings } from "./course-problems.js";
 import { familyHeadings } from "./problem-families.js";
 import { publishedProblems, type PublishedProblems, type StampedCache } from "./published-content.js";
-import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
+import { CONTENT_LANE_DEFAULTS, JudgeQueue, WEB_JUDGE_DEFAULTS, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { isEmailAddress } from "./linear-text.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -411,6 +414,8 @@ export const SUBMIT_STOP: StopRule = { afterFailures: 1, wallMs: SUBMIT_WALL_MS 
  * and the browser that opened for the first check does the rest at little cost. Only the time stops it.
  */
 export const WEB_SUBMIT_STOP: StopRule = { wallMs: SUBMIT_WALL_MS, timeLimits: 3 };
+/** A judged Run of a server problem's shown checks: all of them, within half a Submit's time. */
+export const SERVER_RUN_STOP: StopRule = { wallMs: SUBMIT_WALL_MS / 2, timeLimits: 2 };
 /** One check's own time on the web judge, its page's opening included. */
 export const WEB_CHECK_LIMITS_MS = 10_000;
 
@@ -609,15 +614,28 @@ export interface Talk {
   readonly erased: (orgId: OrgId) => void;
 }
 
+/** A learner's own requests to their server, as the check that does them. */
+function ownAsk(input: string, runs: ServerRuns): string {
+  let ask: unknown;
+  try {
+    ask = JSON.parse(input);
+  } catch {
+    throw new PracticeError("invalid", "The requests could not be read: they are JSON, as {\"steps\": [{\"do\": \"request\", \"path\": \"/\"}]}");
+  }
+  const check = ownServerCheck(ask, runs);
+  if ("problems" in check) throw new PracticeError("invalid", check.problems[0]!);
+  return JSON.stringify(check);
+}
+
 /** What the web judge is sent for a learner's answer: their files, with the problem's own read-only ones put back. */
 function webSource(question: CodeQuestion, answer: string): string {
   const setup = webSetupOf(question);
   if (setup === null) throw new PracticeError("not_practicable", "This problem's files could not be read");
-  const sent = decodeWebFiles(answer);
+  const sent = decodeWebFiles(answer, setup.runs);
   if (sent === null) throw new PracticeError("invalid", "These are not a web problem's files");
   const files = submittedFiles(setup, sent);
   if ("problem" in files) throw new PracticeError("invalid", files.problem);
-  return encodeWebFiles(files.files);
+  return encodeProject(files.files, setup.runs === "next" ? { runs: setup.runs } : serverRunOf(setup));
 }
 
 /** A draft's saves: the Studio sends one every few seconds while the learner types. */
@@ -627,6 +645,8 @@ export class PracticeService {
   readonly #store: PracticeStore;
   readonly #bank: QuestionBank;
   readonly #judge: JudgeQueue | null;
+  /** For web projects, which another judge does, one at a time (judge-queue.ts). */
+  readonly #webQueue: JudgeQueue | null;
   /** Whether learners' code can run: the queue has a runner for contest and practice, not only content's. */
   readonly #judging: boolean;
   readonly #boards = new Map<string, { readonly key: string; readonly at: number; readonly board: (ScoreboardRow & Person)[] }>();
@@ -679,6 +699,7 @@ export class PracticeService {
     this.#judging = runner !== null;
     // A content runner alone (CONTENT_RUNNER_URL, no RUNNER_URL) still checks uploads; learners' code cannot run.
     this.#judge = runner !== null ? new JudgeQueue(runner, options.judge) : contentRunner !== undefined && contentRunner !== null ? new JudgeQueue(NO_RUNNER, options.judge) : null;
+    this.#webQueue = runner === null ? null : new JudgeQueue(runner, { ...WEB_JUDGE_DEFAULTS, concurrency: options.judge?.webConcurrency ?? WEB_JUDGE_DEFAULTS.concurrency });
     this.#now = options.now ?? (() => Date.now());
     this.#published = publishedProblems(this.#store, this.#now);
   }
@@ -1383,7 +1404,7 @@ export class PracticeService {
   async #run(question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, options: { readonly ownInput?: boolean; readonly stop?: StopRule } = {}): Promise<RunResult> {
     if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     const prepared = runnable(question, answer);
-    return this.#judge.run({
+    return (isWebQuestion(question) ? this.#webQueue! : this.#judge).run({
       language: answer.language as never,
       source: prepared.source,
       tests,
@@ -1399,6 +1420,18 @@ export class PracticeService {
     return contest !== null && stateOf(contest, this.#now()) === "running" ? "contest" : "practice";
   }
 
+  /**
+   * How many submissions the judge does before one sent now: on the web judge for a web problem, else 0 while a slot is
+   * free. As this API process sees it, so with more than one it is the least there can be.
+   */
+  async queueAhead(site: PracticeSite, slug: string): Promise<number> {
+    const { problem } = await this.#find(site, slug, undefined);
+    const stats = (isWebQuestion(problem.question) ? this.#webQueue : this.#judge)?.stats();
+    if (stats === undefined || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
+    const waiting = stats.waiting.contest + stats.waiting.practice;
+    return stats.running < stats.concurrency ? 0 : waiting + stats.running - stats.concurrency + 1;
+  }
+
   /** Run on the examples, or on the learner's own input. Records nothing. */
   async run(site: PracticeSite, learner: Learner, slug: string, answer: CodeAnswer, input?: string, contestSlug?: string) {
     const { problem, contest } = await this.#find(site, slug, contestSlug);
@@ -1409,18 +1442,28 @@ export class PracticeService {
   /** The same on a problem the caller has opened to the learner by a rule of its own (a stage test's attempt). */
   async runOn(learner: Learner, problem: PracticeProblem, answer: CodeAnswer, input: string | undefined, lane: JudgeLane) {
     const question = this.#code(problem, answer.language);
-    if (isWebQuestion(question)) throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
+    let source = answer;
+    let ask = input;
+    if (isWebQuestion(question)) {
+      // A page runs in the learner's browser. A server or a program does not: its shown checks, or requests of the learner's own, are done on the judge.
+      const runs = webSetupOf(question)?.runs;
+      if (runs === undefined) throw new PracticeError("not_practicable", "A web problem runs in the browser; Submit is judged here");
+      // A build for each Run would hold a judge that Submits wait for (docs/learn/WEB-STUDIO.md, "Next.js").
+      if (runs === "next") throw new PracticeError("not_practicable", "A Next.js problem has no Run; Submit is judged");
+      source = { ...answer, source: webSource(question, answer.source) };
+      if (input !== undefined) ask = ownAsk(input, runs);
+    }
     this.#limit(this.#runs, learner.id);
     // The visible tests, from the row: Run never reads storage.
     const samples = sampleTests(question);
     const tests =
-      input !== undefined ? [{ id: "custom", input, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
-    const result = await this.#run(question, answer, tests, lane, { ownInput: input !== undefined });
+      ask !== undefined ? [{ id: "custom", input: ask, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
+    const result = await this.#run(question, source, tests, lane, { ownInput: input !== undefined, ...(isWebQuestion(question) ? { stop: SERVER_RUN_STOP } : {}) });
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
       compiled: true as const,
       results: result.tests.map((r, i) => ({
-        input: tests[i]!.input,
+        input: input ?? tests[i]!.input,
         expectedOutput: input !== undefined ? null : tests[i]!.expected,
         status: input !== undefined && ["passed", "wrong_answer", "checker_error"].includes(r.status) ? ("ran" as const) : r.status,
         stdout: r.stdout,

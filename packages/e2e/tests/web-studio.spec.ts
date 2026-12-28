@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { encodeWebFiles } from "@parikshaa/core";
+import { chromiumPath, webJudge } from "@parikshaa/webjudge";
 import { itemsOf, seedWebSite, type WebSite } from "./web-studio-seed.js";
 
 /**
@@ -131,7 +136,11 @@ test("the preview marks a used field for :user-invalid as the judge does, and he
     page,
     `<!doctype html><html lang="en"><head><title>x</title><style>input { color: rgb(1, 1, 1) } input:user-invalid { color: rgb(200, 0, 0) } input:user-valid { color: rgb(0, 120, 0) }</style></head>
 <body><form><input id="a" required><input id="b" required value="ok"><button>Send</button><button type="reset">Clear</button></form><p id="n">0</p>
-<script>document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); n.textContent = Number(n.textContent) + 1; });</script></body></html>`,
+<input id="slide" type="range" min="0" max="10" value="5" tabindex="-1"><p id="said"></p><select id="pick" tabindex="-1"><option>a</option><option disabled>b</option><option>c</option></select>
+<input id="word" maxlength="5" tabindex="-1"><input id="num" type="number" value="7" tabindex="-1"><form id="f"><input id="code" minlength="4" tabindex="-1"></form><button form="f" tabindex="-1">Go</button><p id="sent"></p>
+<form><input id="one" tabindex="-1"><input tabindex="-1"></form>
+<script>slide.addEventListener("input", () => { said.textContent = "slide:" + slide.value; }); f.addEventListener("submit", (e) => { e.preventDefault(); sent.textContent = code.value; });
+document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); n.textContent = Number(n.textContent) + 1; });</script></body></html>`,
   );
   const inside = page.frameLocator("iframe[sandbox]").first();
   const [a, b] = [inside.locator("#a"), inside.locator("#b")];
@@ -183,6 +192,53 @@ let n = 0; const tick = () => { n++; f.textContent = n + " frames"; if (n < 30) 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+test("Run does as the judge where a script's hand is not a real one: double click, Tab, links, the focus ring", async ({ page }) => {
+  const step = (title: string, ...steps: unknown[]) => ({ title: { en: title, hg: title }, steps });
+  const text = (css: string, is: string) => ({ expect: "text", on: { css }, is });
+  const checks = [
+    step("one sending for a double click", { do: "dblclick", on: { role: "button", name: "Order" } }, text("#n", "1")),
+    step("Tab by number, then one radio of a group", { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#second" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#order" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#r2" } }, { do: "press", key: "Tab" }, { expect: "focused", on: { css: "#kept" } }),
+    step("a link stopped by returning false", { do: "click", on: { css: "#kept" } }, { expect: "stays" }, text("#n", "0")),
+    step("a link to a page of the project", { do: "click", on: { css: "#two" } }, text("h1", "Two"), { expect: "count", on: { css: "form" }, is: 0 }),
+    step("a link out leaves the page", { do: "click", on: { css: "#out" } }, { do: "wait", ms: 400 }, { expect: "count", on: { css: "form" }, is: 0 }),
+    step(
+      "keys do in a control what they do by themselves",
+      { do: "press", key: "ArrowRight", on: { css: "#slide" } }, { expect: "value", on: { css: "#slide" }, is: "6" }, text("#said", "slide:6"),
+      { do: "press", key: "ArrowDown", on: { css: "#r2" } }, { expect: "checked", on: { css: "#r1" } }, { expect: "focused", on: { css: "#r1" } },
+      { do: "press", key: "ArrowDown", on: { css: "#pick" } }, { expect: "value", on: { css: "#pick" }, is: "c" },
+      { do: "type", on: { css: "#word" }, text: "abcdefg" }, { expect: "value", on: { css: "#word" }, is: "abcde" }, { do: "press", key: "Backspace" }, { expect: "value", on: { css: "#word" }, is: "abcd" },
+      { do: "type", on: { css: "#num" }, text: "2.5", clear: true }, { expect: "value", on: { css: "#num" }, is: "2.5" }, { do: "press", key: "ArrowUp" }, { expect: "value", on: { css: "#num" }, is: "3" },
+    ),
+    step("minlength holds what is typed; Enter finds a button outside its form", { do: "type", on: { css: "#code" }, text: "ab" }, { do: "press", key: "Enter" }, text("#sent", ""), { do: "type", on: { css: "#code" }, text: "cd" }, { do: "press", key: "Enter" }, text("#sent", "abcd")),
+    step("Enter in a form of two fields and no button sends nothing", { do: "type", on: { css: "#one" }, text: "x" }, { do: "press", key: "Enter" }, { expect: "stays" }),
+    step("no ring for a pointer", { do: "click", on: { css: "#order" } }, { expect: "style", on: { css: "#order" }, prop: "outline-style", is: "none" }),
+  ];
+  const files = {
+    "index.html": `<!doctype html><html lang="en"><head><title>x</title><style>button { outline: none } button:focus-visible { outline: 3px solid }</style></head><body>
+<form><button id="order">Order</button></form><p id="n">0</p><input type="radio" name="r" id="r1"><input type="radio" name="r" id="r2" checked>
+<a id="kept" href="gone.html" onclick="return false">Kept</a><button id="second" tabindex="2">Second</button><a id="two" href="two.html">Two</a><a id="out" href="https://x.example/">Out</a>
+<script>document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); order.disabled = n.textContent = Number(n.textContent) + 1; setTimeout(() => (order.disabled = false), 50); });</script></body></html>`,
+    "two.html": `<!doctype html><html lang="en"><head><title>2</title></head><body><h1>Two</h1></body></html>`,
+  };
+  const path = `/api/practice/${web.site}/problems/${FORM}`;
+  await page.route((url) => url.pathname === path, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { question: { samples: unknown[]; starters: Record<string, string> } };
+    body.question.samples = checks.map((c) => ({ input: JSON.stringify(c), output: "", explanation: null }));
+    body.question.starters["web"] = JSON.stringify({ entry: "index.html", allowNew: true, files: Object.entries(files).map(([name, content]) => ({ path: name, content })) });
+    await route.fulfill({ response, json: body });
+  });
+  await page.route((url) => url.pathname === `${path}/draft`, (route) => route.fulfill({ json: { source: null, updatedAt: null } }));
+  await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${web.site}.session`, web.token]);
+  await page.goto(`/practice/${web.site}/problems/${FORM}?learn_v2=1&learn_full=1`);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".sto-sum")).toContainText(/checks pass|Every check/, { timeout: 60_000 });
+  expect(await page.locator(".sto-checks .sto-failed").allInnerTexts()).toEqual([]);
+  // And the judge itself says the same of the same page.
+  const judged = await webJudge(chromiumPath)({ language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: String(i), input: JSON.stringify(c), expected: "" })) }, { workRoot: await mkdtemp(join(tmpdir(), "web-same-")), slot: null });
+  expect(judged.compiled && judged.tests.map((t) => t.stdout)).toEqual(checks.map(() => ""));
+});
 
 test("a React problem in TypeScript: the starter runs, a type error is named, the reference is accepted", async ({ page, context }) => {
   test.setTimeout(120_000);

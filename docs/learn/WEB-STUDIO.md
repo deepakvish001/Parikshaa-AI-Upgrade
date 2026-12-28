@@ -149,3 +149,150 @@ hands it the files on standard input and takes modules or errors from its output
 project without `.ts`, `.tsx` or `.jsx`. A project is built 0.3 s after the last key, and only the newest is type-checked. While it does not build, the preview keeps the last page that did, under a strip that
 says so, and Run leads to the **Problems** panel: each error with its place, a click opens the file there, and the editor underlines it (`marks.ts`). A run-time error names the learner's own line
 (`ownLines`); our React is never named as a file. The judge's "did not build" shows as the same list.
+
+## Part three: a server side for the learner's code (design, 28 Dec 2026)
+
+Node, Express and MongoDB. Figures marked *measured* were taken on 28 Dec 2026 on a busy 4-CPU machine; "gVisor" is `runsc` 20260727. The rest is an estimate.
+
+**Decided by the coordinator, 28 Dec 2026:** a judged Run with a limit; our own in-memory database, compared with real MongoDB in CI only (a service container of the CI job, never on our servers, never offered
+to a learner); the packages below; Next.js waits for a machine. Part three has a switch of its own, off by default, and the web judge works without it.
+
+### Why Run is on the judge
+
+To run Express in the browser means to imitate Node: `http`, streams, `fs`, `crypto`, `process`. Run of part one imitates only a user's hand, and a comparison with the judge still found over a dozen differences, some of which
+failed right answers. A ready imitation (WebContainers) needs a commercial licence and another company's servers. So Run sends the shown checks to the judge, at the rate of a DSA problem's Run, and the panel says honestly how
+many are before you in the queue. The editor, types and errors stay in the browser.
+
+### What runs where
+
+Per submission, in fresh network, process and IPC namespaces, each part under a uid of its own, with no capability and the run's seccomp filter:
+
+| Process | uid | Holds |
+|---|---|---|
+| The judge, outside the namespaces | root in gVisor | the checks, the expected answers, the token |
+| The learner's program, `node server.js` | A | their files; the given packages, read-only |
+| The caller: takes one request at a time from a pipe, sends it to `127.0.0.1:PORT`, pipes the raw answer back | B | the request in hand, never what is expected |
+| The database, when the problem has one | C | the problem's seed |
+
+A fresh network namespace has its loopback down: it is brought up before the uids are dropped, and there is still no way out. **Each check starts afresh**: a new process, a new database, the seed. State lives between the requests
+of one check. TypeScript goes through part two's compiler first. One submission at a time, in the web judge's container.
+
+### Checks
+
+The format of part one (`title`, `steps`, `hidden`, `say`) with new steps:
+
+| Step | |
+|---|---|
+| `{"do": "request", "method": "POST", "path": "/orders", "headers": {…}, "json": {…}, "save": {"id": "$.id"}}` | or `form`, or a raw `body`. What is saved is used later as `{{id}}`. With `"cookies": true` on the check, cookies are kept |
+| `{"do": "together", "requests": [{…}, {…}]}` | Several at once: a seat booked twice, a lost update |
+| `{"do": "restart"}` | The program stops and starts: what is in the database stays |
+| `{"expect": "status", "is": 201}` | |
+| `{"expect": "header", "name": "location", "is": "/orders/{{id}}"}` | or `has`, `absent` |
+| `{"expect": "json", "at": "$.items[0].name", "is": "chai"}` | or `has`, `count`, `type`, `absent` |
+| `{"expect": "body", "has": "…"}`, `{"expect": "log", "lacks": "secret"}`, `{"expect": "running"}` | |
+| `{"expect": "db", "in": "orders", "find": {"n": 2}, "count": 1}` | Asked of the database. Never by the order of fields, nor by an `ObjectId`'s value |
+| `{"do": "run", "args": […], "stdin": "…"}` with `output`, `exit`, `file` | For Node problems without a server |
+
+The learner sees each request, the answer it got, and their own logs. The Requests panel sends one request the same way, under the same limit.
+
+### MongoDB
+
+| | Real `mongod` | FerretDB 1.24 on SQLite | Ours, in memory, on mingo 7 (MIT) |
+|---|---|---|---|
+| Start and memory | Not measured (its download is closed to the session that wrote this) | *measured* 0.07 s, 29 MB; gVisor 0.38 s, 63 MB | that of a small Node program |
+| Queries, updates | yes | yes *(measured)* | yes *(measured)* |
+| `$lookup`, `$avg`, `$facet`, `arrayFilters` | yes | **no** *(measured)* | yes *(measured)*, window functions too |
+| Unique index, validators, transactions | yes (transactions need a replica set) | index only *(measured)* | ours to write |
+| Text search, geo, change streams, a true `explain`, replica sets, sharding | yes | no | no: reading and choice questions |
+| Licence | SSPL | Apache 2.0 | MIT and our own |
+
+Chosen: ours, which the official driver talks to as to any server. Its danger is being nearly right, so whatever it lacks is a clear error and never a silent wrong answer, and CI runs every reference against real MongoDB as well and
+compares. If that keeps finding faults, the plan stops there and goes back to the coordinator.
+
+### Packages
+
+Pinned in the lock file, in the image, read-only: `express` 5.3, `mongodb` 8, `zod`, `jsonwebtoken`, `cookie-parser`. `mongoose` only once it is proven on our server. Passwords by Node's own `scrypt`. No `npm install`; another name is an
+error that says so.
+
+### Time and memory
+
+*Measured:* Express is up in 0.13 s with 56 MB; under gVisor 0.55 s with 137 MB. *Estimate*, one CPU under gVisor: 0.7 to 1 s a check, 6 to 8 s for a Submit of 8 checks, 3 s for a Run of 3. So some 8 Submits or 20 Runs a minute, shared
+with the web judge's queue: a class of 60 that presses Run together waits for minutes, and only more CPUs help. Limits: 10 s and 256 MB a program, 64 processes, 1 MB of an answer or a log, 60 s a submission.
+
+### What a hostile program could try
+
+| It tries to | What stops it |
+|---|---|
+| Read a hidden check or an expected answer | Neither enters the sandbox: it sees each request as it comes, and nothing of what is wanted |
+| Pass by what it prints or how it exits | Only what the judge itself reads of the answers counts |
+| Stop, trace or stand in for the caller or the database | Other uids, no capability; the database has its port before the program starts |
+| Reach the net, our API, another learner | No interface but the namespace's own loopback; one at a time; every process of its uids is killed after it |
+| Answer from a table | For requests it has seen it can: hidden checks use other data in another order |
+| Fork, fill the memory or the disk, never answer, answer without end | Limits on each |
+| Break Node or the kernel | gVisor |
+
+### Next.js
+
+The form and the writers' runner: [NEXT-PROBLEM.md](../content/NEXT-PROBLEM.md). One submission is one `next build`, one `next start` and one Chromium, in the sandbox of a server problem
+(`server/sandbox.ts`) with more room; the browser is in a second one, without a network, and the judge hands its requests over to the site.
+
+**What one submission costs.** *Measured*, 28 Dec 2026, on the two example problems (7 and 8 checks, Next.js 16.5.3), whole and through the judge's own sandbox; one processor of a 2.1 GHz Xeon,
+gVisor `runsc` 20260727 (systrap). Two runs or more of each; under load is four judges at once, a processor each.
+
+| | Processor and clock | |
+|---|---|---|
+| Without gVisor | 6 s | build 3.5, checks 2 |
+| **Under gVisor, 7 checks, none `fresh`** | **12 s alone, 13 s under load** | build about 6, checks 5.5 (the first 2.7 with the starts of server and browser, then 0.65 each; 0.02 for one of requests alone) |
+| Under gVisor, 8 checks, 4 `fresh` | 18 s | a fresh start is about a second |
+| Does not build: compiler's error, type error | 5.5 s, 7 s | |
+| Memory, all processes together | 0.7 to 0.8 GB at the peak | the learner's processes are stopped at 1.1 GB; a container should have 2 GB |
+| Disk | 0.55 GB for Next.js and its packages, about 0.3 GB for Chromium; 25 MB a submission, in memory, gone after it | |
+
+**What made it cheaper** (it was 16 s for the build alone, by the first measurement in this section):
+
+| Tried | Result |
+|---|---|
+| The framework's part of the compiler's cache, made once from a project of ours (`next-kit/warm`), read-only; each submission has a copy | **Kept**: 3 s less. No learner's bytes reach it |
+| Not writing that cache back at the end of a build (`TURBO_ENGINE_READ_ONLY`, a switch Next.js does not document) | **Kept**: about 2 s less. Without it all works, only slower |
+| TypeScript 7, the native compiler, which Next.js 16.5 takes | **Kept**: the check alone 0.3 s in place of 2.3 (without gVisor) |
+| `fresh` checks last | **Kept**: a start or two less |
+| One container a processor, in place of one with all of them | **Kept**: 13 s each in place of 21. gVisor wastes a third when one sandbox spans four processors |
+| One worker for the build | **Kept**, for memory |
+| Development mode, no build | No: the first page alone took 6.7 s under gVisor, each further one is compiled too, and it behaves differently (effects run twice, nothing is drawn at build time), so it would judge another program |
+| Node's own compile cache | No gain |
+| A builder kept warm between learners | Not tried: it would put their code side by side |
+
+**The machine.** Waiting times are a simulation of random arrivals with the times above; "judges" are containers with one processor each. One processor is left to the system.
+
+| Submissions a minute | Judges | Machine | Wait before it starts: average, worst 5% | Verdict in: usual, worst 5% |
+|---|---|---|---|---|
+| 1 | 1 | 2 vCPU, 4 GB | 2 s, over 12 s | 14 s, 26 s |
+| **5** | **3** | **4 vCPU, 8 GB or more** | 0.5 s, over 4 s | 14 s, 20 s |
+| 20 | 7 | 8 vCPU, 16 GB or more | 0.6 s, over 5 s | 14 s, 20 s |
+
+A class that presses Submit together is another matter: 30 at once wait up to 6.5 minutes with one judge, 2.2 with three, 1 with seven.
+
+**Recommended: a machine of its own with 4 vCPU and 16 GB, three judges.** It carries 5 a minute with ease and up to about 10 with a queue. At Hostinger, where staging is, that is KVM 4: about ₹1,100 a month at first and ₹2,400 at renewal
+(8 vCPU: ₹2,200, then ₹4,400), by [Zoutons, December 2026](https://zoutons.com/news/hostinger-renewal-price-december-2026); on AWS in Mumbai a `c7i.xlarge` is about $130 a month if it is always on
+($0.1785 an hour, by [DoiT](https://www.doit.com/compute/spot/ap-south-1/c7i.xlarge)). Neither price was read from the provider's own page: look there before buying. Not on staging's 2 vCPU: one submission would hold half of it for 13 s, and the code
+runner's time limits are by the clock. A VPS shares its processors with strangers, so time it once there (`check-cli --sandbox`, in the container) before a class uses it.
+
+**The judge for learners** is built and **off**: `Dockerfile.nextjudge`, `docker-compose.nextjudge.yml` (three judges, a processor each), `packages/webjudge/src/next-main.ts`. No script, deploy or
+profile starts it, and the API sends Next.js projects nowhere until `NEXT_RUNNER_URLS` is set ("No Next.js judge is configured"); the web judge refuses them. To turn it on, once there is a machine: install gVisor there as
+`setup-server.sh` does (a release that prints `NoNewPrivs` in `/proc/self/status`: 20261228 does, 20260727 does not, and the self-test then refuses to start), start the compose file on the machine's **private** address, give the API
+`NEXT_RUNNER_URLS` and `NEXT_RUNNER_TOKEN`. Each judge builds and clicks through a site of its own before it serves.
+
+It adds to a server problem's sandbox: a browser in namespaces and a uid of its own; our kit read-only, a submission's copy of the cache thrown away with it. A hostile project's code runs at build time as well as at run time, and
+`next-sandbox.test.ts` (`scripts/nextjudge-gvisor.sh`, in CI too) tries both: it finds no token, expected answer or network, can write to nothing of ours and leaves no process; an endless or hungry build, a server that ends itself, hangs
+or answers without end each get a verdict, and the next check gets a server that works.
+
+**Not verified:** the image itself (this session cannot build it; CI's `docker` job does) and the compose file under Docker with `runsc`; the judge was run whole under `runsc do`. Studio's side (editor, preview, types) for Next.js is not built, and learners' submissions
+have not been tried end to end through the API.
+
+**Not measured:** any other machine or processor, gVisor's KVM platform (it wants a bare-metal machine or nested virtualisation, and may be faster), a problem at the limits of size.
+
+### Order
+
+1. The proof first (the caller reaches the server in there, under gVisor, against hostile programs), then the run and its checks: Node and Express problems.
+2. The judged Run, the panel, four example problems, the brief.
+3. The database, its comparison in CI, `db` checks: MongoDB problems.

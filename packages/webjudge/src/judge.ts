@@ -1,11 +1,13 @@
 import { chmod, chown, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFileKind, type WebFiles } from "@parikshaa/core";
+import { decodeRun, decodeWebFiles, readWebCheck, runWebCheck, WEB_SCREEN, webFileKind, type WebFiles } from "@parikshaa/core";
 import { StopTracker, sweep, type RunRequest, type RunResult, type SandboxOptions, type TestResult } from "@parikshaa/runner";
 import { startBrowser, type Browser } from "./browser.js";
 import { buildProject } from "./build.js";
 import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
 import { openPage } from "./page.js";
+import { judgeServer } from "./server/judge.js";
+import type { Stage } from "./server/stage.js";
 
 /**
  * A submission, judged: the learner's files as `source` (web-project.ts), each check as a test's `input`
@@ -27,9 +29,24 @@ const HUNG = {
   hg: "Page ne jawab dena band kar diya: aisa loop dekho jo kabhi khatam nahi hota.",
 };
 
-export function webJudge(chromium: string): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
+/** Asked for a server's checks where they are not switched on: the asker is told the judge is not there, not that it failed. */
+export class ServersOff extends Error {
+  readonly statusCode = 503;
+  constructor() {
+    super("This web judge runs no servers: JUDGE_SERVERS is not on, or its sandbox did not pass at start");
+    this.name = "ServersOff";
+  }
+}
+
+/** `server`: where a project with a server side runs (docs/content/SERVER-PROBLEM.md); without it such a project is refused. */
+export function webJudge(chromium: () => string, server?: (options: SandboxOptions) => Promise<Stage>): (request: RunRequest, options: SandboxOptions) => Promise<RunResult> {
   return async (request, options) => {
     const files = decodeWebFiles(request.source);
+    const run = files === null ? null : decodeRun(request.source);
+    if (files !== null && run !== null) {
+      if (server === undefined) throw new ServersOff();
+      return judgeServer(files, run, request, options, server);
+    }
     const entry = files === null ? undefined : entryOf(files);
     if (files === null || entry === undefined) return { compiled: false, compileOutput: "The project could not be read: it needs an index.html, and only html, css, js, jsx, ts, tsx, json, svg and txt files." };
     if (options.slot !== null) await chmod(options.workRoot, 0o711);
@@ -53,7 +70,7 @@ export function webJudge(chromium: string): (request: RunRequest, options: Sandb
       if (browser !== null) return browser;
       dir = await mkdtemp(join(options.workRoot, "web-"));
       if (options.slot !== null) await chown(dir, options.slot.uid, options.slot.gid);
-      return (browser = await startBrowser({ dir, slot: options.slot, path: chromium }));
+      return (browser = await startBrowser({ dir, slot: options.slot, path: chromium() }));
     };
 
     try {
