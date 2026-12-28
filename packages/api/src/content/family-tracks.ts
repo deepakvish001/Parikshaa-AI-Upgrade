@@ -763,6 +763,136 @@ export const FAMILY_TRACKS: Readonly<Record<OwnFamily, readonly FamilyTrack[]>> 
           "title_hg": "Cheezein sarkana"
         }
       ]
+    },
+    {
+      "folder": "W4",
+      "slug": "web-w4",
+      "prefix": "web-",
+      "title": "TypeScript in the page",
+      "title_hg": "Page me TypeScript",
+      "chapters": [
+        {
+          "title": "First types",
+          "title_hg": "Pehle types"
+        },
+        {
+          "title": "Shapes of data",
+          "title_hg": "Data ki shapes"
+        },
+        {
+          "title": "Unions and narrowing",
+          "title_hg": "Unions aur narrowing"
+        },
+        {
+          "title": "Types and the page",
+          "title_hg": "Types aur page"
+        },
+        {
+          "title": "Functions as values",
+          "title_hg": "Functions as values"
+        },
+        {
+          "title": "Helpers for any type",
+          "title_hg": "Har type ke liye helpers"
+        },
+        {
+          "title": "Types from types",
+          "title_hg": "Types se types"
+        },
+        {
+          "title": "Data that comes from outside",
+          "title_hg": "Bahar se aane wala data"
+        },
+        {
+          "title": "Modules and classes",
+          "title_hg": "Modules aur classes"
+        }
+      ]
+    },
+    {
+      "folder": "W5",
+      "slug": "web-w5",
+      "prefix": "web-",
+      "title": "React",
+      "title_hg": "React",
+      "chapters": [
+        {
+          "title": "First components",
+          "title_hg": "Pehle components"
+        },
+        {
+          "title": "Props",
+          "title_hg": "Props"
+        },
+        {
+          "title": "Showing by condition",
+          "title_hg": "Shart par dikhana"
+        },
+        {
+          "title": "Rows from data",
+          "title_hg": "Data se rows"
+        },
+        {
+          "title": "Events",
+          "title_hg": "Events"
+        },
+        {
+          "title": "State and what follows from it",
+          "title_hg": "State aur usse kya nikalta hai"
+        },
+        {
+          "title": "Objects and lists in state",
+          "title_hg": "State me objects aur lists"
+        },
+        {
+          "title": "Forms",
+          "title_hg": "Forms"
+        },
+        {
+          "title": "Lists and state they share",
+          "title_hg": "Lists aur saanjhi state"
+        },
+        {
+          "title": "Parts that hold parts",
+          "title_hg": "Hisse jo hisse rakhte hain"
+        },
+        {
+          "title": "Effects",
+          "title_hg": "Effects"
+        },
+        {
+          "title": "Refs",
+          "title_hg": "Refs"
+        },
+        {
+          "title": "Hooks of your own",
+          "title_hg": "Apne hooks"
+        },
+        {
+          "title": "Reducer and context",
+          "title_hg": "Reducer aur context"
+        },
+        {
+          "title": "Data that takes time",
+          "title_hg": "Data jo waqt leta hai"
+        },
+        {
+          "title": "Drawing less",
+          "title_hg": "Kam draw karna"
+        },
+        {
+          "title": "Components for everyone",
+          "title_hg": "Sabke liye components"
+        },
+        {
+          "title": "React with types",
+          "title_hg": "React types ke saath"
+        },
+        {
+          "title": "Interview rounds",
+          "title_hg": "Interview ke rounds"
+        }
+      ]
     }
   ]
 };

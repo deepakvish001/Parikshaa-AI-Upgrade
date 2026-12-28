@@ -14,20 +14,27 @@ export const WEB_LANGUAGE = "web";
 export const WEB_LIMITS = { files: 12, fileBytes: 60_000, totalBytes: 180_000 } as const;
 
 /** One optional folder, then a plain name with an ending the Studio knows: no `..`, no absolute path, no odd bytes. */
-const PATH = /^(?:[a-z0-9][a-z0-9_-]{0,30}\/)?[a-z0-9][a-z0-9_-]{0,40}(?:\.[a-z0-9_-]{1,20}){0,2}\.(html|css|js|json|svg|txt)$/;
+const PATH = /^(?:[a-z0-9][a-z0-9_-]{0,30}\/)?[a-z0-9][a-z0-9_-]{0,40}(?:\.[a-z0-9_-]{1,20}){0,2}\.(html|css|js|jsx|ts|tsx|json|svg|txt)$/;
 export const isWebPath = (path: string): boolean => path.length <= 80 && PATH.test(path);
 
-export type WebFileKind = "html" | "css" | "js" | "json" | "svg" | "txt";
+export type WebFileKind = "html" | "css" | "js" | "jsx" | "ts" | "tsx" | "json" | "svg" | "txt";
 export const webFileKind = (path: string): WebFileKind => (PATH.exec(path)?.[1] ?? "txt") as WebFileKind;
 
 export const WEB_CONTENT_TYPE: Readonly<Record<WebFileKind, string>> = {
   html: "text/html; charset=utf-8",
   css: "text/css; charset=utf-8",
   js: "text/javascript; charset=utf-8",
+  // Served as what the compiler makes of them (packages/studio-kit), under their own names.
+  jsx: "text/javascript; charset=utf-8",
+  ts: "text/javascript; charset=utf-8",
+  tsx: "text/javascript; charset=utf-8",
   json: "application/json; charset=utf-8",
   svg: "image/svg+xml; charset=utf-8",
   txt: "text/plain; charset=utf-8",
 };
+
+/** Whether a project goes through the compiler before a browser can open it: it has TypeScript or JSX. */
+export const needsBuild = (files: WebFiles): boolean => Object.keys(files).some((path) => ["jsx", "ts", "tsx"].includes(webFileKind(path)));
 
 export interface WebStartFile {
   readonly path: string;

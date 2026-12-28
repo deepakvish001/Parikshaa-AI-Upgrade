@@ -1,0 +1,925 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-tailor-order-notes",
+  "version": 1,
+  "title": "Whose note is this?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "arrays"
+    ],
+    "patterns": [
+      "keyed-rows",
+      "keep-dom-nodes"
+    ],
+    "extra": [
+      "sort",
+      "filter",
+      "map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of rows that keep what was typed in them while the list is sorted and filtered is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Lists from data",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Everything in the earlier lists came from the data. Which two things on these cards does the data not know, and what happens to them when you make a new card?",
+    "A card that has been made once can be used again. Keep all the cards somewhere from the start, also those that are not on the page now.",
+    "To find the right card again you need something that is different for every order. The customer is not. An element that is already on the page can simply be put in a new place."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "cards-made-again",
+      "why": "Makes new cards at every change, so everything typed and ticked is gone.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/cards-made-again/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "notes-by-position",
+      "why": "Carries the notes over by their place in the list, so after a sort they belong to another customer.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/notes-by-position/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "notes-by-customer",
+      "why": "Keeps the notes under the customer's name, so both orders of Meera Joshi get the same note.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/notes-by-customer/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-by-hiding",
+      "why": "Keeps only the cards that are on the page, so a hidden card comes back empty.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/lost-by-hiding/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "opens",
+      "hidden": false,
+      "title": {
+        "en": "Seven cards when the page opens",
+        "hg": "Page khulte hi saat cards"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 41: Meera Joshi",
+            "Order 42: Arjun Nair",
+            "Order 43: Zeenat Qureshi",
+            "Order 44: Bhavna Rathod",
+            "Order 45: Meera Joshi",
+            "Order 46: Devika Pillai",
+            "Order 47: Omkar Shinde"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders p"
+          },
+          "are": [
+            "Silk blouse, due 14 Nov",
+            "Sherwani, due 7 Nov",
+            "Sharara set, due 2 Dec",
+            "Chaniya choli, due 7 Nov",
+            "School uniform, due 5 Nov",
+            "Salwar kameez, due 21 Nov",
+            "Kurta pyjama, due 10 Nov"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders li.urgent h2"
+          },
+          "are": [
+            "Order 42: Arjun Nair",
+            "Order 45: Meera Joshi",
+            "Order 47: Omkar Shinde"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 41"
+          },
+          "is": ""
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Cut, order 41"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 47"
+          },
+          "is": ""
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Cut, order 47"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "sorted",
+      "hidden": false,
+      "title": {
+        "en": "By due date, by customer, as they came",
+        "hg": "Due date se, customer se, jaise aaye waise"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "due"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 45: Meera Joshi",
+            "Order 42: Arjun Nair",
+            "Order 44: Bhavna Rathod",
+            "Order 47: Omkar Shinde",
+            "Order 41: Meera Joshi",
+            "Order 46: Devika Pillai",
+            "Order 43: Zeenat Qureshi"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "customer"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 42: Arjun Nair",
+            "Order 44: Bhavna Rathod",
+            "Order 46: Devika Pillai",
+            "Order 41: Meera Joshi",
+            "Order 45: Meera Joshi",
+            "Order 47: Omkar Shinde",
+            "Order 43: Zeenat Qureshi"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "came"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 41: Meera Joshi",
+            "Order 42: Arjun Nair",
+            "Order 43: Zeenat Qureshi",
+            "Order 44: Bhavna Rathod",
+            "Order 45: Meera Joshi",
+            "Order 46: Devika Pillai",
+            "Order 47: Omkar Shinde"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "note-goes-along",
+      "hidden": false,
+      "title": {
+        "en": "The note goes along with its order",
+        "hg": "Note apne order ke saath jaata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 42"
+          },
+          "text": "Chest 38",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Cut, order 47"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "due"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 42"
+          },
+          "is": "Chest 38"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Cut, order 47"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "customer"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 42: Arjun Nair",
+            "Order 44: Bhavna Rathod",
+            "Order 46: Devika Pillai",
+            "Order 41: Meera Joshi",
+            "Order 45: Meera Joshi",
+            "Order 47: Omkar Shinde",
+            "Order 43: Zeenat Qureshi"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 42"
+          },
+          "is": "Chest 38"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 44"
+          },
+          "is": ""
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 41"
+          },
+          "is": ""
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Cut, order 47"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Cut, order 42"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hidden-and-back",
+      "hidden": false,
+      "title": {
+        "en": "Hidden by Only urgent, and back with its note",
+        "hg": "Only urgent se hide, aur note ke saath wapas"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 41"
+          },
+          "text": "Sleeve 9, deep neck",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Cut, order 44"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#urgent"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 42: Arjun Nair",
+            "Order 45: Meera Joshi",
+            "Order 47: Omkar Shinde"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#urgent"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 41: Meera Joshi",
+            "Order 42: Arjun Nair",
+            "Order 43: Zeenat Qureshi",
+            "Order 44: Bhavna Rathod",
+            "Order 45: Meera Joshi",
+            "Order 46: Devika Pillai",
+            "Order 47: Omkar Shinde"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 41"
+          },
+          "is": "Sleeve 9, deep neck"
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Cut, order 44"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 42"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "two-for-meera",
+      "hidden": true,
+      "title": {
+        "en": "Two orders of Meera Joshi, two notes",
+        "hg": "Meera Joshi ke do orders, do notes"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 41"
+          },
+          "text": "Lining in red",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 45"
+          },
+          "text": "Waist 26",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Cut, order 45"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "customer"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 41"
+          },
+          "is": "Lining in red"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 45"
+          },
+          "is": "Waist 26"
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Cut, order 41"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Cut, order 45"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "due"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 41"
+          },
+          "is": "Lining in red"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 45"
+          },
+          "is": "Waist 26"
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Cut, order 41"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "Cut, order 45"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typed-while-sorted",
+      "hidden": true,
+      "title": {
+        "en": "Typed while sorted, sorted while hidden",
+        "hg": "Sort me type kiya, hide me sort kiya"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "due"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#urgent"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 45: Meera Joshi",
+            "Order 42: Arjun Nair",
+            "Order 47: Omkar Shinde"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 47"
+          },
+          "text": "Collar 15",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 42"
+          },
+          "text": "Gold buttons",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#urgent"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 45: Meera Joshi",
+            "Order 42: Arjun Nair",
+            "Order 44: Bhavna Rathod",
+            "Order 47: Omkar Shinde",
+            "Order 41: Meera Joshi",
+            "Order 46: Devika Pillai",
+            "Order 43: Zeenat Qureshi"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 43"
+          },
+          "text": "Length 40",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#urgent"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "customer"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 42: Arjun Nair",
+            "Order 45: Meera Joshi",
+            "Order 47: Omkar Shinde"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 42"
+          },
+          "is": "Gold buttons"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 47"
+          },
+          "is": "Collar 15"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 45"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 47"
+          },
+          "text": "Collar 16",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#urgent"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 42: Arjun Nair",
+            "Order 44: Bhavna Rathod",
+            "Order 46: Devika Pillai",
+            "Order 41: Meera Joshi",
+            "Order 45: Meera Joshi",
+            "Order 47: Omkar Shinde",
+            "Order 43: Zeenat Qureshi"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 43"
+          },
+          "is": "Length 40"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 47"
+          },
+          "is": "Collar 16"
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "came"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 41: Meera Joshi",
+            "Order 42: Arjun Nair",
+            "Order 43: Zeenat Qureshi",
+            "Order 44: Bhavna Rathod",
+            "Order 45: Meera Joshi",
+            "Order 46: Devika Pillai",
+            "Order 47: Omkar Shinde"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 43"
+          },
+          "is": "Length 40"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 42"
+          },
+          "is": "Gold buttons"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 47"
+          },
+          "is": "Collar 16"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 44"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "tick-taken-back",
+      "hidden": true,
+      "title": {
+        "en": "An emptied note and a tick taken back",
+        "hg": "Khaali kiya note aur hataya hua tick"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Note for Salma, order 46"
+          },
+          "text": "4",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Cut, order 46"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "customer"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 46"
+          },
+          "is": "4"
+        },
+        {
+          "do": "press",
+          "key": "Backspace",
+          "on": {
+            "label": "Note for Salma, order 46"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Cut, order 46"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#urgent"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "css": "#sort"
+          },
+          "value": "due"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "#urgent"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#orders h2"
+          },
+          "are": [
+            "Order 45: Meera Joshi",
+            "Order 42: Arjun Nair",
+            "Order 44: Bhavna Rathod",
+            "Order 47: Omkar Shinde",
+            "Order 41: Meera Joshi",
+            "Order 46: Devika Pillai",
+            "Order 43: Zeenat Qureshi"
+          ]
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Note for Salma, order 46"
+          },
+          "is": ""
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "Cut, order 46"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Rows hold typed text that is not in the data. How do you sort them?",
+    "back": "Keep one element for each id in a `Map` and put the kept elements in the new order with `replaceChildren`."
+  },
+  "related": [
+    "web-mandi-mango-prices",
+    "web-wedding-guest-plates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye note kiska hai?",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pichli lists me sab kuch data se aata tha. In cards par kaunsi do cheezein data ko pata nahi, aur naya card banane par unka kya hota hai?",
+        "Ek baar bana card dobara kaam aa sakta hai. Saare cards shuru se kahin rakho, wo bhi jo abhi page par nahi hain.",
+        "Sahi card dobara dhoondhne ke liye aisi cheez chahiye jo har order ki alag ho. Customer aisa nahi hai. Jo element page par pehle se hai, use seedha nayi jagah rakh sakte ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Rows me type kiya text hai jo data me nahi hai. Unhe sort kaise karoge?",
+        "back": "Har id ka ek element `Map` me rakho, aur rakhe hue elements ko `replaceChildren` se naye order me lagao."
+      }
+    }
+  }
+}

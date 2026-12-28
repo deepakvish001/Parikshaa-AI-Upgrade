@@ -1,0 +1,488 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-panchayat-work-register",
+  "version": 1,
+  "title": "The panchayat's register of works",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dom",
+      "arrays"
+    ],
+    "patterns": [
+      "render-from-state",
+      "format-date-and-number"
+    ],
+    "extra": [
+      "totals",
+      "safe-text"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of drawing a table and its total again from data is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Lists from data",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Everything in the table depends on one thing, the year in the select. Write one function that draws it all from the data, and call it at the start and after each change.",
+    "Keep only the works whose date begins with the chosen year. The sum starts from zero each time you draw, and the old rows go before the new ones come.",
+    "The browser can write numbers and dates the Indian way if you name the locale. Name the time zone too: a date without a time is read as midnight in UTC, so write it in UTC as well."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "us-commas",
+      "why": "Writes money with `en-US`, so one lakh twenty-five thousand becomes ₹125,000.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/us-commas/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "total-keeps-growing",
+      "why": "The sum lives outside the function, so each change of year adds to the old total.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/total-keeps-growing/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-day-early",
+      "why": "Reads the date as midnight in India and writes it in UTC, where it is still the day before.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/one-day-early/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name-as-html",
+      "why": "Puts the cell in with `innerHTML`, so `<lane 4>` is taken for a tag and vanishes.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/name-as-html/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-year",
+      "hidden": false,
+      "title": {
+        "en": "The works of 2026 when the page opens",
+        "hg": "Page khulte hi 2026 ke kaam"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:first-child"
+          },
+          "are": [
+            "5 Aug 2026",
+            "22 May 2026",
+            "1 Mar 2026",
+            "1 Jan 2026"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:nth-child(2)"
+          },
+          "are": [
+            "Road repair, school to temple",
+            "Hand pump near the east well",
+            "Bulb for the notice board",
+            "Solar street lights"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:nth-child(3)"
+          },
+          "are": [
+            "₹1,25,000",
+            "₹48,500",
+            "₹850",
+            "₹96,000"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "first-total",
+      "hidden": false,
+      "title": {
+        "en": "The total of 2026",
+        "hg": "2026 ka total"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹2,70,350"
+        }
+      ]
+    },
+    {
+      "id": "one-work",
+      "hidden": false,
+      "title": {
+        "en": "2023 has one work and its own total",
+        "hg": "2023 me ek kaam aur uska apna total"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Year"
+          },
+          "value": "2023"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:first-child"
+          },
+          "are": [
+            "9 Nov 2023"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:nth-child(2)"
+          },
+          "are": [
+            "Pond cleaning"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:nth-child(3)"
+          },
+          "are": [
+            "₹60,000"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹60,000",
+          "say": {
+            "en": "After a change of year, the total should count only the works of that year.",
+            "hg": "Year badalne ke baad total me sirf usi year ke kaam hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-year",
+      "hidden": false,
+      "title": {
+        "en": "2024 has no works",
+        "hg": "2024 me koi kaam nahi"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Year"
+          },
+          "value": "2024"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#works tr"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "No work in this year"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹0"
+        }
+      ]
+    },
+    {
+      "id": "crore",
+      "hidden": true,
+      "title": {
+        "en": "An amount of more than a crore",
+        "hg": "Ek crore se bada amount"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Year"
+          },
+          "value": "2025"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:first-child"
+          },
+          "are": [
+            "31 Dec 2025",
+            "15 Jul 2025",
+            "10 Feb 2025"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:nth-child(3)"
+          },
+          "are": [
+            "₹1,02,50,000",
+            "₹7,200",
+            "₹3,15,000"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹1,05,72,200"
+        }
+      ]
+    },
+    {
+      "id": "names-as-text",
+      "hidden": true,
+      "title": {
+        "en": "A name stays exactly as it is in the data",
+        "hg": "Naam waisa hi rehta hai jaisa data me hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Year"
+          },
+          "value": "2025"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#works td:nth-child(2)"
+          },
+          "are": [
+            "Community hall & library",
+            "Drain covers <lane 4>",
+            "School roof"
+          ],
+          "say": {
+            "en": "A work's name should be shown exactly as it is in the data, with & and <…>.",
+            "hg": "Kaam ka naam waisa hi dikhna chahiye jaisa data me hai, & aur <…> ke saath."
+          }
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "There and back through the years",
+        "hg": "Years me aage-peeche jaana"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Year"
+          },
+          "value": "2024"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "No work in this year"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Year"
+          },
+          "value": "2025"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#note"
+          },
+          "is": "",
+          "say": {
+            "en": "The line about an empty year should go away when the year has works.",
+            "hg": "Year me kaam ho to khaali year wali line hat jaani chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#works tr"
+          },
+          "is": 3
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Year"
+          },
+          "value": "2026"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#works tr"
+          },
+          "is": 4
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#total"
+          },
+          "is": "₹2,70,350"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you write `125000` as `1,25,000`, on every machine?",
+    "back": "`(125000).toLocaleString(\"en-IN\")`. Without the locale, each machine uses its own."
+  },
+  "related": [
+    "web-tiffin-finder",
+    "web-mandi-mango-prices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Panchayat ka kaam register",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Table me sab kuch ek hi cheez par tika hai: select me chuna hua year. Ek function likho jo data se sab dobara banaye, aur use shuru me aur har badlaav ke baad bulao.",
+        "Sirf wo kaam rakho jinki date chune hue year se shuru hoti hai. Har baar jod zero se shuru hota hai, aur nayi rows aane se pehle purani jaati hain.",
+        "Locale ka naam do to browser numbers aur dates Indian tareeke se likh deta hai. Time zone ka naam bhi do: bina time wali date UTC ki aadhi raat maani jaati hai, isliye use likho bhi UTC me."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Har machine par `125000` ko `1,25,000` kaise likhoge?",
+        "back": "`(125000).toLocaleString(\"en-IN\")`. Locale na do to har machine apna wala use karti hai."
+      }
+    }
+  }
+}

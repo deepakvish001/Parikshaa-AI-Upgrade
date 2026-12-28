@@ -104,6 +104,29 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.q
     expect(message(got[3])).toBe("No `#d` on the page.");
   });
 
+  it("names a field by its label's own words, not by what is in the field", async () => {
+    const files = { "index.html": page(`<label>Meal <select><option>Poha</option></select></label><label>Note <textarea>old words</textarea></label>`) };
+    expect(statuses(await judge(files, [check({ expect: "value", on: { label: "Meal" }, is: "Poha" }, { expect: "value", on: { label: "Note" }, is: "old words" })]))).toEqual(["passed"]);
+  });
+
+  it("knows a page that stays from one that sends a form, follows a link, goes by script or opens a window", async () => {
+    const files = {
+      "index.html": page(
+        `<form id="a"><input name="q"><button>Plain</button></form><form id="b" onsubmit="event.preventDefault(); n.textContent = 'kept'"><button>Kept</button></form>
+         <form method="post" action="https://x.example/in"><button>Post</button></form><form method="post" onsubmit="setTimeout(() => this.submit(), 50); return false"><button>Late</button></form>
+         <a href="#n">Down</a> <a href="two.html">Two</a> <a href="https://x.example/">Out</a> <a href="two.html" target="_blank">Tab</a><button onclick="location.href='two.html'">Go</button><button onclick="history.pushState({}, '', '?x=1')">State</button><p id="n">here</p>`,
+      ),
+      "two.html": page("<h1>Two</h1>"),
+    };
+    const press = (name: string, role = "button", ...then: WebStep[]) => check({ do: "click", on: { role, name } }, ...then, { expect: "stays" });
+    const got = await judge(files, [press("Kept", "button", { expect: "text", on: { css: "#n" }, is: "kept" }), press("Down", "link"), press("State"), press("Plain"), press("Post"), press("Late"), press("Two", "link"), press("Out", "link"), press("Tab", "link"), press("Go")]);
+    expect(statuses(got)).toEqual(["passed", "passed", "passed", ...Array<string>(7).fill("wrong_answer")]);
+    expect(got.slice(3).map((t) => /form was sent|followed a link|script went|another window/.exec(message(t))?.[0])).toEqual(["form was sent", "form was sent", "form was sent", "followed a link", "followed a link", "another window", "script went"]);
+    // What was sent changes nothing on the page: the steps after it still see it as it stood. A link to a page of the project goes there.
+    const after = await judge(files, [check({ do: "type", on: { css: "input" }, text: "x" }, { do: "click", on: { role: "button", name: "Plain" } }, { do: "wait", ms: 300 }, { expect: "value", on: { css: "input" }, is: "x" }), check({ do: "click", on: { role: "link", name: "Two" } }, { expect: "visible", on: { role: "heading", name: "Two" } })]);
+    expect(after.map((t) => t.stdout)).toEqual(["", ""]);
+  });
+
   it("says which script error stopped the page, with its file and line", async () => {
     const got = await judge({ "index.html": page("<p>x</p>", `<script src="app.js"></script>`), "app.js": "\nnope();" }, [check({ expect: "noErrors" })]);
     expect(message(got[0])).toContain("nope is not defined (app.js:2)");

@@ -464,7 +464,7 @@ export const webJudge = async (request: RunRequest): Promise<RunResult> => {
   if (request.language !== "web") throw new Error(`the web judge was given ${request.language}`);
   const files = decodeWebFiles(request.source);
   if (files === null) return { compiled: false, compileOutput: "not files" };
-  const host: WebHost = { probe: () => Promise.reject(new Error("no page here")), act: () => Promise.resolve(null), resize: () => Promise.resolve(), errors: () => [], sleep: () => Promise.resolve() };
+  const host: WebHost = { probe: () => Promise.reject(new Error("no page here")), act: () => Promise.resolve(null), resize: () => Promise.resolve(), errors: () => [], left: () => null, sleep: () => Promise.resolve() };
   const tests = await Promise.all(
     request.tests.map(async (t) => {
       const out = await runWebCheck(readWebCheck(t.input)!, host, files);

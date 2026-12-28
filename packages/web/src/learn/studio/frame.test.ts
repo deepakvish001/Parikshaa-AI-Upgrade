@@ -9,6 +9,11 @@ describe("readMessage", () => {
     expect(readMessage({ p: "a", kind: "crash", text: "t", file: "a.js", line: 3 }, "a")).toEqual({ kind: "crash", text: "t", file: "a.js", line: 3 });
     expect(readMessage({ p: "a", kind: "answer", n: 1, answer: { kind: "done" } }, "a")).toEqual({ kind: "answer", n: 1, answer: { kind: "done" } });
   });
+  it("takes word of the page leaving, in the ways it is known here", () => {
+    expect(readMessage({ p: "a", kind: "left", how: "form", to: "/in" }, "a")).toEqual({ kind: "left", how: "form", to: "/in" });
+    expect(readMessage({ p: "a", kind: "left", how: "rocket", to: "" }, "a")).toBeNull();
+  });
+
   it.each([null, "loaded", 3, [], { kind: "loaded" }, { p: "b", kind: "loaded" }, { p: "a", kind: "nav" }, { p: "a", kind: "log", level: "html", text: "" }, { p: "a", kind: "log", level: "log", text: {} }, { p: "a", kind: "crash", text: "t", file: "a.js", line: "3" }, { p: "a", kind: "answer", n: 1, answer: "yes" }, { p: "a", kind: "answer", n: 1.5, answer: { kind: "done" } }, { p: "a", kind: "open", path: 1 }])("refuses %j", (data) => {
     expect(readMessage(data, "a")).toBeNull();
   });
