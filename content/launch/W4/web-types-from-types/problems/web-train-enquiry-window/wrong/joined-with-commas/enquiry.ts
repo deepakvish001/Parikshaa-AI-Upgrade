@@ -14,7 +14,7 @@ export function statusLine([train, day]: Question, { platform, minutesLate }: St
 export function remember<A extends readonly unknown[], R>(ask: (...args: A) => Promise<R>): (...args: A) => Promise<R> {
   const answers = new Map<string, Promise<R>>();
   return (...args) => {
-    const key = args.join("");
+    const key = args.join(",");
     const known = answers.get(key);
     if (known) return known;
     const answer = ask(...args);

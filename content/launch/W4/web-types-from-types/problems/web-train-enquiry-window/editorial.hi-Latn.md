@@ -17,9 +17,9 @@ Doosri line ko andar se padho. `typeof runningStatus` function ki type hai, `Ret
 export function remember<A extends readonly unknown[], R>(ask: (...args: A) => Promise<R>): (...args: A) => Promise<R>
 ```
 
-`seatsLeft` ke liye `A` ek text aur ek number hai, aur `R` hai `number`. Notice ke liye `A` khaali list hai.
+`seatsLeft` ke liye `A` ek text aur ek number hai, aur `R` hai `number`. Lost desk ke liye `A` do texts hain.
 
-**2. Har sawaal ki ek key banao.** `JSON.stringify(args)` quotes aur commas rakhta hai, isliye train `421` coach 12 aur train `4211` coach 2 alag rehte hain.
+**2. Har sawaal ki ek key banao.** `JSON.stringify(args)` har text ko quotes me rakhta hai, isliye text ke andar ka comma aur do texts ke beech ka comma alag dikhte hain.
 
 **3. Promise rakho, jawab nahi.** Asli baat yahi hai:
 
@@ -35,8 +35,8 @@ Promise turant mil jaata hai, jawab se bahut pehle. Doosra board poochhta hai to
 ## Aam galtiyan
 
 - **Pehle intezaar, baad me rakhna.** Dono boards pehla jawab aane se pehle dekh lete hain, isliye server se do baar poochha jaata hai.
-- **Fail hua promise rakh lena.** Phir notice hamesha fail hota hai, jabki line khaali ho chuki hai.
-- **`args.join("")`.** `421` aur 12 ka text wahi banta hai jo `4211` aur 2 ka. Ek coach ko doosre ki seats mil jaati hain.
+- **Fail hua promise rakh lena.** Phir lost desk hamesha fail hota hai, jabki line khaali ho chuki hai.
+- **`args.join(",")`.** `umbrella,black` aur `hall` ka text wahi banta hai jo `umbrella` aur `black,hall` ka. `args.join("")` me to `421` aur 12 bhi `4211` aur 2 ban jaate hain: ek coach ko doosre ki seats mil jaati hain.
 - **`any`.** Sab chalta hai, par `askSeats("421", "12")` ab roka nahi jaata.
 
 ## Poora solution
