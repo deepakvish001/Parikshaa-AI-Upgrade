@@ -316,7 +316,8 @@ What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLE
 Held to one CPU, as the container is, on a busy machine: 6.9 s that Submit, 2.0 s one of 6 runs.
 
 **The API** (`practice.ts`): Submit as for any web problem. `POST …/run` does the shown checks on the judge; with `input` it does the learner's own requests, up to 10 in one start
-(`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`). A result's `stdout` is JSON: `message`, `step`, `seen` (each request with its answer, or each run with its output) and `log`. A hidden check gives its verdict alone.
+(`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`). A result's `stdout` is JSON: `message`, `step`, `seen` (each request with its answer, or each run with its output) `log`, and for a problem with a database `db`: what it
+held at the end, `{"orders": {"count": 3, "docs": […]}}`, at most 20 documents of a collection and 30 KB in all. A hidden check gives its verdict alone.
 `GET …/queue` says how many are before one sent now. Web projects wait in a queue of their own, so they never hold the code runner's slots.
 
 **Switch:** `JUDGE_SERVERS=on` in the judge's container (`sudo WEB_JUDGE_SERVERS=on ./scripts/setup-server.sh`), off unless set. The judge tries one small server at start; if that fails it says so in its log, refuses servers (503) and judges

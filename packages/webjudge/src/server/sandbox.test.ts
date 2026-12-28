@@ -194,6 +194,7 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     const got = await run(files, [steps, steps], { packages: ["mongodb"], seed: { orders: [{ n: 1 }] } });
     expect(got.map((t) => [t.message, t.status])).toEqual([["", "passed"], ["", "passed"]]);
     expect(lines(got[0], "SEED")[0]).toBe("SEED EACCES");
+    expect(got[0]!.db).toMatchObject({ orders: { count: 3 } });
     console.log("a check with a database and a restart:", got.map((t) => t.timeMs), "ms");
   });
 
