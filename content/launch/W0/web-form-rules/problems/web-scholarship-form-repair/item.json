@@ -1,0 +1,875 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-scholarship-form-repair",
+  "version": 1,
+  "title": "Repair the scholarship form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "html",
+      "forms"
+    ],
+    "patterns": [
+      "form-rules-repair"
+    ],
+    "extra": [
+      "novalidate",
+      "form-data",
+      "radio-group",
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a long form with several rules that do not work is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w0",
+      "module": "Rules of a form without a script",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the symptoms one by one. Each one has its own cause, and most causes are one small attribute. Ask two things: does the browser check this field, and is this field sent?",
+    "Compare the two forms first, then look at the type of the button. Radios are one group only when they share a `name`. A pattern in HTML has no signs around it, and `[A-z]` holds more than capital letters.",
+    "Remove `novalidate` from `apply` only. Make the button a submit button. Phone number stands outside the form, a `disabled` field is never sent, and the ids in `aria-describedby` are parted by a space."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        }
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "office.js",
+        "content": {
+          "$file": "start/office.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "index.html",
+      "content": {
+        "$file": "reference/index.html"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "lookup-rules-on",
+      "why": "novalidate is removed from both forms, so the browser stops the status question before the office can answer.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/lookup-rules-on/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scheme-open",
+      "why": "Scheme lost disabled and got nothing in its place, so it is sent but a student can change it.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/scheme-open/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "small-letters",
+      "why": "The slashes are gone but [A-z] is still there, so dwd-118 goes through.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/small-letters/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-describedby",
+      "why": "aria-describedby is written two times. The browser keeps the first one and drops the second.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/two-describedby/index.html"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "button",
+      "hidden": false,
+      "title": {
+        "en": "The button sends the application",
+        "hg": "Button application bhejta hai"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "#apply :default, [form=\"apply\"]:default",
+            "role": "button",
+            "name": "Send application"
+          },
+          "is": 1,
+          "say": {
+            "en": "Send application is not a button that sends its form.",
+            "hg": "Send application aisa button nahi hai jo apna form bheje."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "hidden": false,
+      "title": {
+        "en": "An empty application is held back",
+        "hg": "Khaali application ruk jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send application"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#desk-note"
+          },
+          "is": "No application yet",
+          "say": {
+            "en": "This application should be held back, but it reached the desk.",
+            "hg": "Ye application rukna chahiye, par desk tak pahunch gaya."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Student's name"
+          },
+          "say": {
+            "en": "The browser should hold the application back and go to Student's name.",
+            "hg": "Browser ko application rok kar Student's name par jaana chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "hidden": false,
+      "title": {
+        "en": "Only a right school code fits",
+        "hg": "Sirf sahi school code chalta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "School code"
+          },
+          "text": "DWD-118",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"school\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "DWD-118 is a right value, but the browser refuses it.",
+            "hg": "DWD-118 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "School code"
+          },
+          "text": "BGK-204",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"school\"]:valid"
+          },
+          "is": 1,
+          "say": {
+            "en": "BGK-204 is a right value, but the browser refuses it.",
+            "hg": "BGK-204 sahi value hai, par browser use rok raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "School code"
+          },
+          "text": "DWD118",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"school\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "DWD118 should be refused, but the browser accepts it.",
+            "hg": "DWD118 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "School code"
+          },
+          "text": "dwd-118",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"school\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "dwd-118 should be refused, but the browser accepts it.",
+            "hg": "dwd-118 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "School code"
+          },
+          "text": "DWDE-118",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"school\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "DWDE-118 should be refused, but the browser accepts it.",
+            "hg": "DWDE-118 rukna chahiye, par browser use maan raha hai."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "School code"
+          },
+          "text": "DWD-1184",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"school\"]:invalid"
+          },
+          "is": 1,
+          "say": {
+            "en": "DWD-1184 should be refused, but the browser accepts it.",
+            "hg": "DWD-1184 rukna chahiye, par browser use maan raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stay",
+      "hidden": false,
+      "title": {
+        "en": "One answer about where the student lives",
+        "hg": "Student kahan rehta hai, iska ek jawab"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"stay\"]:invalid"
+          },
+          "min": 1,
+          "say": {
+            "en": "The browser should ask for an answer, and it must arrive as stay.",
+            "hg": "Browser ko jawab maangna chahiye, aur wo stay naam se pahunchna chahiye."
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "At home"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "With relatives"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "At home"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "In a hostel"
+          }
+        },
+        {
+          "expect": "checked",
+          "on": {
+            "label": "In a hostel"
+          }
+        },
+        {
+          "expect": "unchecked",
+          "on": {
+            "label": "At home"
+          },
+          "say": {
+            "en": "At home and In a hostel can be chosen together.",
+            "hg": "At home aur In a hostel dono saath chune ja sakte hain."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"stay\"]:invalid"
+          },
+          "is": 0,
+          "say": {
+            "en": "One answer is given, but the browser still asks for more.",
+            "hg": "Ek jawab de diya hai, par browser abhi bhi aur maang raha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hints",
+      "hidden": false,
+      "title": {
+        "en": "Both lines are read with the income field",
+        "hg": "Dono lines income field ke saath padhi jaati hain"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"income\"][aria-describedby~=\"income-who\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "A screen reader does not read \"Add the income of both parents, in rupees.\" with the income field.",
+            "hg": "Screen reader income field ke saath \"Add the income of both parents, in rupees.\" nahi padhta."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"income\"][aria-describedby~=\"income-paper\"]"
+          },
+          "is": 1,
+          "say": {
+            "en": "A screen reader does not read \"Keep the income certificate of 2026 ready.\" with the income field.",
+            "hg": "Screen reader income field ke saath \"Keep the income certificate of 2026 ready.\" nahi padhta."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#income-who"
+          },
+          "is": "Add the income of both parents, in rupees."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#income-paper"
+          },
+          "is": "Keep the income certificate of 2026 ready."
+        }
+      ]
+    },
+    {
+      "id": "arrives",
+      "hidden": false,
+      "title": {
+        "en": "The whole application reaches the desk",
+        "hg": "Poora application desk tak pahunchta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student's name"
+          },
+          "text": "Rekha Hiremath",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "School code"
+          },
+          "text": "DWD-118",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "In a hostel"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Family income in a year"
+          },
+          "text": "96000",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Phone number"
+          },
+          "text": "9448012760",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send application"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#desk-note"
+          },
+          "is": "Application received",
+          "say": {
+            "en": "A complete and right application did not reach the desk.",
+            "hg": "Poora aur sahi application desk tak nahi pahuncha."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "student: Rekha Hiremath"
+          },
+          "is": 1,
+          "say": {
+            "en": "The line \"student: Rekha Hiremath\" should be on the clerk's desk.",
+            "hg": "Clerk ki desk par \"student: Rekha Hiremath\" line honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "school: DWD-118"
+          },
+          "is": 1,
+          "say": {
+            "en": "The line \"school: DWD-118\" should be on the clerk's desk.",
+            "hg": "Clerk ki desk par \"school: DWD-118\" line honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "stay: hostel"
+          },
+          "is": 1,
+          "say": {
+            "en": "The line \"stay: hostel\" should be on the clerk's desk.",
+            "hg": "Clerk ki desk par \"stay: hostel\" line honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "income: 96000"
+          },
+          "is": 1,
+          "say": {
+            "en": "The line \"income: 96000\" should be on the clerk's desk.",
+            "hg": "Clerk ki desk par \"income: 96000\" line honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "phone: 9448012760"
+          },
+          "is": 1,
+          "say": {
+            "en": "The phone number did not reach the desk.",
+            "hg": "Phone number desk tak nahi pahuncha."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "scheme: Savitri 2027"
+          },
+          "is": 1,
+          "say": {
+            "en": "The scheme did not reach the desk.",
+            "hg": "Scheme desk tak nahi pahunchi."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li"
+          },
+          "is": 6,
+          "say": {
+            "en": "The desk should get six lines, one for each value.",
+            "hg": "Desk ko chhah lines milni chahiye, har value ki ek."
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "hidden": true,
+      "title": {
+        "en": "No phone number, then the Enter key, on a phone",
+        "hg": "Pehle bina phone number, phir Enter key, phone par"
+      },
+      "width": 360,
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student's name"
+          },
+          "text": "Imran Sanadi",
+          "clear": true
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "School code"
+          },
+          "text": "BGK-204",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "At home"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Family income in a year"
+          },
+          "text": "0",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Send application"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#desk-note"
+          },
+          "is": "No application yet",
+          "say": {
+            "en": "This application should be held back, but it reached the desk.",
+            "hg": "Ye application rukna chahiye, par desk tak pahunch gaya."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Phone number"
+          },
+          "say": {
+            "en": "Phone number is empty, so the browser should go there.",
+            "hg": "Phone number khaali hai, isliye browser ko wahan jaana chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Phone number"
+          },
+          "text": "9731004518",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Phone number"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#desk-note"
+          },
+          "is": "Application received",
+          "say": {
+            "en": "A complete and right application did not reach the desk.",
+            "hg": "Poora aur sahi application desk tak nahi pahuncha."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "phone: 9731004518"
+          },
+          "is": 1,
+          "say": {
+            "en": "The line \"phone: 9731004518\" should be on the clerk's desk.",
+            "hg": "Clerk ki desk par \"phone: 9731004518\" line honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "stay: home"
+          },
+          "is": 1,
+          "say": {
+            "en": "The line \"stay: home\" should be on the clerk's desk.",
+            "hg": "Clerk ki desk par \"stay: home\" line honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li",
+            "text": "income: 0"
+          },
+          "is": 1,
+          "say": {
+            "en": "The line \"income: 0\" should be on the clerk's desk.",
+            "hg": "Clerk ki desk par \"income: 0\" line honi chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#desk li"
+          },
+          "is": 6,
+          "say": {
+            "en": "The desk should get six lines, one for each value.",
+            "hg": "Desk ko chhah lines milni chahiye, har value ki ek."
+          }
+        },
+        {
+          "expect": "fits"
+        },
+        {
+          "expect": "a11y",
+          "rule": "labels"
+        },
+        {
+          "expect": "a11y",
+          "rule": "ids"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "scheme",
+      "hidden": true,
+      "title": {
+        "en": "Nobody can change the scheme",
+        "hg": "Scheme koi nahi badal sakta"
+      },
+      "steps": [
+        {
+          "expect": "value",
+          "on": {
+            "label": "Scheme"
+          },
+          "is": "Savitri 2027"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "label": "Scheme"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "[name=\"scheme\"]:enabled"
+          },
+          "is": 1,
+          "say": {
+            "en": "The scheme is not part of what the form sends.",
+            "hg": "Scheme form ke saath nahi jaati."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "input[name=\"scheme\"]:not([type=\"hidden\"]):read-write"
+          },
+          "is": 0,
+          "say": {
+            "en": "A student can type another scheme.",
+            "hg": "Student doosri scheme likh sakta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lookup",
+      "hidden": true,
+      "title": {
+        "en": "Check status still answers in the office's words",
+        "hg": "Check status abhi bhi office ke shabdon me jawab deta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Check status"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "Type the number from your SMS, for example SV-2041.",
+          "say": {
+            "en": "With an empty field, the office should answer in its own words.",
+            "hg": "Field khaali ho to office ko apne shabdon me jawab dena chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Application number"
+          },
+          "text": "SV-2077",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "label": "Application number"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#answer"
+          },
+          "is": "SV-2077: Income certificate is missing."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#desk-note"
+          },
+          "is": "No application yet",
+          "say": {
+            "en": "This application should be held back, but it reached the desk.",
+            "hg": "Ye application rukna chahiye, par desk tak pahunch gaya."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A form lets every wrong value through. Which attribute do you look for first?",
+    "back": "`novalidate` on the `<form>` (or `formnovalidate` on the button). It switches off all rules of the form when it is sent."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Scholarship form ki marammat",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Symptoms ko ek-ek karke lo. Har ek ki apni wajah hai, aur zyadatar wajah ek chhota attribute hai. Do baatein poocho: kya browser is field ko jaanchta hai, aur kya ye field bheja jaata hai?",
+        "Pehle dono forms ko milao, phir button ka type dekho. Radios ek group tabhi hain jab unka `name` ek ho. HTML ke pattern ke aas-paas koi nishaan nahi hota, aur `[A-z]` me capital letters se zyada kuchh hai.",
+        "`novalidate` sirf `apply` se hatao. Button ko submit button banao. Phone number form ke bahar hai, `disabled` field kabhi nahi jaata, aur `aria-describedby` me ids ke beech space hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Form har galat value ko jaane deta hai. Sabse pehle kaunsa attribute dekhoge?",
+        "back": "`<form>` par `novalidate` (ya button par `formnovalidate`). Bhejte waqt ye form ke saare rules band kar deta hai."
+      }
+    }
+  }
+}
