@@ -36,7 +36,7 @@ Har row ke liye nayi covariance banao. 30,000 rows aur 6 columns par ye 30 billi
 
 ### Optimal
 
-$z_i$ poore mean se doori ho, to $x_i - \mu_i = c\,z_i$. Baaki rows ka products ka sum, poore sum minus $c\,z_i z_i^\top$ hai. Aise badlaav ka inverse pata hai: $h_i$ ban jaata hai $h_i / (1 - c\,h_i)$. To saari rows ke liye ek baar solve karo aur $s_i = c^2 (n-2)\, h_i / (1 - c\,h_i)$ lo.
+$z_i$ poore mean se doori ho, to $x_i - \mu_i = c\,z_i$. Baaki rows ka products ka sum, poore sum minus $c\,z_i z_i^\top$ hai. Aise badlaav ka inverse pata hai: $h_i$ ban jaata hai $h_i / (1 - c \cdot h_i)$. To saari rows ke liye ek baar solve karo aur $s_i = c^2 (n-2) \cdot h_i / (1 - c \cdot h_i)$ lo.
 
 ## Code likho
 

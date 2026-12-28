@@ -18,6 +18,6 @@ Honest score step 3 ka saari piles par jod hai, `n` se divide karke.
 
 **Choice rule.** $E$ saare brakes mein sabse chhota error hai. Jin brakes ka error zyada se zyada $E + 0.000001$ hai, unme se **sabse bada brake** chuno.
 
-**`honest_choice(x, y, fold, k, brakes)` likho.** Saare arrays 1-D integer arrays hain. Chaar cheezein return karo: piles `0` se `k - 1` ke chune hue brakes ka 1-D array, honest score, easy tareeke ka brake, aur easy score. Inputs ko mat badalna.
+**`honest_choice(x, y, fold, k, brakes)` likho.** Saare arrays 1-D integer arrays hain. Chaar cheezein return karo: piles `0` se `k - 1` ke chune hue brakes ka 1-D array, honest score, easy tareeke ka brake, aur easy score. Inputs ko mat badalna. Ek case mein 40,000 din, 50 piles aur 100 brakes ho sakte hain.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

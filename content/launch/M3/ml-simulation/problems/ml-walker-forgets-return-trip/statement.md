@@ -1,6 +1,6 @@
 A food delivery app wants made-up kitchen waiting times to test its screens. A wait of $x > 0$ minutes should come up in proportion to
 
-$$p(x) = x^{a} \, e^{-b x}$$
+$$p(x) = x^{a} \cdot e^{-b x}$$
 
 Nobody knows a direct way to draw such times, so a program **walks** from wait to wait. Standing at $x$, one step does this:
 
@@ -9,7 +9,7 @@ Nobody knows a direct way to draw such times, so a program **walks** from wait t
 
 Let $q(x, y)$ be the density with which the proposal from $x$ lands on $y$. The move chance must keep every pair of waits in balance, with as much traffic one way as the other:
 
-$$p(x) \, q(x, y) \, A(x, y) = p(y) \, q(y, x) \, A(y, x)$$
+$$p(x) \cdot q(x, y) \cdot A(x, y) = p(y) \cdot q(y, x) \cdot A(y, x)$$
 
 Among all chances from 0 to 1 that do so, $A$ is the **largest** possible one.
 

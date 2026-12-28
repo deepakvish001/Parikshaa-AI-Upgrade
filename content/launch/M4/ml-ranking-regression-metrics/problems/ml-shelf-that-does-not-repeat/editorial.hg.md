@@ -37,7 +37,7 @@ Vectors (1, 0), (0, 1), (-1, 0), relevance 0.9, 0.8, 0.5, `lam` 0.5. Khilauna 0 
 
 ### Brute force
 
-Har step par har candidate ko saare chune hue khilaunon se dobara compare karo. 40,000 candidates aur 20 jagahon par ye 7 million se zyada cosines hain.
+Har step par har candidate ko saare chune hue khilaunon se dobara compare karo. 40,000 candidates aur 40 jagahon par ye lagbhag 27 million cosines hain.
 
 ### Optimal
 

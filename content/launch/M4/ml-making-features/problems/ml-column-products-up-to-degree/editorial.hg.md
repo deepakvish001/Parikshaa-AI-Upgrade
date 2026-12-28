@@ -33,7 +33,7 @@ Degree 3 tak repeat ke saath: 2, 3, phir 4, 6, 9, phir 8, 12, 18, 27. Ye 2 + 3 +
 
 ### Brute force
 
-Har room aur har product ke liye 8 tak numbers ek ek karke guna karo. 15,500 rooms aur 1,286 products par ye Python mein kareeb 133 million multiplications hain.
+Har room aur har product ke liye 8 tak numbers ek ek karke guna karo. 20,000 rooms aur 1,286 products par ye Python mein kareeb 171 million multiplications hain.
 
 ### Optimal
 

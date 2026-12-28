@@ -12,6 +12,6 @@ A team of size $b$ can review **at most** $b$ payments. For each team size in a 
 
 All inputs are whole numbers, so every loss is a whole number of 1/10000 rupees and equal really means equal.
 
-**Write `plan_for_teams(amount, risk, anger, fee, share, teams)`.** `amount` and `risk` have length `n`, `teams` has length `q`; the other three are single numbers. Return four arrays of length `q`, one entry for each team size: the total expected loss in rupees, and how many payments are passed, blocked and reviewed. Do not change the inputs.
+**Write `plan_for_teams(amount, risk, anger, fee, share, teams)`.** `amount` and `risk` have length `n`, `teams` has length `q`; the other three are single numbers. Return four arrays of length `q`, one entry for each team size: the total expected loss in rupees, and how many payments are passed, blocked and reviewed. Do not change the inputs. One case can have 50,000 payments and 20,000 team sizes.
 
 The program around your function reads the cases and prints the results.

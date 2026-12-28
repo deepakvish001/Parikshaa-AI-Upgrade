@@ -35,7 +35,7 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
-    k, m = ints(2, 1, 20000)
+    k, m = ints(2, 1, 40000)
     need(k <= 8, "k is at most 8")
     total += k * m
     ints(k, 1, 100)
@@ -45,6 +45,6 @@ for _ in range(t):
     need(len(row) == k and all(10 <= float(x) <= 50 for x in row), "k sds from 10 to 50")
     row = line().split()
     need(len(row) == m and all(0.0001 <= float(x) <= 0.9999 for x in row), "m chances from 0.0001 to 0.9999")
-need(total <= 60000, "the sum of k times m is at most 60000")
+need(total <= 120000, "the sum of k times m is at most 120000")
 
 need(AT == len(DATA), "extra lines at the end")

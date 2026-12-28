@@ -33,7 +33,7 @@ Hisse 3 ne 0.73 ka waada kiya aur 0.5 mila, hisse 0 ne 0.14 ka aur 0 mila. Gaps 
 
 ### Brute force
 
-Har hisse ke liye saari pattiyan dobara dekho. 100,000 pattiyan aur 1,000 hisson par ye 100 million jaanch hain.
+Har hisse ke liye saari pattiyan dobara dekho. 100,000 pattiyan aur 2,000 hisson par ye 200 million jaanch hain.
 
 ### Optimal
 

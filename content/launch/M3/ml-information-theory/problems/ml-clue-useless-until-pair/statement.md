@@ -1,4 +1,4 @@
-In a detective board game a card is hidden and `m` clue tokens lie on the table. A club wrote down `n` old rounds: the value of every clue and which card was hidden. In the next game a player may turn over only **two** clues. Which two?
+In a detective board game a card is hidden and `m` clue tokens lie on the table. A club wrote down `n` old rounds: the value of every clue and which card was hidden. In the next game a player may turn over only **two** clues. Which two? A case can have 120 clues, which makes 7140 pairs, and more than 3000 rounds.
 
 Use the shares in the old rounds as chances. For a clue $X$ and the card $Y$, the **information** in bits is
 

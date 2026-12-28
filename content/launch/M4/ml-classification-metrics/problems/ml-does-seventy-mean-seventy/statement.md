@@ -8,6 +8,6 @@ and the last part also holds $p = 1$. For a part with $n_k \ge 1$ leaves, let $\
 
 $$\text{expected} = \sum_k \frac{n_k}{n} \, |\bar p_k - r_k| \qquad \text{worst} = \max_k |\bar p_k - r_k|$$
 
-**Write `promise_gaps(chance, sick, bins)`.** `chance` is a 1-D integer array in hundredths of a percent, so `7000` means $p = 0.7$ and `10000` means $p = 1$. `sick` is a 1-D array of 0 and 1. Return three values: the expected gap, the worst gap, and the number of parts that **promise too much**, which means $\bar p_k > r_k$. An exact tie is not too much.
+**Write `promise_gaps(chance, sick, bins)`.** `chance` is a 1-D integer array in hundredths of a percent, so `7000` means $p = 0.7$ and `10000` means $p = 1$. `sick` is a 1-D array of 0 and 1. Return three values: the expected gap, the worst gap, and the number of parts that **promise too much**, which means $\bar p_k > r_k$. An exact tie is not too much. One case can have 100,000 leaves and 2,000 parts.
 
 The program around your function reads the cases and prints the results.

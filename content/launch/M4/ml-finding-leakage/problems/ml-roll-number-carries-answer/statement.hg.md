@@ -7,6 +7,6 @@ Ise jaanchne ke liye ek poora number $m$ lo aur do students ko ek group mein rak
 
 $$\text{share}(m) = \frac{\text{number of right guesses}}{n}$$
 
-**`best_wheel(roll, wing, top)` likho.** `roll` `n` alag alag roll numbers ka 1-D integer array hai, `wing` 0 se shuru hone wale wing numbers ka 1-D integer array, aur `top` ek poora number. Teen cheezein return karo: 2 se `top` tak ka wo $m$ jiska share sabse bada hai (kai barabar hon to sabse chhota $m$), wo share, aur **plain** share, yaani $\text{share}(1)$: sab ek hi group mein hain aur roll number kuch nahi batata. Inputs ko mat badalna.
+**`best_wheel(roll, wing, top)` likho.** `roll` `n` alag alag roll numbers ka 1-D integer array hai, `wing` 0 se shuru hone wale wing numbers ka 1-D integer array, aur `top` ek poora number. Teen cheezein return karo: 2 se `top` tak ka wo $m$ jiska share sabse bada hai (kai barabar hon to sabse chhota $m$), wo share, aur **plain** share, yaani $\text{share}(1)$: sab ek hi group mein hain aur roll number kuch nahi batata. 60000 students aur `top` 500 ho sakta hai, isliye ek $m$ ka kaam jaldi hona chahiye. Inputs ko mat badalna.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

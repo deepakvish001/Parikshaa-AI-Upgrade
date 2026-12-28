@@ -7,11 +7,13 @@ rng = random.Random(A[0])
 seed, t, n, kind = A[0], A[1], A[2], A[3]
 out = [str(t)]
 for _ in range(t):
-    m = r = min(1000, 10000 // t) if kind in ("full", "tiny") else rng.randint(1, n)
+    m = r = min(1000, 10000 // t) if kind in ("full", "tiny", "least") else rng.randint(1, n)
     if kind == "sure":
         p = 100000
     elif kind == "tiny":
         p = rng.randint(1, 60)
+    elif kind == "least":
+        p = rng.randint(1, 12)
     elif kind == "tie":
         p = rng.choice([1, 2, 3, 5, 10, 12, 15, 20, 30, 50, 60, 70, 90]) * 1000
     elif kind == "big":

@@ -12,6 +12,6 @@ Ab Ujjain mein nayi dukaanein khulti hain. Unhe usi seedhi par seat milti hai, a
 - `0` agar $x$ saari purani sales se kam ho, aur `1` agar sabse zyada ho;
 - warna, $a < x < b$ dono taraf ki sabse paas ki purani sales hon, to $(a, \text{seat}(a))$ se $(b, \text{seat}(b))$ tak ki seedhi line par $x$ wali value.
 
-**`give_seats(old, new)` likho.** Dono 1-D integer arrays hain. Do float arrays return karo: purani dukaanon ki seats aur nayi dukaanon ki seats, dono input ke kram mein. Inputs ko mat badalna.
+**`give_seats(old, new)` likho.** Dono 1-D integer arrays hain. Do float arrays return karo: purani dukaanon ki seats aur nayi dukaanon ki seats, dono input ke kram mein. Inputs ko mat badalna. Ek case mein 40,000 purani aur 40,000 nayi dukaanein ho sakti hain.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

@@ -12,4 +12,6 @@ A term whose $p_i$ (or $q_i$) is 0 counts as 0. So $d$ is 0 for equal shares and
 
 **Write `menu_distances(orders)`.** `orders` is an integer array of shape `(n, k)`. Return a float array of shape `(n, n)` whose entry `[a, b]` is the distance between rows `a` and `b`. Every entry must be a real number, never `nan`. Do not change the input.
 
+One table can have 300 restaurants and 700 dishes, which is about 45,000 pairs. A plain Python loop over the dishes of every pair is too slow for that.
+
 The program around your function reads the cases and prints the results.

@@ -16,4 +16,4 @@ For the first place nothing is picked, and the value is just $\lambda \cdot r_a$
 - the **coverage**: how many different toys are on at least one page, divided by `m`;
 - the **variety**: for one page, the mean of $1 - \text{like}(a, b)$ over all pairs of its toys; then the mean over the shoppers. With `k = 1` it is `0.0`.
 
-Do not change the inputs. The program around your function reads the cases and prints the results.
+A test can have up to 40,000 candidates over all shoppers and 40 places on a page, so a slow program runs out of time. Do not change the inputs. The program around your function reads the cases and prints the results.

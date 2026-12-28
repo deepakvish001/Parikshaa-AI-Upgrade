@@ -44,6 +44,6 @@ for _ in range(t):
     for _ in range(r):
         need(sorted(ints(n, 0, n - 1)) == list(range(n)), "each shuffle holds every row once")
     total += n * r
-need(total <= 80000, "the sum of n times R is at most 80000")
+need(total <= 160000, "the sum of n times R is at most 160000")
 
 need(AT == len(DATA), "extra lines at the end")

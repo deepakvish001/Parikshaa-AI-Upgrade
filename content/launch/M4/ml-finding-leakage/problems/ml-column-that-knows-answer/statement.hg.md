@@ -15,4 +15,6 @@ $$B > 0 \quad \text{and} \quad 100 \cdot W_j \le p \cdot B$$
 
 **`column_scores(table, late, p)` likho.** `table` 2-D integer array hai, har ghar ki ek row, aur `late` 0 aur 1 ka 1-D array. `base`, har column ke score ka 1-D array, aur shak wale columns ke numbers badhte kram mein return karo (columns 0 se gine jaate hain). Inputs ko mat badalna.
 
+Ek column mein 50000 alag values ho sakti hain, isliye har cut ke liye saare ghar dobara dekhna bahut dheema hai.
+
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 all_m = all_c = 0
 for _ in range(t):
     m, d, S, C, k = ints(5, 1, 40000)
-    need(d <= 8 and C <= m and k <= min(C, 20), "d is at most 8, C at most m, k at most C and 20")
+    need(d <= 8 and C <= m and k <= min(C, 40), "d is at most 8, C at most m, k at most C and 40")
     all_m += m
     all_c += S * C
     need(all_m <= 5000 and all_c <= 40000, "the sums of m and of S times C are bounded")

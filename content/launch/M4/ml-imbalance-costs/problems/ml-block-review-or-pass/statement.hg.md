@@ -12,6 +12,6 @@ Size $b$ ki team **zyada se zyada** $b$ payments review kar sakti hai. List ke h
 
 Saare inputs whole numbers hain, isliye har loss 1/10000 rupaye ka poora guna hai aur barabar ka matlab sach mein barabar hai.
 
-**`plan_for_teams(amount, risk, anger, fee, share, teams)` likho.** `amount` aur `risk` ki length `n` hai, `teams` ki length `q`; baaki teen akele numbers hain. `q` length ke chaar arrays return karo, har team size ke liye ek entry: rupaye mein kul expected loss, aur kitne payments pass, block aur review hue. Inputs ko mat badalna.
+**`plan_for_teams(amount, risk, anger, fee, share, teams)` likho.** `amount` aur `risk` ki length `n` hai, `teams` ki length `q`; baaki teen akele numbers hain. `q` length ke chaar arrays return karo, har team size ke liye ek entry: rupaye mein kul expected loss, aur kitne payments pass, block aur review hue. Inputs ko mat badalna. Ek case mein 50,000 payments aur 20,000 team sizes ho sakte hain.
 
 Function ke aas paas ka program cases padhta hai aur results print karta hai.
