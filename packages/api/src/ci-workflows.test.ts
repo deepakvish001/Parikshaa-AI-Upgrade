@@ -693,6 +693,10 @@ describe("staging-admin.yml: Learn's commands", () => {
     "web-judge-off": "web-judge-vm.sh off",
     "web-judge-servers-on": "web-judge-vm.sh servers-on",
     "web-judge-servers-off": "web-judge-vm.sh servers-off",
+    "ml-page-on": "learn-family-page-cli.js --site 'demo' --family ml --on",
+    "ml-page-off": "learn-family-page-cli.js --site 'demo' --family ml --off",
+    "web-page-on": "learn-family-page-cli.js --site 'demo' --family web --on",
+    "web-page-off": "learn-family-page-cli.js --site 'demo' --family web --off",
   };
 
   it("offers them with a dry run ticked, and hands the script its inputs as settings alone", () => {
