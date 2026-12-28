@@ -254,7 +254,7 @@ What the learner writes: [../content/SERVER-PROBLEM.md](../content/SERVER-PROBLE
 - **`packages/webjudge/src/server/stage.ts`** has the other stage, without any sandbox, for whoever writes a problem.
 
 **Measured** under gVisor 20261228 on 4 CPUs: 0.4 s to make the sandbox, about 0.7 s an Express check, 6.5 s a Submit of 9 checks (one with a restart), 0.3 s a run of a small program, 2 s a check with a database and a restart.
-On one CPU, as the container has, it will be slower: not measured.
+Held to one CPU, as the container is, on a busy machine: 6.9 s that Submit, 2.0 s one of 6 runs.
 
 **The API** (`practice.ts`): Submit as for any web problem. `POST …/run` does the shown checks on the judge; with `input` it does the learner's own requests, up to 10 in one start
 (`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`). A result's `stdout` is JSON: `message`, `step`, `seen` (each request with its answer, or each run with its output) and `log`. A hidden check gives its verdict alone.
