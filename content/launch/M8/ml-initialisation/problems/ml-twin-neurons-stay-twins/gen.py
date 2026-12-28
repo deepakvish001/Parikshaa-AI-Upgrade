@@ -19,7 +19,7 @@ for _ in range(t):
     h = H if full else rng.randint(1, H)
     k = 12 if full else rng.randint(1, min(12, h))
     s = steps if full else rng.randint(0, steps)
-    rate = "%.2f" % max(0.01, h * rng.uniform(0.1, 0.6))
+    rate = "%.2f" % max(0.01, h * rng.uniform(0.02, 0.1))
     out.append("%d %d %d %s %d" % (n, d, h, rate, s))
     truth = [rng.uniform(-2, 2) for _ in range(d)]
     for _ in range(n):
