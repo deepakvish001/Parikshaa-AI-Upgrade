@@ -1,8 +1,8 @@
-// Fixed. Our database is far away: from there every answer takes its 8 ms, and so it does here.
+// Fixed. Our database is far away: from there every answer takes its 5 ms, and so it does here.
 import { setTimeout as pause } from "node:timers/promises";
 import { MongoClient } from "mongodb";
 
-const WAY = 8;
+const WAY = 5;
 
 export const client = new MongoClient(process.env.MONGO_URL);
 const db = client.db();

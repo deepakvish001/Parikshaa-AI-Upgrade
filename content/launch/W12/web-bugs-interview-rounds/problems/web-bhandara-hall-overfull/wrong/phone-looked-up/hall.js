@@ -37,8 +37,9 @@ export async function setBooksRight() {
   const later = byPhone.flatMap(({ tokens }) => tokens.slice(1));
   await bookings.updateMany({ _id: { $in: later } }, { $set: { status: "cancelled" } });
 
-  for (const { _id: sitting } of await sittings.find().toArray()) {
+  const all = await sittings.find().toArray();
+  await Promise.all(all.map(async ({ _id: sitting }) => {
     const booked = await bookings.find({ sitting, status: "booked" }).toArray();
     await sittings.updateOne({ _id: sitting }, { $set: { taken: booked.reduce((sum, { seats }) => sum + seats, 0) } });
-  }
+  }));
 }
