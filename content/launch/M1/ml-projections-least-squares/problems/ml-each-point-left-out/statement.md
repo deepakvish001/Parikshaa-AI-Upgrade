@@ -12,4 +12,4 @@ Sometimes the other marks do not fix the weights: several lists are equally good
 
 **Write `left_out_errors(A, y)`.** `A` is an `(m, n)` float array and `y` has `m` numbers. Return the `m` left-out errors in the order of the marks, with `np.nan` for a mark that is alone. All `m` marks together always fix the weights.
 
-There are up to 15000 marks: there is no time for a new fit per mark, and no memory for a table of `m` by `m` numbers.
+There are up to 15000 marks: there is no time to go through all the other marks again for each one, and no memory for a table of `m` by `m` numbers.

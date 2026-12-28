@@ -12,4 +12,4 @@ Kabhi baaki nishaan weights ko tay nahi kar paate: unke liye kai lists barabar a
 
 **`left_out_errors(A, y)` likho.** `A` ek `(m, n)` float array hai aur `y` mein `m` numbers hain. `m` left-out errors nishaanon ke kram mein return karo, aur jo nishaan alone ho uske liye `np.nan`. Saare `m` nishaan milkar weights ko hamesha tay karte hain.
 
-15000 tak nishaan hote hain: har nishaan ke liye naya fit karne ka time nahi hai, aur `m` by `m` numbers ki table ke liye memory nahi hai.
+15000 tak nishaan hote hain: har nishaan ke liye baaki saare nishaan dobara dekhne ka time nahi hai, aur `m` by `m` numbers ki table ke liye memory nahi hai.

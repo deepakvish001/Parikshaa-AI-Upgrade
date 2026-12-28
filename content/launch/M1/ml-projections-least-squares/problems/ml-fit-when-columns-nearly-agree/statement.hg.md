@@ -11,3 +11,5 @@ Studio ka purana program pehle table ko khud se multiply karta hai, $A^\top A$, 
 $$\text{length}(w) = \sqrt{w_1^2 + w_2^2 + \dots + w_m^2}$$
 
 Har `fresh[j]` apne column ki length ka kam se kam $10^{-7}$ guna hai, isliye sabse achha mix hamesha ek hi hota hai. Jo program dhyaan se seedha `A` par kaam kare, wo har test mein tolerance ke kaafi andar rehta hai.
+
+NumPy ke ready functions jo seedha `A` par kaam karte hain, jaise `np.linalg.lstsq`, allowed hain aur kaafi sahi hain. Steps khud banaoge to zyada seekhoge.

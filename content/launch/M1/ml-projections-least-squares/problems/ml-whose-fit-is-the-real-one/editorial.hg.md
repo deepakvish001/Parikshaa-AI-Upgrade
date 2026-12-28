@@ -34,7 +34,7 @@ Column (1, 2) hai, y (4, 3) hai aur claim 1 hai. Bachta hai (3, 1). Sum 3 + 2 = 
 
 ### Brute force
 
-Poora solve karke sabse chhota miss nikalo, phir har weight ke badlaav par naya miss jodo. Ye dheema hai, aur columns ek doosre par depend karein to solve toot jaata hai.
+Poora solve karke sabse chhota miss nikalo, phir har weight ke badlaav par naya miss jodo. Ye pass ho sakta hai, par zaroorat se bahut zyada kaam hai, aur jo solver ek hi jawab maanta hai wo columns ke ek doosre par depend karne par toot jaata hai.
 
 ### Optimal
 

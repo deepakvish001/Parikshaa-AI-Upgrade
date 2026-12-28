@@ -34,7 +34,7 @@ The column is (1, 2), y is (4, 3) and the claim is 1. It leaves (3, 1). The sum 
 
 ### Brute force
 
-Find the smallest miss with a full solve, then try the changes of every weight with a new miss each time. That is slow, and the solve breaks when columns depend on each other.
+Find the smallest miss with a full solve, then try the changes of every weight with a new miss each time. That can pass, but it is far more work than needed, and a solver that expects one answer breaks when columns depend on each other.
 
 ### Optimal
 

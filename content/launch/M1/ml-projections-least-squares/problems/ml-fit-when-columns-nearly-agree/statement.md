@@ -11,3 +11,5 @@ The studio's old program starts by multiplying the table with itself, $A^\top A$
 $$\text{length}(w) = \sqrt{w_1^2 + w_2^2 + \dots + w_m^2}$$
 
 Every `fresh[j]` is at least $10^{-7}$ times the length of its column, so there is always exactly one best mix. A careful program that works from `A` itself stays far inside the tolerance in every test.
+
+Ready NumPy functions that work from `A` itself, such as `np.linalg.lstsq`, are allowed and accurate enough. You learn more by building the steps yourself.
