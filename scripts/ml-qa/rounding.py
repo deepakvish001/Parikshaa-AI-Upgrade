@@ -2,7 +2,7 @@
 """python3 scripts/ml-qa/rounding.py [--jobs 3] [--cap 30] [--all] <problem folder>...
 Would a RIGHT program that only rounds differently be refused? Runs reference.py on every test as it is (the expected answer) and again with all
 of its numbers in np.longdouble, and compares the two through the item's own checker, as the judge does. LAPACK has no long double: np.linalg gets
-doubles there and hands back answers moved by about 1e-15 of their size. Where the long-double run cannot work, the decimals of the INPUT are moved by 1e-15
+doubles there and hands back answers moved by about 1e-15 of their size. A test is refused only when it fails with the input read both ways (as a double, and in long double). Where the long-double run cannot work, the decimals of the INPUT are moved by 1e-15
 instead (marked `nudged`: a refusal there can be a tie in the input itself, so look before repairing). Problems that train come first.
 Prints REFUSED (test, first words that differ), CLOSE (accepted, but more than 0.6 of the tolerance used), UNCHECKED (neither run worked), then the counts; --all prints the fine ones too."""
 import os
@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 LD = np.longdouble; NUMBER = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
 
-def wide(space):
+def wide(space, twice):
     """What the program imports as numpy: a stand-in whose float64 is long double. The real one stays as it is, for its own code uses it."""
     my = types.ModuleType("numpy"); my.__path__ = np.__path__; my.__getattr__ = lambda k: getattr(np, k)
     la = types.ModuleType("numpy.linalg"); la.__getattr__ = lambda k: getattr(np.linalg, k); my.linalg = la
@@ -41,14 +41,15 @@ def wide(space):
             return type(r)(*map(up, r)) if hasattr(r, "_fields") else tuple(map(up, r)) if isinstance(r, tuple) else up(r)
         return g
     for k in ("solve", "inv", "pinv", "det", "slogdet", "eig", "eigh", "eigvals", "eigvalsh", "svd", "svdvals", "qr", "cholesky", "lstsq", "matrix_rank", "cond"): setattr(la, k, lapack(getattr(np.linalg, k)))
-    # A decimal of the input is read as the judge's double first: 0.6 stays the same number as 3 / 5 of whole numbers.
+    # twice: a decimal of the input is read as the judge's double first, so 0.6 stays the number that 3 / 5 of whole numbers gives in double.
+    # Else it is read in long double, so 0.6 is what 3.0 / 5.0 gives there. An honest tie holds in one of the two; a real refusal fails in both.
     def read(f):
         def g(x, *a, **k):
             r = f(x, *a, **k); return np.asarray(f(x, dtype=np.float64)).astype(LD) if r.dtype == LD and np.asarray(x).dtype.kind in "USO" else r
         return g
-    my.array, my.asarray = read(np.array), read(np.asarray)
+    if twice: my.array, my.asarray = read(np.array), read(np.asarray)
     class number(LD):
-        def __new__(cls, x=0.0): return LD(x if isinstance(x, LD) else float(x))
+        def __new__(cls, x=0.0): return LD(x if isinstance(x, LD) or not twice else float(x))
     space["number"] = number
     my.finfo = lambda t: np.finfo(np.float64 if t in (LD, number) else t)  # a program's own threshold for "zero" stays what it is
     dumps = json.dumps; json.dumps = lambda *a, **k: dumps(*a, **{"default": float, **k})
@@ -64,9 +65,9 @@ def fork(path, text, cap, variant):
                 resource.setrlimit(resource.RLIMIT_CPU, (cap, cap)); resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
                 sys.stdin = open(0, closefd=False); sys.stdout = open(1, "w", closefd=False); sys.argv = [path]; sys.path[0] = os.path.dirname(path)
                 space = {"__name__": "__main__", "__file__": path}
-                if variant == "wide": wide(space)
+                if variant: wide(space, variant == "wide")
                 src = open(path).read()
-                if variant == "wide" and "json" not in src:  # json hands out plain floats, and such programs ask for their type
+                if variant and "json" not in src:  # json hands out plain floats, and such programs ask for their type
                     space["float"] = space["number"]; src = re.sub(r"(dtype=|astype\(|, )float\)", r"\1np.float64)", re.sub(r"dtype=float\b", "dtype=np.float64", src))
                 exec(compile(src, path, "exec"), space); sys.stdout.flush(); os._exit(0)
             except SystemExit as e: sys.stdout.flush(); os._exit(0 if e.code in (None, 0) else 1)
@@ -120,6 +121,9 @@ def problem(d, cap):
                 ok, got = fork(ref, nudge(text), 30, None); how = " nudged"; nudged += 1
                 if not ok: unchecked.append(at); continue
             fine, used, first = judged(it["checker"], d, text, want, got)
+            if not fine and not how:
+                ok, got = fork(ref, text, cap, "wider")
+                if ok: fine, used, first = judged(it["checker"], d, text, want, got)
             if not fine: refused.append("%s%s: %s" % (at, how, first))
             elif used > 0.6: close.append("%s%s %.2f" % (at, how, used))
     kind = "REFUSED" if refused else "CLOSE" if close else "UNCHECKED" if unchecked else "ok"
