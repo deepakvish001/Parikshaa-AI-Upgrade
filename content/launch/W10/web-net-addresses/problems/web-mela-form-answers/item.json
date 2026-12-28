@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-mela-form-answers",
+  "version": 1,
+  "title": "The mela's booking form",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "url",
+      "strings"
+    ],
+    "patterns": [
+      "query-string-parsing",
+      "percent-decoding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, names and tests; the rules are those browsers and servers use for form answers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Addresses",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of forms. Each form has a line with a `?` and then the packed text (the `?` is not part of the text, the program removes it), a line with `q`, and `q` lines with one asked name each, in double quotes.",
+  "output_format": "For every asked name one line: its values as a JSON array without extra spaces, for example `[\"bangles\",\"toys\"]`, or `[]`. The program does this for you.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ q ≤ 10`, and the names asked for one form are all different\n- All packed texts together have at most `200000` characters, each one a visible ASCII character other than `#`\n- The decoded bytes of every name and value are valid UTF-8, without control characters and without a byte order mark",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "text",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A name that never appears gives `[]`; a name with an empty value gives `[\"\"]`.",
+    "multiple_answers": "All values of a name are printed, in the order of the text, repeats too.",
+    "case": "Names are compared exactly; capital and small letters differ."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-splits-at-every-equals.js"
+      },
+      "expect": "WA",
+      "why": "Splits the piece at every equals sign and keeps the second part, so a value with an equals sign inside is cut short."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-decodes-first.js"
+      },
+      "expect": "WA",
+      "why": "Decodes the whole text before cutting it, so an ampersand or equals sign inside an answer looks like a separator."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-each-byte-a-character.js"
+      },
+      "expect": "WA",
+      "why": "Turns every byte into a character of its own, so text outside English comes out broken."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-plus-after-decoding.js"
+      },
+      "expect": "WA",
+      "why": "Turns plus signs into spaces after decoding, so a real plus sign that was sent as %2B is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-needs-an-equals.js"
+      },
+      "expect": "WA",
+      "why": "Throws away every piece that has no equals sign."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n?stall=12&item=bangles&item=toys+and+kites&note=\n3\n\"item\"\n\"note\"\n\"phone\"\n",
+          "expected": "[\"bangles\",\"toys and kites\"]\n[\"\"]\n[]\n",
+          "explanation": "`item` was given twice, and `+` is a space. `note` is there with an empty value. `phone` was never sent."
+        },
+        {
+          "input": "2\n?name=Chai+%26+Co&rate=%E2%82%B910&off=5%\n3\n\"rate\"\n\"off\"\n\"name\"\n?&sum=2%2B2=4&&ok\n2\n\"sum\"\n\"ok\"\n",
+          "expected": "[\"₹10\"]\n[\"5%\"]\n[\"Chai & Co\"]\n[\"2+2=4\"]\n[\"\"]\n",
+          "explanation": "Three bytes make `₹`, and the last `%` has nothing after it, so it stays. In the second form `sum` ends at the first `=`, and `ok` has no value."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n?\n1\n\"item\"\n",
+          "note": "nothing was sent"
+        },
+        {
+          "input": "1\n?a\n2\n\"a\"\n\"\"\n",
+          "note": "one name without a value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n?&&&&\n2\n\"\"\n\"&\"\n",
+          "note": "only separators"
+        },
+        {
+          "input": "1\n?=&==&===\n2\n\"\"\n\"=\"\n",
+          "note": "equals signs only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n?a%26b=1&a=2&b=3&a%3Db=c%26a=9\n5\n\"a&b\"\n\"a\"\n\"b\"\n\"a=b\"\n\"a%3Db\"\n",
+          "note": "encoded separators inside names and values"
+        },
+        {
+          "input": "1\n?r=100%&r=%&r=%z1&r=%1z&r=%%41&r=%4%31&r=%2541&r=%25&%=1&%zz=2\n3\n\"r\"\n\"%\"\n\"%zz\"\n",
+          "note": "percent signs that decode nothing"
+        },
+        {
+          "input": "1\n?x+y=1+2&x%2By=1%2B2&x%20y=+&%2B=%2b\n4\n\"x y\"\n\"x+y\"\n\"+\"\n\"x%20y\"\n",
+          "note": "plus signs, written and encoded"
+        },
+        {
+          "input": "1\n?%C3%A9=%c3%a9&%e0%a4%a8%E0%A4%AE=%E0%A4%AE%E0%A5%87%E0%A4%B2%E0%A4%BE&fun=%F0%9F%8E%A1\n3\n\"é\"\n\"नम\"\n\"fun\"\n",
+          "note": "letters of two, three and four bytes, both cases of hex"
+        },
+        {
+          "input": "1\n?Item=1&item=2&ITEM=3&constructor=4&__proto__=5&item=2\n6\n\"item\"\n\"Item\"\n\"ITEM\"\n\"constructor\"\n\"__proto__\"\n\"toString\"\n",
+          "note": "names that differ only in case, and an object's own word as a name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n?say=%22hello%22&say=a\\b&say=\"&say=%5C\n1\n\"say\"\n",
+          "note": "quotes and backslashes in the values"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          50,
+          "utf"
+        ],
+        [
+          14,
+          25,
+          50,
+          "repeat"
+        ],
+        [
+          15,
+          25,
+          50,
+          "equals"
+        ],
+        [
+          16,
+          25,
+          50,
+          "plus"
+        ],
+        [
+          17,
+          25,
+          50,
+          "amp"
+        ],
+        [
+          18,
+          25,
+          40,
+          "holes"
+        ],
+        [
+          19,
+          25,
+          40,
+          "stray"
+        ],
+        [
+          20,
+          40,
+          80,
+          "mix"
+        ],
+        [
+          21,
+          40,
+          30,
+          "stray"
+        ],
+        [
+          22,
+          40,
+          30,
+          "holes"
+        ],
+        [
+          23,
+          30,
+          100,
+          "utf"
+        ],
+        [
+          24,
+          40,
+          90,
+          "amp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          199000,
+          "full"
+        ],
+        [
+          32,
+          200,
+          900,
+          "mix"
+        ],
+        [
+          33,
+          20,
+          9000,
+          "utf"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          190,
+          1000,
+          "stray"
+        ],
+        [
+          42,
+          190,
+          1000,
+          "amp"
+        ],
+        [
+          43,
+          190,
+          1000,
+          "equals"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the work in layers: first the pieces, then name and value, then the characters inside each.",
+    "Look for the place of the first `=` with `indexOf`, and treat the name with the same care as the value.",
+    "For decoding, walk through the characters and collect numbers of bytes: 32 for `+`, the hex number for a good `%XX`, the character's own code otherwise. Turn the whole list into text once, with `Buffer.from(bytes).toString(\"utf8\")`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * L)",
+      "space": "O(L)",
+      "summary": "For each asked name, cut and decode the whole text again and keep the values whose name matches."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L + q)",
+      "space": "O(L)",
+      "summary": "Cut and decode the text once, and file every value under its name in a Map; each asked name is then one look-up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A form's packed text is cut into six pieces in a table. Piece by piece the name and the value appear beside it, are decoded, and move to a shelf where each name collects its values.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"6 pieces stand between the & signs. Nothing is read yet.","hi-Latn":"& ke beech 6 pieces hain. Abhi kuch padha nahi gaya."},"panels":[{"type":"cells","rows":[["stall=7",null,null],["gift=mug",null,null],["(empty)",null,null],["gift=a%26b",null,null],["by=Om+Rao",null,null],["paid",null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"0","tone":"main"},{"label":"Values","value":"0","tone":"good"}]},{"caption":{"en":"Piece 1: the name is written stall, the value 7.","hi-Latn":"Piece 1: name stall likha hai, value 7."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug",null,null],["(empty)",null,null],["gift=a%26b",null,null],["by=Om+Rao",null,null],["paid",null,null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"0","tone":"main"},{"label":"Values","value":"0","tone":"good"}]},{"caption":{"en":"7 goes to the shelf under stall.","hi-Latn":"7 shelf par stall ke neeche gaya."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug",null,null],["(empty)",null,null],["gift=a%26b",null,null],["by=Om+Rao",null,null],["paid",null,null]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,"good",null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"1","tone":"main"},{"label":"Values","value":"1","tone":"good"}]},{"caption":{"en":"Piece 2: the name is written gift, the value mug.","hi-Latn":"Piece 2: name gift likha hai, value mug."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b",null,null],["by=Om+Rao",null,null],["paid",null,null]],"tones":[["mute","mute","mute"],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"1","tone":"main"},{"label":"Values","value":"1","tone":"good"}]},{"caption":{"en":"mug goes to the shelf under gift.","hi-Latn":"mug shelf par gift ke neeche gaya."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b",null,null],["by=Om+Rao",null,null],["paid",null,null]],"tones":[["mute","mute","mute"],["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],["gift","mug",null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,"good",null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"2","tone":"main"},{"label":"Values","value":"2","tone":"good"}]},{"caption":{"en":"Piece 3 is empty, so it is skipped.","hi-Latn":"Piece 3 khaali hai, isliye chhod diya."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b",null,null],["by=Om+Rao",null,null],["paid",null,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],[null,null,null],[null,null,null],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],["gift","mug",null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"2","tone":"main"},{"label":"Values","value":"2","tone":"good"}]},{"caption":{"en":"Piece 4: the name is written gift, the value a%26b.","hi-Latn":"Piece 4: name gift likha hai, value a%26b."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b","gift","a%26b"],["by=Om+Rao",null,null],["paid",null,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],[null,null,null],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],["gift","mug",null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"2","tone":"main"},{"label":"Values","value":"2","tone":"good"}]},{"caption":{"en":"a%26b is decoded to a&b and goes under gift.","hi-Latn":"a%26b decode hokar a&b bana aur gift ke neeche gaya."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b","gift","a&b"],["by=Om+Rao",null,null],["paid",null,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["good","good","good"],[null,null,null],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],["gift","mug","a&b"],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,"good"],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"2","tone":"main"},{"label":"Values","value":"3","tone":"good"}]},{"caption":{"en":"Piece 5: the name is written by, the value Om+Rao.","hi-Latn":"Piece 5: name by likha hai, value Om+Rao."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b","gift","a&b"],["by=Om+Rao","by","Om+Rao"],["paid",null,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],["gift","mug","a&b"],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"2","tone":"main"},{"label":"Values","value":"3","tone":"good"}]},{"caption":{"en":"Om+Rao is decoded to Om Rao and goes under by.","hi-Latn":"Om+Rao decode hokar Om Rao bana aur by ke neeche gaya."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b","gift","a&b"],["by=Om+Rao","by","Om Rao"],["paid",null,null]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["good","good","good"],[null,null,null]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],["gift","mug","a&b"],["by","Om Rao",null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,"good",null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"3","tone":"main"},{"label":"Values","value":"4","tone":"good"}]},{"caption":{"en":"Piece 6: the name is written paid, the value is empty.","hi-Latn":"Piece 6: name paid likha hai, value khaali hai."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b","gift","a&b"],["by=Om+Rao","by","Om Rao"],["paid","paid","\"\""]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["main","main","main"]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],["gift","mug","a&b"],["by","Om Rao",null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"3","tone":"main"},{"label":"Values","value":"4","tone":"good"}]},{"caption":{"en":"An empty value goes to the shelf under paid.","hi-Latn":"Khaali value shelf par paid ke neeche gaya."},"panels":[{"type":"cells","rows":[["stall=7","stall","7"],["gift=mug","gift","mug"],["(empty)",null,null],["gift=a%26b","gift","a&b"],["by=Om+Rao","by","Om Rao"],["paid","paid","\"\""]],"tones":[["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["mute","mute","mute"],["good","good","good"]],"colNames":["piece","name","value"],"title":{"en":"The packed text, cut","hi-Latn":"Kata hua packed text"}},{"type":"cells","rows":[["stall","7",null],["gift","mug","a&b"],["by","Om Rao",null],["paid","\"\"",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,"good",null]],"colNames":["name","1st","2nd"],"title":{"en":"The shelf","hi-Latn":"Shelf"}}],"readouts":[{"label":"Names","value":"4","tone":"main"},{"label":"Values","value":"5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you read a query string that a form sent?",
+    "back": "Split at `&`, skip empty pieces, cut each piece at its first `=`. Only then decode: `+` is a space, `%XX` is a byte, and all bytes together are UTF-8. The same name may come many times."
+  },
+  "related": [
+    "web-dhaba-name-inside-link",
+    "web-shop-link-in-five-parts",
+    "web-same-page-two-spellings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ka booking form",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, forms ki ginti. Har form mein ek line hai jisme `?` aur phir packed text hai (`?` text ka hissa nahi hai, program use hata deta hai), phir ek line mein `q`, aur phir `q` lines, har ek mein double quotes ke andar ek poocha gaya name.",
+      "output_format": "Har pooche gaye name ke liye ek line: uski values ka JSON array, bina extra spaces ke, jaise `[\"bangles\",\"toys\"]`, ya `[]`. Ye kaam program khud karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ q ≤ 10`, aur ek form ke liye pooche gaye names sab alag hain\n- Saare packed texts milkar zyada se zyada `200000` characters ke hain, har ek dikhne wala ASCII character hai, `#` ke siva\n- Har name aur value ke decoded bytes sahi UTF-8 hain, bina control characters aur bina byte order mark ke",
+      "statement_rules": {
+        "output_when_empty": "Jo name kabhi na aaye uske liye `[]`; khaali value wale name ke liye `[\"\"]`.",
+        "multiple_answers": "Name ki saari values chhapti hain, text ke kram mein, repeat bhi.",
+        "case": "Names bilkul same hone chahiye; capital aur small letters alag hain."
+      },
+      "hints": [
+        "Kaam parton mein karo: pehle pieces, phir name aur value, phir unke andar ke characters.",
+        "Pehle `=` ki jagah `indexOf` se dhoondho, aur name ko bhi value jitni hi dhyan se dekho.",
+        "Decode karne ke liye characters par chalo aur bytes ke numbers jama karo: `+` ke liye 32, sahi `%XX` ke liye hex number, warna character ka apna code. Poori list ko ek hi baar text banao, `Buffer.from(bytes).toString(\"utf8\")` se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pooche gaye name ke liye poora text phir se kaato aur decode karo, aur milte name ki values rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text ko ek hi baar kaato aur decode karo, aur har value ko Map mein uske name ke neeche rakho; phir har name bas ek look-up hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`item` do baar aaya, aur `+` ka matlab space hai. `note` hai par uski value khaali hai. `phone` kabhi bheja hi nahi gaya."
+            },
+            {
+              "explanation": "Teen bytes milkar `₹` bante hain, aur aakhri `%` ke baad kuch nahi hai, isliye wo waisa hi rehta hai. Doosre form mein `sum` pehle `=` par khatam hota hai, aur `ok` ki value nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Form ka packed text ek table mein chhe pieces mein kata hai. Ek ek karke har piece ka name aur value uske paas aate hain, decode hote hain, aur shelf par jaate hain jahan har name apni values jama karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Form se aayi query string kaise padhte hain?",
+        "back": "`&` par kaato, khaali pieces chhodo, har piece ko pehle `=` par kaato. Uske baad hi decode karo: `+` space hai, `%XX` ek byte hai, aur saare bytes milkar UTF-8 hain. Ek hi name kai baar aa sakta hai."
+      }
+    }
+  }
+}

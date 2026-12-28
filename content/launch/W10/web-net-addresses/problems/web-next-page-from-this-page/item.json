@@ -1,0 +1,535 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-next-page-from-this-page",
+  "version": 1,
+  "title": "The next page of the school magazine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "url",
+      "strings"
+    ],
+    "patterns": [
+      "relative-links",
+      "dot-segments",
+      "stack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, pages and tests; the rules are those of the standard for web addresses.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Addresses",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of pages. For each page there is a line with its address, a line with `q`, and `q` lines with one link each, written between `<` and `>` (the program removes these two signs). `<>` is the empty link.",
+  "output_format": "For every link one line: the full address.",
+  "constraints": "- `1 ≤ t ≤ 200`, `1 ≤ q`, and all `q` together are at most `3000`\n- A page address has at most `200` characters, a link at most `5000`, and all links together at most `400000`\n- Schemes and hosts are in small letters, without a port. After the host there is always a `/`\n- Paths use only letters, digits and `- . _ ~ , ; = & +` besides the `/`; queries and fragments may also hold `/`, `?` and `:`\n- The path of a page has no piece `.` or `..`, and if a page has a `?`, something stands behind it\n- In links only the pieces `.` and `..` start with a dot",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all pages"
+    },
+    {
+      "name": "page",
+      "type": "string"
+    },
+    {
+      "name": "link",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The empty link gives the page's own address without its fragment.",
+    "case": "Letters are kept exactly as they are written."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-keeps-dots-at-the-top.js"
+      },
+      "expect": "WA",
+      "why": "Leaves a `..` in the path when there is no piece before it to take out."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-loses-the-last-slash.js"
+      },
+      "expect": "WA",
+      "why": "Forgets that a path whose last piece was a dot piece ends with a slash, so a folder turns into a page."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-drops-empty-pieces.js"
+      },
+      "expect": "WA",
+      "why": "Throws empty pieces away, so two slashes in a row become one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-query-link-forgets-the-page.js"
+      },
+      "expect": "WA",
+      "why": "Treats a link that is only a query like any other short link and loses the page's own name."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-full-address-anywhere.js"
+      },
+      "expect": "WA",
+      "why": "Looks for :// anywhere in the link, so a link with an address inside its query is taken for a full address."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\nhttps://school.example/issue3/poems/rain?page=2#end\n4\n<sun>\n<../cover>\n</contact>\n<https://board.example/dates?year=2>\n",
+          "expected": "https://school.example/issue3/poems/sun\nhttps://school.example/issue3/cover\nhttps://school.example/contact\nhttps://board.example/dates?year=2\n",
+          "explanation": "The page's folder is `/issue3/poems/`. `sun` lies in it, `../cover` one folder higher, `/contact` starts at the top, and the last link is complete already."
+        },
+        {
+          "input": "2\nhttp://mag.test/\n3\n<../../art/./new/>\n<>\n<//photos.test/a/b/..>\nhttp://mag.test/a//b?q=1#x\n3\n<#note>\n<?q=2>\n<..>\n",
+          "expected": "http://mag.test/art/new/\nhttp://mag.test/\nhttp://photos.test/a/\nhttp://mag.test/a//b?q=1#note\nhttp://mag.test/a//b?q=2\nhttp://mag.test/a/\n",
+          "explanation": "Above the top `..` changes nothing. For `<..>` the path is `/a//..` with the pieces `a`, an empty one and `..`; the empty piece goes, and the path ends with `/`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nhttp://k.test/a?b=1#c\n1\n<>\n",
+          "note": "the empty link drops the fragment and keeps the query"
+        },
+        {
+          "input": "1\nhttp://k.test/\n1\n<.>\n",
+          "note": "a single dot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nhttps://k.test/a/b?q#f\n5\n<?>\n<#>\n<?#>\n</>\n<..>\n",
+          "note": "only signs"
+        },
+        {
+          "input": "1\nhttps://k.test/a/b/c\n4\n<../../../../..>\n<../../../../../x>\n</../../x/..>\n<//mag.test/../..>\n",
+          "note": "far above the top"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nhttp://mag.test/a/b/c?from=/x/../y\n6\n<d?next=../e>\n<../d?next=http://k.test/a/../b>\n<?to=http://k.test/x>\n<#a/../b>\n<d#?x=../y>\n<#http://k.test/..>\n",
+          "note": "dot pieces and addresses inside queries and fragments"
+        },
+        {
+          "input": "1\nhttp://mag.test/a/b\n6\n<c../x>\n<a./../x>\n<b.c/.>\n<c../..>\n<x/c..>\n<./c..?..>\n",
+          "note": "names that only look like dot pieces"
+        },
+        {
+          "input": "1\nhttp://mag.test/a//b//c\n7\n<d>\n<../d>\n<../../d>\n<x//y>\n<x//../y>\n</..//x>\n<.//x>\n",
+          "note": "empty pieces"
+        },
+        {
+          "input": "1\nhttps://mag.test/a/b?q=1\n5\n<http://k.test/x/../y/./z/..>\n<//k.test/x/../../y?z=/./>\n<https://mag.test/>\n<//mag.test/.>\n<http://k.test/a//..//b>\n",
+          "note": "full addresses are tidied too"
+        },
+        {
+          "input": "2\nhttp://mag.test/a/b/\n4\n<c>\n<..>\n<.>\n<?x=1>\nhttp://mag.test/a/b\n4\n<c>\n<..>\n<.>\n<?x=1>\n",
+          "note": "a page that is a folder and one that is not"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nhttp://mag.test/a?z#\n5\n<>\n<b?>\n<b#>\n<b?#>\n<#>\n",
+          "note": "signs with nothing behind them stay in the answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          6,
+          "dots"
+        ],
+        [
+          14,
+          12,
+          6,
+          "dots"
+        ],
+        [
+          15,
+          12,
+          6,
+          "top"
+        ],
+        [
+          16,
+          12,
+          6,
+          "top"
+        ],
+        [
+          17,
+          12,
+          6,
+          "bare"
+        ],
+        [
+          18,
+          12,
+          6,
+          "bare"
+        ],
+        [
+          19,
+          12,
+          6,
+          "host"
+        ],
+        [
+          20,
+          12,
+          6,
+          "host"
+        ],
+        [
+          21,
+          12,
+          6,
+          "holes"
+        ],
+        [
+          22,
+          12,
+          6,
+          "holes"
+        ],
+        [
+          23,
+          12,
+          6,
+          "inside"
+        ],
+        [
+          24,
+          12,
+          6,
+          "inside"
+        ],
+        [
+          25,
+          25,
+          8,
+          "mix"
+        ],
+        [
+          26,
+          25,
+          8,
+          "dots"
+        ],
+        [
+          27,
+          25,
+          8,
+          "holes"
+        ],
+        [
+          28,
+          25,
+          8,
+          "inside"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          30,
+          "full"
+        ],
+        [
+          32,
+          200,
+          15,
+          "full"
+        ],
+        [
+          33,
+          1,
+          3000,
+          "full"
+        ],
+        [
+          34,
+          200,
+          28,
+          "mix"
+        ],
+        [
+          35,
+          150,
+          30,
+          "inside"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          150,
+          30,
+          "top"
+        ],
+        [
+          42,
+          150,
+          30,
+          "holes"
+        ],
+        [
+          43,
+          200,
+          25,
+          "bare"
+        ],
+        [
+          44,
+          2,
+          40,
+          "deep"
+        ],
+        [
+          45,
+          1,
+          90,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one small function that cuts a text into path, query and fragment, and use it for the page and for the link.",
+    "Decide the case only by how the link begins. A `://` or a `..` further inside, for example in a query, means nothing.",
+    "For tidying, split the path behind its first `/` and keep an array: push an ordinary piece, pop for `..`, do nothing for `.`. When the last piece was one of these two, push an empty piece, so that joining gives the `/` at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2)",
+      "space": "O(L)",
+      "summary": "Search the path for the first dot piece, cut it out with the piece before it, and start again from the front until none is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Pick the case by the link's beginning, join, and tidy the path in one pass with a stack of the pieces that are still there."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The magazine's folders and pages as a tree. A marker starts at the page rain and moves up or down the tree as the pieces of the chosen link are read one by one, until it reaches a page.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"link","kind":"choice","label":{"en":"Link","hi-Latn":"Link"},"values":["sun","../cover","../../../home","/home"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The page rain is open. Its link says sun.","hi-Latn":"Page rain khula hai. Uska link sun kehta hai."},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"main"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/rain","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["sun"]],"tones":[[null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/poems/rain","tone":"main"}]},{"caption":{"en":"The way begins in the folder of the page: /issue3/poems/","hi-Latn":"Raasta page ke folder se shuru hota hai: /issue3/poems/"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"main"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["sun"]],"tones":[[null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/poems/","tone":"main"}]},{"caption":{"en":"Piece 1 is the name sun: the full path is /issue3/poems/sun","hi-Latn":"Piece 1 name sun hai: poora path /issue3/poems/sun hai"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"good"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"main"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["sun"]],"tones":[["main"]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/poems/sun","tone":"good"}]}]},{"frames":[{"caption":{"en":"The page rain is open. Its link says ../cover.","hi-Latn":"Page rain khula hai. Uska link ../cover kehta hai."},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"main"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/rain","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","cover"]],"tones":[[null,null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/poems/rain","tone":"main"}]},{"caption":{"en":"The way begins in the folder of the page: /issue3/poems/","hi-Latn":"Raasta page ke folder se shuru hota hai: /issue3/poems/"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"main"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","cover"]],"tones":[[null,null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/poems/","tone":"main"}]},{"caption":{"en":"Piece 1 is .. and leads one folder up, to /issue3/","hi-Latn":"Piece 1 .. hai aur ek folder upar le jaata hai, /issue3/ par"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"main"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/","tone":"main"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","cover"]],"tones":[["main",null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/","tone":"main"}]},{"caption":{"en":"Piece 2 is the name cover: the full path is /issue3/cover","hi-Latn":"Piece 2 name cover hai: poora path /issue3/cover hai"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"good"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/","tone":"main"},{"from":"/issue3/","to":"/issue3/cover","tone":"main"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","cover"]],"tones":[["mute","main"]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/cover","tone":"good"}]}]},{"frames":[{"caption":{"en":"The page rain is open. Its link says ../../../home.","hi-Latn":"Page rain khula hai. Uska link ../../../home kehta hai."},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"main"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/rain","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","..","..","home"]],"tones":[[null,null,null,null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/poems/rain","tone":"main"}]},{"caption":{"en":"The way begins in the folder of the page: /issue3/poems/","hi-Latn":"Raasta page ke folder se shuru hota hai: /issue3/poems/"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"main"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","..","..","home"]],"tones":[[null,null,null,null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/poems/","tone":"main"}]},{"caption":{"en":"Piece 1 is .. and leads one folder up, to /issue3/","hi-Latn":"Piece 1 .. hai aur ek folder upar le jaata hai, /issue3/ par"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"main"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/","tone":"main"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","..","..","home"]],"tones":[["main",null,null,null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/","tone":"main"}]},{"caption":{"en":"Piece 2 is .. and leads one folder up, to /","hi-Latn":"Piece 2 .. hai aur ek folder upar le jaata hai, / par"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"main"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/issue3/","to":"/","tone":"main"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/","tone":"main"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","..","..","home"]],"tones":[["mute","main",null,null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/","tone":"main"}]},{"caption":{"en":"Piece 3 is .. but this is the top already, so nothing moves.","hi-Latn":"Piece 3 .. hai, par hum pehle se sabse upar hain, isliye kuch nahi hilta."},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"main"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/issue3/","to":"/","tone":"main"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/","tone":"main"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","..","..","home"]],"tones":[["mute","mute","main",null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/","tone":"main"}]},{"caption":{"en":"Piece 4 is the name home: the full path is /home","hi-Latn":"Piece 4 name home hai: poora path /home hai"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"good"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/issue3/","to":"/","tone":"main"},{"from":"/","to":"/home","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/","tone":"main"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/rain","to":"/issue3/poems/","tone":"main"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["..","..","..","home"]],"tones":[["mute","mute","mute","main"]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/home","tone":"good"}]}]},{"frames":[{"caption":{"en":"The page rain is open. Its link says /home.","hi-Latn":"Page rain khula hai. Uska link /home kehta hai."},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"main"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/rain","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["home"]],"tones":[[null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/issue3/poems/rain","tone":"main"}]},{"caption":{"en":"The link starts with /, so the way begins at the top.","hi-Latn":"Link / se shuru hota hai, isliye raasta sabse upar se shuru hota hai."},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"main"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"mute"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"mute"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/rain","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["home"]],"tones":[[null]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/","tone":"main"}]},{"caption":{"en":"Piece 1 is the name home: the full path is /home","hi-Latn":"Piece 1 name home hai: poora path /home hai"},"panels":[{"type":"net","nodes":[{"id":"/","x":0.5,"y":0.07,"text":"/","tone":"mute"},{"id":"/issue3/","x":0.32,"y":0.36,"text":"issue3/","tone":"mute"},{"id":"/home","x":0.82,"y":0.36,"text":"home","tone":"good"},{"id":"/issue3/poems/","x":0.24,"y":0.65,"text":"poems/","tone":"mute"},{"id":"/issue3/cover","x":0.66,"y":0.65,"text":"cover","tone":"mute"},{"id":"/issue3/poems/rain","x":0.12,"y":0.94,"text":"rain","tone":"second"},{"id":"/issue3/poems/sun","x":0.46,"y":0.94,"text":"sun","tone":"mute"}],"edges":[{"from":"/","to":"/issue3/","tone":"mute"},{"from":"/","to":"/home","tone":"main"},{"from":"/issue3/","to":"/issue3/poems/","tone":"mute"},{"from":"/issue3/","to":"/issue3/cover","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/rain","tone":"mute"},{"from":"/issue3/poems/","to":"/issue3/poems/sun","tone":"mute"}],"title":{"en":"The magazine","hi-Latn":"Magazine"}},{"type":"cells","rows":[["home"]],"tones":[["main"]],"title":{"en":"The pieces of the link","hi-Latn":"Link ke pieces"}}],"readouts":[{"label":"Path so far","value":"/home","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A page is open at `/a/b?q=1`. Where do the links `c`, `../c`, `/c` and `?q=2` lead?",
+    "back": "To `/a/c`, `/c`, `/c` and `/a/b?q=2`. A short link starts in the page's folder, `/` starts at the top, `..` goes one folder up and never above the top, and a bare query keeps the page."
+  },
+  "related": [
+    "web-shop-link-in-five-parts",
+    "web-same-page-two-spellings",
+    "web-office-moved-ask-there"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School magazine ka agla page",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, pages ki ginti. Har page ke liye ek line mein uska address, ek line mein `q`, aur `q` lines mein ek ek link hai, `<` aur `>` ke beech likha hua (program ye do signs hata deta hai). `<>` khaali link hai.",
+      "output_format": "Har link ke liye ek line: poora address.",
+      "constraints": "- `1 ≤ t ≤ 200`, `1 ≤ q`, aur saare `q` milkar zyada se zyada `3000`\n- Page ka address zyada se zyada `200` characters ka, link `5000` ka, aur saare links milkar `400000` ke\n- Schemes aur hosts small letters mein hain, bina port ke. Host ke baad hamesha `/` hota hai\n- Path mein `/` ke alawa sirf letters, digits aur `- . _ ~ , ; = & +` hain; query aur fragment mein `/`, `?` aur `:` bhi ho sakte hain\n- Page ke path mein `.` ya `..` wala piece nahi hota, aur page mein `?` ho to uske baad kuch hota hai\n- Links mein sirf `.` aur `..` wale pieces dot se shuru hote hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali link se page ka apna address milta hai, bina fragment ke.",
+        "case": "Letters jaise likhe hain waise hi rehte hain."
+      },
+      "hints": [
+        "Ek chhota function likho jo text ko path, query aur fragment mein kaate, aur use page aur link dono ke liye use karo.",
+        "Case sirf is se tay karo ki link kaise shuru hota hai. Andar kahin `://` ya `..` ho, jaise query mein, to uska koi matlab nahi.",
+        "Saaf karne ke liye path ko pehle `/` ke baad se split karo aur ek array rakho: aam piece push karo, `..` par pop, `.` par kuch nahi. Aakhri piece in do mein se ho to ek khaali piece push karo, taaki join karne par ant mein `/` aaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Path mein pehla dot wala piece dhoondho, use pichhle piece ke saath kaat do, aur phir shuru se dekho, jab tak koi na bache."
+        },
+        {
+          "name": "optimal",
+          "summary": "Link ki shuruaat se case chuno, jodo, aur bache hue pieces ke stack ke saath path ko ek hi pass mein saaf karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Page ka folder `/issue3/poems/` hai. `sun` usi mein hai, `../cover` ek folder upar, `/contact` sabse upar se shuru hota hai, aur aakhri link pehle se poora hai."
+            },
+            {
+              "explanation": "Sabse upar `..` se kuch nahi badalta. `<..>` ke liye path `/a//..` hai, pieces `a`, ek khaali aur `..`; khaali piece hat jaata hai, aur path `/` par khatam hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Magazine ke folders aur pages ek tree ki tarah. Marker page rain se shuru hota hai aur chune hue link ke pieces ek ek karke padhte hue tree mein upar ya neeche jaata hai, jab tak kisi page par na pahunche."
+        }
+      ],
+      "revision_card": {
+        "front": "Page `/a/b?q=1` khula hai. Links `c`, `../c`, `/c` aur `?q=2` kahan le jaate hain?",
+        "back": "`/a/c`, `/c`, `/c` aur `/a/b?q=2` par. Chhota link page ke folder se shuru hota hai, `/` sabse upar se, `..` ek folder upar jaata hai par top ke upar kabhi nahi, aur akeli query page ko rakhti hai."
+      }
+    }
+  }
+}
