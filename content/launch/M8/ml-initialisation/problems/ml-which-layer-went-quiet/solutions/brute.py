@@ -33,7 +33,7 @@ def main():
         for _ in range(runs):
             g, word, layer = read_one([float(x) for x in data[at:at + L]])
             at += L
-            print("%.6f %s %d" % (g + 0.0, word, layer))
+            print("%.8f %s %d" % (g + 0.0, word, layer))
 
 
 main()

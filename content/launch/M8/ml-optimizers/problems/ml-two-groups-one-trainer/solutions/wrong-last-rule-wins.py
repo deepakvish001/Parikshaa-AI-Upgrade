@@ -58,7 +58,7 @@ def main():
         if not all(np.array_equal(a, b) for a, b in zip(before, after)):
             print("an input was changed")
         for group, w in zip(groups, final):
-            print(group, " ".join("%.6f" % x for x in np.asarray(w).ravel()))
+            print(group, " ".join("%.8f" % x for x in np.asarray(w).ravel()))
 
 
 main()

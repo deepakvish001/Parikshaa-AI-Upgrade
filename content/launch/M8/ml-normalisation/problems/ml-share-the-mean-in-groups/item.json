@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-share-the-mean-in-groups",
+  "version": 1,
+  "title": "Neighbours who share one mean",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "group-norm",
+      "normalisation"
+    ],
+    "patterns": [
+      "reshape-into-groups",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic group norm with its two ends, instance norm and one single group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Normalisation layers",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has:\n\n1. a line `N C H W eps`;\n2. a line with `q` and the `q` values of `G`;\n3. a line with the `C` gains and a line with the `C` shifts;\n4. a line that is `given`, followed by one line for each channel of each picture with its `H * W` numbers (row by row), or a line `made a b` and nothing more.\n\nWith `made a b` the program builds the pictures by itself. The number at place `i` (from 0, in the order picture, channel, row, column) in channel `c` is `(c % 7 + 1) * (((a * i * i + b * i) % 10007) / 100 - 40)`.",
+  "output_format": "For every case and every asked `G`, in the given order: for `given` pictures one line for each channel of each picture with its `H * W` new numbers; for `made` pictures one line for each channel with four numbers over all pictures: the mean of the new numbers, the mean of their squares, the smallest and the largest. All have 7 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, C, H, W ≤ 512`\n- `1 ≤ q ≤ 6, each G divides C`\n- `the sum of N * C * H * W is at most 20000 for given pictures and at most 6000000 for made ones`\n- `-1000 ≤ x ≤ 1000 for given pictures`\n- `-10 ≤ gain, shift ≤ 10`\n- `0.00001 ≤ eps ≤ 1`\n- `1 ≤ a, b ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 1,
+      "max": 512,
+      "note": "divides C"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "gain",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "shift",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.00001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every group holds at least one number; a group of one number, or of equal numbers, has variance 0 and ends as its shift.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixes-the-pictures.py"
+      },
+      "expect": "WA",
+      "why": "Averages over the pictures of the batch too, so one picture changes the result of another."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-g-th-channel.py"
+      },
+      "expect": "WA",
+      "why": "Splits the channel axis the wrong way round, so a group is made of channels far apart and not of neighbours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-each-channel.py"
+      },
+      "expect": "WA",
+      "why": "Shares the variance inside the group but takes away the mean of each channel, so the difference between loud and quiet channels is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2 0.00001\n2 1 2\n1 2\n0 1\ngiven\n1 3\n5 7\n10 10\n10 20\n",
+          "expected": "-1.3416394 -0.4472131\n1.8944263 3.6832789\n-0.5773501 -0.5773501\n-0.1547002 4.4641007\n-0.9999950 0.9999950\n-0.9999900 2.9999900\n0.0000000 0.0000000\n-0.9999996 2.9999996\n",
+          "explanation": "First `G = 1`: picture 0 has the numbers 1, 3, 5, 7 with mean 4 and variance 5, so 1 becomes -3 / 2.2361 = -1.3416. Then `G = 2`: channel 0 alone has mean 2 and variance 1, and 1 becomes -1. The third row is constant, so it ends as its shift 0."
+        },
+        {
+          "input": "1\n1 4 1 2 0.00001\n1 2\n1 1 1 1\n0 0 0 0\ngiven\n0 2\n4 6\n100 100\n300 300\n",
+          "expected": "-1.3416394 -0.4472131\n0.4472131 1.3416394\n-1.0000000 -1.0000000\n1.0000000 1.0000000\n",
+          "explanation": "Channels 0 and 1 share the mean 3 and the variance 5. Channels 2 and 3 share the mean 200 and the variance 10000, so they become -1 and 1 although each of them is constant."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0.001\n1 1\n2\n-3\ngiven\n5\n",
+          "note": "one number in all"
+        },
+        {
+          "input": "1\n1 1 2 2 0.00001\n1 1\n1.5\n0.5\ngiven\n1 2 3 6\n",
+          "note": "one channel, one picture"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 3 0.00001\n2 2 1\n10 -10\n-10 10\ngiven\n1000 -1000 1000\n-1000 1000 0\n",
+          "note": "largest numbers and gains"
+        },
+        {
+          "input": "1\n2 6 1 1 1\n4 6 3 2 1\n1 2 3 4 5 6\n1 -1 2 -2 3 -3\ngiven\n4\n8\n-3\n0\n9\n1\n7\n7\n7\n1\n2\n3\n",
+          "note": "one row of many channels: as many groups as channels leaves only the shifts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 1 1 0.1\n2 2 1\n1 1 1 1\n0 0 0 0\ngiven\n1\n2\n50\n60\n",
+          "note": "groups of neighbours against every second channel"
+        },
+        {
+          "input": "1\n2 2 2 1 0.001\n2 1 2\n1 1\n0 0\ngiven\n1 2\n2 4\n500 510\n530 505\n",
+          "note": "a dark and a bright picture in one batch"
+        },
+        {
+          "input": "1\n3 3 3 3 0.01\n2 3 1\n1 2 3\n3 2 1\ngiven\n1 2 3 4 5 6 7 8 9\n9 7 5 3 1 -1 -3 -5 -7\n0 0 0 0 1 0 0 0 0\n2 2 2 2 2 2 2 2 2\n5 1 5 1 5 1 5 1 5\n-4 0 4 -4 0 4 -4 0 4\n10 20 30 40 50 60 70 80 90\n1 1 2 2 3 3 4 4 5\n6 6 6 1 1 1 0 0 0\n",
+          "note": "as many pictures as channels, square pictures"
+        },
+        {
+          "input": "1\n2 2 2 2 0.00001\n2 1 2\n3 -3\n7 0.5\ngiven\n0.1 0.1 0.1 0.1\n0.1 0.1 0.1 0.1\n-9 -9 -9 -9\n-9 -9 -9 -9\n",
+          "note": "all pictures constant"
+        },
+        {
+          "input": "1\n3 6 4 5 0.5\n4 3 1 3 6\n1 -1 2 -2 0.5 3\n0 1 0 -1 0 2\nmade 17 5\n",
+          "note": "made pictures, the same G asked twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "middle"
+        ],
+        [
+          13,
+          30,
+          5,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          6,
+          "dots"
+        ],
+        [
+          15,
+          30,
+          6,
+          "made"
+        ],
+        [
+          16,
+          30,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          20,
+          1,
+          1,
+          "full"
+        ],
+        [
+          21,
+          1,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          6,
+          "middle"
+        ],
+        [
+          32,
+          1,
+          1,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "How many different means are there for a batch of `N` pictures and `G` groups? The array of the means needs that many places.",
+    "Give the array another shape for a moment, so that all numbers of one group lie along axes of their own.",
+    "Neighbours in the channel order stay together when the axis `C` is split into `G` first and `C / G` second. After levelling, go back to four axes and let the gains take the shape `(C, 1, 1)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q N C H W)",
+      "space": "O(N C H W)",
+      "summary": "For each picture and each group collect the numbers of its channels in a list, work out mean and variance, and write the new numbers one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q N C H W), all inside NumPy",
+      "space": "O(N C H W)",
+      "summary": "Look at the array as `(N, G, everything of the group)`, take mean and variance over the last axis, level, and go back to the old shape."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One picture with six channels as the rows of a table, some with large and some with small numbers. For the chosen count of groups, one group after another is levelled, and a second table fills up. With one group the loud channels stay loud, with six groups all channels look alike.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"groups","kind":"choice","label":{"en":"Groups","hi-Latn":"Groups"},"values":["1","2","3","6"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"One picture, 6 channels of 4 numbers, cut into 1 group of 6.","hi-Latn":"Ek picture, 4 numbers wale 6 channels, 1 group mein, har ek mein 6 channel."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Groups","value":"1"}]},{"caption":{"en":"Group 1 is channels 0 to 5: 24 numbers with mean 8.33 and spread 6.00.","hi-Latn":"Group 1 yaani channel 0 se 5: 24 numbers, mean 8.33 aur spread 6.00."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.22","-1.06","-1.06","-0.89"],["-1.06","-0.72","-0.89","-0.89"],["-0.06","0.11","0.44","0.61"],["0.11","0.61","0.28","0.78"],["-0.72","-0.56","-0.22","-0.72"],["1.95","1.28","1.61","2.28"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"8.33","tone":"main"},{"label":"Spread","value":"6.00","tone":"main"}]},{"caption":{"en":"The channel means now run from -1.06 to 1.78: inside a group, loud stays above quiet.","hi-Latn":"Channel means ab -1.06 se 1.78 tak hain: group ke andar tez channel dheeme se upar rehta hai."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.22","-1.06","-1.06","-0.89"],["-1.06","-0.72","-0.89","-0.89"],["-0.06","0.11","0.44","0.61"],["0.11","0.61","0.28","0.78"],["-0.72","-0.56","-0.22","-0.72"],["1.95","1.28","1.61","2.28"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Lowest channel mean","value":"-1.06","tone":"second"},{"label":"Highest","value":"1.78","tone":"second"}]}]},{"frames":[{"caption":{"en":"One picture, 6 channels of 4 numbers, cut into 2 groups of 3.","hi-Latn":"Ek picture, 4 numbers wale 6 channels, 2 group mein, har ek mein 3 channel."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Groups","value":"2"}]},{"caption":{"en":"Group 1 is channels 0 to 2: 12 numbers with mean 5.00 and spread 3.72.","hi-Latn":"Group 1 yaani channel 0 se 2: 12 numbers, mean 5.00 aur spread 3.72."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.08","-0.81","-0.81","-0.54"],["-0.81","-0.27","-0.54","-0.54"],["0.81","1.08","1.61","1.88"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"5.00","tone":"main"},{"label":"Spread","value":"3.72","tone":"main"}]},{"caption":{"en":"Group 2 is channels 3 to 5: 12 numbers with mean 11.67 and spread 5.99.","hi-Latn":"Group 2 yaani channel 3 se 5: 12 numbers, mean 11.67 aur spread 5.99."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.08","-0.81","-0.81","-0.54"],["-0.81","-0.27","-0.54","-0.54"],["0.81","1.08","1.61","1.88"],["-0.45","0.06","-0.28","0.22"],["-1.28","-1.11","-0.78","-1.28"],["1.39","0.72","1.06","1.72"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"11.67","tone":"main"},{"label":"Spread","value":"5.99","tone":"main"}]},{"caption":{"en":"The channel means now run from -1.11 to 1.34: inside a group, loud stays above quiet.","hi-Latn":"Channel means ab -1.11 se 1.34 tak hain: group ke andar tez channel dheeme se upar rehta hai."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.08","-0.81","-0.81","-0.54"],["-0.81","-0.27","-0.54","-0.54"],["0.81","1.08","1.61","1.88"],["-0.45","0.06","-0.28","0.22"],["-1.28","-1.11","-0.78","-1.28"],["1.39","0.72","1.06","1.72"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Lowest channel mean","value":"-1.11","tone":"second"},{"label":"Highest","value":"1.34","tone":"second"}]}]},{"frames":[{"caption":{"en":"One picture, 6 channels of 4 numbers, cut into 3 groups of 2.","hi-Latn":"Ek picture, 4 numbers wale 6 channels, 3 group mein, har ek mein 2 channel."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Groups","value":"3"}]},{"caption":{"en":"Group 1 is channels 0 to 1: 8 numbers with mean 2.50 and spread 0.87.","hi-Latn":"Group 1 yaani channel 0 se 1: 8 numbers, mean 2.50 aur spread 0.87."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["main","main","main","main"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.73","-0.58","-0.58","0.58"],["-0.58","1.73","0.58","0.58"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","main"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"2.50","tone":"main"},{"label":"Spread","value":"0.87","tone":"main"}]},{"caption":{"en":"Group 2 is channels 2 to 3: 8 numbers with mean 10.50 and spread 1.66.","hi-Latn":"Group 2 yaani channel 2 se 3: 8 numbers, mean 10.50 aur spread 1.66."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.73","-0.58","-0.58","0.58"],["-0.58","1.73","0.58","0.58"],["-1.51","-0.90","0.30","0.90"],["-0.90","0.90","-0.30","1.51"],[null,null,null,null],[null,null,null,null]],"tones":[["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"10.50","tone":"main"},{"label":"Spread","value":"1.66","tone":"main"}]},{"caption":{"en":"Group 3 is channels 4 to 5: 8 numbers with mean 12.00 and spread 7.23.","hi-Latn":"Group 3 yaani channel 4 se 5: 8 numbers, mean 12.00 aur spread 7.23."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.73","-0.58","-0.58","0.58"],["-0.58","1.73","0.58","0.58"],["-1.51","-0.90","0.30","0.90"],["-0.90","0.90","-0.30","1.51"],["-1.11","-0.97","-0.69","-1.11"],["1.11","0.55","0.83","1.38"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"12.00","tone":"main"},{"label":"Spread","value":"7.23","tone":"main"}]},{"caption":{"en":"The channel means now run from -0.97 to 0.97: inside a group, loud stays above quiet.","hi-Latn":"Channel means ab -0.97 se 0.97 tak hain: group ke andar tez channel dheeme se upar rehta hai."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.73","-0.58","-0.58","0.58"],["-0.58","1.73","0.58","0.58"],["-1.51","-0.90","0.30","0.90"],["-0.90","0.90","-0.30","1.51"],["-1.11","-0.97","-0.69","-1.11"],["1.11","0.55","0.83","1.38"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Lowest channel mean","value":"-0.97","tone":"second"},{"label":"Highest","value":"0.97","tone":"second"}]}]},{"frames":[{"caption":{"en":"One picture, 6 channels of 4 numbers, cut into 6 groups of 1.","hi-Latn":"Ek picture, 4 numbers wale 6 channels, 6 group mein, har ek mein 1 channel."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Groups","value":"6"}]},{"caption":{"en":"Group 1 is channel 0: 4 numbers with mean 2.00 and spread 0.71.","hi-Latn":"Group 1 yaani channel 0: 4 numbers, mean 2.00 aur spread 0.71."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.41","0.00","0.00","1.41"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"2.00","tone":"main"},{"label":"Spread","value":"0.71","tone":"main"}]},{"caption":{"en":"Group 2 is channel 1: 4 numbers with mean 3.00 and spread 0.71.","hi-Latn":"Group 2 yaani channel 1: 4 numbers, mean 3.00 aur spread 0.71."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.41","0.00","0.00","1.41"],["-1.41","1.41","0.00","0.00"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good","good","good","good"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"3.00","tone":"main"},{"label":"Spread","value":"0.71","tone":"main"}]},{"caption":{"en":"Group 3 is channel 2: 4 numbers with mean 10.00 and spread 1.58.","hi-Latn":"Group 3 yaani channel 2: 4 numbers, mean 10.00 aur spread 1.58."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.41","0.00","0.00","1.41"],["-1.41","1.41","0.00","0.00"],["-1.26","-0.63","0.63","1.26"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"tones":[["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"10.00","tone":"main"},{"label":"Spread","value":"1.58","tone":"main"}]},{"caption":{"en":"Group 4 is channel 3: 4 numbers with mean 11.00 and spread 1.58.","hi-Latn":"Group 4 yaani channel 3: 4 numbers, mean 11.00 aur spread 1.58."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.41","0.00","0.00","1.41"],["-1.41","1.41","0.00","0.00"],["-1.26","-0.63","0.63","1.26"],["-1.26","0.63","-0.63","1.26"],[null,null,null,null],[null,null,null,null]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"11.00","tone":"main"},{"label":"Spread","value":"1.58","tone":"main"}]},{"caption":{"en":"Group 5 is channel 4: 4 numbers with mean 5.00 and spread 1.22.","hi-Latn":"Group 5 yaani channel 4: 4 numbers, mean 5.00 aur spread 1.22."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.41","0.00","0.00","1.41"],["-1.41","1.41","0.00","0.00"],["-1.26","-0.63","0.63","1.26"],["-1.26","0.63","-0.63","1.26"],["-0.82","0.00","1.63","-0.82"],[null,null,null,null]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"],[null,null,null,null]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"5.00","tone":"main"},{"label":"Spread","value":"1.22","tone":"main"}]},{"caption":{"en":"Group 6 is channel 5: 4 numbers with mean 19.00 and spread 2.24.","hi-Latn":"Group 6 yaani channel 5: 4 numbers, mean 19.00 aur spread 2.24."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.41","0.00","0.00","1.41"],["-1.41","1.41","0.00","0.00"],["-1.26","-0.63","0.63","1.26"],["-1.26","0.63","-0.63","1.26"],["-0.82","0.00","1.63","-0.82"],["0.45","-1.34","-0.45","1.34"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["main","main","main","main"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Mean","value":"19.00","tone":"main"},{"label":"Spread","value":"2.24","tone":"main"}]},{"caption":{"en":"Every channel now has mean 0: nobody can tell which one was loud.","hi-Latn":"Ab har channel ka mean 0 hai: koi nahi bata sakta kaunsa tez tha."},"panels":[{"type":"cells","rows":[[1,2,2,3],[2,4,3,3],[8,9,11,12],[9,12,10,13],[4,5,7,4],[20,16,18,22]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"Before","hi-Latn":"Pehle"}},{"type":"cells","rows":[["-1.41","0.00","0.00","1.41"],["-1.41","1.41","0.00","0.00"],["-1.26","-0.63","0.63","1.26"],["-1.26","0.63","-0.63","1.26"],["-0.82","0.00","1.63","-0.82"],["0.45","-1.34","-0.45","1.34"]],"tones":[["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"],["good","good","good","good"]],"rowNames":["channel 0","channel 1","channel 2","channel 3","channel 4","channel 5"],"title":{"en":"After","hi-Latn":"Baad mein"}}],"readouts":[{"label":"Lowest channel mean","value":"0.00","tone":"second"},{"label":"Highest","value":"0.00","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does group norm average over, and which two norms are its ends?",
+    "back": "Over all numbers of one group of neighbouring channels in one picture. One group is layer norm over the whole picture; as many groups as channels is instance norm. Gain and shift belong to each channel."
+  },
+  "related": [
+    "ml-level-every-row",
+    "ml-level-every-column",
+    "ml-length-apart-from-direction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek mean baantne wale padosi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ye hai:\n\n1. ek line `N C H W eps`;\n2. ek line mein `q` aur `G` ki `q` values;\n3. ek line mein `C` gains aur ek line mein `C` shifts;\n4. ek line jo `given` hai, aur uske baad har picture ke har channel ki ek line, jisme uske `H * W` numbers hain (row by row), ya ek line `made a b` aur kuch nahi.\n\n`made a b` par program pictures khud banata hai. Jagah `i` (0 se, kram picture, channel, row, column) par channel `c` ka number `(c % 7 + 1) * (((a * i * i + b * i) % 10007) / 100 - 40)` hai.",
+      "output_format": "Har case aur har poochhe hue `G` ke liye, diye hue kram mein: `given` pictures mein har picture ke har channel ki ek line, uske `H * W` naye numbers ke saath; `made` pictures mein har channel ki ek line, saari pictures par chaar numbers: naye numbers ka mean, unke squares ka mean, sabse chhota aur sabse bada. Sab mein 7 decimals hain. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, C, H, W ≤ 512`\n- `1 ≤ q ≤ 6, each G divides C`\n- `the sum of N * C * H * W is at most 20000 for given pictures and at most 6000000 for made ones`\n- `-1000 ≤ x ≤ 1000 for given pictures`\n- `-10 ≤ gain, shift ≤ 10`\n- `0.00001 ≤ eps ≤ 1`\n- `1 ≤ a, b ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har group mein kam se kam ek number hota hai; ek number wale, ya barabar numbers wale group ka variance 0 hota hai aur wo apne shift par khatam hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`N` pictures aur `G` groups ke batch mein alag alag means kitne hain? Means ke array mein utni hi jagah chahiye.",
+        "Array ko thodi der ke liye doosri shape do, taaki ek group ke saare numbers apne alag axes par hon.",
+        "Channel ke kram mein padosi tab saath rehte hain jab axis `C` pehle `G` aur phir `C / G` mein toota ho. Level karne ke baad chaar axes par wapas aao aur gain ko `(C, 1, 1)` shape do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har picture aur har group ke liye uske channels ke numbers ek list mein jodo, mean aur variance nikalo, aur naye numbers ek ek karke likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Array ko `(N, G, group ka sab kuch)` ki tarah dekho, last axis par mean aur variance lo, level karo, aur purani shape par wapas aao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle `G = 1`: picture 0 ke numbers 1, 3, 5, 7 hain, mean 4 aur variance 5, isliye 1 banta hai -3 / 2.2361 = -1.3416. Phir `G = 2`: channel 0 akela, mean 2 aur variance 1, aur 1 banta hai -1. Teesri row constant hai, isliye wo apne shift 0 par khatam hoti hai."
+            },
+            {
+              "explanation": "Channels 0 aur 1 ka saajha mean 3 aur variance 5 hai. Channels 2 aur 3 ka saajha mean 200 aur variance 10000 hai, isliye wo -1 aur 1 bante hain, jabki dono apne aap mein constant hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek picture ke chhe channels ek table ki rows hain, kuch mein bade aur kuch mein chhote numbers. Chuni hui group ginti ke liye ek ke baad ek group level hota hai aur doosri table bharti hai. Ek group mein tez channels tez rehte hain, chhe groups mein sab ek jaise dikhte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Group norm kis par average leta hai, aur uske do sire kaunse norms hain?",
+        "back": "Ek picture mein padosi channels ke ek group ke saare numbers par. Ek group yaani poori picture par layer norm; jitne channels utne groups yaani instance norm. Gain aur shift har channel ke apne hain."
+      }
+    }
+  }
+}

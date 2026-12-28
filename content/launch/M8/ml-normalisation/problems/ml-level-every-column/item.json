@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-level-every-column",
+  "version": 1,
+  "title": "Bring every column to one level",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "batch-norm",
+      "normalisation"
+    ],
+    "patterns": [
+      "reduce-on-first-axis",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic training step of batch norm on a table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Normalisation layers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `N D eps`, then a line with the `D` values of `gamma` and a line with the `D` values of `beta`. Then come `N` lines of `D` whole numbers.",
+  "output_format": "For every case one line with the `D` means, one line with the `D` variances, then the `N` rows of `y`, all with 7 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 5000`\n- `1 ≤ D ≤ 500`\n- `the sum of N * D over all cases ≤ 40000`\n- `-1000 ≤ x ≤ 1000, whole numbers`\n- `-10 ≤ gamma, beta ≤ 10`\n- `0.000001 ≤ eps ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of N * D is at most 40000"
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.000001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-n-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Uses the divisor N - 1, which is another variance and has no value at all for a batch of one row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-eps.py"
+      },
+      "expect": "WA",
+      "why": "Leaves eps out, so a column with equal numbers becomes zero divided by zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-into-whole-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Stores the result in a copy of x, whose whole-number type cuts the decimals off."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 0.000001\n1 2 -1\n0 10 0.5\n2 100 7\n4 300 1\n6 300 4\n8 100 4\n",
+          "expected": "5.0000000 200.0000000 4.0000000\n5.0000000 10000.0000000 4.5000000\n-1.3416407 8.0000000 -0.9142134\n-0.4472136 12.0000000 1.9142134\n0.4472136 12.0000000 0.5000000\n1.3416407 8.0000000 0.5000000\n",
+          "explanation": "Column 1 has mean 5 and variance 5, so its first number is -3 / 2.2361 = -1.3416. Column 2 has mean 200 and spread 100: its numbers become -1 or 1, then 2 times that plus 10."
+        },
+        {
+          "input": "1\n2 2 0.25\n2 3\n1 -1\n6 9\n6 11\n",
+          "expected": "6.0000000 10.0000000\n0.0000000 1.0000000\n1.0000000 -3.6832816\n1.0000000 1.6832816\n",
+          "explanation": "Column 1 holds equal numbers: its variance is 0, z is 0 / 0.5 = 0 and only beta stays. Column 2 has variance 1, so z is -1 / 1.1180 = -0.8944 and y is 3 times that minus 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.000001\n3\n-2\n5\n",
+          "note": "one house, one feature"
+        },
+        {
+          "input": "1\n2 1 0.00001\n1.5\n0.25\n4\n7\n",
+          "note": "two houses, one feature"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0.000001\n10 -10\n-10 10\n1000 -1000\n-1000 -1000\n1000 1000\n",
+          "note": "largest numbers, gammas and betas"
+        },
+        {
+          "input": "1\n3 2 1\n1 2\n0 0\n0 1\n1 1\n0 1\n",
+          "note": "largest eps with a small spread"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 0.001\n1 2 3 4\n0.5 -0.5 1.5 9\n3 -8 1000 0\n",
+          "note": "a batch of one row: only beta stays"
+        },
+        {
+          "input": "1\n3 3 0.00001\n2 -2 1\n1 2 3\n7 0 -900\n7 0 -900\n7 0 -900\n",
+          "note": "every column constant"
+        },
+        {
+          "input": "1\n3 3 0.001\n1 1 1\n0 0 0\n1 20 300\n2 10 300\n6 60 100\n",
+          "note": "as many rows as columns, so the wrong axis has the right shape"
+        },
+        {
+          "input": "1\n4 2 0.01\n0 1\n3 0\n1 1\n2 2\n3 3\n4 5\n",
+          "note": "gamma zero switches a column off"
+        },
+        {
+          "input": "1\n2 5 0.5\n1 -1 2 0.5 3\n0 1 -1 2 0\n1 5 -3 0 10\n2 5 3 0 13\n",
+          "note": "more columns than rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "flat"
+        ],
+        [
+          13,
+          30,
+          5,
+          "eps"
+        ],
+        [
+          14,
+          30,
+          7,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          6,
+          "single"
+        ],
+        [
+          16,
+          40,
+          6,
+          "eps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          20,
+          1,
+          1,
+          "full"
+        ],
+        [
+          21,
+          1,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          10,
+          "flat"
+        ],
+        [
+          32,
+          60,
+          10,
+          "eps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many means should come out of a table of shape `(N, D)`: one, `N` or `D`? That tells you which axis disappears.",
+    "An array of shape `(D,)` lines up with every row of the table by itself, so no loop over the rows is needed.",
+    "Work out the means over the first axis, then the average squared distance over the same axis. Make new arrays for the results: writing them back into `x` would cut off the decimals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N D)",
+      "space": "O(N D)",
+      "summary": "Pull out one column at a time as a list, add it up for its mean and variance, and fill the answer cell by cell."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N D)",
+      "space": "O(N D)",
+      "summary": "Average over the first axis to get one mean and one variance a column, then let shapes `(N, D)` and `(D,)` meet in one expression."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight houses as dots on a plane, one feature on each axis. The cloud is long and far from the centre. It moves to the centre, becomes as wide as it is high, and then takes the spread and the centre that gamma and beta ask for.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ask","kind":"choice","label":{"en":"gamma and beta","hi-Latn":"gamma aur beta"},"values":["(1,1) (0,0)","(2,1) (3,-2)","(0.5,2) (-3,2)"],"start":1}],"marks":[{"type":"segments","pairs":[[-8,0,11,0],[0,-6,0,8]],"tone":"mute"},{"type":"rects","boxes":[[2.777,4.423,8.473,5.477]],"tone":"second"},{"type":"dots","points":[[1,4.2],[2.5,4.6],[4,4.4],[5,5.2],[6.5,4.8],[7.5,5.6],[9,5],[9.5,5.8]],"tone":"main","big":true},{"type":"dots","points":[[5.625,4.95]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[1,4.2],[2.5,4.6],[4,4.4],[5,5.2],[6.5,4.8],[7.5,5.6],[9,5],[9.5,5.8]],"tone":"mute"},{"type":"rects","boxes":[[-2.848,-0.5268,2.848,0.5268]],"tone":"second"},{"type":"dots","points":[[-4.625,-0.75],[-3.125,-0.35],[-1.625,-0.55],[-0.625,0.25],[0.875,-0.15],[1.875,0.65],[3.375,0.05],[3.875,0.85]],"tone":"main","big":true},{"type":"dots","points":[[0,0]],"tone":"second","shape":"cross","big":true},{"type":"dots","points":[[-4.625,-0.75],[-3.125,-0.35],[-1.625,-0.55],[-0.625,0.25],[0.875,-0.15],[1.875,0.65],[3.375,0.05],[3.875,0.85]],"tone":"mute"},{"type":"rects","boxes":[[-1,-1,1,1]],"tone":"second"},{"type":"dots","points":[[-1.624,-1.424],[-1.097,-0.6644],[-0.5706,-1.044],[-0.2195,0.4746],[0.3073,-0.2847],[0.6584,1.234],[1.185,0.09492],[1.361,1.614]],"tone":"good","big":true},{"type":"dots","points":[[-1.624,-1.424],[-1.097,-0.6644],[-0.5706,-1.044],[-0.2195,0.4746],[0.3073,-0.2847],[0.6584,1.234],[1.185,0.09492],[1.361,1.614]],"tone":"mute"},{"type":"dots","points":[[-1.624,-1.424],[-1.097,-0.6644],[-0.5706,-1.044],[-0.2195,0.4746],[0.3073,-0.2847],[0.6584,1.234],[1.185,0.09492],[1.361,1.614]],"tone":"main","big":true},{"type":"rects","boxes":[[1,-3,5,-1]],"tone":"second"},{"type":"dots","points":[[-0.2482,-3.424],[0.8052,-2.664],[1.859,-3.044],[2.561,-1.525],[3.615,-2.285],[4.317,-0.7661],[5.37,-1.905],[5.721,-0.3864]],"tone":"main","big":true},{"type":"dots","points":[[3,-2]],"tone":"second","shape":"cross","big":true},{"type":"rects","boxes":[[-3.5,-8.882e-16,-2.5,4]],"tone":"second"},{"type":"dots","points":[[-3.812,-0.8475],[-3.549,0.6712],[-3.285,-0.08815],[-3.11,2.949],[-2.846,1.431],[-2.671,4.468],[-2.407,2.19],[-2.32,5.227]],"tone":"main","big":true},{"type":"dots","points":[[-3,2]],"tone":"second","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"The batch as it comes: centre (5.62, 4.95), spread 2.85 across and 0.53 up.","hi-Latn":"Batch jaisa aaya: centre (5.62, 4.95), spread 2.85 daayein-baayein aur 0.53 upar-neeche."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,1,2,3],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"5.62, 4.95","tone":"second"},{"label":"Spread","value":"2.85, 0.53"}]},{"caption":{"en":"Each feature loses its own mean. Centre (0.00, 0.00); the spread is still 2.85 and 0.53.","hi-Latn":"Har feature se uska apna mean ghata. Centre (0.00, 0.00); spread abhi bhi 2.85 aur 0.53 hai."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,4,5,6,7],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"0.00, 0.00","tone":"second"},{"label":"Spread","value":"2.85, 0.53"}]},{"caption":{"en":"Each feature is divided by its own spread. Centre (0.00, 0.00), spread 1.00 and 1.00.","hi-Latn":"Har feature apne spread se divide hua. Centre (0.00, 0.00), spread 1.00 aur 1.00."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,8,9,10,7],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"0.00, 0.00","tone":"second"},{"label":"Spread","value":"1.00, 1.00"}]},{"caption":{"en":"gamma and beta give the last word: centre (0.00, 0.00), spread 1.00 and 1.00.","hi-Latn":"Aakhri baat gamma aur beta ki: centre (0.00, 0.00), spread 1.00 aur 1.00."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,11,9,12,7],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"0.00, 0.00","tone":"second"},{"label":"Spread","value":"1.00, 1.00"}]}]},{"frames":[{"caption":{"en":"The batch as it comes: centre (5.62, 4.95), spread 2.85 across and 0.53 up.","hi-Latn":"Batch jaisa aaya: centre (5.62, 4.95), spread 2.85 daayein-baayein aur 0.53 upar-neeche."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,1,2,3],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"5.62, 4.95","tone":"second"},{"label":"Spread","value":"2.85, 0.53"}]},{"caption":{"en":"Each feature loses its own mean. Centre (0.00, 0.00); the spread is still 2.85 and 0.53.","hi-Latn":"Har feature se uska apna mean ghata. Centre (0.00, 0.00); spread abhi bhi 2.85 aur 0.53 hai."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,4,5,6,7],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"0.00, 0.00","tone":"second"},{"label":"Spread","value":"2.85, 0.53"}]},{"caption":{"en":"Each feature is divided by its own spread. Centre (0.00, 0.00), spread 1.00 and 1.00.","hi-Latn":"Har feature apne spread se divide hua. Centre (0.00, 0.00), spread 1.00 aur 1.00."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,8,9,10,7],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"0.00, 0.00","tone":"second"},{"label":"Spread","value":"1.00, 1.00"}]},{"caption":{"en":"gamma and beta give the last word: centre (3.00, -2.00), spread 2.00 and 1.00.","hi-Latn":"Aakhri baat gamma aur beta ki: centre (3.00, -2.00), spread 2.00 aur 1.00."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,11,13,14,15],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"3.00, -2.00","tone":"second"},{"label":"Spread","value":"2.00, 1.00"}]}]},{"frames":[{"caption":{"en":"The batch as it comes: centre (5.62, 4.95), spread 2.85 across and 0.53 up.","hi-Latn":"Batch jaisa aaya: centre (5.62, 4.95), spread 2.85 daayein-baayein aur 0.53 upar-neeche."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,1,2,3],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"5.62, 4.95","tone":"second"},{"label":"Spread","value":"2.85, 0.53"}]},{"caption":{"en":"Each feature loses its own mean. Centre (0.00, 0.00); the spread is still 2.85 and 0.53.","hi-Latn":"Har feature se uska apna mean ghata. Centre (0.00, 0.00); spread abhi bhi 2.85 aur 0.53 hai."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,4,5,6,7],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"0.00, 0.00","tone":"second"},{"label":"Spread","value":"2.85, 0.53"}]},{"caption":{"en":"Each feature is divided by its own spread. Centre (0.00, 0.00), spread 1.00 and 1.00.","hi-Latn":"Har feature apne spread se divide hua. Centre (0.00, 0.00), spread 1.00 aur 1.00."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,8,9,10,7],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"0.00, 0.00","tone":"second"},{"label":"Spread","value":"1.00, 1.00"}]},{"caption":{"en":"gamma and beta give the last word: centre (-3.00, 2.00), spread 0.50 and 2.00.","hi-Latn":"Aakhri baat gamma aur beta ki: centre (-3.00, 2.00), spread 0.50 aur 2.00."},"panels":[{"type":"plot","x":[-8,11],"y":[-6,8],"marks":[0,11,16,17,18],"xLabel":"feature 1","yLabel":"feature 2"}],"readouts":[{"label":"Centre","value":"-3.00, 2.00","tone":"second"},{"label":"Spread","value":"0.50, 2.00"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In training, what does batch norm average over in an `(N, D)` table, and what do gamma and beta do?",
+    "back": "Over the N rows, so each column gets its own mean and variance (divisor N). After centring and dividing by the root of variance plus eps, gamma sets the column's new spread and beta its new centre."
+  },
+  "related": [
+    "ml-level-every-row",
+    "ml-memory-of-past-batches",
+    "ml-blame-through-the-batch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har column ko ek level par lao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `N D eps` wali line se shuru hota hai, phir ek line mein `gamma` ki `D` values aur ek line mein `beta` ki `D` values. Phir `D` poore numbers wali `N` lines.",
+      "output_format": "Har case ke liye ek line mein `D` means, ek line mein `D` variances, phir `y` ki `N` rows, sab 7 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 5000`\n- `1 ≤ D ≤ 500`\n- `the sum of N * D over all cases ≤ 40000`\n- `-1000 ≤ x ≤ 1000, whole numbers`\n- `-10 ≤ gamma, beta ≤ 10`\n- `0.000001 ≤ eps ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`(N, D)` shape ki table se kitne means nikalne chahiye: ek, `N` ya `D`? Isi se pata chalta hai ki kaunsa axis gayab hoga.",
+        "`(D,)` shape ka array table ki har row se apne aap mil jaata hai, isliye rows par loop ki zaroorat nahi.",
+        "Pehle axis par means nikalo, phir usi axis par doori ke squares ka average. Results ke liye naye arrays banao: `x` mein wapas likhne se decimals kat jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek column list ki tarah nikalo, jod kar uska mean aur variance lo, aur jawab cell by cell bharo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle axis par average lekar har column ka ek mean aur ek variance nikalo, phir `(N, D)` aur `(D,)` shapes ko ek expression mein milne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Column 1 ka mean 5 aur variance 5 hai, isliye pehla number -3 / 2.2361 = -1.3416 hai. Column 2 ka mean 200 aur spread 100 hai: numbers -1 ya 1 bante hain, phir unka 2 guna plus 10."
+            },
+            {
+              "explanation": "Column 1 ke numbers barabar hain: variance 0 hai, z 0 / 0.5 = 0 hai aur sirf beta bachta hai. Column 2 ka variance 1 hai, isliye z -1 / 1.1180 = -0.8944 hai aur y uska 3 guna minus 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath ghar ek plane par dots hain, har axis par ek feature. Cloud lamba hai aur centre se door hai. Wo centre par aata hai, chaudai aur oonchai barabar hoti hai, phir gamma aur beta jo spread aur centre maangte hain wo le leta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Training mein batch norm `(N, D)` table mein kis par average leta hai, aur gamma aur beta kya karte hain?",
+        "back": "N rows par, isliye har column ka apna mean aur variance hota hai (divisor N). Mean ghatane aur variance plus eps ke root se divide karne ke baad gamma column ka naya spread aur beta naya centre tay karta hai."
+      }
+    }
+  }
+}

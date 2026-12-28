@@ -15,7 +15,7 @@ def main():
         raw = np.array(data[at:at + n_out * n_in], dtype=np.float64).reshape(n_out, n_in)
         at += n_out * n_in
         for row in start_weights(raw, rule, form):
-            print(" ".join("%.6f" % w for w in row))
+            print(" ".join("%.8f" % w for w in row))
 
 
 main()

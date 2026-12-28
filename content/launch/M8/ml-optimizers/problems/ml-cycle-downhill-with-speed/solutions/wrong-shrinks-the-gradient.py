@@ -29,7 +29,7 @@ def main():
             out.append("input changed")
         else:
             for row in path:
-                out.append(" ".join("%.6f" % x for x in row))
+                out.append(" ".join("%.8f" % x for x in row))
     print("\n".join(out))
 
 

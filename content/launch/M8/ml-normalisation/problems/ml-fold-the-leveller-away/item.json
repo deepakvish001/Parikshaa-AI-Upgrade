@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fold-the-leveller-away",
+  "version": 1,
+  "title": "Three layers in, one layer out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "normalisation",
+      "convolution",
+      "inference"
+    ],
+    "patterns": [
+      "affine-composition",
+      "grouped-channels",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic folding of batch norm into a convolution for faster inference, here on both sides of a grouped convolution.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Normalisation layers",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case has these lines:\n\n- `Cin Cout G H W hasBias hasBefore eps`, the two flags being 0 or 1;\n- `Cout` lines with the `Cin / G * H * W` weights of an output channel, in the order $j$, $a$, $b$;\n- if `hasBias` is 1, a line with the `Cout` numbers of the bias;\n- if `hasBefore` is 1, four lines of `Cin` numbers: `mean`, `var`, `gain`, `shift`;\n- four lines of `Cout` numbers: the same for `after`;\n- `Cin` lines with the `H * W` numbers of a channel of the window.",
+  "output_format": "For every case `Cout` lines, one an output channel: the output of the window, the new bias, then the new weights in the order of the input. All with 7 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ Cin, Cout ≤ 512, 1 ≤ G, G divides Cin and Cout`\n- `1 ≤ H, W ≤ 7`\n- `the sum of the numbers of weights over all cases ≤ 40000`\n- `-100 ≤ weight, bias, mean, gain, shift, window ≤ 100, 0 ≤ var ≤ 100`\n- `0.00001 ≤ eps ≤ 0.1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "Cin",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "Cout",
+      "type": "int",
+      "min": 1,
+      "max": 512
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 1,
+      "max": 512,
+      "note": "divides Cin and Cout"
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.00001 to 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one channel on each side.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-bias-not-stretched.py"
+      },
+      "expect": "WA",
+      "why": "Adds the old bias after the last levelling, though it was there before it and is stretched with the rest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-block-reads-the-first-channels.py"
+      },
+      "expect": "WA",
+      "why": "Uses the first input channels for every output channel, which is only right for one group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-channels-dealt-like-cards.py"
+      },
+      "expect": "WA",
+      "why": "Gives output channel o to block o modulo G instead of cutting the channels into blocks in order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-constant-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Lets the constant of the first layer pass one weight of the window and not all of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-eps-outside-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Adds eps to the root of the variance, which differs when a channel hardly varied."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 1 1 1 2 1 0 0.01\n2.0 -1.0\n3.0\n1.0\n3.99\n4.0\n0.5\n2.0 1.0\n2 2 2 1 1 0 1 0.01\n2.0\n3.0\n1.0 0.0\n0.99 3.99\n1.0 2.0\n0.0 1.0\n0.0 1.0\n0.99 0.99\n1.0 1.0\n0.0 0.0\n2.0\n4.0\n",
+          "expected": "10.5000000 4.5000000 4.0000000 -2.0000000\n2.0000000 -2.0000000 2.0000000\n14.0000000 2.0000000 3.0000000\n",
+          "explanation": "In case 1 the root is 2, so the output is stretched by 4 / 2 = 2: weights 4 and -2, bias (3 - 1) · 2 + 0.5 = 4.5. In case 2 each output channel sees one input channel. Channel 1 becomes 2 · (x - 1), channel 2 becomes 3 · (x + 1) - 1."
+        },
+        {
+          "input": "1\n2 1 1 1 2 1 1 0.01\n1.0 1.0 2.0 0.0\n5.0\n1.0 2.0\n0.24 0.99\n1.0 1.0\n0.0 3.0\n4.0\n3.99\n1.0\n0.0\n1.0 2.0\n3.0 4.0\n",
+          "expected": "5.5000000 -0.5000000 1.0000000 1.0000000 1.0000000 0.0000000\n",
+          "explanation": "The first layer is 2x - 2 on channel 1 and x + 1 on channel 2. Its constants pass weight sums 2 and 2: -4 + 2 = -2. The bias is (5 - 2 - 4) / 2 = -0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 0 0 0.00001\n1.0\n0.0\n1.0\n1.0\n0.0\n2.0\n",
+          "note": "one weight, nothing but the layer after"
+        },
+        {
+          "input": "1\n1 1 1 1 1 1 1 0.1\n-2.0\n1.5\n0.5\n0.9\n2.0\n-1.0\n1.0\n3.9\n-1.0\n0.25\n3.0\n",
+          "note": "one weight with everything there"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 1 1 1 0.00001\n100.0 -100.0\n100.0\n100.0 -100.0\n100.0 100.0\n100.0 -100.0\n-100.0 100.0\n-100.0\n100.0\n100.0\n100.0\n100.0\n-100.0\n",
+          "note": "large numbers at both ends"
+        },
+        {
+          "input": "1\n1 1 1 1 7 0 1 0.001\n1 2 3 4 5 6 7\n1.0\n2.0\n3.0\n4.0\n5.0\n6.0\n7.0\n8.0\n7 6 5 4 3 2 1\n",
+          "note": "a long thin window"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 1 1 1 1 0.01\n1.0\n-1.0\n2.0 3.0\n1.0\n0.0\n1.0\n0.0\n0.5 0.5\n0.0 0.0\n1.0 2.0\n0.0 1.0\n1.25\n",
+          "note": "variance 0: eps alone keeps the division alive"
+        },
+        {
+          "input": "1\n1 2 1 1 1 1 0 0.01\n5.0\n3.0\n2.0 2.0\n1.0 1.0\n1.0 1.0\n0.0 1.0\n7.0 0.0\n4.0\n",
+          "note": "gain 0 shuts a channel: only its shift is left"
+        },
+        {
+          "input": "1\n2 4 2 1 1 0 1 0.001\n1.0\n2.0\n3.0\n4.0\n1.0 -1.0\n1.0 4.0\n2.0 3.0\n0.5 -0.5\n0.0 1.0 2.0 3.0\n1.0 2.0 3.0 4.0\n1.0 1.0 1.0 1.0\n0.0 0.0 0.0 0.0\n10.0\n20.0\n",
+          "note": "every channel on its own, more outputs than inputs"
+        },
+        {
+          "input": "1\n4 2 2 1 1 1 1 0.01\n1.0 2.0\n3.0 4.0\n0.5 -0.5\n1.0 2.0 3.0 4.0\n1.0 1.0 4.0 4.0\n1.0 2.0 1.0 2.0\n0.0 0.0 1.0 1.0\n0.0 0.0\n1.0 1.0\n1.0 1.0\n0.0 0.0\n1.0\n2.0\n3.0\n4.0\n",
+          "note": "two groups with more inputs than outputs"
+        },
+        {
+          "input": "1\n1 1 1 2 2 1 1 0.001\n1.0 -1.0 -2.0 2.0\n1.0\n5.0\n1.0\n2.0\n3.0\n0.0\n1.0\n1.0\n0.0\n1.0 2.0 3.0 5.0\n",
+          "note": "weights that add up to 0 let no constant through"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          3,
+          2,
+          "plain"
+        ],
+        [
+          14,
+          30,
+          4,
+          2,
+          "flat"
+        ],
+        [
+          15,
+          30,
+          1,
+          3,
+          "one"
+        ],
+        [
+          16,
+          30,
+          5,
+          2,
+          "depth"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          128,
+          3,
+          "full"
+        ],
+        [
+          22,
+          1,
+          64,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          512,
+          3,
+          "depth"
+        ],
+        [
+          32,
+          40,
+          8,
+          3,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With stored numbers a levelling layer is only \"times something, plus something\" for each channel. Write that pair down for `after` and for `before`.",
+    "The layer after the convolution acts on whole outputs: it stretches all weights of an output channel, and it also stretches the old bias before it adds its own part.",
+    "The layer before gives each input channel its own factor and its own constant. The constant is the same at all places of the window, so it goes through the sum of that channel's weights and ends in the bias. Column `j` of output channel `o` is input channel `g * q + j`, with `g = o // (Cout / G)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(P · P) for P weights",
+      "space": "O(P)",
+      "summary": "Never fold anything: run the three layers as they are. The output for a window of zeros is the new bias, and the output for a window with a single 1 minus that bias is one new weight."
+    },
+    {
+      "name": "optimal",
+      "time": "O(P) for P weights",
+      "space": "O(P)",
+      "summary": "Turn each levelling layer into a factor and a constant for each channel; the factors multiply the weights and the constants travel into the bias, those of the first layer through the sums of the weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A window of 2 by 2 slides over a small picture. For each place two bars show what the old chain of layers gives and what the single new layer gives; they are always equal. A choice changes the output channel.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"channel","kind":"choice","label":{"en":"Output channel","hi-Latn":"Output channel"},"values":["1","2"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Window at row 1, column 1: the chain of layers gives -0.375, the single layer gives -0.375.","hi-Latn":"Window row 1, column 1 par: layers ki chain -0.375 deti hai, akeli layer -0.375 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[["main","main",null,null],["main","main",null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[0.8333,-0.375,-0.375],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"-0.375","tone":"second"},{"label":"One layer","value":"-0.375","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 1, column 2: the chain of layers gives 2.125, the single layer gives 2.125.","hi-Latn":"Window row 1, column 2 par: layers ki chain 2.125 deti hai, akeli layer 2.125 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,"main","main",null],[null,"main","main",null],[null,null,null,null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[4.167,2.125,2.125],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"2.125","tone":"second"},{"label":"One layer","value":"2.125","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 1, column 3: the chain of layers gives -1.875, the single layer gives -1.875.","hi-Latn":"Window row 1, column 3 par: layers ki chain -1.875 deti hai, akeli layer -1.875 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,"main","main"],[null,null,"main","main"],[null,null,null,null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[-1.167,-1.875,-1.875],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"-1.875","tone":"second"},{"label":"One layer","value":"-1.875","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 2, column 1: the chain of layers gives -2.375, the single layer gives -2.375.","hi-Latn":"Window row 2, column 1 par: layers ki chain -2.375 deti hai, akeli layer -2.375 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],["main","main",null,null],["main","main",null,null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[-1.833,-2.375,-2.375],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"-2.375","tone":"second"},{"label":"One layer","value":"-2.375","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 2, column 2: the chain of layers gives 1.875, the single layer gives 1.875.","hi-Latn":"Window row 2, column 2 par: layers ki chain 1.875 deti hai, akeli layer 1.875 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,"main","main",null],[null,"main","main",null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[3.833,1.875,1.875],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"1.875","tone":"second"},{"label":"One layer","value":"1.875","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 2, column 3: the chain of layers gives 0.125, the single layer gives 0.125.","hi-Latn":"Window row 2, column 3 par: layers ki chain 0.125 deti hai, akeli layer 0.125 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,null,"main","main"],[null,null,"main","main"],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[1.5,0.125,0.125],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"0.125","tone":"second"},{"label":"One layer","value":"0.125","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 3, column 1: the chain of layers gives -1.625, the single layer gives -1.625.","hi-Latn":"Window row 3, column 1 par: layers ki chain -1.625 deti hai, akeli layer -1.625 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,null,null,null],["main","main",null,null],["main","main",null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[-0.8333,-1.625,-1.625],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"-1.625","tone":"second"},{"label":"One layer","value":"-1.625","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 3, column 2: the chain of layers gives -0.875, the single layer gives -0.875.","hi-Latn":"Window row 3, column 2 par: layers ki chain -0.875 deti hai, akeli layer -0.875 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main","main",null],[null,"main","main",null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[0.1667,-0.875,-0.875],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"-0.875","tone":"second"},{"label":"One layer","value":"-0.875","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 3, column 3: the chain of layers gives -0.875, the single layer gives -0.875.","hi-Latn":"Window row 3, column 3 par: layers ki chain -0.875 deti hai, akeli layer -0.875 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main","main"],[null,null,"main","main"]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[0.1667,-0.875,-0.875],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"-0.875","tone":"second"},{"label":"One layer","value":"-0.875","tone":"good"},{"label":"Gap","value":"0.000"}]}]},{"frames":[{"caption":{"en":"Window at row 1, column 1: the chain of layers gives 2.333, the single layer gives 2.333.","hi-Latn":"Window row 1, column 1 par: layers ki chain 2.333 deti hai, akeli layer 2.333 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[["main","main",null,null],["main","main",null,null],[null,null,null,null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[0.6667,2.333,2.333],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"2.333","tone":"second"},{"label":"One layer","value":"2.333","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 1, column 2: the chain of layers gives 3.533, the single layer gives 3.533.","hi-Latn":"Window row 1, column 2 par: layers ki chain 3.533 deti hai, akeli layer 3.533 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,"main","main",null],[null,"main","main",null],[null,null,null,null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[-2.333,3.533,3.533],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"3.533","tone":"second"},{"label":"One layer","value":"3.533","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 1, column 3: the chain of layers gives 3.400, the single layer gives 3.400.","hi-Latn":"Window row 1, column 3 par: layers ki chain 3.400 deti hai, akeli layer 3.400 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,"main","main"],[null,null,"main","main"],[null,null,null,null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[-2,3.4,3.4],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"3.400","tone":"second"},{"label":"One layer","value":"3.400","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 2, column 1: the chain of layers gives 1.400, the single layer gives 1.400.","hi-Latn":"Window row 2, column 1 par: layers ki chain 1.400 deti hai, akeli layer 1.400 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],["main","main",null,null],["main","main",null,null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[3,1.4,1.4],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"1.400","tone":"second"},{"label":"One layer","value":"1.400","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 2, column 2: the chain of layers gives 2.467, the single layer gives 2.467.","hi-Latn":"Window row 2, column 2 par: layers ki chain 2.467 deti hai, akeli layer 2.467 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,"main","main",null],[null,"main","main",null],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[0.3333,2.467,2.467],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"2.467","tone":"second"},{"label":"One layer","value":"2.467","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 2, column 3: the chain of layers gives 3.667, the single layer gives 3.667.","hi-Latn":"Window row 2, column 3 par: layers ki chain 3.667 deti hai, akeli layer 3.667 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,null,"main","main"],[null,null,"main","main"],[null,null,null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[-2.667,3.667,3.667],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"3.667","tone":"second"},{"label":"One layer","value":"3.667","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 3, column 1: the chain of layers gives 3.000, the single layer gives 3.000.","hi-Latn":"Window row 3, column 1 par: layers ki chain 3.000 deti hai, akeli layer 3.000 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,null,null,null],["main","main",null,null],["main","main",null,null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[-1,3,3],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"3.000","tone":"second"},{"label":"One layer","value":"3.000","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 3, column 2: the chain of layers gives 2.333, the single layer gives 2.333.","hi-Latn":"Window row 3, column 2 par: layers ki chain 2.333 deti hai, akeli layer 2.333 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main","main",null],[null,"main","main",null]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[0.6667,2.333,2.333],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"2.333","tone":"second"},{"label":"One layer","value":"2.333","tone":"good"},{"label":"Gap","value":"0.000"}]},{"caption":{"en":"Window at row 3, column 3: the chain of layers gives 2.733, the single layer gives 2.733.","hi-Latn":"Window row 3, column 3 par: layers ki chain 2.733 deti hai, akeli layer 2.733 deti hai."},"panels":[{"type":"cells","rows":[[1,3,0,2],[2,5,1,0],[0,4,2,1],[3,1,0,2]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main","main"],[null,null,"main","main"]],"title":{"en":"The picture and the window","hi-Latn":"Picture aur window"}},{"type":"bars","names":["conv alone","old chain","one layer"],"values":[-0.3333,2.733,2.733],"range":[-5,5],"tones":["mute","second","good"],"title":{"en":"Output at this place","hi-Latn":"Is jagah ka output"}}],"readouts":[{"label":"Old chain","value":"2.733","tone":"second"},{"label":"One layer","value":"2.733","tone":"good"},{"label":"Gap","value":"0.000"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you remove an eval batch norm that follows a convolution?",
+    "back": "With stored statistics it is y = a·x + b for each output channel, a = gain / sqrt(var + eps). Multiply that channel's weights by a; the new bias is a·(old bias - mean) + shift. A norm before the convolution folds in as well, its constants going through the weight sums."
+  },
+  "related": [
+    "ml-memory-of-past-batches",
+    "ml-merge-the-small-tables",
+    "ml-blame-through-the-batch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen layers andar, ek layer bahar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Ek case mein ye lines hain:\n\n- `Cin Cout G H W hasBias hasBefore eps`, dono flags 0 ya 1 hain;\n- `Cout` lines mein ek output channel ke `Cin / G * H * W` weights, $j$, $a$, $b$ ke kram mein;\n- agar `hasBias` 1 hai, to ek line mein bias ke `Cout` numbers;\n- agar `hasBefore` 1 hai, to `Cin` numbers ki chaar lines: `mean`, `var`, `gain`, `shift`;\n- `Cout` numbers ki chaar lines: wahi sab `after` ke liye;\n- `Cin` lines mein window ke ek channel ke `H * W` numbers.",
+      "output_format": "Har case ke liye `Cout` lines, har output channel ki ek: window ka output, naya bias, phir naye weights input wale kram mein. Sab 7 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ Cin, Cout ≤ 512, 1 ≤ G, G divides Cin and Cout`\n- `1 ≤ H, W ≤ 7`\n- `the sum of the numbers of weights over all cases ≤ 40000`\n- `-100 ≤ weight, bias, mean, gain, shift, window ≤ 100, 0 ≤ var ≤ 100`\n- `0.00001 ≤ eps ≤ 0.1`",
+      "statement_rules": {
+        "output_when_empty": "Dono taraf kam se kam ek channel hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Store kiye numbers ke saath levelling layer har channel ke liye bas \"kisi se guna, phir kuch jodo\" hai. `after` aur `before` ke liye ye jodi likh lo.",
+        "Convolution ke baad wali layer poore output par kaam karti hai: wo output channel ke saare weights ko kheenchti hai, aur apna hissa jodne se pehle purane bias ko bhi kheenchti hai.",
+        "Pehle wali layer har input channel ko apna factor aur apna constant deti hai. Constant window ki har jagah par ek hi hai, isliye wo us channel ke weights ke sum se guzar kar bias mein pahunchta hai. Output channel `o` ka column `j` input channel `g * q + j` hai, jahan `g = o // (Cout / G)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kuch fold mat karo: teeno layers waise hi chalao. Zeros ki window ka output naya bias hai, aur ek akele 1 wali window ka output minus wo bias ek naya weight hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har levelling layer ko har channel ke ek factor aur ek constant mein badlo; factors weights ko guna karte hain aur constants bias mein jaate hain, pehli layer wale weights ke sums se hokar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein root 2 hai, isliye output 4 / 2 = 2 guna kheenchta hai: weights 4 aur -2, bias (3 - 1) · 2 + 0.5 = 4.5. Case 2 mein har output channel ek input channel dekhta hai. Channel 1 ban jaata hai 2 · (x - 1), channel 2 ban jaata hai 3 · (x + 1) - 1."
+            },
+            {
+              "explanation": "Pehli layer channel 1 par 2x - 2 hai aur channel 2 par x + 1. Uske constants weight sums 2 aur 2 se guzarte hain: -4 + 2 = -2. Bias (5 - 2 - 4) / 2 = -0.5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "2 x 2 ki window ek chhoti picture par chalti hai. Har jagah do bars dikhate hain ki purani layers ki chain kya deti hai aur akeli nayi layer kya deti hai; wo hamesha barabar hain. Ek choice output channel badalti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Convolution ke baad wale eval batch norm ko kaise hatate hain?",
+        "back": "Stored statistics ke saath wo har output channel ke liye y = a·x + b hai, a = gain / sqrt(var + eps). Us channel ke weights ko a se guna karo; naya bias a·(purana bias - mean) + shift hai. Convolution se pehle wala norm bhi andar aa jaata hai, uske constants weight sums se guzarte hain."
+      }
+    }
+  }
+}

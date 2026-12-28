@@ -28,7 +28,7 @@ def main():
                 plain = min(hi, max(lo, plain - rate * m))
                 careful = min(hi, max(lo, careful - used * m))
             best = min(total * lo, total * hi)
-            print("%.6f %.6f %.6f %.6f" % (plain, careful, lost_plain - best, lost_careful - best))
+            print("%.8f %.8f %.8f %.8f" % (plain, careful, lost_plain - best, lost_careful - best))
 
 
 main()

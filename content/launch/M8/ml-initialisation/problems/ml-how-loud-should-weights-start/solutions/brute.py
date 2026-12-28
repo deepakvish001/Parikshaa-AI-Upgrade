@@ -34,7 +34,7 @@ def main():
             raw.append([float(x) for x in data[at:at + n_in]])
             at += n_in
         for row in start_weights(raw, rule, form):
-            print(" ".join("%.6f" % w for w in row))
+            print(" ".join("%.8f" % w for w in row))
 
 
 main()

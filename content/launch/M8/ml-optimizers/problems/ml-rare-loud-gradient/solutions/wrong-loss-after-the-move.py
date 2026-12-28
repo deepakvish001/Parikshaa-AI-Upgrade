@@ -35,7 +35,7 @@ def main():
         if not all(np.array_equal(a, b) for a, b in zip(before, given)):
             print("an input was changed")
         for row in zip(*result):
-            print("%.6f %.6f %.6f %.6f" % row)
+            print("%.8f %.8f %.8f %.8f" % row)
 
 
 main()

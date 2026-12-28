@@ -16,7 +16,7 @@ def main():
     for row in rows[1:int(rows[0]) + 1]:
         w = row.split()
         shape = tuple(int(x) for x in w[3:])
-        print("%d %d %.6f" % count_wires(shape, w[0], int(w[2]), w[1]))
+        print("%d %d %.8f" % count_wires(shape, w[0], int(w[2]), w[1]))
 
 
 main()

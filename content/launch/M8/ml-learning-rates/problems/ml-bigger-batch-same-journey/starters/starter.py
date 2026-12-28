@@ -19,7 +19,7 @@ def main():
         at += k
         got = move_recipe(samples, epochs, rate, rule, keep, warm, drops, (b1, j1), (b2, j2))
         shown = ",".join("%d" % d for d in got[3]) or "-"
-        print("%.9f epoch=%d warm=%d drops=%s run=%d" % (got[0], got[1], got[2], shown, got[4]))
+        print("%.12f epoch=%d warm=%d drops=%s run=%d" % (got[0], got[1], got[2], shown, got[4]))
 
 
 main()

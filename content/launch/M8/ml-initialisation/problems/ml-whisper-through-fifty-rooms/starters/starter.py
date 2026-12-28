@@ -15,7 +15,7 @@ def main():
         var = np.array(data[at + L + 2:at + 2 * L + 2], dtype=np.float64)
         kinds = data[at + 2 * L + 2]
         at += 2 * L + 3
-        print(" ".join("%.6f" % (x + 0.0) for x in whisper(widths, var, kinds)))
+        print(" ".join("%.8f" % (x + 0.0) for x in whisper(widths, var, kinds)))
 
 
 main()

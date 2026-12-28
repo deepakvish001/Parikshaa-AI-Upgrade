@@ -32,7 +32,7 @@ def main():
         at += (N + H) * (D + 1)
         X, y = rows[:N, :D], rows[:N, D]
         a, W = rows[N:, 0], rows[N:, 1:]
-        print("%d %.6f %.6f" % train_twins(X, y, W, a, rate, steps))
+        print("%d %.8f %.8f" % train_twins(X, y, W, a, rate, steps))
 
 
 main()

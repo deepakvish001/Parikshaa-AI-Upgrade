@@ -34,7 +34,7 @@ def main():
         norms = np.array(data[at:at + runs * L], dtype=np.float64).reshape(runs, L)
         at += runs * L
         for g, word, layer in zip(*read_run(norms)):
-            print("%.6f %s %d" % (g + 0.0, word, layer))
+            print("%.8f %s %d" % (g + 0.0, word, layer))
 
 
 main()

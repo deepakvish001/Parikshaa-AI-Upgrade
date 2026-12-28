@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-blame-through-the-batch",
+  "version": 1,
+  "title": "Every row moves every other row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "normalisation",
+      "backpropagation",
+      "gradients"
+    ],
+    "patterns": [
+      "chain-rule",
+      "shared-statistics",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic backward pass of batch norm (Ioffe and Szegedy, 2015).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Normalisation layers",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `N D eps`. Then come a line with the `D` numbers of `gamma`, a line with the `D` numbers of `beta`, `N` lines with the rows of `x`, and `N` lines with the rows of `grad_y`.",
+  "output_format": "For every case a line with the gradient of `gamma`, a line with the gradient of `beta`, then `N` lines with the gradient of `x`. All with 8 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ N ≤ 20000, 1 ≤ D ≤ 100`\n- `the sum of N · D over all cases ≤ 40000`\n- `-1000 ≤ x, grad_y, gamma, beta ≤ 1000`\n- `0.00001 ≤ eps ≤ 0.1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of N · D over all cases is at most 40000"
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.00001 to 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one column.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-and-spread-held-still.py"
+      },
+      "expect": "WA",
+      "why": "Treats the mean and the variance as fixed numbers, which is right for a layer in eval mode only."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-road-through-the-spread.py"
+      },
+      "expect": "WA",
+      "why": "Counts the road through the mean but not the one through the variance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-divided-without-eps.py"
+      },
+      "expect": "WA",
+      "why": "Divides the variance's road by the variance alone, so eps goes missing where a column hardly varies."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gamma-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Sends the blame of the outputs straight to the inputs and forgets that the layer stretched them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-in-place-of-the-sum.py"
+      },
+      "expect": "WA",
+      "why": "Divides the gradients of the two learned numbers by the rows, though the loss is already that of the whole batch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 0.01\n3.0\n1.0\n1.0\n2.98\n1.0\n0.0\n1 2 0.01\n2.0 -1.0\n0.5 0.5\n4.0 7.0\n3.0 5.0\n",
+          "expected": "-0.99493719\n1.00000000\n0.01522554\n-0.01522554\n0.00000000 0.00000000\n3.00000000 5.00000000\n0.00000000 0.00000000\n",
+          "explanation": "In case 1 the two levelled values are close to -1 and 1 wherever the rows stand, so moving a row changes the loss very little: both gradients are near 0. In case 2 the only row is its own mean, so its levelled value stays 0 and it gets no blame at all."
+        },
+        {
+          "input": "1\n4 1 0.01\n2.0\n0.0\n1.0\n2.0\n3.0\n4.0\n0.0\n0.0\n0.0\n1.0\n",
+          "expected": "1.33630621\n1.00000000\n0.34998496\n-0.18029528\n-0.71057552\n0.54088585\n",
+          "explanation": "Only the last output has blame, yet all four rows get some: moving any of them moves the mean and the spread, and with them the last output. The four gradients add up to 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.1\n2.0\n3.0\n5.0\n7.0\n",
+          "note": "one row, one column: nothing can change the output"
+        },
+        {
+          "input": "1\n2 1 0.1\n1.0\n0.0\n0.0\n1.0\n0.0\n2.0\n",
+          "note": "two rows, blame on one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0.1\n1000.0 -1000.0\n1000.0 1000.0\n1000.0 -1000.0\n-1000.0 1000.0\n500.0 0.0\n1000.0 -1000.0\n1000.0 500.0\n-1000.0 1000.0\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n3 1 0.00001\n1.5\n0.0\n2.000\n2.001\n2.003\n1.0\n-2.0\n0.5\n",
+          "note": "the smallest eps with a tiny spread"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 0.001\n1.0 2.0\n0.0 0.0\n5.0 1.0\n5.0 2.0\n5.0 4.0\n5.0 8.0\n1.0 1.0\n2.0 -1.0\n3.0 0.5\n-1.0 2.0\n",
+          "note": "a constant column beside a normal one"
+        },
+        {
+          "input": "1\n4 1 0.1\n2.0\n1.0\n1.0\n2.0\n4.0\n7.0\n3.0\n3.0\n3.0\n3.0\n",
+          "note": "the same blame at every row: only beta hears it"
+        },
+        {
+          "input": "1\n3 2 0.01\n0.0 1.0\n2.0 0.0\n1.0 1.0\n2.0 -1.0\n4.0 3.0\n1.0 1.0\n-1.0 2.0\n2.0 5.0\n",
+          "note": "gamma 0 stops all blame on its way to x"
+        },
+        {
+          "input": "1\n3 3 0.1\n1.0 2.0 -1.0\n0.0 0.0 0.0\n1.0 0.0 2.0\n3.0 5.0 -1.0\n0.0 1.0 4.0\n1.0 2.0 3.0\n-1.0 0.5 2.0\n0.0 4.0 -2.0\n",
+          "note": "as many rows as columns, so a wrong axis still runs"
+        },
+        {
+          "input": "1\n4 1 0.1\n2\n1\n3\n3\n1\n1\n1\n0\n0\n2\n",
+          "note": "whole numbers and equal rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          3,
+          "narrow"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          "far"
+        ],
+        [
+          14,
+          30,
+          5,
+          4,
+          "flat"
+        ],
+        [
+          15,
+          30,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          12,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          2,
+          "full"
+        ],
+        [
+          22,
+          1,
+          400,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          1,
+          "full"
+        ],
+        [
+          32,
+          50,
+          60,
+          5,
+          "narrow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start at the end: `gamma` and `beta` act on each row alone. Then find the gradient of the loss to every $z_{ij}$. Only after that comes the hard part.",
+    "One $x_{ij}$ reaches the loss by three roads: straight through its own $z_{ij}$, through the mean, and through the variance. The last two carry one number for a whole column, the sum of what all rows hand back.",
+    "The mean's road takes the column average off the blame. The variance's road takes off the part of the blame that runs along $z$: the column average of blame times $z$, times $z_{ij}$. What is left is divided by the root."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N^2 · D)",
+      "space": "O(N)",
+      "summary": "Nudge one input at a time and carry its speed of change through the mean, the variance, the root and every row, then add up the blame of all rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N · D)",
+      "space": "O(N · D)",
+      "summary": "Take the blame at the levelled values, remove its column average and its part along the levelled values, and divide by the root; the two learned numbers get plain column sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five rows of one column lie on an upper line and their levelled values on a lower line. Play moves only one row, and arrows show that all five levelled values shift.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"which","kind":"choice","label":{"en":"The row that is pushed","hi-Latn":"Jis row ko dhakka"},"values":["1","5"],"start":1}],"marks":[{"type":"segments","pairs":[[-5.6,2,6.2,2],[-5.6,0.6,6.2,0.6]],"tone":"mute"},{"type":"dots","points":[[-2,2]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[-0.8,2]],"tone":"second","big":true,"labels":["2"]},{"type":"dots","points":[[0.3,2]],"tone":"second","big":true,"labels":["3"]},{"type":"dots","points":[[1.1,2]],"tone":"second","big":true,"labels":["4"]},{"type":"dots","points":[[2.6,2]],"tone":"second","big":true,"labels":["5"]},{"type":"dots","points":[[-1.422,0.6],[-0.6601,0.6],[0.03808,0.6],[0.5458,0.6],[1.498,0.6]],"tone":"mute"},{"type":"dots","points":[[-1.422,0.6],[-0.6601,0.6],[0.03808,0.6],[0.5458,0.6],[1.498,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.24,1.7,0.24,2.3]],"tone":"third"},{"type":"dots","points":[[-2.5,2]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[-1.532,0.6],[-0.5454,0.6],[0.09284,0.6],[0.557,0.6],[1.427,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.14,1.7,0.14,2.3]],"tone":"third"},{"type":"dots","points":[[-3,2]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[-1.616,0.6],[-0.4466,0.6],[0.1382,0.6],[0.5635,0.6],[1.361,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.04,1.7,0.04,2.3]],"tone":"third"},{"type":"dots","points":[[-3.5,2]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[-1.681,0.6],[-0.3617,0.6],[0.1759,0.6],[0.5669,0.6],[1.3,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.06,1.7,-0.06,2.3]],"tone":"third"},{"type":"dots","points":[[-4,2]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[-1.732,0.6],[-0.2887,0.6],[0.2075,0.6],[0.5684,0.6],[1.245,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.16,1.7,-0.16,2.3]],"tone":"third"},{"type":"dots","points":[[-4.5,2]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[-1.772,0.6],[-0.2257,0.6],[0.2341,0.6],[0.5685,0.6],[1.196,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.26,1.7,-0.26,2.3]],"tone":"third"},{"type":"dots","points":[[-5,2]],"tone":"main","big":true,"labels":["1"]},{"type":"dots","points":[[-1.805,0.6],[-0.1711,0.6],[0.2567,0.6],[0.5679,0.6],[1.151,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.36,1.7,-0.36,2.3]],"tone":"third"},{"type":"dots","points":[[-2,2]],"tone":"second","big":true,"labels":["1"]},{"type":"dots","points":[[2.6,2]],"tone":"main","big":true,"labels":["5"]},{"type":"dots","points":[[3.1,2]],"tone":"main","big":true,"labels":["5"]},{"type":"dots","points":[[-1.352,0.6],[-0.6588,0.6],[-0.02312,0.6],[0.4392,0.6],[1.595,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.34,1.7,0.34,2.3]],"tone":"third"},{"type":"dots","points":[[3.6,2]],"tone":"main","big":true,"labels":["5"]},{"type":"dots","points":[[-1.288,0.6],[-0.6548,0.6],[-0.07393,0.6],[0.3485,0.6],[1.669,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.44,1.7,0.44,2.3]],"tone":"third"},{"type":"dots","points":[[4.1,2]],"tone":"main","big":true,"labels":["5"]},{"type":"dots","points":[[-1.231,0.6],[-0.6494,0.6],[-0.1163,0.6],[0.2714,0.6],[1.725,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.54,1.7,0.54,2.3]],"tone":"third"},{"type":"dots","points":[[4.6,2]],"tone":"main","big":true,"labels":["5"]},{"type":"dots","points":[[-1.179,0.6],[-0.6433,0.6],[-0.1519,0.6],[0.2055,0.6],[1.769,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.64,1.7,0.64,2.3]],"tone":"third"},{"type":"dots","points":[[5.1,2]],"tone":"main","big":true,"labels":["5"]},{"type":"dots","points":[[-1.134,0.6],[-0.6371,0.6],[-0.182,0.6],[0.1489,0.6],[1.804,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.74,1.7,0.74,2.3]],"tone":"third"},{"type":"dots","points":[[5.6,2]],"tone":"main","big":true,"labels":["5"]},{"type":"dots","points":[[-1.093,0.6],[-0.631,0.6],[-0.2078,0.6],[0.1,0.6],[1.832,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[0.84,1.7,0.84,2.3]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"The five rows at rest: mean 0.24, spread 1.58. Only row 1 will be pushed.","hi-Latn":"Paanch rows apni jagah: mean 0.24, spread 1.58. Sirf row 1 ko dhakka milega."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,1,2,3,4,5,6,7,8],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["main","second","second","second","second"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"0.00","tone":"main"},{"label":"Others, all together","value":"0.00","tone":"second"},{"label":"Mean","value":"0.24","tone":"third"},{"label":"Spread","value":"1.58"}]},{"caption":{"en":"Row 1 moved by -0.5. The mean is now 0.14 and the spread 1.72, so the other four levelled values moved too.","hi-Latn":"Row 1 -0.5 se hili. Ab mean 0.14 aur spread 1.72 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,9,2,3,4,5,6,10,11],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[-0.1101,0.1147,0.05475,0.01117,-0.07054],"range":[-1,1],"tones":["main","second","second","second","second"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"-0.11","tone":"main"},{"label":"Others, all together","value":"0.25","tone":"second"},{"label":"Mean","value":"0.14","tone":"third"},{"label":"Spread","value":"1.72"}]},{"caption":{"en":"Row 1 moved by -1.0. The mean is now 0.04 and the spread 1.88, so the other four levelled values moved too.","hi-Latn":"Row 1 -1.0 se hili. Ab mean 0.04 aur spread 1.88 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,12,2,3,4,5,6,13,14],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[-0.1944,0.2135,0.1001,0.01767,-0.1369],"range":[-1,1],"tones":["main","second","second","second","second"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"-0.19","tone":"main"},{"label":"Others, all together","value":"0.47","tone":"second"},{"label":"Mean","value":"0.04","tone":"third"},{"label":"Spread","value":"1.88"}]},{"caption":{"en":"Row 1 moved by -1.5. The mean is now -0.06 and the spread 2.05, so the other four levelled values moved too.","hi-Latn":"Row 1 -1.5 se hili. Ab mean -0.06 aur spread 2.05 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,15,2,3,4,5,6,16,17],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[-0.2596,0.2984,0.1379,0.0211,-0.1978],"range":[-1,1],"tones":["main","second","second","second","second"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"-0.26","tone":"main"},{"label":"Others, all together","value":"0.66","tone":"second"},{"label":"Mean","value":"-0.06","tone":"third"},{"label":"Spread","value":"2.05"}]},{"caption":{"en":"Row 1 moved by -2.0. The mean is now -0.16 and the spread 2.22, so the other four levelled values moved too.","hi-Latn":"Row 1 -2.0 se hili. Ab mean -0.16 aur spread 2.22 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,18,2,3,4,5,6,19,20],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[-0.3105,0.3714,0.1694,0.02254,-0.2529],"range":[-1,1],"tones":["main","second","second","second","second"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"-0.31","tone":"main"},{"label":"Others, all together","value":"0.82","tone":"second"},{"label":"Mean","value":"-0.16","tone":"third"},{"label":"Spread","value":"2.22"}]},{"caption":{"en":"Row 1 moved by -2.5. The mean is now -0.26 and the spread 2.39, so the other four levelled values moved too.","hi-Latn":"Row 1 -2.5 se hili. Ab mean -0.26 aur spread 2.39 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,21,2,3,4,5,6,22,23],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[-0.3507,0.4343,0.196,0.02269,-0.3023],"range":[-1,1],"tones":["main","second","second","second","second"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"-0.35","tone":"main"},{"label":"Others, all together","value":"0.96","tone":"second"},{"label":"Mean","value":"-0.26","tone":"third"},{"label":"Spread","value":"2.39"}]},{"caption":{"en":"Row 1 moved by -3.0. The mean is now -0.36 and the spread 2.57, so the other four levelled values moved too.","hi-Latn":"Row 1 -3.0 se hili. Ab mean -0.36 aur spread 2.57 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,24,2,3,4,5,6,25,26],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[-0.383,0.4889,0.2186,0.02202,-0.3466],"range":[-1,1],"tones":["main","second","second","second","second"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"-0.38","tone":"main"},{"label":"Others, all together","value":"1.08","tone":"second"},{"label":"Mean","value":"-0.36","tone":"third"},{"label":"Spread","value":"2.57"}]}]},{"frames":[{"caption":{"en":"The five rows at rest: mean 0.24, spread 1.58. Only row 5 will be pushed.","hi-Latn":"Paanch rows apni jagah: mean 0.24, spread 1.58. Sirf row 5 ko dhakka milega."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,27,2,3,4,28,6,7,8],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0,0,0,0,0],"range":[-1,1],"tones":["second","second","second","second","main"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"0.00","tone":"main"},{"label":"Others, all together","value":"0.00","tone":"second"},{"label":"Mean","value":"0.24","tone":"third"},{"label":"Spread","value":"1.58"}]},{"caption":{"en":"Row 5 moved by 0.5. The mean is now 0.34 and the spread 1.73, so the other four levelled values moved too.","hi-Latn":"Row 5 0.5 se hili. Ab mean 0.34 aur spread 1.73 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,27,2,3,4,29,6,30,31],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.06945,0.001287,-0.0612,-0.1066,0.0971],"range":[-1,1],"tones":["second","second","second","second","main"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"0.10","tone":"main"},{"label":"Others, all together","value":"0.24","tone":"second"},{"label":"Mean","value":"0.34","tone":"third"},{"label":"Spread","value":"1.73"}]},{"caption":{"en":"Row 5 moved by 1.0. The mean is now 0.44 and the spread 1.89, so the other four levelled values moved too.","hi-Latn":"Row 5 1.0 se hili. Ab mean 0.44 aur spread 1.89 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,27,2,3,4,32,6,33,34],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.1333,0.005306,-0.112,-0.1973,0.1707],"range":[-1,1],"tones":["second","second","second","second","main"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"0.17","tone":"main"},{"label":"Others, all together","value":"0.45","tone":"second"},{"label":"Mean","value":"0.44","tone":"third"},{"label":"Spread","value":"1.89"}]},{"caption":{"en":"Row 5 moved by 1.5. The mean is now 0.54 and the spread 2.06, so the other four levelled values moved too.","hi-Latn":"Row 5 1.5 se hili. Ab mean 0.54 aur spread 2.06 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,27,2,3,4,35,6,36,37],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.1908,0.01073,-0.1544,-0.2745,0.2273],"range":[-1,1],"tones":["second","second","second","second","main"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"0.23","tone":"main"},{"label":"Others, all together","value":"0.63","tone":"second"},{"label":"Mean","value":"0.54","tone":"third"},{"label":"Spread","value":"2.06"}]},{"caption":{"en":"Row 5 moved by 2.0. The mean is now 0.64 and the spread 2.24, so the other four levelled values moved too.","hi-Latn":"Row 5 2.0 se hili. Ab mean 0.64 aur spread 2.24 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,27,2,3,4,38,6,39,40],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.2423,0.01676,-0.19,-0.3403,0.2713],"range":[-1,1],"tones":["second","second","second","second","main"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"0.27","tone":"main"},{"label":"Others, all together","value":"0.79","tone":"second"},{"label":"Mean","value":"0.64","tone":"third"},{"label":"Spread","value":"2.24"}]},{"caption":{"en":"Row 5 moved by 2.5. The mean is now 0.74 and the spread 2.42, so the other four levelled values moved too.","hi-Latn":"Row 5 2.5 se hili. Ab mean 0.74 aur spread 2.42 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,27,2,3,4,41,6,42,43],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.2881,0.02296,-0.2201,-0.3969,0.3059],"range":[-1,1],"tones":["second","second","second","second","main"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"0.31","tone":"main"},{"label":"Others, all together","value":"0.93","tone":"second"},{"label":"Mean","value":"0.74","tone":"third"},{"label":"Spread","value":"2.42"}]},{"caption":{"en":"Row 5 moved by 3.0. The mean is now 0.84 and the spread 2.60, so the other four levelled values moved too.","hi-Latn":"Row 5 3.0 se hili. Ab mean 0.84 aur spread 2.60 hai, isliye baaki chaar level ki hui values bhi hili."},"panels":[{"type":"plot","x":[-5.6,6.2],"y":[0,2.8],"marks":[0,27,2,3,4,44,6,45,46],"xLabel":"value","title":{"en":"Above: the rows. Below: levelled","hi-Latn":"Upar: rows. Neeche: level ki hui"}},{"type":"bars","names":["row 1","row 2","row 3","row 4","row 5"],"values":[0.329,0.02905,-0.2459,-0.4458,0.3337],"range":[-1,1],"tones":["second","second","second","second","main"],"title":{"en":"Shift of each levelled value","hi-Latn":"Har level ki hui value ka khiskaav"}}],"readouts":[{"label":"Own shift","value":"0.33","tone":"main"},{"label":"Others, all together","value":"1.05","tone":"second"},{"label":"Mean","value":"0.84","tone":"third"},{"label":"Spread","value":"2.60"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does each input of batch norm get blame from all rows, and what is its gradient?",
+    "back": "Each input moves the column's mean and variance, which move every row. Take the blame g at the levelled values z: the gradient is (g - mean(g) - z · mean(g · z)) / sqrt(var + eps), the means over the column."
+  },
+  "related": [
+    "ml-level-every-column",
+    "ml-fold-the-leveller-away",
+    "ml-weights-that-only-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har row baaki sab rows ko hilati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ki pehli line `N D eps` hai. Phir ek line mein `gamma` ke `D` numbers, ek line mein `beta` ke `D` numbers, `N` lines mein `x` ki rows, aur `N` lines mein `grad_y` ki rows.",
+      "output_format": "Har case ke liye ek line mein `gamma` ka gradient, ek line mein `beta` ka gradient, phir `N` lines mein `x` ka gradient. Sab 8 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ N ≤ 20000, 1 ≤ D ≤ 100`\n- `the sum of N · D over all cases ≤ 40000`\n- `-1000 ≤ x, grad_y, gamma, beta ≤ 1000`\n- `0.00001 ≤ eps ≤ 0.1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek column hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Ant se shuru karo: `gamma` aur `beta` har row par alag kaam karte hain. Phir har $z_{ij}$ ke liye loss ka gradient nikalo. Mushkil hissa uske baad aata hai.",
+        "Ek $x_{ij}$ teen raaston se loss tak pahunchta hai: seedha apne $z_{ij}$ se, mean se, aur variance se. Aakhri do poore column ka ek hi number le jaate hain, saari rows jo wapas deti hain uska sum.",
+        "Mean ka raasta blame mein se column ka average ghatata hai. Variance ka raasta blame ka wo hissa ghatata hai jo $z$ ke saath chalta hai: blame guna $z$ ka column average, guna $z_{ij}$. Jo bacha use root se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek input ko hilao aur uske badlaav ki speed ko mean, variance, root aur har row se guzaro, phir saari rows ka blame jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Level ki hui values par blame lo, usme se column ka average aur level ki hui values ke saath wala hissa hatao, aur root se divide karo; dono seekhe hue numbers ko column ke seedhe sums milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein rows kahin bhi hon, level ki hui dono values -1 aur 1 ke paas hain, isliye ek row ko hilane se loss bahut kam badalta hai: dono gradients 0 ke paas hain. Case 2 mein akeli row khud apna mean hai, isliye uski level ki hui value 0 hi rehti hai aur use koi blame nahi milta."
+            },
+            {
+              "explanation": "Blame sirf aakhri output par hai, phir bhi chaaron rows ko kuch milta hai: kisi ko bhi hilane se mean aur spread hilte hain, aur unke saath aakhri output. Chaaron gradients ka sum 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek column ki paanch rows upar ki line par hain aur unki level ki hui values neeche ki line par. Play sirf ek row ko hilata hai, aur arrows dikhate hain ki paancho level ki hui values khisakti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Batch norm ke har input ko saari rows se blame kyun milta hai, aur uska gradient kya hai?",
+        "back": "Har input column ka mean aur variance hilata hai, jo har row ko hilate hain. Level ki hui values z par blame g lo: gradient (g - mean(g) - z · mean(g · z)) / sqrt(var + eps) hai, means column par."
+      }
+    }
+  }
+}

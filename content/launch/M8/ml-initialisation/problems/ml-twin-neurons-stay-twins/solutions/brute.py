@@ -45,7 +45,7 @@ def main():
             at += D + 1
         X, y = [r[:D] for r in rows[:N]], [r[D] for r in rows[:N]]
         a, W = [r[0] for r in rows[N:]], [r[1:] for r in rows[N:]]
-        print("%d %.6f %.6f" % train_twins(X, y, W, a, rate, steps))
+        print("%d %.8f %.8f" % train_twins(X, y, W, a, rate, steps))
 
 
 main()

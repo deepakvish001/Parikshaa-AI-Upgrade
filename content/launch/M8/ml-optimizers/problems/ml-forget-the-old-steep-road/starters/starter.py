@@ -19,7 +19,7 @@ def main():
         grads = np.array(data[at:at + T * d], dtype=np.float64).reshape(T, d)
         at += T * d
         w, back = fading_rates(grads, start, lr, keep, eps, calm, share)
-        print(" ".join("%.6f" % x for x in w))
+        print(" ".join("%.8f" % x for x in w))
         print(" ".join("%d" % x for x in back))
 
 

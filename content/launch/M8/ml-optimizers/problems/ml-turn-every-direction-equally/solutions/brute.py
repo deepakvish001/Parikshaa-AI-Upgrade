@@ -39,7 +39,7 @@ def main():
                 x = [[1.5 * x[i][j] - 0.5 * cube[i][j] for j in range(q)] for i in range(p)]
             w = [[w[i][j] - lr * x[i][j] for j in range(q)] for i in range(p)]
         for row in w:
-            print(" ".join("%.6f" % a for a in row))
+            print(" ".join("%.8f" % a for a in row))
 
 
 main()

@@ -45,7 +45,7 @@ def main():
         code, hop = what_was_lost(given[0], k, given[1], given[2], lr, b1, b2, eps)
         if not all(np.array_equal(a, b) for a, b in zip(before, given)):
             print("an input was changed")
-        print(int(code), "%.6f" % hop)
+        print(int(code), "%.8f" % hop)
 
 
 main()

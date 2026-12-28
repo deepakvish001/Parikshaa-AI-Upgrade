@@ -28,8 +28,8 @@ def main():
         if not (np.array_equal(grads, before[0]) and np.array_equal(start, before[1])):
             print("input changed")
         else:
-            print(" ".join("%.6f" % x for x in w))
-            print(" ".join("%.6f" % x for x in m))
+            print(" ".join("%.8f" % x for x in w))
+            print(" ".join("%.8f" % x for x in m))
 
 
 main()

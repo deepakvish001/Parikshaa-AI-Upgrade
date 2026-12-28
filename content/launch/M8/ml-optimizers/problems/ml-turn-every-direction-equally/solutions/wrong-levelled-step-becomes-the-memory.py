@@ -34,7 +34,7 @@ def main():
         if not (np.array_equal(w, table[0]) and np.array_equal(grads, table[1:])):
             print("an input was changed")
         for row in result:
-            print(" ".join("%.6f" % a for a in row))
+            print(" ".join("%.8f" % a for a in row))
 
 
 main()

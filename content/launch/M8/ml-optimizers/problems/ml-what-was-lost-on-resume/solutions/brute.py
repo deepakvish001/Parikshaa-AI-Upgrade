@@ -43,7 +43,7 @@ def main():
             gap = max(abs(a - b) for x, y in zip(out, log) for a, b in zip(x, y))
             if best is None or gap < best[0]:
                 best = (gap, code)
-        print(best[1], "%.6f" % (size[best[1]] / size[0]))
+        print(best[1], "%.8f" % (size[best[1]] / size[0]))
 
 
 main()

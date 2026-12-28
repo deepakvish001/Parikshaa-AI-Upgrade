@@ -41,7 +41,7 @@ def main():
                         w = w - rate * factors[s] * m - rate * factors[s] * decay * w
                     weights[j] = w
             at += steps * size
-            print(group, " ".join("%.6f" % w for w in weights))
+            print(group, " ".join("%.8f" % w for w in weights))
 
 
 main()

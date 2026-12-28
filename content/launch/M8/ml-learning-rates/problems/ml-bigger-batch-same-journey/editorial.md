@@ -4,7 +4,7 @@
 
 ```text
 Input                         Output
-1                             0.400000000 epoch=5 warm=13 drops=20,40 run=50
+1                             0.400000000000 epoch=5 warm=13 drops=20,40 run=50
 1000 10 0.1000 linear 1 2.5
 50 1 100 2
 2 4 8

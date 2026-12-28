@@ -4,9 +4,9 @@
 
 ```text
 Input                        Output
-3                            75 400 0.064889
-conv xavier 1 16 3 5 5       6 9 0.577350
-conv he-in 4 12 2 3          32 24 0.250000
+3                            75 400 0.06488857
+conv xavier 1 16 3 5 5       6 9 0.57735027
+conv he-in 4 12 2 3          32 24 0.25000000
 transposed he-in 1 8 6 2 2
 ```
 

@@ -21,7 +21,7 @@ def main():
         at += 3
         columns = [ride_one(w, k, float(lr), float(keep), int(steps)) for w, k in zip(start, steep)]
         for j in range(int(steps) + 1):
-            print(" ".join("%.6f" % c[j] for c in columns))
+            print(" ".join("%.8f" % c[j] for c in columns))
 
 
 main()

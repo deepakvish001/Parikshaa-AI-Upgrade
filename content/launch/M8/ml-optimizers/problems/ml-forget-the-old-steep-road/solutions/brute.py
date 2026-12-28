@@ -30,7 +30,7 @@ def main():
             column = [float(data[at + row * d + i]) for row in range(T)]
             done.append(one_weight(column, start[i], lr, keep, eps, calm, share))
         at += T * d
-        print(" ".join("%.6f" % a for a, b in done))
+        print(" ".join("%.8f" % a for a, b in done))
         print(" ".join("%d" % b for a, b in done))
 
 

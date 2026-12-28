@@ -32,12 +32,12 @@ def main():
         walled, short, cosine = cap_both_ways(grads, wall, limit)
         if not all(np.array_equal(a, b) for a, b in zip(old, grads)):
             print("the inputs were changed")
-        print("%.6f" % cosine)
+        print("%.8f" % cosine)
         for result in (walled, short):
             if [np.shape(a) for a in result] != [a.shape for a in old]:
                 print("wrong shapes")
             for a in result:
-                print(" ".join("%.6f" % (x + 0.0) for x in np.ravel(a)))
+                print(" ".join("%.8f" % (x + 0.0) for x in np.ravel(a)))
 
 
 main()

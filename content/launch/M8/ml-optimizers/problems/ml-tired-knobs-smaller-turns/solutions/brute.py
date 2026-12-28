@@ -23,8 +23,8 @@ def main():
         rows = [[float(x) for x in data[at + i * d:at + (i + 1) * d]] for i in range(T)]
         at += T * d
         done = [one_knob([row[i] for row in rows], start[i], lr, eps) for i in range(d)]
-        print(" ".join("%.6f" % a for a, b in done))
-        print(" ".join("%.6f" % b for a, b in done))
+        print(" ".join("%.8f" % a for a, b in done))
+        print(" ".join("%.8f" % b for a, b in done))
 
 
 main()

@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-memory-of-past-batches",
+  "version": 1,
+  "title": "The memory of past batches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "batch-norm",
+      "normalisation",
+      "debugging"
+    ],
+    "patterns": [
+      "running-average",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken program, numbers and tests; the classic running averages of batch norm and their use after training.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Normalisation layers",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `k D Q m eps`: `k` is the number of batches. Then come the `k` batches, each as a line with `n` and `n` lines of `D` numbers. The last `Q` lines are the asked rows.",
+  "output_format": "For every case one line with the mean memory, one line with the variance memory, then the `Q` levelled rows, all with 7 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ D, Q ≤ 100`\n- `2 ≤ n ≤ 1000`\n- `the sum of all numbers of batches and asked rows ≤ 40000`\n- `-100 ≤ x, q ≤ 100`\n- `0 < m ≤ 1`\n- `0.00001 ≤ eps ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 1000,
+      "note": "all numbers together are at most 40000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "above 0"
+    },
+    {
+      "name": "eps",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.00001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one batch and one asked row.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-share-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Gives the share m to the new batch, but still divides the variance by n, so the memory of the spread stays too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-divisor-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Uses the sample variance, but keeps the share m on the old memory; at m = 0.5 nobody can see it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-levels-with-the-asked-rows.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the memory and then does not use it: the asked rows are levelled with their own mean and variance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-memory-starts-with-first-batch.py"
+      },
+      "expect": "WA",
+      "why": "Copies the first batch into the memory instead of moving from mean 0 and variance 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 0.5 0.00001\n2\n4 10\n8 10\n7 5\n",
+          "expected": "3.0000000 5.0000000\n4.5000000 0.5000000\n1.8856160 0.0000000\n",
+          "explanation": "The batch means are 6 and 10; half of that is 3 and 5. The sample variances are 8 and 0, so the variance memory is 0.5 + 4 = 4.5 and 0.5 + 0 = 0.5. The asked 7 is 4 above its memory: 4 / 2.1213 = 1.8856."
+        },
+        {
+          "input": "1\n2 1 2 0.1 0.01\n2\n10\n20\n3\n40\n40\n70\n0\n10\n",
+          "expected": "6.3500000\n35.3100000\n-1.0684726\n0.6141614\n",
+          "explanation": "After batch 1 the mean memory is 0.1 * 15 = 1.5, after batch 2 it is 0.9 * 1.5 + 0.1 * 50 = 6.35. The sample variances are 50 and 300: 0.9 + 5 = 5.9, then 5.31 + 30 = 35.31."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.2 0.001\n2\n1\n3\n2\n",
+          "note": "one batch of two rows, one column"
+        },
+        {
+          "input": "1\n1 1 2 0.4 0.00001\n3\n-1\n0\n4\n1\n1\n",
+          "note": "one batch, two asked rows"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 1 0.00001\n2\n100 -100\n-100 100\n2\n5 5\n5 6\n3\n-100 100\n-100 90\n-40 100\n0 0\n",
+          "note": "share 1: only the last batch is remembered"
+        },
+        {
+          "input": "1\n2 1 1 0.001 1\n2\n100\n100\n2\n-100\n100\n50\n",
+          "note": "a very small share hardly leaves the start"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 0.5 0.01\n2\n1 2\n3 8\n2\n0 0\n4 1\n4\n5 5\n6 6\n7 7\n8 9\n1 1\n3 3\n",
+          "note": "share one half: the direction cannot be seen, only the divisor"
+        },
+        {
+          "input": "1\n2 1 1 0.3 0.001\n2\n0\n10\n8\n50\n51\n52\n53\n54\n55\n56\n57\n30\n",
+          "note": "batches of very different sizes count the same"
+        },
+        {
+          "input": "1\n4 1 1 0.1 0.01\n2\n1\n2\n2\n2\n1\n3\n1\n1\n2\n2\n90\n100\n1.5\n",
+          "note": "the last batch is far from all others"
+        },
+        {
+          "input": "1\n3 2 1 0.25 0.00001\n2\n7 -3\n7 -3\n2\n7 -3\n7 -3\n2\n7 -3\n7 -3\n7 -3\n",
+          "note": "constant columns: only the start variance fades away"
+        },
+        {
+          "input": "1\n2 2 4 0.1 0.1\n3\n10 1\n20 2\n60 3\n2\n15 -1\n25 -2\n10 1\n10 1\n-100 100\n15 0\n",
+          "note": "many asked rows, two of them equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "half"
+        ],
+        [
+          13,
+          30,
+          5,
+          "pairs"
+        ],
+        [
+          14,
+          30,
+          6,
+          "still"
+        ],
+        [
+          15,
+          30,
+          5,
+          "whole"
+        ],
+        [
+          16,
+          40,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          22,
+          1,
+          1,
+          "full"
+        ],
+        [
+          23,
+          1,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          "pairs"
+        ],
+        [
+          32,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are two mistakes, and they do not depend on each other. Take one column, one batch of two rows and `m = 0.5`, and compare the variance memory with your own sum.",
+    "Why can the mean be right at `m = 0.5` and wrong at `m = 0.1`? Look at which of the two shares goes with the old memory and which with the new batch.",
+    "Look up what `np.var` divides by when you tell it nothing, and compare that with the formula of the sample variance."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(all numbers + k D)",
+      "space": "O(all numbers)",
+      "summary": "Write out how much of each batch is left at the end: batch i of k counts m times (1 - m) to the power of the batches after it. Add these parts up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(all numbers)",
+      "space": "O(D)",
+      "summary": "One pass over the batches with the share m on the new numbers and the sample variance, then one expression for all asked rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight batch means come in one after another as dots, the last three on a higher level. A line shows the memory. Bars show how much of each batch is still inside the memory. With a small share the line is calm and slow, with a large share it follows every dot.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"m","kind":"choice","label":{"en":"Share m of the new batch","hi-Latn":"Naye batch ka hissa m"},"values":["0.1","0.3","0.8"],"start":1}],"marks":[{"type":"dots","points":[[1,5],[2,3.2],[3,4.6],[4,3.6],[5,4.4],[6,8.4],[7,7.2],[8,8]],"tone":"mute"},{"type":"dots","points":[[0,0]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[2,3.2],[3,4.6],[4,3.6],[5,4.4],[6,8.4],[7,7.2],[8,8]],"tone":"mute"},{"type":"dots","points":[[1,5]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.5]],"tone":"main"},{"type":"dots","points":[[1,0.5]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[3,4.6],[4,3.6],[5,4.4],[6,8.4],[7,7.2],[8,8]],"tone":"mute"},{"type":"dots","points":[[1,5],[2,3.2]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.5],[2,0.77]],"tone":"main"},{"type":"dots","points":[[2,0.77]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[4,3.6],[5,4.4],[6,8.4],[7,7.2],[8,8]],"tone":"mute"},{"type":"dots","points":[[1,5],[2,3.2],[3,4.6]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.5],[2,0.77],[3,1.153]],"tone":"main"},{"type":"dots","points":[[3,1.153]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[5,4.4],[6,8.4],[7,7.2],[8,8]],"tone":"mute"},{"type":"dots","points":[[1,5],[2,3.2],[3,4.6],[4,3.6]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.5],[2,0.77],[3,1.153],[4,1.398]],"tone":"main"},{"type":"dots","points":[[4,1.398]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[6,8.4],[7,7.2],[8,8]],"tone":"mute"},{"type":"dots","points":[[1,5],[2,3.2],[3,4.6],[4,3.6],[5,4.4]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.5],[2,0.77],[3,1.153],[4,1.398],[5,1.698]],"tone":"main"},{"type":"dots","points":[[5,1.698]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[7,7.2],[8,8]],"tone":"mute"},{"type":"dots","points":[[1,5],[2,3.2],[3,4.6],[4,3.6],[5,4.4],[6,8.4]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.5],[2,0.77],[3,1.153],[4,1.398],[5,1.698],[6,2.368]],"tone":"main"},{"type":"dots","points":[[6,2.368]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[8,8]],"tone":"mute"},{"type":"dots","points":[[1,5],[2,3.2],[3,4.6],[4,3.6],[5,4.4],[6,8.4],[7,7.2]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.5],[2,0.77],[3,1.153],[4,1.398],[5,1.698],[6,2.368],[7,2.851]],"tone":"main"},{"type":"dots","points":[[7,2.851]],"tone":"main","shape":"square","big":true},{"type":"dots","points":[[1,5],[2,3.2],[3,4.6],[4,3.6],[5,4.4],[6,8.4],[7,7.2],[8,8]],"tone":"second"},{"type":"line","points":[[0,0],[1,0.5],[2,0.77],[3,1.153],[4,1.398],[5,1.698],[6,2.368],[7,2.851],[8,3.366]],"tone":"main"},{"type":"dots","points":[[8,3.366]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1.5]],"tone":"main"},{"type":"dots","points":[[1,1.5]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1.5],[2,2.01]],"tone":"main"},{"type":"dots","points":[[2,2.01]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1.5],[2,2.01],[3,2.787]],"tone":"main"},{"type":"dots","points":[[3,2.787]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1.5],[2,2.01],[3,2.787],[4,3.031]],"tone":"main"},{"type":"dots","points":[[4,3.031]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1.5],[2,2.01],[3,2.787],[4,3.031],[5,3.442]],"tone":"main"},{"type":"dots","points":[[5,3.442]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1.5],[2,2.01],[3,2.787],[4,3.031],[5,3.442],[6,4.929]],"tone":"main"},{"type":"dots","points":[[6,4.929]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1.5],[2,2.01],[3,2.787],[4,3.031],[5,3.442],[6,4.929],[7,5.61]],"tone":"main"},{"type":"dots","points":[[7,5.61]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,1.5],[2,2.01],[3,2.787],[4,3.031],[5,3.442],[6,4.929],[7,5.61],[8,6.327]],"tone":"main"},{"type":"dots","points":[[8,6.327]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,4]],"tone":"main"},{"type":"dots","points":[[1,4]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,4],[2,3.36]],"tone":"main"},{"type":"dots","points":[[2,3.36]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,4],[2,3.36],[3,4.352]],"tone":"main"},{"type":"dots","points":[[3,4.352]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,4],[2,3.36],[3,4.352],[4,3.75]],"tone":"main"},{"type":"dots","points":[[4,3.75]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,4],[2,3.36],[3,4.352],[4,3.75],[5,4.27]],"tone":"main"},{"type":"dots","points":[[5,4.27]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,4],[2,3.36],[3,4.352],[4,3.75],[5,4.27],[6,7.574]],"tone":"main"},{"type":"dots","points":[[6,7.574]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,4],[2,3.36],[3,4.352],[4,3.75],[5,4.27],[6,7.574],[7,7.275]],"tone":"main"},{"type":"dots","points":[[7,7.275]],"tone":"main","shape":"square","big":true},{"type":"line","points":[[0,0],[1,4],[2,3.36],[3,4.352],[4,3.75],[5,4.27],[6,7.574],[7,7.275],[8,7.855]],"tone":"main"},{"type":"dots","points":[[8,7.855]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Before any batch the memory holds its start value 0.","hi-Latn":"Kisi batch se pehle memory mein shuruaati value 0 hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[0,1],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[1,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"0.00","tone":"main"}]},{"caption":{"en":"Batch 1 has mean 5.0. The memory goes from 0.00 to 0.50.","hi-Latn":"Batch 1 ka mean 5.0 hai. Memory 0.00 se 0.50 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[2,3,4,5],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.9,0.1,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"0.50","tone":"main"},{"label":"Batch mean","value":"5.0","tone":"second"}]},{"caption":{"en":"Batch 2 has mean 3.2. The memory goes from 0.50 to 0.77.","hi-Latn":"Batch 2 ka mean 3.2 hai. Memory 0.50 se 0.77 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[6,7,8,9],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.81,0.09,0.1,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"0.77","tone":"main"},{"label":"Batch mean","value":"3.2","tone":"second"}]},{"caption":{"en":"Batch 3 has mean 4.6. The memory goes from 0.77 to 1.15.","hi-Latn":"Batch 3 ka mean 4.6 hai. Memory 0.77 se 1.15 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[10,11,12,13],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.729,0.081,0.09,0.1,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"1.15","tone":"main"},{"label":"Batch mean","value":"4.6","tone":"second"}]},{"caption":{"en":"Batch 4 has mean 3.6. The memory goes from 1.15 to 1.40.","hi-Latn":"Batch 4 ka mean 3.6 hai. Memory 1.15 se 1.40 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[14,15,16,17],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.6561,0.0729,0.081,0.09,0.1,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"1.40","tone":"main"},{"label":"Batch mean","value":"3.6","tone":"second"}]},{"caption":{"en":"Batch 5 has mean 4.4. The memory goes from 1.40 to 1.70.","hi-Latn":"Batch 5 ka mean 4.4 hai. Memory 1.40 se 1.70 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[18,19,20,21],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.5905,0.06561,0.0729,0.081,0.09,0.1,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"1.70","tone":"main"},{"label":"Batch mean","value":"4.4","tone":"second"}]},{"caption":{"en":"Batch 6 has mean 8.4. The memory goes from 1.70 to 2.37.","hi-Latn":"Batch 6 ka mean 8.4 hai. Memory 1.70 se 2.37 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[22,23,24,25],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.5314,0.05905,0.06561,0.0729,0.081,0.09,0.1,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"2.37","tone":"main"},{"label":"Batch mean","value":"8.4","tone":"second"}]},{"caption":{"en":"Batch 7 has mean 7.2. The memory goes from 2.37 to 2.85.","hi-Latn":"Batch 7 ka mean 7.2 hai. Memory 2.37 se 2.85 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[26,27,28,29],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.4783,0.05314,0.05905,0.06561,0.0729,0.081,0.09,0.1,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"2.85","tone":"main"},{"label":"Batch mean","value":"7.2","tone":"second"}]},{"caption":{"en":"Batch 8 has mean 8.0. The memory goes from 2.85 to 3.37.","hi-Latn":"Batch 8 ka mean 8.0 hai. Memory 2.85 se 3.37 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[30,31,32],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.4305,0.04783,0.05314,0.05905,0.06561,0.0729,0.081,0.09,0.1],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"3.37","tone":"main"},{"label":"Batch mean","value":"8.0","tone":"second"}]}]},{"frames":[{"caption":{"en":"Before any batch the memory holds its start value 0.","hi-Latn":"Kisi batch se pehle memory mein shuruaati value 0 hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[0,1],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[1,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"0.00","tone":"main"}]},{"caption":{"en":"Batch 1 has mean 5.0. The memory goes from 0.00 to 1.50.","hi-Latn":"Batch 1 ka mean 5.0 hai. Memory 0.00 se 1.50 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[2,3,33,34],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.7,0.3,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"1.50","tone":"main"},{"label":"Batch mean","value":"5.0","tone":"second"}]},{"caption":{"en":"Batch 2 has mean 3.2. The memory goes from 1.50 to 2.01.","hi-Latn":"Batch 2 ka mean 3.2 hai. Memory 1.50 se 2.01 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[6,7,35,36],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.49,0.21,0.3,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"2.01","tone":"main"},{"label":"Batch mean","value":"3.2","tone":"second"}]},{"caption":{"en":"Batch 3 has mean 4.6. The memory goes from 2.01 to 2.79.","hi-Latn":"Batch 3 ka mean 4.6 hai. Memory 2.01 se 2.79 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[10,11,37,38],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.343,0.147,0.21,0.3,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"2.79","tone":"main"},{"label":"Batch mean","value":"4.6","tone":"second"}]},{"caption":{"en":"Batch 4 has mean 3.6. The memory goes from 2.79 to 3.03.","hi-Latn":"Batch 4 ka mean 3.6 hai. Memory 2.79 se 3.03 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[14,15,39,40],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.2401,0.1029,0.147,0.21,0.3,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"3.03","tone":"main"},{"label":"Batch mean","value":"3.6","tone":"second"}]},{"caption":{"en":"Batch 5 has mean 4.4. The memory goes from 3.03 to 3.44.","hi-Latn":"Batch 5 ka mean 4.4 hai. Memory 3.03 se 3.44 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[18,19,41,42],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.1681,0.07203,0.1029,0.147,0.21,0.3,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"3.44","tone":"main"},{"label":"Batch mean","value":"4.4","tone":"second"}]},{"caption":{"en":"Batch 6 has mean 8.4. The memory goes from 3.44 to 4.93.","hi-Latn":"Batch 6 ka mean 8.4 hai. Memory 3.44 se 4.93 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[22,23,43,44],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.1176,0.05042,0.07203,0.1029,0.147,0.21,0.3,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"4.93","tone":"main"},{"label":"Batch mean","value":"8.4","tone":"second"}]},{"caption":{"en":"Batch 7 has mean 7.2. The memory goes from 4.93 to 5.61.","hi-Latn":"Batch 7 ka mean 7.2 hai. Memory 4.93 se 5.61 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[26,27,45,46],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.08235,0.03529,0.05042,0.07203,0.1029,0.147,0.21,0.3,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"5.61","tone":"main"},{"label":"Batch mean","value":"7.2","tone":"second"}]},{"caption":{"en":"Batch 8 has mean 8.0. The memory goes from 5.61 to 6.33.","hi-Latn":"Batch 8 ka mean 8.0 hai. Memory 5.61 se 6.33 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[30,47,48],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.05765,0.02471,0.03529,0.05042,0.07203,0.1029,0.147,0.21,0.3],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"6.33","tone":"main"},{"label":"Batch mean","value":"8.0","tone":"second"}]}]},{"frames":[{"caption":{"en":"Before any batch the memory holds its start value 0.","hi-Latn":"Kisi batch se pehle memory mein shuruaati value 0 hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[0,1],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[1,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"0.00","tone":"main"}]},{"caption":{"en":"Batch 1 has mean 5.0. The memory goes from 0.00 to 4.00.","hi-Latn":"Batch 1 ka mean 5.0 hai. Memory 0.00 se 4.00 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[2,3,49,50],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.2,0.8,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"4.00","tone":"main"},{"label":"Batch mean","value":"5.0","tone":"second"}]},{"caption":{"en":"Batch 2 has mean 3.2. The memory goes from 4.00 to 3.36.","hi-Latn":"Batch 2 ka mean 3.2 hai. Memory 4.00 se 3.36 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[6,7,51,52],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.04,0.16,0.8,0,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"3.36","tone":"main"},{"label":"Batch mean","value":"3.2","tone":"second"}]},{"caption":{"en":"Batch 3 has mean 4.6. The memory goes from 3.36 to 4.35.","hi-Latn":"Batch 3 ka mean 4.6 hai. Memory 3.36 se 4.35 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[10,11,53,54],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.008,0.032,0.16,0.8,0,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"4.35","tone":"main"},{"label":"Batch mean","value":"4.6","tone":"second"}]},{"caption":{"en":"Batch 4 has mean 3.6. The memory goes from 4.35 to 3.75.","hi-Latn":"Batch 4 ka mean 3.6 hai. Memory 4.35 se 3.75 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[14,15,55,56],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.0016,0.0064,0.032,0.16,0.8,0,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"3.75","tone":"main"},{"label":"Batch mean","value":"3.6","tone":"second"}]},{"caption":{"en":"Batch 5 has mean 4.4. The memory goes from 3.75 to 4.27.","hi-Latn":"Batch 5 ka mean 4.4 hai. Memory 3.75 se 4.27 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[18,19,57,58],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.00032,0.00128,0.0064,0.032,0.16,0.8,0,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"4.27","tone":"main"},{"label":"Batch mean","value":"4.4","tone":"second"}]},{"caption":{"en":"Batch 6 has mean 8.4. The memory goes from 4.27 to 7.57.","hi-Latn":"Batch 6 ka mean 8.4 hai. Memory 4.27 se 7.57 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[22,23,59,60],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.000064,0.000256,0.00128,0.0064,0.032,0.16,0.8,0,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"7.57","tone":"main"},{"label":"Batch mean","value":"8.4","tone":"second"}]},{"caption":{"en":"Batch 7 has mean 7.2. The memory goes from 7.57 to 7.27.","hi-Latn":"Batch 7 ka mean 7.2 hai. Memory 7.57 se 7.27 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[26,27,61,62],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.0000128,0.0000512,0.000256,0.00128,0.0064,0.032,0.16,0.8,0],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"7.27","tone":"main"},{"label":"Batch mean","value":"7.2","tone":"second"}]},{"caption":{"en":"Batch 8 has mean 8.0. The memory goes from 7.27 to 7.85.","hi-Latn":"Batch 8 ka mean 8.0 hai. Memory 7.27 se 7.85 par jaati hai."},"panels":[{"type":"plot","x":[0,8.5],"y":[0,10],"marks":[30,63,64],"xLabel":"batch","yLabel":"mean","title":{"en":"Batch means and the memory","hi-Latn":"Batch means aur memory"}},{"type":"bars","names":["start","batch 1","batch 2","batch 3","batch 4","batch 5","batch 6","batch 7","batch 8"],"values":[0.00000256,0.00001024,0.0000512,0.000256,0.00128,0.0064,0.032,0.16,0.8],"range":[0,1],"tones":["mute","second","second","second","second","second","second","second","second"],"title":{"en":"What the memory is made of","hi-Latn":"Memory kis se bani hai"}}],"readouts":[{"label":"Memory","value":"7.85","tone":"main"},{"label":"Batch mean","value":"8.0","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does batch norm level a single row after training?",
+    "back": "With running averages kept during training: memory = (1 - m) * memory + m * batch number, starting from mean 0 and variance 1. The batch variance that goes into the memory has the divisor n - 1. The row's own batch is not used."
+  },
+  "related": [
+    "ml-level-every-column",
+    "ml-merge-the-small-tables",
+    "ml-fold-the-leveller-away"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane batches ki yaad",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k D Q m eps` wali line se shuru hota hai: `k` batches ki ginti hai. Phir `k` batches aate hain, har ek mein pehle `n` wali line aur phir `D` numbers wali `n` lines. Aakhri `Q` lines poochhi hui rows hain.",
+      "output_format": "Har case ke liye ek line mein mean memory, ek line mein variance memory, phir `Q` level ki hui rows, sab 7 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ D, Q ≤ 100`\n- `2 ≤ n ≤ 1000`\n- `the sum of all numbers of batches and asked rows ≤ 40000`\n- `-100 ≤ x, q ≤ 100`\n- `0 < m ≤ 1`\n- `0.00001 ≤ eps ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek batch aur ek poochhi hui row hamesha hoti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Galtiyan do hain, aur ek doosre par depend nahi karti. Ek column, do rows ka ek batch aur `m = 0.5` lo, aur variance memory ko apne hisaab se milao.",
+        "Mean `m = 0.5` par sahi aur `m = 0.1` par galat kaise ho sakta hai? Dekho ki dono hisson mein se kaunsa purani memory ke saath jaata hai aur kaunsa naye batch ke saath.",
+        "Dekho ki kuch na batane par `np.var` kis se divide karta hai, aur use sample variance ke formula se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Likh lo ki ant mein har batch ka kitna hissa bachta hai: k mein se batch i ka hissa m guna (1 - m) ki power uske baad ke batches hai. In hisson ko jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Batches par ek chakkar, jisme naye numbers ka hissa m hai aur variance sample wala, phir saari poochhi hui rows ke liye ek expression."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Batch means 6 aur 10 hain; unka aadha 3 aur 5 hai. Sample variances 8 aur 0 hain, isliye variance memory 0.5 + 4 = 4.5 aur 0.5 + 0 = 0.5 hai. Poochha hua 7 apni memory se 4 upar hai: 4 / 2.1213 = 1.8856."
+            },
+            {
+              "explanation": "Batch 1 ke baad mean memory 0.1 * 15 = 1.5 hai, batch 2 ke baad 0.9 * 1.5 + 0.1 * 50 = 6.35. Sample variances 50 aur 300 hain: 0.9 + 5 = 5.9, phir 5.31 + 30 = 35.31."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath batch means ek ke baad ek dots ban kar aate hain, aakhri teen upar wale level par. Line memory dikhati hai. Bars dikhate hain ki memory mein har batch ka kitna hissa bacha hai. Chhote share par line shaant aur dheemi hai, bade share par har dot ke peeche bhaagti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Training ke baad batch norm ek akeli row ko kaise level karta hai?",
+        "back": "Training mein rakhe running averages se: memory = (1 - m) * memory + m * batch ka number, shuruaat mean 0 aur variance 1 se. Memory mein jaane wale batch variance ka divisor n - 1 hai. Row ka apna batch use nahi hota."
+      }
+    }
+  }
+}

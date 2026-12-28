@@ -34,11 +34,11 @@ def main():
         else:
             other = math.sqrt(math.fsum(h * h for h in walled))
             cosine = math.fsum(g * h for g, h in zip(flat, walled)) / norm / other
-        print("%.6f" % cosine)
+        print("%.8f" % cosine)
         for row in (walled, short):
             start = 0
             for size in sizes:
-                print(" ".join("%.6f" % (x + 0.0) for x in row[start:start + size]))
+                print(" ".join("%.8f" % (x + 0.0) for x in row[start:start + size]))
                 start += size
 
 

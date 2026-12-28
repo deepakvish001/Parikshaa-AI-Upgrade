@@ -27,7 +27,7 @@ def main():
         if rule == "root":
             times = math.sqrt(times)
         shown = ",".join(str(d * steps) for d in drops) or "-"
-        print("%.9f epoch=%d warm=%d drops=%s run=%d" % (rate * times, steps, warm_steps, shown, epochs * steps))
+        print("%.12f epoch=%d warm=%d drops=%s run=%d" % (rate * times, steps, warm_steps, shown, epochs * steps))
 
 
 main()
