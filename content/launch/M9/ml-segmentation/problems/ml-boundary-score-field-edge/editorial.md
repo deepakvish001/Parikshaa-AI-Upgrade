@@ -57,7 +57,7 @@ Read the input, call `edge_scores`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(H * W + (|T| + |G|) * W + Q log(H * W)) in fast array steps and the extra space is O(H * W + W * W).
+The time complexity is O(H * W + (|T| + |G|) * W + Q log(H * W)), all of it in fast array steps, and the extra space is O(H * W + W * W).
 
 Common mistake: Growing the edge by a square window. It lets pixels at the corners match, although they are 1.4 times as far away.
 

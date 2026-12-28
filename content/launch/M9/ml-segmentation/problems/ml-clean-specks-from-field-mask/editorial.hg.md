@@ -51,7 +51,7 @@ Input padho, `clean_mask` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(steps * H * W * k) in fast array steps, k the number of 1 cells hai aur extra space O(H * W) hai.
+Time complexity O(steps * H * W * k) hai, tez array steps mein; k 1 wale khaano ki ginti hai. Aur extra space O(H * W) hai.
 
 Aam galti: Dono steps mein ek hi khiskaav lagana. Symmetric element is galti ko chhupa deta hai; L shape ya kone ka anchor nahi chhupata.
 

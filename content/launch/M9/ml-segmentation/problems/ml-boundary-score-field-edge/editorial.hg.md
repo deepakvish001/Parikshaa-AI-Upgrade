@@ -57,7 +57,7 @@ Input padho, `edge_scores` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(H * W + (|T| + |G|) * W + Q log(H * W)) in fast array steps hai aur extra space O(H * W + W * W) hai.
+Time complexity O(H * W + (|T| + |G|) * W + Q log(H * W)) hai, sab tez array steps mein, aur extra space O(H * W + W * W) hai.
 
 Aam galti: Kinare ko square window se badhana. Isse kone wale pixels bhi mil jaate hain, jabki wo 1.4 guna door hain.
 

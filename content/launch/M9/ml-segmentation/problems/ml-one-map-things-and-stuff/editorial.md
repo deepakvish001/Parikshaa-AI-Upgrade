@@ -60,7 +60,7 @@ Read the input, call `merge_map`, give its result to `map_quality`, and print bo
 
 ## Testing / Reflection
 
-The time complexity is O(N * H * W + M * S), M the painted pieces and the extra space is O(H * W + M * S).
+The time complexity is O(N * H * W + M * S), where M is the number of painted pieces, and the extra space is O(H * W + M * S).
 
 Common mistake: Forming the union with the full painted area. A piece that reaches into void is then punished for pixels nobody has labelled.
 

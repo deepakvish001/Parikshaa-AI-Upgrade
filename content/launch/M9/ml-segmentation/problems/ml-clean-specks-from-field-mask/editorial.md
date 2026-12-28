@@ -51,7 +51,7 @@ Read the input, call `clean_mask`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(steps * H * W * k) in fast array steps, k the number of 1 cells and the extra space is O(H * W).
+The time complexity is O(steps * H * W * k) in fast array steps, where k is the number of 1 cells, and the extra space is O(H * W).
 
 Common mistake: Using the same shift for both steps. A symmetric element hides this; an L shape or an anchor in a corner does not.
 

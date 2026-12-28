@@ -49,7 +49,7 @@ Har sawaal padho, teeno functions mein se jo chahiye use call karo, aur jo wo la
 
 ## Jaancho aur seekho
 
-Time complexity O(H * W) to encode and decode, O((n + m) log(n + m)) to compare hai aur extra space O(H * W + n + m) hai.
+Time complexity encode aur decode ke liye O(H * W) aur compare ke liye O((n + m) log(n + m)) hai, aur extra space O(H * W + n + m) hai.
 
 Aam galti: Sirf tukde se pehle wale ends ginna, aur jo theek uske start par hai use chhod dena. Tab har tukde ko abhi khatam hue run ki value mil jaati hai.
 

@@ -49,7 +49,7 @@ Read each question, call the one of the three functions it asks for, and print w
 
 ## Testing / Reflection
 
-The time complexity is O(H * W) to encode and decode, O((n + m) log(n + m)) to compare and the extra space is O(H * W + n + m).
+The time complexity is O(H * W) to encode and decode, O((n + m) log(n + m)) to compare, and the extra space is O(H * W + n + m).
 
 Common mistake: Counting only the ends before a piece and not one exactly at its start. Then every piece gets the value of the run that has just ended.
 

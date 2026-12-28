@@ -48,7 +48,7 @@ Input padho, `number_patches` ko call karo, aur jo wo lautaye use print karo.
 
 ## Jaancho aur seekho
 
-Time complexity O(H * W), up to a tiny factor hai aur extra space O(H * W) hai.
+Time complexity O(H * W) hai, bas ek bahut chhote factor ka farq, aur extra space O(H * W) hai.
 
 Aam galti: Do mein se sirf ek galti theek karna. Upar daayein ka chhoota padosi sirf `near = 8` par dikhta hai, khoya hua note dono par.
 

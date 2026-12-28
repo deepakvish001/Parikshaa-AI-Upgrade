@@ -48,7 +48,7 @@ Read the input, call `number_patches`, and print what it returns.
 
 ## Testing / Reflection
 
-The time complexity is O(H * W), up to a tiny factor and the extra space is O(H * W).
+The time complexity is O(H * W), up to a tiny factor, and the extra space is O(H * W).
 
 Common mistake: Repairing only one of the two faults. The missing neighbour above on the right shows only with `near = 8`, the lost note with both.
 
