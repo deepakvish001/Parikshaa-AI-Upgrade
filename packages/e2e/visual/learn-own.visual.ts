@@ -107,10 +107,15 @@ const DAYS = Array.from({ length: 365 }, (_, i) => i - 364)
 const RECENT = [10, 11, 13, 3, 9, 8].map((i, n) => ({ slug: PROBLEMS[i]!.slug, title: PROBLEMS[i]!.title, at: at(-n, -40), difficulty: PROBLEMS[i]!.difficulty, topic: PROBLEMS[i]!.pattern }));
 const LEVELS = { easy: { solved: 138, of: 2310 }, medium: { solved: 91, of: 2952 }, hard: { solved: 18, of: 1191 } };
 const counts = (of: "solved" | "of") => ({ easy: LEVELS.easy[of], medium: LEVELS.medium[of], hard: LEVELS.hard[of], total: LEVELS.easy[of] + LEVELS.medium[of] + LEVELS.hard[of] });
+/** How many of these are at each level, and solved. */
+const LEVELS_OF = (list: readonly { readonly difficulty: string; readonly status: string | null }[]) => {
+  const at = (of: typeof list) => ({ easy: of.filter((p) => p.difficulty === "easy").length, medium: of.filter((p) => p.difficulty === "medium").length, hard: of.filter((p) => p.difficulty === "hard").length, total: of.length });
+  return { solved: at(list.filter((p) => p.status === "solved")), available: at(list) };
+};
 const PROGRESS = {
   solved: counts("solved"),
   available: counts("of"),
-  bySubject: { dsa: { solved: counts("solved"), available: counts("of") }, sql: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } }, mcq: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } } },
+  bySubject: { dsa: { solved: counts("solved"), available: counts("of") }, sql: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } }, mcq: { solved: { easy: 0, medium: 0, hard: 0, total: 0 }, available: { easy: 0, medium: 0, hard: 0, total: 0 } } , ml: LEVELS_OF(LIST.slice(0, 30)), web: LEVELS_OF([]) },
   streak: 32,
   longestStreak: 32,
   activeDays: DAYS.length,
