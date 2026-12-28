@@ -8,7 +8,6 @@ import { langOfText, say, short, ticks, type DrawnMark, type DrawnPanel, type Dr
  * its own filling, a bar its own hatch, a cell or a box its own edge (and a tick or a cross for good and bad).
  */
 
-type PlotPanel = Extract<ScenePanel, { type: "plot" }>;
 type Cells = Extract<ScenePanel, { type: "cells" }>;
 type Bars = Extract<ScenePanel, { type: "bars" }>;
 type Net = Extract<ScenePanel, { type: "net" }>;
@@ -33,6 +32,23 @@ export function ToneSign({ tone, size = 10 }: { readonly tone: SceneTone; readon
   );
 }
 
+/**
+ * The room one place of a scene keeps, worked out over every frame of every control value (`slotOf`): its height, its
+ * title's longest words, a plot's left margin, a table's column, a bar's names, a net's boxes. Each frame is laid out
+ * by it, never by its own content, so nothing beside or under a panel moves while the scene plays.
+ */
+export interface Slot {
+  readonly height: number;
+  /** The longest titles, which keep its lines; none when no frame has one. */
+  readonly titles: readonly string[];
+  /** The width of the widest heat's key beside the title; 0 when no frame has one. */
+  readonly key: number;
+  readonly plot: { readonly strip: boolean; readonly left: number };
+  readonly cells: CellRoom;
+  readonly bars: BarRoom;
+  readonly net: { readonly w: number; readonly h: number; readonly side: number };
+}
+
 /* ---------------- plot ---------------- */
 
 /** Dots on one level and what crosses it, no name on the y axis: a number line, which needs no height and no y axis. */
@@ -48,16 +64,15 @@ export function isStrip(p: { readonly yLabel?: string | undefined; readonly y: r
   return levels.size === 1;
 }
 
-const plotRoom = (p: DrawnPlot | PlotPanel, strip: boolean, w: number) => {
-  const left = strip ? 14 : clamp(Math.max(...[2, 3, 4, 5, 6].flatMap((n) => ticks(p.y[0], p.y[1], n).map((v) => wide(short(v), 7.3))), 10) + 12, 28, 62);
-  return { left, right: 14, top: p.yLabel === undefined ? 10 : 26, bottom: p.xLabel === undefined ? 24 : 40, w };
+const plotLeft = (p: DrawnPlot): number => clamp(Math.max(...[2, 3, 4, 5, 6].flatMap((n) => ticks(p.y[0], p.y[1], n).map((v) => wide(short(v), 7.3))), 10) + 12, 28, 62);
+const plotRoom = (p: DrawnPlot, room: Slot["plot"], w: number) => {
+  return { left: room.strip ? 14 : room.left, right: 14, top: p.yLabel === undefined ? 10 : 26, bottom: p.xLabel === undefined ? 24 : 40, w };
 };
 
-export function plotHeight(p: DrawnPlot, w: number, share: number): number {
-  const strip = isStrip(p);
-  const m = plotRoom(p, strip, w);
+function plotHeight(p: DrawnPlot, room: Slot["plot"], w: number, share: number): number {
+  const m = plotRoom(p, room, w);
   const inner = w - m.left - m.right;
-  if (strip) return 62 + m.top + m.bottom;
+  if (room.strip) return 62 + m.top + m.bottom;
   if (p.equal === true) return clamp((inner * (p.y[1] - p.y[0])) / (p.x[1] - p.x[0]), 150, 320) + m.top + m.bottom;
   return clamp(w * (share > 1 ? 0.4 : 0.52), share > 1 ? 150 : 200, 300) + m.top + m.bottom - 24;
 }
@@ -65,9 +80,9 @@ export function plotHeight(p: DrawnPlot, w: number, share: number): number {
 interface Box { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
 const hits = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-function Plot({ p, w, h, lang, uid }: { readonly p: DrawnPlot; readonly w: number; readonly h: number; readonly lang: Lang; readonly uid: string }) {
-  const strip = isStrip(p);
-  const m = plotRoom(p, strip, w);
+function Plot({ p, room, w, h, lang, uid }: { readonly p: DrawnPlot; readonly room: Slot["plot"]; readonly w: number; readonly h: number; readonly lang: Lang; readonly uid: string }) {
+  const strip = room.strip;
+  const m = plotRoom(p, room, w);
   let x0 = m.left;
   let x1 = w - m.right;
   let y0 = h - m.bottom;
@@ -235,26 +250,39 @@ function Arrow({ x1, y1, x2, y2, dashed = false }: { readonly x1: number; readon
 
 const cellWords = (c: string | number | null): string => (c === null ? "" : typeof c === "number" ? short(c) : c);
 
-function cellSizes(p: Cells, w: number) {
-  const longest = Math.max(...p.rows.flat().map((c) => cellWords(c).length), 0);
+/** The most any frame's table needs: letters in a cell, in a column's name, in a row's name, and rows. */
+interface CellRoom {
+  readonly longest: number;
+  readonly heads: number;
+  readonly names: number;
+  readonly rows: number;
+}
+const most = (texts: readonly string[] | undefined): number => Math.max(...(texts ?? []).map((t) => t.length), 0);
+const cellRoom = (all: readonly Cells[]): CellRoom => ({
+  longest: Math.max(...all.map((p) => most(p.rows.flat().map(cellWords))), 0),
+  heads: Math.max(...all.map((p) => most(p.colNames)), 0),
+  names: Math.max(...all.map((p) => most(p.rowNames)), 0),
+  rows: Math.max(...all.map((p) => p.rows.length), 0),
+});
+
+function cellSizes(p: Cells, room: CellRoom, w: number) {
   const cols = p.rows[0]!.length;
-  const names = p.rowNames === undefined ? 0 : clamp(wide(p.rowNames.reduce((a, b) => (b.length > a.length ? b : a), ""), 6.8) + 14, 24, 110);
-  const heads = Math.max(...(p.colNames ?? []).map((n) => n.length), 0);
-  const room = (w - names) / cols;
-  const plain = longest === 0;
+  const names = p.rowNames === undefined ? 0 : clamp(room.names * 6.8 + 14, 24, 110);
+  const space = (w - names) / cols;
+  const plain = room.longest === 0;
   let font = 13;
-  let need = plain ? 14 : longest * 7.9 + 12;
-  if (need > room) {
+  let need = plain ? 14 : room.longest * 7.9 + 12;
+  if (need > space) {
     font = 11.5;
-    need = plain ? 12 : longest * 7 + 8;
+    need = plain ? 12 : room.longest * 7 + 8;
   }
-  const cell = Math.max(need, Math.min(room, plain ? 34 : 64), Math.min(room, heads * 6.8 + 8));
-  const high = plain ? clamp(cell, 14, 30) : p.rows.length > 8 ? 28 : 34;
+  const cell = Math.max(need, Math.min(space, plain ? 34 : 64), Math.min(space, room.heads * 6.8 + 8));
+  const high = plain ? clamp(cell, 14, 30) : room.rows > 8 ? 28 : 34;
   return { cell, high, names, font, total: names + cell * cols };
 }
 
-export const cellsHeight = (p: Cells, w: number): number => {
-  const s = cellSizes(p, w);
+const cellsHeight = (p: Cells, room: CellRoom, w: number): number => {
+  const s = cellSizes(p, room, w);
   return p.rows.length * s.high + (p.colNames === undefined ? 0 : 24) + (s.total > w + 1 ? 14 : 0) + 4;
 };
 
@@ -268,8 +296,8 @@ function heatOf(value: string | number | null, heat: readonly [number, number] |
   return { p: clamp((v - lo) / (hi - lo), 0, 1), low: false };
 }
 
-function CellsPanel({ p, w, title, words }: { readonly p: Cells; readonly w: number; readonly title: string; readonly words: { readonly scrolls: string } }) {
-  const s = cellSizes(p, w);
+function CellsPanel({ p, room, w, title, words }: { readonly p: Cells; readonly room: CellRoom; readonly w: number; readonly title: string; readonly words: { readonly scrolls: string } }) {
+  const s = cellSizes(p, room, w);
   const scrolls = s.total > w + 1;
   const plain = p.rows.every((row) => row.every((c) => cellWords(c) === ""));
   // An empty column without a name keeps two tables apart: no boxes in it.
@@ -318,17 +346,24 @@ function CellsPanel({ p, w, title, words }: { readonly p: Cells; readonly w: num
 
 /** A bar's value: three digits, as its length shows no more. */
 const tall = (v: number): string => short(Number(v.toPrecision(Math.abs(v) >= 1000 ? 4 : 3)));
-const standing = (p: Bars, w: number): boolean => (w - 24) / p.values.length >= Math.max(30, Math.max(...p.names.map((n) => wide(n, 6.6))) + 6, Math.max(...p.values.map((v) => wide(tall(v), 7.3))) + 4);
+/** The widest name and value of any frame's bars, and whether they all have room to stand. */
+interface BarRoom {
+  readonly up: boolean;
+  readonly names: number;
+  readonly values: number;
+}
 const ROW = 28;
+const barRoom = (all: readonly Bars[], w: number): BarRoom => {
+  const names = Math.max(...all.flatMap((p) => p.names.map((n) => wide(n, 6.8))), 0);
+  const values = Math.max(...all.flatMap((p) => p.values.map((v) => wide(tall(v), 7.3))), 0);
+  return { up: all.every((p) => (w - 24) / p.values.length >= Math.max(30, names + 6, values + 4)), names: clamp(names + 10, 20, w * 0.36), values: values + 8 };
+};
+const barsHeight = (p: Bars, room: BarRoom, w: number, share: number): number => (room.up ? clamp(w * 0.4, 150, share > 1 ? 180 : 230) : p.values.length * ROW + 8);
 
-export const barsHeight = (p: Bars, w: number, share: number): number => (standing(p, w) ? clamp(w * 0.4, 150, share > 1 ? 180 : 230) : p.values.length * ROW + 8);
-
-function BarsPanel({ p, w, h, uid }: { readonly p: Bars; readonly w: number; readonly h: number; readonly uid: string }) {
+function BarsPanel({ p, room, w, h, uid }: { readonly p: Bars; readonly room: BarRoom; readonly w: number; readonly h: number; readonly uid: string }) {
   const [lo, hi] = p.range;
   const base = clamp(0, lo, hi);
-  const up = standing(p, w);
-  const names = clamp(Math.max(...p.names.map((n) => wide(n, 6.8))) + 10, 20, w * 0.36);
-  const values = Math.max(...p.values.map((v) => wide(tall(v), 7.3))) + 8;
+  const { up, names, values } = room;
   const from = up ? h - 24 : names;
   const to = up ? 18 : w - values;
   const at = (v: number) => from + ((clamp(v, lo, hi) - lo) / (hi - lo)) * (to - from);
@@ -386,7 +421,7 @@ const NODE_H = 32;
 const nodeWide = (text: string): number => Math.max(34, wide(text, 7.4) + 18);
 
 /** The room a net needs, so that boxes on a line and lines of boxes do not touch: wider than its place, it scrolls. */
-function netSize(p: Net, w: number): { readonly w: number; readonly h: number } {
+function netNeeds(p: Net, w: number): { readonly w: number; readonly h: number } {
   let needW = w;
   let needH = clamp(w * 0.5, 170, 260);
   for (const [i, a] of p.nodes.entries())
@@ -398,11 +433,13 @@ function netSize(p: Net, w: number): { readonly w: number; readonly h: number } 
     }
   return { w: Math.min(needW, Math.max(w, 960)), h: Math.min(needH, 460) };
 }
-export const netHeight = (p: Net, w: number): number => { const s = netSize(p, w); return s.h + (s.w > w + 1 ? 14 : 0); };
+const netRoom = (all: readonly Net[], w: number): Slot["net"] => {
+  const needs = all.map((p) => netNeeds(p, w));
+  return { w: Math.max(w, ...needs.map((n) => n.w)), h: Math.max(0, ...needs.map((n) => n.h)), side: Math.max(0, ...all.flatMap((p) => p.nodes.map((n) => nodeWide(n.text)))) / 2 + 4 };
+};
 
-function NetPanel({ p, w, title, words }: { readonly p: Net; readonly w: number; readonly title: string; readonly words: { readonly scrolls: string } }) {
-  const s = netSize(p, w);
-  const side = Math.max(...p.nodes.map((n) => nodeWide(n.text))) / 2 + 4;
+function NetPanel({ p, room: s, w, title, words }: { readonly p: Net; readonly room: Slot["net"]; readonly w: number; readonly title: string; readonly words: { readonly scrolls: string } }) {
+  const { side } = s;
   const at = new Map(p.nodes.map((n) => [n.id, { x: side + n.x * (s.w - side * 2), y: NODE_H / 2 + 6 + n.y * (s.h - NODE_H - 12), w: nodeWide(n.text) }]));
   type Spot = { x: number; y: number; w: number };
   /** Where the line from a box's middle to a point leaves the box. */
@@ -473,29 +510,49 @@ function NetPanel({ p, w, title, words }: { readonly p: Net; readonly w: number;
 
 /* ---------------- a panel, and the room it keeps ---------------- */
 
-export function panelHeight(p: DrawnPanel, w: number, share: number): number {
-  return Math.ceil(p.type === "plot" ? plotHeight(p, w, share) : p.type === "cells" ? cellsHeight(p, w) : p.type === "bars" ? barsHeight(p, w, share) : netHeight(p, w));
+/** What a scene's `k`th place needs at `w` px, over all the panels it ever holds; `share` is how many are stacked. */
+export function slotOf(all: readonly DrawnPanel[], w: number, share: number, lang: Lang): Slot {
+  const of = <T extends DrawnPanel["type"]>(type: T) => all.filter((p): p is Extract<DrawnPanel, { type: T }> => p.type === type);
+  const plots = of("plot");
+  const plot = { strip: plots.length > 0 && plots.every(isStrip), left: Math.max(0, ...plots.map(plotLeft)) };
+  const cells = cellRoom(of("cells"));
+  const bars = barRoom(of("bars"), w);
+  const net = netRoom(of("net"), w);
+  const height = Math.max(
+    0,
+    ...all.map((p) => (p.type === "plot" ? plotHeight(p, plot, w, share) : p.type === "cells" ? cellsHeight(p, cells, w) : p.type === "bars" ? barsHeight(p, bars, w, share) : net.h + (net.w > w + 1 ? 14 : 0))),
+  );
+  const titles = [...new Set(all.map((p) => say(p.title, lang)))].filter((t) => t !== "").sort((a, b) => b.length - a.length).slice(0, 8);
+  return { height: Math.ceil(height), titles, key: Math.max(0, ...of("cells").map((p) => (p.heat === undefined ? 0 : Math.ceil(wide(short(p.heat[0]) + short(p.heat[1]), 7.4)) + 68))), plot, cells, bars, net };
 }
 
-export function Panel({ p, w, h, lang, words }: { readonly p: DrawnPanel; readonly w: number; readonly h: number; readonly lang: Lang; readonly words: { readonly scrolls: string } }) {
+/** One place's panel, or nothing in a frame that has none there: the place keeps its room. */
+export function Panel({ p, slot, w, h, lang, words }: { readonly p: DrawnPanel | undefined; readonly slot: Slot; readonly w: number; readonly h: number; readonly lang: Lang; readonly words: { readonly scrolls: string } }) {
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
-  const title = say(p.title, lang);
+  const title = say(p?.title, lang);
   return (
     <Fragment>
-      {title === "" && !(p.type === "cells" && p.heat !== undefined) ? null : (
+      {slot.titles.length === 0 && slot.key === 0 ? null : (
         <div className="sc-panel-h">
-          <span lang={langOfText(p.title, lang)}>{title}</span>
-          {p.type === "cells" && p.heat !== undefined ? (
-            <span className={p.heat[0] < 0 && p.heat[1] > 0 ? "sc-key sc-key-two" : "sc-key"} aria-hidden="true">
-              {short(p.heat[0])}
-              <i />
-              {short(p.heat[1])}
+          <span className="sc-panel-t" lang={langOfText(p?.title, lang)}>
+            {slot.titles.map((t) => <span key={t} className="sc-room" aria-hidden="true">{t}</span>)}
+            <span>{title}</span>
+          </span>
+          {slot.key === 0 ? null : (
+            <span className={p?.type === "cells" && p.heat !== undefined && p.heat[0] < 0 && p.heat[1] > 0 ? "sc-key sc-key-two" : "sc-key"} style={{ width: slot.key }} aria-hidden="true">
+              {p?.type === "cells" && p.heat !== undefined ? (
+                <>
+                  {short(p.heat[0])}
+                  <i />
+                  {short(p.heat[1])}
+                </>
+              ) : null}
             </span>
-          ) : null}
+          )}
         </div>
       )}
-      <div className="sc-draw" style={{ minHeight: h }}>
-        {p.type === "plot" ? <Plot p={p} w={w} h={h} lang={lang} uid={uid} /> : p.type === "bars" ? <BarsPanel p={p} w={w} h={h} uid={uid} /> : p.type === "cells" ? <CellsPanel p={p} w={w} title={title} words={words} /> : <NetPanel p={p} w={w} title={title} words={words} />}
+      <div className="sc-draw" style={{ height: h }}>
+        {p === undefined ? null : p.type === "plot" ? <Plot p={p} room={slot.plot} w={w} h={h} lang={lang} uid={uid} /> : p.type === "bars" ? <BarsPanel p={p} room={slot.bars} w={w} h={h} uid={uid} /> : p.type === "cells" ? <CellsPanel p={p} room={slot.cells} w={w} title={title} words={words} /> : <NetPanel p={p} room={slot.net} w={w} title={title} words={words} />}
       </div>
     </Fragment>
   );
