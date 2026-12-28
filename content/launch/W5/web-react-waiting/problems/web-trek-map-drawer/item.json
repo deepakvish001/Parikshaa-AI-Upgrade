@@ -1,0 +1,733 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-trek-map-drawer",
+  "version": 1,
+  "title": "The map drawer of a trek",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "async",
+      "performance"
+    ],
+    "patterns": [
+      "lazy-component",
+      "suspense",
+      "code-splitting"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of loading a heavy part on demand is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Data that takes time",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "As long as `trail-map.tsx` is imported at the top of your file, it always comes with the page. What do you have instead of the map before anybody has pressed the button?",
+    "React has a function that makes a component out of a promise of a file, and a component that shows something else while its inside is not ready. Think about how much of the page should stand inside it.",
+    "Your page is drawn again at every letter in the notes. Whatever makes the map must run once only, so it does not belong inside the component."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "map-file.ts",
+        "content": {
+          "$file": "start/map-file.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice-line.tsx",
+        "content": {
+          "$file": "start/practice-line.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "trail-map.tsx",
+        "content": {
+          "$file": "start/trail-map.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "trek-page.tsx",
+        "content": {
+          "$file": "start/trek-page.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "trek-page.tsx",
+      "content": {
+        "$file": "reference/trek-page.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "new-map-at-every-draw",
+      "why": "Makes the map's component inside the page component, so every letter in the notes hides the map and fetches it again.",
+      "files": [
+        {
+          "path": "trek-page.tsx",
+          "content": {
+            "$file": "wrong/new-map-at-every-draw/trek-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "whole-page-waits",
+      "why": "Puts the waiting text around the whole page, so the days and the notes vanish while the map comes.",
+      "files": [
+        {
+          "path": "trek-page.tsx",
+          "content": {
+            "$file": "wrong/whole-page-waits/trek-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fetched-with-the-page",
+      "why": "Calls the fetch when the page opens, so everybody gets the map whether they want it or not.",
+      "files": [
+        {
+          "path": "trek-page.tsx",
+          "content": {
+            "$file": "wrong/fetched-with-the-page/trek-page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fetched-at-every-opening",
+      "why": "Remembers the map inside the drawer, so closing forgets it and the next opening fetches again.",
+      "files": [
+        {
+          "path": "trek-page.tsx",
+          "content": {
+            "$file": "wrong/fetched-at-every-opening/trek-page.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "on-demand",
+      "hidden": false,
+      "title": {
+        "en": "Nothing is fetched before the button",
+        "hg": "Button se pehle kuch fetch nahi hota"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Day 1: Village to Pine Camp"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fetched"
+          },
+          "is": "Map fetched: 0",
+          "say": {
+            "en": "Nobody has asked for the map yet, but it was fetched.",
+            "hg": "Map abhi kisi ne nahi maanga, par wo fetch ho gaya."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".drawer"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the map"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".drawer .map svg"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#camp"
+          },
+          "is": "Pine Camp, 2,180 m"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fetched"
+          },
+          "is": "Map fetched: 1",
+          "say": {
+            "en": "The map should be fetched one time only.",
+            "hg": "Map ek hi baar fetch hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "only-the-drawer-waits",
+      "hidden": false,
+      "title": {
+        "en": "Only the drawer waits",
+        "hg": "Sirf drawer wait karta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "My notes"
+          },
+          "text": "Two water bottles"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the map"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the map"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          },
+          "is": "Unrolling the map…"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".drawer .map svg"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Day 1: Village to Pine Camp"
+          },
+          "say": {
+            "en": "The days should stay on the page while the map comes.",
+            "hg": "Map aane tak din page par rehne chahiye."
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "My notes"
+          },
+          "is": "Two water bottles"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Close the map"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".drawer .map svg"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          }
+        }
+      ]
+    },
+    {
+      "id": "notes-keep-the-camp",
+      "hidden": false,
+      "title": {
+        "en": "Typing notes leaves the map alone",
+        "hg": "Notes likhne se map ko kuch nahi hota"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the map"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Lake Camp"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#camp"
+          },
+          "is": "Lake Camp, 2,940 m"
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the map"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "My notes"
+          },
+          "text": "rope"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "My notes"
+          },
+          "is": "rope"
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".drawer .map svg"
+          },
+          "say": {
+            "en": "The map was there, but typing in the notes made it go away.",
+            "hg": "Map wahan tha, par notes me likhne se wo gayab ho gaya."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#camp"
+          },
+          "is": "Lake Camp, 2,940 m"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fetched"
+          },
+          "is": "Map fetched: 1",
+          "say": {
+            "en": "The map should be fetched one time only.",
+            "hg": "Map ek hi baar fetch hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "typing-while-waiting",
+      "hidden": true,
+      "title": {
+        "en": "Typing goes on while the map comes",
+        "hg": "Map aane tak likhna chalta rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the map"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the map"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          },
+          "is": "Unrolling the map…"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "My notes"
+          },
+          "text": "Warm socks"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "My notes"
+          },
+          "is": "Warm socks"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          },
+          "is": "Unrolling the map…"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fetched"
+          },
+          "is": "Map fetched: 1",
+          "say": {
+            "en": "The map should be fetched one time only.",
+            "hg": "Map ek hi baar fetch hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".drawer .map svg"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Ridge Camp"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#camp"
+          },
+          "is": "Ridge Camp, 3,410 m"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "My notes"
+          },
+          "text": " and a torch"
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "My notes"
+          },
+          "is": "Warm socks and a torch"
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#camp"
+          },
+          "is": "Ridge Camp, 3,410 m"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fetched"
+          },
+          "is": "Map fetched: 1",
+          "say": {
+            "en": "The map should be fetched one time only.",
+            "hg": "Map ek hi baar fetch hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-again",
+      "hidden": true,
+      "title": {
+        "en": "Opened again, the map is there at once",
+        "hg": "Dobara kholne par map turant wahan hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the map"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".drawer .map svg"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the map"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".drawer"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the map"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the map"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".drawer .map svg"
+          },
+          "say": {
+            "en": "The map was here already, but the second opening waits for it again.",
+            "hg": "Map pehle hi aa chuka tha, par doosri baar kholne par phir wait ho raha hai."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fetched"
+          },
+          "is": "Map fetched: 1",
+          "say": {
+            "en": "The map should be fetched one time only.",
+            "hg": "Map ek hi baar fetch hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "closed-while-waiting",
+      "hidden": true,
+      "title": {
+        "en": "Closed while the map is on its way",
+        "hg": "Map raaste me tha aur drawer band hua"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the map"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the map"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          },
+          "is": "Unrolling the map…"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Close the map"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": ".drawer"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Open the map"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".drawer [role=\"status\"]"
+          },
+          "is": "Unrolling the map…"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it through"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": ".drawer .map svg"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#fetched"
+          },
+          "is": "Map fetched: 1",
+          "say": {
+            "en": "The map should be fetched one time only.",
+            "hg": "Map ek hi baar fetch hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why must `const Map = lazy(…)` stand outside the component?",
+    "back": "Inside, every draw makes a new lazy component whose file is not there yet: the waiting text comes back and the file is loaded again. Outside, it is made once, and `Suspense` around it shows a text only until the file has come."
+  },
+  "related": [
+    "web-ward-water-timings",
+    "web-ghat-ferry-times",
+    "web-temple-donor-roll"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Trek ka map drawer",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jab tak `trail-map.tsx` tumhari file ke upar import hota hai, wo hamesha page ke saath aata hai. Button dabne se pehle map ki jagah tumhare paas kya hai?",
+        "React me ek function hai jo file ke promise se component banata hai, aur ek component hai jo andar ka hissa taiyaar hone tak kuch aur dikhata hai. Socho ki page ka kitna hissa uske andar ho.",
+        "Notes ke har letter par tumhara page phir se draw hota hai. Jo cheez map banati hai use ek hi baar chalna chahiye, isliye uski jagah component ke andar nahi hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`const Map = lazy(…)` component ke bahar kyun hona chahiye?",
+        "back": "Andar ho to har draw naya lazy component banata hai jiski file abhi aayi nahi: waiting text wapas aa jaata hai aur file phir load hoti hai. Bahar wo ek hi baar banta hai, aur uske chaaron taraf `Suspense` file aane tak hi text dikhata hai."
+      }
+    }
+  }
+}
