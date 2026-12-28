@@ -12,7 +12,7 @@ The run, for a text of `n` word numbers:
 2. Every block does $x \leftarrow x + \text{attn}(\text{norm}(x; g_1, b_1))$ and then $x \leftarrow x + \text{gelu}(\text{norm}(x; g_2, b_2)\, F_1 + c_1)\, F_2 + c_2$.
 3. The scores, called **logits**, of the last place are $\text{norm}(x_{\text{last}}; g, b)\, E^\top$. The word table is used again; there is no other output matrix.
 
-$\text{norm}(x; g, b) = g \odot (x - \text{mean}) / \sqrt{\text{var} + 10^{-5}} + b$ on each row, with the variance divided by `d`. **attn(z)** computes $z W_a + b_a$; its first `d` columns are the queries, the next `d` the keys, the last `d` the values. Each is cut in order into `heads` pieces of $k = d / \text{heads}$ columns. Every head gives $\text{softmax}(Q K^\top / \sqrt{k})\, V$, and word `i` sees only words `0..i`. The pieces are joined again, multiplied by $W_o$, and $b_o$ is added. `norm` and `gelu` are ready in the starter:
+$\text{norm}(x; g, b) = g \odot (x - \text{mean}) / \sqrt{\text{var} + 10^{-5}} + b$ on each row, with the variance divided by `d`. **attn(z)** computes $z W_a + b_a$; its first `d` columns are the queries, the next `d` the keys, the last `d` the values. Each is cut in order into `heads` pieces of $w = d / \text{heads}$ columns. Every head gives $\text{softmax}(Q K^\top / \sqrt{w})\, V$, and word `i` sees only words `0..i`. The pieces are joined again, multiplied by $W_o$, and $b_o$ is added. `norm` and `gelu` are ready in the starter:
 
 $$\text{gelu}(a) = \frac{a}{2} \left(1 + \tanh\left(\sqrt{2 / \pi}\, (a + 0.044715\, a^3)\right)\right)$$
 

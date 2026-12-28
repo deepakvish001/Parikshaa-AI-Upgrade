@@ -8,12 +8,14 @@ seed, t, n, bands, rows, L, kind = A
 P = 2147483647
 out = [str(t)]
 for _ in range(t):
-    full = kind in ("full", "twins")
+    full = kind in ("full", "twins", "wide")
     m = n if full else rng.randint(1, n)
     k = bands if full else rng.randint(1, bands)
     r = rows if full else rng.randint(1, rows)
     H = k * r
     top = P - 1 if full or kind == "big" else 12
+    if kind == "wide":
+        top = 99999
     a = [rng.randint(1, P - 1) for _ in range(H)]
     b = [rng.randint(0, P - 1) for _ in range(H)]
     if kind == "shift":

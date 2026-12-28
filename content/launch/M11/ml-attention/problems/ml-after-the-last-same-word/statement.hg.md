@@ -10,7 +10,7 @@ Ek attention layer ye khel bina kisi training ke khel sakti hai, agar uski chaar
 - block 2, `words` columns: jagah `i - 1` ke word par 1; jagah 0 ke liye ye block poora 0 hai
 - block 3, `longest` columns: jagah `i` par 1, ginti 0 se
 
-**Layer**, jahan $d$ matrix $W_Q$ ke columns ki ginti hai:
+**Layer**, jahan $d$ matrix $W_{Q}$ ke columns ki ginti hai:
 
 $$Q = X W_Q \qquad K = X W_K \qquad V = X W_V$$
 

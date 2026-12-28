@@ -10,6 +10,6 @@ $$L = -\frac{1}{n} \sum_{i} \log p_{i,\,\text{target}_i}$$
 
 To train the table we need its gradient $\partial L / \partial E$: for every number of `E`, how fast `L` grows when that one number grows and `A` stays as it is. The number is changed in the table itself, so it changes everywhere the table is used.
 
-**Write `table_gradient(E, A, ids, target)`.** `E` is a float array of shape `(V, d)`, `A` a float array of shape `(d, d)`, `ids` and `target` are whole-number arrays of shape `(n,)`. The same word may stand in them many times. Return the loss and the gradient, an array of shape `(V, d)`. Scores may be as large as some thousands. Do not change the inputs.
+**Write `table_gradient(E, A, ids, target)`.** `E` is a float array of shape `(V, d)`, `A` a float array of shape `(d, d)`, `ids` and `target` are whole-number arrays of shape `(n,)`. The same word may stand in them many times. Return the loss and the gradient, an array of shape `(V, d)`. Scores can be far larger than 1000 in size. Do not change the inputs.
 
 The program around your function reads the cases and prints the results.

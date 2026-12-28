@@ -1,9 +1,9 @@
-Aksar ye maayne nahi rakhta ki shabd kahan hai, bas ye ki wo dekhne wale shabd se kitna door hai. Isliye har attention head har doori ki range ke liye ek chhota number, yaani **bias**, seekhta hai aur use apne scores mein jodta hai. Ek range ko **box** kehte hain. Paas ki har doori ka apna box hai; door wali doriyan chaude boxes baantti hain.
+Aksar ye maayne nahi rakhta ki shabd kahan hai, bas ye ki wo dekhne wale shabd se kitna door hai. Isliye har attention head har doori ki range ke liye ek chhota number, yaani **bias**, seekhta hai aur use apne scores mein jodta hai. Ek range ko **box** kehte hain. Paas ki har doori ka apna box hai; door wali dooriyan chaude boxes baantti hain.
 
 Dekhne wale shabd (query) ki seat `q` hai, aur jise wo dekhta hai (key) uski seat `k`. Doori `r = |k - q|` hai. Har taraf `c` boxes hain, jinka number in poore numbers wale niyamon se milta hai:
 
 - agar `r < e`, to box khud `r` hai;
-- box `e + j`, jahan `j = 0, 1, 2, ...`, `e * g^j` se `e * g^(j+1) - 1` tak ki doriyan rakhta hai;
+- box `e + j`, jahan `j = 0, 1, 2, ...`, `e * g^j` se `e * g^(j+1) - 1` tak ki dooriyan rakhta hai;
 - aakhri box, `c - 1`, usse bhi door ki har doori le leta hai.
 
 Usi seat par ya **peeche** wali key (`k ≤ q`) yahi box number `b` leti hai. **Aage** wali key (`k > q`) `c + b` leti hai. Yaani boxes 0 se `2c - 1` tak hain.

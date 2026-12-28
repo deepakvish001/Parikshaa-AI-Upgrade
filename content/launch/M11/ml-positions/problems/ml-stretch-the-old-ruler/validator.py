@@ -48,6 +48,6 @@ for _ in range(t):
         for _ in range(nq + nk):
             row = line().split()
             need(len(row) == d + 1 and 0 <= int(row[0]) < N and all(-10 <= float(x) <= 10 for x in row[1:]), "a position and d numbers")
-need(total <= 60000, "the sum of B (nq + nk) d is at most 60000")
+need(total <= 120000, "the sum of B (nq + nk) d is at most 120000")
 
 need(AT == len(DATA), "extra lines at the end")

@@ -2,7 +2,7 @@ Transformer ki feed-forward layer har shabd ko chauda karti hai, numbers ko modt
 
 `x` ka shape `(n, d)` hai: `n` shabd rows mein, har ek mein `d` numbers. Koi bias nahi hai.
 
-**`gelu`** aur **`gelu_tanh`**: beech ka size $h = 4d$ hai, aur $y = g(x A)\, C$, jahan $A$ ka shape `(d, h)` aur $C$ ka `(h, d)` hai. Mod $g$ har number par alag lagta hai:
+**`gelu`** aur **`gelu_tanh`**: beech ka size $h = 4d$ hai, aur $y = g(x A) \cdot C$, jahan $A$ ka shape `(d, h)` aur $C$ ka `(h, d)` hai. Mod $g$ har number par alag lagta hai:
 
 $$\text{gelu}: \ g(z) = \frac{z}{2} \cdot \left(1 + \text{erf}\left(\frac{z}{\sqrt{2}}\right)\right)$$
 

@@ -10,7 +10,7 @@ One attention layer can play this game with no training at all, if its four matr
 - block 2, `words` columns: a 1 at the word at place `i - 1`; for place 0 this block is all 0
 - block 3, `longest` columns: a 1 at the place `i`, counted from 0
 
-**The layer**, with $d$ the number of columns of $W_Q$:
+**The layer**, with $d$ the number of columns of $W_{Q}$:
 
 $$Q = X W_Q \qquad K = X W_K \qquad V = X W_V$$
 

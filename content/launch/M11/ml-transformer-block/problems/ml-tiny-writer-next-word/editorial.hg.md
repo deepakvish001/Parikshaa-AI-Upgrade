@@ -34,7 +34,7 @@ Har shabd ke har number ko seedhe loops se aage le jao. Ye sahi hai, par 32 numb
 
 ### Optimal
 
-Shape lene wale reader se weights kholo. Phir shape `(n, d)` ki ek table `x` rakho. Attention ke liye `3d` columns ke teen hisse karo, har ek ko `(heads, n, k)` banao, baad ke shabd minus infinity se chhupao, softmax lo, heads jodo aur add karo. Feed-forward hissa bhi aise hi jodo. Ant mein sirf aakhri row saaf hoti hai aur `E` se milti hai. Negative logits par stable sort barabar shabdon ka kram rakhta hai.
+Shape lene wale reader se weights kholo. Phir shape `(n, d)` ki ek table `x` rakho. Attention ke liye `3d` columns ke teen hisse karo, har ek ko `(heads, n, d / heads)` banao, baad ke shabd minus infinity se chhupao, softmax lo, heads jodo aur add karo. Feed-forward hissa bhi aise hi jodo. Ant mein sirf aakhri row saaf hoti hai aur `E` se milti hai. Negative logits par stable sort barabar shabdon ka kram rakhta hai.
 
 ## Code likho
 

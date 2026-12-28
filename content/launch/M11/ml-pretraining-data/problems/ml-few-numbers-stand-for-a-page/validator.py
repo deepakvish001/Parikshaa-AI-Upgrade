@@ -36,8 +36,8 @@ P = 2147483647
 t = ints(1, 1, 40)[0]
 pages = total = 0
 for _ in range(t):
-    n, bands, rows = ints(3, 1, 200)
-    need(bands * rows <= 128, "bands * rows is at most 128")
+    n, bands, rows = ints(3, 1, 256)
+    need(bands * rows <= 256, "bands * rows is at most 256")
     ints(bands * rows, 1, P - 1)
     ints(bands * rows, 0, P - 1)
     pages += n
@@ -47,6 +47,6 @@ for _ in range(t):
         need(all(0 <= x < P for x in page[1:]), "a piece is from 0 to P - 1")
         total += page[0]
 need(pages <= 200, "at most 200 pages")
-need(total <= 90000, "at most 90000 pieces")
+need(total <= 150000, "at most 150000 pieces")
 
 need(AT == len(DATA), "extra lines at the end")

@@ -35,7 +35,7 @@ Let `d = 1`, mapped keys 1, 3 and values 6, 2. After speaker 1 the totals are 1 
 
 ### Brute force
 
-Working out every weight for every listener takes about 200 million dot products for 20,000 speakers, and the table would need 3.2 GB.
+Working out every weight for every listener takes about 5 billion dot products for 100,000 speakers, and the table would need 80 GB.
 
 ### Optimal
 

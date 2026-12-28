@@ -2,7 +2,7 @@ The feed-forward layer of a transformer widens each word, bends the numbers, and
 
 `x` has shape `(n, d)`: `n` words as rows, `d` numbers each. There are no biases.
 
-**`gelu`** and **`gelu_tanh`**: the middle size is $h = 4d$, and $y = g(x A)\, C$ with $A$ of shape `(d, h)` and $C$ of shape `(h, d)`. The bend $g$ works number by number:
+**`gelu`** and **`gelu_tanh`**: the middle size is $h = 4d$, and $y = g(x A) \cdot C$ with $A$ of shape `(d, h)` and $C$ of shape `(h, d)`. The bend $g$ works number by number:
 
 $$\text{gelu}: \ g(z) = \frac{z}{2} \cdot \left(1 + \text{erf}\left(\frac{z}{\sqrt{2}}\right)\right)$$
 

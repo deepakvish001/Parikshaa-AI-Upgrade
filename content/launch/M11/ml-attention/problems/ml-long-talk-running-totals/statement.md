@@ -1,4 +1,4 @@
-A class discussion goes on all day. Every new speaker first listens to everyone who has spoken so far, so with 20,000 speakers a full table of weights would need 3.2 GB. This class weighs its speakers in a way that makes such a table unnecessary.
+A class discussion goes on all day. Every new speaker first listens to everyone who has spoken so far, so with 100,000 speakers a full table of weights would need 80 GB. This class weighs its speakers in a way that makes such a table unnecessary.
 
 Speaker `i` has a query $q_i$ and a key $k_i$ of `d` numbers each, and a value $v_i$ of `m` numbers. The raw weights do not come from `exp`. They come from a **feature map** $\phi$, a function used on every number of a list alone, whose result is always above 0:
 

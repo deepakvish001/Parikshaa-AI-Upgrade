@@ -35,7 +35,7 @@ def ints(count=None, lo=None, hi=None):
 t = ints(1, 1, 40)[0]
 total = 0
 for _ in range(t):
-    n, d, m = ints(3, 1, 20000)
+    n, d, m = ints(3, 1, 100000)
     need(d <= 8 and m <= 8, "d and m are at most 8")
     total += n * (2 * d + m)
     s = ints(n, 0, 1)
@@ -44,6 +44,6 @@ for _ in range(t):
         for _ in range(n):
             row = line().split()
             need(len(row) == wide and all(abs(float(x)) <= top for x in row), "a row has the wrong length or a number too large")
-need(total <= 120000, "the sum of n(2d + m) is at most 120000")
+need(total <= 350000, "the sum of n(2d + m) is at most 350000")
 
 need(AT == len(DATA), "extra lines at the end")

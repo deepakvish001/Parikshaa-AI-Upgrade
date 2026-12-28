@@ -33,7 +33,7 @@ Playing the game directly is easy with a loop, but the task allows only four mat
 
 ### Optimal
 
-Let the query hold its own word times a big number and one extra 1. Let the key hold its previous word and, in the extra column, a bonus of `step` times its place. The score is then the match plus the bonus. With `step` 6 times $\sqrt{d}$, each earlier match is about 400 times lighter than the next, so all of them together stay far below the winner. With the match worth `longest` steps, no place without a match can win. With no match the latest place, my own, wins. The value carries the place's own word, and $W_O$ passes it on.
+Let the query hold its own word times a big number and one extra 1. Let the key hold its previous word and, in the extra column, a bonus of `step` times its place. The score is then the match plus the bonus. With `step` 6 times $\sqrt{d}$, each earlier match is about 400 times lighter than the next, so all of them together stay far below the winner. With the match worth `longest` steps, no place without a match can win. With no match the latest place, my own, wins. The value carries the place's own word, and $W_{O}$ passes it on.
 
 ## Writing The Solution
 

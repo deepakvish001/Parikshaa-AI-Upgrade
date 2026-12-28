@@ -23,17 +23,21 @@ Dono hisson ka factor aur power ek hi hai, isliye size aur tokens barabar hone c
 
 ### Example 1: alag alag powers
 
-A = 4, α = 1, B = 1, β = 0.5 aur C = 6 · 16 = 96 lo. Tab N^1.5 = (4 / 0.5) · 16^0.5 = 32, yaani N = 32^(2/3), lagbhag 10.08, aur D lagbhag 1.587. Size ka hissa 0.397 hai aur data ka 0.794: barabar nahi, ek doosre ka dugna hai, theek waise jaise β, α ka aadha hai.
+$A = 4$, $\alpha = 1$, $B = 1$, $\beta = 0.5$ aur $C = 6 \cdot 16 = 96$ lo. Tab $N^{1.5} = (4 / 0.5) \cdot 16^{0.5} = 32$, yaani $N = 32^{2/3}$, lagbhag 10.08, aur $D$ lagbhag 1.587. Size ka hissa 0.397 hai aur data ka 0.794: barabar nahi, ek doosre ka dugna hai, theek waise jaise $\beta$, $\alpha$ ka aadha hai.
 
 **Kyun ye example?** Ye dikhata hai ki best jagah par loss ke do hisse barabar nahi hote; unki slopes hoti hain.
 
 ### Brute force
 
-log N par slope ke sign se search karo, har budget ke liye 200 baar aadha karke. Kaam karta hai, par jawab budget par kaise depend karta hai ye chhup jaata hai.
+$\log N$ par slope ke sign se search karo, har budget ke liye 200 baar aadha karke. Kaam karta hai, par jawab budget par kaise depend karta hai ye chhup jaata hai.
 
 ### Optimal
 
-D = C / (6N) rakhne par loss E + A·N^(−α) + B·(6/C)^β·N^β hai. Slope zero tab hoti hai jab α·A·N^(−α) = β·B·(6/C)^β·N^β, yaani N^(α+β) = (αA / βB)·(C/6)^β. log N mein loss do convex curves ka jod hai, isliye yahi ek minimum hai. Budget C^(β/(α+β)) ban kar aata hai, jisse `grow` turant milta hai. Baaki sizes ke liye C / (6M) ko niyam mein wapas rakho.
+$D = C / (6N)$ rakhne par loss $E + A N^{-\alpha} + B (6/C)^{\beta} N^{\beta}$ hai. Slope zero tab hoti hai jab $\alpha A N^{-\alpha} = \beta B (6/C)^{\beta} N^{\beta}$, yaani
+
+$$N^{\alpha + \beta} = \frac{\alpha A}{\beta B} \cdot \left( \frac{C}{6} \right)^{\beta}$$
+
+$\log N$ mein loss do convex curves ka jod hai, isliye yahi ek minimum hai. Budget $C^{\beta / (\alpha + \beta)}$ ban kar aata hai, jisse `grow` turant milta hai. Baaki sizes ke liye $C / (6M)$ ko niyam mein wapas rakho.
 
 ## Code likho
 
@@ -45,6 +49,6 @@ Input padho, `split_budget` ko call karo, aur jo wo lautaye use print karo.
 
 Time complexity O(m) hai aur extra space O(m) hai.
 
-Aam galti: Dono hisson ko barabar kar dena. Ye sirf tab sahi hai jab α = β.
+Aam galti: Dono hisson ko barabar kar dena. Ye sirf tab sahi hai jab $\alpha = \beta$.
 
 **Best baantwaare par aakhri flop dono taraf barabar madad karta hai.**

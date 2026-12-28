@@ -33,7 +33,7 @@ Khel ko loop se seedha khelna aasaan hai, par yahan sirf chaar matrices aur ek t
 
 ### Optimal
 
-Query mein apna word ek bade number ke saath rakho aur ek extra 1. Key mein apna pichhla word rakho aur extra column mein `step` guna jagah ka bonus. Tab score match plus bonus hai. `step` agar $\sqrt{d}$ ka 6 guna ho to har pichhla match agle se kareeb 400 guna halka hai, isliye sab milkar bhi jeetne wale se bahut neeche rehte hain. Match ki keemat `longest` steps ho to bina match wali koi jagah nahi jeet sakti. Match na ho to sabse baad wali jagah, yaani meri apni, jeetti hai. Value us jagah ka apna word le jaati hai, aur $W_O$ use aage de deta hai.
+Query mein apna word ek bade number ke saath rakho aur ek extra 1. Key mein apna pichhla word rakho aur extra column mein `step` guna jagah ka bonus. Tab score match plus bonus hai. `step` agar $\sqrt{d}$ ka 6 guna ho to har pichhla match agle se kareeb 400 guna halka hai, isliye sab milkar bhi jeetne wale se bahut neeche rehte hain. Match ki keemat `longest` steps ho to bina match wali koi jagah nahi jeet sakti. Match na ho to sabse baad wali jagah, yaani meri apni, jeetti hai. Value us jagah ka apna word le jaati hai, aur $W_{O}$ use aage de deta hai.
 
 ## Code likho
 

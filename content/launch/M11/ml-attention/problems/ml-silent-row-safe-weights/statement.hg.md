@@ -6,7 +6,7 @@ $$W_{ij} = \frac{\exp(s_{ij})}{\sum_{r\ \text{kept}} \exp(s_{ir})} \qquad L_i = 
 
 `log` natural logarithm hai. Function ko ye sab jhelna hai:
 
-- **Kept** score `-1e300` aur `1e300` ke beech ka finite number hai. Sahi weights aur sahi $L_i$ hamesha aam finite numbers hote hain, tab bhi jab $\exp(s_{ij})$ nahi hota.
+- **Kept** score `-1e300` aur `1e300` ke beech ka finite number hai. Inke liye sahi weights aur sahi $L_{i}$ hamesha aam finite numbers hote hain.
 - **Chhupa** score kuch bhi ho sakta hai, `nan`, `inf` ya `-inf` bhi. Usse koi jawab nahi badalna chahiye, aur uska weight theek 0 hai.
 - Jis row mein ek bhi kept jagah nahi, wo **silent** hai: uske saare weights 0 hain aur $L_i$ `-inf` hai, yaani khaali sum ka log.
 

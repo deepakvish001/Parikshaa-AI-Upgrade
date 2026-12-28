@@ -20,4 +20,4 @@ Query `i` ka key `j` ke saath score dono ghume hue vectors ka dot product hai, $
 1. `factors`, shape `(B, d/2)`: har text ke $f_j$;
 2. `change`, shape `(B, nq)`: har query ke liye saari `nk` keys mein nayi speeds wale score aur purani speeds wale score ka sabse bada **absolute** farq.
 
-Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur dono arrays print karta hai.
+Ek batch mein query aur key ke laakhon pairs ho sakte hain, isliye pairs par Python loop bahut slow hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur dono arrays print karta hai.

@@ -34,7 +34,7 @@ Follow every number of every word with plain loops. It is right, but a model wit
 
 ### Optimal
 
-Unpack with a reader that takes a shape. Then keep one table `x` of shape `(n, d)`. For attention, cut the `3d` columns in three, bring each to `(heads, n, k)`, hide later words with minus infinity, take the softmax, join the heads and add. Add the feed-forward part in the same way. At the end only the last row is cleaned and compared with `E`. A stable sort on the negative logits keeps equal words in order.
+Unpack with a reader that takes a shape. Then keep one table `x` of shape `(n, d)`. For attention, cut the `3d` columns in three, bring each to `(heads, n, d / heads)`, hide later words with minus infinity, take the softmax, join the heads and add. Add the feed-forward part in the same way. At the end only the last row is cleaned and compared with `E`. A stable sort on the negative logits keeps equal words in order.
 
 ## Writing The Solution
 

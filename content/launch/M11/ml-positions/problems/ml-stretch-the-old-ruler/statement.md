@@ -20,4 +20,4 @@ The score of query `i` with key `j` is the dot product of the two turned vectors
 1. `factors`, shape `(B, d/2)`: the $f_j$ of every text;
 2. `change`, shape `(B, nq)`: for each query the largest **absolute** difference, over all `nk` keys, between the score with the new speeds and the score with the old speeds.
 
-Do not change the inputs. The program around your function reads the cases and prints both arrays.
+A batch can hold millions of pairs of a query and a key, so a Python loop over the pairs is too slow. Do not change the inputs. The program around your function reads the cases and prints both arrays.

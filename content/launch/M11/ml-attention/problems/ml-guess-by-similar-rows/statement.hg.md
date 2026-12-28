@@ -14,6 +14,6 @@ Notebook ke baare mein teen baatein:
 
 **`guess(rows, labels, classes, new_rows)` likho.** `rows` shape `(n, d)` ka float array hai, `labels` shape `(n,)` ka integer array jisme `0` se `classes - 1` tak values hain, aur `new_rows` shape `(m, d)` ka float array. `m` poore numbers return karo, yaani andaza lagayi classes. Inputs ko mat badalna.
 
-Columns ko taiyaar karna aur `T` chunna aapke haath mein hai. **Bar:** har test mein kam se kam 85 percent andaze sahi hone chahiye. Nayi rows ki sahi classes input mein nahi hain.
+Columns ko taiyaar karna aur `T` chunna tumhare haath mein hai. **Bar:** har test mein kam se kam 85 percent andaze sahi hone chahiye. Nayi rows ki sahi classes input mein nahi hain.
 
 Function ke aas paas ka program notebook padhta hai aur andaze print karta hai.

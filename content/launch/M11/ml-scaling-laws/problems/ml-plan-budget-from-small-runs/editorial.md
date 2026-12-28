@@ -38,17 +38,17 @@ The four pilots sit exactly on E = 2, A = 100, B = 200. Of the plans, the first 
 
 ### Example 1: two plans of one budget
 
-Law 2 + 100/√N + 200/√D, flops 6e12. Plan (5e5, 2e6) predicts 2 + 0.141 + 0.141 = 2.283 and plan (1e6, 1e6) predicts 2.3. With 4e6 readable tokens the first wins; with 1e6 only the second is allowed.
+Law $2 + 100 / \sqrt{N} + 200 / \sqrt{D}$, flops 6e12. Plan (5e5, 2e6) predicts 2 + 0.141 + 0.141 = 2.283 and plan (1e6, 1e6) predicts 2.3. With 4e6 readable tokens the first wins; with 1e6 only the second is allowed.
 
 **Why this example?** It shows the data limit taking away the plan the law likes best.
 
 ### Brute force
 
-Normal equations on 3 columns, solved by hand, then a loop over the plans. It costs O(k + p) too, but a Python loop over 100,000 plans is slow and the normal equations lose digits when the columns have very different sizes.
+Normal equations on 3 columns, solved by hand, then a loop over the plans. It costs O(k + p) too, and it passes here, but the normal equations lose digits when the columns have very different sizes.
 
 ### Optimal
 
-Make the columns 1, N^-α and D^-β and call least squares; the fitted values give the error. Make the same columns for the plans and multiply once. Build the three limits as boolean arrays, join them with and, put infinity where a plan is not allowed, and take the first index of the smallest value.
+Make the columns 1, $N^{-\alpha}$ and $D^{-\beta}$ and call least squares; the fitted values give the error. Make the same columns for the plans and multiply once. Build the three limits as boolean arrays, join them with and, put infinity where a plan is not allowed, and take the first index of the smallest value.
 
 ## Writing The Solution
 

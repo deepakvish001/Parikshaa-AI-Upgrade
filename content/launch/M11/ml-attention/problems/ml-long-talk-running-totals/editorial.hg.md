@@ -35,7 +35,7 @@ Maano `d = 1`, mapped keys 1, 3 aur values 6, 2. Speaker 1 ke baad totals 1 aur 
 
 ### Brute force
 
-Har listener ke liye har weight nikalne mein 20,000 speakers par kareeb 200 million dot products lagte hain, aur table 3.2 GB maangti hai.
+Har listener ke liye har weight nikalne mein 100,000 speakers par kareeb 5 billion dot products lagte hain, aur table 80 GB maangti hai.
 
 ### Optimal
 

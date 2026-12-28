@@ -1,4 +1,4 @@
-Class ki ek charcha din bhar chalti hai. Har naya speaker pehle un sabko sunta hai jo ab tak bol chuke hain, isliye 20,000 speakers par weights ki poori table 3.2 GB maangegi. Ye class apne speakers ko aise tolti hai ki aisi table ki zaroorat hi nahi padti.
+Class ki ek charcha din bhar chalti hai. Har naya speaker pehle un sabko sunta hai jo ab tak bol chuke hain, isliye 100,000 speakers par weights ki poori table 80 GB maangegi. Ye class apne speakers ko aise tolti hai ki aisi table ki zaroorat hi nahi padti.
 
 Speaker `i` ke paas ek query $q_i$ aur ek key $k_i$ hai, dono mein `d` numbers, aur ek value $v_i$ jisme `m` numbers hain. Kachche weights `exp` se nahi aate. Wo ek **feature map** $\phi$ se aate hain, yaani aisa function jo list ke har number par alag se lagta hai aur jiska result hamesha 0 se bada hota hai:
 
