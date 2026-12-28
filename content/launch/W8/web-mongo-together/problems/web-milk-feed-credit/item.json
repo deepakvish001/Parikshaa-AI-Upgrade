@@ -1,0 +1,915 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-feed-credit",
+  "version": 1,
+  "title": "Credit from one member to another",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "transactions"
+    ],
+    "patterns": [
+      "with-transaction"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Two at once, and transactions",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Suppose the work stops after the first write. What is in the books then?",
+    "Two accounts and an entry must change together or not at all. The driver can run a function as one transaction for you.",
+    "Give the session to every read and every write inside, check both accounts there too, and throw the `Refused` from inside: an error takes everything back."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "accounts": [
+        {
+          "_id": 14,
+          "paise": 50000
+        },
+        {
+          "_id": 21,
+          "paise": 2000
+        },
+        {
+          "_id": 27,
+          "paise": 0
+        },
+        {
+          "_id": 33,
+          "paise": 120000
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "transfers.js",
+        "content": {
+          "$file": "start/transfers.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "refused.js",
+        "content": {
+          "$file": "start/refused.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "db.js",
+        "content": {
+          "$file": "start/db.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "transfers.js",
+      "content": {
+        "$file": "reference/transfers.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "debit-first",
+      "why": "Has no transaction: the credit is taken before it is known whether the other account exists.",
+      "files": [
+        {
+          "path": "transfers.js",
+          "content": {
+            "$file": "wrong/debit-first/transfers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "entry-outside",
+      "why": "Writes the entry without the session, so it stays when the transaction is taken back and run again.",
+      "files": [
+        {
+          "path": "transfers.js",
+          "content": {
+            "$file": "wrong/entry-outside/transfers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looked-before",
+      "why": "Reads the balance before the transaction, so transfers at the same moment all see enough.",
+      "files": [
+        {
+          "path": "transfers.js",
+          "content": {
+            "$file": "wrong/looked-before/transfers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves-quietly",
+      "why": "Returns from the transaction when the transfer must not happen, in place of throwing: what was written is committed.",
+      "files": [
+        {
+          "path": "transfers.js",
+          "content": {
+            "$file": "wrong/leaves-quietly/transfers.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-transfer",
+      "hidden": false,
+      "title": {
+        "en": "One transfer, as in the example",
+        "hg": "Ek transfer, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 14,
+            "to": 21,
+            "paise": 15000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "from": {
+              "_id": 14,
+              "paise": 35000
+            },
+            "to": {
+              "_id": 21,
+              "paise": 17000
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/accounts"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": 14,
+              "paise": 35000
+            },
+            {
+              "_id": 21,
+              "paise": 17000
+            },
+            {
+              "_id": 27,
+              "paise": 0
+            },
+            {
+              "_id": 33,
+              "paise": 120000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 14,
+              "to": 21,
+              "paise": 15000
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "not-enough",
+      "hidden": false,
+      "title": {
+        "en": "One paisa too many, then everything",
+        "hg": "Ek paisa zyada, phir sab kuch"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 21,
+            "to": 14,
+            "paise": 2001
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "not enough credit"
+        },
+        {
+          "do": "request",
+          "path": "/accounts"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": 14,
+              "paise": 50000
+            },
+            {
+              "_id": 21,
+              "paise": 2000
+            },
+            {
+              "_id": 27,
+              "paise": 0
+            },
+            {
+              "_id": 33,
+              "paise": 120000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 21,
+            "to": 14,
+            "paise": 2000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "from": {
+              "_id": 21,
+              "paise": 0
+            },
+            "to": {
+              "_id": 14,
+              "paise": 52000
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 21,
+              "to": 14,
+              "paise": 2000
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "no-such-account",
+      "hidden": false,
+      "title": {
+        "en": "An account that does not exist, on either side",
+        "hg": "Jo account hai hi nahi, dono taraf se"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 14,
+            "to": 99,
+            "paise": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "is": "no such account"
+        },
+        {
+          "do": "request",
+          "path": "/accounts"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": 14,
+              "paise": 50000
+            },
+            {
+              "_id": 21,
+              "paise": 2000
+            },
+            {
+              "_id": 27,
+              "paise": 0
+            },
+            {
+              "_id": 33,
+              "paise": 120000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 99,
+            "to": 14,
+            "paise": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 27,
+            "to": 99,
+            "paise": 5000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/accounts"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": 14,
+              "paise": 50000
+            },
+            {
+              "_id": 21,
+              "paise": 2000
+            },
+            {
+              "_id": 27,
+              "paise": 0
+            },
+            {
+              "_id": 33,
+              "paise": 120000
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "five-from-one",
+      "hidden": false,
+      "title": {
+        "en": "Five transfers from one member at the same moment, credit for two",
+        "hg": "Ek hi member se ek pal me paanch transfers, credit do ka"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 14,
+                "to": 21,
+                "paise": 20000
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 14,
+                "to": 27,
+                "paise": 20000
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 14,
+                "to": 33,
+                "paise": 20000
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 14,
+                "to": 21,
+                "paise": 20000
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 14,
+                "to": 27,
+                "paise": 20000
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 2
+        },
+        {
+          "expect": "status",
+          "is": 409,
+          "times": 3
+        },
+        {
+          "do": "request",
+          "path": "/accounts"
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "_id": 14,
+            "paise": 10000
+          }
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "many-to-one",
+      "hidden": true,
+      "title": {
+        "en": "Many members give to one at the same moment",
+        "hg": "Ek hi pal me bahut saare members ek ko dete hain"
+      },
+      "seed": {
+        "accounts": [
+          {
+            "_id": 1,
+            "paise": 1100
+          },
+          {
+            "_id": 2,
+            "paise": 1300
+          },
+          {
+            "_id": 3,
+            "paise": 1500
+          },
+          {
+            "_id": 4,
+            "paise": 1700
+          },
+          {
+            "_id": 5,
+            "paise": 7
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 1,
+                "to": 5,
+                "paise": 1100
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 2,
+                "to": 5,
+                "paise": 1200
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 3,
+                "to": 5,
+                "paise": 1300
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 4,
+                "to": 5,
+                "paise": 1400
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 4,
+                "to": 6,
+                "paise": 1
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 0
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 1
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 2
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "of": 3
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "of": 4
+        },
+        {
+          "do": "request",
+          "path": "/accounts"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": 1,
+              "paise": 0
+            },
+            {
+              "_id": 2,
+              "paise": 100
+            },
+            {
+              "_id": 3,
+              "paise": 200
+            },
+            {
+              "_id": 4,
+              "paise": 300
+            },
+            {
+              "_id": 5,
+              "paise": 5007
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 1,
+              "to": 5,
+              "paise": 1100
+            },
+            {
+              "from": 2,
+              "to": 5,
+              "paise": 1200
+            },
+            {
+              "from": 3,
+              "to": 5,
+              "paise": 1300
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "paise": 1400
+            }
+          ],
+          "anyOrder": true
+        }
+      ]
+    },
+    {
+      "id": "both-ways",
+      "hidden": true,
+      "title": {
+        "en": "Credit goes both ways and round in a ring at the same moment",
+        "hg": "Ek hi pal me credit dono taraf aur ghere me"
+      },
+      "seed": {
+        "accounts": [
+          {
+            "_id": 7,
+            "paise": 1000
+          },
+          {
+            "_id": 8,
+            "paise": 1000
+          },
+          {
+            "_id": 9,
+            "paise": 1000
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 7,
+                "to": 8,
+                "paise": 300
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 8,
+                "to": 7,
+                "paise": 500
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 8,
+                "to": 9,
+                "paise": 250
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/transfers",
+              "json": {
+                "from": 9,
+                "to": 7,
+                "paise": 125
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/accounts"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": 7,
+              "paise": 1325
+            },
+            {
+              "_id": 8,
+              "paise": 550
+            },
+            {
+              "_id": 9,
+              "paise": 1125
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/entries"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "from": 7,
+              "to": 8,
+              "paise": 300
+            },
+            {
+              "from": 8,
+              "to": 7,
+              "paise": 500
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "paise": 250
+            },
+            {
+              "from": 9,
+              "to": 7,
+              "paise": 125
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/transfers",
+          "json": {
+            "from": 9,
+            "to": 8,
+            "paise": 1126
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/accounts"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "_id": 7,
+              "paise": 1325
+            },
+            {
+              "_id": 8,
+              "paise": 550
+            },
+            {
+              "_id": 9,
+              "paise": 1125
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What happens to a write inside `withTransaction` that was not given the `session`?",
+    "back": "It does not belong to the transaction. It counts at once, stays when the transaction is taken back, and is written again when the function runs again."
+  },
+  "related": [
+    "web-milk-chilling-tank",
+    "web-milk-blended-tank"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek member se doosre ko credit",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Maan lo kaam pehle write ke baad ruk jaaye. Tab khaate me kya hai?",
+        "Do accounts aur ek entry ko ek saath badalna hai ya bilkul nahi. Driver aapke function ko ek transaction ki tarah chala sakta hai.",
+        "Andar ke har read aur har write ko session do, dono accounts ki jaanch bhi wahin karo, aur `Refused` andar se hi throw karo: error sab kuch wapas le leta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`withTransaction` ke andar jis write ko `session` nahi diya, uska kya hota hai?",
+        "back": "Wo transaction ka hissa nahi hai. Wo turant gina jaata hai, transaction wapas liya jaaye to bhi rehta hai, aur function dobara chale to dobara likha jaata hai."
+      }
+    }
+  }
+}
