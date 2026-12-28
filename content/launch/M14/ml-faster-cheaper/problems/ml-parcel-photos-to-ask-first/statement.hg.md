@@ -9,6 +9,6 @@ Photos ko **line** mein lagao: sabse chhota margin pehle, aur margin barabar ho 
 
 **`photos_to_ask(chances, places, b, d)` likho.** `chances` shape `(n, c)` ka integer array hai aur `places` shape `(n, k)` ka integer array. `b` photos ke index **usi kram mein** return karo jismein wo li gayin, aur ye bhi ki unmein se kitni pehle chakkar se aayin. Inputs ko mat badalna.
 
-20000 photos ho sakti hain aur `b` 700 tak ho sakta hai. Tab har photo aur ab tak li gayi har photo par plain Python loop bahut dheema hai.
+20000 photos ho sakti hain aur `b` 1200 tak ho sakta hai. Tab har photo aur ab tak li gayi har photo par plain Python loop bahut dheema hai.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

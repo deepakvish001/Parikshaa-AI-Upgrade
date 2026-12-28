@@ -9,6 +9,6 @@ Put the photos in **line**: smallest margin first, and with equal margins the sm
 
 **Write `photos_to_ask(chances, places, b, d)`.** `chances` is an integer array of shape `(n, c)` and `places` an integer array of shape `(n, k)`. Return the indices of the `b` photos **in the order they were taken**, and how many of them came from the first walk. Do not change the inputs.
 
-There can be 20000 photos and `b` can be 700. Then a plain Python loop over every photo and every photo taken so far is too slow.
+There can be 20000 photos and `b` can be 1200. Then a plain Python loop over every photo and every photo taken so far is too slow.
 
 The program around your function reads the cases and prints the results.

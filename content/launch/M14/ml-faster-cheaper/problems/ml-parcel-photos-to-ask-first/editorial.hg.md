@@ -32,7 +32,7 @@ Jagah 0, 1 aur 6, margin 10, 20 aur 30, `b` = 2, `d` = 4. 0 wali photo lo. 1 wal
 
 ### Brute force
 
-Line ki har photo ke liye li gayi photos aur unke coordinates par loop chalao. 20,000 photos, 700 li gayi aur 6 coordinates par ye plain Python mein 84 million steps hain.
+Line ki har photo ke liye li gayi photos aur unke coordinates par loop chalao. 20,000 photos, 1200 li gayi aur 6 coordinates par ye plain Python mein 144 million steps hain.
 
 ### Optimal
 
