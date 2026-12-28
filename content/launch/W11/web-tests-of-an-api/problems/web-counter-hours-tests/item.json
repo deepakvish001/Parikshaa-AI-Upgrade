@@ -1,0 +1,349 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-counter-hours-tests",
+  "version": 1,
+  "title": "Tests for the counter's hours",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "testing",
+      "express",
+      "dates"
+    ],
+    "patterns": [
+      "steady-tests"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, counter, machines, planted bugs, checks and editorial; the common causes of tests that sometimes fail are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tests of an API",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Go through the given tests and ask of each: what does it take from the machine, and what from the test before it? Then ask: which rule of the table could I break without making it red?",
+    "The test can choose the time itself: `mock.timers` can take over `Date` alone. Write each time with `+05:30`, so that it means the same moment in every zone. For the hours, one second on each side of 10:00 and of 18:00 says the most.",
+    "Do not guess how long the board needs. Look, and if it is not right yet, look again a moment later, up to a limit. Bring the rows into an order of your own before you compare, and measure the limit with a clock that the test has not taken over."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "counter-test.js",
+    "start": "node counter-test.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "counter-test.js",
+        "content": {
+          "$file": "start/counter-test.js"
+        }
+      },
+      {
+        "path": "counter.js",
+        "content": {
+          "$file": "start/counter.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "machine.js",
+        "content": {
+          "$file": "start/machine.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "counter-test.js",
+      "content": {
+        "$file": "reference/counter-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "sleeps-a-little",
+      "why": "Waits a fixed 100 ms for the board, which is enough on a quick machine only.",
+      "files": [
+        {
+          "path": "counter-test.js",
+          "content": {
+            "$file": "wrong/sleeps-a-little/counter-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "time-of-the-machine",
+      "why": "Writes the times without a zone, so on a machine in another zone they are other moments.",
+      "files": [
+        {
+          "path": "counter-test.js",
+          "content": {
+            "$file": "wrong/time-of-the-machine/counter-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "board-in-order",
+      "why": "Compares the board in the order in which the tokens were given, which nobody promised.",
+      "files": [
+        {
+          "path": "counter-test.js",
+          "content": {
+            "$file": "wrong/board-in-order/counter-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "middle-of-the-day",
+      "why": "Tries morning, noon and night, and never the moments when the counter opens and closes.",
+      "files": [
+        {
+          "path": "counter-test.js",
+          "content": {
+            "$file": "wrong/middle-of-the-day/counter-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "wednesday",
+      "hidden": false,
+      "title": {
+        "en": "Green on the machine you see",
+        "hg": "Jo machine dikhti hai us par green"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red, but this `counter.js` keeps every rule.",
+            "hg": "Tumhare tests red hain, par ye `counter.js` har rule maanta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunday-night",
+      "hidden": false,
+      "title": {
+        "en": "Green on a slow machine on Sunday night",
+        "hg": "Sunday ki raat ek dheemi machine par bhi green"
+      },
+      "files": {
+        "machine.js": "// The machine that the tests run on: its zone, its clock and its speed.\nprocess.env.TZ = \"Asia/Kolkata\";\nconst STARTED = new Date(\"2026-08-16T23:40:00+05:30\");\nconst PRINTER_MS = 300;\n\nconst RealDate = Date;\nconst ahead = STARTED - RealDate.now();\n\nglobalThis.Date = class Date extends RealDate {\n  constructor(...args) {\n    super(...(args.length === 0 ? [RealDate.now() + ahead] : args));\n  }\n\n  static now() {\n    return RealDate.now() + ahead;\n  }\n};\n\nexport const printerIsDone = () => new Promise((done) => setTimeout(done, PRINTER_MS));\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "The code is the same, only the machine is another one: it is Sunday, 23:40, and the board needs 300 ms. Which test counts on the hour, or on a quick board?",
+            "hg": "Code wahi hai, sirf machine doosri hai: Sunday hai, 23:40 baje hain, aur board ko 300 ms lagte hain. Kaunsa test waqt par, ya tez board par bharosa karta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-closing",
+      "hidden": false,
+      "title": {
+        "en": "Red when the counter is still open at 18:00",
+        "hg": "Red, jab counter 18:00 baje bhi khula ho"
+      },
+      "files": {
+        "counter.js": "import express from \"express\";\nimport { printerIsDone } from \"./machine.js\";\n\nconst INDIA = 5.5 * 60 * 60 * 1000;\n\nfunction isOpen() {\n  // Shifted by 5:30 hours, the UTC parts of the date are those of India.\n  const india = new Date(Date.now() + INDIA);\n  const hour = india.getUTCHours();\n  const sunday = india.getUTCDay() === 0;\n  return !sunday && hour >= 10 && hour <= 18;\n}\n\nexport function createApp() {\n  let last = 0;\n  let board = [];\n\n  async function putOnBoard(row) {\n    await printerIsDone();\n    board = [...board, row];\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/counter\", (req, res) => {\n    res.json({ open: isOpen() });\n  });\n\n  app.post(\"/tokens\", (req, res) => {\n    if (!isOpen()) return res.status(409).json({ error: \"the counter is closed\" });\n    last += 1;\n    putOnBoard({ token: last, name: req.body.name });\n    res.status(201).json({ token: last });\n  });\n\n  app.get(\"/board\", (req, res) => {\n    res.json(board);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green, though this counter closes an hour late.",
+            "hg": "Tumhare tests green rahe, jabki ye counter ek ghanta der se band hota hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "far-away",
+      "hidden": true,
+      "title": {
+        "en": "Green on right code written in another way, on a machine far away",
+        "hg": "Alag tarike se likhe sahi code par bhi green, door ki machine par"
+      },
+      "files": {
+        "counter.js": "import express from \"express\";\nimport { printerIsDone } from \"./machine.js\";\n\nconst clock = new Intl.DateTimeFormat(\"en-GB\", {\n  timeZone: \"Asia/Kolkata\",\n  weekday: \"short\",\n  hour: \"2-digit\",\n  hourCycle: \"h23\",\n});\n\nfunction hoursNow() {\n  const parts = Object.fromEntries(clock.formatToParts(Date.now()).map(({ type, value }) => [type, value]));\n  return parts.weekday !== \"Sun\" && parts.hour >= \"10\" && parts.hour <= \"17\";\n}\n\nclass Counter {\n  given = 0;\n  rows = new Map();\n\n  next(name) {\n    this.given += 1;\n    const token = this.given;\n    printerIsDone().then(() => this.rows.set(token, { name, token, town: \"Shimla\" }));\n    return token;\n  }\n}\n\nexport function createApp() {\n  const counter = new Counter();\n  const app = express();\n\n  app.get(\"/board\", (req, res) => res.send([...counter.rows.values()].sort((a, b) => b.token - a.token)));\n  app.get(\"/counter\", (req, res) => res.send({ town: \"Shimla\", open: hoursNow() }));\n\n  app.post(\"/tokens\", express.json(), ({ body }, res) => {\n    if (hoursNow()) res.status(201).send({ token: counter.next(body.name), name: body.name });\n    else res.status(409).send({ message: \"please come at ten\" });\n  });\n\n  return app;\n}\n",
+        "machine.js": "// The machine that the tests run on: its zone, its clock and its speed.\nprocess.env.TZ = \"America/New_York\";\nconst STARTED = new Date(\"2026-12-31T23:59:59+05:30\");\nconst PRINTER_MS = 120;\n\nconst RealDate = Date;\nconst ahead = STARTED - RealDate.now();\n\nglobalThis.Date = class Date extends RealDate {\n  constructor(...args) {\n    super(...(args.length === 0 ? [RealDate.now() + ahead] : args));\n  }\n\n  static now() {\n    return RealDate.now() + ahead;\n  }\n};\n\nexport const printerIsDone = () => new Promise((done) => setTimeout(done, PRINTER_MS));\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on code that keeps every rule. The machine stands in New York, it is New Year's Eve, and the board has another order. Which test counts on such a detail?",
+            "hg": "Jo code har rule maanta hai, us par tumhare tests red hain. Machine New York me hai, saal ki aakhri raat hai, aur board ka order alag hai. Kaunsa test aisi baat par bharosa karta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "counter.js": "import express from \"express\";\nimport { printerIsDone } from \"./machine.js\";\n\nconst INDIA = 5.5 * 60 * 60 * 1000;\n\nfunction isOpen() {\n  // Shifted by 5:30 hours, the UTC parts of the date are those of India.\n  const india = new Date(Date.now() + INDIA);\n  const hour = india.getUTCHours();\n  return hour >= 10 && hour < 18;\n}\n\nexport function createApp() {\n  let last = 0;\n  let board = [];\n\n  async function putOnBoard(row) {\n    await printerIsDone();\n    board = [...board, row];\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/counter\", (req, res) => {\n    res.json({ open: isOpen() });\n  });\n\n  app.post(\"/tokens\", (req, res) => {\n    if (!isOpen()) return res.status(409).json({ error: \"the counter is closed\" });\n    last += 1;\n    putOnBoard({ token: last, name: req.body.name });\n    res.status(201).json({ token: last });\n  });\n\n  app.get(\"/board\", (req, res) => {\n    res.json(board);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the days.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Dinon ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "counter.js": "import express from \"express\";\nimport { printerIsDone } from \"./machine.js\";\n\nconst INDIA = 5.5 * 60 * 60 * 1000;\n\nfunction isOpen() {\n  // Shifted by 5:30 hours, the UTC parts of the date are those of India.\n  const india = new Date(Date.now() + INDIA);\n  const hour = india.getUTCHours();\n  const sunday = india.getUTCDay() === 0;\n  return !sunday && hour >= 10 && hour < 18;\n}\n\nexport function createApp() {\n  let last = 0;\n  let board = [];\n\n  async function putOnBoard(row) {\n    await printerIsDone();\n    board = [...board, row];\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/counter\", (req, res) => {\n    res.json({ open: isOpen() });\n  });\n\n  app.post(\"/tokens\", (req, res) => {\n    last += 1;\n    if (!isOpen()) return res.status(409).json({ error: \"the counter is closed\" });\n    putOnBoard({ token: last, name: req.body.name });\n    res.status(201).json({ token: last });\n  });\n\n  app.get(\"/board\", (req, res) => {\n    res.json(board);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the numbers of the tokens.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Tokens ke numbers ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "counter.js": "import express from \"express\";\nimport { printerIsDone } from \"./machine.js\";\n\nconst INDIA = 5.5 * 60 * 60 * 1000;\n\nfunction isOpen() {\n  // Shifted by 5:30 hours, the UTC parts of the date are those of India.\n  const india = new Date(Date.now() + INDIA);\n  const hour = india.getUTCHours();\n  const sunday = india.getUTCDay() === 0;\n  return !sunday && hour >= 10 && hour < 18;\n}\n\nexport function createApp() {\n  let last = 0;\n  let board = [];\n\n  async function putOnBoard(row) {\n    await printerIsDone();\n    board = [row];\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/counter\", (req, res) => {\n    res.json({ open: isOpen() });\n  });\n\n  app.post(\"/tokens\", (req, res) => {\n    if (!isOpen()) return res.status(409).json({ error: \"the counter is closed\" });\n    last += 1;\n    putOnBoard({ token: last, name: req.body.name });\n    res.status(201).json({ token: last });\n  });\n\n  app.get(\"/board\", (req, res) => {\n    res.json(board);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the board.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Board ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "counter.js": "import express from \"express\";\nimport { printerIsDone } from \"./machine.js\";\n\nconst INDIA = 5.5 * 60 * 60 * 1000;\n\nfunction isOpen() {\n  // Shifted by 5:30 hours, the UTC parts of the date are those of India.\n  const india = new Date(Date.now() + INDIA);\n  const hour = india.getUTCHours();\n  const sunday = india.getUTCDay() === 0;\n  return !sunday && hour >= 9 && hour < 18;\n}\n\nexport function createApp() {\n  let last = 0;\n  let board = [];\n\n  async function putOnBoard(row) {\n    await printerIsDone();\n    board = [...board, row];\n  }\n\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/counter\", (req, res) => {\n    res.json({ open: isOpen() });\n  });\n\n  app.post(\"/tokens\", (req, res) => {\n    if (!isOpen()) return res.status(409).json({ error: \"the counter is closed\" });\n    last += 1;\n    putOnBoard({ token: last, name: req.body.name });\n    res.status(201).json({ token: last });\n  });\n\n  app.get(\"/board\", (req, res) => {\n    res.json(board);\n  });\n\n  return app;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at the hours.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Khulne aur band hone ka waqt dekho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-pickup-slots-report",
+    "web-branch-register-tests",
+    "web-delivery-sms-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter ke time ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Diye hue tests me se har ek ke liye poocho: wo machine se kya leta hai, aur pichhle test se kya? Phir poocho: table ka kaunsa rule todne par bhi ye red nahi hoga?",
+        "Test waqt khud chun sakta hai: `mock.timers` sirf `Date` ko apne haath me le sakta hai. Har waqt `+05:30` ke saath likho, taaki har zone me wahi pal ho. Hours ke liye 10:00 aur 18:00 ke dono taraf ek-ek second sabse zyada batata hai.",
+        "Andaza mat lagao ki board ko kitna waqt lagega. Dekho, abhi sahi na ho to thodi der me phir dekho, ek limit tak. Compare karne se pehle rows ko apne order me lagao, aur limit aisi ghadi se naapo jo test ne apne haath me nahi li."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

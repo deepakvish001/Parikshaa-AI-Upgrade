@@ -1,0 +1,313 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-booking-slip-tests",
+  "version": 1,
+  "title": "Tests for the booking slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "testing",
+      "node"
+    ],
+    "patterns": [
+      "deep-equal"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own booking lines, functions, planted mistakes, checks and editorial; the common idea of comparing whole objects and lists in a test is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "First tests",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down on paper what readSlip must give for one line: all four fields. That whole object is what your test expects.",
+    "Two objects with the same fields are still two objects. Look for the function of assert that compares what is inside them, not whether they are the same one.",
+    "Use that function twice: once with the object of one line, once with the list of pins of two or three lines whose pins are all different."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "slip-test.js",
+    "start": "node slip-test.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "slip-test.js",
+        "content": {
+          "$file": "start/slip-test.js"
+        }
+      },
+      {
+        "path": "slip.js",
+        "content": {
+          "$file": "start/slip.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "slip-test.js",
+      "content": {
+        "$file": "reference/slip-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "equal-on-objects",
+      "why": "Compares two objects with assert.equal, which asks for the very same object, so it is red on right code.",
+      "files": [
+        {
+          "path": "slip-test.js",
+          "content": {
+            "$file": "wrong/equal-on-objects/slip-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-name",
+      "why": "Compares three fields one by one and forgets the name.",
+      "files": [
+        {
+          "path": "slip-test.js",
+          "content": {
+            "$file": "wrong/no-name/slip-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "length-only",
+      "why": "Looks only at how many pins came back, not at which and in what order.",
+      "files": [
+        {
+          "path": "slip-test.js",
+          "content": {
+            "$file": "wrong/length-only/slip-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "as-json-text",
+      "why": "Compares the JSON text of the object, so the same fields in another order are red.",
+      "files": [
+        {
+          "path": "slip-test.js",
+          "content": {
+            "$file": "wrong/as-json-text/slip-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "right-code",
+      "hidden": false,
+      "title": {
+        "en": "Green with the right slip.js",
+        "hg": "Sahi slip.js ke saath green"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests went red, and this code keeps every rule. Read which test failed, and compare what it expects with the rules.",
+            "hg": "Tumhare tests red ho gaye, jabki ye code har rule maanta hai. Dekho kaunsa test fail hua, aur uski ummeed ko rules se milao."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": false,
+      "title": {
+        "en": "Red when the pin is a number",
+        "hg": "Red, jab pin ek number hai"
+      },
+      "files": {
+        "slip.js": "// One line of the booking book: \"BK204 | Asha Nair | 560001 | 1250\"\nexport function readSlip(line) {\n  const [id, to, pin, grams] = line.split(\"|\").map((part) => part.trim());\n  return { id, to, pin: Number(pin), grams: Number(grams) };\n}\n\nexport function pinsOf(lines) {\n  return lines.map((line) => String(readSlip(line).pin));\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "In this copy readSlip gives pin as the number 560001, and your tests stayed green. A pin code is text.",
+            "hg": "Is copy me readSlip pin ko number 560001 bana kar deta hai, aur tumhare tests green rahe. Pin code text hota hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": false,
+      "title": {
+        "en": "Red when the pins come back to front",
+        "hg": "Red, jab pins ulte order me aate hain"
+      },
+      "files": {
+        "slip.js": "// One line of the booking book: \"BK204 | Asha Nair | 560001 | 1250\"\nexport function readSlip(line) {\n  const [id, to, pin, grams] = line.split(\"|\").map((part) => part.trim());\n  return { id, to, pin, grams: Number(grams) };\n}\n\nexport function pinsOf(lines) {\n  const pins = [];\n  for (const line of lines) pins.unshift(readSlip(line).pin);\n  return pins;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "In this copy pinsOf gives the last line's pin first, and your tests stayed green. Compare the whole list, with pins that are not all the same.",
+            "hg": "Is copy me pinsOf aakhri line ka pin sabse pehle deta hai, aur tumhare tests green rahe. Poori list compare karo, aise pins ke saath jo sab ek jaise na hon."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-code",
+      "hidden": true,
+      "title": {
+        "en": "The same rules, written in another way",
+        "hg": "Wahi rules, doosre tareeke se likhe hue"
+      },
+      "files": {
+        "slip.js": "const FIELDS = /^\\s*(\\S+)\\s*\\|\\s*(.*?)\\s*\\|\\s*(\\d+)\\s*\\|\\s*(\\d+)\\s*$/;\n\nexport function readSlip(line) {\n  const [, id, to, pin, weight] = FIELDS.exec(line);\n  const slip = { grams: parseInt(weight, 10), pin };\n  slip.to = to;\n  slip.id = id;\n  return slip;\n}\n\nexport function pinsOf(lines) {\n  const pins = [];\n  for (const line of lines) pins.push(readSlip(line).pin);\n  return pins;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests went red on code that keeps every rule but is written in another way. Compare only what the rules promise.",
+            "hg": "Tumhare tests aise code par red hue jo har rule maanta hai, bas doosre tareeke se likha hai. Sirf wahi compare karo jo rules me likha hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "slip.js": "// One line of the booking book: \"BK204 | Asha Nair | 560001 | 1250\"\nexport function readSlip(line) {\n  const [id, to, pin, grams] = line.split(\"|\");\n  return { id: id.trim(), to, pin: pin.trim(), grams: Number(grams) };\n}\n\nexport function pinsOf(lines) {\n  return lines.map((line) => readSlip(line).pin);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Does a test hold all four fields?",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Kya koi test chaaron fields jaanchta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "slip.js": "// One line of the booking book: \"BK204 | Asha Nair | 560001 | 1250\"\nexport function readSlip(line) {\n  const [id, to, pin, grams] = line.split(\"|\").map((part) => part.trim());\n  return { id, to, pin, grams };\n}\n\nexport function pinsOf(lines) {\n  return lines.map((line) => readSlip(line).pin);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Does a test hold all four fields?",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Kya koi test chaaron fields jaanchta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-e",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "slip.js": "// One line of the booking book: \"BK204 | Asha Nair | 560001 | 1250\"\nexport function readSlip(line) {\n  const [id, to, pin, grams] = line.split(\"|\").map((part) => part.trim());\n  return { id, to, pin, grams: Number(grams) };\n}\n\nexport function pinsOf(lines) {\n  return lines.map((line) => Number(line.split(\"|\")[2]));\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at what the list holds.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules phir se padho: kis rule ka test nahi hai? Dekho ki list ke andar kya hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-parcel-charge-tests",
+    "web-van-loading-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Booking slip ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kagaz par likho ki ek line ke liye readSlip ko kya dena chahiye: chaaron fields. Wahi poora object tumhare test ki ummeed hai.",
+        "Same fields wale do objects phir bhi do alag objects hain. assert ka wo function dhoondho jo andar ka content compare kare, ye nahi ki dono ek hi hain ya nahi.",
+        "Us function ko do baar use karo: ek baar ek line ke object ke saath, ek baar do-teen lines ke pins ki list ke saath, jinke pins sab alag hon."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

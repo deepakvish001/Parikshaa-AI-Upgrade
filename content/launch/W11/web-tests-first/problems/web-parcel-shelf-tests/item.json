@@ -1,0 +1,314 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-parcel-shelf-tests",
+  "version": 1,
+  "title": "Tests for the parcel shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "testing",
+      "node"
+    ],
+    "patterns": [
+      "fresh-start"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, module, planted bugs, checks and editorial; the common idea of tests that share one state is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "First tests",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Run the starter. The first test wants place 1 and gets another number. Who has place 1, and does the rule of `putUp` allow that?",
+    "A test can only say what a parcel gets when it knows what lies on the shelf. The office already has a function that makes the shelf known, and `node:test` can call a function before every test.",
+    "Then go through the table row by row and write one test for each sentence. For some of them the shelf must first be filled, or have a gap low down. The function you use for the fresh start has a rule too."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "shelf-test.js",
+    "start": "node shelf-test.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "shelf-test.js",
+        "content": {
+          "$file": "start/shelf-test.js"
+        }
+      },
+      {
+        "path": "shelf.js",
+        "content": {
+          "$file": "start/shelf.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "shelf-test.js",
+      "content": {
+        "$file": "reference/shelf-test.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "counts-yesterday",
+      "why": "Reads yesterday's parcels in shelf.js and expects places 3 and 4, so the tests are red when other parcels lie there.",
+      "files": [
+        {
+          "path": "shelf-test.js",
+          "content": {
+            "$file": "wrong/counts-yesterday/shelf-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clears-once",
+      "why": "Clears the shelf once at the top, and each test goes on from what the one before it left.",
+      "files": [
+        {
+          "path": "shelf-test.js",
+          "content": {
+            "$file": "wrong/clears-once/shelf-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trusts-the-clearing",
+      "why": "Clears the shelf before every test but never tests the clearing itself, so a place that stays taken is not seen.",
+      "files": [
+        {
+          "path": "shelf-test.js",
+          "content": {
+            "$file": "wrong/trusts-the-clearing/shelf-test.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gives-back-the-last",
+      "why": "Gives back only the newest parcel, so the freed place is also the next one and the lowest free place is never tried.",
+      "files": [
+        {
+          "path": "shelf-test.js",
+          "content": {
+            "$file": "wrong/gives-back-the-last/shelf-test.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "your-shelf",
+      "hidden": false,
+      "title": {
+        "en": "Green on the `shelf.js` you see",
+        "hg": "Jo `shelf.js` dikhta hai us par green"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red, but this `shelf.js` keeps every rule.",
+            "hg": "Tumhare tests red hain, par ye `shelf.js` har rule maanta hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-day",
+      "hidden": false,
+      "title": {
+        "en": "Green on another day, with other parcels left on the shelf",
+        "hg": "Kisi aur din bhi green, jab shelf par doosre parcels bache hon"
+      },
+      "files": {
+        "shelf.js": "import { beforeEach } from \"node:test\";\n\nexport const PLACES = 4;\n\nconst LEFT_OVER = [[\"NSK-1994\", 1], [\"NSK-1980\", 4], [\"NSK-1993\", 2]];\nlet placeOf = new Map(LEFT_OVER);\n\n// The others in the office use the shelf too, before each test.\nbeforeEach(() => {\n  placeOf = new Map(LEFT_OVER);\n});\n\nexport const whereIs = (slip) => placeOf.get(slip) ?? null;\n\nexport const freePlaces = () => PLACES - placeOf.size;\n\nexport function putUp(slip) {\n  if (placeOf.has(slip)) return placeOf.get(slip);\n  const taken = new Set(placeOf.values());\n  for (let place = 1; place <= PLACES; place += 1) {\n    if (!taken.has(place)) {\n      placeOf.set(slip, place);\n      return place;\n    }\n  }\n  return null;\n}\n\nexport function giveBack(slip) {\n  const place = whereIs(slip);\n  placeOf.delete(slip);\n  return place;\n}\n\nexport function clearShelf() {\n  placeOf.clear();\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "is": 0,
+          "say": {
+            "en": "Your tests are red on a right shelf. Here other parcels lie on it whenever a test begins. Which test counts on what it finds?",
+            "hg": "Sahi shelf par tumhare tests red hain. Yahan har test ke shuru me shelf par doosre parcels hote hain. Kaunsa test mili hui haalat par bharosa karta hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-full",
+      "hidden": false,
+      "title": {
+        "en": "Red when a full shelf gives out a place 5",
+        "hg": "Red, jab bhari shelf place 5 de de"
+      },
+      "files": {
+        "shelf.js": "export const PLACES = 4;\n\n// shelf[0] is place 1. Yesterday's parcels are still there.\nconst shelf = [\"NSK-2207\", \"NSK-2215\", null, null];\n\nexport function whereIs(slip) {\n  const at = shelf.indexOf(slip);\n  return at === -1 ? null : at + 1;\n}\n\nexport function putUp(slip) {\n  const there = whereIs(slip);\n  if (there !== null) return there;\n  const free = shelf.indexOf(null);\n  if (free === -1) return shelf.push(slip);\n  shelf[free] = slip;\n  return free + 1;\n}\n\nexport function giveBack(slip) {\n  const place = whereIs(slip);\n  if (place !== null) shelf[place - 1] = null;\n  return place;\n}\n\nexport function freePlaces() {\n  return shelf.filter((slip) => slip === null).length;\n}\n\nexport function clearShelf() {\n  shelf.fill(null);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on a shelf that is never full. Which test fills all 4 places and brings one more parcel?",
+            "hg": "Jo shelf kabhi bharti hi nahi, us par bhi tumhare tests green rahe. Kaunsa test chaaron places bharkar ek aur parcel laata hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-a",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "shelf.js": "export const PLACES = 4;\n\n// shelf[0] is place 1. Yesterday's parcels are still there.\nconst shelf = [\"NSK-2207\", \"NSK-2215\", null, null];\n\nexport function whereIs(slip) {\n  const at = shelf.indexOf(slip);\n  return at === -1 ? null : at + 1;\n}\n\nexport function putUp(slip) {\n  const there = whereIs(slip);\n  if (there !== null) return there;\n  const free = shelf.findLastIndex((parcel) => parcel !== null) + 1;\n  if (free === PLACES) return null;\n  shelf[free] = slip;\n  return free + 1;\n}\n\nexport function giveBack(slip) {\n  const place = whereIs(slip);\n  if (place !== null) shelf[place - 1] = null;\n  return place;\n}\n\nexport function freePlaces() {\n  return shelf.filter((slip) => slip === null).length;\n}\n\nexport function clearShelf() {\n  shelf.fill(null);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at `putUp`.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? `putUp` ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-b",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "shelf.js": "export const PLACES = 4;\n\n// shelf[0] is place 1. Yesterday's parcels are still there.\nconst shelf = [\"NSK-2207\", \"NSK-2215\", null, null];\n\nexport function whereIs(slip) {\n  const at = shelf.indexOf(slip);\n  return at === -1 ? null : at + 1;\n}\n\nexport function putUp(slip) {\n  const free = shelf.indexOf(null);\n  if (free === -1) return null;\n  shelf[free] = slip;\n  return free + 1;\n}\n\nexport function giveBack(slip) {\n  const place = whereIs(slip);\n  if (place !== null) shelf[place - 1] = null;\n  return place;\n}\n\nexport function freePlaces() {\n  return shelf.filter((slip) => slip === null).length;\n}\n\nexport function clearShelf() {\n  shelf.fill(null);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at `putUp`.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? `putUp` ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-c",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "shelf.js": "export const PLACES = 4;\n\n// shelf[0] is place 1. Yesterday's parcels are still there.\nconst shelf = [\"NSK-2207\", \"NSK-2215\", null, null];\n\nexport function whereIs(slip) {\n  const at = shelf.indexOf(slip);\n  return at === -1 ? null : at + 1;\n}\n\nexport function putUp(slip) {\n  const there = whereIs(slip);\n  if (there !== null) return there;\n  const free = shelf.indexOf(null);\n  if (free === -1) return null;\n  shelf[free] = slip;\n  return free + 1;\n}\n\nexport function giveBack(slip) {\n  const place = shelf.indexOf(slip) + 1;\n  if (place > 0) shelf[place - 1] = null;\n  return place;\n}\n\nexport function freePlaces() {\n  return shelf.filter((slip) => slip === null).length;\n}\n\nexport function clearShelf() {\n  shelf.fill(null);\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Look at `giveBack`.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? `giveBack` ko dekho."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bug-d",
+      "hidden": true,
+      "title": {
+        "en": "A bug that your tests did not see",
+        "hg": "Ek bug jo tumhare tests ne nahi dekha"
+      },
+      "files": {
+        "shelf.js": "export const PLACES = 4;\n\n// shelf[0] is place 1. Yesterday's parcels are still there.\nconst shelf = [\"NSK-2207\", \"NSK-2215\", null, null];\n\nexport function whereIs(slip) {\n  const at = shelf.indexOf(slip);\n  return at === -1 ? null : at + 1;\n}\n\nexport function putUp(slip) {\n  const there = whereIs(slip);\n  if (there !== null) return there;\n  const free = shelf.indexOf(null);\n  if (free === -1) return null;\n  shelf[free] = slip;\n  return free + 1;\n}\n\nexport function giveBack(slip) {\n  const place = whereIs(slip);\n  if (place !== null) shelf[place - 1] = null;\n  return place;\n}\n\nexport function freePlaces() {\n  return shelf.filter((slip) => slip === null).length;\n}\n\nexport function clearShelf() {\n  for (let place = 1; place < PLACES; place += 1) shelf[place - 1] = null;\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "Your tests stayed green on code with a bug. Read the rules again: which one has no test? Every row of the table counts.",
+            "hg": "Bug wale code par bhi tumhare tests green rahe. Rules dobara padho: kis rule ka test nahi hai? Table ki har row ginti me hai."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-booking-counter-tests",
+    "web-van-loading-tests",
+    "web-branch-register-tests"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel ki shelf ke tests",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter chalao. Pehla test place 1 maangta hai aur koi aur number paata hai. Place 1 kiske paas hai, aur kya `putUp` ka rule ye hone deta hai?",
+        "Test tabhi bata sakta hai ki parcel ko kya milega jab use pata ho ki shelf par kya rakha hai. Office ke paas pehle se ek function hai jo shelf ki haalat pakki kar deta hai, aur `node:test` har test se pehle ek function chala sakta hai.",
+        "Ab table ki ek-ek row par chalo aur har sentence ka ek test likho. Kuch ke liye pehle shelf bharni padegi, ya neeche kahin khaali jagah chhodni padegi. Jis function se nayi shuruaat karte ho, uska bhi ek rule hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
