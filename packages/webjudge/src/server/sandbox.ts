@@ -15,6 +15,8 @@ import { DATABASE, packageLinks, TEXT_BYTES, type Program, type Room, type Stage
  * - The network is a loopback and nothing else.
  * - `/tmp` is a small disk of the submission's own, in memory: full means full for this program alone, and all of it is
  *   gone with the namespaces. The learner's uid may write in the project's folder there and nowhere else.
+ * - The other folders anyone may write in (`/dev/shm`, `/var/tmp`, `/run/lock`) are empty and closed, whether or not the container's disk is
+ *   read-only: nothing passes from one submission to the next.
  * - `/proc` shows the namespace's own processes.
  *
  * Only inside a gVisor container of ours, never on a machine anyone needs: it mounts (in a mount namespace of its own).
@@ -54,7 +56,9 @@ const holderOf = (diskMb: number): string => [
   "if os.getpid() != 1:",
   "    sys.exit('not the first process of a namespace')",
   `mount(b'tmpfs', b'/tmp', b'size=${diskMb}m,mode=0755')`,
-  "mount(b'tmpfs', b'/dev/shm', b'size=1m,mode=0755')",
+  "for at in (b'/dev/shm', b'/var/tmp', b'/run/lock'):",
+  "    if os.path.isdir(at):",
+  "        mount(b'tmpfs', os.path.realpath(at), b'size=1m,mode=0755')",
   "mount(b'proc', b'/proc', None)",
   "s = socket.socket()",
   "flags = struct.unpack('16sH14x', fcntl.ioctl(s, 0x8913, struct.pack('16sH14x', b'lo', 0)))[1]",

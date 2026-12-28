@@ -136,6 +136,21 @@ describe.runIf(gvisor)("a server's sandbox under gVisor", { timeout: 60_000 }, (
     expect(existsSync("/tmp/project")).toBe(false);
   });
 
+  it("may write in its own folder and nowhere else, and holds nothing of the judge's open", async () => {
+    // Every folder of the machine, not the few one thinks of: one that a uid may write in is a letter box between two learners.
+    const look = `
+      const can = []; const walk = (d) => { let list = []; try { list = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+        try { fs.writeFileSync(d + "/mark-of-one", ""); fs.unlinkSync(d + "/mark-of-one"); can.push(d); } catch {}
+        for (const e of list) if (e.isDirectory() && !["/proc", "/sys", "/tmp/project", "/home", "/usr", "/opt", "/lib", "/root"].includes(d.replace(/\\/$/, "") + "/" + e.name)) walk(d.replace(/\\/$/, "") + "/" + e.name); };
+      walk("/"); console.log("CAN " + can.join(","));
+      const py = spawnSync("python3", ["-c", "import os,stat\\nfor f in range(3,200):\\n  try: s=os.fstat(f)\\n  except OSError: continue\\n  print(f, oct(s.st_mode))"], { encoding: "utf8" });
+      console.log("OPEN " + py.stdout.trim().split("\\n").join(";"));`;
+    const [t] = await run(server(look), [OK]);
+    expect(t!.status).toBe("passed");
+    expect(lines(t, "CAN")).toEqual(["CAN "]);
+    expect(lines(t, "OPEN")).toEqual(["OPEN "]);
+  });
+
   it("cannot hand a hidden check's requests to a later check through shared memory or a queue", async () => {
     const keep = `
       const py = (c) => spawnSync("python3", ["-c", "import ctypes\\nl=ctypes.CDLL(None)\\n" + c], { encoding: "utf8" }).stdout.trim();

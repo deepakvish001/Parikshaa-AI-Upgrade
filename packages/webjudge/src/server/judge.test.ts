@@ -34,6 +34,13 @@ it("runs Express with the given packages, each check afresh, and shows the reque
   expect(await readdir(workRoot)).toEqual([]);
 }, 30_000);
 
+it("never lets a check reach the server of the one before", async () => {
+  const slow = 'import { createServer } from "node:http"; const until = Date.now() + 150; while (Date.now() < until); createServer((q, r) => r.end(process.env.PORT + " " + process.pid)).listen(process.env.PORT);';
+  const got = await judge({ "server.js": slow }, { ...EXPRESS, packages: [] }, ...Array.from({ length: 12 }, (): ServerStep[] => [{ do: "request", path: "/" }, { expect: "status", is: 200 }]));
+  expect(got.map((t) => t.message)).toEqual(Array.from({ length: 12 }, () => undefined));
+  expect(new Set(got.map((t) => JSON.stringify((t.seen[0] as { answer: { body: string } }).answer.body))).size).toBe(12);
+}, 30_000);
+
 it("says why a server did not come up", async () => {
   const ok: ServerStep[] = [{ do: "request", path: "/" }, { expect: "status", is: 200 }];
   const [missing] = await judge({ "server.js": 'import _ from "lodash";' }, EXPRESS, ok);
