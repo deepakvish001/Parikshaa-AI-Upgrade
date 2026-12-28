@@ -63,12 +63,7 @@ export function read(coll: Collection, ask: Ask): Ordered {
   const candidates = hinted ? [use(hinted, ask, true, coll)!] : coll.indexes.flatMap((i) => use(i, ask, false, coll) ?? []);
   if (!candidates.length) return scan(coll, ask, false, true);
   const found: Doc[] = [];
-  const at = new Map<Doc, number>();
-  let n = 0;
-  for (const d of coll.docs.values()) {
-    at.set(d, n++);
-    if (match(d)) found.push(d);
-  }
+  for (const d of coll.docs.values()) if (match(d)) found.push(d);
   let best = candidates[0]!;
   if (candidates.length > 1) {
     // The server tries them side by side and keeps the one that is done first.
@@ -81,7 +76,7 @@ export function read(coll: Collection, ask: Ask): Ordered {
       }
     }
   }
-  return { plan: best, docs: arrange(found, best, ask, at) };
+  return { plan: best, docs: arrange(coll, found, best, ask) };
 }
 
 type IndexPlan = Extract<Plan, { kind: "index" }>;
@@ -148,7 +143,8 @@ function use(index: Index, ask: Ask, forced: boolean, coll: Collection): IndexPl
   if (!forced && index.partial && !implies(ask.filter, index.partial)) return undefined;
   const fields = Object.keys(index.key);
   const hashed = fields.some((f) => index.key[f] === "hashed");
-  const multi = [...coll.docs.values()].some((d) => fields.some((f) => crossesList(d, f.split("."))));
+  const kept = keptOf(coll, index);
+  const multi = (kept.multi ??= [...coll.docs.values()].some((d) => fields.some((f) => crossesList(d, f.split(".")))));
   // Text is in the index by the index's own collation: a query with another one can use it only for what is not text.
   const alike = same(index.collated?.full ?? {}, ask.collated?.full ?? {});
   const all = boundsOf(ask.filter, "", index.collated).filter((b) => alike || (b.points !== undefined && !b.more && b.points.every((v) => typeof v !== "string" && !isDoc(v))));
@@ -235,9 +231,57 @@ function order(p: IndexPlan): (a: Entry, b: Entry) => number {
 const right = (p: IndexPlan, key: Val[]): boolean => p.bounds.every((b, i) => !b?.right || b.right(key[i]));
 const inside = (p: IndexPlan, key: Val[]): boolean => p.bounds.every((b, i) => !b || b.has(key[i]));
 
-/** The found documents as the scan meets them: each at the first of its keys. */
-function arrange(found: Doc[], p: IndexPlan, ask: Ask, at: Map<Doc, number>): Doc[] {
+/** What was made of an index, good until a document changes. */
+interface Kept {
+  docs: Collection["docs"];
+  version: number;
+  /** All its keys, in its own order. */
+  entries?: Entry[];
+  /** One of its fields goes through a list in some document. */
+  multi?: boolean;
+}
+const keptFor = new WeakMap<Index, Kept>();
+function keptOf(coll: Collection, index: Index): Kept {
+  let kept = keptFor.get(index);
+  if (kept?.docs !== coll.docs || kept.version !== coll.docs.version) keptFor.set(index, (kept = { docs: coll.docs, version: coll.docs.version }));
+  return kept;
+}
+
+/** All keys of the index, in the order the scan goes. */
+function entriesOf(coll: Collection, p: IndexPlan): Entry[] {
+  const kept = keptOf(coll, p.index);
+  if (!kept.entries) {
+    const entries: Entry[] = [];
+    let at = 0;
+    for (const d of coll.docs.values()) {
+      for (const key of keysOf(p.index, d)) entries.push({ d, key, at });
+      at++;
+    }
+    kept.entries = entries.sort(order({ ...p, backward: false }));
+  }
+  return p.backward ? [...kept.entries].reverse() : kept.entries;
+}
+
+/** The found documents as the scan meets them: each at the first of its keys that the bounds take. */
+function arrange(coll: Collection, found: Doc[], p: IndexPlan, ask: Ask): Doc[] {
+  // To put all keys in order pays only if they are kept, or if most of them are asked for anyway.
+  const docs = keptOf(coll, p.index).entries || found.length * 4 > coll.docs.size ? walked(coll, found, p) : sorted(coll, found, p);
+  return ask.sort && (p.sort || p.merge) ? stable(docs, ask.sort, ask.collated) : docs;
+}
+
+function walked(coll: Collection, found: Doc[], p: IndexPlan): Doc[] {
+  const wanted = new Set(found);
+  const entries = entriesOf(coll, p).filter((e) => wanted.has(e.d));
+  const met = entries.map((e) => inside(p, e.key) && right(p, e.key));
+  const some = new Set(entries.filter((_, i) => met[i]).map((e) => e.d));
+  return entries.filter((e, i) => (met[i] || !some.has(e.d)) && wanted.delete(e.d)).map((e) => e.d);
+}
+
+function sorted(coll: Collection, found: Doc[], p: IndexPlan): Doc[] {
+  if (!found.length) return found;
   const by = order(p);
+  const at = new Map<Doc, number>();
+  for (const d of coll.docs.values()) at.set(d, at.size);
   const entries: Entry[] = [];
   for (const d of found) {
     let first: Entry | undefined;
@@ -250,20 +294,12 @@ function arrange(found: Doc[], p: IndexPlan, ask: Ask, at: Map<Doc, number>): Do
     }
     entries.push(first!);
   }
-  const docs = entries.sort(by).map((e) => e.d);
-  return ask.sort && (p.sort || p.merge) ? stable(docs, ask.sort, ask.collated) : docs;
+  return entries.sort(by).map((e) => e.d);
 }
 
 /** How many keys and documents the scan would look at, until it has given `limit` of them. */
 export function count(coll: Collection, p: IndexPlan, _found: number, limit: number | undefined, match: Match): { keys: number; docs: number; single: boolean } {
-  const by = order(p);
-  let n = 0;
-  const entries: Entry[] = [];
-  for (const d of coll.docs.values()) {
-    const at = n++;
-    for (const key of keysOf(p.index, d)) entries.push({ d, key, at });
-  }
-  entries.sort(by);
+  const entries = entriesOf(coll, p);
   // One run of keys has its end set beforehand; several are walked, with a look at the key after each.
   const real = p.bounds.map((b, i) => ({ b, i })).filter((x) => x.b);
   const last = real.at(-1);

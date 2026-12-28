@@ -29,10 +29,27 @@ export interface CollectionOptions {
   [name: string]: Val;
 }
 
+/** The documents by their keys. It counts its changes, so that what was made from them can be kept until the next one. */
+export class Docs extends Map<string, Doc> {
+  version = 0;
+  override set(id: string, doc: Doc): this {
+    this.version = (this.version ?? 0) + 1; // The constructor of a map sets before the field is there.
+    return super.set(id, doc);
+  }
+  override delete(id: string): boolean {
+    this.version++;
+    return super.delete(id);
+  }
+  override clear(): void {
+    this.version++;
+    super.clear();
+  }
+}
+
 /** The documents are never changed in place: an update puts a new one where the old one stood. */
 export class Collection {
   readonly uuid = globalThis.crypto.randomUUID();
-  docs = new Map<string, Doc>();
+  docs = new Docs();
   indexes: Index[] = [];
   /** The transactions that hold documents here, by the documents' keys. */
   readonly locks = new Map<string, Transaction>();
@@ -160,7 +177,7 @@ export class Collection {
   fork(): Collection {
     const c = new Collection(this.db, this.name, this.options);
     c.validate = this.validate;
-    c.docs = new Map(this.docs);
+    c.docs = new Docs(this.docs);
     c.indexes = this.indexes.map((i) => ({ ...i, held: new Map(i.held) }));
     return c;
   }
