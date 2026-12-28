@@ -1,0 +1,624 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-panchayat-notice-sms",
+  "version": 1,
+  "title": "How much of the SMS is left",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dom",
+      "events"
+    ],
+    "patterns": [
+      "input-event",
+      "script-set-value"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a count of the characters left is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Reading what is typed",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The line, its colour and the button all depend on the same text. One function can set all three.",
+    "The length of the text against 160 tells you what the line says. For the button, also ask if anything is left when the spaces are taken off.",
+    "When your own script changes the value of a field, no input event comes. After you put a ready notice in the box, call your function yourself."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "template-not-counted",
+      "why": "Trusts the `input` event after a ready notice, but a value set by a script fires none.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/template-not-counted/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cuts-the-text",
+      "why": "Cuts the notice at 160 characters, so the clerk loses his last words and never sees how many were too many.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/cuts-the-text/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sends-only-spaces",
+      "why": "Checks only for an empty text, so a notice of spaces can be sent.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/sends-only-spaces/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-is-refused",
+      "why": "Tests the limit one too early, so a full SMS of exactly 160 cannot be sent.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/full-is-refused/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "short-notice",
+      "hidden": false,
+      "title": {
+        "en": "A short notice",
+        "hg": "Chhota notice"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "160 left"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "Meeting at 5 pm",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "145 left"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#left.over"
+          },
+          "is": 0,
+          "say": {
+            "en": "#left should not have the class over when the notice fits",
+            "hg": "Notice aa jaata ho to #left par class over nahi honi chahiye"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "each-key",
+      "hidden": false,
+      "title": {
+        "en": "It changes with each key",
+        "hg": "Har key ke saath badalta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "Hi",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "158 left"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "!"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "157 left"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "label": "Notice"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "160 left"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#send"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ready-notice",
+      "hidden": false,
+      "title": {
+        "en": "A ready notice is counted at once",
+        "hg": "Taiyaar notice turant gina jaata hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "Old words",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Water supply"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Notice"
+          },
+          "is": "Water will come from 6 am to 8 am tomorrow. Please fill your tanks and close the taps."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "74 left"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-long",
+      "hidden": false,
+      "title": {
+        "en": "3 too many",
+        "hg": "3 zyada"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Eye camp"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "3 too many"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#left.over"
+          },
+          "is": 1,
+          "say": {
+            "en": "#left should have the class over when the notice is too long",
+            "hg": "Notice zyada lamba ho to #left par class over honi chahiye"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "expect": "value",
+          "on": {
+            "label": "Notice"
+          },
+          "is": "Free eye camp in the school hall on Sunday from 9 am to 2 pm. The doctor comes from Karad. Bring your Aadhaar card, your old glasses and any medicine you take now.",
+          "say": {
+            "en": "The notice in the box should not be cut",
+            "hg": "Box ka notice kaata nahi jaana chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exactly-full",
+      "hidden": true,
+      "title": {
+        "en": "Exactly 160, then one more",
+        "hg": "Poore 160, phir ek aur"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Power cut"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "0 left"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#left.over"
+          },
+          "is": 0,
+          "say": {
+            "en": "#left should not have the class over when the notice fits",
+            "hg": "Notice aa jaata ho to #left par class over nahi honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "!"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "1 too many"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#left.over"
+          },
+          "is": 1,
+          "say": {
+            "en": "#left should have the class over when the notice is too long",
+            "hg": "Notice zyada lamba ho to #left par class over honi chahiye"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Backspace",
+          "on": {
+            "label": "Notice"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "0 left"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#left.over"
+          },
+          "is": 0,
+          "say": {
+            "en": "#left should not have the class over when the notice fits",
+            "hg": "Notice aa jaata ho to #left par class over nahi honi chahiye"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-spaces",
+      "hidden": true,
+      "title": {
+        "en": "Only spaces cannot be sent",
+        "hg": "Sirf spaces nahi bheje ja sakte"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "157 left"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "Ok"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "155 left"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-to-short",
+      "hidden": true,
+      "title": {
+        "en": "From a long notice to a short one",
+        "hg": "Lambe notice se chhote par"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Eye camp"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Water supply"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "74 left"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#left.over"
+          },
+          "is": 0,
+          "say": {
+            "en": "#left should not have the class over when the notice fits",
+            "hg": "Notice aa jaata ho to #left par class over nahi honi chahiye"
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": " Thank you."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "63 left"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Notice"
+          },
+          "text": "",
+          "clear": true
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "160 left"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "css": "#send"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Your script sets `field.value`. Does an `input` event come?",
+    "back": "No. It comes only when a person changes the text, so call the update function yourself."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "SMS me kitni jagah bachi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Line, uska rang aur button, teeno ek hi text par tike hain. Ek function teeno ko set kar sakta hai.",
+        "Text ki length ko 160 se milao, to pata chalta hai ki line kya kahegi. Button ke liye ye bhi poochho ki spaces hatane par kuch bachta hai ya nahi.",
+        "Jab tumhari apni script field ki value badalti hai, input event nahi aata. Box me taiyaar notice daalne ke baad apna function khud bulao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Tumhari script `field.value` set karti hai. Kya `input` event aata hai?",
+        "back": "Nahi. Wo sirf tab aata hai jab insaan text badalta hai, isliye update function khud bulao."
+      }
+    }
+  }
+}

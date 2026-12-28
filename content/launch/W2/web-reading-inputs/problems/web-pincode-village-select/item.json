@@ -1,0 +1,618 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pincode-village-select",
+  "version": 1,
+  "title": "Village and pin code",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dom",
+      "events"
+    ],
+    "patterns": [
+      "dependent-selects",
+      "option-value"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of one list that depends on another is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Reading what is typed",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "There are two jobs: build the second list when the district changes, and write the line when either select changes.",
+    "Take all old options out before the new ones go in. When no district is chosen the list of places is empty, and that also tells you when to lock the select.",
+    "Find the place by something that is different for every entry; two places can share a pin code. And write the line again after your script has filled the second select, because no event comes for that."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "lists-pile-up",
+      "why": "Adds the new places without taking out the old ones, so two districts stand in one list.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/lists-pile-up/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-address-stays",
+      "why": "Does not write the line again after the district changes, so the old address stays on the envelope.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/old-address-stays/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-up-by-pin",
+      "why": "Uses the pin code to find the place, but two places share one, so Bhilar becomes Panchgani.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/looks-up-by-pin/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-locked-again",
+      "why": "Unlocks the second select but never locks it again when no district is chosen.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/never-locked-again/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "district-fills",
+      "hidden": false,
+      "title": {
+        "en": "A district brings its villages",
+        "hg": "District apne gaon laata hai"
+      },
+      "steps": [
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Village or town"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Satara"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option"
+          },
+          "are": [
+            "Choose a village",
+            "Wai",
+            "Panchgani",
+            "Bhilar",
+            "Mahabaleshwar"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option:checked"
+          },
+          "are": [
+            "Choose a village"
+          ],
+          "say": {
+            "en": "Choose a village should be the chosen option of #village again",
+            "hg": "#village me phir se Choose a village chuna hua hona chahiye"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "label": "Village or town"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Choose a district and a village"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "address",
+      "hidden": false,
+      "title": {
+        "en": "The address with the pin code",
+        "hg": "Pin code ke saath address"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Satara"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Wai"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Wai, Satara 412803"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Mahabaleshwar"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Mahabaleshwar, Satara 412806"
+        }
+      ]
+    },
+    {
+      "id": "other-district",
+      "hidden": false,
+      "title": {
+        "en": "Another district starts afresh",
+        "hg": "Doosra district nayi shuruaat"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Satara"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Wai"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Nashik"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option"
+          },
+          "are": [
+            "Choose a village",
+            "Sinnar",
+            "Trimbak",
+            "Niphad",
+            "Igatpuri"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option:checked"
+          },
+          "are": [
+            "Choose a village"
+          ],
+          "say": {
+            "en": "Choose a village should be the chosen option of #village again",
+            "hg": "#village me phir se Choose a village chuna hua hona chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Choose a district and a village"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Trimbak"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Trimbak, Nashik 422212"
+        }
+      ]
+    },
+    {
+      "id": "same-pin",
+      "hidden": true,
+      "title": {
+        "en": "Two places with one pin code",
+        "hg": "Ek pin code, do jagahein"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Satara"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Bhilar"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Bhilar, Satara 412805"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Panchgani"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Panchgani, Satara 412805"
+        }
+      ]
+    },
+    {
+      "id": "no-district",
+      "hidden": true,
+      "title": {
+        "en": "Back to no district",
+        "hg": "Wapas bina district ke"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Kolhapur"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option"
+          },
+          "are": [
+            "Choose a village",
+            "Panhala",
+            "Kagal",
+            "Gadhinglaj"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Kagal"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Kagal, Kolhapur 416216"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Choose a district"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option"
+          },
+          "are": [
+            "Choose a village"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "label": "Village or town"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Choose a district and a village"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Kolhapur"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "label": "Village or town"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option"
+          },
+          "are": [
+            "Choose a village",
+            "Panhala",
+            "Kagal",
+            "Gadhinglaj"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option:checked"
+          },
+          "are": [
+            "Choose a village"
+          ],
+          "say": {
+            "en": "Choose a village should be the chosen option of #village again",
+            "hg": "#village me phir se Choose a village chuna hua hona chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Choose a district and a village"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "no-village",
+      "hidden": true,
+      "title": {
+        "en": "Back to no village",
+        "hg": "Wapas bina gaon ke"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Nashik"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Igatpuri"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Igatpuri, Nashik 422403"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Village or town"
+          },
+          "value": "Choose a village"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Choose a district and a village"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "label": "Village or town"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Satara"
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "District"
+          },
+          "value": "Nashik"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option"
+          },
+          "are": [
+            "Choose a village",
+            "Sinnar",
+            "Trimbak",
+            "Niphad",
+            "Igatpuri"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#village option:checked"
+          },
+          "are": [
+            "Choose a village"
+          ],
+          "say": {
+            "en": "Choose a village should be the chosen option of #village again",
+            "hg": "#village me phir se Choose a village chuna hua hona chahiye"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#address"
+          },
+          "is": "Choose a district and a village"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `select.value` hold?",
+    "back": "The `value` of the chosen option, not the words on the screen. Make it something different for every option."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaon aur pin code",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do kaam hain: district badalne par doosri list banao, aur dono me se koi bhi select badle to line likho.",
+        "Naye options daalne se pehle saare purane options nikaal do. Koi district na chuna ho to jagahon ki list khaali hai, aur usi se pata chalta hai ki select kab lock karna hai.",
+        "Jagah ko aisi cheez se dhoondho jo har entry me alag ho; do jagahon ka pin code ek ho sakta hai. Aur jab script doosra select bhar de, uske baad line dobara likho, kyunki uske liye koi event nahi aata."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`select.value` me kya hota hai?",
+        "back": "Chune hue option ki `value`, screen par dikhne wale shabd nahi. Use har option ke liye alag rakho."
+      }
+    }
+  }
+}
