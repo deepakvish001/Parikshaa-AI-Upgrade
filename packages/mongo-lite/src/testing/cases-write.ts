@@ -370,17 +370,18 @@ export function writes(c: Cases): void {
 
   // ---- $out and $merge
   const out = (name: string, p: Any[], target: string): void => c.steps(`${name} ${JSON.stringify(p)}`, async (db) => ({ r: await outcome(db.collection("orders").aggregate(p).toArray()), after: await db.collection(target).find().sort({ _id: 1 }).toArray() }));
-  const sums = { $group: { _id: "$item", n: { $sum: "$qty" } } };
-  out("out", [sums, { $out: "sums" }], "sums");
-  out("out over a collection", [sums, { $out: "items" }], "items");
+  // Sorted: `$group` gives its groups in another order at every start of the real server, and the first that fails ends a `$merge`.
+  const sums = [{ $group: { _id: "$item", n: { $sum: "$qty" } } }, { $sort: { _id: 1 } }];
+  out("out", [...sums, { $out: "sums" }], "sums");
+  out("out over a collection", [...sums, { $out: "items" }], "items");
   c.steps("out to a database by name", async (db) => {
-    await db.collection("orders").aggregate([sums, { $out: { db: db.databaseName, coll: "sums" } }]).toArray();
+    await db.collection("orders").aggregate([...sums, { $out: { db: db.databaseName, coll: "sums" } }]).toArray();
     return db.collection("sums").find().sort({ _id: 1 }).toArray();
   });
-  out("merge", [sums, { $merge: "items" }], "items");
-  out("merge into a new one", [sums, { $merge: { into: "sums" } }], "sums");
-  for (const [m, n] of [["replace", "insert"], ["keepExisting", "insert"], ["merge", "discard"], ["merge", "fail"], ["fail", "insert"], [[{ $set: { stock: { $add: ["$stock", "$$new.n"] } } }], "insert"], ["nope", "insert"], ["merge", "nope"], ["fail", "discard"]] as [Any, Any][]) out("merge", [sums, { $merge: { into: "items", whenMatched: m, whenNotMatched: n } }], "items");
-  out("merge on a field", [{ $project: { _id: 0, item: 1 } }, { $merge: { into: "items", on: "item" } }], "items");
+  out("merge", [...sums, { $merge: "items" }], "items");
+  out("merge into a new one", [...sums, { $merge: { into: "sums" } }], "sums");
+  for (const [m, n] of [["replace", "insert"], ["keepExisting", "insert"], ["merge", "discard"], ["merge", "fail"], ["fail", "insert"], [[{ $set: { stock: { $add: ["$stock", "$$new.n"] } } }], "insert"], ["nope", "insert"], ["merge", "nope"], ["fail", "discard"]] as [Any, Any][]) out("merge", [...sums, { $merge: { into: "items", whenMatched: m, whenNotMatched: n } }], "items");
+  out("merge on a field", [{ $sort: { _id: 1 } }, { $project: { _id: 0, item: 1 } }, { $merge: { into: "items", on: "item" } }], "items");
   out("out in the middle", [{ $out: "x" }, { $match: {} }], "x");
   out("out of a wrong kind", [{ $out: 5 }], "x");
   out("merge of a wrong kind", [{ $merge: 5 }], "x");

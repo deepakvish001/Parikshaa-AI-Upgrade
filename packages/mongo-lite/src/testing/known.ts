@@ -26,7 +26,6 @@ export const KNOWN: Record<string, string> = {
   "index, hidden": HINT,
   "insertMany the same number, written as a double": DOUBLE,
   "index: unique": DOUBLE,
-  'index s, sparse: [{},{"sort":{"s":1}}]': "documents that sort alike: the real server promises no order among them",
 };
 
 /** An error without the part that says where in the server it was met. */
