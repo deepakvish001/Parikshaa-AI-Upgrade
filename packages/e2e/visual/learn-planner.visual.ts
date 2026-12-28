@@ -38,13 +38,14 @@ test.beforeAll(async ({ request }, info) => {
 });
 
 /**
- * What the date changes, masked. A mask is as wide as its text ("Thu 24 Dec", "Fri 25 Dec"), so each day drew another
- * picture: those that end with their text are given one size first.
+ * What the date changes, masked: the days it names, and a prep's small bars, whose weeks start on Mondays. A mask is as
+ * wide as its text ("Thu 24 Dec", "Fri 25 Dec"), so each day drew another picture: those that end with their text are
+ * given one size first.
  */
 const dated = async (page: Page) => {
   // Today has a line around it, a hair outside the mask over the days: around another column each morning.
   await page.addStyleTag({ content: ".lc-dayrow .ln-faint { display: inline-block; width: 5.5rem; overflow: hidden; white-space: nowrap; } .mb-day { border-color: transparent !important; box-shadow: none !important; }" });
-  return [page.locator(".ln-dated"), page.locator(".lc-sub"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint")];
+  return [page.locator(".ln-dated"), page.locator(".lc-sub"), page.locator(".lc-sprint-main .lc-task-meta"), page.locator(".lc-dayrow .ln-faint"), page.locator(".pl-weeks")];
 };
 
 for (const theme of ["dark", "light"] as const) {
