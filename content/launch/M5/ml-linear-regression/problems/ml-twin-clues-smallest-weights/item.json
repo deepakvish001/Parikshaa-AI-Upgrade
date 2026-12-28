@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-twin-clues-smallest-weights",
+  "version": 1,
+  "title": "Two clues that say the same thing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "collinearity",
+      "linear-regression"
+    ],
+    "patterns": [
+      "singular-value-decomposition",
+      "minimum-norm",
+      "rank"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the minimum norm least squares solution.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Linear regression",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `d`. Then come `n` lines, each with the `d` values of a row and its value of `y`.",
+  "output_format": "For every case three lines: the rank, the `d` weights with 9 decimals, and the `d` marks 0 or 1. A difference up to `0.000001` in a weight is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000`\n- `1 ≤ d ≤ 60`\n- `the sum of n * d over all cases ≤ 150000`\n- `-1000 ≤ value of X ≤ 1000, whole numbers`\n- `-10000 ≤ y ≤ 10000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A table of zeros has rank 0, all weights 0 and all marks 0.",
+    "multiple_answers": "Only the best weight vector of smallest length is right.",
+    "floating": "Weights are compared with a tolerance of 0.000001. In the tests no singular value lies near the limit."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-repeated-columns.py"
+      },
+      "expect": "WA",
+      "why": "Throws out every column that earlier ones can build and gives it weight 0: a best vector, but not the shortest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-every-direction.py"
+      },
+      "expect": "WA",
+      "why": "Divides by every singular value that is not exactly zero, so rounding dust turns into enormous weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-fixed-or-none.py"
+      },
+      "expect": "WA",
+      "why": "Thinks that one repeated column makes every weight uncertain, though columns outside the repetition keep their weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-little-penalty-instead.py"
+      },
+      "expect": "WA",
+      "why": "Adds a small number to the diagonal to be able to solve; the weights come close to the shortest ones but are pulled towards zero."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3\n1 1 0 10\n1 1 1 13\n2 2 0 20\n",
+          "expected": "2\n5.000000000 5.000000000 3.000000000\n0 0 1\n",
+          "explanation": "Columns 1 and 2 are equal, so only the sum of their weights is known: it is 10. The shortest split is 5 and 5. Column 3 always needs weight 3, so only its mark is 1."
+        },
+        {
+          "input": "2\n1 2\n3 4 50\n2 2\n0 0 7\n0 0 9\n",
+          "expected": "1\n6.000000000 8.000000000\n0 0\n0\n0.000000000 0.000000000\n0 0\n",
+          "explanation": "One row asks 3 * w1 + 4 * w2 = 50. The point of that line nearest to zero is 2 * (3, 4) = (6, 8). In case 2 the table is all zeros, so every weight is as good as any other, and the shortest vector is zero."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n4 10\n",
+          "note": "one row, one column"
+        },
+        {
+          "input": "1\n1 1\n0 -5\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1000 -1000 10000\n-1000 1000 -10000\n500 -500 0\n1000 -1000 -10000\n",
+          "note": "the largest values, one column minus the other"
+        },
+        {
+          "input": "1\n2 5\n1 0 0 2 1 30\n0 1 0 -1 1 12\n",
+          "note": "more columns than rows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1 0 5\n1 1 7\n1 2 8\n1 3 12\n",
+          "note": "all columns are needed: every mark is 1"
+        },
+        {
+          "input": "1\n4 3\n1 0 2 9\n2 0 1 7\n3 0 5 20\n1 0 1 4\n",
+          "note": "a zero column between two good ones"
+        },
+        {
+          "input": "1\n5 4\n1 10 11 3 100\n2 20 22 1 150\n3 30 33 4 260\n4 40 44 1 270\n5 50 55 5 400\n",
+          "note": "litres, buckets and their sum beside a free column"
+        },
+        {
+          "input": "1\n3 4\n1 1 1 -1 8\n2 2 2 -2 12\n3 3 3 -3 28\n",
+          "note": "three equal columns and one opposite"
+        },
+        {
+          "input": "2\n4 3\n1 2 3 7\n4 5 9 1\n7 8 15 -4\n10 11 21 6\n5 3\n1 1 7 7\n3 1 11 -20\n3 6 36 15\n9 7 53 2\n2 5 29 40\n",
+          "note": "thirds: rounding leaves dust where the singular value should be zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          4,
+          "tall"
+        ],
+        [
+          13,
+          40,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          6,
+          5,
+          "zero"
+        ],
+        [
+          15,
+          40,
+          7,
+          5,
+          "tall"
+        ],
+        [
+          16,
+          40,
+          5,
+          5,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2500,
+          60,
+          "full"
+        ],
+        [
+          22,
+          1,
+          45,
+          60,
+          "broad"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          200,
+          30,
+          "full"
+        ],
+        [
+          32,
+          60,
+          60,
+          25,
+          "tall"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If two columns are equal, only the sum of their two weights matters. Which split of a fixed sum has the smallest length?",
+    "Some directions of $w$ do not change the predictions at all. The smallest best vector has no part along them. Which tool splits the space of $w$ into directions that matter and directions that do not?",
+    "With $X = U S V^\\top$ keep only the directions with a singular value above the limit, and divide by those values only. A weight is the same everywhere when its axis lies fully inside the kept directions: check the sum of squares of its row in the kept part of $V$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d^2 + d^3)",
+      "space": "O(d^2)",
+      "summary": "Reduce the equations for the best weights with exact fractions; the rows that stay give the rank, and the shortest solution is a mix of those rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d * min(n, d))",
+      "space": "O(n * d)",
+      "summary": "Take the thin SVD, keep the singular values above the limit, divide by them only, and read the marks from the row sums of squares of the kept directions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A plane with one weight on each axis. All pairs on the slanted line predict equally well. The slider walks along that line, an arrow shows the pair, and a second plot shows how its length falls to a lowest point and grows again.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"first","kind":"slider","label":{"en":"Weight of column 1","hi-Latn":"Column 1 ka weight"},"values":["-3","-2","-1","0","1","2","3","4","5","6","7"],"start":0}],"marks":[{"type":"line","points":[[4.973,0],[4.946,0.5199],[4.865,1.034],[4.73,1.537],[4.543,2.023],[4.307,2.487],[4.024,2.923],[3.696,3.328],[3.328,3.696],[2.923,4.024],[2.487,4.307],[2.023,4.543],[1.537,4.73],[1.034,4.865],[0.5199,4.946],[1.409e-15,4.973],[-0.5199,4.946],[-1.034,4.865],[-1.537,4.73],[-2.023,4.543],[-2.487,4.307],[-2.923,4.024],[-3.328,3.696],[-3.696,3.328],[-4.024,2.923],[-4.307,2.487],[-4.543,2.023],[-4.73,1.537],[-4.865,1.034],[-4.946,0.5199],[-4.973,2.818e-15],[-4.946,-0.5199],[-4.865,-1.034],[-4.73,-1.537],[-4.543,-2.023],[-4.307,-2.487],[-4.024,-2.923],[-3.696,-3.328],[-3.328,-3.696],[-2.923,-4.024],[-2.487,-4.307],[-2.023,-4.543],[-1.537,-4.73],[-1.034,-4.865],[-0.5199,-4.946],[-9.136e-16,-4.973],[0.5199,-4.946],[1.034,-4.865],[1.537,-4.73],[2.023,-4.543],[2.487,-4.307],[2.923,-4.024],[3.328,-3.696],[3.696,-3.328],[4.024,-2.923],[4.307,-2.487],[4.543,-2.023],[4.73,-1.537],[4.865,-1.034],[4.946,-0.5199],[4.973,-5.635e-15]],"tone":"mute","dashed":true},{"type":"line","points":[[-9,6.967],[9,-2.033]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-3,3.967]],"tone":"main"},{"type":"dots","points":[[-3,3.967]],"tone":"main","big":true},{"type":"line","points":[[-4,5.996],[-3.75,5.737],[-3.5,5.48],[-3.25,5.225],[-3,4.973],[-2.75,4.725],[-2.5,4.479],[-2.25,4.238],[-2,4.002],[-1.75,3.772],[-1.5,3.549],[-1.25,3.335],[-1,3.131],[-0.75,2.939],[-0.5,2.762],[-0.25,2.604],[0,2.467],[0.25,2.355],[0.5,2.272],[0.75,2.222],[1,2.206],[1.25,2.226],[1.5,2.28],[1.75,2.366],[2,2.48],[2.25,2.62],[2.5,2.78],[2.75,2.959],[3,3.152],[3.25,3.357],[3.5,3.573],[3.75,3.796],[4,4.027],[4.25,4.264],[4.5,4.505],[4.75,4.751],[5,5],[5.25,5.252],[5.5,5.507],[5.75,5.764],[6,6.024],[6.25,6.285],[6.5,6.547],[6.75,6.811],[7,7.076],[7.25,7.342],[7.5,7.609],[7.75,7.877],[8,8.146]],"tone":"mute"},{"type":"dots","points":[[-3,4.973]],"tone":"main","big":true},{"type":"line","points":[[4.002,0],[3.98,0.4183],[3.915,0.8321],[3.806,1.237],[3.656,1.628],[3.466,2.001],[3.238,2.352],[2.974,2.678],[2.678,2.974],[2.352,3.238],[2.001,3.466],[1.628,3.656],[1.237,3.806],[0.8321,3.915],[0.4183,3.98],[1.134e-15,4.002],[-0.4183,3.98],[-0.8321,3.915],[-1.237,3.806],[-1.628,3.656],[-2.001,3.466],[-2.352,3.238],[-2.678,2.974],[-2.974,2.678],[-3.238,2.352],[-3.466,2.001],[-3.656,1.628],[-3.806,1.237],[-3.915,0.8321],[-3.98,0.4183],[-4.002,2.267e-15],[-3.98,-0.4183],[-3.915,-0.8321],[-3.806,-1.237],[-3.656,-1.628],[-3.466,-2.001],[-3.238,-2.352],[-2.974,-2.678],[-2.678,-2.974],[-2.352,-3.238],[-2.001,-3.466],[-1.628,-3.656],[-1.237,-3.806],[-0.8321,-3.915],[-0.4183,-3.98],[-7.352e-16,-4.002],[0.4183,-3.98],[0.8321,-3.915],[1.237,-3.806],[1.628,-3.656],[2.001,-3.466],[2.352,-3.238],[2.678,-2.974],[2.974,-2.678],[3.238,-2.352],[3.466,-2.001],[3.656,-1.628],[3.806,-1.237],[3.915,-0.8321],[3.98,-0.4183],[4.002,-4.535e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-2,3.467]],"tone":"main"},{"type":"dots","points":[[-2,3.467]],"tone":"main","big":true},{"type":"dots","points":[[-2,4.002]],"tone":"main","big":true},{"type":"line","points":[[3.131,0],[3.114,0.3272],[3.062,0.6509],[2.977,0.9674],[2.86,1.273],[2.711,1.565],[2.533,1.84],[2.327,2.095],[2.095,2.327],[1.84,2.533],[1.565,2.711],[1.273,2.86],[0.9674,2.977],[0.6509,3.062],[0.3272,3.114],[8.868e-16,3.131],[-0.3272,3.114],[-0.6509,3.062],[-0.9674,2.977],[-1.273,2.86],[-1.565,2.711],[-1.84,2.533],[-2.095,2.327],[-2.327,2.095],[-2.533,1.84],[-2.711,1.565],[-2.86,1.273],[-2.977,0.9674],[-3.062,0.6509],[-3.114,0.3272],[-3.131,1.774e-15],[-3.114,-0.3272],[-3.062,-0.6509],[-2.977,-0.9674],[-2.86,-1.273],[-2.711,-1.565],[-2.533,-1.84],[-2.327,-2.095],[-2.095,-2.327],[-1.84,-2.533],[-1.565,-2.711],[-1.273,-2.86],[-0.9674,-2.977],[-0.6509,-3.062],[-0.3272,-3.114],[-5.751e-16,-3.131],[0.3272,-3.114],[0.6509,-3.062],[0.9674,-2.977],[1.273,-2.86],[1.565,-2.711],[1.84,-2.533],[2.095,-2.327],[2.327,-2.095],[2.533,-1.84],[2.711,-1.565],[2.86,-1.273],[2.977,-0.9674],[3.062,-0.6509],[3.114,-0.3272],[3.131,-3.547e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-1,2.967]],"tone":"main"},{"type":"dots","points":[[-1,2.967]],"tone":"main","big":true},{"type":"dots","points":[[-1,3.131]],"tone":"main","big":true},{"type":"line","points":[[2.467,0],[2.453,0.2578],[2.413,0.5128],[2.346,0.7622],[2.253,1.003],[2.136,1.233],[1.996,1.45],[1.833,1.651],[1.651,1.833],[1.45,1.996],[1.233,2.136],[1.003,2.253],[0.7622,2.346],[0.5128,2.413],[0.2578,2.453],[6.987e-16,2.467],[-0.2578,2.453],[-0.5128,2.413],[-0.7622,2.346],[-1.003,2.253],[-1.233,2.136],[-1.45,1.996],[-1.651,1.833],[-1.833,1.651],[-1.996,1.45],[-2.136,1.233],[-2.253,1.003],[-2.346,0.7622],[-2.413,0.5128],[-2.453,0.2578],[-2.467,1.397e-15],[-2.453,-0.2578],[-2.413,-0.5128],[-2.346,-0.7622],[-2.253,-1.003],[-2.136,-1.233],[-1.996,-1.45],[-1.833,-1.651],[-1.651,-1.833],[-1.45,-1.996],[-1.233,-2.136],[-1.003,-2.253],[-0.7622,-2.346],[-0.5128,-2.413],[-0.2578,-2.453],[-4.531e-16,-2.467],[0.2578,-2.453],[0.5128,-2.413],[0.7622,-2.346],[1.003,-2.253],[1.233,-2.136],[1.45,-1.996],[1.651,-1.833],[1.833,-1.651],[1.996,-1.45],[2.136,-1.233],[2.253,-1.003],[2.346,-0.7622],[2.413,-0.5128],[2.453,-0.2578],[2.467,-2.795e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0,2.467]],"tone":"main"},{"type":"dots","points":[[0,2.467]],"tone":"main","big":true},{"type":"line","points":[[2.206,0],[2.194,0.2306],[2.158,0.4587],[2.098,0.6818],[2.016,0.8974],[1.911,1.103],[1.785,1.297],[1.64,1.476],[1.476,1.64],[1.297,1.785],[1.103,1.911],[0.8974,2.016],[0.6818,2.098],[0.4587,2.158],[0.2306,2.194],[6.25e-16,2.206],[-0.2306,2.194],[-0.4587,2.158],[-0.6818,2.098],[-0.8974,2.016],[-1.103,1.911],[-1.297,1.785],[-1.476,1.64],[-1.64,1.476],[-1.785,1.297],[-1.911,1.103],[-2.016,0.8974],[-2.098,0.6818],[-2.158,0.4587],[-2.194,0.2306],[-2.206,1.25e-15],[-2.194,-0.2306],[-2.158,-0.4587],[-2.098,-0.6818],[-2.016,-0.8974],[-1.911,-1.103],[-1.785,-1.297],[-1.64,-1.476],[-1.476,-1.64],[-1.297,-1.785],[-1.103,-1.911],[-0.8974,-2.016],[-0.6818,-2.098],[-0.4587,-2.158],[-0.2306,-2.194],[-4.053e-16,-2.206],[0.2306,-2.194],[0.4587,-2.158],[0.6818,-2.098],[0.8974,-2.016],[1.103,-1.911],[1.297,-1.785],[1.476,-1.64],[1.64,-1.476],[1.785,-1.297],[1.911,-1.103],[2.016,-0.8974],[2.098,-0.6818],[2.158,-0.4587],[2.194,-0.2306],[2.206,-2.5e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1,1.967]],"tone":"good"},{"type":"dots","points":[[1,1.967]],"tone":"good","big":true},{"type":"dots","points":[[1,2.206]],"tone":"good","big":true},{"type":"line","points":[[2.48,0],[2.467,0.2592],[2.426,0.5157],[2.359,0.7664],[2.266,1.009],[2.148,1.24],[2.006,1.458],[1.843,1.66],[1.66,1.843],[1.458,2.006],[1.24,2.148],[1.009,2.266],[0.7664,2.359],[0.5157,2.426],[0.2592,2.467],[7.026e-16,2.48],[-0.2592,2.467],[-0.5157,2.426],[-0.7664,2.359],[-1.009,2.266],[-1.24,2.148],[-1.458,2.006],[-1.66,1.843],[-1.843,1.66],[-2.006,1.458],[-2.148,1.24],[-2.266,1.009],[-2.359,0.7664],[-2.426,0.5157],[-2.467,0.2592],[-2.48,1.405e-15],[-2.467,-0.2592],[-2.426,-0.5157],[-2.359,-0.7664],[-2.266,-1.009],[-2.148,-1.24],[-2.006,-1.458],[-1.843,-1.66],[-1.66,-1.843],[-1.458,-2.006],[-1.24,-2.148],[-1.009,-2.266],[-0.7664,-2.359],[-0.5157,-2.426],[-0.2592,-2.467],[-4.556e-16,-2.48],[0.2592,-2.467],[0.5157,-2.426],[0.7664,-2.359],[1.009,-2.266],[1.24,-2.148],[1.458,-2.006],[1.66,-1.843],[1.843,-1.66],[2.006,-1.458],[2.148,-1.24],[2.266,-1.009],[2.359,-0.7664],[2.426,-0.5157],[2.467,-0.2592],[2.48,-2.81e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,1.467]],"tone":"main"},{"type":"dots","points":[[2,1.467]],"tone":"main","big":true},{"type":"dots","points":[[2,2.48]],"tone":"main","big":true},{"type":"line","points":[[3.152,0],[3.135,0.3295],[3.083,0.6553],[2.998,0.974],[2.879,1.282],[2.73,1.576],[2.55,1.853],[2.342,2.109],[2.109,2.342],[1.853,2.55],[1.576,2.73],[1.282,2.879],[0.974,2.998],[0.6553,3.083],[0.3295,3.135],[8.929e-16,3.152],[-0.3295,3.135],[-0.6553,3.083],[-0.974,2.998],[-1.282,2.879],[-1.576,2.73],[-1.853,2.55],[-2.109,2.342],[-2.342,2.109],[-2.55,1.853],[-2.73,1.576],[-2.879,1.282],[-2.998,0.974],[-3.083,0.6553],[-3.135,0.3295],[-3.152,1.786e-15],[-3.135,-0.3295],[-3.083,-0.6553],[-2.998,-0.974],[-2.879,-1.282],[-2.73,-1.576],[-2.55,-1.853],[-2.342,-2.109],[-2.109,-2.342],[-1.853,-2.55],[-1.576,-2.73],[-1.282,-2.879],[-0.974,-2.998],[-0.6553,-3.083],[-0.3295,-3.135],[-5.79e-16,-3.152],[0.3295,-3.135],[0.6553,-3.083],[0.974,-2.998],[1.282,-2.879],[1.576,-2.73],[1.853,-2.55],[2.109,-2.342],[2.342,-2.109],[2.55,-1.853],[2.73,-1.576],[2.879,-1.282],[2.998,-0.974],[3.083,-0.6553],[3.135,-0.3295],[3.152,-3.571e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,3,0.9667]],"tone":"main"},{"type":"dots","points":[[3,0.9667]],"tone":"main","big":true},{"type":"dots","points":[[3,3.152]],"tone":"main","big":true},{"type":"line","points":[[4.027,0],[4.005,0.4209],[3.939,0.8373],[3.83,1.244],[3.679,1.638],[3.488,2.014],[3.258,2.367],[2.993,2.695],[2.695,2.993],[2.367,3.258],[2.014,3.488],[1.638,3.679],[1.244,3.83],[0.8373,3.939],[0.4209,4.005],[1.141e-15,4.027],[-0.4209,4.005],[-0.8373,3.939],[-1.244,3.83],[-1.638,3.679],[-2.014,3.488],[-2.367,3.258],[-2.695,2.993],[-2.993,2.695],[-3.258,2.367],[-3.488,2.014],[-3.679,1.638],[-3.83,1.244],[-3.939,0.8373],[-4.005,0.4209],[-4.027,2.282e-15],[-4.005,-0.4209],[-3.939,-0.8373],[-3.83,-1.244],[-3.679,-1.638],[-3.488,-2.014],[-3.258,-2.367],[-2.993,-2.695],[-2.695,-2.993],[-2.367,-3.258],[-2.014,-3.488],[-1.638,-3.679],[-1.244,-3.83],[-0.8373,-3.939],[-0.4209,-4.005],[-7.398e-16,-4.027],[0.4209,-4.005],[0.8373,-3.939],[1.244,-3.83],[1.638,-3.679],[2.014,-3.488],[2.367,-3.258],[2.695,-2.993],[2.993,-2.695],[3.258,-2.367],[3.488,-2.014],[3.679,-1.638],[3.83,-1.244],[3.939,-0.8373],[4.005,-0.4209],[4.027,-4.563e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,4,0.4667]],"tone":"main"},{"type":"dots","points":[[4,0.4667]],"tone":"main","big":true},{"type":"dots","points":[[4,4.027]],"tone":"main","big":true},{"type":"line","points":[[5,0],[4.973,0.5227],[4.891,1.04],[4.755,1.545],[4.568,2.034],[4.33,2.5],[4.045,2.939],[3.716,3.346],[3.346,3.716],[2.939,4.045],[2.5,4.33],[2.034,4.568],[1.545,4.755],[1.04,4.891],[0.5227,4.973],[1.416e-15,5],[-0.5227,4.973],[-1.04,4.891],[-1.545,4.755],[-2.034,4.568],[-2.5,4.33],[-2.939,4.045],[-3.346,3.716],[-3.716,3.346],[-4.045,2.939],[-4.33,2.5],[-4.568,2.034],[-4.755,1.545],[-4.891,1.04],[-4.973,0.5227],[-5,2.833e-15],[-4.973,-0.5227],[-4.891,-1.04],[-4.755,-1.545],[-4.568,-2.034],[-4.33,-2.5],[-4.045,-2.939],[-3.716,-3.346],[-3.346,-3.716],[-2.939,-4.045],[-2.5,-4.33],[-2.034,-4.568],[-1.545,-4.755],[-1.04,-4.891],[-0.5227,-4.973],[-9.185e-16,-5],[0.5227,-4.973],[1.04,-4.891],[1.545,-4.755],[2.034,-4.568],[2.5,-4.33],[2.939,-4.045],[3.346,-3.716],[3.716,-3.346],[4.045,-2.939],[4.33,-2.5],[4.568,-2.034],[4.755,-1.545],[4.891,-1.04],[4.973,-0.5227],[5,-5.666e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,5,-0.03333]],"tone":"main"},{"type":"dots","points":[[5,-0.03333]],"tone":"main","big":true},{"type":"dots","points":[[5,5]],"tone":"main","big":true},{"type":"line","points":[[6.024,0],[5.991,0.6296],[5.892,1.252],[5.729,1.861],[5.503,2.45],[5.217,3.012],[4.873,3.541],[4.476,4.031],[4.031,4.476],[3.541,4.873],[3.012,5.217],[2.45,5.503],[1.861,5.729],[1.252,5.892],[0.6296,5.991],[1.706e-15,6.024],[-0.6296,5.991],[-1.252,5.892],[-1.861,5.729],[-2.45,5.503],[-3.012,5.217],[-3.541,4.873],[-4.031,4.476],[-4.476,4.031],[-4.873,3.541],[-5.217,3.012],[-5.503,2.45],[-5.729,1.861],[-5.892,1.252],[-5.991,0.6296],[-6.024,3.413e-15],[-5.991,-0.6296],[-5.892,-1.252],[-5.729,-1.861],[-5.503,-2.45],[-5.217,-3.012],[-4.873,-3.541],[-4.476,-4.031],[-4.031,-4.476],[-3.541,-4.873],[-3.012,-5.217],[-2.45,-5.503],[-1.861,-5.729],[-1.252,-5.892],[-0.6296,-5.991],[-1.107e-15,-6.024],[0.6296,-5.991],[1.252,-5.892],[1.861,-5.729],[2.45,-5.503],[3.012,-5.217],[3.541,-4.873],[4.031,-4.476],[4.476,-4.031],[4.873,-3.541],[5.217,-3.012],[5.503,-2.45],[5.729,-1.861],[5.892,-1.252],[5.991,-0.6296],[6.024,-6.825e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,6,-0.5333]],"tone":"main"},{"type":"dots","points":[[6,-0.5333]],"tone":"main","big":true},{"type":"dots","points":[[6,6.024]],"tone":"main","big":true},{"type":"line","points":[[7.076,0],[7.037,0.7396],[6.921,1.471],[6.73,2.187],[6.464,2.878],[6.128,3.538],[5.724,4.159],[5.258,4.735],[4.735,5.258],[4.159,5.724],[3.538,6.128],[2.878,6.464],[2.187,6.73],[1.471,6.921],[0.7396,7.037],[2.004e-15,7.076],[-0.7396,7.037],[-1.471,6.921],[-2.187,6.73],[-2.878,6.464],[-3.538,6.128],[-4.159,5.724],[-4.735,5.258],[-5.258,4.735],[-5.724,4.159],[-6.128,3.538],[-6.464,2.878],[-6.73,2.187],[-6.921,1.471],[-7.037,0.7396],[-7.076,4.009e-15],[-7.037,-0.7396],[-6.921,-1.471],[-6.73,-2.187],[-6.464,-2.878],[-6.128,-3.538],[-5.724,-4.159],[-5.258,-4.735],[-4.735,-5.258],[-4.159,-5.724],[-3.538,-6.128],[-2.878,-6.464],[-2.187,-6.73],[-1.471,-6.921],[-0.7396,-7.037],[-1.3e-15,-7.076],[0.7396,-7.037],[1.471,-6.921],[2.187,-6.73],[2.878,-6.464],[3.538,-6.128],[4.159,-5.724],[4.735,-5.258],[5.258,-4.735],[5.724,-4.159],[6.128,-3.538],[6.464,-2.878],[6.73,-2.187],[6.921,-1.471],[7.037,-0.7396],[7.076,-8.018e-15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,7,-1.033]],"tone":"main"},{"type":"dots","points":[[7,-1.033]],"tone":"main","big":true},{"type":"dots","points":[[7,7.076]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights -3.0 and 3.97 give the squared error 3.87, as every pair on the line does. Their length is 4.97.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights -3.0 aur 3.97 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 4.97 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[0,1,2,3],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,5],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"4.97","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights -2.0 and 3.47 give the squared error 3.87, as every pair on the line does. Their length is 4.00.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights -2.0 aur 3.47 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 4.00 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[6,1,7,8],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,9],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"4.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights -1.0 and 2.97 give the squared error 3.87, as every pair on the line does. Their length is 3.13.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights -1.0 aur 2.97 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 3.13 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[10,1,11,12],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,13],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"3.13","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights 0.0 and 2.47 give the squared error 3.87, as every pair on the line does. Their length is 2.47.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights 0.0 aur 2.47 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 2.47 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[14,1,15,16],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,16],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"2.47","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights 1.0 and 1.97 give the squared error 3.87, as every pair on the line does. Their length is 2.21.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights 1.0 aur 1.97 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 2.21 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[17,1,18,19],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,20],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"2.21","tone":"good"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights 2.0 and 1.47 give the squared error 3.87, as every pair on the line does. Their length is 2.48.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights 2.0 aur 1.47 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 2.48 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[21,1,22,23],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,24],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"2.48","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights 3.0 and 0.97 give the squared error 3.87, as every pair on the line does. Their length is 3.15.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights 3.0 aur 0.97 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 3.15 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[25,1,26,27],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,28],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"3.15","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights 4.0 and 0.47 give the squared error 3.87, as every pair on the line does. Their length is 4.03.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights 4.0 aur 0.47 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 4.03 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[29,1,30,31],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,32],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"4.03","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights 5.0 and -0.03 give the squared error 3.87, as every pair on the line does. Their length is 5.00.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights 5.0 aur -0.03 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 5.00 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[33,1,34,35],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,36],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"5.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights 6.0 and -0.53 give the squared error 3.87, as every pair on the line does. Their length is 6.02.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights 6.0 aur -0.53 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 6.02 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[37,1,38,39],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,40],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"6.02","tone":"main"}]}]},{"frames":[{"caption":{"en":"Column 2 is twice column 1. Weights 7.0 and -1.03 give the squared error 3.87, as every pair on the line does. Their length is 7.08.","hi-Latn":"Column 2, column 1 ka dugna hai. Weights 7.0 aur -1.03 ka squared error 3.87 hai, line ke har pair jaisa. Inki lambai 7.08 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-9,9],"marks":[41,1,42,43],"xLabel":"weight of column 1","yLabel":"weight of column 2","equal":true,"title":{"en":"Slanted line: all best pairs","hi-Latn":"Tirchhi line: saare best pairs"}},{"type":"plot","x":[-4,8],"y":[0,9],"marks":[4,44],"xLabel":"weight of column 1","yLabel":"length","title":{"en":"Length of the arrow","hi-Latn":"Arrow ki lambai"}}],"readouts":[{"label":"Squared error","value":"3.87","tone":"second"},{"label":"Length","value":"7.08","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Some columns depend on others. Which best weights should you report, and which of them mean something?",
+    "back": "Report the shortest best vector: use the SVD and divide only by singular values above a limit. A weight is certain only when its axis lies fully in the kept directions; twins share the rest."
+  },
+  "related": [
+    "ml-mango-price-many-clues",
+    "ml-mango-season-curve",
+    "ml-rents-arrive-one-by-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do suraag jo ek hi baat kehte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n` aur `d` se shuru hota hai. Phir `n` lines aati hain, har ek mein row ki `d` values aur uski `y` value.",
+      "output_format": "Har case ke liye teen lines: rank, `d` weights 9 decimals ke saath, aur `d` nishaan 0 ya 1. Weight mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 3000`\n- `1 ≤ d ≤ 60`\n- `the sum of n * d over all cases ≤ 150000`\n- `-1000 ≤ value of X ≤ 1000, whole numbers`\n- `-10000 ≤ y ≤ 10000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Zeros ki table ka rank 0 hai, saare weights 0 aur saare nishaan 0.",
+        "multiple_answers": "Sirf sabse chhoti lambai wala best weight vector sahi hai.",
+        "floating": "Weights 0.000001 ki chhoot ke saath dekhe jaate hain. Tests mein koi singular value limit ke paas nahi hai."
+      },
+      "hints": [
+        "Do columns barabar hon to sirf unke do weights ka jod maayne rakhta hai. Tay jod ko kaise baantein ki lambai sabse chhoti ho?",
+        "$w$ ki kuch dishaayein predictions ko bilkul nahi badalti. Sabse chhote best vector ka unke saath koi hissa nahi hota. Kaunsa tool $w$ ki space ko kaam ki aur bekaar dishaaon mein baantta hai?",
+        "$X = U S V^\\top$ mein sirf wo dishaayein rakho jinki singular value limit se upar hai, aur sirf unhi values se divide karo. Weight har jagah ek hi tab hai jab uski axis poori tarah rakhi hui dishaaon ke andar ho: $V$ ke rakhe hisse mein uski row ke squares ka jod dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Best weights ki equations ko exact fractions se reduce karo; jo rows bachti hain wo rank deti hain, aur sabse chhota solution unhi rows ka mix hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Patla SVD lo, limit se upar wali singular values rakho, sirf unhi se divide karo, aur nishaan rakhi hui dishaaon ki rows ke squares ke jod se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Column 1 aur 2 barabar hain, isliye sirf unke weights ka jod pata hai: wo 10 hai. Sabse chhota baantwara 5 aur 5 hai. Column 3 ko hamesha weight 3 chahiye, isliye sirf uska nishaan 1 hai."
+            },
+            {
+              "explanation": "Ek row 3 * w1 + 4 * w2 = 50 maangti hai. Us line ka zero se sabse paas wala point 2 * (3, 4) = (6, 8) hai. Case 2 mein table poori zero hai, isliye har weight barabar achha hai, aur sabse chhota vector zero hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek plane jiski har axis par ek weight hai. Tirchhi line ke saare pairs barabar achhi prediction dete hain. Slider us line par chalta hai, arrow pair dikhata hai, aur doosra plot dikhata hai ki lambai sabse neeche tak girti hai aur phir badhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch columns doosron par nirbhar hain. Kaunse best weights batane chahiye, aur unme se kiska matlab hai?",
+        "back": "Sabse chhota best vector batao: SVD lo aur sirf limit se upar wali singular values se divide karo. Weight tabhi pakka hai jab uski axis poori tarah rakhi hui dishaaon mein ho; judwa columns baaki baant lete hain."
+      }
+    }
+  }
+}

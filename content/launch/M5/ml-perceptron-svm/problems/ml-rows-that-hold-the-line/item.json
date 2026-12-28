@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rows-that-hold-the-line",
+  "version": 1,
+  "title": "The rows that hold the line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "support-vectors",
+      "dual"
+    ],
+    "patterns": [
+      "support-vectors",
+      "optimality-conditions",
+      "interval-of-a-bias"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is reading w, b and the kinds of rows off the multipliers of a trained soft-margin SVM.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Perceptron and SVM",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d`. Then come `n` lines, each with the `d` numbers of a day, its label, its multiplier and its limit.",
+  "output_format": "For every case two lines. The first has $b$ and then the `d` weights, all with 9 decimals. The second has the `n` kinds. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000, 1 ≤ d ≤ 40`\n- `the sum of n × d over all cases ≤ 40000`\n- `the numbers of a day are from -100 to 100, at most 4 decimals`\n- `0 ≤ alpha ≤ cap ≤ 100, 0.001 ≤ cap, at most 6 decimals`\n- `both labels occur, and w is not 0`\n- `for a full day, y × f(x) is never closer to 0 than 0.0001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000,
+      "note": "the sum of n * d over all cases is at most 40000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "cap",
+      "type": "float",
+      "min": 0,
+      "max": 100,
+      "note": "at least 0.001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day of each label, so the interval always has two ends.",
+    "ties": "A full day with a score of exactly 0 would be of kind 3.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-held-row-is-on-the-edge.py"
+      },
+      "expect": "WA",
+      "why": "Averages over all days with a multiplier above 0, but the full ones do not lie on the edge of the street."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-free-row-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Reads b from the first free day only, so the rounding of that one day stays in the answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-full-rows.py"
+      },
+      "expect": "WA",
+      "why": "Uses only idle days for the ends of the interval, although full days limit b too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-side-for-full-rows.py"
+      },
+      "expect": "WA",
+      "why": "Gives full days the same direction as idle days of their label, though their condition points the other way."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2\n2 0 1 1 2\n0 0 -1 1 2\n1.5 0 1 1 1\n2.5 1 -1 1 1\n4 1 1 0 1\n",
+          "expected": "-1.000000000 1.000000000 -1.000000000\n1 1 2 3 0\n",
+          "explanation": "w = (2, 0) + (1.5, 0) - (2.5, 1) = (1, -1). The first two days are free and both give b = -1. The full days score 0.5 and 0.5: right for the rain day, wrong for the dry one."
+        },
+        {
+          "input": "1\n4 1\n1 1 0.5 0.5\n0 -1 0.5 0.5\n3 1 0 2\n-2 -1 0 2\n",
+          "expected": "-0.250000000 0.500000000\n2 2 0 0\n",
+          "explanation": "w = 0.5 and no day is free. The days say b ≤ 0.5, b ≥ -1, b ≥ -0.5 and b ≤ 0. So b is from -0.5 to 0, and the middle is -0.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n3 1 0.5 1\n1 -1 0.5 1\n",
+          "note": "two free days"
+        },
+        {
+          "input": "1\n2 2\n1 0 1 0.5 0.5\n0 1 -1 0.5 0.5\n",
+          "note": "two full days and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          901,
+          1,
+          20000,
+          2,
+          "big"
+        ],
+        [
+          902,
+          1,
+          1000,
+          40,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          911,
+          30,
+          12,
+          3,
+          "free"
+        ],
+        [
+          912,
+          30,
+          12,
+          3,
+          "none"
+        ],
+        [
+          913,
+          30,
+          10,
+          4,
+          "onlyfull"
+        ],
+        [
+          914,
+          40,
+          4,
+          1,
+          "none"
+        ],
+        [
+          915,
+          40,
+          4,
+          6,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          14,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          20,
+          5,
+          "none"
+        ],
+        [
+          14,
+          50,
+          20,
+          5,
+          "free"
+        ],
+        [
+          15,
+          40,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          6,
+          1,
+          "onlyfull"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          1200,
+          8,
+          "big"
+        ],
+        [
+          22,
+          2,
+          6000,
+          3,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          16,
+          2,
+          "none"
+        ],
+        [
+          32,
+          30,
+          60,
+          3,
+          "free"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The labels are 1 or -1. So what does $y_i\\,(w \\cdot x_i + b) = 1$ say about $b$ alone?",
+    "Write $e_i = y_i - w \\cdot x_i$. A free day says $b = e_i$. Every other day says $b \\ge e_i$ or $b \\le e_i$: work out which, for each label.",
+    "Idle rain days and full dry days give lower ends of $b$; idle dry days and full rain days give upper ends. Take the largest lower end and the smallest upper end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d + n²)",
+      "space": "O(n + d)",
+      "summary": "Without a free day, try every row's own value as an end of the interval: keep those that break no row's condition, and take the middle of the smallest and the largest kept one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d)",
+      "space": "O(n)",
+      "summary": "One matrix product gives w and one gives all scores; masks for idle, free and full pick the values that are averaged, or the largest lower end and the smallest upper end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven days are read one by one. Each draws on its own row which values of b it allows: a half line for idle and full days, one point for a free day. A band shows what all days so far allow, and it gets narrower.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"days","kind":"choice","label":{"en":"Free days","hi-Latn":"Free din"},"values":["none free","one free"],"start":0}],"marks":[{"type":"arrows","pairs":[[-1.7,7,3,7]],"tone":"second"},{"type":"dots","points":[[-1.7,7]],"tone":"second"},{"type":"rects","boxes":[[-1.7,0.3,3,7.7]],"tone":"good"},{"type":"arrows","pairs":[[0.5,6,-3,6]],"tone":"third"},{"type":"dots","points":[[0.5,6]],"tone":"third"},{"type":"rects","boxes":[[-1.7,0.3,0.5,7.7]],"tone":"good"},{"type":"arrows","pairs":[[0.2,5,-3,5]],"tone":"third"},{"type":"dots","points":[[0.2,5]],"tone":"third"},{"type":"rects","boxes":[[-1.7,0.3,0.2,7.7]],"tone":"good"},{"type":"arrows","pairs":[[-0.7,4,3,4]],"tone":"second"},{"type":"dots","points":[[-0.7,4]],"tone":"second"},{"type":"rects","boxes":[[-0.7,0.3,0.2,7.7]],"tone":"good"},{"type":"arrows","pairs":[[-1,3,3,3]],"tone":"second"},{"type":"dots","points":[[-1,3]],"tone":"second"},{"type":"arrows","pairs":[[1.2,2,-3,2]],"tone":"third"},{"type":"dots","points":[[1.2,2]],"tone":"third"},{"type":"arrows","pairs":[[-0.2,1,-3,1]],"tone":"third"},{"type":"dots","points":[[-0.2,1]],"tone":"third"},{"type":"rects","boxes":[[-0.7,0.3,-0.2,7.7]],"tone":"good"},{"type":"dots","points":[[-0.4,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.4,0.3,-0.4,7.7]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Day 1 is idle (rain), w x = 2.70. It says: b is -1.70 or more.","hi-Latn":"Din 1 idle hai (baarish), w x = 2.70. Wo kehta hai: b -1.70 ya zyada hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[2,0,1],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,0,0,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-1.70","tone":"second"},{"label":"To","value":"3.00","tone":"third"}]},{"caption":{"en":"Day 2 is idle (dry), w x = -1.50. It says: b is 0.50 or less.","hi-Latn":"Din 2 idle hai (sookha), w x = -1.50. Wo kehta hai: b 0.50 ya kam hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[5,0,1,3,4],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,0,0,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-1.70","tone":"second"},{"label":"To","value":"0.50","tone":"third"}]},{"caption":{"en":"Day 3 is full (rain), w x = 0.80. It says: b is 0.20 or less.","hi-Latn":"Din 3 full hai (baarish), w x = 0.80. Wo kehta hai: b 0.20 ya kam hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[8,0,1,3,4,6,7],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,0,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-1.70","tone":"second"},{"label":"To","value":"0.20","tone":"third"}]},{"caption":{"en":"Day 4 is full (dry), w x = -0.30. It says: b is -0.70 or more.","hi-Latn":"Din 4 full hai (sookha), w x = -0.30. Wo kehta hai: b -0.70 ya zyada hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[11,0,1,3,4,6,7,9,10],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,1,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-0.70","tone":"second"},{"label":"To","value":"0.20","tone":"third"}]},{"caption":{"en":"Day 5 is idle (rain), w x = 2.00. It says: b is -1.00 or more.","hi-Latn":"Din 5 idle hai (baarish), w x = 2.00. Wo kehta hai: b -1.00 ya zyada hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[11,0,1,3,4,6,7,9,10,12,13],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,1,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-0.70","tone":"second"},{"label":"To","value":"0.20","tone":"third"}]},{"caption":{"en":"Day 6 is full (rain), w x = -0.20. It says: b is 1.20 or less.","hi-Latn":"Din 6 full hai (baarish), w x = -0.20. Wo kehta hai: b 1.20 ya kam hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[11,0,1,3,4,6,7,9,10,12,13,14,15],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,1,0,1,0],"range":[0,1.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-0.70","tone":"second"},{"label":"To","value":"0.20","tone":"third"}]},{"caption":{"en":"Day 7 is idle (dry), w x = -0.80. It says: b is -0.20 or less. The answer is b = -0.45.","hi-Latn":"Din 7 idle hai (sookha), w x = -0.80. Wo kehta hai: b -0.20 ya kam hai. Jawab b = -0.45 hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[18,0,1,3,4,6,7,9,10,12,13,14,15,16,17],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,1,0,1,0],"range":[0,1.1],"tones":["second","second","second","second","second","second","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-0.70","tone":"second"},{"label":"To","value":"-0.20","tone":"third"}]}]},{"frames":[{"caption":{"en":"Day 1 is idle (rain), w x = 2.70. It says: b is -1.70 or more.","hi-Latn":"Din 1 idle hai (baarish), w x = 2.70. Wo kehta hai: b -1.70 ya zyada hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[2,0,1],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,0,0,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","main","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-1.70","tone":"second"},{"label":"To","value":"3.00","tone":"third"}]},{"caption":{"en":"Day 2 is idle (dry), w x = -1.50. It says: b is 0.50 or less.","hi-Latn":"Din 2 idle hai (sookha), w x = -1.50. Wo kehta hai: b 0.50 ya kam hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[5,0,1,3,4],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,0,0,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","main","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-1.70","tone":"second"},{"label":"To","value":"0.50","tone":"third"}]},{"caption":{"en":"Day 3 is full (rain), w x = 0.80. It says: b is 0.20 or less.","hi-Latn":"Din 3 full hai (baarish), w x = 0.80. Wo kehta hai: b 0.20 ya kam hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[8,0,1,3,4,6,7],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,0,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","main","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-1.70","tone":"second"},{"label":"To","value":"0.20","tone":"third"}]},{"caption":{"en":"Day 4 is full (dry), w x = -0.30. It says: b is -0.70 or more.","hi-Latn":"Din 4 full hai (sookha), w x = -0.30. Wo kehta hai: b -0.70 ya zyada hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[11,0,1,3,4,6,7,9,10],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,1,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","main","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-0.70","tone":"second"},{"label":"To","value":"0.20","tone":"third"}]},{"caption":{"en":"Day 5 is idle (rain), w x = 2.00. It says: b is -1.00 or more.","hi-Latn":"Din 5 idle hai (baarish), w x = 2.00. Wo kehta hai: b -1.00 ya zyada hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[11,0,1,3,4,6,7,9,10,12,13],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,1,0,0,0],"range":[0,1.1],"tones":["second","second","second","second","second","main","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-0.70","tone":"second"},{"label":"To","value":"0.20","tone":"third"}]},{"caption":{"en":"Day 6 is free (rain), w x = 1.40. It says: b is exactly -0.40.","hi-Latn":"Din 6 free hai (baarish), w x = 1.40. Wo kehta hai: b theek -0.40 hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[20,0,1,3,4,6,7,9,10,12,13,19],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,1,0,0.4,0],"range":[0,1.1],"tones":["second","second","second","second","second","main","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-0.40","tone":"second"},{"label":"To","value":"-0.40","tone":"third"}]},{"caption":{"en":"Day 7 is idle (dry), w x = -0.80. It says: b is -0.20 or less. The answer is b = -0.40.","hi-Latn":"Din 7 idle hai (sookha), w x = -0.80. Wo kehta hai: b -0.20 ya kam hai. Jawab b = -0.40 hai."},"panels":[{"type":"plot","x":[-3,3],"y":[0,8],"marks":[20,0,1,3,4,6,7,9,10,12,13,19,16,17],"xLabel":"b","yLabel":"days, first on top","title":{"en":"What each day allows","hi-Latn":"Har din kya chalne deta hai"}},{"type":"bars","names":["day 1","day 2","day 3","day 4","day 5","day 6","day 7"],"values":[0,0,1,1,0,0.4,0],"range":[0,1.1],"tones":["second","second","second","second","second","main","second"],"title":{"en":"Multipliers, limit 1","hi-Latn":"Multipliers, limit 1"}}],"readouts":[{"label":"From","value":"-0.40","tone":"second"},{"label":"To","value":"-0.40","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get b from the multipliers of a trained SVM when no multiplier is strictly between 0 and its limit?",
+    "back": "Each row gives y - w x as an end. Idle positive and full negative rows give lower ends, the others upper ends. b lies between the largest lower and the smallest upper end; take the middle."
+  },
+  "related": [
+    "ml-gap-between-pass-and-fail",
+    "ml-penalty-inside-the-street"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Line ko pakad kar rakhne wali rows",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein din ke `d` numbers, uska label, uska multiplier aur uski limit.",
+      "output_format": "Har case ke liye do lines. Pehli mein $b$ aur phir `d` weights, sab 9 decimals ke saath. Doosri mein `n` kinds. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 20000, 1 ≤ d ≤ 40`\n- `the sum of n × d over all cases ≤ 40000`\n- `the numbers of a day are from -100 to 100, at most 4 decimals`\n- `0 ≤ alpha ≤ cap ≤ 100, 0.001 ≤ cap, at most 6 decimals`\n- `both labels occur, and w is not 0`\n- `for a full day, y × f(x) is never closer to 0 than 0.0001`",
+      "statement_rules": {
+        "output_when_empty": "Har label ka kam se kam ek din hamesha hota hai, isliye interval ke hamesha do sire hote hain.",
+        "ties": "Jis full din ka score theek 0 ho, wo kind 3 ka hoga.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Labels 1 ya -1 hain. To $y_i\\,(w \\cdot x_i + b) = 1$ akele $b$ ke baare mein kya kehta hai?",
+        "$e_i = y_i - w \\cdot x_i$ likho. Free din kehta hai $b = e_i$. Baaki har din kehta hai $b \\ge e_i$ ya $b \\le e_i$: har label ke liye nikalo ki kaunsa.",
+        "Idle baarish wale din aur full sookhe din $b$ ke neeche ke sire dete hain; idle sookhe din aur full baarish wale din upar ke sire. Sabse bada neeche ka sira aur sabse chhota upar ka sira lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Free din na ho to har row ki apni value ko interval ka sira maan kar dekho: jo kisi row ki shart nahi todti unhe rakho, aur sabse chhoti aur sabse badi ka beech lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product w deta hai aur ek saare scores; idle, free aur full ke masks wo values chunte hain jinka mean lena hai, ya sabse bada neeche ka sira aur sabse chhota upar ka sira."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "w = (2, 0) + (1.5, 0) - (2.5, 1) = (1, -1). Pehle do din free hain aur dono b = -1 dete hain. Full dinon ka score 0.5 aur 0.5 hai: baarish wale ke liye sahi, sookhe ke liye galat."
+            },
+            {
+              "explanation": "w = 0.5 hai aur koi din free nahi. Din kehte hain b ≤ 0.5, b ≥ -1, b ≥ -0.5 aur b ≤ 0. Isliye b -0.5 se 0 tak hai, aur beech -0.25 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat din ek ek karke padhe jaate hain. Har din apni row par dikhata hai ki b ki kaunsi values chalengi: idle aur full din ke liye aadhi line, free din ke liye ek point. Ek patti dikhati hai ki ab tak ke saare din kya chalne dete hain, aur wo patli hoti jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab koi multiplier 0 aur apni limit ke theek beech na ho, tab trained SVM ka b kaise milta hai?",
+        "back": "Har row y - w x ek sira deti hai. Idle positive aur full negative rows neeche ke sire deti hain, baaki upar ke. b sabse bade neeche aur sabse chhote upar ke sire ke beech hai; beech lo."
+      }
+    }
+  }
+}

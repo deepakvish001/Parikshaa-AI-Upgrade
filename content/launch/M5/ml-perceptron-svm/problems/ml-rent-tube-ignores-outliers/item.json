@@ -1,0 +1,486 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rent-tube-ignores-outliers",
+  "version": 1,
+  "title": "Rents typed with a zero too many",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "robust-regression",
+      "regression"
+    ],
+    "patterns": [
+      "epsilon-insensitive-loss",
+      "reweighted-least-squares",
+      "subgradient-descent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is linear regression with the epsilon-insensitive cost.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Perceptron and SVM",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d q tube`. Then come `n` lines, each with the `d` numbers of a flat and its rent. Then come `q` lines, each with the `d` numbers of a new flat.",
+  "output_format": "For every case one line with the `q` rents, each with 9 decimals. The bar in the statement decides, not the exact digits.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ d ≤ 8, 8 × (d + 1) ≤ n ≤ 20000, 1 ≤ q ≤ 500`\n- `the sum of n × d over all cases ≤ 60000`\n- `0.1 ≤ tube ≤ 2`\n- `the numbers of a flat are from 0 to 2000, at most 1 decimal; no column is constant`\n- `0 ≤ rent ≤ 5000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 16,
+      "max": 20000,
+      "note": "the sum of n * d over all cases is at most 60000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "tube",
+      "type": "float",
+      "min": 0,
+      "max": 2,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "rent",
+      "type": "float",
+      "min": 0,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one new flat.",
+    "multiple_answers": "Any rents whose average miss from the judge's rule is at most two tubes are right.",
+    "floating": "Only the bar decides. Rents must be finite numbers."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-squared-misses.py"
+      },
+      "expect": "WA",
+      "why": "Fits the plain least squares line, which the few absurd rents pull far away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-outside-the-tube.py"
+      },
+      "expect": "WA",
+      "why": "Forgives the misses inside the tube but squares those outside, so absurd rents still pull the hardest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cleans-the-table-once.py"
+      },
+      "expect": "WA",
+      "why": "Throws away rows more than two standard deviations off and fits once more; the biggest typing mistakes hide the smaller ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n16 1 3 0.5\n2 7.10\n4 10.80\n5 13.30\n6 14.90\n8 19.20\n9 20.70\n10 23.40\n12 26.80\n13 28.60\n15 33.30\n16 34.90\n18 39.20\n20 516.00\n3 9.00\n7 17.40\n11 24.70\n1\n10\n20\n",
+          "expected": "4.581582645 23.072714876 43.618417355\n",
+          "explanation": "The rents follow about 2 times the size plus 3, but the flat of size 20 was typed with a year's rent, 516. With this rule the new flats cost about 5, 23 and 43; an average miss up to 1 passes."
+        },
+        {
+          "input": "2\n16 1 1 0.3\n10 5.20\n20 5.80\n30 7.10\n40 7.90\n50 9.20\n60 9.80\n70 11.20\n80 0.12\n90 13.10\n100 13.80\n15 5.60\n25 6.30\n35 7.70\n45 8.40\n55 9.60\n65 10.40\n50\n16 1 2 0.4\n1 20.30\n2 17.60\n3 16.20\n4 13.80\n5 12.30\n6 9.70\n7 8.20\n8 5.80\n1 19.70\n2 18.30\n3 15.90\n4 14.10\n5 11.80\n6 10.20\n7 95.00\n8 6.10\n0\n9\n",
+          "expected": "8.971397959\n21.857510204 4.242489796\n",
+          "explanation": "In case 1 the size-80 flat lost its digits; the rest rise by about 0.1 a unit from 4, so 50 gives about 9. In case 2 the rent falls by about 2 a unit from 22, and one 95 is a typing mistake."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          901,
+          1,
+          16,
+          1,
+          1,
+          "clean"
+        ],
+        [
+          902,
+          1,
+          24,
+          2,
+          2,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          911,
+          1,
+          200,
+          8,
+          5,
+          "scales"
+        ],
+        [
+          912,
+          40,
+          16,
+          1,
+          4,
+          "year"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          921,
+          20,
+          40,
+          3,
+          6,
+          "clean"
+        ],
+        [
+          922,
+          20,
+          40,
+          3,
+          6,
+          "lost"
+        ],
+        [
+          923,
+          20,
+          60,
+          3,
+          8,
+          "hide"
+        ],
+        [
+          924,
+          10,
+          80,
+          5,
+          8,
+          "scales"
+        ],
+        [
+          925,
+          20,
+          40,
+          2,
+          8,
+          "bigflats"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          40,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          40,
+          3,
+          6,
+          "year"
+        ],
+        [
+          13,
+          20,
+          50,
+          2,
+          6,
+          "hide"
+        ],
+        [
+          14,
+          15,
+          60,
+          4,
+          6,
+          "scales"
+        ],
+        [
+          15,
+          20,
+          40,
+          3,
+          6,
+          "few"
+        ],
+        [
+          16,
+          20,
+          40,
+          2,
+          6,
+          "bigflats"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          7500,
+          8,
+          500,
+          "full"
+        ],
+        [
+          22,
+          3,
+          2500,
+          8,
+          400,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          900,
+          4,
+          100,
+          "hide"
+        ],
+        [
+          32,
+          10,
+          900,
+          6,
+          100,
+          "bigflats"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One absurd rent misses by 200, a normal one by 0.5. What share of the total does the absurd one hold when misses are squared, and what share when they are not?",
+    "First bring all columns to a similar size, so that steps fit all weights. Then look for a method where a far row pulls no harder than a near one.",
+    "You can repeat weighted least squares: after each fit, give every row a weight of about 1 over the size of its miss. Or walk downhill with the sign of the miss, 0 inside the tube, and steps that shrink."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds · n · d²)",
+      "space": "O(n · d)",
+      "summary": "Weigh each row by one over its miss and solve the weighted normal equations by hand elimination, forty times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds · n · d²)",
+      "space": "O(n · d)",
+      "summary": "Scale the columns, then repeat a weighted least squares fit whose weights and shifted targets come from the distance of each miss to the two walls of the tube."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Flats as dots, size against rent, with a band around the rule of the tube cost and a dashed line for the smallest squared misses. The slider makes one typed rent more and more absurd: the dashed line follows it, the band stays.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"times","kind":"slider","label":{"en":"Typed over fair rent","hi-Latn":"Likha bhaag sahi"},"values":["1","1.25","1.5","1.75","2","2.25","2.5","2.75","3","3.25","3.5","4"],"start":0}],"marks":[{"type":"line","points":[[2,6.157],[13,22.34]],"tone":"good"},{"type":"line","points":[[2,8.157],[13,24.34]],"tone":"good"},{"type":"line","points":[[2,7.157],[13,23.34]],"tone":"main"},{"type":"line","points":[[2,7.047],[13,23.59]],"tone":"bad","dashed":true},{"type":"dots","points":[[3,9],[4,9.1],[5,12.3],[6,12.6],[7,15.8],[8,14.8],[9,17.8],[10,18.4],[11,21.4]],"tone":"second","big":true},{"type":"dots","points":[[12,22]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,5.3],[13,24]],"tone":"good"},{"type":"line","points":[[2,7.3],[13,26]],"tone":"good"},{"type":"line","points":[[2,6.3],[13,25]],"tone":"main"},{"type":"line","points":[[2,5.947],[13,25.79]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,27.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,4.847],[13,27.99]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,33]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,3.747],[13,30.19]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,38.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,2.647],[13,32.39]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,44]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,1.547],[13,34.59]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,49.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,0.4467],[13,36.79]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,55]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,-0.6533],[13,38.99]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,60.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,-1.753],[13,41.19]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,66]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,-2.853],[13,43.39]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,71.5]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,-3.953],[13,45.59]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,77]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[2,-6.153],[13,49.99]],"tone":"bad","dashed":true},{"type":"dots","points":[[12,88]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"The cross is typed as 22 in place of 22. At size 12 the dashed line is off by 0.1, the band's middle by -0.1.","hi-Latn":"Cross 22 likha gaya, sahi 22 tha. Size 12 par dashed line 0.1 se galat hai, patti ka beech -0.1 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[0,1,2,3,4,5],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0.29,0.19,0,0,0,0],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"22.1","tone":"bad"},{"label":"Tube rule at 12","value":"21.9","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 28 in place of 22. At size 12 the dashed line is off by 2.0, the band's middle by 1.3.","hi-Latn":"Cross 28 likha gaya, sahi 22 tha. Size 12 par dashed line 2.0 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,9,4,10],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,3.2],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"24.0","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 33 in place of 22. At size 12 the dashed line is off by 3.9, the band's middle by 1.3.","hi-Latn":"Cross 33 likha gaya, sahi 22 tha. Size 12 par dashed line 3.9 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,11,4,12],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,8.7],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"25.9","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 38 in place of 22. At size 12 the dashed line is off by 5.8, the band's middle by 1.3.","hi-Latn":"Cross 38 likha gaya, sahi 22 tha. Size 12 par dashed line 5.8 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,13,4,14],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,14.2],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"27.8","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 44 in place of 22. At size 12 the dashed line is off by 7.7, the band's middle by 1.3.","hi-Latn":"Cross 44 likha gaya, sahi 22 tha. Size 12 par dashed line 7.7 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,15,4,16],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,19.7],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"29.7","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 50 in place of 22. At size 12 the dashed line is off by 9.6, the band's middle by 1.3.","hi-Latn":"Cross 50 likha gaya, sahi 22 tha. Size 12 par dashed line 9.6 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,17,4,18],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,25.2],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"31.6","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 55 in place of 22. At size 12 the dashed line is off by 11.5, the band's middle by 1.3.","hi-Latn":"Cross 55 likha gaya, sahi 22 tha. Size 12 par dashed line 11.5 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,19,4,20],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,30.7],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"33.5","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 60 in place of 22. At size 12 the dashed line is off by 13.4, the band's middle by 1.3.","hi-Latn":"Cross 60 likha gaya, sahi 22 tha. Size 12 par dashed line 13.4 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,21,4,22],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,36.2],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"35.4","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 66 in place of 22. At size 12 the dashed line is off by 15.3, the band's middle by 1.3.","hi-Latn":"Cross 66 likha gaya, sahi 22 tha. Size 12 par dashed line 15.3 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,23,4,24],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,41.7],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"37.3","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 72 in place of 22. At size 12 the dashed line is off by 17.2, the band's middle by 1.3.","hi-Latn":"Cross 72 likha gaya, sahi 22 tha. Size 12 par dashed line 17.2 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,25,4,26],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,47.2],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"39.2","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 77 in place of 22. At size 12 the dashed line is off by 19.1, the band's middle by 1.3.","hi-Latn":"Cross 77 likha gaya, sahi 22 tha. Size 12 par dashed line 19.1 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,27,4,28],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,52.7],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"41.1","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross is typed as 88 in place of 22. At size 12 the dashed line is off by 22.9, the band's middle by 1.3.","hi-Latn":"Cross 88 likha gaya, sahi 22 tha. Size 12 par dashed line 22.9 se galat hai, patti ka beech 1.3 se."},"panels":[{"type":"plot","x":[2,13],"y":[0,95],"marks":[6,7,8,29,4,30],"xLabel":"size (100 sq ft)","yLabel":"rent (thousand)","title":{"en":"Band: the tube. Dashed: squared misses","hi-Latn":"Patti: tube. Dashed: squared chook"}},{"type":"bars","names":["3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0.7,0,0.5,0,63.7],"range":[0,75],"tones":["second","second","second","second","second","second","second","second","second","bad"],"title":{"en":"Cost of each flat outside the tube","hi-Latn":"Tube ke bahar har flat ki cost"}}],"readouts":[{"label":"Squared line at 12","value":"44.9","tone":"bad"},{"label":"Tube rule at 12","value":"23.3","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does regression with a tube (epsilon-insensitive cost) survive a few absurd values?",
+    "back": "Misses inside the tube cost nothing and those outside grow in a straight line, so a far row pulls no harder than a near one. A squared cost lets one far row win."
+  },
+  "related": [
+    "ml-penalty-inside-the-street",
+    "ml-shrinking-steps-for-the-street"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek zero zyada wale kiraye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d q tube` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein flat ke `d` numbers aur uska kiraya. Phir `q` lines aati hain, har ek mein naye flat ke `d` numbers.",
+      "output_format": "Har case ke liye ek line mein `q` kiraye, har ek 9 decimals ke saath. Faisla statement wali bar karti hai, exact digits nahi.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ d ≤ 8, 8 × (d + 1) ≤ n ≤ 20000, 1 ≤ q ≤ 500`\n- `the sum of n × d over all cases ≤ 60000`\n- `0.1 ≤ tube ≤ 2`\n- `the numbers of a flat are from 0 to 2000, at most 1 decimal; no column is constant`\n- `0 ≤ rent ≤ 5000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naya flat hamesha hota hai.",
+        "multiple_answers": "Judge ke rule se jin kirayon ki average chook do tube tak ho, wo sab sahi hain.",
+        "floating": "Sirf bar faisla karti hai. Kiraye finite numbers hone chahiye."
+      },
+      "hints": [
+        "Ek bekaar kiraya 200 se chookta hai, aam kiraya 0.5 se. Chook ko square karo to total mein bekaar wale ka hissa kitna hai, aur bina square kiye kitna?",
+        "Pehle saare columns ko lagbhag ek size par lao, taaki steps har weight par theek baithein. Phir aisa tareeka dhoondho jisme door ki row paas wali se zyada zor na lagaye.",
+        "Weighted least squares ko dohra sakte ho: har fit ke baad har row ko lagbhag 1 bhaag uski chook ka weight do. Ya chook ke sign se neeche utro, tube ke andar 0, aur steps chhote hote jaayein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ko 1 bhaag uski chook ka weight do aur weighted normal equations ko elimination se solve karo, chaalees baar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Columns ko scale karo, phir weighted least squares fit dohrao, jiske weights aur khiske hue targets har chook ki tube ki do deewaron se doori se bante hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kiraye lagbhag 2 guna size plus 3 par chalte hain, par size 20 wale flat mein saal bhar ka kiraya 516 likha gaya. Is rule se naye flats lagbhag 5, 23 aur 43 ke hain; 1 tak ki average chook chalti hai."
+            },
+            {
+              "explanation": "Case 1 mein size 80 wale flat ke digits kho gaye; baaki 4 se shuru hokar har unit par lagbhag 0.1 badhte hain, to 50 par lagbhag 9. Case 2 mein kiraya 22 se har unit par lagbhag 2 girta hai, aur ek 95 galat likha hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Flats dots hain, size aur kiraya, tube cost wale rule ke aas paas ek patti aur sabse kam squared chook ki dashed line. Slider ek likhe hue kiraye ko aur bekaar banata hai: dashed line uske peeche jaati hai, patti ruki rehti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tube wali regression (epsilon-insensitive cost) kuch bekaar values se kaise bach jaati hai?",
+        "back": "Tube ke andar ki chook muft hai aur bahar ki seedhi line mein badhti hai, isliye door ki row paas wali se zyada nahi kheenchti. Squared cost mein ek door ki row jeet jaati hai."
+      }
+    }
+  }
+}

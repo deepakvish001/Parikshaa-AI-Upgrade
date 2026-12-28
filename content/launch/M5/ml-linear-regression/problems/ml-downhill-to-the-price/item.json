@@ -1,0 +1,442 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-downhill-to-the-price",
+  "version": 1,
+  "title": "Downhill to the price",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-regression",
+      "gradient-descent"
+    ],
+    "patterns": [
+      "gradient-descent",
+      "vectorised-gradient"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is full-batch gradient descent on the mean squared error.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Linear regression",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d steps rate`. Then come `n` lines with `d` clues and the price at the end.",
+  "output_format": "For every case two lines: the `steps` losses, then `b` and the `d` weights, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 8`\n- `1 ≤ n ≤ 10000`\n- `the sum of n · (d + 1) over all cases ≤ 100000`\n- `1 ≤ steps ≤ 1000, the sum over all cases ≤ 3000`\n- `-5 ≤ clue ≤ 5 and -100 ≤ price ≤ 100, at most 2 decimals`\n- `0 < rate ≤ 1, at most 6 decimals, small enough that the loss never grows`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 3000"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "clue",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bicycle and one step.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-moves-the-base-first.py"
+      },
+      "expect": "WA",
+      "why": "Moves the base price and then measures the slopes of the weights from the new place, so the parts of one step do not start together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-two.py"
+      },
+      "expect": "WA",
+      "why": "Drops the 2 that comes from the square, so every step is half as long as asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loss-after-the-step.py"
+      },
+      "expect": "WA",
+      "why": "Stores the loss after moving, so the loss at the start is missing and all others stand one place too early."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 3 0.250000\n0 4\n2 8\n",
+          "expected": "40.000000000 5.000000000 1.250000000\n3.000000000 2.750000000\n",
+          "explanation": "At the start both guesses are 0, so the loss is (16 + 64) / 2 = 40. The slopes are -12 for the base and -16 for the weight, so step 1 goes to 3 and 4. There the loss is 5; after step 2 it is 1.25."
+        },
+        {
+          "input": "1\n1 2 2 0.100000\n1 2 10\n",
+          "expected": "100.000000000 4.000000000\n1.600000000 1.600000000 3.200000000\n",
+          "explanation": "One bicycle: the miss is -10, so the slopes are -20, -20 and -40, and step 1 gives 2, 2 and 4. The guess is now 12 and the miss 2: the loss is 4, and step 2 comes back a little."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.500000\n0 6\n",
+          "note": "one bicycle, one step"
+        },
+        {
+          "input": "1\n3 1 4 0.100000\n1 0\n2 0\n-1 0\n",
+          "note": "prices are all 0: nothing moves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 5 0.000001\n-5 5 -100\n5 5 100\n5 -5 100\n",
+          "note": "clues and prices at their ends, the smallest rate"
+        },
+        {
+          "input": "1\n2 1 6 1.000000\n0 100\n0 -100\n",
+          "note": "the largest rate, a clue that is always 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 3 0.500000\n0 10\n0 20\n0 30\n0 60\n",
+          "note": "rate 0.5 with clue 0 lands on the average in one step"
+        },
+        {
+          "input": "1\n1 3 8 0.050000\n1 -2 3 40\n",
+          "note": "one bicycle and three clues"
+        },
+        {
+          "input": "1\n2 4 12 0.030000\n1 0 2 -1 15\n0 3 -1 1 -20\n",
+          "note": "more clues than bicycles"
+        },
+        {
+          "input": "1\n4 1 40 0.050000\n3 31\n3.5 36\n4 38.5\n4.5 47\n",
+          "note": "clues far from 0: base and weight pull each other"
+        },
+        {
+          "input": "3\n3 2 3 0.100000\n1 0 5\n0 1 7\n1 1 9\n1 1 2 0.250000\n1 8\n4 3 5 0.080000\n1 2 0 3.5\n0 1 2 -4\n2 0 1 12.25\n1 1 1 6\n",
+          "note": "cases of different shapes one after the other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          8,
+          "any"
+        ],
+        [
+          12,
+          40,
+          1,
+          4,
+          10,
+          "single"
+        ],
+        [
+          13,
+          30,
+          10,
+          4,
+          20,
+          "high"
+        ],
+        [
+          14,
+          30,
+          8,
+          3,
+          12,
+          "whole"
+        ],
+        [
+          15,
+          25,
+          15,
+          6,
+          30,
+          "fast"
+        ],
+        [
+          16,
+          25,
+          12,
+          8,
+          25,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          8,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          220,
+          8,
+          60,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          3000,
+          8,
+          1000,
+          "full"
+        ],
+        [
+          32,
+          60,
+          150,
+          6,
+          50,
+          "high"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Everything in a step starts from the same list: how far each guess is from the price. Work it out once, and the loss, the slope for `b` and the slopes for the weights all use it.",
+    "The slope for one weight is a sum over bicycles of miss times clue. All `d` of them together are one product of a table and a list; check which side the table must be turned to.",
+    "In each step: misses, store the loss, both kinds of slope, and only then change `b` and the weights."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · n · d)",
+      "space": "O(n)",
+      "summary": "Follow the formulas with loops: for each step, each bicycle and each clue, add to the slopes, then move all numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · n · d)",
+      "space": "O(n)",
+      "summary": "Keep the misses as one array; the loss is their mean square, and one matrix product gives the slopes of all weights at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Rings of equal loss over the weight and the base price, like the height lines of a valley. A path starts at 0, 0 and goes down step by step, while a second plot shows the loss. A choice changes the rate.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"choice","label":{"en":"Rate","hi-Latn":"Rate"},"values":["0.03","0.12","0.26"],"start":1}],"marks":[{"type":"line","points":[[2.324,2.2],[2.246,2.185],[2.156,2.204],[2.057,2.256],[1.954,2.34],[1.849,2.452],[1.747,2.587],[1.653,2.741],[1.569,2.908],[1.499,3.081],[1.445,3.254],[1.41,3.42],[1.395,3.572],[1.4,3.705],[1.426,3.814],[1.471,3.894],[1.533,3.943],[1.611,3.958],[1.701,3.939],[1.8,3.887],[1.903,3.803],[2.008,3.691],[2.11,3.556],[2.204,3.402],[2.288,3.235],[2.359,3.062],[2.412,2.889],[2.447,2.723],[2.463,2.571],[2.457,2.438],[2.431,2.329],[2.387,2.249],[2.324,2.2]],"tone":"mute"},{"type":"line","points":[[2.897,0.9373],[2.706,0.9003],[2.486,0.9468],[2.244,1.075],[1.99,1.28],[1.734,1.553],[1.485,1.885],[1.253,2.263],[1.047,2.672],[0.8754,3.096],[0.7439,3.519],[0.6579,3.925],[0.6207,4.298],[0.6338,4.624],[0.6967,4.89],[0.8069,5.087],[0.9602,5.206],[1.151,5.243],[1.371,5.196],[1.613,5.068],[1.867,4.863],[2.123,4.59],[2.372,4.258],[2.604,3.88],[2.81,3.471],[2.982,3.047],[3.113,2.624],[3.199,2.218],[3.236,1.845],[3.223,1.519],[3.16,1.253],[3.05,1.056],[2.897,0.9373]],"tone":"mute"},{"type":"line","points":[[3.51,-0.4135],[3.199,-0.474],[2.839,-0.3981],[2.444,-0.189],[2.029,0.1455],[1.611,0.5924],[1.204,1.135],[0.8257,1.751],[0.4896,2.418],[0.2087,3.111],[-0.006047,3.802],[-0.1465,4.465],[-0.2071,5.074],[-0.1858,5.606],[-0.0831,6.041],[0.09685,6.362],[0.3472,6.556],[0.6583,6.617],[1.018,6.541],[1.413,6.332],[1.828,5.997],[2.246,5.551],[2.653,5.008],[3.031,4.392],[3.368,3.724],[3.648,3.032],[3.863,2.341],[4.004,1.678],[4.064,1.069],[4.043,0.5365],[3.94,0.1016],[3.76,-0.2192],[3.51,-0.4135]],"tone":"mute"},{"type":"dots","points":[[1.929,3.071]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[0,0]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.4911,10,0.4911]],"tone":"good","dashed":true},{"type":"dots","points":[[0,32]],"tone":"second"},{"type":"dots","points":[[0,32]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3]],"tone":"main"},{"type":"dots","points":[[0.5025,0.3]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67]],"tone":"second"},{"type":"dots","points":[[1,21.67]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518]],"tone":"main"},{"type":"dots","points":[[0.9041,0.5518]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89]],"tone":"second"},{"type":"dots","points":[[2,14.89]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518],[1.224,0.7645]],"tone":"main"},{"type":"dots","points":[[1.224,0.7645]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89],[3,10.43]],"tone":"second"},{"type":"dots","points":[[3,10.43]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518],[1.224,0.7645],[1.479,0.9452]],"tone":"main"},{"type":"dots","points":[[1.479,0.9452]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89],[3,10.43],[4,7.48]],"tone":"second"},{"type":"dots","points":[[4,7.48]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518],[1.224,0.7645],[1.479,0.9452],[1.681,1.1]],"tone":"main"},{"type":"dots","points":[[1.681,1.1]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89],[3,10.43],[4,7.48],[5,5.525]],"tone":"second"},{"type":"dots","points":[[5,5.525]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518],[1.224,0.7645],[1.479,0.9452],[1.681,1.1],[1.84,1.233]],"tone":"main"},{"type":"dots","points":[[1.84,1.233]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89],[3,10.43],[4,7.48],[5,5.525],[6,4.219]],"tone":"second"},{"type":"dots","points":[[6,4.219]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518],[1.224,0.7645],[1.479,0.9452],[1.681,1.1],[1.84,1.233],[1.965,1.349]],"tone":"main"},{"type":"dots","points":[[1.965,1.349]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89],[3,10.43],[4,7.48],[5,5.525],[6,4.219],[7,3.338]],"tone":"second"},{"type":"dots","points":[[7,3.338]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518],[1.224,0.7645],[1.479,0.9452],[1.681,1.1],[1.84,1.233],[1.965,1.349],[2.062,1.45]],"tone":"main"},{"type":"dots","points":[[2.062,1.45]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89],[3,10.43],[4,7.48],[5,5.525],[6,4.219],[7,3.338],[8,2.737]],"tone":"second"},{"type":"dots","points":[[8,2.737]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518],[1.224,0.7645],[1.479,0.9452],[1.681,1.1],[1.84,1.233],[1.965,1.349],[2.062,1.45],[2.137,1.539]],"tone":"main"},{"type":"dots","points":[[2.137,1.539]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89],[3,10.43],[4,7.48],[5,5.525],[6,4.219],[7,3.338],[8,2.737],[9,2.319]],"tone":"second"},{"type":"dots","points":[[9,2.319]],"tone":"second","big":true},{"type":"line","points":[[0,0],[0.5025,0.3],[0.9041,0.5518],[1.224,0.7645],[1.479,0.9452],[1.681,1.1],[1.84,1.233],[1.965,1.349],[2.062,1.45],[2.137,1.539],[2.195,1.618]],"tone":"main"},{"type":"dots","points":[[2.195,1.618]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,21.67],[2,14.89],[3,10.43],[4,7.48],[5,5.525],[6,4.219],[7,3.338],[8,2.737],[9,2.319],[10,2.023]],"tone":"second"},{"type":"dots","points":[[10,2.023]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2]],"tone":"main"},{"type":"dots","points":[[2.01,1.2]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707]],"tone":"second"},{"type":"dots","points":[[1,3.707]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63]],"tone":"main"},{"type":"dots","points":[[2.405,1.63]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82]],"tone":"second"},{"type":"dots","points":[[2,1.82]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63],[2.437,1.861]],"tone":"main"},{"type":"dots","points":[[2.437,1.861]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82],[3,1.436]],"tone":"second"},{"type":"dots","points":[[3,1.436]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63],[2.437,1.861],[2.392,2.03]],"tone":"main"},{"type":"dots","points":[[2.392,2.03]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82],[3,1.436],[4,1.201]],"tone":"second"},{"type":"dots","points":[[4,1.201]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63],[2.437,1.861],[2.392,2.03],[2.336,2.169]],"tone":"main"},{"type":"dots","points":[[2.336,2.169]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82],[3,1.436],[4,1.201],[5,1.027]],"tone":"second"},{"type":"dots","points":[[5,1.027]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63],[2.437,1.861],[2.392,2.03],[2.336,2.169],[2.284,2.287]],"tone":"main"},{"type":"dots","points":[[2.284,2.287]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82],[3,1.436],[4,1.201],[5,1.027],[6,0.8958]],"tone":"second"},{"type":"dots","points":[[6,0.8958]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63],[2.437,1.861],[2.392,2.03],[2.336,2.169],[2.284,2.287],[2.238,2.39]],"tone":"main"},{"type":"dots","points":[[2.238,2.39]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82],[3,1.436],[4,1.201],[5,1.027],[6,0.8958],[7,0.7966]],"tone":"second"},{"type":"dots","points":[[7,0.7966]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63],[2.437,1.861],[2.392,2.03],[2.336,2.169],[2.284,2.287],[2.238,2.39],[2.197,2.48]],"tone":"main"},{"type":"dots","points":[[2.197,2.48]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82],[3,1.436],[4,1.201],[5,1.027],[6,0.8958],[7,0.7966],[8,0.7217]],"tone":"second"},{"type":"dots","points":[[8,0.7217]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63],[2.437,1.861],[2.392,2.03],[2.336,2.169],[2.284,2.287],[2.238,2.39],[2.197,2.48],[2.162,2.557]],"tone":"main"},{"type":"dots","points":[[2.162,2.557]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82],[3,1.436],[4,1.201],[5,1.027],[6,0.8958],[7,0.7966],[8,0.7217],[9,0.6652]],"tone":"second"},{"type":"dots","points":[[9,0.6652]],"tone":"second","big":true},{"type":"line","points":[[0,0],[2.01,1.2],[2.405,1.63],[2.437,1.861],[2.392,2.03],[2.336,2.169],[2.284,2.287],[2.238,2.39],[2.197,2.48],[2.162,2.557],[2.131,2.625]],"tone":"main"},{"type":"dots","points":[[2.131,2.625]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,3.707],[2,1.82],[3,1.436],[4,1.201],[5,1.027],[6,0.8958],[7,0.7966],[8,0.7217],[9,0.6652],[10,0.6226]],"tone":"second"},{"type":"dots","points":[[10,0.6226]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6]],"tone":"main"},{"type":"dots","points":[[4.355,2.6]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62]],"tone":"second"},{"type":"dots","points":[[1,14.62]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583]],"tone":"main"},{"type":"dots","points":[[1.13,1.583]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833]],"tone":"second"},{"type":"dots","points":[[2,6.833]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583],[3.046,2.772]],"tone":"main"},{"type":"dots","points":[[3.046,2.772]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833],[3,3.343]],"tone":"second"},{"type":"dots","points":[[3,3.343]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583],[3.046,2.772],[1.604,2.347]],"tone":"main"},{"type":"dots","points":[[1.604,2.347]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833],[3,3.343],[4,1.776]],"tone":"second"},{"type":"dots","points":[[4,1.776]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583],[3.046,2.772],[1.604,2.347],[2.445,2.893]],"tone":"main"},{"type":"dots","points":[[2.445,2.893]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833],[3,3.343],[4,1.776],[5,1.072]],"tone":"second"},{"type":"dots","points":[[5,1.072]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583],[3.046,2.772],[1.604,2.347],[2.445,2.893],[1.8,2.717]],"tone":"main"},{"type":"dots","points":[[1.8,2.717]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833],[3,3.343],[4,1.776],[5,1.072],[6,0.7539]],"tone":"second"},{"type":"dots","points":[[6,0.7539]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583],[3.046,2.772],[1.604,2.347],[2.445,2.893],[1.8,2.717],[2.168,2.968]],"tone":"main"},{"type":"dots","points":[[2.168,2.968]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833],[3,3.343],[4,1.776],[5,1.072],[6,0.7539],[7,0.6104]],"tone":"second"},{"type":"dots","points":[[7,0.6104]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583],[3.046,2.772],[1.604,2.347],[2.445,2.893],[1.8,2.717],[2.168,2.968],[1.879,2.897]],"tone":"main"},{"type":"dots","points":[[1.879,2.897]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833],[3,3.343],[4,1.776],[5,1.072],[6,0.7539],[7,0.6104],[8,0.5454]],"tone":"second"},{"type":"dots","points":[[8,0.5454]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583],[3.046,2.772],[1.604,2.347],[2.445,2.893],[1.8,2.717],[2.168,2.968],[1.879,2.897],[2.04,3.014]],"tone":"main"},{"type":"dots","points":[[2.04,3.014]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833],[3,3.343],[4,1.776],[5,1.072],[6,0.7539],[7,0.6104],[8,0.5454],[9,0.5159]],"tone":"second"},{"type":"dots","points":[[9,0.5159]],"tone":"second","big":true},{"type":"line","points":[[0,0],[4.355,2.6],[1.13,1.583],[3.046,2.772],[1.604,2.347],[2.445,2.893],[1.8,2.717],[2.168,2.968],[1.879,2.897],[2.04,3.014],[1.911,2.986]],"tone":"main"},{"type":"dots","points":[[1.911,2.986]],"tone":"main","big":true},{"type":"line","points":[[0,32],[1,14.62],[2,6.833],[3,3.343],[4,1.776],[5,1.072],[6,0.7539],[7,0.6104],[8,0.5454],[9,0.5159],[10,0.5024]],"tone":"second"},{"type":"dots","points":[[10,0.5024]],"tone":"second","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start: weight 0.00, base price 0.00, loss 32.00. The cross is the lowest place, loss 0.49.","hi-Latn":"Shuruaat: weight 0.00, base price 0.00, loss 32.00. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,4,5],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,7,8],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"32.00","tone":"second"},{"label":"weight","value":"0.00","tone":"main"},{"label":"base price","value":"0.00","tone":"main"}]},{"caption":{"en":"After step 1: weight 0.50, base price 0.30, loss 21.67. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 1 ke baad: weight 0.50, base price 0.30, loss 21.67. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,9,10],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,11,12],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"21.67","tone":"second"},{"label":"weight","value":"0.50","tone":"main"},{"label":"base price","value":"0.30","tone":"main"}]},{"caption":{"en":"After step 2: weight 0.90, base price 0.55, loss 14.89. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 2 ke baad: weight 0.90, base price 0.55, loss 14.89. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,13,14],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,15,16],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"14.89","tone":"second"},{"label":"weight","value":"0.90","tone":"main"},{"label":"base price","value":"0.55","tone":"main"}]},{"caption":{"en":"After step 3: weight 1.22, base price 0.76, loss 10.43. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 3 ke baad: weight 1.22, base price 0.76, loss 10.43. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,17,18],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,19,20],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"10.43","tone":"second"},{"label":"weight","value":"1.22","tone":"main"},{"label":"base price","value":"0.76","tone":"main"}]},{"caption":{"en":"After step 4: weight 1.48, base price 0.95, loss 7.48. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 4 ke baad: weight 1.48, base price 0.95, loss 7.48. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,21,22],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,23,24],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"7.48","tone":"second"},{"label":"weight","value":"1.48","tone":"main"},{"label":"base price","value":"0.95","tone":"main"}]},{"caption":{"en":"After step 5: weight 1.68, base price 1.10, loss 5.53. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 5 ke baad: weight 1.68, base price 1.10, loss 5.53. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,25,26],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,27,28],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"5.53","tone":"second"},{"label":"weight","value":"1.68","tone":"main"},{"label":"base price","value":"1.10","tone":"main"}]},{"caption":{"en":"After step 6: weight 1.84, base price 1.23, loss 4.22. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 6 ke baad: weight 1.84, base price 1.23, loss 4.22. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,29,30],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,31,32],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"4.22","tone":"second"},{"label":"weight","value":"1.84","tone":"main"},{"label":"base price","value":"1.23","tone":"main"}]},{"caption":{"en":"After step 7: weight 1.96, base price 1.35, loss 3.34. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 7 ke baad: weight 1.96, base price 1.35, loss 3.34. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,33,34],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,35,36],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"3.34","tone":"second"},{"label":"weight","value":"1.96","tone":"main"},{"label":"base price","value":"1.35","tone":"main"}]},{"caption":{"en":"After step 8: weight 2.06, base price 1.45, loss 2.74. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 8 ke baad: weight 2.06, base price 1.45, loss 2.74. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,37,38],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,39,40],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"2.74","tone":"second"},{"label":"weight","value":"2.06","tone":"main"},{"label":"base price","value":"1.45","tone":"main"}]},{"caption":{"en":"After step 9: weight 2.14, base price 1.54, loss 2.32. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 9 ke baad: weight 2.14, base price 1.54, loss 2.32. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,41,42],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,43,44],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"2.32","tone":"second"},{"label":"weight","value":"2.14","tone":"main"},{"label":"base price","value":"1.54","tone":"main"}]},{"caption":{"en":"After step 10: weight 2.19, base price 1.62, loss 2.02. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 10 ke baad: weight 2.19, base price 1.62, loss 2.02. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,45,46],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,47,48],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"2.02","tone":"second"},{"label":"weight","value":"2.19","tone":"main"},{"label":"base price","value":"1.62","tone":"main"}]}]},{"frames":[{"caption":{"en":"Start: weight 0.00, base price 0.00, loss 32.00. The cross is the lowest place, loss 0.49.","hi-Latn":"Shuruaat: weight 0.00, base price 0.00, loss 32.00. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,4,5],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,7,8],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"32.00","tone":"second"},{"label":"weight","value":"0.00","tone":"main"},{"label":"base price","value":"0.00","tone":"main"}]},{"caption":{"en":"After step 1: weight 2.01, base price 1.20, loss 3.71. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 1 ke baad: weight 2.01, base price 1.20, loss 3.71. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,49,50],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,51,52],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"3.71","tone":"second"},{"label":"weight","value":"2.01","tone":"main"},{"label":"base price","value":"1.20","tone":"main"}]},{"caption":{"en":"After step 2: weight 2.41, base price 1.63, loss 1.82. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 2 ke baad: weight 2.41, base price 1.63, loss 1.82. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,53,54],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,55,56],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"1.82","tone":"second"},{"label":"weight","value":"2.41","tone":"main"},{"label":"base price","value":"1.63","tone":"main"}]},{"caption":{"en":"After step 3: weight 2.44, base price 1.86, loss 1.44. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 3 ke baad: weight 2.44, base price 1.86, loss 1.44. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,57,58],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,59,60],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"1.44","tone":"second"},{"label":"weight","value":"2.44","tone":"main"},{"label":"base price","value":"1.86","tone":"main"}]},{"caption":{"en":"After step 4: weight 2.39, base price 2.03, loss 1.20. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 4 ke baad: weight 2.39, base price 2.03, loss 1.20. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,61,62],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,63,64],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"1.20","tone":"second"},{"label":"weight","value":"2.39","tone":"main"},{"label":"base price","value":"2.03","tone":"main"}]},{"caption":{"en":"After step 5: weight 2.34, base price 2.17, loss 1.03. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 5 ke baad: weight 2.34, base price 2.17, loss 1.03. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,65,66],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,67,68],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"1.03","tone":"second"},{"label":"weight","value":"2.34","tone":"main"},{"label":"base price","value":"2.17","tone":"main"}]},{"caption":{"en":"After step 6: weight 2.28, base price 2.29, loss 0.90. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 6 ke baad: weight 2.28, base price 2.29, loss 0.90. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,69,70],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,71,72],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.90","tone":"second"},{"label":"weight","value":"2.28","tone":"main"},{"label":"base price","value":"2.29","tone":"main"}]},{"caption":{"en":"After step 7: weight 2.24, base price 2.39, loss 0.80. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 7 ke baad: weight 2.24, base price 2.39, loss 0.80. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,73,74],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,75,76],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.80","tone":"second"},{"label":"weight","value":"2.24","tone":"main"},{"label":"base price","value":"2.39","tone":"main"}]},{"caption":{"en":"After step 8: weight 2.20, base price 2.48, loss 0.72. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 8 ke baad: weight 2.20, base price 2.48, loss 0.72. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,77,78],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,79,80],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.72","tone":"second"},{"label":"weight","value":"2.20","tone":"main"},{"label":"base price","value":"2.48","tone":"main"}]},{"caption":{"en":"After step 9: weight 2.16, base price 2.56, loss 0.67. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 9 ke baad: weight 2.16, base price 2.56, loss 0.67. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,81,82],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,83,84],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.67","tone":"second"},{"label":"weight","value":"2.16","tone":"main"},{"label":"base price","value":"2.56","tone":"main"}]},{"caption":{"en":"After step 10: weight 2.13, base price 2.62, loss 0.62. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 10 ke baad: weight 2.13, base price 2.62, loss 0.62. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,85,86],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,87,88],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.62","tone":"second"},{"label":"weight","value":"2.13","tone":"main"},{"label":"base price","value":"2.62","tone":"main"}]}]},{"frames":[{"caption":{"en":"Start: weight 0.00, base price 0.00, loss 32.00. The cross is the lowest place, loss 0.49.","hi-Latn":"Shuruaat: weight 0.00, base price 0.00, loss 32.00. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,4,5],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,7,8],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"32.00","tone":"second"},{"label":"weight","value":"0.00","tone":"main"},{"label":"base price","value":"0.00","tone":"main"}]},{"caption":{"en":"After step 1: weight 4.36, base price 2.60, loss 14.62. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 1 ke baad: weight 4.36, base price 2.60, loss 14.62. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,89,90],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,91,92],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"14.62","tone":"second"},{"label":"weight","value":"4.36","tone":"main"},{"label":"base price","value":"2.60","tone":"main"}]},{"caption":{"en":"After step 2: weight 1.13, base price 1.58, loss 6.83. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 2 ke baad: weight 1.13, base price 1.58, loss 6.83. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,93,94],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,95,96],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"6.83","tone":"second"},{"label":"weight","value":"1.13","tone":"main"},{"label":"base price","value":"1.58","tone":"main"}]},{"caption":{"en":"After step 3: weight 3.05, base price 2.77, loss 3.34. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 3 ke baad: weight 3.05, base price 2.77, loss 3.34. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,97,98],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,99,100],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"3.34","tone":"second"},{"label":"weight","value":"3.05","tone":"main"},{"label":"base price","value":"2.77","tone":"main"}]},{"caption":{"en":"After step 4: weight 1.60, base price 2.35, loss 1.78. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 4 ke baad: weight 1.60, base price 2.35, loss 1.78. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,101,102],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,103,104],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"1.78","tone":"second"},{"label":"weight","value":"1.60","tone":"main"},{"label":"base price","value":"2.35","tone":"main"}]},{"caption":{"en":"After step 5: weight 2.44, base price 2.89, loss 1.07. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 5 ke baad: weight 2.44, base price 2.89, loss 1.07. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,105,106],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,107,108],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"1.07","tone":"second"},{"label":"weight","value":"2.44","tone":"main"},{"label":"base price","value":"2.89","tone":"main"}]},{"caption":{"en":"After step 6: weight 1.80, base price 2.72, loss 0.75. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 6 ke baad: weight 1.80, base price 2.72, loss 0.75. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,109,110],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,111,112],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.75","tone":"second"},{"label":"weight","value":"1.80","tone":"main"},{"label":"base price","value":"2.72","tone":"main"}]},{"caption":{"en":"After step 7: weight 2.17, base price 2.97, loss 0.61. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 7 ke baad: weight 2.17, base price 2.97, loss 0.61. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,113,114],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,115,116],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.61","tone":"second"},{"label":"weight","value":"2.17","tone":"main"},{"label":"base price","value":"2.97","tone":"main"}]},{"caption":{"en":"After step 8: weight 1.88, base price 2.90, loss 0.55. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 8 ke baad: weight 1.88, base price 2.90, loss 0.55. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,117,118],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,119,120],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.55","tone":"second"},{"label":"weight","value":"1.88","tone":"main"},{"label":"base price","value":"2.90","tone":"main"}]},{"caption":{"en":"After step 9: weight 2.04, base price 3.01, loss 0.52. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 9 ke baad: weight 2.04, base price 3.01, loss 0.52. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,121,122],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,123,124],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.52","tone":"second"},{"label":"weight","value":"2.04","tone":"main"},{"label":"base price","value":"3.01","tone":"main"}]},{"caption":{"en":"After step 10: weight 1.91, base price 2.99, loss 0.50. The cross is the lowest place, loss 0.49.","hi-Latn":"Step 10 ke baad: weight 1.91, base price 2.99, loss 0.50. Cross sabse neechi jagah hai, loss 0.49."},"panels":[{"type":"plot","x":[-1,5],"y":[-1,7],"marks":[0,1,2,3,125,126],"xLabel":"weight","yLabel":"base price"},{"type":"plot","x":[0,10],"y":[0,33.6],"marks":[6,127,128],"xLabel":"steps done","yLabel":"loss"}],"readouts":[{"label":"loss","value":"0.50","tone":"second"},{"label":"weight","value":"1.91","tone":"main"},{"label":"base price","value":"2.99","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one full step of gradient descent do for a linear fit?",
+    "back": "Compute all misses (guess minus real) once. The slopes are 2/n times the sum of misses for the base and 2/n times X-transpose times misses for the weights. Then move base and weights together by minus rate times slope."
+  },
+  "related": [
+    "ml-mango-price-many-clues",
+    "ml-mango-season-curve",
+    "ml-rents-arrive-one-by-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dhalaan se utar kar bhaav tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d steps rate` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein `d` ishaare aur ant mein bhaav.",
+      "output_format": "Har case ke liye do lines: `steps` losses, phir `b` aur `d` weights, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d ≤ 8`\n- `1 ≤ n ≤ 10000`\n- `the sum of n · (d + 1) over all cases ≤ 100000`\n- `1 ≤ steps ≤ 1000, the sum over all cases ≤ 3000`\n- `-5 ≤ clue ≤ 5 and -100 ≤ price ≤ 100, at most 2 decimals`\n- `0 < rate ≤ 1, at most 6 decimals, small enough that the loss never grows`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek cycle aur ek step hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek step mein sab kuch ek hi list se shuru hota hai: har andaza bhaav se kitna door hai. Use ek baar nikalo, phir loss, `b` ki dhalaan aur weights ki dhalaan sab usi se banti hain.",
+        "Ek weight ki dhalaan cycles par galti guna ishaara ka sum hai. Saari `d` dhalaan milkar ek table aur ek list ka product hain; dekho table ko kis taraf ghumana hai.",
+        "Har step mein: galtiyan, loss likhna, dono tarah ki dhalaan, aur uske baad hi `b` aur weights badalna."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Formule loops se chalao: har step, har cycle aur har ishaare par dhalaan mein jodo, phir saare numbers hilao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Galtiyon ko ek array mein rakho; loss unke square ka average hai, aur ek matrix product saare weights ki dhalaan ek saath de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru mein dono andaze 0 hain, isliye loss (16 + 64) / 2 = 40 hai. Dhalaan base ke liye -12 aur weight ke liye -16 hai, isliye step 1 se 3 aur 4 par pahunche. Wahan loss 5 hai; step 2 ke baad 1.25."
+            },
+            {
+              "explanation": "Ek cycle: galti -10 hai, isliye dhalaan -20, -20 aur -40 hain, aur step 1 se 2, 2 aur 4 milte hain. Ab andaza 12 aur galti 2 hai: loss 4 hai, aur step 2 thoda wapas aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Weight aur base price par barabar loss ke chhalle, jaise ghaati ki oonchai ki lines. Raasta 0, 0 se shuru hokar step step neeche jaata hai, aur doosra plot loss dikhata hai. Choice se rate badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Linear fit ke liye gradient descent ka ek poora step kya karta hai?",
+        "back": "Saari galtiyan (andaza minus asli) ek baar nikalo. Dhalaan base ke liye 2/n guna galtiyon ka sum hai aur weights ke liye 2/n guna X-transpose guna galtiyan. Phir base aur weights ko saath mein minus rate guna dhalaan se hilao."
+      }
+    }
+  }
+}

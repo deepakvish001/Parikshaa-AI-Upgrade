@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-weights-that-never-settle",
+  "version": 1,
+  "title": "Weights that never settle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "separable-data",
+      "logistic-loss",
+      "geometry"
+    ],
+    "patterns": [
+      "linear-separability",
+      "angular-sort",
+      "newton-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, question and tests; the classic fact is that logistic regression has no finite best weights when the classes can be separated, here with an exact answer on the boundary and the limit of the loss.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Logistic and softmax regression",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`. Then come `n` lines with three whole numbers each: the difference in practice days, the difference in kilos, and 1 or 0 for won or lost.",
+  "output_format": "For every case one line: the word `one`, `many` or `never`, and the floor with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted for the floor.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-1000 ≤ difference ≤ 1000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "won",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one match. A match with both differences 0 costs log 2 for every w.",
+    "ties": "The word depends only on how many weights reach the floor, and it must be exact.",
+    "floating": "The floor is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-a-clean-split-counts.py"
+      },
+      "expect": "FAIL",
+      "why": "Says never only when a line has all arrows strictly on one side, and lets the solver run after growing weights when some arrows lie on the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-means-zero.py"
+      },
+      "expect": "WA",
+      "why": "Sees that the weights grow, but believes that the loss then goes to 0 also for the arrows that lie on the line in both directions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-almost-half-a-turn-is-half.py"
+      },
+      "expect": "WA",
+      "why": "Compares angles with a tolerance, so arrows that are off the line by one unit are taken for arrows on it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-line-has-one-best.py"
+      },
+      "expect": "WA",
+      "why": "Finds a best weight along the line and forgets that moving across the line gives equally good ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n2 1 1\n1 3 1\n-1 -2 0\n3\n2 1 1\n-1 1 1\n0 3 0\n",
+          "expected": "never 0.000000000\none 1.909542505\n",
+          "explanation": "In case 1 the more practised and heavier team always won. With both weights growing, every price goes to 0, but it never gets there. In case 2 no direction pleases two matches without hurting the third, so the weights settle."
+        },
+        {
+          "input": "2\n3\n1 2 1\n2 4 0\n0 0 1\n3\n1 2 1\n2 4 0\n5 0 1\n",
+          "expected": "many 1.977053995\nnever 1.283906814\n",
+          "explanation": "In case 1 only $w_1 + 2 w_2$ matters, so many weights are equally good; the match of equal teams always costs log 2 = 0.693147. In case 2 weights like (2, -1) times a growing number make the last match free and leave the first two alone, whose best is 1.283907."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n3 -2 0\n",
+          "note": "one match"
+        },
+        {
+          "input": "1\n1\n0 0 1\n",
+          "note": "one match of equal teams"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3\n1000 999 1\n999 998 0\n1000 999 1\n3\n1000 999 1\n1000 999 0\n999 998 0\n4\n1000 999 1\n1000 999 0\n999 998 0\n-998 -997 0\n",
+          "note": "one unit off the line, on both sides"
+        },
+        {
+          "input": "2\n2\n1000 -1000 1\n1000 -1000 0\n3\n1000 -1000 1\n1 -1 0\n-1000 1000 1\n",
+          "note": "the largest numbers on one line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\n3 5 1\n6 10 0\n-1 -1 1\n4\n3 5 1\n6 10 0\n-1 -1 1\n1 1 1\n",
+          "note": "exactly half a turn with rows on both ends, and one unit more"
+        },
+        {
+          "input": "1\n4\n2 3 1\n4 6 1\n-2 -3 0\n-6 -9 0\n",
+          "note": "all rows point the same way"
+        },
+        {
+          "input": "1\n3\n0 0 1\n0 0 0\n0 0 1\n",
+          "note": "only equal teams"
+        },
+        {
+          "input": "3\n3\n-5 0 1\n-3 0 0\n0 4 1\n3\n-5 0 1\n-3 0 0\n0 -4 1\n2\n-5 0 1\n-3 0 0\n",
+          "note": "the line is an axis, with the angle at its jump"
+        },
+        {
+          "input": "3\n2\n2 7 1\n2 7 0\n3\n2 7 1\n2 7 0\n-7 2 1\n4\n2 7 1\n2 7 0\n-7 2 1\n-7 2 0\n",
+          "note": "the same match won and lost, and one more match"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          10,
+          1000,
+          "mix"
+        ],
+        [
+          14,
+          60,
+          9,
+          1000,
+          "thin"
+        ],
+        [
+          15,
+          60,
+          10,
+          1000,
+          "edge"
+        ],
+        [
+          16,
+          60,
+          14,
+          9,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          1000,
+          "full"
+        ],
+        [
+          22,
+          60,
+          800,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          700,
+          1000,
+          "thin"
+        ],
+        [
+          32,
+          60,
+          700,
+          1000,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the sign of both numbers in every lost match. Now each match is an arrow $u$ and its price is $\\log(1 + e^{-(u \\cdot w)})$. Pick a direction and walk along it for ever: what happens to the price of an arrow in front of you, behind you, or exactly at your side?",
+    "The weights never settle when some direction has no arrow behind it and at least one in front. Sort the arrows by angle and look at the gaps between neighbours: more than half a turn, exactly half a turn, or less. Whole-number products decide this without rounding.",
+    "With a gap of exactly half a turn, the arrows on that straight line keep a price, and all others can be made free. If all arrows lie on the line, any move across it changes nothing. On a line one weight is enough, so hand `lowest_loss` a single column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Try as a direction every arrow and both of its perpendiculars, and test it against all arrows in whole numbers; drop the arrows that become free, repeat, and minimise the loss of the rest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the arrows by angle and judge the gap after each one with exact whole-number products; the largest gap decides the word and which arrows still count for the floor."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four matches as arrows, turned so that each one wants to be in front of the weights. The weights point in one direction after another, and the second plot shows the loss when they grow in that direction. The control chooses the league.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"league","kind":"choice","label":{"en":"League","hi-Latn":"League"},"values":["league A","league B","league C"],"start":0}],"marks":[{"type":"segments","pairs":[[0,3,0,-3]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,1],[0,0,1,2],[0,0,2,2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1,2]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,2.9,0]],"tone":"main","dashed":true},{"type":"line","points":[[0,2.773],[0.2,2.422],[0.4,2.168],[0.6,2.002],[0.8,1.91],[1,1.88],[1.2,1.9],[1.4,1.959],[1.6,2.048],[1.8,2.16],[2,2.29],[2.2,2.435],[2.4,2.59],[2.6,2.754],[2.8,2.925],[3,3.102],[3.2,3.283],[3.4,3.468],[3.6,3.655],[3.8,3.845],[4,4.037],[4.2,4.23],[4.4,4.425],[4.6,4.62],[4.8,4.817],[5,5.014],[5.2,5.211],[5.4,5.409],[5.6,5.607],[5.8,5.806],[6,6.005]],"tone":"main"},{"type":"dots","points":[[0,2.773]],"tone":"second","big":true},{"type":"segments","pairs":[[-2.121,2.121,2.121,-2.121]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,1],[0,0,1,2],[0,0,-1,2],[0,0,2,2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2.051,2.051]],"tone":"main","dashed":true},{"type":"line","points":[[0,2.773],[0.2,2.081],[0.4,1.554],[0.6,1.165],[0.8,0.8853],[1,0.6847],[1.2,0.5403],[1.4,0.4349],[1.6,0.3564],[1.8,0.2965],[2,0.2496],[2.2,0.2122],[2.4,0.1816],[2.6,0.1563],[2.8,0.135],[3,0.1169],[3.2,0.1014],[3.4,0.08803],[3.6,0.07651],[3.8,0.06652],[4,0.05785],[4.2,0.05032],[4.4,0.04376],[4.6,0.03806],[4.8,0.0331],[5,0.02878],[5.2,0.02502],[5.4,0.02175],[5.6,0.0189],[5.8,0.01643],[6,0.01427]],"tone":"main"},{"type":"segments","pairs":[[-3,0,3,0]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0,2.9]],"tone":"main","dashed":true},{"type":"line","points":[[0,2.773],[0.2,2.137],[0.4,1.626],[0.6,1.227],[0.8,0.9228],[1,0.694],[1.2,0.5238],[1.4,0.3975],[1.6,0.3038],[1.8,0.2338],[2,0.1814],[2.2,0.1417],[2.4,0.1114],[2.6,0.08815],[2.8,0.07011],[3,0.05601],[3.2,0.04493],[3.4,0.03617],[3.6,0.0292],[3.8,0.02363],[4,0.01916],[4.2,0.01556],[4.4,0.01265],[4.6,0.0103],[4.8,0.008399],[5,0.006852],[5.2,0.005593],[5.4,0.004568],[5.6,0.003732],[5.8,0.00305],[6,0.002494]],"tone":"main"},{"type":"segments","pairs":[[-2.121,-2.121,2.121,2.121]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1,2],[0,0,-1,2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2,2]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2,1]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-2.051,2.051]],"tone":"main","dashed":true},{"type":"line","points":[[0,2.773],[0.2,2.588],[0.4,2.456],[0.6,2.371],[0.8,2.327],[1,2.315],[1.2,2.33],[1.4,2.365],[1.6,2.417],[1.8,2.481],[2,2.557],[2.2,2.641],[2.4,2.733],[2.6,2.831],[2.8,2.934],[3,3.043],[3.2,3.155],[3.4,3.271],[3.6,3.39],[3.8,3.512],[4,3.637],[4.2,3.763],[4.4,3.892],[4.6,4.022],[4.8,4.153],[5,4.286],[5.2,4.42],[5.4,4.555],[5.6,4.691],[5.8,4.827],[6,4.964]],"tone":"main"},{"type":"segments","pairs":[[0,-3,0,3]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-1,2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2,1],[0,0,1,2],[0,0,2,2]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-2.9,0]],"tone":"main","dashed":true},{"type":"line","points":[[0,2.773],[0.2,3.222],[0.4,3.768],[0.6,4.402],[0.8,5.11],[1,5.88],[1.2,6.7]],"tone":"main"},{"type":"segments","pairs":[[2.121,-2.121,-2.121,2.121]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,1],[0,0,1,2],[0,0,-1,2],[0,0,2,2]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-2.051,-2.051]],"tone":"main","dashed":true},{"type":"line","points":[[0,2.773],[0.2,3.637],[0.4,4.665],[0.6,5.832]],"tone":"main"},{"type":"segments","pairs":[[3,0,-3,0]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0,-2.9]],"tone":"main","dashed":true},{"type":"line","points":[[0,2.773],[0.2,3.537],[0.4,4.426],[0.6,5.427],[0.8,6.523]],"tone":"main"},{"type":"segments","pairs":[[2.121,2.121,-2.121,-2.121]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,1]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1,2],[0,0,-1,2]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,2.051,-2.051]],"tone":"main","dashed":true},{"type":"line","points":[[0,2.773],[0.2,3.012],[0.4,3.304],[0.6,3.644],[0.8,4.024],[1,4.436],[1.2,4.875],[1.4,5.335],[1.6,5.811],[1.8,6.3],[2,6.8]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2,2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0,2]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1,-1],[0,0,-1,2]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,2.802],[0.4,2.89],[0.6,3.031],[0.8,3.219],[1,3.447],[1.2,3.707],[1.4,3.993],[1.6,4.301],[1.8,4.626],[2,4.965],[2.2,5.316],[2.4,5.675],[2.6,6.042],[2.8,6.415],[3,6.793]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2,2],[0,0,-1,2],[0,0,0,2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,-1,-1]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,2.481],[0.4,2.307],[0.6,2.233],[0.8,2.239],[1,2.308],[1.2,2.423],[1.4,2.573],[1.6,2.751],[1.8,2.95],[2,3.164],[2.2,3.392],[2.4,3.63],[2.6,3.875],[2.8,4.127],[3,4.385],[3.2,4.646],[3.4,4.911],[3.6,5.179],[3.8,5.449],[4,5.721],[4.2,5.995],[4.4,6.27],[4.6,6.546],[4.8,6.823]],"tone":"main"},{"type":"line","points":[[0,2.773],[0.2,2.337],[0.4,2.026],[0.6,1.827],[0.8,1.723],[1,1.694],[1.2,1.724],[1.4,1.798],[1.6,1.904],[1.8,2.034],[2,2.181],[2.2,2.342],[2.4,2.511],[2.6,2.688],[2.8,2.87],[3,3.056],[3.2,3.245],[3.4,3.436],[3.6,3.629],[3.8,3.824],[4,4.019],[4.2,4.216],[4.4,4.413],[4.6,4.61],[4.8,4.808],[5,5.007],[5.2,5.206],[5.4,5.405],[5.6,5.604],[5.8,5.803],[6,6.002]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1,2],[0,0,0,2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2,2],[0,0,-1,-1]],"tone":"mute"},{"type":"line","points":[[0,2.773],[0.2,2.451],[0.4,2.192],[0.6,1.989],[0.8,1.834],[1,1.717],[1.2,1.63],[1.4,1.566],[1.6,1.518],[1.8,1.484],[2,1.458],[2.2,1.439],[2.4,1.425],[2.6,1.415],[2.8,1.408],[3,1.402],[3.2,1.398],[3.4,1.395],[3.6,1.393],[3.8,1.391],[4,1.39],[4.2,1.389],[4.4,1.388],[4.6,1.388],[4.8,1.387],[5,1.387],[5.2,1.387],[5.4,1.387],[5.6,1.387],[5.8,1.387],[6,1.387]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1,-1],[0,0,-1,2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2,2]],"tone":"bad"},{"type":"arrows","pairs":[[0,0,-1,-1]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2,2],[0,0,-1,2],[0,0,0,2]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,3.188],[0.4,3.721],[0.6,4.354],[0.8,5.068],[1,5.843],[1.2,6.666]],"tone":"main"},{"type":"line","points":[[0,2.773],[0.2,3.337],[0.4,4.026],[0.6,4.827],[0.8,5.723],[1,6.694]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1,2],[0,0,0,2]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,3.158],[0.4,3.607],[0.6,4.111],[0.8,4.663],[1,5.253],[1.2,5.873],[1.4,6.515]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2,1],[0,0,1,1]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0,-2]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-2,1]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,2.717],[0.4,2.748],[0.6,2.857],[0.8,3.032],[1,3.26],[1.2,3.53],[1.4,3.832],[1.6,4.157],[1.8,4.5],[2,4.856],[2.2,5.223],[2.4,5.596],[2.6,5.976],[2.8,6.36],[3,6.747]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2,1],[0,0,0,-2]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,2.676],[0.4,2.666],[0.6,2.736],[0.8,2.874],[1,3.071],[1.2,3.314],[1.4,3.595],[1.6,3.905],[1.8,4.238],[2,4.589],[2.2,4.955],[2.4,5.332],[2.6,5.717],[2.8,6.109],[3,6.507],[3.2,6.91]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2,1],[0,0,-2,1],[0,0,1,1]],"tone":"good"},{"type":"arrows","pairs":[[0,0,0,-2]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,2.707],[0.4,2.71],[0.6,2.776],[0.8,2.897],[1,3.067],[1.2,3.277],[1.4,3.52],[1.6,3.792],[1.8,4.086],[2,4.399],[2.2,4.727],[2.4,5.069],[2.6,5.42],[2.8,5.781],[3,6.148],[3.2,6.522],[3.4,6.9]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2,1]],"tone":"good"},{"type":"arrows","pairs":[[0,0,1,1]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2,1],[0,0,0,-2]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,2.807],[0.4,2.909],[0.6,3.072],[0.8,3.288],[1,3.546],[1.2,3.839],[1.4,4.158],[1.6,4.499],[1.8,4.856],[2,5.225],[2.2,5.604],[2.4,5.992],[2.6,6.385],[2.8,6.784]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2,1],[0,0,1,1]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,2.917],[0.4,3.148],[0.6,3.457],[0.8,3.832],[1,4.26],[1.2,4.73],[1.4,5.232],[1.6,5.757],[1.8,6.3],[2,6.856]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-2,1],[0,0,0,-2]],"tone":"good"},{"type":"line","points":[[0,2.773],[0.2,2.959],[0.4,3.232],[0.6,3.584],[0.8,4.006],[1,4.485],[1.2,5.011],[1.4,5.574],[1.6,6.167],[1.8,6.784]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0,-2]],"tone":"good"},{"type":"arrows","pairs":[[0,0,2,1],[0,0,-2,1],[0,0,1,1]],"tone":"bad"},{"type":"line","points":[[0,2.773],[0.2,2.907],[0.4,3.11],[0.6,3.376],[0.8,3.697],[1,4.067],[1.2,4.477],[1.4,4.92],[1.6,5.392],[1.8,5.886],[2,6.399],[2.2,6.927]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2,1],[0,0,0,-2]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Weights to the east: 3 arrows in front, 0 at the side, 1 behind. Loss 2.773 at length 0, 6.005 at length 6.","hi-Latn":"Weights poorab ki taraf: 3 teer aage, 0 bagal mein, 1 peeche. Length 0 par loss 2.773, length 6 par 6.005."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,1,2,3],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[4,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"3","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"1","tone":"bad"},{"label":"Loss at 6","value":"6.005","tone":"main"}]},{"caption":{"en":"Weights to the north-east: 4 arrows in front, 0 at the side, 0 behind. Loss 2.773 at length 0, 0.014 at length 6.","hi-Latn":"Weights uttar-poorab ki taraf: 4 teer aage, 0 bagal mein, 0 peeche. Length 0 par loss 2.773, length 6 par 0.014."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,7,8],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[9,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"4","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"0","tone":"bad"},{"label":"Loss at 6","value":"0.014","tone":"main"}]},{"caption":{"en":"Weights to the north: 4 arrows in front, 0 at the side, 0 behind. Loss 2.773 at length 0, 0.002 at length 6.","hi-Latn":"Weights uttar ki taraf: 4 teer aage, 0 bagal mein, 0 peeche. Length 0 par loss 2.773, length 6 par 0.002."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[10,7,11],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[12,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"4","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"0","tone":"bad"},{"label":"Loss at 6","value":"0.002","tone":"main"}]},{"caption":{"en":"Weights to the north-west: 2 arrows in front, 1 at the side, 1 behind. Loss 2.773 at length 0, 4.964 at length 6.","hi-Latn":"Weights uttar-pashchim ki taraf: 2 teer aage, 1 bagal mein, 1 peeche. Length 0 par loss 2.773, length 6 par 4.964."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[13,14,15,16,17],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[18,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"2","tone":"good"},{"label":"At the side","value":"1","tone":"mute"},{"label":"Behind","value":"1","tone":"bad"},{"label":"Loss at 6","value":"4.964","tone":"main"}]},{"caption":{"en":"Weights to the west: 1 arrows in front, 0 at the side, 3 behind. Loss 2.773 at length 0, 30.005 at length 6.","hi-Latn":"Weights pashchim ki taraf: 1 teer aage, 0 bagal mein, 3 peeche. Length 0 par loss 2.773, length 6 par 30.005."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[19,20,21,22],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[23,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"1","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"3","tone":"bad"},{"label":"Loss at 6","value":"30.005","tone":"main"}]},{"caption":{"en":"Weights to the south-west: 0 arrows in front, 0 at the side, 4 behind. Loss 2.773 at length 0, 46.683 at length 6.","hi-Latn":"Weights dakshin-pashchim ki taraf: 0 teer aage, 0 bagal mein, 4 peeche. Length 0 par loss 2.773, length 6 par 46.683."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[24,25,26],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[27,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"0","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"4","tone":"bad"},{"label":"Loss at 6","value":"46.683","tone":"main"}]},{"caption":{"en":"Weights to the south: 0 arrows in front, 0 at the side, 4 behind. Loss 2.773 at length 0, 42.002 at length 6.","hi-Latn":"Weights dakshin ki taraf: 0 teer aage, 0 bagal mein, 4 peeche. Length 0 par loss 2.773, length 6 par 42.002."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[28,25,29],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[30,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"0","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"4","tone":"bad"},{"label":"Loss at 6","value":"42.002","tone":"main"}]},{"caption":{"en":"Weights to the south-east: 1 arrows in front, 1 at the side, 2 behind. Loss 2.773 at length 0, 17.692 at length 6.","hi-Latn":"Weights dakshin-poorab ki taraf: 1 teer aage, 1 bagal mein, 2 peeche. Length 0 par loss 2.773, length 6 par 17.692."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[31,32,15,33,34],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[35,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"1","tone":"good"},{"label":"At the side","value":"1","tone":"mute"},{"label":"Behind","value":"2","tone":"bad"},{"label":"Loss at 6","value":"17.692","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights to the east: 1 arrows in front, 1 at the side, 2 behind. Loss 2.773 at length 0, 12.698 at length 6.","hi-Latn":"Weights poorab ki taraf: 1 teer aage, 1 bagal mein, 2 peeche. Length 0 par loss 2.773, length 6 par 12.698."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,36,37,38,3],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[39,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"1","tone":"good"},{"label":"At the side","value":"1","tone":"mute"},{"label":"Behind","value":"2","tone":"bad"},{"label":"Loss at 6","value":"12.698","tone":"main"}]},{"caption":{"en":"Weights to the north-east: 3 arrows in front, 0 at the side, 1 behind. Loss 2.773 at length 0, 8.500 at length 6.","hi-Latn":"Weights uttar-poorab ki taraf: 3 teer aage, 0 bagal mein, 1 peeche. Length 0 par loss 2.773, length 6 par 8.500."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,40,41,8],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[42,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"3","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"1","tone":"bad"},{"label":"Loss at 6","value":"8.500","tone":"main"}]},{"caption":{"en":"Weights to the north: 3 arrows in front, 0 at the side, 1 behind. Loss 2.773 at length 0, 6.002 at length 6.","hi-Latn":"Weights uttar ki taraf: 3 teer aage, 0 bagal mein, 1 peeche. Length 0 par loss 2.773, length 6 par 6.002."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[10,40,41,11],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[43,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"3","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"1","tone":"bad"},{"label":"Loss at 6","value":"6.002","tone":"main"}]},{"caption":{"en":"Weights to the north-west: 2 arrows in front, 2 at the side, 0 behind. Loss 2.773 at length 0, 1.387 at length 6.","hi-Latn":"Weights uttar-pashchim ki taraf: 2 teer aage, 2 bagal mein, 0 peeche. Length 0 par loss 2.773, length 6 par 1.387."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[13,44,45,17],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[46,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"2","tone":"good"},{"label":"At the side","value":"2","tone":"mute"},{"label":"Behind","value":"0","tone":"bad"},{"label":"Loss at 6","value":"1.387","tone":"main"}]},{"caption":{"en":"Weights to the west: 2 arrows in front, 1 at the side, 1 behind. Loss 2.773 at length 0, 12.698 at length 6.","hi-Latn":"Weights pashchim ki taraf: 2 teer aage, 1 bagal mein, 1 peeche. Length 0 par loss 2.773, length 6 par 12.698."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[19,47,37,48,22],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[39,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"2","tone":"good"},{"label":"At the side","value":"1","tone":"mute"},{"label":"Behind","value":"1","tone":"bad"},{"label":"Loss at 6","value":"12.698","tone":"main"}]},{"caption":{"en":"Weights to the south-west: 1 arrows in front, 0 at the side, 3 behind. Loss 2.773 at length 0, 29.713 at length 6.","hi-Latn":"Weights dakshin-pashchim ki taraf: 1 teer aage, 0 bagal mein, 3 peeche. Length 0 par loss 2.773, length 6 par 29.713."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[24,49,50,26],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[51,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"1","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"3","tone":"bad"},{"label":"Loss at 6","value":"29.713","tone":"main"}]},{"caption":{"en":"Weights to the south: 1 arrows in front, 0 at the side, 3 behind. Loss 2.773 at length 0, 36.002 at length 6.","hi-Latn":"Weights dakshin ki taraf: 1 teer aage, 0 bagal mein, 3 peeche. Length 0 par loss 2.773, length 6 par 36.002."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[28,49,50,29],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[52,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"1","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"3","tone":"bad"},{"label":"Loss at 6","value":"36.002","tone":"main"}]},{"caption":{"en":"Weights to the south-east: 0 arrows in front, 2 at the side, 2 behind. Loss 2.773 at length 0, 22.600 at length 6.","hi-Latn":"Weights dakshin-poorab ki taraf: 0 teer aage, 2 bagal mein, 2 peeche. Length 0 par loss 2.773, length 6 par 22.600."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[31,45,53,34],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[54,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"0","tone":"good"},{"label":"At the side","value":"2","tone":"mute"},{"label":"Behind","value":"2","tone":"bad"},{"label":"Loss at 6","value":"22.600","tone":"main"}]}]},{"frames":[{"caption":{"en":"Weights to the east: 2 arrows in front, 1 at the side, 1 behind. Loss 2.773 at length 0, 12.696 at length 6.","hi-Latn":"Weights poorab ki taraf: 2 teer aage, 1 bagal mein, 1 peeche. Length 0 par loss 2.773, length 6 par 12.696."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[0,55,56,57,3],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[58,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"2","tone":"good"},{"label":"At the side","value":"1","tone":"mute"},{"label":"Behind","value":"1","tone":"bad"},{"label":"Loss at 6","value":"12.696","tone":"main"}]},{"caption":{"en":"Weights to the north-east: 2 arrows in front, 0 at the side, 2 behind. Loss 2.773 at length 0, 12.743 at length 6.","hi-Latn":"Weights uttar-poorab ki taraf: 2 teer aage, 0 bagal mein, 2 peeche. Length 0 par loss 2.773, length 6 par 12.743."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[6,55,59,8],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[60,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"2","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"2","tone":"bad"},{"label":"Loss at 6","value":"12.743","tone":"main"}]},{"caption":{"en":"Weights to the north: 3 arrows in front, 0 at the side, 1 behind. Loss 2.773 at length 0, 12.007 at length 6.","hi-Latn":"Weights uttar ki taraf: 3 teer aage, 0 bagal mein, 1 peeche. Length 0 par loss 2.773, length 6 par 12.007."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[10,61,62,11],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[63,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"3","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"1","tone":"bad"},{"label":"Loss at 6","value":"12.007","tone":"main"}]},{"caption":{"en":"Weights to the north-west: 1 arrows in front, 1 at the side, 2 behind. Loss 2.773 at length 0, 13.436 at length 6.","hi-Latn":"Weights uttar-pashchim ki taraf: 1 teer aage, 1 bagal mein, 2 peeche. Length 0 par loss 2.773, length 6 par 13.436."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[13,64,65,66,17],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[67,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"1","tone":"good"},{"label":"At the side","value":"1","tone":"mute"},{"label":"Behind","value":"2","tone":"bad"},{"label":"Loss at 6","value":"13.436","tone":"main"}]},{"caption":{"en":"Weights to the west: 1 arrows in front, 1 at the side, 2 behind. Loss 2.773 at length 0, 18.696 at length 6.","hi-Latn":"Weights pashchim ki taraf: 1 teer aage, 1 bagal mein, 2 peeche. Length 0 par loss 2.773, length 6 par 18.696."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[19,64,56,68,22],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[69,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"1","tone":"good"},{"label":"At the side","value":"1","tone":"mute"},{"label":"Behind","value":"2","tone":"bad"},{"label":"Loss at 6","value":"18.696","tone":"main"}]},{"caption":{"en":"Weights to the south-west: 2 arrows in front, 0 at the side, 2 behind. Loss 2.773 at length 0, 21.228 at length 6.","hi-Latn":"Weights dakshin-pashchim ki taraf: 2 teer aage, 0 bagal mein, 2 peeche. Length 0 par loss 2.773, length 6 par 21.228."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[24,70,68,26],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[71,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"2","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"2","tone":"bad"},{"label":"Loss at 6","value":"21.228","tone":"main"}]},{"caption":{"en":"Weights to the south: 1 arrows in front, 0 at the side, 3 behind. Loss 2.773 at length 0, 18.007 at length 6.","hi-Latn":"Weights dakshin ki taraf: 1 teer aage, 0 bagal mein, 3 peeche. Length 0 par loss 2.773, length 6 par 18.007."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[28,72,73,29],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[74,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"1","tone":"good"},{"label":"At the side","value":"0","tone":"mute"},{"label":"Behind","value":"3","tone":"bad"},{"label":"Loss at 6","value":"18.007","tone":"main"}]},{"caption":{"en":"Weights to the south-east: 2 arrows in front, 1 at the side, 1 behind. Loss 2.773 at length 0, 13.436 at length 6.","hi-Latn":"Weights dakshin-poorab ki taraf: 2 teer aage, 1 bagal mein, 1 peeche. Length 0 par loss 2.773, length 6 par 13.436."},"panels":[{"type":"plot","x":[-3,3],"y":[-3,3],"marks":[31,75,65,57,34],"xLabel":"practice days","yLabel":"kilos","equal":true,"title":{"en":"Dashed arrow: the weights","hi-Latn":"Tooti line wala teer: weights"}},{"type":"plot","x":[0,6],"y":[0,7],"marks":[67,5],"xLabel":"length of the weights","yLabel":"loss"}],"readouts":[{"label":"In front","value":"2","tone":"good"},{"label":"At the side","value":"1","tone":"mute"},{"label":"Behind","value":"1","tone":"bad"},{"label":"Loss at 6","value":"13.436","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a logistic loss without a penalty have no finite best weights?",
+    "back": "When some direction has no signed row (y times x) behind it and at least one in front, also if others lie exactly at its side. The rows at the side alone then decide the limit of the loss."
+  },
+  "related": [
+    "ml-passes-in-five-newton-steps",
+    "ml-price-of-a-sure-mistake",
+    "ml-where-pass-turns-to-fail"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Weights jo kabhi nahi thehrte",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein teen poore numbers: practice dinon ka farq, kilo ka farq, aur jeet ya haar ke liye 1 ya 0.",
+      "output_format": "Har case ke liye ek line: word `one`, `many` ya `never`, aur floor 9 decimals ke saath. Floor mein `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `-1000 ≤ difference ≤ 1000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek match hamesha hota hai. Jis match mein dono farq 0 hon, uski keemat har w ke liye log 2 hai.",
+        "ties": "Word sirf is par nirbhar hai ki kitne weights floor tak pahunchte hain, aur wo bilkul sahi hona chahiye.",
+        "floating": "Floor 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Har haare hue match mein dono numbers ka sign ulta karo. Ab har match ek teer $u$ hai aur uski price $\\log(1 + e^{-(u \\cdot w)})$ hai. Ek disha chuno aur us par hamesha chalte raho: jo teer tumhare aage hai, peeche hai, ya bilkul bagal mein hai, uski price ka kya hota hai?",
+        "Weights kabhi nahi thehrte jab kisi disha ke peeche koi teer na ho aur aage kam se kam ek ho. Teeron ko angle se sort karo aur padosiyon ke beech ke gap dekho: aadhe chakkar se zyada, bilkul aadha chakkar, ya kam. Poore numbers ke products ye bina rounding ke tay karte hain.",
+        "Gap bilkul aadhe chakkar ka ho, to us seedhi line wale teer apni price rakhte hain, aur baaki sab muft kiye ja sakte hain. Agar saare teer usi line par hon, to line ke aar paar chalne se kuch nahi badalta. Line par ek hi weight kaafi hai, isliye `lowest_loss` ko ek hi column do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har teer aur uske dono perpendicular ko disha maan kar saare teeron ke saamne poore numbers mein test karo; jo teer muft ho jaayein unhe hatao, dobara karo, aur bache hue ka loss sabse kam karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeron ko angle se sort karo aur har ek ke baad wale gap ko poore numbers ke exact products se dekho; sabse bada gap word tay karta hai aur ye bhi ki floor ke liye kaunse teer ab bhi ginte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein zyada practice wali aur bhaari team hamesha jeeti. Dono weights badhte jaayein to har price 0 ki taraf jaati hai, par wahan kabhi nahi pahunchti. Case 2 mein aisi koi disha nahi jo do matches ko khush kare aur teesre ko dukh na de, isliye weights theher jaate hain."
+            },
+            {
+              "explanation": "Case 1 mein sirf $w_1 + 2 w_2$ maayne rakhta hai, isliye bahut se weights barabar achhe hain; barabar teams wale match ki price hamesha log 2 = 0.693147 hai. Case 2 mein (2, -1) guna badhta hua number jaise weights aakhri match ko muft kar dete hain aur pehle do ko nahi chhedte, jinka best 1.283907 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar matches teeron ki tarah, aise ghumaye hue ki har ek weights ke aage rehna chahta hai. Weights ek ke baad ek disha mein ishaara karte hain, aur doosra plot dikhata hai ki us disha mein badhne par loss ka kya hota hai. Control league chunta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Bina penalty ke logistic loss ke finite best weights kab nahi hote?",
+        "back": "Jab kisi disha ke peeche koi signed row (y guna x) na ho aur aage kam se kam ek ho, chahe baaki bilkul bagal mein hon. Tab loss ki limit sirf bagal wali rows tay karti hain."
+      }
+    }
+  }
+}

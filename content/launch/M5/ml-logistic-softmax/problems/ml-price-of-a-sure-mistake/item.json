@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-price-of-a-sure-mistake",
+  "version": 1,
+  "title": "What a sure mistake costs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "log-loss",
+      "class-weights",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "log-loss",
+      "broadcasting",
+      "weighted-average"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is binary cross-entropy worked out straight from the scores, with class weights.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Logistic and softmax regression",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `m`, `rain` and `dry`. Then come a line with the `n` values of `rained` and `n` lines with `m` scores each.",
+  "output_format": "For every case one line with the `m` results, 9 decimals each. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 500`\n- `the sum of n · m over all cases ≤ 60000`\n- `0 ≤ rain, dry ≤ 100, at most 2 decimals`\n- `-100000 ≤ score ≤ 100000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "rain",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "dry",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "rained",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day and one model. If the weights of the days add up to 0, every result is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative. Infinity and nan are never right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-the-rounded-chance.py"
+      },
+      "expect": "WA",
+      "why": "Works out the chance first; for a far score it is exactly 0 or 1, and the logarithm of 0 gives infinity or nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-chance-off-zero.py"
+      },
+      "expect": "WA",
+      "why": "Pushes the chance away from 0 and 1 by 1e-15, so no mistake can ever cost more than about 34.5."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-days.py"
+      },
+      "expect": "WA",
+      "why": "Divides the weighted sum by the number of days, but a weighted average divides by the sum of the weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-changed-over.py"
+      },
+      "expect": "WA",
+      "why": "Gives the weight for rainy days to the dry ones and the other way round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 3.00 1.00\n1 0 0\n2.000 -1.000\n-1.000 0.000\n0.000 3.000\n",
+          "expected": "0.277438580 1.536303919\n",
+          "explanation": "Model 1 pays 0.126928 on the rainy day and 0.313262 and 0.693147 on the dry ones. The weighted sum is 3 · 0.126928 + 0.313262 + 0.693147 = 1.387193, divided by 5. Model 2 was wrong on both the first and the last day."
+        },
+        {
+          "input": "2\n1 3 2.50 4.00\n0\n1.000 0.000 -2.000\n2 1 0.00 7.00\n1 1\n0.500\n-0.500\n",
+          "expected": "1.313261688 0.693147181 0.126928011\n0.000000000\n",
+          "explanation": "With a single day the weight cancels out and the result is the price itself. In case 2 both days are rainy and rainy days have weight 0, so the weights add up to 0 and so is the result."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1.00 1.00\n1\n0.000\n",
+          "note": "one day, one model, rain"
+        },
+        {
+          "input": "1\n1 1 0.50 2.00\n0\n-1.000\n",
+          "note": "one day, one model, dry"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 100.00 100.00\n1 0\n100000.000 -100000.000\n-100000.000 100000.000\n",
+          "note": "the farthest scores, right and wrong"
+        },
+        {
+          "input": "1\n3 2 0.00 0.00\n1 0 1\n5.000 -5.000\n100.000 -100.000\n0.000 1.000\n",
+          "note": "both weights are 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 1.00 1.00\n0 1\n36.000 37.000 38.000 40.000\n-36.000 -37.000 -38.000 -40.000\n",
+          "note": "the wrong chance rounds to exactly 0 near 37"
+        },
+        {
+          "input": "1\n3 2 2.00 1.00\n1 1 0\n-710.000 -800.000\n2.000 1.000\n750.000 709.000\n",
+          "note": "the power passes the largest float"
+        },
+        {
+          "input": "1\n3 1 90.00 0.50\n0 0 0\n0.500\n1.500\n-2.500\n",
+          "note": "only dry days, and the rainy weight is large"
+        },
+        {
+          "input": "1\n4 2 0.00 3.00\n1 0 1 0\n-50.000 50.000\n1.000 -1.000\n-60.000 60.000\n2.000 -0.500\n",
+          "note": "one of the two weights is 0"
+        },
+        {
+          "input": "1\n1 6 7.00 0.10\n1\n-3.000 -2.000 -1.000 1.000 2.000 3.000\n",
+          "note": "many models, one day"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          5,
+          5,
+          "even"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          "nil"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          "middle"
+        ],
+        [
+          15,
+          40,
+          5,
+          4,
+          "far"
+        ],
+        [
+          16,
+          40,
+          9,
+          3,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          3,
+          "full"
+        ],
+        [
+          22,
+          1,
+          120,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          60,
+          20,
+          "far"
+        ],
+        [
+          32,
+          60,
+          100,
+          9,
+          "middle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does a guess with the score -1000 cost on a rainy day? If your program says infinity, or about 34.5, a chance was rounded before the logarithm was taken.",
+    "Skip the chance. On a rainy day the price is $\\log(1 + e^{-z})$ and on a dry day $\\log(1 + e^{z})$: the same formula with the sign of the score turned.",
+    "Make a column of +1 for rainy and -1 for dry days, so that it fits all models at once, and use the safe log of a sum of two exponentials. Then multiply each day by its weight, add down the days and divide by the sum of the weights, not by `n`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m)",
+      "space": "O(m)",
+      "summary": "Walk over the days and models one guess at a time, work out its price by the sign of the score and add it with the day's weight."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m)",
+      "space": "O(n m)",
+      "summary": "Turn the sign of every dry day's row, take the safe log of one plus the exponential for the whole table, and let one product with the day weights do the weighted sum for all models."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six days as bars, one of them guessed wrong. The slider makes the model more and more sure of the same guesses: five bars shrink, the wrong day's bar keeps growing, and the average on the right falls first and then climbs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rain","kind":"choice","label":{"en":"Weight of a rainy day","hi-Latn":"Baarish din ka weight"},"values":["1","3"],"start":0},{"id":"sure","kind":"slider","label":{"en":"How sure","hi-Latn":"Kitna pakka"},"values":["0.25","0.5","0.75","1","1.5","2","3","4","5","6"],"start":3}],"marks":[{"type":"line","points":[[0.05,0.6612],[0.1525,0.6013],[0.255,0.549],[0.3575,0.504],[0.46,0.4658],[0.5625,0.4341],[0.665,0.4081],[0.7675,0.3875],[0.87,0.3716],[0.9725,0.3599],[1.075,0.352],[1.178,0.3472],[1.28,0.3453],[1.383,0.3459],[1.485,0.3486],[1.588,0.3532],[1.69,0.3594],[1.793,0.367],[1.895,0.3758],[1.998,0.3857],[2.1,0.3965],[2.203,0.408],[2.305,0.4203],[2.408,0.4331],[2.51,0.4465],[2.612,0.4603],[2.715,0.4745],[2.817,0.4891],[2.92,0.5039],[3.023,0.5191],[3.125,0.5344],[3.228,0.55],[3.33,0.5657],[3.433,0.5816],[3.535,0.5976],[3.637,0.6138],[3.74,0.63],[3.842,0.6464],[3.945,0.6628],[4.048,0.6793],[4.15,0.6959],[4.252,0.7125],[4.355,0.7292],[4.457,0.7459],[4.56,0.7627],[4.662,0.7795],[4.765,0.7963],[4.867,0.8132],[4.97,0.83],[5.072,0.8469],[5.175,0.8639],[5.278,0.8808],[5.38,0.8978],[5.483,0.9147],[5.585,0.9317],[5.688,0.9487],[5.79,0.9657],[5.893,0.9827],[5.995,0.9997],[6.098,1.017],[6.2,1.034]],"tone":"mute"},{"type":"dots","points":[[0.25,0.5514]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.4527]],"tone":"main","big":true},{"type":"dots","points":[[0.75,0.3907]],"tone":"main","big":true},{"type":"dots","points":[[1,0.3574]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.3492]],"tone":"good","big":true},{"type":"dots","points":[[2,0.3859]],"tone":"main","big":true},{"type":"dots","points":[[3,0.5157]],"tone":"main","big":true},{"type":"dots","points":[[4,0.6717]],"tone":"main","big":true},{"type":"dots","points":[[5,0.835]],"tone":"main","big":true},{"type":"dots","points":[[6,1.001]],"tone":"main","big":true},{"type":"line","points":[[0.05,0.6636],[0.1525,0.6087],[0.255,0.5616],[0.3575,0.5218],[0.46,0.489],[0.5625,0.4627],[0.665,0.4422],[0.7675,0.427],[0.87,0.4164],[0.9725,0.41],[1.075,0.4073],[1.178,0.4077],[1.28,0.4109],[1.383,0.4164],[1.485,0.4241],[1.588,0.4335],[1.69,0.4446],[1.793,0.4569],[1.895,0.4705],[1.998,0.4851],[2.1,0.5005],[2.203,0.5168],[2.305,0.5337],[2.408,0.5512],[2.51,0.5692],[2.612,0.5877],[2.715,0.6066],[2.817,0.6258],[2.92,0.6454],[3.023,0.6652],[3.125,0.6853],[3.228,0.7056],[3.33,0.726],[3.433,0.7466],[3.535,0.7674],[3.637,0.7883],[3.74,0.8093],[3.842,0.8305],[3.945,0.8517],[4.048,0.873],[4.15,0.8944],[4.252,0.9158],[4.355,0.9373],[4.457,0.9588],[4.56,0.9804],[4.662,1.002],[4.765,1.024],[4.867,1.045],[4.97,1.067],[5.072,1.089],[5.175,1.111],[5.278,1.132],[5.38,1.154],[5.483,1.176],[5.585,1.198],[5.688,1.22],[5.79,1.242],[5.893,1.263],[5.995,1.285],[6.098,1.307],[6.2,1.329]],"tone":"mute"},{"type":"dots","points":[[0.25,0.5637]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.478]],"tone":"main","big":true},{"type":"dots","points":[[0.75,0.4292]],"tone":"main","big":true},{"type":"dots","points":[[1,0.409]],"tone":"good","big":true},{"type":"dots","points":[[1.5,0.4254]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4854]],"tone":"main","big":true},{"type":"dots","points":[[3,0.6608]],"tone":"main","big":true},{"type":"dots","points":[[4,0.8631]],"tone":"main","big":true},{"type":"dots","points":[[5,1.073]],"tone":"main","big":true},{"type":"dots","points":[[6,1.286]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Scores times 0.25: the wrong Thursday costs 0.826, the other five together 2.482. The weighted average is 0.551.","hi-Latn":"Scores guna 0.25: galat Thursday ki price 0.826 hai, baaki paanch ki milakar 2.482. Weighted average 0.551 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.4741,0.5231,0.5544,0.8259,0.4375,0.4932],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,1],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.551","tone":"main"},{"label":"Price of Thu","value":"0.826","tone":"bad"},{"label":"Price of Fri","value":"0.437","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 0.5: the wrong Thursday costs 0.974, the other five together 1.742. The weighted average is 0.453.","hi-Latn":"Scores guna 0.5: galat Thursday ki price 0.974 hai, baaki paanch ki milakar 1.742. Weighted average 0.453 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.3133,0.3869,0.4375,0.9741,0.2633,0.3412],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,2],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.453","tone":"main"},{"label":"Price of Thu","value":"0.974","tone":"bad"},{"label":"Price of Fri","value":"0.263","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 0.75: the wrong Thursday costs 1.137, the other five together 1.207. The weighted average is 0.391.","hi-Latn":"Scores guna 0.75: galat Thursday ki price 1.137 hai, baaki paanch ki milakar 1.207. Weighted average 0.391 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.2014,0.2812,0.3412,1.137,0.153,0.2305],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,3],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.391","tone":"main"},{"label":"Price of Thu","value":"1.137","tone":"bad"},{"label":"Price of Fri","value":"0.153","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 1: the wrong Thursday costs 1.313, the other five together 0.831. The weighted average is 0.357.","hi-Latn":"Scores guna 1: galat Thursday ki price 1.313 hai, baaki paanch ki milakar 0.831. Weighted average 0.357 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.1269,0.2014,0.2633,1.313,0.08684,0.153],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,4],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.357","tone":"main"},{"label":"Price of Thu","value":"1.313","tone":"bad"},{"label":"Price of Fri","value":"0.087","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 1.5: the wrong Thursday costs 1.701, the other five together 0.394. The weighted average is 0.349.","hi-Latn":"Scores guna 1.5: galat Thursday ki price 1.701 hai, baaki paanch ki milakar 0.394. Weighted average 0.349 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.04859,0.1002,0.153,1.701,0.02696,0.06504],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,5],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.349","tone":"good"},{"label":"Price of Thu","value":"1.701","tone":"bad"},{"label":"Price of Fri","value":"0.027","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 2: the wrong Thursday costs 2.127, the other five together 0.189. The weighted average is 0.386.","hi-Latn":"Scores guna 2: galat Thursday ki price 2.127 hai, baaki paanch ki milakar 0.189. Weighted average 0.386 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.01815,0.04859,0.08684,2.127,0.008196,0.02696],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,6],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.386","tone":"main"},{"label":"Price of Thu","value":"2.127","tone":"bad"},{"label":"Price of Fri","value":"0.008","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 3: the wrong Thursday costs 3.049, the other five together 0.046. The weighted average is 0.516.","hi-Latn":"Scores guna 3: galat Thursday ki price 3.049 hai, baaki paanch ki milakar 0.046. Weighted average 0.516 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.002476,0.01105,0.02696,3.049,0.0007463,0.004506],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,7],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.516","tone":"main"},{"label":"Price of Thu","value":"3.049","tone":"bad"},{"label":"Price of Fri","value":"0.001","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 4: the wrong Thursday costs 4.018, the other five together 0.012. The weighted average is 0.672.","hi-Latn":"Scores guna 4: galat Thursday ki price 4.018 hai, baaki paanch ki milakar 0.012. Weighted average 0.672 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.0003354,0.002476,0.008196,4.018,0.00006773,0.0007463],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,8],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.672","tone":"main"},{"label":"Price of Thu","value":"4.018","tone":"bad"},{"label":"Price of Fri","value":"0.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 5: the wrong Thursday costs 5.007, the other five together 0.003. The weighted average is 0.835.","hi-Latn":"Scores guna 5: galat Thursday ki price 5.007 hai, baaki paanch ki milakar 0.003. Weighted average 0.835 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.0000454,0.0005529,0.002476,5.007,0.000006144,0.0001234],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,9],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.835","tone":"main"},{"label":"Price of Thu","value":"5.007","tone":"bad"},{"label":"Price of Fri","value":"0.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 6: the wrong Thursday costs 6.002, the other five together 0.001. The weighted average is 1.001.","hi-Latn":"Scores guna 6: galat Thursday ki price 6.002 hai, baaki paanch ki milakar 0.001. Weighted average 1.001 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.000006144,0.0001234,0.0007463,6.002,5.574e-7,0.0000204],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[0,10],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"1.001","tone":"main"},{"label":"Price of Thu","value":"6.002","tone":"bad"},{"label":"Price of Fri","value":"0.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 0.25: the wrong Thursday costs 0.826, the other five together 2.482. The weighted average is 0.564.","hi-Latn":"Scores guna 0.25: galat Thursday ki price 0.826 hai, baaki paanch ki milakar 2.482. Weighted average 0.564 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.4741,0.5231,0.5544,0.8259,0.4375,0.4932],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,12],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.564","tone":"main"},{"label":"Price of Thu","value":"0.826","tone":"bad"},{"label":"Price of Fri","value":"0.437","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 0.5: the wrong Thursday costs 0.974, the other five together 1.742. The weighted average is 0.478.","hi-Latn":"Scores guna 0.5: galat Thursday ki price 0.974 hai, baaki paanch ki milakar 1.742. Weighted average 0.478 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.3133,0.3869,0.4375,0.9741,0.2633,0.3412],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,13],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.478","tone":"main"},{"label":"Price of Thu","value":"0.974","tone":"bad"},{"label":"Price of Fri","value":"0.263","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 0.75: the wrong Thursday costs 1.137, the other five together 1.207. The weighted average is 0.429.","hi-Latn":"Scores guna 0.75: galat Thursday ki price 1.137 hai, baaki paanch ki milakar 1.207. Weighted average 0.429 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.2014,0.2812,0.3412,1.137,0.153,0.2305],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,14],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.429","tone":"main"},{"label":"Price of Thu","value":"1.137","tone":"bad"},{"label":"Price of Fri","value":"0.153","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 1: the wrong Thursday costs 1.313, the other five together 0.831. The weighted average is 0.409.","hi-Latn":"Scores guna 1: galat Thursday ki price 1.313 hai, baaki paanch ki milakar 0.831. Weighted average 0.409 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.1269,0.2014,0.2633,1.313,0.08684,0.153],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,15],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.409","tone":"good"},{"label":"Price of Thu","value":"1.313","tone":"bad"},{"label":"Price of Fri","value":"0.087","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 1.5: the wrong Thursday costs 1.701, the other five together 0.394. The weighted average is 0.425.","hi-Latn":"Scores guna 1.5: galat Thursday ki price 1.701 hai, baaki paanch ki milakar 0.394. Weighted average 0.425 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.04859,0.1002,0.153,1.701,0.02696,0.06504],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,16],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.425","tone":"main"},{"label":"Price of Thu","value":"1.701","tone":"bad"},{"label":"Price of Fri","value":"0.027","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 2: the wrong Thursday costs 2.127, the other five together 0.189. The weighted average is 0.485.","hi-Latn":"Scores guna 2: galat Thursday ki price 2.127 hai, baaki paanch ki milakar 0.189. Weighted average 0.485 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.01815,0.04859,0.08684,2.127,0.008196,0.02696],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,17],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.485","tone":"main"},{"label":"Price of Thu","value":"2.127","tone":"bad"},{"label":"Price of Fri","value":"0.008","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 3: the wrong Thursday costs 3.049, the other five together 0.046. The weighted average is 0.661.","hi-Latn":"Scores guna 3: galat Thursday ki price 3.049 hai, baaki paanch ki milakar 0.046. Weighted average 0.661 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.002476,0.01105,0.02696,3.049,0.0007463,0.004506],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,18],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.661","tone":"main"},{"label":"Price of Thu","value":"3.049","tone":"bad"},{"label":"Price of Fri","value":"0.001","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 4: the wrong Thursday costs 4.018, the other five together 0.012. The weighted average is 0.863.","hi-Latn":"Scores guna 4: galat Thursday ki price 4.018 hai, baaki paanch ki milakar 0.012. Weighted average 0.863 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.0003354,0.002476,0.008196,4.018,0.00006773,0.0007463],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,19],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"0.863","tone":"main"},{"label":"Price of Thu","value":"4.018","tone":"bad"},{"label":"Price of Fri","value":"0.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 5: the wrong Thursday costs 5.007, the other five together 0.003. The weighted average is 1.073.","hi-Latn":"Scores guna 5: galat Thursday ki price 5.007 hai, baaki paanch ki milakar 0.003. Weighted average 1.073 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.0000454,0.0005529,0.002476,5.007,0.000006144,0.0001234],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,20],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"1.073","tone":"main"},{"label":"Price of Thu","value":"5.007","tone":"bad"},{"label":"Price of Fri","value":"0.000","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores times 6: the wrong Thursday costs 6.002, the other five together 0.001. The weighted average is 1.286.","hi-Latn":"Scores guna 6: galat Thursday ki price 6.002 hai, baaki paanch ki milakar 0.001. Weighted average 1.286 hai."},"panels":[{"type":"bars","names":["Mon","Tue","Wed","Thu","Fri","Sat"],"values":[0.000006144,0.0001234,0.0007463,6.002,5.574e-7,0.0000204],"range":[0,6.5],"tones":["second","second","second","bad","second","second"],"title":{"en":"Price of each day (Thu guessed wrong)","hi-Latn":"Har din ki price (Thu ka guess galat)"}},{"type":"plot","x":[0,6.3],"y":[0,1.5],"marks":[11,21],"xLabel":"scores times this","yLabel":"weighted average","title":{"en":"Result of the model","hi-Latn":"Model ka result"}}],"readouts":[{"label":"Result","value":"1.286","tone":"main"},{"label":"Price of Thu","value":"6.002","tone":"bad"},{"label":"Price of Fri","value":"0.000","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compute the log loss of a yes/no guess so that a very sure mistake gets its true price?",
+    "back": "Straight from the score: log(1 + exp(-z)) for yes, log(1 + exp(z)) for no, with a safe log of a sum of exponentials. With class weights divide by the sum of the weights."
+  },
+  "related": [
+    "ml-germination-score-to-chance",
+    "ml-pass-gradient-wrong-shape",
+    "ml-seed-batches-training-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pakke yakeen wali galti ki keemat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `m`, `rain` aur `dry` wali line se shuru hota hai. Phir `rained` ki `n` values ki ek line aur `n` lines aati hain jinmein `m` scores hain.",
+      "output_format": "Har case ke liye ek line mein `m` results, har ek 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 500`\n- `the sum of n · m over all cases ≤ 60000`\n- `0 ≤ rain, dry ≤ 100, at most 2 decimals`\n- `-100000 ≤ score ≤ 100000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din aur ek model hamesha hota hai. Agar dinon ke weights ka sum 0 ho, to har result 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative. Infinity aur nan kabhi sahi nahi."
+      },
+      "hints": [
+        "Score -1000 wala guess baarish wale din kitne ka padta hai? Agar program infinity ya lagbhag 34.5 bole, to logarithm lene se pehle chance round ho gaya.",
+        "Chance ko chhod do. Baarish wale din price $\\log(1 + e^{-z})$ hai aur sookhe din $\\log(1 + e^{z})$: wahi formula, bas score ka sign ulta.",
+        "Baarish wale din +1 aur sookhe din -1 ka column banao, taaki wo sab models par ek saath baithe, aur do exponentials ke sum ka safe log use karo. Phir har din ko uske weight se guna karo, dinon par jodo aur weights ke sum se bhaag karo, `n` se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dinon aur models par ek ek guess karke chalo, score ke sign ke hisaab se price nikaalo aur din ke weight ke saath jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sookhe din ki row ka sign ulta karo, poore table ke liye 1 plus exponential ka safe log lo, aur din ke weights ke saath ek product se sab models ka weighted sum nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Model 1 baarish wale din 0.126928 aur sookhe dinon par 0.313262 aur 0.693147 deta hai. Weighted sum 3 · 0.126928 + 0.313262 + 0.693147 = 1.387193 hai, bhaag 5. Model 2 pehle aur aakhri din dono par galat tha."
+            },
+            {
+              "explanation": "Ek hi din ho to weight kat jaata hai aur result khud price hai. Case 2 mein dono din baarish wale hain aur baarish ka weight 0 hai, isliye weights ka sum 0 hai aur result bhi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe din bars ki tarah hain, unmein se ek ka guess galat hai. Slider model ko unhi guesses par aur pakka karta hai: paanch bars ghatte hain, galat din ka bar badhta jaata hai, aur daayein average pehle girta hai aur phir chadhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Haan/nahi guess ka log loss kaise nikaalein ki bahut pakki galti ko uski asli price mile?",
+        "back": "Seedha score se: haan ke liye log(1 + exp(-z)), nahi ke liye log(1 + exp(z)), exponentials ke sum ke safe log se. Class weights hon to weights ke sum se bhaag karo."
+      }
+    }
+  }
+}

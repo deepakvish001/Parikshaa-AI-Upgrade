@@ -1,0 +1,471 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shrinking-steps-for-the-street",
+  "version": 1,
+  "title": "Big steps first, small steps later",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "subgradient",
+      "training"
+    ],
+    "patterns": [
+      "subgradient-descent",
+      "projection",
+      "mini-batch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is projected subgradient training of a linear SVM with step 1/(lambda t), known as Pegasos.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Perceptron and SVM",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d T k lam`. Then come `n` lines, each with the `d` numbers of a row and its label. Then come `T` lines, each with the `k` row indices of a batch.",
+  "output_format": "For every case one line: $J(w)$ and then the `d` weights, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ d ≤ 50, 1 ≤ T ≤ 5000, 1 ≤ k ≤ 200`\n- `the sum of n × d over all cases ≤ 60000, the sum of T × k ≤ 100000, the sum of T ≤ 5000`\n- `0.001 ≤ lam ≤ 10, at most 4 decimals`\n- `the numbers of a row are from -10 to 10, at most 2 decimals`\n- `0 ≤ index < n`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n * d over all cases is at most 60000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of T * k over all cases is at most 100000"
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.001"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one step.",
+    "ties": "A margin of exactly 1 is not too close. A margin counts as below 1 only when it is below 1 - 0.000000001.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-grow-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Skips the limit on the length, so the huge first steps throw the weights far away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrinks-before-looking.py"
+      },
+      "expect": "WA",
+      "why": "Works out the margins with the weights that are already shrunk, so more rows look too close."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-close-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean over the rows that are too close and not over the whole batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-count-once.py"
+      },
+      "expect": "WA",
+      "why": "Treats a batch as a set, so a row that stands in it twice pushes only once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 3 1 0.25\n1 1\n-2 -1\n0\n1\n0\n",
+          "expected": "0.222222222 0.666666667\n",
+          "explanation": "The longest allowed length is 2. Step 1 has size 4 and gives 4, cut to 2. In step 2 the margin is 4, so the weight only shrinks to 1. In step 3 the margin is exactly 1, not too close: 2/3."
+        },
+        {
+          "input": "1\n2 2 2 2 1\n1 0 1\n0 1 -1\n0 1\n0 0\n",
+          "expected": "0.812500000 0.750000000 -0.250000000\n",
+          "explanation": "Step 1 gives (0.5, -0.5). Step 2 has the first row twice, with margin 0.5: half of the old weights plus 0.5 / 2 times (2, 0) is (0.75, -0.25)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 10\n0.1 1\n0\n",
+          "note": "one row, one step"
+        },
+        {
+          "input": "1\n1 2 1 1 1\n3 4 -1\n0\n",
+          "note": "one step, the weights must be cut to the limit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 1 0.001\n10 -10 1\n-10 9.5 1\n0\n1\n0\n",
+          "note": "smallest penalty: a first step of 1000"
+        },
+        {
+          "input": "1\n3 1 4 2 10\n0.5 1\n-0.25 -1\n1 1\n0 1\n2 2\n1 2\n0 1\n",
+          "note": "largest penalty: the rows always stay too close"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 1 0.5\n0 0 1\n1 -1 -1\n0\n0\n1\n",
+          "note": "the first step has no old weights to keep: a row of zeros"
+        },
+        {
+          "input": "1\n3 2 2 4 0.5\n1 0.5 1\n-1 0.25 -1\n0.5 2 -1\n0 0 0 2\n1 1 0 0\n",
+          "note": "one row stands in the batch many times"
+        },
+        {
+          "input": "1\n4 1 4 4 0.05\n5 1\n-5 -1\n6 1\n0.01 1\n0 1 2 3\n0 1 2 3\n0 1 2 3\n3 0 1 2\n",
+          "note": "only one row of a batch of four is too close in the later steps"
+        },
+        {
+          "input": "1\n2 3 2 5 2\n1 0 2 1\n0 1 -1 -1\n0 1 0 1 0\n1 1 1 0 1\n",
+          "note": "batch larger than the number of rows"
+        },
+        {
+          "input": "1\n4 2 2 1 0.3\n1 1 1\n2 -3 -1\n-4 1 1\n0 5 -1\n0\n0\n",
+          "note": "some rows are never shown but still count in the cost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          6,
+          3,
+          "mixed"
+        ],
+        [
+          12,
+          40,
+          5,
+          3,
+          8,
+          3,
+          "exact"
+        ],
+        [
+          13,
+          40,
+          6,
+          3,
+          6,
+          5,
+          "repeat"
+        ],
+        [
+          14,
+          40,
+          6,
+          4,
+          10,
+          3,
+          "small"
+        ],
+        [
+          15,
+          40,
+          6,
+          4,
+          10,
+          3,
+          "heavy"
+        ],
+        [
+          16,
+          30,
+          9,
+          5,
+          20,
+          4,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2500,
+          24,
+          5000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1200,
+          50,
+          500,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          3,
+          40,
+          4,
+          "repeat"
+        ],
+        [
+          32,
+          60,
+          10,
+          2,
+          60,
+          1,
+          "mixed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is $1 - \\eta_t \\lambda$ when you put in the step size? Work out steps 1 and 2 for one number and one row.",
+    "Each step needs three things in a fixed order: margins with the old weights, the new weights, and then a check of their length.",
+    "Take the rows of the batch with one index array; a repeated index gives a repeated row by itself. Set the rows that are not too close to 0 in the sum, and divide by `k`, not by the number of rows left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · k · d + n · d)",
+      "space": "O(d)",
+      "summary": "Follow the three points of the statement with plain loops, one row and one number at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T · k · d + n · d)",
+      "space": "O(n · d)",
+      "summary": "Keep the walk over the steps, but do each batch with one index, one matrix product for the margins and one for the push; the full cost is worked out only once, at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The plane of two weights with a circle that the weights may not leave. At every step an arrow shows the shrink and the push, and a dashed arrow the pull back to the circle; a small plot shows the step size falling.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"Penalty lambda","hi-Latn":"Penalty lambda"},"values":["0.1","0.5"],"start":1}],"marks":[{"type":"line","points":[[3.162,0],[3.123,0.4947],[3.008,0.9772],[2.818,1.436],[2.558,1.859],[2.236,2.236],[1.859,2.558],[1.436,2.818],[0.9772,3.008],[0.4947,3.123],[1.936e-16,3.162],[-0.4947,3.123],[-0.9772,3.008],[-1.436,2.818],[-1.859,2.558],[-2.236,2.236],[-2.558,1.859],[-2.818,1.436],[-3.008,0.9772],[-3.123,0.4947],[-3.162,3.873e-16],[-3.123,-0.4947],[-3.008,-0.9772],[-2.818,-1.436],[-2.558,-1.859],[-2.236,-2.236],[-1.859,-2.558],[-1.436,-2.818],[-0.9772,-3.008],[-0.4947,-3.123],[-5.809e-16,-3.162],[0.4947,-3.123],[0.9772,-3.008],[1.436,-2.818],[1.859,-2.558],[2.236,-2.236],[2.558,-1.859],[2.818,-1.436],[3.008,-0.9772],[3.123,-0.4947],[3.162,-7.745e-16]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,10,4]],"tone":"main"},{"type":"arrows","pairs":[[10,4,2.936,1.174]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.936,1.174]],"tone":"good","big":true},{"type":"line","points":[[1,10],[2,5],[3,3.333],[4,2.5],[5,2],[6,1.667],[7,1.429],[8,1.25],[9,1.111],[10,1],[11,0.9091],[12,0.8333]],"tone":"mute"},{"type":"dots","points":[[1,10]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[2.936,1.174,1.468,0.5872]],"tone":"second"},{"type":"arrows","pairs":[[1.468,0.5872,3.968,-3.913]],"tone":"main"},{"type":"arrows","pairs":[[3.968,-3.913,2.252,-2.22]],"tone":"bad","dashed":true},{"type":"dots","points":[[2.252,-2.22]],"tone":"good","big":true},{"type":"dots","points":[[2,5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[2.252,-2.22,1.501,-1.48]],"tone":"second"},{"type":"dots","points":[[1.501,-1.48]],"tone":"good","big":true},{"type":"dots","points":[[3,3.333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.501,-1.48,1.126,-1.11]],"tone":"second"},{"type":"dots","points":[[1.126,-1.11]],"tone":"good","big":true},{"type":"dots","points":[[4,2.5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48],[1.126,-1.11]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.126,-1.11,0.9007,-0.8881]],"tone":"second"},{"type":"arrows","pairs":[[0.9007,-0.8881,2.101,1.512]],"tone":"main"},{"type":"dots","points":[[2.101,1.512]],"tone":"good","big":true},{"type":"dots","points":[[5,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48],[1.126,-1.11],[2.101,1.512]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[2.101,1.512,1.751,1.26]],"tone":"second"},{"type":"dots","points":[[1.751,1.26]],"tone":"good","big":true},{"type":"dots","points":[[6,1.667]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48],[1.126,-1.11],[2.101,1.512],[1.751,1.26]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.751,1.26,1.5,1.08]],"tone":"second"},{"type":"arrows","pairs":[[1.5,1.08,2.215,-0.2058]],"tone":"main"},{"type":"dots","points":[[2.215,-0.2058]],"tone":"good","big":true},{"type":"dots","points":[[7,1.429]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48],[1.126,-1.11],[2.101,1.512],[1.751,1.26],[2.215,-0.2058]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[2.215,-0.2058,1.938,-0.1801]],"tone":"second"},{"type":"dots","points":[[1.938,-0.1801]],"tone":"good","big":true},{"type":"dots","points":[[8,1.25]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48],[1.126,-1.11],[2.101,1.512],[1.751,1.26],[2.215,-0.2058],[1.938,-0.1801]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.938,-0.1801,1.723,-0.1601]],"tone":"second"},{"type":"dots","points":[[1.723,-0.1601]],"tone":"good","big":true},{"type":"dots","points":[[9,1.111]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48],[1.126,-1.11],[2.101,1.512],[1.751,1.26],[2.215,-0.2058],[1.938,-0.1801],[1.723,-0.1601]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.723,-0.1601,1.55,-0.1441]],"tone":"second"},{"type":"dots","points":[[1.55,-0.1441]],"tone":"good","big":true},{"type":"dots","points":[[10,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48],[1.126,-1.11],[2.101,1.512],[1.751,1.26],[2.215,-0.2058],[1.938,-0.1801],[1.723,-0.1601],[1.55,-0.1441]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.55,-0.1441,1.409,-0.131]],"tone":"second"},{"type":"arrows","pairs":[[1.409,-0.131,1.228,0.7781]],"tone":"main"},{"type":"dots","points":[[1.228,0.7781]],"tone":"good","big":true},{"type":"dots","points":[[11,0.9091]],"tone":"main","big":true},{"type":"line","points":[[0,0],[2.936,1.174],[2.252,-2.22],[1.501,-1.48],[1.126,-1.11],[2.101,1.512],[1.751,1.26],[2.215,-0.2058],[1.938,-0.1801],[1.723,-0.1601],[1.55,-0.1441],[1.228,0.7781]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.228,0.7781,1.125,0.7133]],"tone":"second"},{"type":"dots","points":[[1.125,0.7133]],"tone":"good","big":true},{"type":"dots","points":[[12,0.8333]],"tone":"main","big":true},{"type":"line","points":[[1.414,0],[1.397,0.2212],[1.345,0.437],[1.26,0.642],[1.144,0.8313],[1,1],[0.8313,1.144],[0.642,1.26],[0.437,1.345],[0.2212,1.397],[8.66e-17,1.414],[-0.2212,1.397],[-0.437,1.345],[-0.642,1.26],[-0.8313,1.144],[-1,1],[-1.144,0.8313],[-1.26,0.642],[-1.345,0.437],[-1.397,0.2212],[-1.414,1.732e-16],[-1.397,-0.2212],[-1.345,-0.437],[-1.26,-0.642],[-1.144,-0.8313],[-1,-1],[-0.8313,-1.144],[-0.642,-1.26],[-0.437,-1.345],[-0.2212,-1.397],[-2.598e-16,-1.414],[0.2212,-1.397],[0.437,-1.345],[0.642,-1.26],[0.8313,-1.144],[1,-1],[1.144,-0.8313],[1.26,-0.642],[1.345,-0.437],[1.397,-0.2212],[1.414,-3.464e-16]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,2,0.8]],"tone":"main"},{"type":"arrows","pairs":[[2,0.8,1.313,0.5252]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.313,0.5252]],"tone":"good","big":true},{"type":"line","points":[[1,2],[2,1],[3,0.6667],[4,0.5],[5,0.4],[6,0.3333],[7,0.2857],[8,0.25],[9,0.2222],[10,0.2],[11,0.1818],[12,0.1667]],"tone":"mute"},{"type":"dots","points":[[1,2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.313,0.5252,0.6565,0.2626]],"tone":"second"},{"type":"arrows","pairs":[[0.6565,0.2626,1.157,-0.6374]],"tone":"main"},{"type":"dots","points":[[1.157,-0.6374]],"tone":"good","big":true},{"type":"dots","points":[[2,1]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.157,-0.6374,0.771,-0.4249]],"tone":"second"},{"type":"dots","points":[[0.771,-0.4249]],"tone":"good","big":true},{"type":"dots","points":[[3,0.6667]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.771,-0.4249,0.5783,-0.3187]],"tone":"second"},{"type":"arrows","pairs":[[0.5783,-0.3187,1.178,-0.06869]],"tone":"main"},{"type":"dots","points":[[1.178,-0.06869]],"tone":"good","big":true},{"type":"dots","points":[[4,0.5]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249],[1.178,-0.06869]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.178,-0.06869,0.9426,-0.05495]],"tone":"second"},{"type":"arrows","pairs":[[0.9426,-0.05495,1.183,0.425]],"tone":"main"},{"type":"dots","points":[[1.183,0.425]],"tone":"good","big":true},{"type":"dots","points":[[5,0.4]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249],[1.178,-0.06869],[1.183,0.425]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.183,0.425,0.9855,0.3542]],"tone":"second"},{"type":"arrows","pairs":[[0.9855,0.3542,0.9188,0.6875]],"tone":"main"},{"type":"dots","points":[[0.9188,0.6875]],"tone":"good","big":true},{"type":"dots","points":[[6,0.3333]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249],[1.178,-0.06869],[1.183,0.425],[0.9188,0.6875]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9188,0.6875,0.7876,0.5893]],"tone":"second"},{"type":"arrows","pairs":[[0.7876,0.5893,0.9304,0.3322]],"tone":"main"},{"type":"dots","points":[[0.9304,0.3322]],"tone":"good","big":true},{"type":"dots","points":[[7,0.2857]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249],[1.178,-0.06869],[1.183,0.425],[0.9188,0.6875],[0.9304,0.3322]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9304,0.3322,0.8141,0.2907]],"tone":"second"},{"type":"dots","points":[[0.8141,0.2907]],"tone":"good","big":true},{"type":"dots","points":[[8,0.25]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249],[1.178,-0.06869],[1.183,0.425],[0.9188,0.6875],[0.9304,0.3322],[0.8141,0.2907]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.8141,0.2907,0.7237,0.2584]],"tone":"second"},{"type":"dots","points":[[0.7237,0.2584]],"tone":"good","big":true},{"type":"dots","points":[[9,0.2222]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249],[1.178,-0.06869],[1.183,0.425],[0.9188,0.6875],[0.9304,0.3322],[0.8141,0.2907],[0.7237,0.2584]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.7237,0.2584,0.6513,0.2325]],"tone":"second"},{"type":"arrows","pairs":[[0.6513,0.2325,0.9313,0.1725]],"tone":"main"},{"type":"dots","points":[[0.9313,0.1725]],"tone":"good","big":true},{"type":"dots","points":[[10,0.2]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249],[1.178,-0.06869],[1.183,0.425],[0.9188,0.6875],[0.9304,0.3322],[0.8141,0.2907],[0.7237,0.2584],[0.9313,0.1725]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.9313,0.1725,0.8466,0.1568]],"tone":"second"},{"type":"arrows","pairs":[[0.8466,0.1568,0.8103,0.3387]],"tone":"main"},{"type":"dots","points":[[0.8103,0.3387]],"tone":"good","big":true},{"type":"dots","points":[[11,0.1818]],"tone":"main","big":true},{"type":"line","points":[[0,0],[1.313,0.5252],[1.157,-0.6374],[0.771,-0.4249],[1.178,-0.06869],[1.183,0.425],[0.9188,0.6875],[0.9304,0.3322],[0.8141,0.2907],[0.7237,0.2584],[0.9313,0.1725],[0.8103,0.3387]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0.8103,0.3387,0.7428,0.3104]],"tone":"second"},{"type":"arrows","pairs":[[0.7428,0.3104,0.8428,0.5104]],"tone":"main"},{"type":"dots","points":[[0.8428,0.5104]],"tone":"good","big":true},{"type":"dots","points":[[12,0.1667]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 1, bus 1: margin 0.00, too close, so it pushes with step size 10.00. Length 10.77 is over 3.16, so back to the circle.","hi-Latn":"Step 1, bus 1: margin 0.00, bahut paas, isliye step size 10.00 se dhakka. Length 10.77, 3.16 se zyada hai, isliye wapas circle par."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,1,2,3],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,5],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"10.00","tone":"main"},{"label":"Margin","value":"0.00","tone":"bad"},{"label":"Length","value":"3.16"}]},{"caption":{"en":"Step 2, bus 4: margin 0.41, too close, so it pushes with step size 5.00. Length 5.57 is over 3.16, so back to the circle.","hi-Latn":"Step 2, bus 4: margin 0.41, bahut paas, isliye step size 5.00 se dhakka. Length 5.57, 3.16 se zyada hai, isliye wapas circle par."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,6,7,8,9,10],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,11],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"5.00","tone":"main"},{"label":"Margin","value":"0.41","tone":"bad"},{"label":"Length","value":"3.16"}]},{"caption":{"en":"Step 3, bus 3: margin 3.82, far enough: the weights only shrink.","hi-Latn":"Step 3, bus 3: margin 3.82, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,12,13,14],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,15],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"3.33","tone":"main"},{"label":"Margin","value":"3.82","tone":"good"},{"label":"Length","value":"2.11"}]},{"caption":{"en":"Step 4, bus 5: margin 1.06, far enough: the weights only shrink.","hi-Latn":"Step 4, bus 5: margin 1.06, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,16,17,18],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,19],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"2.50","tone":"main"},{"label":"Margin","value":"1.06","tone":"good"},{"label":"Length","value":"1.58"}]},{"caption":{"en":"Step 5, bus 2: margin -0.66, too close, so it pushes with step size 2.00.","hi-Latn":"Step 5, bus 2: margin -0.66, bahut paas, isliye step size 2.00 se dhakka."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,20,21,22,23],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,24],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"2.00","tone":"main"},{"label":"Margin","value":"-0.66","tone":"bad"},{"label":"Length","value":"2.59"}]},{"caption":{"en":"Step 6, bus 6: margin 1.09, far enough: the weights only shrink.","hi-Latn":"Step 6, bus 6: margin 1.09, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,25,26,27],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,28],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"1.67","tone":"main"},{"label":"Margin","value":"1.09","tone":"good"},{"label":"Length","value":"2.16"}]},{"caption":{"en":"Step 7, bus 4: margin -0.26, too close, so it pushes with step size 1.43.","hi-Latn":"Step 7, bus 4: margin -0.26, bahut paas, isliye step size 1.43 se dhakka."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,29,30,31,32],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,33],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"1.43","tone":"main"},{"label":"Margin","value":"-0.26","tone":"bad"},{"label":"Length","value":"2.22"}]},{"caption":{"en":"Step 8, bus 1: margin 2.13, far enough: the weights only shrink.","hi-Latn":"Step 8, bus 1: margin 2.13, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,34,35,36],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,37],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"1.25","tone":"main"},{"label":"Margin","value":"2.13","tone":"good"},{"label":"Length","value":"1.95"}]},{"caption":{"en":"Step 9, bus 5: margin 2.24, far enough: the weights only shrink.","hi-Latn":"Step 9, bus 5: margin 2.24, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,38,39,40],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,41],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"1.11","tone":"main"},{"label":"Margin","value":"2.24","tone":"good"},{"label":"Length","value":"1.73"}]},{"caption":{"en":"Step 10, bus 3: margin 2.46, far enough: the weights only shrink.","hi-Latn":"Step 10, bus 3: margin 2.46, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,42,43,44],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,45],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"1.00","tone":"main"},{"label":"Margin","value":"2.46","tone":"good"},{"label":"Length","value":"1.56"}]},{"caption":{"en":"Step 11, bus 6: margin -0.45, too close, so it pushes with step size 0.91.","hi-Latn":"Step 11, bus 6: margin -0.45, bahut paas, isliye step size 0.91 se dhakka."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,46,47,48,49],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,50],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.91","tone":"main"},{"label":"Margin","value":"-0.45","tone":"bad"},{"label":"Length","value":"1.45"}]},{"caption":{"en":"Step 12, bus 2: margin 1.67, far enough: the weights only shrink.","hi-Latn":"Step 12, bus 2: margin 1.67, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-11,11],"y":[-11,11],"marks":[0,51,52,53],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,11],"marks":[4,54],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.83","tone":"main"},{"label":"Margin","value":"1.67","tone":"good"},{"label":"Length","value":"1.33"}]}]},{"frames":[{"caption":{"en":"Step 1, bus 1: margin 0.00, too close, so it pushes with step size 2.00. Length 2.15 is over 1.41, so back to the circle.","hi-Latn":"Step 1, bus 1: margin 0.00, bahut paas, isliye step size 2.00 se dhakka. Length 2.15, 1.41 se zyada hai, isliye wapas circle par."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,56,57,58],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,60],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"2.00","tone":"main"},{"label":"Margin","value":"0.00","tone":"bad"},{"label":"Length","value":"1.41"}]},{"caption":{"en":"Step 2, bus 4: margin 0.18, too close, so it pushes with step size 1.00.","hi-Latn":"Step 2, bus 4: margin 0.18, bahut paas, isliye step size 1.00 se dhakka."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,61,62,63,64],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,65],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"1.00","tone":"main"},{"label":"Margin","value":"0.18","tone":"bad"},{"label":"Length","value":"1.32"}]},{"caption":{"en":"Step 3, bus 3: margin 1.81, far enough: the weights only shrink.","hi-Latn":"Step 3, bus 3: margin 1.81, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,66,67,68],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,69],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.67","tone":"main"},{"label":"Margin","value":"1.81","tone":"good"},{"label":"Length","value":"0.88"}]},{"caption":{"en":"Step 4, bus 5: margin 0.71, too close, so it pushes with step size 0.50.","hi-Latn":"Step 4, bus 5: margin 0.71, bahut paas, isliye step size 0.50 se dhakka."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,70,71,72,73],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,74],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.50","tone":"main"},{"label":"Margin","value":"0.71","tone":"bad"},{"label":"Length","value":"1.18"}]},{"caption":{"en":"Step 5, bus 2: margin 0.62, too close, so it pushes with step size 0.40.","hi-Latn":"Step 5, bus 2: margin 0.62, bahut paas, isliye step size 0.40 se dhakka."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,75,76,77,78],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,79],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.40","tone":"main"},{"label":"Margin","value":"0.62","tone":"bad"},{"label":"Length","value":"1.26"}]},{"caption":{"en":"Step 6, bus 6: margin 0.19, too close, so it pushes with step size 0.33.","hi-Latn":"Step 6, bus 6: margin 0.19, bahut paas, isliye step size 0.33 se dhakka."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,80,81,82,83],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,84],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.33","tone":"main"},{"label":"Margin","value":"0.19","tone":"bad"},{"label":"Length","value":"1.15"}]},{"caption":{"en":"Step 7, bus 4: margin -0.16, too close, so it pushes with step size 0.29.","hi-Latn":"Step 7, bus 4: margin -0.16, bahut paas, isliye step size 0.29 se dhakka."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,85,86,87,88],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,89],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.29","tone":"main"},{"label":"Margin","value":"-0.16","tone":"bad"},{"label":"Length","value":"0.99"}]},{"caption":{"en":"Step 8, bus 1: margin 1.06, far enough: the weights only shrink.","hi-Latn":"Step 8, bus 1: margin 1.06, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,90,91,92],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,93],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.25","tone":"main"},{"label":"Margin","value":"1.06","tone":"good"},{"label":"Length","value":"0.86"}]},{"caption":{"en":"Step 9, bus 5: margin 1.12, far enough: the weights only shrink.","hi-Latn":"Step 9, bus 5: margin 1.12, kaafi door: weights sirf sikudte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,94,95,96],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,97],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.22","tone":"main"},{"label":"Margin","value":"1.12","tone":"good"},{"label":"Length","value":"0.77"}]},{"caption":{"en":"Step 10, bus 3: margin 0.94, too close, so it pushes with step size 0.20.","hi-Latn":"Step 10, bus 3: margin 0.94, bahut paas, isliye step size 0.20 se dhakka."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,98,99,100,101],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,102],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.20","tone":"main"},{"label":"Margin","value":"0.94","tone":"bad"},{"label":"Length","value":"0.95"}]},{"caption":{"en":"Step 11, bus 6: margin -0.01, too close, so it pushes with step size 0.18.","hi-Latn":"Step 11, bus 6: margin -0.01, bahut paas, isliye step size 0.18 se dhakka."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,103,104,105,106],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,107],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.18","tone":"main"},{"label":"Margin","value":"-0.01","tone":"bad"},{"label":"Length","value":"0.88"}]},{"caption":{"en":"Step 12, bus 2: margin 0.89, too close, so it pushes with step size 0.17.","hi-Latn":"Step 12, bus 2: margin 0.89, bahut paas, isliye step size 0.17 se dhakka."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[55,108,109,110,111],"xLabel":"weight 1","yLabel":"weight 2","equal":true,"title":{"en":"Dot: the weights now","hi-Latn":"Dot: abhi ke weights"}},{"type":"plot","x":[0,12.5],"y":[0,2.2],"marks":[59,112],"xLabel":"step t","yLabel":"step size"}],"readouts":[{"label":"Step size","value":"0.17","tone":"main"},{"label":"Margin","value":"0.89","tone":"bad"},{"label":"Length","value":"0.99"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one step of subgradient training with step 1/(lambda t) do to the weights of a linear SVM?",
+    "back": "Margins with the old w; shrink w by 1 - 1/t; add 1/(lambda t k) times the sum of y x over rows with margin below 1; cut the length to 1/sqrt(lambda)."
+  },
+  "related": [
+    "ml-penalty-inside-the-street",
+    "ml-average-of-all-guesses"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle bade kadam, baad mein chhote",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d T k lam` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein row ke `d` numbers aur uska label. Phir `T` lines aati hain, har ek mein ek batch ke `k` row index.",
+      "output_format": "Har case ke liye ek line: $J(w)$ aur phir `d` weights, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ d ≤ 50, 1 ≤ T ≤ 5000, 1 ≤ k ≤ 200`\n- `the sum of n × d over all cases ≤ 60000, the sum of T × k ≤ 100000, the sum of T ≤ 5000`\n- `0.001 ≤ lam ≤ 10, at most 4 decimals`\n- `the numbers of a row are from -10 to 10, at most 2 decimals`\n- `0 ≤ index < n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek step hamesha hota hai.",
+        "ties": "Theek 1 margin bahut paas nahi hai. Margin 1 se kam tabhi gina jaata hai jab wo 1 - 0.000000001 se kam ho.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Step size daalne par $1 - \\eta_t \\lambda$ kya banta hai? Ek number aur ek row ke liye step 1 aur 2 haath se karo.",
+        "Har step ko teen cheezein tay kram mein chahiye: purane weights se margins, naye weights, aur phir unki length ki jaanch.",
+        "Batch ki rows ek index array se lo; dobara aaya index apne aap dobara row deta hai. Jo rows bahut paas nahi hain unhe sum mein 0 rakho, aur `k` se bhaag do, bachi hui rows ki ginti se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Statement ke teeno points ko plain loops se chalao, ek row aur ek number ek baar mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Steps par chalna loop hi rahe, par har batch ek index se, margins ek matrix product se aur dhakka doosre se nikalo; poori cost sirf ek baar, ant mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse zyada length 2 ho sakti hai. Step 1 ka size 4 hai aur 4 deta hai, jo 2 par kat jaata hai. Step 2 mein margin 4 hai, isliye weight sirf sikud kar 1 hota hai. Step 3 mein margin theek 1 hai, bahut paas nahi: 2/3."
+            },
+            {
+              "explanation": "Step 1 (0.5, -0.5) deta hai. Step 2 mein pehli row do baar hai, margin 0.5: purane weights ka aadha plus 0.5 / 2 guna (2, 0), yaani (0.75, -0.25)."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do weights ka plane aur ek circle jiske bahar weights nahi ja sakte. Har step par arrow sikudna aur dhakka dikhata hai, aur dashed arrow circle par wapas kheenchna; chhota plot step size ka girna dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Step 1/(lambda t) wali subgradient training ka ek step linear SVM ke weights ke saath kya karta hai?",
+        "back": "Purane w se margins; w ko 1 - 1/t se sikodo; margin 1 se kam wali rows ke y x ke sum ka 1/(lambda t k) guna jodo; length ko 1/sqrt(lambda) par kaato."
+      }
+    }
+  }
+}

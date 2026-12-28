@@ -1,0 +1,396 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-germination-score-to-chance",
+  "version": 1,
+  "title": "From a seed's score to its chance",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sigmoid",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "sigmoid",
+      "log-space"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the logistic function and its logarithm worked out without overflow.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Logistic and softmax regression",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, then the `n` scores.",
+  "output_format": "For every case three lines of `n` numbers with 9 decimals: the chances, then $\\log(p)$, then $\\log(1 - p)$. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000000 ≤ score ≤ 1000000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "z",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one score.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative. Infinity and nan are never right."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-the-rounded-chance.py"
+      },
+      "expect": "WA",
+      "why": "Takes the logarithm of the finished chance, which is already rounded to exactly 0 or 1 for a far score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-chance-off-zero.py"
+      },
+      "expect": "WA",
+      "why": "Pushes the chance into the range 1e-15 to 1 - 1e-15, so no logarithm can go below about -34.5."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-score.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the score to the range -500 to 500 to avoid the overflow, so every farther score gets the same logarithm."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n0.000 2.000 -2.000\n1\n-5.000\n",
+          "expected": "0.500000000 0.880797078 0.119202922\n-0.693147181 -0.126928011 -2.126928011\n-0.693147181 -2.126928011 -0.126928011\n0.006692851\n-5.006715348\n-0.006715348\n",
+          "explanation": "Score 0 gives one half, and log(0.5) is -0.693147. The scores 2 and -2 give 0.880797 and 0.119203, which add to 1, so their two logarithms only change places."
+        },
+        {
+          "input": "1\n2\n1.500 -0.250\n",
+          "expected": "0.817574476 0.437823499\n-0.201413278 -0.825939420\n-1.701413278 -0.575939420\n",
+          "explanation": "For 1.5, the power is 0.223130 and 1 / 1.223130 is 0.817574. For -0.25 the chance is a little under one half."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0.000\n",
+          "note": "one seed in the middle"
+        },
+        {
+          "input": "1\n1\n0.001\n",
+          "note": "one seed with a small score"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n1000000.000 -1000000.000\n",
+          "note": "the largest and the smallest score"
+        },
+        {
+          "input": "1\n1\n-1000000.000\n",
+          "note": "one case with one far score, the wrong side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n36.000 37.000 38.000 -36.000 -37.000 -38.000\n",
+          "note": "the chance rounds to exactly 1 near 37"
+        },
+        {
+          "input": "1\n6\n709.000 710.000 -709.000 -710.000 746.000 -746.000\n",
+          "note": "the power passes the largest float near 709.8"
+        },
+        {
+          "input": "1\n5\n-900.000 -900.000 -900.000 -900.000 -900.000\n",
+          "note": "all scores equal"
+        },
+        {
+          "input": "2\n4\n-2000.000 0.500 2000.000 -0.500\n3\n40.000 0.000 -40.000\n",
+          "note": "far and near scores in one row"
+        },
+        {
+          "input": "1\n4\n500.500 -500.500 501.000 -650.250\n",
+          "note": "just past a cut at 500"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "near"
+        ],
+        [
+          12,
+          30,
+          6,
+          "whole"
+        ],
+        [
+          13,
+          30,
+          8,
+          "middle"
+        ],
+        [
+          14,
+          30,
+          8,
+          "edge"
+        ],
+        [
+          15,
+          40,
+          5,
+          "any"
+        ],
+        [
+          16,
+          40,
+          12,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "far"
+        ],
+        [
+          32,
+          60,
+          300,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try the scores 1000 and -1000 by hand. Which step of the formula gives a number that a computer cannot hold, or a logarithm of 0?",
+    "Put the formula into the logarithm before you compute anything: $\\log(p)$ becomes $-\\log(1 + e^{-z})$. What is it close to when $z$ is far below 0?",
+    "For $z$ below 0 take $e^{-z}$ out of the bracket: the value becomes $z - \\log(1 + e^{z})$, and now the power is small. NumPy has a function for the log of a sum of two exponentials. And $1 - p$ is the chance for the score $-z$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Go seed by seed and pick, by the sign of the score, the form of the formula whose power is at most 0."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Work in logarithms first with the safe log of a sum of two exponentials, once for the score and once for its negative; the chance is the exponential of the first answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the S-shaped curve from score to chance, with a dot that walks along it. On the right the two logarithms of the same score: one comes closer to 0 while the other keeps falling.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"z","kind":"slider","label":{"en":"Score of the seed","hi-Latn":"Beej ka score"},"values":["-8","-6","-4","-3","-2","-1","0","1","2","3","4","6","8"],"start":6}],"marks":[{"type":"segments","pairs":[[-9,0.5,9,0.5],[0,-0.05,0,1.05]],"tone":"mute","dashed":true},{"type":"line","points":[[-9,0.0001234],[-8.7,0.0001666],[-8.4,0.0002248],[-8.1,0.0003034],[-7.8,0.0004096],[-7.5,0.0005528],[-7.2,0.000746],[-6.9,0.001007],[-6.6,0.001359],[-6.3,0.001833],[-6,0.002473],[-5.7,0.003335],[-5.4,0.004496],[-5.1,0.00606],[-4.8,0.008163],[-4.5,0.01099],[-4.2,0.01477],[-3.9,0.01984],[-3.6,0.0266],[-3.3,0.03557],[-3,0.04743],[-2.7,0.06297],[-2.4,0.08317],[-2.1,0.1091],[-1.8,0.1419],[-1.5,0.1824],[-1.2,0.2315],[-0.9,0.2891],[-0.6,0.3543],[-0.3,0.4256],[0,0.5],[0.3,0.5744],[0.6,0.6457],[0.9,0.7109],[1.2,0.7685],[1.5,0.8176],[1.8,0.8581],[2.1,0.8909],[2.4,0.9168],[2.7,0.937],[3,0.9526],[3.3,0.9644],[3.6,0.9734],[3.9,0.9802],[4.2,0.9852],[4.5,0.989],[4.8,0.9918],[5.1,0.9939],[5.4,0.9955],[5.7,0.9967],[6,0.9975],[6.3,0.9982],[6.6,0.9986],[6.9,0.999],[7.2,0.9993],[7.5,0.9994],[7.8,0.9996],[8.1,0.9997],[8.4,0.9998],[8.7,0.9998],[9,0.9999]],"tone":"main"},{"type":"segments","pairs":[[-8,-0.05,-8,0.0003354]],"tone":"main","dashed":true},{"type":"dots","points":[[-8,0.0003354]],"tone":"main","big":true},{"type":"line","points":[[-9,-9],[-8.7,-8.7],[-8.4,-8.4],[-8.1,-8.1],[-7.8,-7.8],[-7.5,-7.501],[-7.2,-7.201],[-6.9,-6.901],[-6.6,-6.601],[-6.3,-6.302],[-6,-6.002],[-5.7,-5.703],[-5.4,-5.405],[-5.1,-5.106],[-4.8,-4.808],[-4.5,-4.511],[-4.2,-4.215],[-3.9,-3.92],[-3.6,-3.627],[-3.3,-3.336],[-3,-3.049],[-2.7,-2.765],[-2.4,-2.487],[-2.1,-2.216],[-1.8,-1.953],[-1.5,-1.701],[-1.2,-1.463],[-0.9,-1.241],[-0.6,-1.037],[-0.3,-0.8544],[0,-0.6931],[0.3,-0.5544],[0.6,-0.4375],[0.9,-0.3412],[1.2,-0.2633],[1.5,-0.2014],[1.8,-0.153],[2.1,-0.1155],[2.4,-0.08684],[2.7,-0.06504],[3,-0.04859],[3.3,-0.03622],[3.6,-0.02696],[3.9,-0.02004],[4.2,-0.01488],[4.5,-0.01105],[4.8,-0.008196],[5.1,-0.006078],[5.4,-0.004506],[5.7,-0.00334],[6,-0.002476],[6.3,-0.001835],[6.6,-0.001359],[6.9,-0.001007],[7.2,-0.0007463],[7.5,-0.0005529],[7.8,-0.0004097],[8.1,-0.0003035],[8.4,-0.0002248],[8.7,-0.0001666],[9,-0.0001234]],"tone":"second"},{"type":"line","points":[[-9,-0.0001234],[-8.7,-0.0001666],[-8.4,-0.0002248],[-8.1,-0.0003035],[-7.8,-0.0004097],[-7.5,-0.0005529],[-7.2,-0.0007463],[-6.9,-0.001007],[-6.6,-0.001359],[-6.3,-0.001835],[-6,-0.002476],[-5.7,-0.00334],[-5.4,-0.004506],[-5.1,-0.006078],[-4.8,-0.008196],[-4.5,-0.01105],[-4.2,-0.01488],[-3.9,-0.02004],[-3.6,-0.02696],[-3.3,-0.03622],[-3,-0.04859],[-2.7,-0.06504],[-2.4,-0.08684],[-2.1,-0.1155],[-1.8,-0.153],[-1.5,-0.2014],[-1.2,-0.2633],[-0.9,-0.3412],[-0.6,-0.4375],[-0.3,-0.5544],[0,-0.6931],[0.3,-0.8544],[0.6,-1.037],[0.9,-1.241],[1.2,-1.463],[1.5,-1.701],[1.8,-1.953],[2.1,-2.216],[2.4,-2.487],[2.7,-2.765],[3,-3.049],[3.3,-3.336],[3.6,-3.627],[3.9,-3.92],[4.2,-4.215],[4.5,-4.511],[4.8,-4.808],[5.1,-5.106],[5.4,-5.405],[5.7,-5.703],[6,-6.002],[6.3,-6.302],[6.6,-6.601],[6.9,-6.901],[7.2,-7.201],[7.5,-7.501],[7.8,-7.8],[8.1,-8.1],[8.4,-8.4],[8.7,-8.7],[9,-9]],"tone":"third","dashed":true},{"type":"dots","points":[[-8,-8]],"tone":"second","big":true},{"type":"dots","points":[[-8,-0.0003354]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-6,-0.05,-6,0.002473]],"tone":"main","dashed":true},{"type":"dots","points":[[-6,0.002473]],"tone":"main","big":true},{"type":"dots","points":[[-6,-6.002]],"tone":"second","big":true},{"type":"dots","points":[[-6,-0.002476]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-4,-0.05,-4,0.01799]],"tone":"main","dashed":true},{"type":"dots","points":[[-4,0.01799]],"tone":"main","big":true},{"type":"dots","points":[[-4,-4.018]],"tone":"second","big":true},{"type":"dots","points":[[-4,-0.01815]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-3,-0.05,-3,0.04743]],"tone":"main","dashed":true},{"type":"dots","points":[[-3,0.04743]],"tone":"main","big":true},{"type":"dots","points":[[-3,-3.049]],"tone":"second","big":true},{"type":"dots","points":[[-3,-0.04859]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-2,-0.05,-2,0.1192]],"tone":"main","dashed":true},{"type":"dots","points":[[-2,0.1192]],"tone":"main","big":true},{"type":"dots","points":[[-2,-2.127]],"tone":"second","big":true},{"type":"dots","points":[[-2,-0.1269]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-1,-0.05,-1,0.2689]],"tone":"main","dashed":true},{"type":"dots","points":[[-1,0.2689]],"tone":"main","big":true},{"type":"dots","points":[[-1,-1.313]],"tone":"second","big":true},{"type":"dots","points":[[-1,-0.3133]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[0,-0.05,0,0.5]],"tone":"main","dashed":true},{"type":"dots","points":[[0,0.5]],"tone":"main","big":true},{"type":"dots","points":[[0,-0.6931]],"tone":"second","big":true},{"type":"dots","points":[[0,-0.6931]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[1,-0.05,1,0.7311]],"tone":"main","dashed":true},{"type":"dots","points":[[1,0.7311]],"tone":"main","big":true},{"type":"dots","points":[[1,-0.3133]],"tone":"second","big":true},{"type":"dots","points":[[1,-1.313]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[2,-0.05,2,0.8808]],"tone":"main","dashed":true},{"type":"dots","points":[[2,0.8808]],"tone":"main","big":true},{"type":"dots","points":[[2,-0.1269]],"tone":"second","big":true},{"type":"dots","points":[[2,-2.127]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[3,-0.05,3,0.9526]],"tone":"main","dashed":true},{"type":"dots","points":[[3,0.9526]],"tone":"main","big":true},{"type":"dots","points":[[3,-0.04859]],"tone":"second","big":true},{"type":"dots","points":[[3,-3.049]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[4,-0.05,4,0.982]],"tone":"main","dashed":true},{"type":"dots","points":[[4,0.982]],"tone":"main","big":true},{"type":"dots","points":[[4,-0.01815]],"tone":"second","big":true},{"type":"dots","points":[[4,-4.018]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[6,-0.05,6,0.9975]],"tone":"main","dashed":true},{"type":"dots","points":[[6,0.9975]],"tone":"main","big":true},{"type":"dots","points":[[6,-0.002476]],"tone":"second","big":true},{"type":"dots","points":[[6,-6.002]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[8,-0.05,8,0.9997]],"tone":"main","dashed":true},{"type":"dots","points":[[8,0.9997]],"tone":"main","big":true},{"type":"dots","points":[[8,-0.0003354]],"tone":"second","big":true},{"type":"dots","points":[[8,-8]],"tone":"third","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Score -8: the chance is 0.0003. That the seed does not sprout is the likely case, so its logarithm is the one closer to 0; the other is -8.000.","hi-Latn":"Score -8: chance 0.0003 hai. Beej ka na ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -8.000 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,2,3],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,6,7],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.0003","tone":"main"},{"label":"log(p)","value":"-8.000","tone":"second"},{"label":"log(1 - p)","value":"-0.000","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -6: the chance is 0.0025. That the seed does not sprout is the likely case, so its logarithm is the one closer to 0; the other is -6.002.","hi-Latn":"Score -6: chance 0.0025 hai. Beej ka na ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -6.002 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,8,9],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,10,11],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.0025","tone":"main"},{"label":"log(p)","value":"-6.002","tone":"second"},{"label":"log(1 - p)","value":"-0.002","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -4: the chance is 0.0180. That the seed does not sprout is the likely case, so its logarithm is the one closer to 0; the other is -4.018.","hi-Latn":"Score -4: chance 0.0180 hai. Beej ka na ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -4.018 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,12,13],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,14,15],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.0180","tone":"main"},{"label":"log(p)","value":"-4.018","tone":"second"},{"label":"log(1 - p)","value":"-0.018","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -3: the chance is 0.0474. That the seed does not sprout is the likely case, so its logarithm is the one closer to 0; the other is -3.049.","hi-Latn":"Score -3: chance 0.0474 hai. Beej ka na ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -3.049 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,16,17],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,18,19],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.0474","tone":"main"},{"label":"log(p)","value":"-3.049","tone":"second"},{"label":"log(1 - p)","value":"-0.049","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -2: the chance is 0.1192. That the seed does not sprout is the likely case, so its logarithm is the one closer to 0; the other is -2.127.","hi-Latn":"Score -2: chance 0.1192 hai. Beej ka na ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -2.127 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,20,21],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,22,23],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.1192","tone":"main"},{"label":"log(p)","value":"-2.127","tone":"second"},{"label":"log(1 - p)","value":"-0.127","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score -1: the chance is 0.2689. That the seed does not sprout is the likely case, so its logarithm is the one closer to 0; the other is -1.313.","hi-Latn":"Score -1: chance 0.2689 hai. Beej ka na ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -1.313 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,24,25],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,26,27],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.2689","tone":"main"},{"label":"log(p)","value":"-1.313","tone":"second"},{"label":"log(1 - p)","value":"-0.313","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 0: the seed sprouts with chance 0.5, and both logarithms are -0.693.","hi-Latn":"Score 0: beej 0.5 chance se ugta hai, aur dono logarithm -0.693 hain."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,28,29],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,30,31],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.5000","tone":"main"},{"label":"log(p)","value":"-0.693","tone":"second"},{"label":"log(1 - p)","value":"-0.693","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 1: the chance is 0.7311. That the seed sprouts is the likely case, so its logarithm is the one closer to 0; the other is -1.313.","hi-Latn":"Score 1: chance 0.7311 hai. Beej ka ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -1.313 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,32,33],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,34,35],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.7311","tone":"main"},{"label":"log(p)","value":"-0.313","tone":"second"},{"label":"log(1 - p)","value":"-1.313","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 2: the chance is 0.8808. That the seed sprouts is the likely case, so its logarithm is the one closer to 0; the other is -2.127.","hi-Latn":"Score 2: chance 0.8808 hai. Beej ka ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -2.127 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,36,37],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,38,39],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.8808","tone":"main"},{"label":"log(p)","value":"-0.127","tone":"second"},{"label":"log(1 - p)","value":"-2.127","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 3: the chance is 0.9526. That the seed sprouts is the likely case, so its logarithm is the one closer to 0; the other is -3.049.","hi-Latn":"Score 3: chance 0.9526 hai. Beej ka ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -3.049 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,40,41],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,42,43],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.9526","tone":"main"},{"label":"log(p)","value":"-0.049","tone":"second"},{"label":"log(1 - p)","value":"-3.049","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 4: the chance is 0.9820. That the seed sprouts is the likely case, so its logarithm is the one closer to 0; the other is -4.018.","hi-Latn":"Score 4: chance 0.9820 hai. Beej ka ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -4.018 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,44,45],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,46,47],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.9820","tone":"main"},{"label":"log(p)","value":"-0.018","tone":"second"},{"label":"log(1 - p)","value":"-4.018","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 6: the chance is 0.9975. That the seed sprouts is the likely case, so its logarithm is the one closer to 0; the other is -6.002.","hi-Latn":"Score 6: chance 0.9975 hai. Beej ka ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -6.002 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,48,49],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,50,51],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.9975","tone":"main"},{"label":"log(p)","value":"-0.002","tone":"second"},{"label":"log(1 - p)","value":"-6.002","tone":"third"}]}]},{"frames":[{"caption":{"en":"Score 8: the chance is 0.9997. That the seed sprouts is the likely case, so its logarithm is the one closer to 0; the other is -8.000.","hi-Latn":"Score 8: chance 0.9997 hai. Beej ka ugna zyada sambhav hai, isliye uska logarithm 0 ke zyada paas hai; doosra -8.000 hai."},"panels":[{"type":"plot","x":[-9,9],"y":[-0.05,1.05],"marks":[0,1,52,53],"xLabel":"score z","yLabel":"chance p","title":{"en":"The chance","hi-Latn":"Chance"}},{"type":"plot","x":[-9,9],"y":[-9.5,0.5],"marks":[4,5,54,55],"xLabel":"score z","yLabel":"logarithm","title":{"en":"log(p) full line, log(1 - p) dashed","hi-Latn":"log(p) poori line, log(1 - p) tooti line"}}],"readouts":[{"label":"p","value":"0.9997","tone":"main"},{"label":"log(p)","value":"-0.000","tone":"second"},{"label":"log(1 - p)","value":"-8.000","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get log(p) and log(1 - p) for a logistic chance when the score is very large or very small?",
+    "back": "Never take the log of the finished chance. Use log(p) = -log(1 + exp(-z)) and log(1 - p) = -log(1 + exp(z)), each with a safe log of a sum of exponentials."
+  },
+  "related": [
+    "ml-odds-of-passing-times-what",
+    "ml-scores-to-shares-any-shift",
+    "ml-price-of-a-sure-mistake"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Beej ke score se uske ugne ka chance",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, phir `n` scores.",
+      "output_format": "Har case ke liye `n` numbers ki teen lines, 9 decimals ke saath: chances, phir $\\log(p)$, phir $\\log(1 - p)$. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000000 ≤ score ≤ 1000000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek score hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative. Infinity aur nan kabhi sahi nahi."
+      },
+      "hints": [
+        "Score 1000 aur -1000 haath se karke dekho. Formula ka kaunsa step aisa number deta hai jo computer rakh nahi sakta, ya 0 ka logarithm maangta hai?",
+        "Kuch bhi nikaalne se pehle formula ko logarithm ke andar daalo: $\\log(p)$ ban jaata hai $-\\log(1 + e^{-z})$. Jab $z$ 0 se bahut neeche ho to ye kiske paas hota hai?",
+        "$z$ 0 se neeche ho to $e^{-z}$ ko bracket se bahar nikaalo: value $z - \\log(1 + e^{z})$ ban jaati hai, aur ab power chhoti hai. NumPy mein do exponentials ke sum ke log ka function hai. Aur $1 - p$ score $-z$ ka chance hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek beej lo aur score ke sign se formula ka wo roop chuno jiski power 0 se zyada nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle logarithm mein kaam karo, do exponentials ke sum ke safe log se, ek baar score ke liye aur ek baar uske ulte ke liye; chance pehle jawab ka exponential hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Score 0 se aadha milta hai, aur log(0.5) -0.693147 hai. Score 2 aur -2 se 0.880797 aur 0.119203 milte hain, jinka sum 1 hai, isliye unke dono logarithm bas jagah badalte hain."
+            },
+            {
+              "explanation": "1.5 ke liye power 0.223130 hai aur 1 / 1.223130 hota hai 0.817574. -0.25 ke liye chance aadhe se thoda kam hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein score se chance ka S jaisa curve hai, jis par ek dot chalta hai. Daayein usi score ke do logarithm hain: ek 0 ke paas aata hai aur doosra girta jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Score bahut bada ya bahut chhota ho to logistic chance ka log(p) aur log(1 - p) kaise nikaalein?",
+        "back": "Bane hue chance ka log kabhi mat lo. log(p) = -log(1 + exp(-z)) aur log(1 - p) = -log(1 + exp(z)) lo, dono exponentials ke sum ke safe log se."
+      }
+    }
+  }
+}

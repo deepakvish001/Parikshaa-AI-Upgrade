@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-weak-directions-shrink-more",
+  "version": 1,
+  "title": "Weak directions shrink more",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "singular-values",
+      "shrinkage-factors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of reading ridge regression through the singular values of the data.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m`. Then come `n` lines with the `d` numbers of a row of `X`, one line with the `n` numbers of `y`, and one line with the `m` penalties.",
+  "output_format": "For every penalty of every case one line with the 4 numbers of its row, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ d ≤ 60`\n- `the sum of n · d over all cases ≤ 60000`\n- `1 ≤ m, and the sum of m over all cases ≤ 10000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-50 ≤ every number of y ≤ 50, at most 2 decimals`\n- `1 ≤ penalty ≤ 1000000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n · d over all cases is at most 60000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "penalty",
+      "type": "float",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one column and one penalty.",
+    "case": "When X is all zeros every share is 0, the weights are 0 and the squared error is the sum of the squares of y.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-error-only-inside.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the error along the directions only and loses the part of y that no weights can reach."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strength-not-squared.py"
+      },
+      "expect": "WA",
+      "why": "Uses the singular values themselves in the share instead of their squares."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-columns-as-directions.py"
+      },
+      "expect": "WA",
+      "why": "Takes the length of each column as a singular value, which is right only when the columns are orthogonal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n3 0\n0 1\n0 0\n6 4 2\n1 3\n",
+          "expected": "0.500000000 1.400000000 8.360000000 7.240000000\n0.250000000 1.000000000 15.250000000 3.250000000\n",
+          "explanation": "The singular values are 3 and 1. With penalty 1 the shares are 9 / 10 and 1 / 2 and the weights 1.8 and 2, so the errors are 0.6, 2 and 2. With penalty 3 the shares are 9 / 12 and 1 / 4."
+        },
+        {
+          "input": "2\n1 3 2\n1 2 2\n9\n9 1\n3 2 1\n1 1\n1 1\n1 1\n3 3 9\n6\n",
+          "expected": "0.500000000 0.500000000 20.250000000 2.250000000\n0.900000000 0.900000000 0.810000000 7.290000000\n0.000000000 0.500000000 42.750000000 3.125000000\n",
+          "explanation": "Case 1 has one direction only, of strength 3: k is min(1, 3) = 1. In case 2 the columns are twins: the squared strengths are 6 and 0, so the weakest share is 0 and both weights are 15 / 12 = 1.25."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n2.00\n5.00\n4.00\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n2 1 2\n0.00\n0.00\n3.00 -4.00\n1.00 10.00\n",
+          "note": "one column of zeros"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n10.00 10.00\n10.00 -10.00\n50.00 -50.00\n1000000.00 1.00\n",
+          "note": "the largest penalty and the largest values"
+        },
+        {
+          "input": "1\n2 3 2\n1.00 0.00 0.00\n0.00 0.00 0.01\n1.00 1.00\n1.00 1.00\n",
+          "note": "the same penalty twice, smallest allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 3\n1.00 -1.00 2.00 0.00 3.00\n10.00\n1.00 15.00 200.00\n",
+          "note": "one row, many columns"
+        },
+        {
+          "input": "1\n3 1 2\n1.00\n1.00\n0.00\n4.00 -4.00 7.00\n2.00 50.00\n",
+          "note": "y is out of reach of X"
+        },
+        {
+          "input": "1\n4 3 3\n2.00 1.00 0.00\n0.00 3.00 1.00\n1.00 0.00 4.00\n2.00 2.00 1.00\n5.00 -3.00 8.00 1.00\n100.00 10.00 1.00\n",
+          "note": "as many penalties as directions, falling order"
+        },
+        {
+          "input": "1\n4 2 2\n9.00 9.01\n-8.00 -8.00\n7.00 6.99\n-6.00 -6.02\n20.00 -11.00 15.00 -9.00\n1.00 30.00\n",
+          "note": "columns that are long but nearly the same"
+        },
+        {
+          "input": "1\n2 3 1\n0.00 0.00 0.00\n0.00 0.00 0.00\n6.00 8.00\n5.00\n",
+          "note": "X is all zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          5,
+          4,
+          "near"
+        ],
+        [
+          13,
+          30,
+          5,
+          6,
+          3,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          7,
+          4,
+          4,
+          "twin"
+        ],
+        [
+          15,
+          30,
+          6,
+          4,
+          3,
+          "zero"
+        ],
+        [
+          16,
+          30,
+          7,
+          4,
+          4,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          60,
+          10000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          50,
+          900,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          40,
+          100,
+          "wide"
+        ],
+        [
+          32,
+          60,
+          40,
+          20,
+          100,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The singular values and directions of `X` do not depend on the penalty. What can you work out once and use for every penalty?",
+    "Write `X` as `U S V^T`. In the directions of `V` every weight stands alone, and turning by `V` does not change the size of the weights. Let `c = U^T y`: weight `i` is `s_i * c_i / (s_i^2 + lam)`.",
+    "The error has two parts. Inside the directions it is the sum of `((1 - f_i) * c_i)^2`. The part of `y` that no direction reaches, `|y|^2 - |c|^2`, is there for every penalty. Shapes `(m, 1)` and `(k,)` give all rows together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m d^3)",
+      "space": "O(d^2)",
+      "summary": "For each penalty invert the d by d system by elimination, take the weights and the effective number from it, and find the weakest direction by turning the smaller product matrix until it is diagonal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d min(n, d) + m min(n, d))",
+      "space": "O(n d + m min(n, d))",
+      "summary": "Split X once into its directions and strengths; every share, error and size for any penalty is then a short sum over the directions, done for all penalties in one table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars for the five directions of a small data set, each showing the share of its fit that is left, beside a falling curve of the effective number of weights. A slider makes the penalty stronger and the weak bars drop first.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"slider","label":{"en":"Penalty","hi-Latn":"Penalty"},"values":["0.01","0.1","0.3","1","3","10","30","100","300","1000","10000"],"start":3}],"marks":[{"type":"line","points":[[-2,4.987],[-1.85,4.981],[-1.7,4.973],[-1.55,4.963],[-1.4,4.947],[-1.25,4.927],[-1.1,4.898],[-0.95,4.859],[-0.8,4.806],[-0.65,4.736],[-0.5,4.645],[-0.35,4.53],[-0.2,4.39],[-0.05,4.226],[0.1,4.039],[0.25,3.835],[0.4,3.622],[0.55,3.403],[0.7,3.184],[0.85,2.968],[1,2.754],[1.15,2.543],[1.3,2.334],[1.45,2.125],[1.6,1.914],[1.75,1.701],[1.9,1.487],[2.05,1.272],[2.2,1.064],[2.35,0.868],[2.5,0.6909],[2.65,0.5374],[2.8,0.4096],[2.95,0.3068],[3.1,0.2266],[3.25,0.1655],[3.4,0.1199],[3.55,0.0863],[3.7,0.06183],[3.85,0.04415],[4,0.03145]],"tone":"mute"},{"type":"dots","points":[[-2,4.987]],"tone":"main","big":true},{"type":"dots","points":[[-1,4.873]],"tone":"main","big":true},{"type":"dots","points":[[-0.5229,4.66]],"tone":"main","big":true},{"type":"dots","points":[[0,4.166]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,3.509]],"tone":"main","big":true},{"type":"dots","points":[[1,2.754]],"tone":"main","big":true},{"type":"dots","points":[[1.477,2.087]],"tone":"main","big":true},{"type":"dots","points":[[2,1.343]],"tone":"main","big":true},{"type":"dots","points":[[2.477,0.7165]],"tone":"main","big":true},{"type":"dots","points":[[3,0.2777]],"tone":"main","big":true},{"type":"dots","points":[[4,0.03145]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Penalty 0.01: the strongest direction keeps 100.0%, the weakest 99.2%. Below half: 0 of 5.","hi-Latn":"Penalty 0.01: sabse taakatvar direction 100.0% rakhti hai, sabse kamzor 99.2%. Aadhe se neeche: 5 mein se 0."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[99.99,99.99,99.93,99.58,99.16],"range":[0,100],"tones":["good","good","good","good","good"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,1],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"4.99","tone":"main"},{"label":"Weakest share","value":"0.992","tone":"good"}]}]},{"frames":[{"caption":{"en":"Penalty 0.1: the strongest direction keeps 99.9%, the weakest 92.2%. Below half: 0 of 5.","hi-Latn":"Penalty 0.1: sabse taakatvar direction 99.9% rakhti hai, sabse kamzor 92.2%. Aadhe se neeche: 5 mein se 0."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[99.95,99.91,99.31,95.98,92.16],"range":[0,100],"tones":["good","good","good","good","good"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,2],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"4.87","tone":"main"},{"label":"Weakest share","value":"0.922","tone":"good"}]}]},{"frames":[{"caption":{"en":"Penalty 0.3: the strongest direction keeps 99.8%, the weakest 79.7%. Below half: 0 of 5.","hi-Latn":"Penalty 0.3: sabse taakatvar direction 99.8% rakhti hai, sabse kamzor 79.7%. Aadhe se neeche: 5 mein se 0."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[99.84,99.73,97.94,88.83,79.67],"range":[0,100],"tones":["good","good","good","good","good"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,3],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"4.66","tone":"main"},{"label":"Weakest share","value":"0.797","tone":"good"}]}]},{"frames":[{"caption":{"en":"Penalty 1: the strongest direction keeps 99.5%, the weakest 54.0%. Below half: 0 of 5.","hi-Latn":"Penalty 1: sabse taakatvar direction 99.5% rakhti hai, sabse kamzor 54.0%. Aadhe se neeche: 5 mein se 0."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[99.47,99.12,93.46,70.47,54.04],"range":[0,100],"tones":["good","good","good","good","good"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,4],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"4.17","tone":"main"},{"label":"Weakest share","value":"0.540","tone":"good"}]}]},{"frames":[{"caption":{"en":"Penalty 3: the strongest direction keeps 98.4%, the weakest 28.2%. Below half: 2 of 5.","hi-Latn":"Penalty 3: sabse taakatvar direction 98.4% rakhti hai, sabse kamzor 28.2%. Aadhe se neeche: 5 mein se 2."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[98.44,97.41,82.65,44.3,28.15],"range":[0,100],"tones":["good","good","good","bad","bad"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,5],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"3.51","tone":"main"},{"label":"Weakest share","value":"0.282","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 10: the strongest direction keeps 95.0%, the weakest 10.5%. Below half: 2 of 5.","hi-Latn":"Penalty 10: sabse taakatvar direction 95.0% rakhti hai, sabse kamzor 10.5%. Aadhe se neeche: 5 mein se 2."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[94.97,91.85,58.84,19.26,10.52],"range":[0,100],"tones":["good","good","good","bad","bad"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,6],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"2.75","tone":"main"},{"label":"Weakest share","value":"0.105","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 30: the strongest direction keeps 86.3%, the weakest 3.8%. Below half: 3 of 5.","hi-Latn":"Penalty 30: sabse taakatvar direction 86.3% rakhti hai, sabse kamzor 3.8%. Aadhe se neeche: 5 mein se 3."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[86.28,78.98,32.27,7.367,3.771],"range":[0,100],"tones":["good","good","bad","bad","bad"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,7],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"2.09","tone":"main"},{"label":"Weakest share","value":"0.038","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 100: the strongest direction keeps 65.4%, the weakest 1.2%. Below half: 3 of 5.","hi-Latn":"Penalty 100: sabse taakatvar direction 65.4% rakhti hai, sabse kamzor 1.2%. Aadhe se neeche: 5 mein se 3."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[65.36,52.99,12.51,2.33,1.162],"range":[0,100],"tones":["good","good","bad","bad","bad"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,8],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"1.34","tone":"main"},{"label":"Weakest share","value":"0.012","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 300: the strongest direction keeps 38.6%, the weakest 0.4%. Below half: 5 of 5.","hi-Latn":"Penalty 300: sabse taakatvar direction 38.6% rakhti hai, sabse kamzor 0.4%. Aadhe se neeche: 5 mein se 5."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[38.61,27.31,4.548,0.789,0.3904],"range":[0,100],"tones":["bad","bad","bad","bad","bad"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,9],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"0.72","tone":"main"},{"label":"Weakest share","value":"0.004","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 1000: the strongest direction keeps 15.9%, the weakest 0.1%. Below half: 5 of 5.","hi-Latn":"Penalty 1000: sabse taakatvar direction 15.9% rakhti hai, sabse kamzor 0.1%. Aadhe se neeche: 5 mein se 5."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[15.88,10.13,1.409,0.238,0.1174],"range":[0,100],"tones":["bad","bad","bad","bad","bad"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,10],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"0.28","tone":"main"},{"label":"Weakest share","value":"0.001","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Penalty 10000: the strongest direction keeps 1.9%, the weakest 0.0%. Below half: 5 of 5.","hi-Latn":"Penalty 10000: sabse taakatvar direction 1.9% rakhti hai, sabse kamzor 0.0%. Aadhe se neeche: 5 mein se 5."},"panels":[{"type":"bars","names":["13.7","10.6","3.8","1.5","1.1"],"values":[1.852,1.114,0.1427,0.02385,0.01176],"range":[0,100],"tones":["bad","bad","bad","bad","bad"],"title":{"en":"Share kept in %, by strength","hi-Latn":"Bacha share % mein, taakat se"}},{"type":"plot","x":[-2,4],"y":[0,5.3],"marks":[0,11],"xLabel":"penalty, power of 10","yLabel":"effective weights"}],"readouts":[{"label":"Effective weights","value":"0.03","tone":"main"},{"label":"Weakest share","value":"0.000","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does ridge treat the singular directions of X, and what is the effective number of weights?",
+    "back": "Direction i keeps the share sᵢ²/(sᵢ²+λ), so weak directions shrink most. The effective number of weights is the sum of the shares. One SVD serves every λ."
+  },
+  "related": [
+    "ml-ridge-leave-base-rent-free",
+    "ml-many-guesses-one-mango"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kamzor directions zyada sikudti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d m` se shuru hota hai. Phir `n` lines mein `X` ki ek ek row ke `d` numbers, ek line mein `y` ke `n` numbers, aur ek line mein `m` penalties.",
+      "output_format": "Har case ki har penalty ke liye ek line, jismein uski row ke 4 numbers 9 decimals ke saath hon. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ d ≤ 60`\n- `the sum of n · d over all cases ≤ 60000`\n- `1 ≤ m, and the sum of m over all cases ≤ 10000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-50 ≤ every number of y ≤ 50, at most 2 decimals`\n- `1 ≤ penalty ≤ 1000000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek column aur ek penalty hamesha hoti hai.",
+        "case": "X poora zero ho to har share 0 hai, weights 0 hain aur squared error y ke squares ka sum hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "`X` ki singular values aur directions penalty par nirbhar nahi hain. Kya cheez ek baar nikal kar har penalty ke liye chal sakti hai?",
+        "`X` ko `U S V^T` likho. `V` ki directions mein har weight akela hai, aur `V` se ghumane par weights ka size nahi badalta. `c = U^T y` lo: weight `i` hai `s_i * c_i / (s_i^2 + lam)`.",
+        "Error ke do hisse hain. Directions ke andar wo `((1 - f_i) * c_i)^2` ka sum hai. `y` ka jo hissa kisi direction mein nahi aata, `|y|^2 - |c|^2`, wo har penalty mein rehta hai. Shapes `(m, 1)` aur `(k,)` se saari rows ek saath milti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har penalty ke liye d by d system ko elimination se ulta karo, usse weights aur effective number lo, aur sabse kamzor direction chhoti product matrix ko diagonal hone tak ghuma kar nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "X ko ek baar directions aur unki taakat mein todo; phir kisi bhi penalty ka share, error aur size directions par ek chhota sum hai, jo saari penalties ke liye ek table mein ho jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Singular values 3 aur 1 hain. Penalty 1 par shares 9 / 10 aur 1 / 2 hain aur weights 1.8 aur 2, isliye errors 0.6, 2 aur 2 hain. Penalty 3 par shares 9 / 12 aur 1 / 4 hain."
+            },
+            {
+              "explanation": "Case 1 mein sirf ek direction hai, taakat 3: k = min(1, 3) = 1. Case 2 mein dono columns ek jaise hain: squared taakat 6 aur 0 hai, isliye sabse chhota share 0 hai aur dono weights 15 / 12 = 1.25 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhote data ki paanch directions ke bars, har ek dikhata hai ki uske fit ka kitna share bacha hai, aur saath mein effective number of weights ki girti curve. Slider penalty badhata hai aur kamzor bars pehle girte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ridge X ki singular directions ke saath kya karta hai, aur effective number of weights kya hai?",
+        "back": "Direction i apna sᵢ²/(sᵢ²+λ) share rakhti hai, isliye kamzor directions sabse zyada sikudti hain. Effective number shares ka sum hai. Ek SVD har λ ke liye kaafi hai."
+      }
+    }
+  }
+}

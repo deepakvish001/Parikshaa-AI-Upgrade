@@ -1,0 +1,468 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-penalties-lose-the-zeros",
+  "version": 1,
+  "title": "Two penalties lose the zeros",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "elastic-net"
+    ],
+    "patterns": [
+      "proximal-gradient",
+      "soft-threshold"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the elastic net trained by proximal gradient steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d lam mix step steps`. Then come `n` lines with the `d` numbers of a row of `X`, and one line with the `n` numbers of `y`.",
+  "output_format": "For every case two lines: the `d` weights with 9 decimals; then how many weights are 0 (up to `0.000000000001`) and the cost $C(w)$ with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 200`\n- `1 ≤ steps ≤ 3000`\n- `the sum of n · d over all cases ≤ 100000`\n- `the sum of steps over all cases ≤ 6000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-100 ≤ every number of y ≤ 100, at most 2 decimals`\n- `0 ≤ lam ≤ 1000, 0 ≤ mix ≤ 1, at most 2 decimals`\n- `0.000001 ≤ step ≤ 1, at most 6 decimals`\n- `step · (the sum of the squares of X) / n ≤ 1, so the steps never run away`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n · d over all cases is at most 100000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all cases is at most 6000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "mix",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "step",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.000001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one column and one step.",
+    "ties": "Rule 2 has exactly one best point, so nothing can tie.",
+    "case": "A column of zeros keeps the weight 0.",
+    "floating": "The weights and the cost are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-broken-starter.py"
+      },
+      "expect": "WA",
+      "why": "This is the starter: it shrinks before it moves, and it takes off the whole penalty whatever the step size is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-order.py"
+      },
+      "expect": "WA",
+      "why": "Shrinks after the move, but still takes off the whole penalty, so with a small step every weight stays at 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-size.py"
+      },
+      "expect": "WA",
+      "why": "Shrinks by the right amount but before the move, so the last move brings the useless weights back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-before-it-shrinks.py"
+      },
+      "expect": "WA",
+      "why": "Divides for the second penalty first and takes the first penalty off afterwards, so the first one bites too hard."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 0.5 0.25 2\n2 0\n0 2\n4 0.5\n",
+          "expected": "0.840000000 0.000000000\n1 2.600900000\n",
+          "explanation": "Here a = 1 and b = 1. Step 1 moves to v = (1, 0.125). Taking off 0.25 · 1 leaves (0.75, 0), and dividing by 1.25 gives (0.6, 0). Step 2 moves to (1.3, 0.125) and ends at (0.84, 0). One weight is 0."
+        },
+        {
+          "input": "2\n1 1 0 0.5 0.25 1\n-2\n6\n1 1 2 1 0.25 1\n-2\n6\n",
+          "expected": "-3.000000000\n0 0.000000000\n-2.500000000\n0 5.500000000\n",
+          "explanation": "Both cases move to v = -3. Without a penalty that is the answer, and it fits exactly. With a = 2 the weight comes closer to 0 by 0.25 · 2 = 0.5; the cost is 0.5 for the error and 5 for the weight."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1.00 0.00 0.500000 1\n1.00\n4.00\n",
+          "note": "one number, only the penalty on the squares"
+        },
+        {
+          "input": "1\n1 1 5.00 1.00 0.500000 7\n1.00\n-4.00\n",
+          "note": "one number that the first penalty holds at 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1000.00 0.50 0.005000 20\n10.00 -10.00\n10.00 10.00\n100.00 -100.00\n",
+          "note": "the largest penalty"
+        },
+        {
+          "input": "1\n1 3 0.50 0.90 0.000001 3000\n10.00 -10.00 9.00\n-100.00\n",
+          "note": "the smallest step and the largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 0.00 1.00 0.050000 40\n1.00 2.00\n3.00 -1.00\n0.50 1.50\n4.00 5.00 -2.00\n",
+          "note": "no penalty at all"
+        },
+        {
+          "input": "1\n3 3 0.40 0.50 0.080000 60\n1.00 0.00 2.00\n-2.00 0.00 1.00\n1.50 0.00 -1.00\n5.00 -3.00 6.00\n",
+          "note": "a column of zeros"
+        },
+        {
+          "input": "1\n4 2 0.60 0.40 0.090000 200\n1.00 1.00\n2.00 2.00\n-1.00 -1.00\n0.50 0.50\n3.00 5.00 -2.00 1.00\n",
+          "note": "two equal columns share the work"
+        },
+        {
+          "input": "1\n2 2 1.00 0.30 1.000000 5\n0.00 0.00\n0.00 0.00\n7.00 -7.00\n",
+          "note": "X is all zeros"
+        },
+        {
+          "input": "2\n4 2 1.50 0.80 0.200000 300\n1.00 0.20\n-1.00 0.40\n2.00 0.10\n0.50 -0.60\n3.00 -2.00 5.00 1.00\n4 2 1.50 0.80 0.020000 3000\n1.00 0.20\n-1.00 0.40\n2.00 0.10\n0.50 -0.60\n3.00 -2.00 5.00 1.00\n",
+          "note": "the same data with a large and a small step, trained until it settles"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          5,
+          10,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          5,
+          7,
+          12,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          8,
+          5,
+          15,
+          "alike"
+        ],
+        [
+          15,
+          30,
+          8,
+          4,
+          10,
+          "heavy"
+        ],
+        [
+          16,
+          30,
+          8,
+          4,
+          12,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1600,
+          60,
+          3000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          250,
+          40,
+          600,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          12,
+          100,
+          "alike"
+        ],
+        [
+          32,
+          50,
+          20,
+          60,
+          100,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the last thing the starter does to `w` before it returns? Can a weight still be exactly 0 after that?",
+    "Work out rule 2 for a single weight, with `v = 1`, `s = 0.1`, `a = 2` and `b = 0`. How far does the best `u` lie from `v`? Compare it with what the starter takes away.",
+    "There are two faults, and each one explains one of the coach's last two observations: the order of the two moves, and a size that must grow and shrink with the step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · n · d)",
+      "space": "O(n + d)",
+      "summary": "Follow the two rules one weight at a time in plain loops; for rule 2 try the best positive point, the best negative point and 0, and keep the cheapest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · n · d)",
+      "space": "O(n + d)",
+      "summary": "First step against the slope of the error, then bring every weight closer to 0 by step times a, never past 0, and divide by 1 + step times b."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six weights of a small model during a correct training. Bars show the weights now, and dots move on lines from step 0 to step 400. Three weights settle away from 0, three end at exactly 0. The step size can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"step","kind":"choice","label":{"en":"Step size","hi-Latn":"Step size"},"values":["0.05","0.15","0.4"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,2.603,0]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[0.301,0.1789],[0.4771,0.3418],[0.699,0.6253],[0.9031,0.9643],[1.114,1.362],[1.322,1.731],[1.556,2.016],[1.785,2.141],[2.045,2.181],[2.303,2.191],[2.603,2.193]],"tone":"second"},{"type":"dots","points":[[0,0]],"tone":"mute","big":true},{"type":"line","points":[[0,0],[0.301,0.1173],[0.4771,0.2232],[0.699,0.4051],[0.9031,0.6171],[1.114,0.8541],[1.322,1.053],[1.556,1.167],[1.785,1.174],[2.045,1.149],[2.303,1.136],[2.603,1.133]],"tone":"second"},{"type":"line","points":[[0,0],[0.301,0.01305],[0.4771,0.02245],[0.699,0.03234],[0.9031,0.03109],[1.114,0.00526],[1.322,0],[1.556,0],[1.785,0],[2.045,0],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"line","points":[[0,0],[0.301,-0.1413],[0.4771,-0.2675],[0.699,-0.4807],[0.9031,-0.7231],[1.114,-0.9862],[1.322,-1.206],[1.556,-1.368],[1.785,-1.466],[2.045,-1.53],[2.303,-1.537],[2.603,-1.536]],"tone":"second"},{"type":"line","points":[[0,0],[0.301,-0.07219],[0.4771,-0.1336],[0.699,-0.2289],[0.9031,-0.3193],[1.114,-0.3796],[1.322,-0.363],[1.556,-0.2417],[1.785,-0.09544],[2.045,-0.001319],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"line","points":[[0,0],[0.301,0.01133],[0.4771,0.02],[0.699,0.03084],[0.9031,0.03531],[1.114,0.0251],[1.322,0],[1.556,0],[1.785,0],[2.045,0],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"dots","points":[[0.301,0.1789]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.1173]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.01305]],"tone":"main","big":true},{"type":"dots","points":[[0.301,-0.1413]],"tone":"main","big":true},{"type":"dots","points":[[0.301,-0.07219]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.01133]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.3418]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.2232]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.02245]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,-0.2675]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,-0.1336]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.02]],"tone":"main","big":true},{"type":"dots","points":[[0.699,0.6253]],"tone":"main","big":true},{"type":"dots","points":[[0.699,0.4051]],"tone":"main","big":true},{"type":"dots","points":[[0.699,0.03234]],"tone":"main","big":true},{"type":"dots","points":[[0.699,-0.4807]],"tone":"main","big":true},{"type":"dots","points":[[0.699,-0.2289]],"tone":"main","big":true},{"type":"dots","points":[[0.699,0.03084]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,0.9643]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,0.6171]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,0.03109]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,-0.7231]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,-0.3193]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,0.03531]],"tone":"main","big":true},{"type":"dots","points":[[1.114,1.362]],"tone":"main","big":true},{"type":"dots","points":[[1.114,0.8541]],"tone":"main","big":true},{"type":"dots","points":[[1.114,0.00526]],"tone":"main","big":true},{"type":"dots","points":[[1.114,-0.9862]],"tone":"main","big":true},{"type":"dots","points":[[1.114,-0.3796]],"tone":"main","big":true},{"type":"dots","points":[[1.114,0.0251]],"tone":"main","big":true},{"type":"dots","points":[[1.322,1.731]],"tone":"main","big":true},{"type":"dots","points":[[1.322,1.053]],"tone":"main","big":true},{"type":"dots","points":[[1.322,0]],"tone":"mute","big":true},{"type":"dots","points":[[1.322,-1.206]],"tone":"main","big":true},{"type":"dots","points":[[1.322,-0.363]],"tone":"main","big":true},{"type":"dots","points":[[1.556,2.016]],"tone":"main","big":true},{"type":"dots","points":[[1.556,1.167]],"tone":"main","big":true},{"type":"dots","points":[[1.556,0]],"tone":"mute","big":true},{"type":"dots","points":[[1.556,-1.368]],"tone":"main","big":true},{"type":"dots","points":[[1.556,-0.2417]],"tone":"main","big":true},{"type":"dots","points":[[1.785,2.141]],"tone":"main","big":true},{"type":"dots","points":[[1.785,1.174]],"tone":"main","big":true},{"type":"dots","points":[[1.785,0]],"tone":"mute","big":true},{"type":"dots","points":[[1.785,-1.466]],"tone":"main","big":true},{"type":"dots","points":[[1.785,-0.09544]],"tone":"main","big":true},{"type":"dots","points":[[2.045,2.181]],"tone":"main","big":true},{"type":"dots","points":[[2.045,1.149]],"tone":"main","big":true},{"type":"dots","points":[[2.045,0]],"tone":"mute","big":true},{"type":"dots","points":[[2.045,-1.53]],"tone":"main","big":true},{"type":"dots","points":[[2.045,-0.001319]],"tone":"main","big":true},{"type":"dots","points":[[2.303,2.191]],"tone":"main","big":true},{"type":"dots","points":[[2.303,1.136]],"tone":"main","big":true},{"type":"dots","points":[[2.303,0]],"tone":"mute","big":true},{"type":"dots","points":[[2.303,-1.537]],"tone":"main","big":true},{"type":"dots","points":[[2.603,2.193]],"tone":"main","big":true},{"type":"dots","points":[[2.603,1.133]],"tone":"main","big":true},{"type":"dots","points":[[2.603,0]],"tone":"mute","big":true},{"type":"dots","points":[[2.603,-1.536]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0.301,0.5289],[0.4771,0.9174],[0.699,1.422],[0.9031,1.806],[1.114,2.045],[1.322,2.145],[1.556,2.181],[1.785,2.19],[2.045,2.193],[2.303,2.193],[2.603,2.193]],"tone":"second"},{"type":"line","points":[[0,0],[0.301,0.3469],[0.4771,0.5937],[0.699,0.8962],[0.9031,1.097],[1.114,1.18],[1.322,1.175],[1.556,1.15],[1.785,1.138],[2.045,1.133],[2.303,1.133],[2.603,1.133]],"tone":"second"},{"type":"line","points":[[0,0],[0.301,0.03859],[0.4771,0.04523],[0.699,0.01266],[0.9031,0],[1.114,0],[1.322,0],[1.556,0],[1.785,0],[2.045,0],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"line","points":[[0,0],[0.301,-0.4178],[0.4771,-0.7027],[0.699,-1.035],[0.9031,-1.251],[1.114,-1.382],[1.322,-1.468],[1.556,-1.528],[1.785,-1.537],[2.045,-1.536],[2.303,-1.536],[2.603,-1.536]],"tone":"second"},{"type":"line","points":[[0,0],[0.301,-0.2134],[0.4771,-0.3321],[0.699,-0.4111],[0.9031,-0.3693],[1.114,-0.2313],[1.322,-0.09075],[1.556,-0.003539],[1.785,0],[2.045,0],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"line","points":[[0,0],[0.301,0.0335],[0.4771,0.04372],[0.699,0.03051],[0.9031,0],[1.114,0],[1.322,0],[1.556,0],[1.785,0],[2.045,0],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"dots","points":[[0.301,0.5289]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.3469]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.03859]],"tone":"main","big":true},{"type":"dots","points":[[0.301,-0.4178]],"tone":"main","big":true},{"type":"dots","points":[[0.301,-0.2134]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.0335]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.9174]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.5937]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.04523]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,-0.7027]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,-0.3321]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.04372]],"tone":"main","big":true},{"type":"dots","points":[[0.699,1.422]],"tone":"main","big":true},{"type":"dots","points":[[0.699,0.8962]],"tone":"main","big":true},{"type":"dots","points":[[0.699,0.01266]],"tone":"main","big":true},{"type":"dots","points":[[0.699,-1.035]],"tone":"main","big":true},{"type":"dots","points":[[0.699,-0.4111]],"tone":"main","big":true},{"type":"dots","points":[[0.699,0.03051]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,1.806]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,1.097]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,0]],"tone":"mute","big":true},{"type":"dots","points":[[0.9031,-1.251]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,-0.3693]],"tone":"main","big":true},{"type":"dots","points":[[1.114,2.045]],"tone":"main","big":true},{"type":"dots","points":[[1.114,1.18]],"tone":"main","big":true},{"type":"dots","points":[[1.114,0]],"tone":"mute","big":true},{"type":"dots","points":[[1.114,-1.382]],"tone":"main","big":true},{"type":"dots","points":[[1.114,-0.2313]],"tone":"main","big":true},{"type":"dots","points":[[1.322,2.145]],"tone":"main","big":true},{"type":"dots","points":[[1.322,1.175]],"tone":"main","big":true},{"type":"dots","points":[[1.322,-1.468]],"tone":"main","big":true},{"type":"dots","points":[[1.322,-0.09075]],"tone":"main","big":true},{"type":"dots","points":[[1.556,2.181]],"tone":"main","big":true},{"type":"dots","points":[[1.556,1.15]],"tone":"main","big":true},{"type":"dots","points":[[1.556,-1.528]],"tone":"main","big":true},{"type":"dots","points":[[1.556,-0.003539]],"tone":"main","big":true},{"type":"dots","points":[[1.785,2.19]],"tone":"main","big":true},{"type":"dots","points":[[1.785,1.138]],"tone":"main","big":true},{"type":"dots","points":[[1.785,-1.537]],"tone":"main","big":true},{"type":"dots","points":[[2.045,2.193]],"tone":"main","big":true},{"type":"dots","points":[[2.045,1.133]],"tone":"main","big":true},{"type":"dots","points":[[2.045,-1.536]],"tone":"main","big":true},{"type":"dots","points":[[2.303,2.193]],"tone":"main","big":true},{"type":"dots","points":[[2.303,1.133]],"tone":"main","big":true},{"type":"dots","points":[[2.303,-1.536]],"tone":"main","big":true},{"type":"line","points":[[0,0],[0.301,1.36],[0.4771,1.792],[0.699,2.062],[0.9031,2.149],[1.114,2.179],[1.322,2.188],[1.556,2.193],[1.785,2.193],[2.045,2.193],[2.303,2.193],[2.603,2.193]],"tone":"second"},{"type":"line","points":[[0,0],[0.301,0.8922],[0.4771,1.123],[0.699,1.205],[0.9031,1.181],[1.114,1.152],[1.322,1.139],[1.556,1.134],[1.785,1.133],[2.045,1.133],[2.303,1.133],[2.603,1.133]],"tone":"second"},{"type":"line","points":[[0,0],[0.301,0.09926],[0.4771,0],[0.699,0],[0.9031,0],[1.114,0],[1.322,0],[1.556,0],[1.785,0],[2.045,0],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"line","points":[[0,0],[0.301,-1.075],[0.4771,-1.27],[0.699,-1.374],[0.9031,-1.464],[1.114,-1.525],[1.322,-1.537],[1.556,-1.536],[1.785,-1.536],[2.045,-1.536],[2.303,-1.536],[2.603,-1.536]],"tone":"second"},{"type":"line","points":[[0,0],[0.301,-0.549],[0.4771,-0.4712],[0.699,-0.254],[0.9031,-0.09255],[1.114,-0.00655],[1.322,0],[1.556,0],[1.785,0],[2.045,0],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"line","points":[[0,0],[0.301,0.08617],[0.4771,0.01832],[0.699,0],[0.9031,0],[1.114,0],[1.322,0],[1.556,0],[1.785,0],[2.045,0],[2.303,0],[2.603,0]],"tone":"mute"},{"type":"dots","points":[[0.301,1.36]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.8922]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.09926]],"tone":"main","big":true},{"type":"dots","points":[[0.301,-1.075]],"tone":"main","big":true},{"type":"dots","points":[[0.301,-0.549]],"tone":"main","big":true},{"type":"dots","points":[[0.301,0.08617]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,1.792]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,1.123]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0]],"tone":"mute","big":true},{"type":"dots","points":[[0.4771,-1.27]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,-0.4712]],"tone":"main","big":true},{"type":"dots","points":[[0.4771,0.01832]],"tone":"main","big":true},{"type":"dots","points":[[0.699,2.062]],"tone":"main","big":true},{"type":"dots","points":[[0.699,1.205]],"tone":"main","big":true},{"type":"dots","points":[[0.699,0]],"tone":"mute","big":true},{"type":"dots","points":[[0.699,-1.374]],"tone":"main","big":true},{"type":"dots","points":[[0.699,-0.254]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,2.149]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,1.181]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,-1.464]],"tone":"main","big":true},{"type":"dots","points":[[0.9031,-0.09255]],"tone":"main","big":true},{"type":"dots","points":[[1.114,2.179]],"tone":"main","big":true},{"type":"dots","points":[[1.114,1.152]],"tone":"main","big":true},{"type":"dots","points":[[1.114,-1.525]],"tone":"main","big":true},{"type":"dots","points":[[1.114,-0.00655]],"tone":"main","big":true},{"type":"dots","points":[[1.322,2.188]],"tone":"main","big":true},{"type":"dots","points":[[1.322,1.139]],"tone":"main","big":true},{"type":"dots","points":[[1.322,-1.537]],"tone":"main","big":true},{"type":"dots","points":[[1.556,2.193]],"tone":"main","big":true},{"type":"dots","points":[[1.556,1.134]],"tone":"main","big":true},{"type":"dots","points":[[1.556,-1.536]],"tone":"main","big":true},{"type":"dots","points":[[1.785,2.193]],"tone":"main","big":true},{"type":"dots","points":[[1.785,1.133]],"tone":"main","big":true},{"type":"dots","points":[[1.785,-1.536]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"After 0 steps of size 0.05 the cost is 10.421. Exactly 0: w1, w2, w3, w4, w5, w6.","hi-Latn":"Size 0.05 ke 0 steps ke baad cost 10.421 hai. Theek 0: w1, w2, w3, w4, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0,0,0,0,0,0],"range":[-2.5,3],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,2,3,2,4,2,5,2,6,2,7,2],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"0","tone":"second"},{"label":"Cost","value":"10.421","tone":"main"},{"label":"Weights at 0","value":"6","tone":"mute"}]},{"caption":{"en":"After 1 steps of size 0.05 the cost is 9.057. No weight is 0.","hi-Latn":"Size 0.05 ke 1 steps ke baad cost 9.057 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0.1789,0.1173,0.01305,-0.1413,-0.07219,0.01133],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,8,3,9,4,10,5,11,6,12,7,13],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"1","tone":"second"},{"label":"Cost","value":"9.057","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 2 steps of size 0.05 the cost is 7.956. No weight is 0.","hi-Latn":"Size 0.05 ke 2 steps ke baad cost 7.956 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0.3418,0.2232,0.02245,-0.2675,-0.1336,0.02],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,14,3,15,4,16,5,17,6,18,7,19],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"2","tone":"second"},{"label":"Cost","value":"7.956","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 4 steps of size 0.05 the cost is 6.340. No weight is 0.","hi-Latn":"Size 0.05 ke 4 steps ke baad cost 6.340 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0.6253,0.4051,0.03234,-0.4807,-0.2289,0.03084],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,20,3,21,4,22,5,23,6,24,7,25],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"4","tone":"second"},{"label":"Cost","value":"6.340","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 7 steps of size 0.05 the cost is 4.880. No weight is 0.","hi-Latn":"Size 0.05 ke 7 steps ke baad cost 4.880 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0.9643,0.6171,0.03109,-0.7231,-0.3193,0.03531],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,26,3,27,4,28,5,29,6,30,7,31],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"7","tone":"second"},{"label":"Cost","value":"4.880","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 12 steps of size 0.05 the cost is 3.751. No weight is 0.","hi-Latn":"Size 0.05 ke 12 steps ke baad cost 3.751 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[1.362,0.8541,0.00526,-0.9862,-0.3796,0.0251],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,32,3,33,4,34,5,35,6,36,7,37],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"12","tone":"second"},{"label":"Cost","value":"3.751","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 20 steps of size 0.05 the cost is 3.183. Exactly 0: w3, w6.","hi-Latn":"Size 0.05 ke 20 steps ke baad cost 3.183 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[1.731,1.053,0,-1.206,-0.363,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,38,3,39,4,40,5,41,6,42,7,40],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"20","tone":"second"},{"label":"Cost","value":"3.183","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 35 steps of size 0.05 the cost is 2.989. Exactly 0: w3, w6.","hi-Latn":"Size 0.05 ke 35 steps ke baad cost 2.989 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.016,1.167,0,-1.368,-0.2417,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,43,3,44,4,45,5,46,6,47,7,45],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"35","tone":"second"},{"label":"Cost","value":"2.989","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 60 steps of size 0.05 the cost is 2.948. Exactly 0: w3, w6.","hi-Latn":"Size 0.05 ke 60 steps ke baad cost 2.948 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.141,1.174,0,-1.466,-0.09544,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,48,3,49,4,50,5,51,6,52,7,50],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"60","tone":"second"},{"label":"Cost","value":"2.948","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 110 steps of size 0.05 the cost is 2.940. Exactly 0: w3, w6.","hi-Latn":"Size 0.05 ke 110 steps ke baad cost 2.940 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.181,1.149,0,-1.53,-0.001319,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,53,3,54,4,55,5,56,6,57,7,55],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"110","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 200 steps of size 0.05 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.05 ke 200 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.191,1.136,0,-1.537,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,58,3,59,4,60,5,61,6,60,7,60],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"200","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 400 steps of size 0.05 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.05 ke 400 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.133,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,1,62,3,63,4,64,5,65,6,64,7,64],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"400","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]}]},{"frames":[{"caption":{"en":"After 0 steps of size 0.15 the cost is 10.421. Exactly 0: w1, w2, w3, w4, w5, w6.","hi-Latn":"Size 0.15 ke 0 steps ke baad cost 10.421 hai. Theek 0: w1, w2, w3, w4, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0,0,0,0,0,0],"range":[-2.5,3],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,2,67,2,68,2,69,2,70,2,71,2],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"0","tone":"second"},{"label":"Cost","value":"10.421","tone":"main"},{"label":"Weights at 0","value":"6","tone":"mute"}]},{"caption":{"en":"After 1 steps of size 0.15 the cost is 6.812. No weight is 0.","hi-Latn":"Size 0.15 ke 1 steps ke baad cost 6.812 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0.5289,0.3469,0.03859,-0.4178,-0.2134,0.0335],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,72,67,73,68,74,69,75,70,76,71,77],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"1","tone":"second"},{"label":"Cost","value":"6.812","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 2 steps of size 0.15 the cost is 5.021. No weight is 0.","hi-Latn":"Size 0.15 ke 2 steps ke baad cost 5.021 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0.9174,0.5937,0.04523,-0.7027,-0.3321,0.04372],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,78,67,79,68,80,69,81,70,82,71,83],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"2","tone":"second"},{"label":"Cost","value":"5.021","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 4 steps of size 0.15 the cost is 3.620. No weight is 0.","hi-Latn":"Size 0.15 ke 4 steps ke baad cost 3.620 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[1.422,0.8962,0.01266,-1.035,-0.4111,0.03051],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,84,67,85,68,86,69,87,70,88,71,89],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"4","tone":"second"},{"label":"Cost","value":"3.620","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 7 steps of size 0.15 the cost is 3.116. Exactly 0: w3, w6.","hi-Latn":"Size 0.15 ke 7 steps ke baad cost 3.116 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[1.806,1.097,0,-1.251,-0.3693,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,90,67,91,68,92,69,93,70,94,71,92],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"7","tone":"second"},{"label":"Cost","value":"3.116","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 12 steps of size 0.15 the cost is 2.980. Exactly 0: w3, w6.","hi-Latn":"Size 0.15 ke 12 steps ke baad cost 2.980 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.045,1.18,0,-1.382,-0.2313,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,95,67,96,68,97,69,98,70,99,71,97],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"12","tone":"second"},{"label":"Cost","value":"2.980","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 20 steps of size 0.15 the cost is 2.947. Exactly 0: w3, w6.","hi-Latn":"Size 0.15 ke 20 steps ke baad cost 2.947 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.145,1.175,0,-1.468,-0.09075,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,100,67,101,68,40,69,102,70,103,71,40],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"20","tone":"second"},{"label":"Cost","value":"2.947","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 35 steps of size 0.15 the cost is 2.940. Exactly 0: w3, w6.","hi-Latn":"Size 0.15 ke 35 steps ke baad cost 2.940 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.181,1.15,0,-1.528,-0.003539,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,104,67,105,68,45,69,106,70,107,71,45],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"35","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 60 steps of size 0.15 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.15 ke 60 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.19,1.138,0,-1.537,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,108,67,109,68,50,69,110,70,50,71,50],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"60","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 110 steps of size 0.15 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.15 ke 110 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.133,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,111,67,112,68,55,69,113,70,55,71,55],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"110","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 200 steps of size 0.15 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.15 ke 200 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.133,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,114,67,115,68,60,69,116,70,60,71,60],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"200","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 400 steps of size 0.15 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.15 ke 400 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.133,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,66,62,67,63,68,64,69,65,70,64,71,64],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"400","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]}]},{"frames":[{"caption":{"en":"After 0 steps of size 0.4 the cost is 10.421. Exactly 0: w1, w2, w3, w4, w5, w6.","hi-Latn":"Size 0.4 ke 0 steps ke baad cost 10.421 hai. Theek 0: w1, w2, w3, w4, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[0,0,0,0,0,0],"range":[-2.5,3],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,2,118,2,119,2,120,2,121,2,122,2],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"0","tone":"second"},{"label":"Cost","value":"10.421","tone":"main"},{"label":"Weights at 0","value":"6","tone":"mute"}]},{"caption":{"en":"After 1 steps of size 0.4 the cost is 3.711. No weight is 0.","hi-Latn":"Size 0.4 ke 1 steps ke baad cost 3.711 hai. Koi weight 0 nahi hai."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[1.36,0.8922,0.09926,-1.075,-0.549,0.08617],"range":[-2.5,3],"tones":["main","main","main","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,123,118,124,119,125,120,126,121,127,122,128],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"1","tone":"second"},{"label":"Cost","value":"3.711","tone":"main"},{"label":"Weights at 0","value":"0","tone":"mute"}]},{"caption":{"en":"After 2 steps of size 0.4 the cost is 3.142. Exactly 0: w3.","hi-Latn":"Size 0.4 ke 2 steps ke baad cost 3.142 hai. Theek 0: w3."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[1.792,1.123,0,-1.27,-0.4712,0.01832],"range":[-2.5,3],"tones":["main","main","mute","main","main","main"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,129,118,130,119,131,120,132,121,133,122,134],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"2","tone":"second"},{"label":"Cost","value":"3.142","tone":"main"},{"label":"Weights at 0","value":"1","tone":"mute"}]},{"caption":{"en":"After 4 steps of size 0.4 the cost is 2.982. Exactly 0: w3, w6.","hi-Latn":"Size 0.4 ke 4 steps ke baad cost 2.982 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.062,1.205,0,-1.374,-0.254,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,135,118,136,119,137,120,138,121,139,122,137],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"4","tone":"second"},{"label":"Cost","value":"2.982","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 7 steps of size 0.4 the cost is 2.947. Exactly 0: w3, w6.","hi-Latn":"Size 0.4 ke 7 steps ke baad cost 2.947 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.149,1.181,0,-1.464,-0.09255,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,140,118,141,119,92,120,142,121,143,122,92],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"7","tone":"second"},{"label":"Cost","value":"2.947","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 12 steps of size 0.4 the cost is 2.940. Exactly 0: w3, w6.","hi-Latn":"Size 0.4 ke 12 steps ke baad cost 2.940 hai. Theek 0: w3, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.179,1.152,0,-1.525,-0.00655,0],"range":[-2.5,3],"tones":["main","main","mute","main","main","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,144,118,145,119,97,120,146,121,147,122,97],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"12","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"2","tone":"mute"}]},{"caption":{"en":"After 20 steps of size 0.4 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.4 ke 20 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.188,1.139,0,-1.537,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,148,118,149,119,40,120,150,121,40,122,40],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"20","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 35 steps of size 0.4 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.4 ke 35 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.134,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,151,118,152,119,45,120,153,121,45,122,45],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"35","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 60 steps of size 0.4 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.4 ke 60 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.133,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,154,118,155,119,50,120,156,121,50,122,50],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"60","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 110 steps of size 0.4 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.4 ke 110 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.133,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,111,118,112,119,55,120,113,121,55,122,55],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"110","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 200 steps of size 0.4 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.4 ke 200 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.133,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,114,118,115,119,60,120,116,121,60,122,60],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"200","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]},{"caption":{"en":"After 400 steps of size 0.4 the cost is 2.940. Exactly 0: w3, w5, w6.","hi-Latn":"Size 0.4 ke 400 steps ke baad cost 2.940 hai. Theek 0: w3, w5, w6."},"panels":[{"type":"bars","names":["w1","w2","w3","w4","w5","w6"],"values":[2.193,1.133,0,-1.536,0,0],"range":[-2.5,3],"tones":["main","main","mute","main","mute","mute"],"title":{"en":"Weights now","hi-Latn":"Abhi ke weights"}},{"type":"plot","x":[0,2.603],"y":[-2.5,3],"marks":[0,117,62,118,63,119,64,120,65,121,64,122,64],"xLabel":"log10 of (1 + step)","yLabel":"weight"}],"readouts":[{"label":"Step","value":"400","tone":"second"},{"label":"Cost","value":"2.940","tone":"main"},{"label":"Weights at 0","value":"3","tone":"mute"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one proximal gradient step for the elastic net look like?",
+    "back": "v = w − s·∇(error). Then w = sign(v)·max(|v| − s·a, 0) / (1 + s·b). Move first, shrink last, and both penalties are scaled by the step s."
+  },
+  "related": [
+    "ml-one-weight-at-a-time",
+    "ml-weights-snap-to-zero"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do penalties mein zero kho gaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d lam mix step steps` se shuru hota hai. Phir `n` lines mein `X` ki ek ek row ke `d` numbers, aur ek line mein `y` ke `n` numbers.",
+      "output_format": "Har case ke liye do lines: `d` weights 9 decimals ke saath; phir kitne weights 0 hain (`0.000000000001` tak) aur cost $C(w)$ 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 200`\n- `1 ≤ steps ≤ 3000`\n- `the sum of n · d over all cases ≤ 100000`\n- `the sum of steps over all cases ≤ 6000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-100 ≤ every number of y ≤ 100, at most 2 decimals`\n- `0 ≤ lam ≤ 1000, 0 ≤ mix ≤ 1, at most 2 decimals`\n- `0.000001 ≤ step ≤ 1, at most 6 decimals`\n- `step · (the sum of the squares of X) / n ≤ 1, so the steps never run away`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek column aur ek step hamesha hota hai.",
+        "ties": "Rule 2 ka sabse achha point ek hi hota hai, isliye barabari nahi ho sakti.",
+        "case": "Zero wale column ka weight 0 hi rehta hai.",
+        "floating": "Weights aur cost 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Return karne se pehle starter `w` ke saath aakhri kaam kya karta hai? Kya uske baad koi weight theek 0 reh sakta hai?",
+        "Rule 2 ko ek akele weight ke liye haath se karo, `v = 1`, `s = 0.1`, `a = 2` aur `b = 0` ke saath. Sabse achha `u` `v` se kitni door hai? Ise us cheez se milao jo starter ghatata hai.",
+        "Galtiyan do hain, aur coach ki aakhri do baaton mein se har ek ko ek galti samjhaati hai: dono kaamon ka kram, aur ek size jise step ke saath badhna aur ghatna chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono rules ko seedhe loops mein ek ek weight par chalao; rule 2 ke liye sabse achha positive point, sabse achha negative point aur 0 aazmao, aur sabse sasta rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle error ki slope ke ulta ek step, phir har weight ko step guna a jitna 0 ke paas laao, 0 ke paar kabhi nahi, aur 1 + step guna b se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yahan a = 1 aur b = 1 hai. Step 1 v = (1, 0.125) par le jaata hai. 0.25 · 1 ghatane par (0.75, 0) bachta hai, aur 1.25 se divide karne par (0.6, 0). Step 2 (1.3, 0.125) par jaata hai aur (0.84, 0) par khatam hota hai. Ek weight 0 hai."
+            },
+            {
+              "explanation": "Dono cases v = -3 par jaate hain. Bina penalty ke wahi jawab hai, aur wo bilkul theek baithta hai. a = 2 par weight 0.25 · 2 = 0.5 jitna 0 ke paas aata hai; cost mein 0.5 error ka hai aur 5 weight ka."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Sahi training ke dauraan ek chhote model ke chhe weights. Bars abhi ke weights dikhate hain, aur dots step 0 se step 400 tak apni lines par chalte hain. Teen weights 0 se door tikte hain, teen theek 0 par khatam hote hain. Step size badla ja sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Elastic net ka ek proximal gradient step kaisa hota hai?",
+        "back": "v = w − s·∇(error). Phir w = sign(v)·max(|v| − s·a, 0) / (1 + s·b). Pehle move, aakhir mein shrink, aur dono penalties step s se scale hoti hain."
+      }
+    }
+  }
+}

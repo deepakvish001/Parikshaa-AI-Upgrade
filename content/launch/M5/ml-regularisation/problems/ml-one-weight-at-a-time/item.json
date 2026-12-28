@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-weight-at-a-time",
+  "version": 1,
+  "title": "One weight at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "lasso"
+    ],
+    "patterns": [
+      "coordinate-descent",
+      "soft-threshold"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of cyclic coordinate descent for the lasso.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d lam sweeps`. Then come `n` lines with the `d` numbers of a row of `X`, one line with the `n` numbers of `y`, and one line with the `d` numbers of `start`.",
+  "output_format": "For every case two lines: the `d` final weights, and the `sweeps` costs, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ d ≤ 200`\n- `1 ≤ sweeps ≤ 500`\n- `the sum of n · d over all cases ≤ 100000`\n- `the sum of d · sweeps over all cases ≤ 40000`\n- `-10 ≤ every number of X and start ≤ 10, at most 2 decimals`\n- `-100 ≤ every number of y ≤ 100, at most 2 decimals`\n- `0.01 ≤ lam ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n · d over all cases is at most 100000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of d · sweeps over all cases is at most 40000"
+    },
+    {
+      "name": "sweeps",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.01"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one column and one sweep.",
+    "case": "The weight of a column of zeros becomes 0 in the first sweep, whatever its start was.",
+    "ties": "Every single update has exactly one best value, because lam is positive.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-from-the-old-leftover.py"
+      },
+      "expect": "WA",
+      "why": "Works out every weight of a sweep from the leftover at the sweep's start, so the knobs are turned together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-its-own-part.py"
+      },
+      "expect": "WA",
+      "why": "Uses the full leftover without adding back what this weight explains itself, so a good weight is thrown away in the next sweep."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-zero-column.py"
+      },
+      "expect": "WA",
+      "why": "Skips a column of zeros to avoid dividing by 0 and leaves its starting weight, which still costs money."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-of-the-sum.py"
+      },
+      "expect": "WA",
+      "why": "Takes the price off the plain product and forgets that the error is divided by n, so the price is n times too weak."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2\n2 0\n2 2\n4 8\n0 0\n",
+          "expected": "2.375000000 1.125000000\n4.312500000 3.890625000\n",
+          "explanation": "Sweep 1: weight 1 has product 24 / 2 = 12 and becomes (12 - 1) / 4 = 2.75. The leftover is now (-1.5, 2.5), so weight 2 becomes (2.5 - 1) / 2 = 0.75. Sweep 2 moves them to 2.375 and 1.125."
+        },
+        {
+          "input": "1\n3 2 2 1\n1 0\n1 0\n1 0\n3 6 9\n5 0\n",
+          "expected": "4.000000000 0.000000000\n13.000000000\n",
+          "explanation": "The product of column 1 with y is 18 / 3 = 6, so its weight becomes 6 - 2 = 4. Column 2 is all zeros and its weight is 0. The errors -1, 2 and 5 give 30 / 6 = 5, and the weights cost 2 · 4 = 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.50 1\n2.00\n3.00\n0.00\n",
+          "note": "one number, positive"
+        },
+        {
+          "input": "1\n1 1 0.50 3\n2.00\n-3.00\n9.00\n",
+          "note": "one number, negative weight, several sweeps"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1000.00 2\n10.00 -10.00\n10.00 10.00\n-10.00 10.00\n100.00 -100.00 100.00\n10.00 -10.00\n",
+          "note": "the largest price: everything goes to 0"
+        },
+        {
+          "input": "1\n2 2 0.01 4\n10.00 9.00\n-10.00 10.00\n100.00 -100.00\n-10.00 10.00\n",
+          "note": "the smallest price and the largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0.50 2\n1.00 0.00 2.00\n3.00 0.00 -1.00\n4.00 5.00\n1.00 -7.00 2.00\n",
+          "note": "a column of zeros whose start is not 0"
+        },
+        {
+          "input": "1\n3 2 2.00 2\n0.00 0.00\n0.00 0.00\n0.00 0.00\n1.00 2.00 3.00\n4.00 -4.00\n",
+          "note": "X is all zeros"
+        },
+        {
+          "input": "1\n3 2 0.30 3\n1.00 1.00\n2.00 2.00\n-1.00 -1.00\n3.00 5.00 -2.00\n0.00 0.00\n",
+          "note": "two equal columns: the first one takes all it can"
+        },
+        {
+          "input": "1\n1 4 0.25 3\n1.00 -2.00 3.00 0.50\n7.00\n0.00 0.00 0.00 0.00\n",
+          "note": "one row, more columns than rows"
+        },
+        {
+          "input": "1\n4 2 0.10 6\n1.00 1.10\n2.00 1.90\n3.00 3.10\n4.00 3.90\n1.00 2.50 2.90 4.20\n0.00 3.00\n",
+          "note": "columns that nearly agree move slowly"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          5,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          5,
+          6,
+          4,
+          "wide"
+        ],
+        [
+          14,
+          30,
+          7,
+          4,
+          4,
+          "twin"
+        ],
+        [
+          15,
+          30,
+          7,
+          4,
+          5,
+          "alike"
+        ],
+        [
+          16,
+          30,
+          7,
+          4,
+          3,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          100,
+          400,
+          "full"
+        ],
+        [
+          22,
+          10,
+          100,
+          100,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          12,
+          30,
+          "alike"
+        ],
+        [
+          32,
+          60,
+          20,
+          40,
+          10,
+          "cold"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix all weights but one. What is left of `y` after the others have done their work is a plain one-column problem. What is its best weight?",
+    "With `r` the leftover without weight `j`, let `p` be the product of column `j` and `r`, divided by `n`. Bring `p` closer to 0 by `lam`, never past 0, and divide by the column's squared length over `n`.",
+    "Keep one array `e = y - X w` all the time. The leftover without weight `j` is `e` plus column `j` times its old weight. After the update, change `e` by that one column only."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sweeps · n d^2)",
+      "space": "O(n + d)",
+      "summary": "For every single update work out the leftover from all the other weights again, row by row, and put the weight at the lowest point of its own cost."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sweeps · n d)",
+      "space": "O(n d)",
+      "summary": "Keep the leftover y - Xw up to date, so that each update needs one product with its column and one correction of the leftover by that same column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map of the cost over two weights, with rings around its lowest point. A path starts far away and moves only sideways or only up and down, one weight a step, while a second plot shows the cost falling. The price can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"Price of weight","hi-Latn":"Weight ka daam"},"values":["0.05","0.4","1"],"start":0}],"marks":[{"type":"line","points":[[2.955,0.8831],[2.894,0.9395],[2.846,0.9819],[2.805,1.016],[2.768,1.046],[2.734,1.073],[2.699,1.1],[2.663,1.127],[2.622,1.156],[2.574,1.189],[2.513,1.23],[2.429,1.281],[2.305,1.349],[2.118,1.427],[1.911,1.44],[1.885,1.281],[2.001,1.092],[2.112,0.9646],[2.194,0.8831],[2.255,0.8267],[2.303,0.7843],[2.344,0.75],[2.38,0.7202],[2.415,0.693],[2.449,0.6665],[2.486,0.6394],[2.526,0.6102],[2.574,0.5769],[2.635,0.5366],[2.719,0.4852],[2.843,0.4176],[3.03,0.3396],[3.238,0.3263],[3.264,0.485],[3.147,0.6746],[3.036,0.8016],[2.955,0.8831]],"tone":"mute"},{"type":"line","points":[[3.426,0.8831],[3.289,1.009],[3.181,1.104],[3.09,1.181],[3.008,1.247],[2.931,1.308],[2.854,1.367],[2.773,1.428],[2.682,1.493],[2.574,1.568],[2.438,1.658],[2.25,1.773],[1.973,1.924],[1.555,2.098],[1.091,2.128],[1.032,1.773],[1.293,1.349],[1.541,1.065],[1.723,0.8831],[1.859,0.757],[1.967,0.6622],[2.059,0.5854],[2.14,0.5189],[2.218,0.4579],[2.295,0.3988],[2.376,0.3383],[2.467,0.273],[2.574,0.1984],[2.711,0.1083],[2.898,-0.005695],[3.159,-0.1304],[3.538,-0.2657],[3.97,-0.288],[4.114,-0.006032],[3.855,0.4169],[3.608,0.7008],[3.426,0.8831]],"tone":"mute"},{"type":"line","points":[[3.999,0.8831],[3.771,1.094],[3.59,1.253],[3.437,1.381],[3.3,1.492],[3.171,1.594],[3.042,1.693],[2.906,1.795],[2.754,1.904],[2.574,2.029],[2.346,2.179],[2.032,2.372],[1.569,2.625],[0.868,2.917],[0.09154,2.966],[-0.004858,2.372],[0.431,1.663],[0.8448,1.188],[1.15,0.8831],[1.378,0.6721],[1.559,0.5135],[1.711,0.385],[1.848,0.2738],[1.977,0.1717],[2.106,0.07272],[2.243,-0.02679],[2.396,-0.1284],[2.574,-0.2425],[2.797,-0.3778],[3.095,-0.5465],[3.524,-0.7613],[4.154,-0.9996],[4.865,-1.039],[5.051,-0.5471],[4.718,0.103],[4.304,0.5781],[3.999,0.8831]],"tone":"mute"},{"type":"segments","pairs":[[0,-2.5,0,4],[-1.5,0,5.5,0]],"tone":"mute","dashed":true},{"type":"dots","points":[[2.574,0.8831]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[-0.5,3.2]],"tone":"main","big":true},{"type":"segments","pairs":[[0,0.1935,8,0.1935]],"tone":"good","dashed":true},{"type":"dots","points":[[0,1.215]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0.1454,3.2]],"tone":"second"},{"type":"dots","points":[[0.1454,3.2]],"tone":"main","big":true},{"type":"line","points":[[0,1.215],[1,1.021]],"tone":"second"},{"type":"dots","points":[[1,1.021]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0.1454,3.2],[0.1454,2.53]],"tone":"second"},{"type":"dots","points":[[0.1454,2.53]],"tone":"main","big":true},{"type":"line","points":[[0,1.215],[1,1.021],[2,0.7819]],"tone":"second"},{"type":"dots","points":[[2,0.7819]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0.1454,3.2],[0.1454,2.53],[0.8476,2.53]],"tone":"second"},{"type":"dots","points":[[0.8476,2.53]],"tone":"main","big":true},{"type":"line","points":[[0,1.215],[1,1.021],[2,0.7819],[3,0.6118]],"tone":"second"},{"type":"dots","points":[[3,0.6118]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0.1454,3.2],[0.1454,2.53],[0.8476,2.53],[0.8476,2.054]],"tone":"second"},{"type":"dots","points":[[0.8476,2.054]],"tone":"main","big":true},{"type":"line","points":[[0,1.215],[1,1.021],[2,0.7819],[3,0.6118],[4,0.4908]],"tone":"second"},{"type":"dots","points":[[4,0.4908]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0.1454,3.2],[0.1454,2.53],[0.8476,2.53],[0.8476,2.054],[1.347,2.054]],"tone":"second"},{"type":"dots","points":[[1.347,2.054]],"tone":"main","big":true},{"type":"line","points":[[0,1.215],[1,1.021],[2,0.7819],[3,0.6118],[4,0.4908],[5,0.4049]],"tone":"second"},{"type":"dots","points":[[5,0.4049]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0.1454,3.2],[0.1454,2.53],[0.8476,2.53],[0.8476,2.054],[1.347,2.054],[1.347,1.715]],"tone":"second"},{"type":"dots","points":[[1.347,1.715]],"tone":"main","big":true},{"type":"line","points":[[0,1.215],[1,1.021],[2,0.7819],[3,0.6118],[4,0.4908],[5,0.4049],[6,0.3437]],"tone":"second"},{"type":"dots","points":[[6,0.3437]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0.1454,3.2],[0.1454,2.53],[0.8476,2.53],[0.8476,2.054],[1.347,2.054],[1.347,1.715],[1.702,1.715]],"tone":"second"},{"type":"dots","points":[[1.702,1.715]],"tone":"main","big":true},{"type":"line","points":[[0,1.215],[1,1.021],[2,0.7819],[3,0.6118],[4,0.4908],[5,0.4049],[6,0.3437],[7,0.3003]],"tone":"second"},{"type":"dots","points":[[7,0.3003]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0.1454,3.2],[0.1454,2.53],[0.8476,2.53],[0.8476,2.054],[1.347,2.054],[1.347,1.715],[1.702,1.715],[1.702,1.475]],"tone":"second"},{"type":"dots","points":[[1.702,1.475]],"tone":"main","big":true},{"type":"line","points":[[0,1.215],[1,1.021],[2,0.7819],[3,0.6118],[4,0.4908],[5,0.4049],[6,0.3437],[7,0.3003],[8,0.2694]],"tone":"second"},{"type":"dots","points":[[8,0.2694]],"tone":"main","big":true},{"type":"line","points":[[2.39,0.9379],[2.329,0.9943],[2.281,1.037],[2.24,1.071],[2.204,1.101],[2.169,1.128],[2.135,1.154],[2.098,1.182],[2.058,1.211],[2.01,1.244],[1.948,1.284],[1.865,1.336],[1.741,1.403],[1.554,1.481],[1.346,1.495],[1.32,1.336],[1.437,1.146],[1.547,1.019],[1.629,0.9379],[1.69,0.8815],[1.738,0.8391],[1.779,0.8048],[1.815,0.7751],[1.85,0.7478],[1.884,0.7213],[1.921,0.6943],[1.961,0.6651],[2.01,0.6317],[2.071,0.5914],[2.154,0.54],[2.278,0.4724],[2.466,0.3945],[2.673,0.3811],[2.699,0.5398],[2.582,0.7294],[2.472,0.8564],[2.39,0.9379]],"tone":"mute"},{"type":"line","points":[[2.861,0.9379],[2.724,1.064],[2.616,1.159],[2.525,1.236],[2.444,1.302],[2.366,1.363],[2.289,1.422],[2.208,1.483],[2.117,1.548],[2.01,1.623],[1.873,1.713],[1.686,1.828],[1.409,1.979],[0.9899,2.153],[0.5258,2.183],[0.4677,1.828],[0.7287,1.404],[0.976,1.12],[1.158,0.9379],[1.295,0.8118],[1.403,0.717],[1.494,0.6402],[1.576,0.5738],[1.653,0.5128],[1.73,0.4536],[1.811,0.3931],[1.902,0.3278],[2.01,0.2533],[2.146,0.1632],[2.333,0.04812],[2.573,-0.03789],[2.871,-0.08924],[3.243,-0.09669],[3.551,0.04772],[3.29,0.4717],[3.043,0.7557],[2.861,0.9379]],"tone":"mute"},{"type":"line","points":[[3.434,0.9379],[3.206,1.149],[3.025,1.307],[2.872,1.436],[2.736,1.547],[2.606,1.649],[2.477,1.748],[2.341,1.85],[2.19,1.959],[2.01,2.084],[1.781,2.234],[1.468,2.427],[1.004,2.68],[0.3033,2.971],[-0.1889,2.783],[-0.221,2.226],[-0.05955,1.691],[0.2801,1.243],[0.5851,0.9379],[0.8132,0.727],[0.9941,0.5683],[1.147,0.4398],[1.283,0.3286],[1.413,0.2265],[1.542,0.1275],[1.678,0.02629],[1.835,-0.05213],[2.01,-0.1237],[2.21,-0.2004],[2.455,-0.2849],[2.768,-0.3766],[3.183,-0.4609],[3.691,-0.4734],[4.128,-0.2851],[4.153,0.1578],[3.739,0.633],[3.434,0.9379]],"tone":"mute"},{"type":"dots","points":[[2.01,0.9379]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,1.314,8,1.314]],"tone":"good","dashed":true},{"type":"dots","points":[[0,2.51]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2]],"tone":"second"},{"type":"dots","points":[[0,3.2]],"tone":"main","big":true},{"type":"line","points":[[0,2.51],[1,2.149]],"tone":"second"},{"type":"dots","points":[[1,2.149]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,2.301]],"tone":"second"},{"type":"dots","points":[[0,2.301]],"tone":"main","big":true},{"type":"line","points":[[0,2.51],[1,2.149],[2,1.717]],"tone":"second"},{"type":"dots","points":[[2,1.717]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,2.301],[0.581,2.301]],"tone":"second"},{"type":"dots","points":[[0.581,2.301]],"tone":"main","big":true},{"type":"line","points":[[0,2.51],[1,2.149],[2,1.717],[3,1.601]],"tone":"second"},{"type":"dots","points":[[3,1.601]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,2.301],[0.581,2.301],[0.581,1.907]],"tone":"second"},{"type":"dots","points":[[0.581,1.907]],"tone":"main","big":true},{"type":"line","points":[[0,2.51],[1,2.149],[2,1.717],[3,1.601],[4,1.518]],"tone":"second"},{"type":"dots","points":[[4,1.518]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,2.301],[0.581,2.301],[0.581,1.907],[0.994,1.907]],"tone":"second"},{"type":"dots","points":[[0.994,1.907]],"tone":"main","big":true},{"type":"line","points":[[0,2.51],[1,2.149],[2,1.717],[3,1.601],[4,1.518],[5,1.459]],"tone":"second"},{"type":"dots","points":[[5,1.459]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,2.301],[0.581,2.301],[0.581,1.907],[0.994,1.907],[0.994,1.627]],"tone":"second"},{"type":"dots","points":[[0.994,1.627]],"tone":"main","big":true},{"type":"line","points":[[0,2.51],[1,2.149],[2,1.717],[3,1.601],[4,1.518],[5,1.459],[6,1.417]],"tone":"second"},{"type":"dots","points":[[6,1.417]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,2.301],[0.581,2.301],[0.581,1.907],[0.994,1.907],[0.994,1.627],[1.288,1.627]],"tone":"second"},{"type":"dots","points":[[1.288,1.627]],"tone":"main","big":true},{"type":"line","points":[[0,2.51],[1,2.149],[2,1.717],[3,1.601],[4,1.518],[5,1.459],[6,1.417],[7,1.387]],"tone":"second"},{"type":"dots","points":[[7,1.387]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,2.301],[0.581,2.301],[0.581,1.907],[0.994,1.907],[0.994,1.627],[1.288,1.627],[1.288,1.427]],"tone":"second"},{"type":"dots","points":[[1.288,1.427]],"tone":"main","big":true},{"type":"line","points":[[0,2.51],[1,2.149],[2,1.717],[3,1.601],[4,1.518],[5,1.459],[6,1.417],[7,1.387],[8,1.366]],"tone":"second"},{"type":"dots","points":[[8,1.366]],"tone":"main","big":true},{"type":"line","points":[[1.422,1.032],[1.361,1.088],[1.313,1.131],[1.272,1.165],[1.236,1.195],[1.201,1.222],[1.166,1.248],[1.13,1.276],[1.09,1.305],[1.041,1.338],[0.9803,1.378],[0.8966,1.43],[0.7727,1.497],[0.5854,1.575],[0.3779,1.589],[0.3519,1.43],[0.4686,1.24],[0.5792,1.113],[0.6607,1.032],[0.7217,0.9755],[0.7701,0.9331],[0.8109,0.8988],[0.8474,0.869],[0.8819,0.8418],[0.9164,0.8153],[0.9528,0.7883],[0.9933,0.759],[1.041,0.7257],[1.103,0.6854],[1.186,0.634],[1.31,0.5664],[1.497,0.4884],[1.705,0.4751],[1.731,0.6338],[1.614,0.8234],[1.504,0.9504],[1.422,1.032]],"tone":"mute"},{"type":"line","points":[[1.893,1.032],[1.756,1.158],[1.648,1.253],[1.557,1.33],[1.475,1.396],[1.398,1.457],[1.321,1.516],[1.24,1.577],[1.149,1.642],[1.041,1.717],[0.9048,1.807],[0.7176,1.922],[0.4404,2.073],[0.02176,2.247],[-0.05654,1.953],[-0.06109,1.668],[-0.03647,1.424],[0.007902,1.214],[0.1902,1.032],[0.3265,0.9058],[0.4346,0.811],[0.5258,0.7342],[0.6075,0.6678],[0.6847,0.6068],[0.7618,0.5476],[0.8431,0.4871],[0.9339,0.4218],[1.041,0.3472],[1.178,0.2572],[1.365,0.1421],[1.638,-0.001748],[1.932,-0.02962],[2.311,-0.03347],[2.583,0.1417],[2.322,0.5657],[2.075,0.8497],[1.893,1.032]],"tone":"mute"},{"type":"line","points":[[2.466,1.032],[2.238,1.243],[2.057,1.401],[1.904,1.53],[1.768,1.641],[1.638,1.743],[1.509,1.842],[1.373,1.944],[1.221,2.053],[1.041,2.178],[0.8129,2.328],[0.4995,2.521],[0.03578,2.774],[-0.1728,2.479],[-0.2546,2.119],[-0.2608,1.784],[-0.2273,1.494],[-0.1764,1.247],[-0.1181,1.032],[-0.05565,0.8385],[0.02604,0.6623],[0.1787,0.5338],[0.3153,0.4226],[0.4445,0.3205],[0.5736,0.2215],[0.7096,0.1203],[0.8614,0.01098],[1.041,-0.0423],[1.239,-0.08855],[1.466,-0.135],[1.741,-0.1804],[2.09,-0.2178],[2.537,-0.223],[3.063,-0.1352],[3.185,0.2518],[2.771,0.727],[2.466,1.032]],"tone":"mute"},{"type":"dots","points":[[1.041,1.032]],"tone":"good","shape":"square","big":true},{"type":"segments","pairs":[[0,2.821,8,2.821]],"tone":"good","dashed":true},{"type":"dots","points":[[0,4.73]],"tone":"main","big":true},{"type":"line","points":[[0,4.73],[1,4.069]],"tone":"second"},{"type":"dots","points":[[1,4.069]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,1.738]],"tone":"second"},{"type":"dots","points":[[0,1.738]],"tone":"main","big":true},{"type":"line","points":[[0,4.73],[1,4.069],[2,2.929]],"tone":"second"},{"type":"dots","points":[[2,2.929]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,1.738],[0.3011,1.738]],"tone":"second"},{"type":"dots","points":[[0.3011,1.738]],"tone":"main","big":true},{"type":"line","points":[[0,4.73],[1,4.069],[2,2.929],[3,2.897]],"tone":"second"},{"type":"dots","points":[[3,2.897]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,1.738],[0.3011,1.738],[0.3011,1.534]],"tone":"second"},{"type":"dots","points":[[0.3011,1.534]],"tone":"main","big":true},{"type":"line","points":[[0,4.73],[1,4.069],[2,2.929],[3,2.897],[4,2.875]],"tone":"second"},{"type":"dots","points":[[4,2.875]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,1.738],[0.3011,1.738],[0.3011,1.534],[0.5151,1.534]],"tone":"second"},{"type":"dots","points":[[0.5151,1.534]],"tone":"main","big":true},{"type":"line","points":[[0,4.73],[1,4.069],[2,2.929],[3,2.897],[4,2.875],[5,2.859]],"tone":"second"},{"type":"dots","points":[[5,2.859]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,1.738],[0.3011,1.738],[0.3011,1.534],[0.5151,1.534],[0.5151,1.389]],"tone":"second"},{"type":"dots","points":[[0.5151,1.389]],"tone":"main","big":true},{"type":"line","points":[[0,4.73],[1,4.069],[2,2.929],[3,2.897],[4,2.875],[5,2.859],[6,2.848]],"tone":"second"},{"type":"dots","points":[[6,2.848]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,1.738],[0.3011,1.738],[0.3011,1.534],[0.5151,1.534],[0.5151,1.389],[0.6673,1.389]],"tone":"second"},{"type":"dots","points":[[0.6673,1.389]],"tone":"main","big":true},{"type":"line","points":[[0,4.73],[1,4.069],[2,2.929],[3,2.897],[4,2.875],[5,2.859],[6,2.848],[7,2.84]],"tone":"second"},{"type":"dots","points":[[7,2.84]],"tone":"main","big":true},{"type":"line","points":[[-0.5,3.2],[0,3.2],[0,1.738],[0.3011,1.738],[0.3011,1.534],[0.5151,1.534],[0.5151,1.389],[0.6673,1.389],[0.6673,1.286]],"tone":"second"},{"type":"dots","points":[[0.6673,1.286]],"tone":"main","big":true},{"type":"line","points":[[0,4.73],[1,4.069],[2,2.929],[3,2.897],[4,2.875],[5,2.859],[6,2.848],[7,2.84],[8,2.835]],"tone":"second"},{"type":"dots","points":[[8,2.835]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The start is at (-0.50, 3.20) with cost 1.215. The square marks the lowest point.","hi-Latn":"Shuruaat (-0.50, 3.20) par hai, cost 1.215. Square sabse neeche ka point dikhata hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,5],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[6,7],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"-0.50","tone":"main"},{"label":"Weight 2","value":"3.20","tone":"main"},{"label":"Cost","value":"1.215","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]},{"caption":{"en":"Step 1: only weight 1 moves, from -0.50 to 0.15. The cost is now 1.021.","hi-Latn":"Step 1: sirf weight 1 hilta hai, -0.50 se 0.15. Cost ab 1.021 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,8,9],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[10,6,11],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.15","tone":"main"},{"label":"Weight 2","value":"3.20","tone":"main"},{"label":"Cost","value":"1.021","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]},{"caption":{"en":"Step 2: only weight 2 moves, from 3.20 to 2.53. The cost is now 0.782.","hi-Latn":"Step 2: sirf weight 2 hilta hai, 3.20 se 2.53. Cost ab 0.782 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,12,13],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[14,6,15],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.15","tone":"main"},{"label":"Weight 2","value":"2.53","tone":"main"},{"label":"Cost","value":"0.782","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]},{"caption":{"en":"Step 3: only weight 1 moves, from 0.15 to 0.85. The cost is now 0.612.","hi-Latn":"Step 3: sirf weight 1 hilta hai, 0.15 se 0.85. Cost ab 0.612 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,16,17],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[18,6,19],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.85","tone":"main"},{"label":"Weight 2","value":"2.53","tone":"main"},{"label":"Cost","value":"0.612","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]},{"caption":{"en":"Step 4: only weight 2 moves, from 2.53 to 2.05. The cost is now 0.491.","hi-Latn":"Step 4: sirf weight 2 hilta hai, 2.53 se 2.05. Cost ab 0.491 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,20,21],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[22,6,23],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.85","tone":"main"},{"label":"Weight 2","value":"2.05","tone":"main"},{"label":"Cost","value":"0.491","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]},{"caption":{"en":"Step 5: only weight 1 moves, from 0.85 to 1.35. The cost is now 0.405.","hi-Latn":"Step 5: sirf weight 1 hilta hai, 0.85 se 1.35. Cost ab 0.405 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,24,25],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[26,6,27],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"1.35","tone":"main"},{"label":"Weight 2","value":"2.05","tone":"main"},{"label":"Cost","value":"0.405","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]},{"caption":{"en":"Step 6: only weight 2 moves, from 2.05 to 1.72. The cost is now 0.344.","hi-Latn":"Step 6: sirf weight 2 hilta hai, 2.05 se 1.72. Cost ab 0.344 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,28,29],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[30,6,31],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"1.35","tone":"main"},{"label":"Weight 2","value":"1.72","tone":"main"},{"label":"Cost","value":"0.344","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]},{"caption":{"en":"Step 7: only weight 1 moves, from 1.35 to 1.70. The cost is now 0.300.","hi-Latn":"Step 7: sirf weight 1 hilta hai, 1.35 se 1.70. Cost ab 0.300 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,32,33],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[34,6,35],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"1.70","tone":"main"},{"label":"Weight 2","value":"1.72","tone":"main"},{"label":"Cost","value":"0.300","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]},{"caption":{"en":"Step 8: only weight 2 moves, from 1.72 to 1.47. The cost is now 0.269.","hi-Latn":"Step 8: sirf weight 2 hilta hai, 1.72 se 1.47. Cost ab 0.269 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[0,1,2,3,4,36,37],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,1.336],"marks":[38,6,39],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"1.70","tone":"main"},{"label":"Weight 2","value":"1.47","tone":"main"},{"label":"Cost","value":"0.269","tone":"second"},{"label":"Lowest","value":"0.193","tone":"good"}]}]},{"frames":[{"caption":{"en":"The start is at (-0.50, 3.20) with cost 2.510. The square marks the lowest point.","hi-Latn":"Shuruaat (-0.50, 3.20) par hai, cost 2.510. Square sabse neeche ka point dikhata hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,5],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[44,45],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"-0.50","tone":"main"},{"label":"Weight 2","value":"3.20","tone":"main"},{"label":"Cost","value":"2.510","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]},{"caption":{"en":"Step 1: only weight 1 moves, from -0.50 to 0.00. The cost is now 2.149.","hi-Latn":"Step 1: sirf weight 1 hilta hai, -0.50 se 0.00. Cost ab 2.149 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,46,47],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[48,44,49],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.00","tone":"main"},{"label":"Weight 2","value":"3.20","tone":"main"},{"label":"Cost","value":"2.149","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]},{"caption":{"en":"Step 2: only weight 2 moves, from 3.20 to 2.30. The cost is now 1.717.","hi-Latn":"Step 2: sirf weight 2 hilta hai, 3.20 se 2.30. Cost ab 1.717 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,50,51],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[52,44,53],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.00","tone":"main"},{"label":"Weight 2","value":"2.30","tone":"main"},{"label":"Cost","value":"1.717","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]},{"caption":{"en":"Step 3: only weight 1 moves, from 0.00 to 0.58. The cost is now 1.601.","hi-Latn":"Step 3: sirf weight 1 hilta hai, 0.00 se 0.58. Cost ab 1.601 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,54,55],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[56,44,57],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.58","tone":"main"},{"label":"Weight 2","value":"2.30","tone":"main"},{"label":"Cost","value":"1.601","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]},{"caption":{"en":"Step 4: only weight 2 moves, from 2.30 to 1.91. The cost is now 1.518.","hi-Latn":"Step 4: sirf weight 2 hilta hai, 2.30 se 1.91. Cost ab 1.518 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,58,59],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[60,44,61],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.58","tone":"main"},{"label":"Weight 2","value":"1.91","tone":"main"},{"label":"Cost","value":"1.518","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]},{"caption":{"en":"Step 5: only weight 1 moves, from 0.58 to 0.99. The cost is now 1.459.","hi-Latn":"Step 5: sirf weight 1 hilta hai, 0.58 se 0.99. Cost ab 1.459 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,62,63],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[64,44,65],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.99","tone":"main"},{"label":"Weight 2","value":"1.91","tone":"main"},{"label":"Cost","value":"1.459","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]},{"caption":{"en":"Step 6: only weight 2 moves, from 1.91 to 1.63. The cost is now 1.417.","hi-Latn":"Step 6: sirf weight 2 hilta hai, 1.91 se 1.63. Cost ab 1.417 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,66,67],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[68,44,69],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.99","tone":"main"},{"label":"Weight 2","value":"1.63","tone":"main"},{"label":"Cost","value":"1.417","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]},{"caption":{"en":"Step 7: only weight 1 moves, from 0.99 to 1.29. The cost is now 1.387.","hi-Latn":"Step 7: sirf weight 1 hilta hai, 0.99 se 1.29. Cost ab 1.387 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,70,71],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[72,44,73],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"1.29","tone":"main"},{"label":"Weight 2","value":"1.63","tone":"main"},{"label":"Cost","value":"1.387","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]},{"caption":{"en":"Step 8: only weight 2 moves, from 1.63 to 1.43. The cost is now 1.366.","hi-Latn":"Step 8: sirf weight 2 hilta hai, 1.63 se 1.43. Cost ab 1.366 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[40,41,42,3,43,74,75],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,2.761],"marks":[76,44,77],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"1.29","tone":"main"},{"label":"Weight 2","value":"1.43","tone":"main"},{"label":"Cost","value":"1.366","tone":"second"},{"label":"Lowest","value":"1.314","tone":"good"}]}]},{"frames":[{"caption":{"en":"The start is at (-0.50, 3.20) with cost 4.730. The square marks the lowest point.","hi-Latn":"Shuruaat (-0.50, 3.20) par hai, cost 4.730. Square sabse neeche ka point dikhata hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,5],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[82,83],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"-0.50","tone":"main"},{"label":"Weight 2","value":"3.20","tone":"main"},{"label":"Cost","value":"4.730","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]},{"caption":{"en":"Step 1: only weight 1 moves, from -0.50 to 0.00. The cost is now 4.069.","hi-Latn":"Step 1: sirf weight 1 hilta hai, -0.50 se 0.00. Cost ab 4.069 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,46,47],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[84,82,85],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.00","tone":"main"},{"label":"Weight 2","value":"3.20","tone":"main"},{"label":"Cost","value":"4.069","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]},{"caption":{"en":"Step 2: only weight 2 moves, from 3.20 to 1.74. The cost is now 2.929.","hi-Latn":"Step 2: sirf weight 2 hilta hai, 3.20 se 1.74. Cost ab 2.929 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,86,87],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[88,82,89],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.00","tone":"main"},{"label":"Weight 2","value":"1.74","tone":"main"},{"label":"Cost","value":"2.929","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]},{"caption":{"en":"Step 3: only weight 1 moves, from 0.00 to 0.30. The cost is now 2.897.","hi-Latn":"Step 3: sirf weight 1 hilta hai, 0.00 se 0.30. Cost ab 2.897 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,90,91],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[92,82,93],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.30","tone":"main"},{"label":"Weight 2","value":"1.74","tone":"main"},{"label":"Cost","value":"2.897","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]},{"caption":{"en":"Step 4: only weight 2 moves, from 1.74 to 1.53. The cost is now 2.875.","hi-Latn":"Step 4: sirf weight 2 hilta hai, 1.74 se 1.53. Cost ab 2.875 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,94,95],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[96,82,97],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.30","tone":"main"},{"label":"Weight 2","value":"1.53","tone":"main"},{"label":"Cost","value":"2.875","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]},{"caption":{"en":"Step 5: only weight 1 moves, from 0.30 to 0.52. The cost is now 2.859.","hi-Latn":"Step 5: sirf weight 1 hilta hai, 0.30 se 0.52. Cost ab 2.859 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,98,99],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[100,82,101],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.52","tone":"main"},{"label":"Weight 2","value":"1.53","tone":"main"},{"label":"Cost","value":"2.859","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]},{"caption":{"en":"Step 6: only weight 2 moves, from 1.53 to 1.39. The cost is now 2.848.","hi-Latn":"Step 6: sirf weight 2 hilta hai, 1.53 se 1.39. Cost ab 2.848 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,102,103],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[104,82,105],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.52","tone":"main"},{"label":"Weight 2","value":"1.39","tone":"main"},{"label":"Cost","value":"2.848","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]},{"caption":{"en":"Step 7: only weight 1 moves, from 0.52 to 0.67. The cost is now 2.840.","hi-Latn":"Step 7: sirf weight 1 hilta hai, 0.52 se 0.67. Cost ab 2.840 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,106,107],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[108,82,109],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.67","tone":"main"},{"label":"Weight 2","value":"1.39","tone":"main"},{"label":"Cost","value":"2.840","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]},{"caption":{"en":"Step 8: only weight 2 moves, from 1.39 to 1.29. The cost is now 2.835.","hi-Latn":"Step 8: sirf weight 2 hilta hai, 1.39 se 1.29. Cost ab 2.835 hai."},"panels":[{"type":"plot","x":[-1.5,5.5],"y":[-2.5,4],"marks":[78,79,80,3,81,110,111],"xLabel":"weight 1","yLabel":"weight 2"},{"type":"plot","x":[0,8],"y":[0,5.203],"marks":[112,82,113],"xLabel":"step","yLabel":"cost"}],"readouts":[{"label":"Weight 1","value":"0.67","tone":"main"},{"label":"Weight 2","value":"1.29","tone":"main"},{"label":"Cost","value":"2.835","tone":"second"},{"label":"Lowest","value":"2.821","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does one step of coordinate descent for the lasso work, and what makes it cheap?",
+    "back": "Let e = y − Xw. p = xⱼ·e/n + wⱼ‖xⱼ‖²/n, shrink p by λ towards 0, divide by ‖xⱼ‖²/n. Then change e by column j only: O(n) a step."
+  },
+  "related": [
+    "ml-weights-snap-to-zero",
+    "ml-pick-the-penalty-by-folds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek baar mein ek weight",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d lam sweeps` se shuru hota hai. Phir `n` lines mein `X` ki ek ek row ke `d` numbers, ek line mein `y` ke `n` numbers, aur ek line mein `start` ke `d` numbers.",
+      "output_format": "Har case ke liye do lines: `d` aakhri weights, aur `sweeps` costs, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000`\n- `1 ≤ d ≤ 200`\n- `1 ≤ sweeps ≤ 500`\n- `the sum of n · d over all cases ≤ 100000`\n- `the sum of d · sweeps over all cases ≤ 40000`\n- `-10 ≤ every number of X and start ≤ 10, at most 2 decimals`\n- `-100 ≤ every number of y ≤ 100, at most 2 decimals`\n- `0.01 ≤ lam ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek column aur ek sweep hamesha hota hai.",
+        "case": "Zero wale column ka weight pehle hi sweep mein 0 ho jaata hai, start kuch bhi raha ho.",
+        "ties": "Har akele update ki sabse achhi value ek hi hoti hai, kyunki lam positive hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek ko chhodkar saare weights tay kar do. Baaki weights ke kaam ke baad `y` ka jo bachta hai, wo ek column ki seedhi problem hai. Uska sabse achha weight kya hai?",
+        "`r` ko weight `j` ke bina bacha hua maano, aur `p` ko column `j` aur `r` ka product, `n` se divide karke. `p` ko `lam` jitna 0 ke paas laao, 0 ke paar kabhi nahi, aur column ki squared length by `n` se divide karo.",
+        "Ek array `e = y - X w` hamesha saath rakho. Weight `j` ke bina bacha hua hai `e` plus column `j` guna uska purana weight. Update ke baad `e` ko sirf usi ek column se badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har akele update ke liye baaki saare weights se bacha hua phir se row by row nikalo, aur weight ko uski apni cost ke sabse neeche ke point par rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bacha hua y - Xw hamesha taaza rakho, taaki har update ko apne column ke saath ek product aur usi column se ek sudhaar hi chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sweep 1: weight 1 ka product 24 / 2 = 12 hai aur wo (12 - 1) / 4 = 2.75 banta hai. Bacha hua ab (-1.5, 2.5) hai, isliye weight 2 (2.5 - 1) / 2 = 0.75 banta hai. Sweep 2 unhe 2.375 aur 1.125 par le jaata hai."
+            },
+            {
+              "explanation": "Column 1 aur y ka product 18 / 3 = 6 hai, isliye uska weight 6 - 2 = 4 banta hai. Column 2 poora zero hai aur uska weight 0 hai. Errors -1, 2 aur 5 se 30 / 6 = 5 milta hai, aur weights ka daam 2 · 4 = 8 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do weights par cost ka naksha, sabse neeche ke point ke chaaron taraf rings ke saath. Raasta door se shuru hota hai aur har kadam par ek hi weight badalta hai, sirf aada ya sirf khada, aur doosra plot girti cost dikhata hai. Daam badla ja sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Lasso ke coordinate descent ka ek step kaise chalta hai, aur wo sasta kyun hai?",
+        "back": "e = y − Xw rakho. p = xⱼ·e/n + wⱼ‖xⱼ‖²/n, p ko λ jitna 0 ke paas laao, ‖xⱼ‖²/n se divide karo. Phir e ko sirf column j se badlo: har step O(n)."
+      }
+    }
+  }
+}

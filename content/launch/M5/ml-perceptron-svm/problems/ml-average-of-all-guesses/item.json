@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-average-of-all-guesses",
+  "version": 1,
+  "title": "The average that forgets quiet days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "averaged-perceptron",
+      "training"
+    ],
+    "patterns": [
+      "lazy-sum",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, tests and broken program; the classic idea is the averaged perceptron with a lazily kept sum.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Perceptron and SVM",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d passes`. Then come `n` lines, each with the `d` numbers of a mango and its label.",
+  "output_format": "For every case one line: the average bias and then the `d` average weights, all with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ d ≤ 1000, 1 ≤ passes ≤ 1000`\n- `the sum of n × passes over all cases ≤ 60000, the sum of n × d ≤ 100000`\n- `-100 ≤ each number of a mango ≤ 100`\n- `a label is 1 or -1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n * passes over all cases is at most 60000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum of n * d over all cases is at most 100000"
+    },
+    {
+      "name": "passes",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one mango and one pass.",
+    "ties": "A score of exactly 0 is a mistake for both labels.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-starter-as-given.py"
+      },
+      "expect": "WA",
+      "why": "The broken starter: it counts a step only after a mistake, so weights that survive many right guesses weigh no more than the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-taken-one-step-early.py"
+      },
+      "expect": "WA",
+      "why": "Averages the weights from before each mango, so the zeros at the start count and the last weights do not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-weights-only.py"
+      },
+      "expect": "WA",
+      "why": "Returns the weights at the end of training and not their average."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-average-a-pass.py"
+      },
+      "expect": "WA",
+      "why": "Averages the weights only at the end of each pass and skips the steps inside a pass."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 1 1\n3 1\n1 -1\n4 1\n2 1 1\n1 1\n1 -1\n",
+          "expected": "0.333333333 2.333333333\n0.500000000 0.500000000\n",
+          "explanation": "Case 1: after the three mangoes the weight is 3, 2 and 2, the last guess being right, so the average is 7 / 3. The bias is 1, 0 and 0. Case 2: the weight is 1 and then 0."
+        },
+        {
+          "input": "1\n2 2 2\n1 0 1\n0 2 -1\n",
+          "expected": "0.250000000 1.000000000 -1.500000000\n",
+          "explanation": "The weights are (1, 0) after the first mango and (1, -2) after each of the other three. The bias is 1 once and then 0 three times."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5 -1\n",
+          "note": "one mango, one pass"
+        },
+        {
+          "input": "1\n1 2 7\n2 -3 1\n",
+          "note": "one mango shown again and again"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1000\n100 -100 1\n-100 100 -1\n",
+          "note": "largest numbers, many quiet passes"
+        },
+        {
+          "input": "1\n3 1 4\n0 1\n0 1\n0 -1\n",
+          "note": "a mango of zeros: only the bias learns"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 5\n2 1\n2 -1\n",
+          "note": "every guess is a mistake, where a wrong count does not show"
+        },
+        {
+          "input": "1\n6 1 1\n2 1\n3 1\n4 1\n5 1\n6 1\n7 -1\n",
+          "note": "one mistake at the very end of a quiet run"
+        },
+        {
+          "input": "1\n4 2 3\n1 2 -1\n2 1 -1\n3 3 -1\n0 1 -1\n",
+          "note": "all labels are the same"
+        },
+        {
+          "input": "1\n4 1 6\n1 1\n-1 1\n1 -1\n2 -1\n",
+          "note": "scores come back to exactly 0"
+        },
+        {
+          "input": "1\n2 6 3\n1 0 2 0 -1 3 1\n0 1 -2 1 1 3 -1\n",
+          "note": "more numbers than mangoes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          5,
+          "split"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          5,
+          "mixed"
+        ],
+        [
+          13,
+          40,
+          8,
+          2,
+          4,
+          "late"
+        ],
+        [
+          14,
+          40,
+          6,
+          4,
+          8,
+          "easy"
+        ],
+        [
+          15,
+          40,
+          10,
+          3,
+          12,
+          "split"
+        ],
+        [
+          16,
+          30,
+          9,
+          5,
+          6,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          20,
+          12,
+          "full"
+        ],
+        [
+          22,
+          1,
+          100,
+          1000,
+          600,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          2,
+          80,
+          "easy"
+        ],
+        [
+          32,
+          60,
+          12,
+          3,
+          60,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take three mangoes with one number each, so that the third guess is right. Write $w_s$ after each one, average them by hand, and compare with the program.",
+    "A change made when mango number $s$ is shown is present in the weights after $s$, after $s+1$, and so on up to $T$. How many of the $T$ terms is that?",
+    "With `step` mangoes shown before it, a change is missing from exactly `step` terms of the sum. Check what `step` really counts in the program, and what the program divides by at the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · d · passes)",
+      "space": "O(d)",
+      "summary": "Follow the definition: after every shown mango add all weights to a running total, and divide by the number of mangoes shown."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d · passes)",
+      "space": "O(d)",
+      "summary": "Count every shown mango. At a mistake also add the change times the number of mangoes shown before it; the last weights minus that sum over T is the average, so a right guess costs only its score."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two weights drawn step by step as twelve mangoes are shown. The solid lines jump at each mistake, the dashed lines are the averages of all steps so far; with an odd last mango the solid lines jump away and the dashed ones hardly move.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"last","kind":"choice","label":{"en":"The last mango","hi-Latn":"Aakhri aam"},"values":["usual","odd"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0,12.5,0]],"tone":"mute"},{"type":"line","points":[[0.5,-1],[1.5,-1]],"tone":"main"},{"type":"dots","points":[[1,-1]],"tone":"main"},{"type":"line","points":[[0.5,-3],[1.5,-3]],"tone":"second"},{"type":"dots","points":[[1,-3]],"tone":"second"},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6],[5.5,6],[6.5,6]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6],[6,2.333]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0],[5.5,0],[6.5,0]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2],[6,-1.833]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6],[5.5,6],[6.5,6],[6.5,6],[7.5,6]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6],[6,2.333],[7,2.857]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0],[5.5,0],[6.5,0],[6.5,0],[7.5,0]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2],[6,-1.833],[7,-1.571]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6],[5.5,6],[6.5,6],[6.5,6],[7.5,6],[7.5,6],[8.5,6]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6],[6,2.333],[7,2.857],[8,3.25]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0],[5.5,0],[6.5,0],[6.5,0],[7.5,0],[7.5,0],[8.5,0]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2],[6,-1.833],[7,-1.571],[8,-1.375]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6],[5.5,6],[6.5,6],[6.5,6],[7.5,6],[7.5,6],[8.5,6],[8.5,2],[9.5,2]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6],[6,2.333],[7,2.857],[8,3.25],[9,3.111]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0],[5.5,0],[6.5,0],[6.5,0],[7.5,0],[7.5,0],[8.5,0],[8.5,-5],[9.5,-5]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2],[6,-1.833],[7,-1.571],[8,-1.375],[9,-1.778]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6],[5.5,6],[6.5,6],[6.5,6],[7.5,6],[7.5,6],[8.5,6],[8.5,2],[9.5,2],[9.5,2],[10.5,2]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6],[6,2.333],[7,2.857],[8,3.25],[9,3.111],[10,3]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0],[5.5,0],[6.5,0],[6.5,0],[7.5,0],[7.5,0],[8.5,0],[8.5,-5],[9.5,-5],[9.5,-5],[10.5,-5]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2],[6,-1.833],[7,-1.571],[8,-1.375],[9,-1.778],[10,-2.1]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6],[5.5,6],[6.5,6],[6.5,6],[7.5,6],[7.5,6],[8.5,6],[8.5,2],[9.5,2],[9.5,2],[10.5,2],[10.5,2],[11.5,2]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6],[6,2.333],[7,2.857],[8,3.25],[9,3.111],[10,3],[11,2.909]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0],[5.5,0],[6.5,0],[6.5,0],[7.5,0],[7.5,0],[8.5,0],[8.5,-5],[9.5,-5],[9.5,-5],[10.5,-5],[10.5,-5],[11.5,-5]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2],[6,-1.833],[7,-1.571],[8,-1.375],[9,-1.778],[10,-2.1],[11,-2.364]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6],[5.5,6],[6.5,6],[6.5,6],[7.5,6],[7.5,6],[8.5,6],[8.5,2],[9.5,2],[9.5,2],[10.5,2],[10.5,2],[11.5,2],[11.5,2],[12.5,2]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6],[6,2.333],[7,2.857],[8,3.25],[9,3.111],[10,3],[11,2.909],[12,2.833]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0],[5.5,0],[6.5,0],[6.5,0],[7.5,0],[7.5,0],[8.5,0],[8.5,-5],[9.5,-5],[9.5,-5],[10.5,-5],[10.5,-5],[11.5,-5],[11.5,-5],[12.5,-5]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2],[6,-1.833],[7,-1.571],[8,-1.375],[9,-1.778],[10,-2.1],[11,-2.364],[12,-2.583]],"tone":"second","dashed":true},{"type":"line","points":[[0.5,-1],[1.5,-1],[1.5,-1],[2.5,-1],[2.5,3],[3.5,3],[3.5,1],[4.5,1],[4.5,6],[5.5,6],[5.5,6],[6.5,6],[6.5,6],[7.5,6],[7.5,6],[8.5,6],[8.5,2],[9.5,2],[9.5,2],[10.5,2],[10.5,2],[11.5,2],[11.5,-3],[12.5,-3]],"tone":"main"},{"type":"line","points":[[1,-1],[2,-1],[3,0.3333],[4,0.5],[5,1.6],[6,2.333],[7,2.857],[8,3.25],[9,3.111],[10,3],[11,2.909],[12,2.417]],"tone":"main","dashed":true},{"type":"line","points":[[0.5,-3],[1.5,-3],[1.5,-3],[2.5,-3],[2.5,-1],[3.5,-1],[3.5,-4],[4.5,-4],[4.5,0],[5.5,0],[5.5,0],[6.5,0],[6.5,0],[7.5,0],[7.5,0],[8.5,0],[8.5,-5],[9.5,-5],[9.5,-5],[10.5,-5],[10.5,-5],[11.5,-5],[11.5,-6],[12.5,-6]],"tone":"second"},{"type":"line","points":[[1,-3],[2,-3],[3,-2.333],[4,-2.75],[5,-2.2],[6,-1.833],[7,-1.571],[8,-1.375],[9,-1.778],[10,-2.1],[11,-2.364],[12,-2.667]],"tone":"second","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Mango 1 is sour, score 0: a mistake. The weights jump to (-1, -3), their average is (-1.00, -3.00).","hi-Latn":"Aam 1 khatta hai, score 0: galti. Weights (-1, -3) par koodte hain, unka average (-1.00, -3.00) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,1,2,3,4],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"-1, avg -1.00","tone":"main"},{"label":"Weight 2","value":"-3, avg -3.00","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 2 is sour, score -16: right. The weights stay, and their average moves on to (-1.00, -3.00).","hi-Latn":"Aam 2 khatta hai, score -16: sahi. Weights wahi rehte hain, aur unka average (-1.00, -3.00) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,5,6,7,8],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"-1, avg -1.00","tone":"main"},{"label":"Weight 2","value":"-3, avg -3.00","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 3 is sweet, score -11: a mistake. The weights jump to (3, -1), their average is (0.33, -2.33).","hi-Latn":"Aam 3 meetha hai, score -11: galti. Weights (3, -1) par koodte hain, unka average (0.33, -2.33) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,9,10,11,12],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"3, avg 0.33","tone":"main"},{"label":"Weight 2","value":"-1, avg -2.33","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 4 is sour, score 3: a mistake. The weights jump to (1, -4), their average is (0.50, -2.75).","hi-Latn":"Aam 4 khatta hai, score 3: galti. Weights (1, -4) par koodte hain, unka average (0.50, -2.75) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,13,14,15,16],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"1, avg 0.50","tone":"main"},{"label":"Weight 2","value":"-4, avg -2.75","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 5 is sweet, score -12: a mistake. The weights jump to (6, 0), their average is (1.60, -2.20).","hi-Latn":"Aam 5 meetha hai, score -12: galti. Weights (6, 0) par koodte hain, unka average (1.60, -2.20) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,17,18,19,20],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"6, avg 1.60","tone":"main"},{"label":"Weight 2","value":"0, avg -2.20","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 6 is sweet, score 18: right. The weights stay, and their average moves on to (2.33, -1.83).","hi-Latn":"Aam 6 meetha hai, score 18: sahi. Weights wahi rehte hain, aur unka average (2.33, -1.83) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,21,22,23,24],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"6, avg 2.33","tone":"main"},{"label":"Weight 2","value":"0, avg -1.83","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 7 is sweet, score 24: right. The weights stay, and their average moves on to (2.86, -1.57).","hi-Latn":"Aam 7 meetha hai, score 24: sahi. Weights wahi rehte hain, aur unka average (2.86, -1.57) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,25,26,27,28],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"6, avg 2.86","tone":"main"},{"label":"Weight 2","value":"0, avg -1.57","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 8 is sweet, score 30: right. The weights stay, and their average moves on to (3.25, -1.38).","hi-Latn":"Aam 8 meetha hai, score 30: sahi. Weights wahi rehte hain, aur unka average (3.25, -1.38) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,29,30,31,32],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"6, avg 3.25","tone":"main"},{"label":"Weight 2","value":"0, avg -1.38","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 9 is sour, score 24: a mistake. The weights jump to (2, -5), their average is (3.11, -1.78).","hi-Latn":"Aam 9 khatta hai, score 24: galti. Weights (2, -5) par koodte hain, unka average (3.11, -1.78) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,33,34,35,36],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"2, avg 3.11","tone":"main"},{"label":"Weight 2","value":"-5, avg -1.78","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 10 is sweet, score 7: right. The weights stay, and their average moves on to (3.00, -2.10).","hi-Latn":"Aam 10 meetha hai, score 7: sahi. Weights wahi rehte hain, aur unka average (3.00, -2.10) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,37,38,39,40],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"2, avg 3.00","tone":"main"},{"label":"Weight 2","value":"-5, avg -2.10","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 11 is sour, score -6: right. The weights stay, and their average moves on to (2.91, -2.36).","hi-Latn":"Aam 11 khatta hai, score -6: sahi. Weights wahi rehte hain, aur unka average (2.91, -2.36) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,41,42,43,44],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"2, avg 2.91","tone":"main"},{"label":"Weight 2","value":"-5, avg -2.36","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 12 is sour, score -19: right. The weights stay, and their average moves on to (2.83, -2.58).","hi-Latn":"Aam 12 khatta hai, score -19: sahi. Weights wahi rehte hain, aur unka average (2.83, -2.58) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,45,46,47,48],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"2, avg 2.83","tone":"main"},{"label":"Weight 2","value":"-5, avg -2.58","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]}]},{"frames":[{"caption":{"en":"Mango 1 is sour, score 0: a mistake. The weights jump to (-1, -3), their average is (-1.00, -3.00).","hi-Latn":"Aam 1 khatta hai, score 0: galti. Weights (-1, -3) par koodte hain, unka average (-1.00, -3.00) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,1,2,3,4],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"-1, avg -1.00","tone":"main"},{"label":"Weight 2","value":"-3, avg -3.00","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 2 is sour, score -16: right. The weights stay, and their average moves on to (-1.00, -3.00).","hi-Latn":"Aam 2 khatta hai, score -16: sahi. Weights wahi rehte hain, aur unka average (-1.00, -3.00) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,5,6,7,8],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"-1, avg -1.00","tone":"main"},{"label":"Weight 2","value":"-3, avg -3.00","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 3 is sweet, score -11: a mistake. The weights jump to (3, -1), their average is (0.33, -2.33).","hi-Latn":"Aam 3 meetha hai, score -11: galti. Weights (3, -1) par koodte hain, unka average (0.33, -2.33) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,9,10,11,12],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"3, avg 0.33","tone":"main"},{"label":"Weight 2","value":"-1, avg -2.33","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 4 is sour, score 3: a mistake. The weights jump to (1, -4), their average is (0.50, -2.75).","hi-Latn":"Aam 4 khatta hai, score 3: galti. Weights (1, -4) par koodte hain, unka average (0.50, -2.75) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,13,14,15,16],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"1, avg 0.50","tone":"main"},{"label":"Weight 2","value":"-4, avg -2.75","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 5 is sweet, score -12: a mistake. The weights jump to (6, 0), their average is (1.60, -2.20).","hi-Latn":"Aam 5 meetha hai, score -12: galti. Weights (6, 0) par koodte hain, unka average (1.60, -2.20) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,17,18,19,20],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"6, avg 1.60","tone":"main"},{"label":"Weight 2","value":"0, avg -2.20","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 6 is sweet, score 18: right. The weights stay, and their average moves on to (2.33, -1.83).","hi-Latn":"Aam 6 meetha hai, score 18: sahi. Weights wahi rehte hain, aur unka average (2.33, -1.83) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,21,22,23,24],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"6, avg 2.33","tone":"main"},{"label":"Weight 2","value":"0, avg -1.83","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 7 is sweet, score 24: right. The weights stay, and their average moves on to (2.86, -1.57).","hi-Latn":"Aam 7 meetha hai, score 24: sahi. Weights wahi rehte hain, aur unka average (2.86, -1.57) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,25,26,27,28],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"6, avg 2.86","tone":"main"},{"label":"Weight 2","value":"0, avg -1.57","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 8 is sweet, score 30: right. The weights stay, and their average moves on to (3.25, -1.38).","hi-Latn":"Aam 8 meetha hai, score 30: sahi. Weights wahi rehte hain, aur unka average (3.25, -1.38) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,29,30,31,32],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"6, avg 3.25","tone":"main"},{"label":"Weight 2","value":"0, avg -1.38","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 9 is sour, score 24: a mistake. The weights jump to (2, -5), their average is (3.11, -1.78).","hi-Latn":"Aam 9 khatta hai, score 24: galti. Weights (2, -5) par koodte hain, unka average (3.11, -1.78) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,33,34,35,36],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"2, avg 3.11","tone":"main"},{"label":"Weight 2","value":"-5, avg -1.78","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]},{"caption":{"en":"Mango 10 is sweet, score 7: right. The weights stay, and their average moves on to (3.00, -2.10).","hi-Latn":"Aam 10 meetha hai, score 7: sahi. Weights wahi rehte hain, aur unka average (3.00, -2.10) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,37,38,39,40],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"2, avg 3.00","tone":"main"},{"label":"Weight 2","value":"-5, avg -2.10","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 11 is sour, score -6: right. The weights stay, and their average moves on to (2.91, -2.36).","hi-Latn":"Aam 11 khatta hai, score -6: sahi. Weights wahi rehte hain, aur unka average (2.91, -2.36) tak khisakta hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,41,42,43,44],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"2, avg 2.91","tone":"main"},{"label":"Weight 2","value":"-5, avg -2.36","tone":"second"},{"label":"Guess","value":"right","tone":"good"}]},{"caption":{"en":"Mango 12 is sour, score 4: a mistake. The weights jump to (-3, -6), their average is (2.42, -2.67).","hi-Latn":"Aam 12 khatta hai, score 4: galti. Weights (-3, -6) par koodte hain, unka average (2.42, -2.67) hai."},"panels":[{"type":"plot","x":[0,12.8],"y":[-8,8],"marks":[0,49,50,51,52],"xLabel":"mangoes shown","yLabel":"weight","title":{"en":"Solid: now, dashed: average so far","hi-Latn":"Seedhi: abhi, dashed: ab tak ka average"}}],"readouts":[{"label":"Weight 1","value":"-3, avg 2.42","tone":"main"},{"label":"Weight 2","value":"-6, avg -2.67","tone":"second"},{"label":"Guess","value":"wrong","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can the average of all perceptron weights be kept without adding them up at every step?",
+    "back": "At a mistake, also add step times the change to a second vector, where step counts all rows shown before. The average is w minus that vector over T."
+  },
+  "related": [
+    "ml-learn-only-from-mistakes",
+    "ml-shrinking-steps-for-the-street"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Average jo shaant din bhool jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n d passes` wali line se shuru hota hai. Phir `n` lines aati hain, har ek mein aam ke `d` numbers aur uska label.",
+      "output_format": "Har case ke liye ek line: average bias aur phir `d` average weights, sab 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000, 1 ≤ d ≤ 1000, 1 ≤ passes ≤ 1000`\n- `the sum of n × passes over all cases ≤ 60000, the sum of n × d ≤ 100000`\n- `-100 ≤ each number of a mango ≤ 100`\n- `a label is 1 or -1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek aam aur ek pass hamesha hota hai.",
+        "ties": "Theek 0 score dono labels ke liye galti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek ek number wale teen aam lo, aise ki teesra andaza sahi ho. Har ek ke baad $w_s$ likho, haath se average nikalo, aur program se milao.",
+        "Aam number $s$ par hua badlaav $s$ ke baad, $s+1$ ke baad, aur aise $T$ tak ke weights mein maujood hai. Ye $T$ mein se kitne terms hue?",
+        "Jis badlaav se pehle `step` aam dikhaye gaye, wo sum ke theek `step` terms mein nahi hai. Dekho ki program mein `step` sach mein kya ginta hai, aur ant mein program kis se bhaag deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Definition par chalo: har dikhaye aam ke baad saare weights ek running total mein jodo, aur dikhaye gaye aamon ki ginti se bhaag do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har dikhaye aam ko gino. Galti par badlaav guna usse pehle dikhaye aamon ki ginti bhi jodo; aakhri weights minus wo sum bhaag T hi average hai, isliye sahi andaze ka kharch sirf uska score hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: teen aamon ke baad weight 3, 2 aur 2 hai, aakhri andaza sahi hai, isliye average 7 / 3 hai. Bias 1, 0 aur 0 hai. Case 2: weight 1 aur phir 0 hai."
+            },
+            {
+              "explanation": "Pehle aam ke baad weights (1, 0) hain aur baaki teeno ke baad (1, -2). Bias ek baar 1 hai aur phir teen baar 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baarah aam dikhane par do weights step by step. Seedhi lines har galti par koodti hain, dashed lines ab tak ke saare steps ka average hain; aakhri aam ajeeb ho to seedhi lines door kood jaati hain aur dashed wali mushkil se hilti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Perceptron ke saare weights ka average har step par jode bina kaise rakha jaata hai?",
+        "back": "Galti par step guna badlaav ek doosre vector mein bhi jodo, jahan step pehle dikhayi gayi saari rows ginta hai. Average hai w minus wo vector bhaag T."
+      }
+    }
+  }
+}

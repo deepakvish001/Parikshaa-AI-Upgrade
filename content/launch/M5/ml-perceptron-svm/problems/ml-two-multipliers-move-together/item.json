@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-multipliers-move-together",
+  "version": 1,
+  "title": "Two move so that the sum stays",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "smo",
+      "dual",
+      "kernel"
+    ],
+    "patterns": [
+      "sequential-minimal-optimization",
+      "clipped-step",
+      "coordinate-pair-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the pair update of sequential minimal optimization, with the flat and upward-bent cases included.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Perceptron and SVM",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n q C b`. The next line has the `n` labels, the next one the `n` multipliers. Then come `n` lines with the table `K`, and then `q` lines with a pair `i j` each.",
+  "output_format": "For every case two lines. The first has the number of moves and $b$. The second has the `n` multipliers. $b$ and the multipliers have 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 300, 1 ≤ q ≤ 5000`\n- `the sum of n × n over all cases ≤ 90000, the sum of q ≤ 5000`\n- `0.1 ≤ C ≤ 10, -10 ≤ b ≤ 10, 0 ≤ alpha ≤ C, at most 2 decimals`\n- `-100 ≤ K ≤ 100, at most 2 decimals, K is symmetric`\n- `0 ≤ i, j < n, i and j are different`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 300,
+      "note": "the sum of n * n over all cases is at most 90000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "C",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "K",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair.",
+    "ties": "When both ends are equally good (up to 0.000000001), take L.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-cuts-to-the-interval.py"
+      },
+      "expect": "WA",
+      "why": "Goes to the top of the curve even when it lies outside the interval, so the pair leaves the box and the fixed sum breaks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-keeps-the-plain-sum.py"
+      },
+      "expect": "WA",
+      "why": "Uses the interval for equal labels also when the labels differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-flat-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Skips every pair whose curve is flat or bends upwards, although an end of the interval may be better."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-b-always-from-the-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes b from row i even when its multiplier ends at 0 or at C."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1 0\n1 -1 1\n0 0 0\n2 0 1\n0 2 1\n1 1 4\n0 1\n2 1\n",
+          "expected": "2 0.250000000\n0.500000000 0.750000000 0.250000000\n",
+          "explanation": "Pair 0, 1: the errors are -1 and 1, the bend is 4, so both multipliers go to 0.5 and b stays 0. Pair 2, 1: the errors are -1 and 0, the bend is 4, both grow by 0.25, and b becomes 0.25."
+        },
+        {
+          "input": "2\n2 1 0.5 0\n1 -1\n0 0\n1 1\n1 1\n0 1\n2 1 1 0\n1 1\n0.5 0\n0 2\n2 1\n0 1\n",
+          "expected": "1 0.000000000\n0.500000000 0.500000000\n0 0.000000000\n0.500000000 0.000000000\n",
+          "explanation": "In case 1 the bend is 0 and D rises by 2 a unit: go to the end 0.5; b is the mean of 1 and -1. In case 2 the bend is -3, but the end 0.5 changes D by -0.125, so the pair is skipped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 0.5\n1 1\n0 0\n1 0\n0 1\n0 1\n",
+          "note": "the interval is one point: nothing can move"
+        },
+        {
+          "input": "1\n2 1 2 0\n1 -1\n2 2\n1 0\n0 1\n1 0\n",
+          "note": "different labels, both at the limit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          901,
+          40,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          902,
+          1,
+          300,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          911,
+          40,
+          5,
+          8,
+          "twins"
+        ],
+        [
+          912,
+          40,
+          5,
+          8,
+          "typed"
+        ],
+        [
+          913,
+          40,
+          5,
+          8,
+          "onelabel"
+        ],
+        [
+          914,
+          40,
+          4,
+          8,
+          "tight"
+        ],
+        [
+          915,
+          40,
+          5,
+          8,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          6,
+          10,
+          "zero"
+        ],
+        [
+          13,
+          50,
+          6,
+          10,
+          "typed"
+        ],
+        [
+          14,
+          50,
+          6,
+          10,
+          "twins"
+        ],
+        [
+          15,
+          40,
+          8,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          4,
+          10,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          120,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          8,
+          20,
+          "tight"
+        ],
+        [
+          32,
+          50,
+          8,
+          20,
+          "typed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When $\\alpha_j$ goes up by $s$, by how much does $\\alpha_i$ change if the labels are equal? And if they are not?",
+    "With equal labels the sum of the two is fixed, so $L = \\max(0, \\alpha_i + \\alpha_j - C)$. With different labels their difference is fixed. Where $G$ bends down, its top is at the zero of its slope, cut to the interval.",
+    "The change of $\\alpha_i$ is $-y_i y_j$ times that of $\\alpha_j$. Compute the two errors once per pair with two columns of $K$, and use the old errors and the two changes for $b$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n²)",
+      "space": "O(n)",
+      "summary": "Write D out in full for a trial pair of values; three trial points give the parabola along the interval, and its best place is chosen from the ends and the top."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For each pair compute only the two errors, move along the fixed sum or difference to the clipped top or the better end, and set b from the two changes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A square box for two multipliers with the slanted path on which the pair may move, and next to it the change of D along the path. The dot walks to the best place. Four cases: equal labels, different labels, a top outside the box, and a curve that bends upwards.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"case","kind":"choice","label":{"en":"Case","hi-Latn":"Case"},"values":["equal labels","different labels","top outside","bends upwards"],"start":0}],"marks":[{"type":"rects","boxes":[[0,0,1,1]],"tone":"mute"},{"type":"line","points":[[0.9,0],[0,0.9]],"tone":"second"},{"type":"dots","points":[[0.7,0.2]],"tone":"mute","big":true},{"type":"dots","points":[[0.7,0.2]],"tone":"main","big":true},{"type":"line","points":[[0,-0.3],[0.0225,-0.2603],[0.045,-0.222],[0.0675,-0.1853],[0.09,-0.1502],[0.1125,-0.1165],[0.135,-0.08434],[0.1575,-0.05371],[0.18,-0.0246],[0.2025,0.002991],[0.225,0.02906],[0.2475,0.05362],[0.27,0.07665],[0.2925,0.09817],[0.315,0.1182],[0.3375,0.1366],[0.36,0.1536],[0.3825,0.169],[0.405,0.183],[0.4275,0.1954],[0.45,0.2062],[0.4725,0.2156],[0.495,0.2235],[0.5175,0.2298],[0.54,0.2346],[0.5625,0.2379],[0.585,0.2397],[0.6075,0.2399],[0.63,0.2386],[0.6525,0.2359],[0.675,0.2316],[0.6975,0.2257],[0.72,0.2184],[0.7425,0.2095],[0.765,0.1992],[0.7875,0.1873],[0.81,0.1739],[0.8325,0.1589],[0.855,0.1425],[0.8775,0.1245],[0.9,0.105]],"tone":"second"},{"type":"dots","points":[[0.2,0]],"tone":"main","big":true},{"type":"dots","points":[[0.62,0.28]],"tone":"main","big":true},{"type":"dots","points":[[0.28,0.0864]],"tone":"main","big":true},{"type":"dots","points":[[0.54,0.36]],"tone":"main","big":true},{"type":"dots","points":[[0.36,0.1536]],"tone":"main","big":true},{"type":"dots","points":[[0.46,0.44]],"tone":"main","big":true},{"type":"dots","points":[[0.44,0.2016]],"tone":"main","big":true},{"type":"dots","points":[[0.38,0.52]],"tone":"main","big":true},{"type":"dots","points":[[0.52,0.2304]],"tone":"main","big":true},{"type":"dots","points":[[0.3,0.6]],"tone":"good","big":true},{"type":"dots","points":[[0.6,0.24]],"tone":"good","big":true},{"type":"line","points":[[0,0.2],[0.8,1]],"tone":"second"},{"type":"dots","points":[[0.1,0.3]],"tone":"mute","big":true},{"type":"dots","points":[[0.1,0.3]],"tone":"main","big":true},{"type":"line","points":[[0.2,-0.1125],[0.22,-0.088],[0.24,-0.0645],[0.26,-0.042],[0.28,-0.0205],[0.3,0],[0.32,0.0195],[0.34,0.038],[0.36,0.0555],[0.38,0.072],[0.4,0.0875],[0.42,0.102],[0.44,0.1155],[0.46,0.128],[0.48,0.1395],[0.5,0.15],[0.52,0.1595],[0.54,0.168],[0.56,0.1755],[0.58,0.182],[0.6,0.1875],[0.62,0.192],[0.64,0.1955],[0.66,0.198],[0.68,0.1995],[0.7,0.2],[0.72,0.1995],[0.74,0.198],[0.76,0.1955],[0.78,0.192],[0.8,0.1875],[0.82,0.182],[0.84,0.1755],[0.86,0.168],[0.88,0.1595],[0.9,0.15],[0.92,0.1395],[0.94,0.128],[0.96,0.1155],[0.98,0.102],[1,0.0875]],"tone":"second"},{"type":"dots","points":[[0.3,0]],"tone":"main","big":true},{"type":"dots","points":[[0.18,0.38]],"tone":"main","big":true},{"type":"dots","points":[[0.38,0.072]],"tone":"main","big":true},{"type":"dots","points":[[0.26,0.46]],"tone":"main","big":true},{"type":"dots","points":[[0.46,0.128]],"tone":"main","big":true},{"type":"dots","points":[[0.34,0.54]],"tone":"main","big":true},{"type":"dots","points":[[0.54,0.168]],"tone":"main","big":true},{"type":"dots","points":[[0.42,0.62]],"tone":"main","big":true},{"type":"dots","points":[[0.62,0.192]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.7]],"tone":"good","big":true},{"type":"dots","points":[[0.7,0.2]],"tone":"good","big":true},{"type":"line","points":[[0.3,0],[1,0.7]],"tone":"second"},{"type":"dots","points":[[0.5,0.2]],"tone":"mute","big":true},{"type":"dots","points":[[0.5,0.2]],"tone":"main","big":true},{"type":"line","points":[[0,-0.64],[0.0175,-0.5808],[0.035,-0.5222],[0.0525,-0.4643],[0.07,-0.4069],[0.0875,-0.3502],[0.105,-0.294],[0.1225,-0.2385],[0.14,-0.1836],[0.1575,-0.1293],[0.175,-0.07563],[0.1925,-0.02256],[0.21,0.0299],[0.2275,0.08174],[0.245,0.133],[0.2625,0.1836],[0.28,0.2336],[0.2975,0.283],[0.315,0.3318],[0.3325,0.3799],[0.35,0.4275],[0.3675,0.4744],[0.385,0.5208],[0.4025,0.5665],[0.42,0.6116],[0.4375,0.6561],[0.455,0.7],[0.4725,0.7432],[0.49,0.7859],[0.5075,0.8279],[0.525,0.8694],[0.5425,0.9102],[0.56,0.9504],[0.5775,0.99],[0.595,1.029],[0.6125,1.067],[0.63,1.105],[0.6475,1.142],[0.665,1.179],[0.6825,1.215],[0.7,1.25]],"tone":"second"},{"type":"dots","points":[[0.6,0.3]],"tone":"main","big":true},{"type":"dots","points":[[0.3,0.29]],"tone":"main","big":true},{"type":"dots","points":[[0.7,0.4]],"tone":"main","big":true},{"type":"dots","points":[[0.4,0.56]],"tone":"main","big":true},{"type":"dots","points":[[0.8,0.5]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.81]],"tone":"main","big":true},{"type":"dots","points":[[0.9,0.6]],"tone":"main","big":true},{"type":"dots","points":[[0.6,1.04]],"tone":"main","big":true},{"type":"dots","points":[[1,0.7]],"tone":"good","big":true},{"type":"dots","points":[[0.7,1.25]],"tone":"good","big":true},{"type":"dots","points":[[0.5,0.4]],"tone":"mute","big":true},{"type":"dots","points":[[0.5,0.4]],"tone":"main","big":true},{"type":"line","points":[[0,0.44],[0.0225,0.3983],[0.045,0.3586],[0.0675,0.3209],[0.09,0.2852],[0.1125,0.2516],[0.135,0.22],[0.1575,0.1904],[0.18,0.1628],[0.2025,0.1373],[0.225,0.1138],[0.2475,0.09226],[0.27,0.0728],[0.2925,0.05536],[0.315,0.03995],[0.3375,0.02656],[0.36,0.0152],[0.3825,0.005863],[0.405,-0.00145],[0.4275,-0.006738],[0.45,-0.01],[0.4725,-0.01124],[0.495,-0.01045],[0.5175,-0.007638],[0.54,-0.0028],[0.5625,0.004062],[0.585,0.01295],[0.6075,0.02386],[0.63,0.0368],[0.6525,0.05176],[0.675,0.06875],[0.6975,0.08776],[0.72,0.1088],[0.7425,0.1319],[0.765,0.1569],[0.7875,0.1841],[0.81,0.2132],[0.8325,0.2444],[0.855,0.2776],[0.8775,0.3128],[0.9,0.35]],"tone":"second"},{"type":"dots","points":[[0.4,0]],"tone":"main","big":true},{"type":"dots","points":[[0.58,0.32]],"tone":"main","big":true},{"type":"dots","points":[[0.32,0.0368]],"tone":"main","big":true},{"type":"dots","points":[[0.66,0.24]],"tone":"main","big":true},{"type":"dots","points":[[0.24,0.0992]],"tone":"main","big":true},{"type":"dots","points":[[0.74,0.16]],"tone":"main","big":true},{"type":"dots","points":[[0.16,0.1872]],"tone":"main","big":true},{"type":"dots","points":[[0.82,0.08]],"tone":"main","big":true},{"type":"dots","points":[[0.08,0.3008]],"tone":"main","big":true},{"type":"dots","points":[[0.9,0]],"tone":"good","big":true},{"type":"dots","points":[[0,0.44]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start: i = 0.70, j = 0.20. The sum 0.90 must stay, so j may go from 0.00 to 0.90.","hi-Latn":"Shuru: i = 0.70, j = 0.20. Inka sum 0.90 rehna chahiye, isliye j 0.00 se 0.90 tak ja sakta hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,2,3],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.381,0.321],"marks":[4,5],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.70"},{"label":"j","value":"0.20","tone":"main"},{"label":"Change of D","value":"0.000","tone":"good"}]},{"caption":{"en":"j = 0.28 and i = 0.62. The sum is still 0.90, and D has grown by 0.086.","hi-Latn":"j = 0.28 aur i = 0.62. Inka sum ab bhi 0.90 hai, aur D 0.086 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,2,6],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.381,0.321],"marks":[4,7],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.62"},{"label":"j","value":"0.28","tone":"main"},{"label":"Change of D","value":"0.086","tone":"good"}]},{"caption":{"en":"j = 0.36 and i = 0.54. The sum is still 0.90, and D has grown by 0.154.","hi-Latn":"j = 0.36 aur i = 0.54. Inka sum ab bhi 0.90 hai, aur D 0.154 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,2,8],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.381,0.321],"marks":[4,9],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.54"},{"label":"j","value":"0.36","tone":"main"},{"label":"Change of D","value":"0.154","tone":"good"}]},{"caption":{"en":"j = 0.44 and i = 0.46. The sum is still 0.90, and D has grown by 0.202.","hi-Latn":"j = 0.44 aur i = 0.46. Inka sum ab bhi 0.90 hai, aur D 0.202 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,2,10],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.381,0.321],"marks":[4,11],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.46"},{"label":"j","value":"0.44","tone":"main"},{"label":"Change of D","value":"0.202","tone":"good"}]},{"caption":{"en":"j = 0.52 and i = 0.38. The sum is still 0.90, and D has grown by 0.230.","hi-Latn":"j = 0.52 aur i = 0.38. Inka sum ab bhi 0.90 hai, aur D 0.230 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,2,12],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.381,0.321],"marks":[4,13],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.38"},{"label":"j","value":"0.52","tone":"main"},{"label":"Change of D","value":"0.230","tone":"good"}]},{"caption":{"en":"Best place: j = 0.60, i = 0.30, the top of the curve. D has grown by 0.240.","hi-Latn":"Sabse achhi jagah: j = 0.60, i = 0.30, curve ki choti. D 0.240 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,2,14],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.381,0.321],"marks":[4,15],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.30"},{"label":"j","value":"0.60","tone":"main"},{"label":"Change of D","value":"0.240","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start: i = 0.10, j = 0.30. The difference 0.20 must stay, so j may go from 0.20 to 1.00.","hi-Latn":"Shuru: i = 0.10, j = 0.30. Inka farq 0.20 rehna chahiye, isliye j 0.20 se 1.00 tak ja sakta hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,16,17,18],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.1594,0.2468],"marks":[19,20],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.10"},{"label":"j","value":"0.30","tone":"main"},{"label":"Change of D","value":"0.000","tone":"good"}]},{"caption":{"en":"j = 0.38 and i = 0.18. The difference is still 0.20, and D has grown by 0.072.","hi-Latn":"j = 0.38 aur i = 0.18. Inka farq ab bhi 0.20 hai, aur D 0.072 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,16,17,21],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.1594,0.2468],"marks":[19,22],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.18"},{"label":"j","value":"0.38","tone":"main"},{"label":"Change of D","value":"0.072","tone":"good"}]},{"caption":{"en":"j = 0.46 and i = 0.26. The difference is still 0.20, and D has grown by 0.128.","hi-Latn":"j = 0.46 aur i = 0.26. Inka farq ab bhi 0.20 hai, aur D 0.128 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,16,17,23],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.1594,0.2468],"marks":[19,24],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.26"},{"label":"j","value":"0.46","tone":"main"},{"label":"Change of D","value":"0.128","tone":"good"}]},{"caption":{"en":"j = 0.54 and i = 0.34. The difference is still 0.20, and D has grown by 0.168.","hi-Latn":"j = 0.54 aur i = 0.34. Inka farq ab bhi 0.20 hai, aur D 0.168 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,16,17,25],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.1594,0.2468],"marks":[19,26],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.34"},{"label":"j","value":"0.54","tone":"main"},{"label":"Change of D","value":"0.168","tone":"good"}]},{"caption":{"en":"j = 0.62 and i = 0.42. The difference is still 0.20, and D has grown by 0.192.","hi-Latn":"j = 0.62 aur i = 0.42. Inka farq ab bhi 0.20 hai, aur D 0.192 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,16,17,27],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.1594,0.2468],"marks":[19,28],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.42"},{"label":"j","value":"0.62","tone":"main"},{"label":"Change of D","value":"0.192","tone":"good"}]},{"caption":{"en":"Best place: j = 0.70, i = 0.50, the top of the curve. D has grown by 0.200.","hi-Latn":"Sabse achhi jagah: j = 0.70, i = 0.50, curve ki choti. D 0.200 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,16,17,29],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.1594,0.2468],"marks":[19,30],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.50"},{"label":"j","value":"0.70","tone":"main"},{"label":"Change of D","value":"0.200","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start: i = 0.50, j = 0.20. The difference -0.30 must stay, so j may go from 0.00 to 0.70.","hi-Latn":"Shuru: i = 0.50, j = 0.20. Inka farq -0.30 rehna chahiye, isliye j 0.00 se 0.70 tak ja sakta hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,31,32,33],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.9235,1.533],"marks":[34,5],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.50"},{"label":"j","value":"0.20","tone":"main"},{"label":"Change of D","value":"0.000","tone":"good"}]},{"caption":{"en":"j = 0.30 and i = 0.60. The difference is still -0.30, and D has grown by 0.290.","hi-Latn":"j = 0.30 aur i = 0.60. Inka farq ab bhi -0.30 hai, aur D 0.290 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,31,32,35],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.9235,1.533],"marks":[34,36],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.60"},{"label":"j","value":"0.30","tone":"main"},{"label":"Change of D","value":"0.290","tone":"good"}]},{"caption":{"en":"j = 0.40 and i = 0.70. The difference is still -0.30, and D has grown by 0.560.","hi-Latn":"j = 0.40 aur i = 0.70. Inka farq ab bhi -0.30 hai, aur D 0.560 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,31,32,37],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.9235,1.533],"marks":[34,38],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.70"},{"label":"j","value":"0.40","tone":"main"},{"label":"Change of D","value":"0.560","tone":"good"}]},{"caption":{"en":"j = 0.50 and i = 0.80. The difference is still -0.30, and D has grown by 0.810.","hi-Latn":"j = 0.50 aur i = 0.80. Inka farq ab bhi -0.30 hai, aur D 0.810 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,31,32,39],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.9235,1.533],"marks":[34,40],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.80"},{"label":"j","value":"0.50","tone":"main"},{"label":"Change of D","value":"0.810","tone":"good"}]},{"caption":{"en":"j = 0.60 and i = 0.90. The difference is still -0.30, and D has grown by 1.040.","hi-Latn":"j = 0.60 aur i = 0.90. Inka farq ab bhi -0.30 hai, aur D 1.040 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,31,32,41],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.9235,1.533],"marks":[34,42],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.90"},{"label":"j","value":"0.60","tone":"main"},{"label":"Change of D","value":"1.040","tone":"good"}]},{"caption":{"en":"Best place: j = 0.70, i = 1.00, an end of the path. D has grown by 1.250.","hi-Latn":"Sabse achhi jagah: j = 0.70, i = 1.00, raaste ka ek sira. D 1.250 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,31,32,43],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.9235,1.533],"marks":[34,44],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"1.00"},{"label":"j","value":"0.70","tone":"main"},{"label":"Change of D","value":"1.250","tone":"good"}]}]},{"frames":[{"caption":{"en":"Start: i = 0.50, j = 0.40. The sum 0.90 must stay, so j may go from 0.00 to 0.90.","hi-Latn":"Shuru: i = 0.50, j = 0.40. Inka sum 0.90 rehna chahiye, isliye j 0.00 se 0.90 tak ja sakta hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,45,46],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.07872,0.5077],"marks":[47,48],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.50"},{"label":"j","value":"0.40","tone":"main"},{"label":"Change of D","value":"0.000","tone":"good"}]},{"caption":{"en":"j = 0.32 and i = 0.58. The sum is still 0.90, and D has grown by 0.037.","hi-Latn":"j = 0.32 aur i = 0.58. Inka sum ab bhi 0.90 hai, aur D 0.037 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,45,49],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.07872,0.5077],"marks":[47,50],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.58"},{"label":"j","value":"0.32","tone":"main"},{"label":"Change of D","value":"0.037","tone":"good"}]},{"caption":{"en":"j = 0.24 and i = 0.66. The sum is still 0.90, and D has grown by 0.099.","hi-Latn":"j = 0.24 aur i = 0.66. Inka sum ab bhi 0.90 hai, aur D 0.099 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,45,51],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.07872,0.5077],"marks":[47,52],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.66"},{"label":"j","value":"0.24","tone":"main"},{"label":"Change of D","value":"0.099","tone":"good"}]},{"caption":{"en":"j = 0.16 and i = 0.74. The sum is still 0.90, and D has grown by 0.187.","hi-Latn":"j = 0.16 aur i = 0.74. Inka sum ab bhi 0.90 hai, aur D 0.187 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,45,53],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.07872,0.5077],"marks":[47,54],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.74"},{"label":"j","value":"0.16","tone":"main"},{"label":"Change of D","value":"0.187","tone":"good"}]},{"caption":{"en":"j = 0.08 and i = 0.82. The sum is still 0.90, and D has grown by 0.301.","hi-Latn":"j = 0.08 aur i = 0.82. Inka sum ab bhi 0.90 hai, aur D 0.301 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,45,55],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.07872,0.5077],"marks":[47,56],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.82"},{"label":"j","value":"0.08","tone":"main"},{"label":"Change of D","value":"0.301","tone":"good"}]},{"caption":{"en":"Best place: j = 0.00, i = 0.90, an end of the path. D has grown by 0.440.","hi-Latn":"Sabse achhi jagah: j = 0.00, i = 0.90, raaste ka ek sira. D 0.440 badha hai."},"panels":[{"type":"plot","x":[-0.1,1.1],"y":[-0.1,1.1],"marks":[0,1,45,57],"xLabel":"multiplier i","yLabel":"multiplier j","equal":true,"title":{"en":"The box and the path","hi-Latn":"Box aur raasta"}},{"type":"plot","x":[-0.05,1.05],"y":[-0.07872,0.5077],"marks":[47,58],"xLabel":"multiplier j","yLabel":"change of D","title":{"en":"D along the path","hi-Latn":"Raaste par D"}}],"readouts":[{"label":"i","value":"0.90"},{"label":"j","value":"0.00","tone":"main"},{"label":"Change of D","value":"0.440","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does an SVM solver change two multipliers at once, and how far may they go?",
+    "back": "The sum of y times alpha must stay fixed, so one alone cannot move. With equal labels their sum is fixed, else their difference; the box then gives L and H, and the step slope / eta is cut to them."
+  },
+  "related": [
+    "ml-rows-that-hold-the-line",
+    "ml-penalty-inside-the-street"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do milkar hilte hain taaki sum na badle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n q C b` wali line se shuru hota hai. Agli line mein `n` labels hain, uske baad wali mein `n` multipliers. Phir `n` lines mein table `K` hai, aur phir `q` lines, har ek mein ek pair `i j`.",
+      "output_format": "Har case ke liye do lines. Pehli mein moves ki ginti aur $b$. Doosri mein `n` multipliers. $b$ aur multipliers 9 decimals ke saath hain. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 300, 1 ≤ q ≤ 5000`\n- `the sum of n × n over all cases ≤ 90000, the sum of q ≤ 5000`\n- `0.1 ≤ C ≤ 10, -10 ≤ b ≤ 10, 0 ≤ alpha ≤ C, at most 2 decimals`\n- `-100 ≤ K ≤ 100, at most 2 decimals, K is symmetric`\n- `0 ≤ i, j < n, i and j are different`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair hamesha hota hai.",
+        "ties": "Dono sire barabar achhe hon (0.000000001 tak), to L lo.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "$\\alpha_j$ $s$ se badhe, to labels barabar hone par $\\alpha_i$ kitna badalta hai? Aur alag hone par?",
+        "Labels barabar hon to dono ka sum tay hai, isliye $L = \\max(0, \\alpha_i + \\alpha_j - C)$. Labels alag hon to unka farq tay hai. Jahan $G$ neeche ko mudta hai, uski choti wahan hai jahan slope zero hai, interval mein kaati hui.",
+        "$\\alpha_i$ ka badlaav $\\alpha_j$ ke badlaav ka $-y_i y_j$ guna hai. Har pair ke dono errors $K$ ke do columns se ek baar nikalo, aur $b$ ke liye purane errors aur dono badlaav use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pair ki trial values ke liye D ko poora likh kar nikalo; teen trial points se interval par parabola milta hai, aur sabse achhi jagah siron aur choti mein se chuni jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pair ke liye sirf do errors nikalo, tay sum ya farq par kaati hui choti ya behtar sire tak jao, aur dono badlaav se b banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pair 0, 1: errors -1 aur 1 hain, mod 4 hai, isliye dono multipliers 0.5 hote hain aur b 0 rehta hai. Pair 2, 1: errors -1 aur 0 hain, mod 4 hai, dono 0.25 badhte hain, aur b 0.25 ho jaata hai."
+            },
+            {
+              "explanation": "Case 1 mein mod 0 hai aur D har unit par 2 badhta hai: sire 0.5 tak jao; b 1 aur -1 ka mean hai. Case 2 mein mod -3 hai, par sira 0.5 D ko -0.125 badalta hai, isliye pair skip hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do multipliers ka ek square box aur wo tirchha raasta jis par pair chal sakta hai, aur saath mein raaste par D ka badlaav. Dot sabse achhi jagah tak chalta hai. Chaar cases: barabar labels, alag labels, box ke bahar choti, aur upar ko mudta curve."
+        }
+      ],
+      "revision_card": {
+        "front": "SVM solver ek saath do multipliers kyun badalta hai, aur wo kitni door ja sakte hain?",
+        "back": "y guna alpha ka sum tay rehna chahiye, isliye akela ek nahi hil sakta. Labels barabar hon to unka sum tay hai, warna farq; phir box L aur H deta hai, aur step slope / eta unpar kaata jaata hai."
+      }
+    }
+  }
+}

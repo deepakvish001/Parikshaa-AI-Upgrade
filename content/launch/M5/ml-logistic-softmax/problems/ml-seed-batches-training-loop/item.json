@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-seed-batches-training-loop",
+  "version": 1,
+  "title": "A few plots at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "training-loop",
+      "mini-batches",
+      "gradient"
+    ],
+    "patterns": [
+      "mini-batch-gradient-descent",
+      "cyclic-shift",
+      "training-loop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is mini-batch gradient descent for logistic regression, with a shifted order in every pass.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Logistic and softmax regression",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d`, `batch`, `passes`, `shift` and `rate`. The next line holds the `n` numbers of `order`. Then come `n` lines, one for each plot: the `d` clues and `y`.",
+  "output_format": "For every case two lines: the `passes` losses; then `b` and the `d` weights. All numbers have 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, batch ≤ 20000`\n- `1 ≤ d ≤ 20`\n- `1 ≤ passes ≤ 100`\n- `0 ≤ shift ≤ 1000000000`\n- `the sum of n · d over all cases ≤ 80000`\n- `the sum of n · d · passes over all cases ≤ 8000000`\n- `all cases together have at most 20000 batches`\n- `0.01 ≤ rate ≤ 2, at most 2 decimals`\n- `-10 ≤ clue ≤ 10, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "passes",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "shift",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 2,
+      "note": "at least 0.01"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one plot, one clue and one pass.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-short-batch-is-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Stops before the last batch when it is not full, so some plots of the pass teach nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-full-batch.py"
+      },
+      "expect": "WA",
+      "why": "Divides the pulls of the short last batch by `batch` and not by the plots it really holds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-base-for-the-weights.py"
+      },
+      "expect": "WA",
+      "why": "Changes the base first and works out the chances again before it changes the weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-order-every-pass.py"
+      },
+      "expect": "WA",
+      "why": "Starts every pass at the first place of the list, as if the shift were 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2 2 1 1.00\n2 0 3 1\n1.000 1\n-1.000 0\n2.000 1\n0.000 0\n",
+          "expected": "0.365049482 0.289327739\n-0.192186686 1.331987917\n",
+          "explanation": "Pass 0 uses rows 2, 0 and then 3, 1; pass 1 begins one place later: 0, 3 and then 1, 2. In the first batch both misses are -0.5, so the base becomes 0.5 and the weight 0.5 · (2 + 1) / 2 = 0.75."
+        },
+        {
+          "input": "2\n3 2 2 1 0 0.50\n2 1 0\n1.000 0.000 1\n0.000 1.000 0\n1.000 1.000 1\n1 1 3 2 0 2.00\n0\n1.000 1\n",
+          "expected": "0.565527350\n0.234395313 0.359395313 0.000000000\n0.126928011 0.080667729\n1.238405844 1.238405844\n",
+          "explanation": "In case 1 the second batch holds only row 0, and its pulls are divided by 1. In case 2 there is one plot: after the first pass base and weight are both 2 · 0.5 = 1, so the score is 2 and the loss is 0.126928."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 0 0.10\n0\n0.500 0\n",
+          "note": "one plot, one pass"
+        },
+        {
+          "input": "1\n1 2 20000 3 1000000000 1.00\n0\n1.000 -2.000 1\n",
+          "note": "one plot, a batch far larger, a large shift"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 4 1 2.00\n0 1 2\n10.000 1\n-10.000 0\n10.000 1\n",
+          "note": "the largest clues and rate"
+        },
+        {
+          "input": "1\n2 1 1 100 1 0.01\n1 0\n2.000 1\n1.000 0\n",
+          "note": "100 passes of single plots with the smallest rate"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 4 2 0 0.50\n0 1 2 3 4\n0.100 0\n0.200 1\n-0.100 0\n0.300 1\n-6.000 1\n",
+          "note": "last batch of one plot with a large pull"
+        },
+        {
+          "input": "2\n3 1 1 3 7 0.50\n0 1 2\n1.000 1\n2.000 0\n-1.000 1\n3 1 1 3 6 0.50\n0 1 2\n1.000 1\n2.000 0\n-1.000 1\n",
+          "note": "the shift is larger than n, and is a multiple of n in the second case"
+        },
+        {
+          "input": "1\n4 2 3 3 1 1.00\n3 1 2 0\n0.000 1.000 1\n0.000 -1.000 0\n0.000 2.000 0\n0.000 0.500 1\n",
+          "note": "a clue that is always 0 keeps weight 0"
+        },
+        {
+          "input": "1\n4 2 2 5 3 1.00\n0 1 2 3\n1.000 0.500 1\n0.500 1.500 1\n-1.000 2.000 1\n0.000 1.000 1\n",
+          "note": "all plots came up"
+        },
+        {
+          "input": "1\n3 2 3 4 2 1.50\n2 0 1\n1.000 2.000 1\n-1.000 0.500 0\n0.500 -1.000 1\n",
+          "note": "a batch exactly as large as n"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          3,
+          4,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          9,
+          2,
+          5,
+          "short"
+        ],
+        [
+          13,
+          30,
+          8,
+          3,
+          6,
+          "whole"
+        ],
+        [
+          14,
+          30,
+          7,
+          3,
+          5,
+          "single"
+        ],
+        [
+          15,
+          40,
+          12,
+          4,
+          3,
+          "short"
+        ],
+        [
+          16,
+          40,
+          15,
+          2,
+          6,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          4,
+          60,
+          "full"
+        ],
+        [
+          22,
+          4,
+          1000,
+          20,
+          80,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          60,
+          6,
+          5,
+          "short"
+        ],
+        [
+          32,
+          50,
+          40,
+          5,
+          6,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 5 plots, batches of 2 and shift 1. Write down on paper which plots are in each batch of the first two passes.",
+    "One pass is: turn the order round, then walk over it in jumps of `batch`. A slice past the end of an array is simply shorter, so ask the slice for its real length.",
+    "Turn the order by `e * shift` modulo `n`. In a step keep the misses $p_i - y_i$ in one array and use that same array for the base and for all weights; work out the loss only after the last batch of the pass."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n d passes)",
+      "space": "O(d)",
+      "summary": "Walk over the plots one at a time with plain loops, add up the pulls of the current batch and change the weights when the batch is full or the pass ends."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d passes)",
+      "space": "O(n + batch d)",
+      "summary": "Turn the order once for each pass, slice it into batches, and do each batch with one matrix product for the scores and one for the pulls, divided by the real size of the slice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven plots stand in a row in their visiting order and the batch that is being learned from lights up. Below, the loss over all plots moves after every batch. The control changes how many plots are in a batch.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"batch","kind":"choice","label":{"en":"Plots in a batch","hi-Latn":"Ek batch ke plots"},"values":["7","3","1"],"start":1}],"marks":[{"type":"segments","pairs":[[1,0.5,1,0.85]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.6931]],"tone":"main","big":true},{"type":"dots","points":[[1,0.6268]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.6268]],"tone":"main"},{"type":"dots","points":[[2,0.595]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.6268],[2,0.595]],"tone":"main"},{"type":"segments","pairs":[[3,0.5,3,0.85]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,0.5904]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.5904]],"tone":"main"},{"type":"dots","points":[[2,0.5727]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.5904],[2,0.5727]],"tone":"main"},{"type":"dots","points":[[3,0.6699]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.5904],[2,0.5727],[3,0.6699]],"tone":"main"},{"type":"dots","points":[[4,0.5925]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.5904],[2,0.5727],[3,0.6699],[4,0.5925]],"tone":"main"},{"type":"dots","points":[[5,0.5906]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.5904],[2,0.5727],[3,0.6699],[4,0.5925],[5,0.5906]],"tone":"main"},{"type":"dots","points":[[6,0.5754]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.5904],[2,0.5727],[3,0.6699],[4,0.5925],[5,0.5906],[6,0.5754]],"tone":"main"},{"type":"segments","pairs":[[7,0.5,7,0.85]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,0.8054]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054]],"tone":"main"},{"type":"dots","points":[[2,0.5731]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731]],"tone":"main"},{"type":"dots","points":[[3,0.5537]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537]],"tone":"main"},{"type":"dots","points":[[4,0.5636]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636]],"tone":"main"},{"type":"dots","points":[[5,0.5619]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619]],"tone":"main"},{"type":"dots","points":[[6,0.5725]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725]],"tone":"main"},{"type":"dots","points":[[7,0.5946]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725],[7,0.5946]],"tone":"main"},{"type":"dots","points":[[8,0.5945]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725],[7,0.5946],[8,0.5945]],"tone":"main"},{"type":"dots","points":[[9,0.5672]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725],[7,0.5946],[8,0.5945],[9,0.5672]],"tone":"main"},{"type":"dots","points":[[10,0.5894]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725],[7,0.5946],[8,0.5945],[9,0.5672],[10,0.5894]],"tone":"main"},{"type":"dots","points":[[11,0.5773]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725],[7,0.5946],[8,0.5945],[9,0.5672],[10,0.5894],[11,0.5773]],"tone":"main"},{"type":"dots","points":[[12,0.6169]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725],[7,0.5946],[8,0.5945],[9,0.5672],[10,0.5894],[11,0.5773],[12,0.6169]],"tone":"main"},{"type":"dots","points":[[13,0.5609]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725],[7,0.5946],[8,0.5945],[9,0.5672],[10,0.5894],[11,0.5773],[12,0.6169],[13,0.5609]],"tone":"main"},{"type":"dots","points":[[14,0.5581]],"tone":"main","big":true},{"type":"line","points":[[0,0.6931],[1,0.8054],[2,0.5731],[3,0.5537],[4,0.5636],[5,0.5619],[6,0.5725],[7,0.5946],[8,0.5945],[9,0.5672],[10,0.5894],[11,0.5773],[12,0.6169],[13,0.5609],[14,0.5581]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Base and weight are 0, so every chance is 0.5 and the loss is 0.6931. The dashed line is the end of pass 1.","hi-Latn":"Base aur weight 0 hain, isliye har chance 0.5 aur loss 0.6931 hai. Tooti line pass 1 ka ant hai."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,2],"y":[0.5,0.85],"marks":[0,1],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.6931","tone":"main"}]},{"caption":{"en":"Pass 1: a batch of 7. The weight is now 0.271 and the loss over all plots goes from 0.6931 to 0.6268.","hi-Latn":"Pass 1: 7 ka batch. Weight ab 0.271 hai aur saare plots ka loss 0.6931 se 0.6268 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,2],"y":[0.5,0.85],"marks":[0,2,3],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.6268","tone":"good"},{"label":"Weight","value":"0.271","tone":"main"},{"label":"Base","value":"-0.071","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 7. The weight is now 0.458 and the loss over all plots goes from 0.6268 to 0.5950.","hi-Latn":"Pass 2: 7 ka batch. Weight ab 0.458 hai aur saare plots ka loss 0.6268 se 0.5950 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["main","main","main","main","main","main","main"],["main","main","main","main","main","main","main"]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,2],"y":[0.5,0.85],"marks":[0,4,5],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5950","tone":"good"},{"label":"Weight","value":"0.458","tone":"main"},{"label":"Base","value":"-0.120","tone":"second"}]}]},{"frames":[{"caption":{"en":"Base and weight are 0, so every chance is 0.5 and the loss is 0.6931. The dashed line is the end of pass 1.","hi-Latn":"Base aur weight 0 hain, isliye har chance 0.5 aur loss 0.6931 hai. Tooti line pass 1 ka ant hai."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,6],"y":[0.5,0.85],"marks":[6,1],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.6931","tone":"main"}]},{"caption":{"en":"Pass 1: a batch of 3. The weight is now 0.483 and the loss over all plots goes from 0.6931 to 0.5904.","hi-Latn":"Pass 1: 3 ka batch. Weight ab 0.483 hai aur saare plots ka loss 0.6931 se 0.5904 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["main","main","main",null,null,null,null],["main","main","main",null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,6],"y":[0.5,0.85],"marks":[6,7,8],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5904","tone":"good"},{"label":"Weight","value":"0.483","tone":"main"},{"label":"Base","value":"-0.167","tone":"second"}]},{"caption":{"en":"Pass 1: a batch of 3. The weight is now 0.715 and the loss over all plots goes from 0.5904 to 0.5727.","hi-Latn":"Pass 1: 3 ka batch. Weight ab 0.715 hai aur saare plots ka loss 0.5904 se 0.5727 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","main","main","main",null],["mute","mute","mute","main","main","main",null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,6],"y":[0.5,0.85],"marks":[6,9,10],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5727","tone":"good"},{"label":"Weight","value":"0.715","tone":"main"},{"label":"Base","value":"-0.038","tone":"second"}]},{"caption":{"en":"Pass 1: a batch of 1. The weight is now 0.133 and the loss over all plots goes from 0.5727 to 0.6699.","hi-Latn":"Pass 1: 1 ka batch. Weight ab 0.133 hai aur saare plots ka loss 0.5727 se 0.6699 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","main"]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,6],"y":[0.5,0.85],"marks":[6,11,12],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.6699","tone":"bad"},{"label":"Weight","value":"0.133","tone":"main"},{"label":"Base","value":"-0.685","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 3. The weight is now 0.617 and the loss over all plots goes from 0.6699 to 0.5925.","hi-Latn":"Pass 2: 3 ka batch. Weight ab 0.617 hai aur saare plots ka loss 0.6699 se 0.5925 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["main","main","main",null,null,null,null],["main","main","main",null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,6],"y":[0.5,0.85],"marks":[6,13,14],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5925","tone":"good"},{"label":"Weight","value":"0.617","tone":"main"},{"label":"Base","value":"-0.684","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 3. The weight is now 0.487 and the loss over all plots goes from 0.5925 to 0.5906.","hi-Latn":"Pass 2: 3 ka batch. Weight ab 0.487 hai aur saare plots ka loss 0.5925 se 0.5906 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","main","main","main",null],["mute","mute","mute","main","main","main",null]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,6],"y":[0.5,0.85],"marks":[6,15,16],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5906","tone":"good"},{"label":"Weight","value":"0.487","tone":"main"},{"label":"Base","value":"-0.403","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 1. The weight is now 0.813 and the loss over all plots goes from 0.5906 to 0.5754.","hi-Latn":"Pass 2: 1 ka batch. Weight ab 0.813 hai aur saare plots ka loss 0.5906 se 0.5754 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","main"]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,6],"y":[0.5,0.85],"marks":[6,17,18],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5754","tone":"good"},{"label":"Weight","value":"0.813","tone":"main"},{"label":"Base","value":"-0.674","tone":"second"}]}]},{"frames":[{"caption":{"en":"Base and weight are 0, so every chance is 0.5 and the loss is 0.6931. The dashed line is the end of pass 1.","hi-Latn":"Base aur weight 0 hain, isliye har chance 0.5 aur loss 0.6931 hai. Tooti line pass 1 ka ant hai."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,1],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.6931","tone":"main"}]},{"caption":{"en":"Pass 1: a batch of 1. The weight is now -0.150 and the loss over all plots goes from 0.6931 to 0.8054.","hi-Latn":"Pass 1: 1 ka batch. Weight ab -0.150 hai aur saare plots ka loss 0.6931 se 0.8054 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,20,21],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.8054","tone":"bad"},{"label":"Weight","value":"-0.150","tone":"main"},{"label":"Base","value":"0.500","tone":"second"}]},{"caption":{"en":"Pass 1: a batch of 1. The weight is now 0.646 and the loss over all plots goes from 0.8054 to 0.5731.","hi-Latn":"Pass 1: 1 ka batch. Weight ab 0.646 hai aur saare plots ka loss 0.8054 se 0.5731 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["mute","main",null,null,null,null,null],["mute","main",null,null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,22,23],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5731","tone":"good"},{"label":"Weight","value":"0.646","tone":"main"},{"label":"Base","value":"-0.164","tone":"second"}]},{"caption":{"en":"Pass 1: a batch of 1. The weight is now 1.024 and the loss over all plots goes from 0.5731 to 0.5537.","hi-Latn":"Pass 1: 1 ka batch. Weight ab 1.024 hai aur saare plots ka loss 0.5731 se 0.5537 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["mute","mute","main",null,null,null,null],["mute","mute","main",null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,24,25],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5537","tone":"good"},{"label":"Weight","value":"1.024","tone":"main"},{"label":"Base","value":"-0.353","tone":"second"}]},{"caption":{"en":"Pass 1: a batch of 1. The weight is now 1.376 and the loss over all plots goes from 0.5537 to 0.5636.","hi-Latn":"Pass 1: 1 ka batch. Weight ab 1.376 hai aur saare plots ka loss 0.5537 se 0.5636 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","main",null,null,null],["mute","mute","mute","main",null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,26,27],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5636","tone":"bad"},{"label":"Weight","value":"1.376","tone":"main"},{"label":"Base","value":"-0.118","tone":"second"}]},{"caption":{"en":"Pass 1: a batch of 1. The weight is now 1.325 and the loss over all plots goes from 0.5636 to 0.5619.","hi-Latn":"Pass 1: 1 ka batch. Weight ab 1.325 hai aur saare plots ka loss 0.5636 se 0.5619 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","mute","main",null,null],["mute","mute","mute","mute","main",null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,28,29],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5619","tone":"good"},{"label":"Weight","value":"1.325","tone":"main"},{"label":"Base","value":"-0.623","tone":"second"}]},{"caption":{"en":"Pass 1: a batch of 1. The weight is now 1.535 and the loss over all plots goes from 0.5619 to 0.5725.","hi-Latn":"Pass 1: 1 ka batch. Weight ab 1.535 hai aur saare plots ka loss 0.5619 se 0.5725 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","mute","mute","main",null],["mute","mute","mute","mute","mute","main",null]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,30,31],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5725","tone":"bad"},{"label":"Weight","value":"1.535","tone":"main"},{"label":"Base","value":"-0.100","tone":"second"}]},{"caption":{"en":"Pass 1: a batch of 1. The weight is now 0.830 and the loss over all plots goes from 0.5725 to 0.5946.","hi-Latn":"Pass 1: 1 ka batch. Weight ab 0.830 hai aur saare plots ka loss 0.5725 se 0.5946 ho gaya."},"panels":[{"type":"cells","rows":[["P4","P1","P6","P3","P7","P2","P5"],["yes","no","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","main"]],"rowNames":["plot","came up"],"title":{"en":"Pass 1, in visiting order","hi-Latn":"Pass 1, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,32,33],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5946","tone":"bad"},{"label":"Weight","value":"0.830","tone":"main"},{"label":"Base","value":"-0.883","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 1. The weight is now 0.976 and the loss over all plots goes from 0.5946 to 0.5945.","hi-Latn":"Pass 2: 1 ka batch. Weight ab 0.976 hai aur saare plots ka loss 0.5946 se 0.5945 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["main",null,null,null,null,null,null],["main",null,null,null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,34,35],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5945","tone":"good"},{"label":"Weight","value":"0.976","tone":"main"},{"label":"Base","value":"-0.955","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 1. The weight is now 1.539 and the loss over all plots goes from 0.5945 to 0.5672.","hi-Latn":"Pass 2: 1 ka batch. Weight ab 1.539 hai aur saare plots ka loss 0.5945 se 0.5672 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["mute","main",null,null,null,null,null],["mute","main",null,null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,36,37],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5672","tone":"good"},{"label":"Weight","value":"1.539","tone":"main"},{"label":"Base","value":"-0.580","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 1. The weight is now 1.500 and the loss over all plots goes from 0.5672 to 0.5894.","hi-Latn":"Pass 2: 1 ka batch. Weight ab 1.500 hai aur saare plots ka loss 0.5672 se 0.5894 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["mute","mute","main",null,null,null,null],["mute","mute","main",null,null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,38,39],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5894","tone":"bad"},{"label":"Weight","value":"1.500","tone":"main"},{"label":"Base","value":"-0.975","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 1. The weight is now 1.737 and the loss over all plots goes from 0.5894 to 0.5773.","hi-Latn":"Pass 2: 1 ka batch. Weight ab 1.737 hai aur saare plots ka loss 0.5894 se 0.5773 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","main",null,null,null],["mute","mute","mute","main",null,null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,40,41],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5773","tone":"good"},{"label":"Weight","value":"1.737","tone":"main"},{"label":"Base","value":"-0.382","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 1. The weight is now 1.048 and the loss over all plots goes from 0.5773 to 0.6169.","hi-Latn":"Pass 2: 1 ka batch. Weight ab 1.048 hai aur saare plots ka loss 0.5773 se 0.6169 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","mute","main",null,null],["mute","mute","mute","mute","main",null,null]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,42,43],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.6169","tone":"bad"},{"label":"Weight","value":"1.048","tone":"main"},{"label":"Base","value":"-1.147","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 1. The weight is now 0.805 and the loss over all plots goes from 0.6169 to 0.5609.","hi-Latn":"Pass 2: 1 ka batch. Weight ab 0.805 hai aur saare plots ka loss 0.6169 se 0.5609 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","mute","mute","main",null],["mute","mute","mute","mute","mute","main",null]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,44,45],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5609","tone":"good"},{"label":"Weight","value":"0.805","tone":"main"},{"label":"Base","value":"-0.336","tone":"second"}]},{"caption":{"en":"Pass 2: a batch of 1. The weight is now 1.062 and the loss over all plots goes from 0.5609 to 0.5581.","hi-Latn":"Pass 2: 1 ka batch. Weight ab 1.062 hai aur saare plots ka loss 0.5609 se 0.5581 ho gaya."},"panels":[{"type":"cells","rows":[["P6","P3","P7","P2","P5","P4","P1"],["no","yes","no","yes","no","yes","no"]],"tones":[["mute","mute","mute","mute","mute","mute","main"],["mute","mute","mute","mute","mute","mute","main"]],"rowNames":["plot","came up"],"title":{"en":"Pass 2, in visiting order","hi-Latn":"Pass 2, dekhne ke kram mein"}},{"type":"plot","x":[0,14],"y":[0.5,0.85],"marks":[19,46,47],"xLabel":"batches done","yLabel":"loss over all plots"}],"readouts":[{"label":"Loss","value":"0.5581","tone":"good"},{"label":"Weight","value":"1.062","tone":"main"},{"label":"Base","value":"-0.550","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In mini-batch training, what do you divide the pulls of a batch by, and when do the weights change?",
+    "back": "By the number of rows the batch really has, also when the last one is short. All chances of the batch come first; then base and weights change together from the same misses."
+  },
+  "related": [
+    "ml-pass-gradient-wrong-shape",
+    "ml-price-of-a-sure-mistake",
+    "ml-downhill-to-the-price"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek baar mein thode se plots",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `d`, `batch`, `passes`, `shift` aur `rate` wali line se shuru hota hai. Agli line mein `order` ke `n` numbers hain. Phir `n` lines aati hain, har plot ki ek: `d` clues aur `y`.",
+      "output_format": "Har case ke liye do lines: `passes` losses; phir `b` aur `d` weights. Sab numbers 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, batch ≤ 20000`\n- `1 ≤ d ≤ 20`\n- `1 ≤ passes ≤ 100`\n- `0 ≤ shift ≤ 1000000000`\n- `the sum of n · d over all cases ≤ 80000`\n- `the sum of n · d · passes over all cases ≤ 8000000`\n- `all cases together have at most 20000 batches`\n- `0.01 ≤ rate ≤ 2, at most 2 decimals`\n- `-10 ≤ clue ≤ 10, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek plot, ek clue aur ek pass hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "5 plots, 2 ke batches aur shift 1 lo. Kaagaz par likho ki pehle do passes ke har batch mein kaunse plots hain.",
+        "Ek pass ye hai: order ko ghumao, phir us par `batch` ki chhalaang se chalo. Array ke ant se aage jaane wali slice bas chhoti hoti hai, isliye slice se uski asli length poocho.",
+        "Order ko `e * shift` modulo `n` se ghumao. Ek step mein misses $p_i - y_i$ ko ek array mein rakho aur wahi array base aur saare weights ke liye use karo; loss sirf pass ke aakhri batch ke baad nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhe loops se ek ek plot par chalo, chalu batch ke khinchav jodo aur batch bharne ya pass khatam hone par weights badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pass ke liye order ko ek baar ghumao, use batches mein kaato, aur har batch ko scores ke ek matrix product aur khinchav ke ek product se karo, slice ke asli size se bhaag karke."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pass 0 mein rows 2, 0 aur phir 3, 1 aati hain; pass 1 ek jagah aage se shuru hota hai: 0, 3 aur phir 1, 2. Pehle batch mein dono misses -0.5 hain, isliye base 0.5 aur weight 0.5 · (2 + 1) / 2 = 0.75 ho jaata hai."
+            },
+            {
+              "explanation": "Case 1 mein doosre batch mein sirf row 0 hai, aur uske khinchav 1 se bhaag hote hain. Case 2 mein ek hi plot hai: pehle pass ke baad base aur weight dono 2 · 0.5 = 1 hain, isliye score 2 aur loss 0.126928 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat plots apne kram mein ek row mein hain aur jis batch se seekha ja raha hai wo chamakta hai. Neeche saare plots ka loss har batch ke baad hilta hai. Control batch ke plots ki ginti badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Mini-batch training mein batch ke khinchav ko kisse bhaag karte hain, aur weights kab badalte hain?",
+        "back": "Batch mein sach mein jitni rows hain unse, aakhri batch chhota ho tab bhi. Pehle batch ke saare chances, phir base aur weights ek saath unhi misses se badalte hain."
+      }
+    }
+  }
+}

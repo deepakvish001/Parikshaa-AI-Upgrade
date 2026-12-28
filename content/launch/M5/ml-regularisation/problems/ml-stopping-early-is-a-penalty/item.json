@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stopping-early-is-a-penalty",
+  "version": 1,
+  "title": "Stopping early is a penalty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "early-stopping",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "singular-values",
+      "closed-form-of-an-iteration"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea that early stopping of gradient descent acts like a ridge penalty.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d step steps`. Then come `n` lines with the `d` numbers of a row of `X`, and one line with the `n` numbers of `y`.",
+  "output_format": "For every case two lines: the `d` weights; then the number of directions that count and their prices. All but this whole number have 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 200`\n- `the sum of n · d over all cases ≤ 100000`\n- `1 ≤ steps ≤ 1000000000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-100 ≤ every number of y ≤ 100, at most 2 decimals`\n- `0.000001 ≤ step ≤ 1, at most 6 decimals`\n- `step · (the sum of the squares of X) / n ≤ 1, so step · strength ≤ 1 for every direction`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of n · d over all cases is at most 100000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "step",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.000001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If X is all zeros, no direction counts: the weights are 0 and the second line is just 0.",
+    "ties": "Equal strengths have equal prices, so their order does not matter.",
+    "case": "If a direction is learned completely, its price is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-price-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses the rule of thumb 1 / (step · steps) for every direction, which is right only for very weak ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smooth-decay.py"
+      },
+      "expect": "WA",
+      "why": "Treats the training as if it moved without steps, so the missing part is exp(-s·m·T) and not (1 - s·m)^T."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-price-without-the-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes the squared singular value itself as the strength when it works out the price, so the price is n times too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inverts-the-dead-directions.py"
+      },
+      "expect": "WA",
+      "why": "Keeps directions that are 0 but for rounding, so they appear in the list of prices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-short.py"
+      },
+      "expect": "WA",
+      "why": "Counts the start as the first step, so the training stops one step too early."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 0.25 2\n2 0\n0 1\n4 8\n",
+          "expected": "1.500000000 1.875000000\n2 0.666666667 1.633333333\n",
+          "explanation": "The strengths are 4 / 2 = 2 and 1 / 2 = 0.5. Each step leaves 0.5 and 0.875 of the missing part, so after 2 steps 0.25 and 0.765625 are left. The full weights 2 and 8 become 1.5 and 1.875. Ridge learns 0.75 of the first with the price 2 / 0.75 - 2 = 0.666667."
+        },
+        {
+          "input": "1\n2 2 0.25 1\n1 1\n1 1\n3 5\n",
+          "expected": "1.000000000 1.000000000\n1 2.000000000\n",
+          "explanation": "Both columns are the same, so only one direction counts, with strength 2. One step learns half of its part: the weights go from 0 to (1, 1), and the full answer is (2, 2). Ridge learns half when the price equals the strength."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.500000 1\n1.00\n6.00\n",
+          "note": "one number, one step"
+        },
+        {
+          "input": "1\n1 1 0.250000 1\n2.00\n-6.00\n",
+          "note": "one number, learned at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.000001 1000000000\n3.00 0.01\n-3.00 0.02\n10.00 -20.00\n",
+          "note": "a thousand million small steps on a weak clue"
+        },
+        {
+          "input": "1\n2 3 0.003000 1000\n10.00 -10.00 10.00\n-10.00 -10.00 9.00\n100.00 -100.00\n",
+          "note": "the largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1.000000 50\n0.00 0.00 0.00\n0.00 0.00 0.00\n4.00 5.00\n",
+          "note": "X is all zeros"
+        },
+        {
+          "input": "1\n3 3 0.100000 30\n1.00 0.00 2.00\n-2.00 0.00 1.00\n1.50 0.00 -1.00\n5.00 -3.00 6.00\n",
+          "note": "a column of zeros between two others"
+        },
+        {
+          "input": "1\n2 2 0.200000 5\n0.00 2.00\n2.00 0.00\n3.00 -7.00\n",
+          "note": "two directions of the same strength"
+        },
+        {
+          "input": "1\n1 4 0.050000 3000\n1.00 -2.00 3.00 0.50\n7.00\n",
+          "note": "one row, many clues, a long training"
+        },
+        {
+          "input": "1\n3 2 0.300000 5000\n1.00 1.01\n1.00 1.00\n-1.00 -1.01\n2.00 3.00 5.00\n",
+          "note": "very weak direction: a long training has hardly begun there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          4,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          6,
+          40,
+          "wide"
+        ],
+        [
+          13,
+          30,
+          7,
+          4,
+          60,
+          "twin"
+        ],
+        [
+          14,
+          30,
+          7,
+          4,
+          200,
+          "near"
+        ],
+        [
+          15,
+          30,
+          6,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          6,
+          3,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          900,
+          110,
+          1000000000,
+          "tall"
+        ],
+        [
+          22,
+          1,
+          1000,
+          100,
+          250000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          20,
+          1000000000,
+          "near"
+        ],
+        [
+          32,
+          60,
+          20,
+          40,
+          1000000000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one row and one column first. How does the distance to the final weight change in one step, and what is left of it after `steps` steps?",
+    "Along a direction with strength `m` the missing part is multiplied by `1 - s·m` in every step, and no other direction interferes. So the learned share after `T` steps is `1 - (1 - s·m)^T` of the full least squares part.",
+    "Ridge learns the share `m / (m + λ)` of the same part. Set both shares equal and solve for `λ`. Take the directions from the singular values of `X`: `m` is the squared singular value divided by `n`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · n · d + d^3)",
+      "space": "O(n d + d^2)",
+      "summary": "Run every training step on the weights; find the strengths by turning pairs of axes until X^T X is diagonal, and run the same training on one number for each strength."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d · min(n, d))",
+      "space": "O(n d)",
+      "summary": "Split X into its singular directions once. In each one the missing part shrinks by a fixed factor a step, so a power gives the learned share for any number of steps, and the share gives the price."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The share that is learned in each direction, against its strength. The curve of the stopped training moves left as the number of steps grows. A dashed ridge curve is tuned to agree with it in one direction, which you can choose, and red marks show the gaps in the others.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"match","kind":"choice","label":{"en":"Agree at strength","hi-Latn":"Kis strength par milein"},"values":["0.12","0.03","0.008"],"start":1}],"marks":[{"type":"line","points":[[-2.4,0.001592],[-2.246,0.002273],[-2.091,0.003243],[-1.937,0.004628],[-1.782,0.006604],[-1.628,0.009425],[-1.473,0.01345],[-1.319,0.01919],[-1.164,0.02739],[-1.01,0.03909],[-0.8556,0.05578],[-0.7011,0.07961],[-0.5467,0.1136],[-0.3922,0.1621],[-0.2378,0.2314],[-0.08333,0.3302],[0.07111,0.4712],[0.2256,0.6724],[0.38,0.9595]],"tone":"main"},{"type":"line","points":[[-2.4,0.00167],[-2.246,0.002381],[-2.091,0.003395],[-1.937,0.004838],[-1.782,0.00689],[-1.628,0.009803],[-1.473,0.01393],[-1.319,0.01976],[-1.164,0.02797],[-1.01,0.03944],[-0.8556,0.05535],[-0.7011,0.07717],[-0.5467,0.1066],[-0.3922,0.1455],[-0.2378,0.1955],[-0.08333,0.2575],[0.07111,0.3311],[0.2256,0.4139],[0.38,0.502]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,0.8,0.301,0.4566],[-0.301,0.2,-0.301,0.1736],[-0.9208,0.048,-0.9208,0.048],[-1.523,0.012,-1.523,0.01245],[-2.097,0.0032,-2.097,0.00335]],"tone":"bad"},{"type":"dots","points":[[0.301,0.8],[-0.301,0.2],[-0.9208,0.048],[-1.523,0.012],[-2.097,0.0032]],"tone":"main","big":true},{"type":"dots","points":[[-0.9208,0.048]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.00477],[-2.246,0.006802],[-2.091,0.009698],[-1.937,0.01382],[-1.782,0.01968],[-1.628,0.02801],[-1.473,0.03981],[-1.319,0.05648],[-1.164,0.07994],[-1.01,0.1127],[-0.8556,0.1582],[-0.7011,0.2203],[-0.5467,0.3036],[-0.3922,0.4118],[-0.2378,0.5459],[-0.08333,0.6995],[0.07111,0.8521],[0.2256,0.9648],[0.38,0.9999]],"tone":"main"},{"type":"line","points":[[-2.4,0.005248],[-2.246,0.007472],[-2.091,0.01063],[-1.937,0.0151],[-1.782,0.02141],[-1.628,0.03028],[-1.473,0.04266],[-1.319,0.05979],[-1.164,0.08319],[-1.01,0.1146],[-0.8556,0.156],[-0.7011,0.2087],[-0.5467,0.2734],[-0.3922,0.3494],[-0.2378,0.4339],[-0.08333,0.5224],[0.07111,0.6095],[0.2256,0.6902],[0.38,0.7607]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,0.992,0.301,0.726],[-0.301,0.488,-0.301,0.3985],[-0.9208,0.1372,-0.9208,0.1372],[-1.523,0.03557,-1.523,0.03823],[-2.097,0.009569,-2.097,0.01049]],"tone":"bad"},{"type":"dots","points":[[0.301,0.992],[-0.301,0.488],[-0.9208,0.1372],[-1.523,0.03557],[-2.097,0.009569]],"tone":"main","big":true},{"type":"dots","points":[[-0.9208,0.1372]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.01267],[-2.246,0.01804],[-2.091,0.02565],[-1.937,0.03643],[-1.782,0.05163],[-1.628,0.07296],[-1.473,0.1027],[-1.319,0.1436],[-1.164,0.1992],[-1.01,0.2731],[-0.8556,0.3682],[-0.7011,0.485],[-0.5467,0.6189],[-0.3922,0.7571],[-0.2378,0.8782],[-0.08333,0.9595],[0.07111,0.9939],[0.2256,0.9999],[0.38,1]],"tone":"main"},{"type":"line","points":[[-2.4,0.01575],[-2.246,0.02232],[-2.091,0.03155],[-1.937,0.04443],[-1.782,0.06222],[-1.628,0.08649],[-1.473,0.119],[-1.319,0.1616],[-1.164,0.2158],[-1.01,0.282],[-0.8556,0.3591],[-0.7011,0.4444],[-0.5467,0.533],[-0.3922,0.6196],[-0.2378,0.6992],[-0.08333,0.7683],[0.07111,0.8256],[0.2256,0.871],[0.38,0.906]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.8893],[-0.301,0.8322,-0.301,0.6677],[-0.9208,0.3253,-0.9208,0.3253],[-1.523,0.09206,-1.523,0.1076],[-2.097,0.02532,-2.097,0.03114]],"tone":"bad"},{"type":"dots","points":[[0.301,1],[-0.301,0.8322],[-0.9208,0.3253],[-1.523,0.09206],[-2.097,0.02532]],"tone":"main","big":true},{"type":"dots","points":[[-0.9208,0.3253]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.03137],[-2.246,0.04448],[-2.091,0.0629],[-1.937,0.0886],[-1.782,0.1241],[-1.628,0.1725],[-1.473,0.2373],[-1.319,0.3213],[-1.164,0.4262],[-1.01,0.5495],[-0.8556,0.6827],[-0.7011,0.8097],[-0.5467,0.9103],[-0.3922,0.9709],[-0.2378,0.9948],[-0.08333,0.9997],[0.07111,1],[0.2256,1],[0.38,1]],"tone":"main"},{"type":"line","points":[[-2.4,0.05263],[-2.246,0.07346],[-2.091,0.1016],[-1.937,0.139],[-1.782,0.1873],[-1.628,0.2475],[-1.473,0.3194],[-1.319,0.4011],[-1.164,0.4887],[-1.01,0.5769],[-0.8556,0.6606],[-0.7011,0.7353],[-0.5467,0.7985],[-0.3922,0.8498],[-0.2378,0.8898],[-0.08333,0.9201],[0.07111,0.9427],[0.2256,0.9591],[0.38,0.971]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9654],[-0.301,0.9885,-0.301,0.8746],[-0.9208,0.6261,-0.9208,0.6261],[-1.523,0.2145,-1.523,0.2951],[-2.097,0.06209,-2.097,0.1004]],"tone":"bad"},{"type":"dots","points":[[0.301,1],[-0.301,0.9885],[-0.9208,0.6261],[-1.523,0.2145],[-2.097,0.06209]],"tone":"main","big":true},{"type":"dots","points":[[-0.9208,0.6261]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.07659],[-2.246,0.1075],[-2.091,0.1499],[-1.937,0.207],[-1.782,0.282],[-1.628,0.3772],[-1.473,0.4919],[-1.319,0.6206],[-1.164,0.7506],[-1.01,0.8638],[-0.8556,0.9433],[-0.7011,0.9842],[-0.5467,0.9976],[-0.3922,0.9999],[-0.2378,1],[-0.08333,1],[0.07111,1],[0.2256,1],[0.38,1]],"tone":"main"},{"type":"line","points":[[-2.4,0.262],[-2.246,0.3362],[-2.091,0.4196],[-1.937,0.5078],[-1.782,0.5955],[-1.628,0.6775],[-1.473,0.7499],[-1.319,0.8105],[-1.164,0.8593],[-1.01,0.897],[-0.8556,0.9256],[-0.7011,0.9467],[-0.5467,0.962],[-0.3922,0.9731],[-0.2378,0.981],[-0.08333,0.9866],[0.07111,0.9906],[0.2256,0.9934],[0.38,0.9953]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9944],[-0.301,1,-0.301,0.9781],[-0.9208,0.9145,-0.9208,0.9145],[-1.523,0.4532,-1.523,0.7279],[-2.097,0.1481,-2.097,0.4163]],"tone":"bad"},{"type":"dots","points":[[0.301,1],[-0.301,1],[-0.9208,0.9145],[-1.523,0.4532],[-2.097,0.1481]],"tone":"main","big":true},{"type":"dots","points":[[-0.9208,0.9145]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.1741],[-2.246,0.2389],[-2.091,0.3228],[-1.937,0.4269],[-1.782,0.5485],[-1.628,0.679],[-1.473,0.8031],[-1.319,0.9023],[-1.164,0.9643],[-1.01,0.9916],[-0.8556,0.999],[-0.7011,1],[-0.5467,1],[-0.3922,1],[-0.2378,1],[-0.08333,1],[0.07111,1],[0.2256,1],[0.38,1]],"tone":"main"},{"type":"line","points":[[-2.4,0.9237],[-2.246,0.9453],[-2.091,0.961],[-1.937,0.9724],[-1.782,0.9805],[-1.628,0.9862],[-1.473,0.9903],[-1.319,0.9932],[-1.164,0.9952],[-1.01,0.9966],[-0.8556,0.9976],[-0.7011,0.9984],[-0.5467,0.9988],[-0.3922,0.9992],[-0.2378,0.9994],[-0.08333,0.9996],[0.07111,0.9997],[0.2256,0.9998],[0.38,0.9999]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9998],[-0.301,1,-0.301,0.9993],[-0.9208,0.9973,-0.9208,0.9973],[-1.523,0.7651,-1.523,0.9892],[-2.097,0.3193,-2.097,0.9605]],"tone":"bad"},{"type":"dots","points":[[0.301,1],[-0.301,1],[-0.9208,0.9973],[-1.523,0.7651],[-2.097,0.3193]],"tone":"main","big":true},{"type":"dots","points":[[-0.9208,0.9973]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.38],[-2.246,0.4947],[-2.091,0.6226],[-1.937,0.7513],[-1.782,0.863],[-1.628,0.9416],[-1.473,0.9828],[-1.319,0.997],[-1.164,0.9998],[-1.01,1],[-0.8556,1],[-0.7011,1],[-0.5467,1],[-0.3922,1],[-0.2378,1],[-0.08333,1],[0.07111,1],[0.2256,1],[0.38,1]],"tone":"main"},{"type":"line","points":[[-2.4,1],[-2.246,1],[-2.091,1],[-1.937,1],[-1.782,1],[-1.628,1],[-1.473,1],[-1.319,1],[-1.164,1],[-1.01,1],[-0.8556,1],[-0.7011,1],[-0.5467,1],[-0.3922,1],[-0.2378,1],[-0.08333,1],[0.07111,1],[0.2256,1],[0.38,1]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,1],[-0.301,1,-0.301,1],[-0.9208,1,-0.9208,1],[-1.523,0.9733,-1.523,1],[-2.097,0.6177,-2.097,1]],"tone":"bad"},{"type":"dots","points":[[0.301,1],[-0.301,1],[-0.9208,1],[-1.523,0.9733],[-2.097,0.6177]],"tone":"main","big":true},{"type":"dots","points":[[-0.9208,1]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.6723],[-2.246,0.7966],[-2.091,0.8971],[-1.937,0.9611],[-1.782,0.9903],[-1.628,0.9987],[-1.473,0.9999],[-1.319,1],[-1.164,1],[-1.01,1],[-0.8556,1],[-0.7011,1],[-0.5467,1],[-0.3922,1],[-0.2378,1],[-0.08333,1],[0.07111,1],[0.2256,1],[0.38,1]],"tone":"main"},{"type":"segments","pairs":[[0.301,1,0.301,1],[-0.301,1,-0.301,1],[-0.9208,1,-0.9208,1],[-1.523,0.9998,-1.523,1],[-2.097,0.8939,-2.097,1]],"tone":"bad"},{"type":"dots","points":[[0.301,1],[-0.301,1],[-0.9208,1],[-1.523,0.9998],[-2.097,0.8939]],"tone":"main","big":true},{"type":"line","points":[[-2.4,0.001609],[-2.246,0.002295],[-2.091,0.003272],[-1.937,0.004662],[-1.782,0.00664],[-1.628,0.009449],[-1.473,0.01343],[-1.319,0.01906],[-1.164,0.02698],[-1.01,0.03806],[-0.8556,0.05344],[-0.7011,0.07457],[-0.5467,0.1031],[-0.3922,0.141],[-0.2378,0.1897],[-0.08333,0.2505],[0.07111,0.3229],[0.2256,0.405],[0.38,0.4927]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,0.8,0.301,0.4474],[-0.301,0.2,-0.301,0.1684],[-0.9208,0.048,-0.9208,0.04633],[-1.523,0.012,-1.523,0.012],[-2.097,0.0032,-2.097,0.003228]],"tone":"bad"},{"type":"dots","points":[[-1.523,0.012]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.00487],[-2.246,0.006936],[-2.091,0.009869],[-1.937,0.01402],[-1.782,0.01989],[-1.628,0.02815],[-1.473,0.0397],[-1.319,0.05571],[-1.164,0.07765],[-1.01,0.1073],[-0.8556,0.1464],[-0.7011,0.1966],[-0.5467,0.2588],[-0.3922,0.3326],[-0.2378,0.4156],[-0.08333,0.5037],[0.07111,0.5915],[0.2256,0.6739],[0.38,0.7468]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,0.992,0.301,0.7109],[-0.301,0.488,-0.301,0.3807],[-0.9208,0.1372,-0.9208,0.1286],[-1.523,0.03557,-1.523,0.03557],[-2.097,0.009569,-2.097,0.009739]],"tone":"bad"},{"type":"dots","points":[[-1.523,0.03557]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.01328],[-2.246,0.01884],[-2.091,0.02667],[-1.937,0.03763],[-1.782,0.05286],[-1.628,0.07377],[-1.473,0.1021],[-1.319,0.1396],[-1.164,0.188],[-1.01,0.2483],[-0.8556,0.3204],[-0.7011,0.4022],[-0.5467,0.4898],[-0.3922,0.578],[-0.2378,0.6616],[-0.08333,0.7361],[0.07111,0.7992],[0.2256,0.8503],[0.38,0.8902]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.8711],[-0.301,0.8322,-0.301,0.6282],[-0.9208,0.3253,-0.9208,0.2886],[-1.523,0.09206,-1.523,0.09206],[-2.097,0.02532,-2.097,0.02633]],"tone":"bad"},{"type":"dots","points":[[-1.523,0.09206]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.03497],[-2.246,0.04917],[-2.091,0.06873],[-1.937,0.09529],[-1.782,0.1307],[-1.628,0.1766],[-1.473,0.2344],[-1.319,0.304],[-1.164,0.384],[-1.01,0.4708],[-0.8556,0.5594],[-0.7011,0.6443],[-0.5467,0.7211],[-0.3922,0.7868],[-0.2378,0.8404],[-0.08333,0.8825],[0.07111,0.9147],[0.2256,0.9387],[0.38,0.9562]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9479],[-0.301,0.9885,-0.301,0.8199],[-0.9208,0.6261,-0.9208,0.5221],[-1.523,0.2145,-1.523,0.2145],[-2.097,0.06209,-2.097,0.06788]],"tone":"bad"},{"type":"dots","points":[[-1.523,0.2145]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.09908],[-2.246,0.1357],[-2.091,0.183],[-1.937,0.2422],[-1.782,0.3132],[-1.628,0.3943],[-1.473,0.4816],[-1.319,0.57],[-1.164,0.6542],[-1.01,0.7297],[-0.8556,0.7939],[-0.7011,0.8461],[-0.5467,0.887],[-0.3922,0.918],[-0.2378,0.9411],[-0.08333,0.958],[0.07111,0.9702],[0.2256,0.9789],[0.38,0.9851]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9822],[-0.301,1,-0.301,0.9325],[-0.9208,0.9145,-0.9208,0.7682],[-1.523,0.4532,-1.523,0.4532],[-2.097,0.1481,-2.097,0.181]],"tone":"bad"},{"type":"dots","points":[[-1.523,0.4532]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.3018],[-2.246,0.3815],[-2.091,0.4682],[-1.937,0.5568],[-1.782,0.6419],[-1.628,0.719],[-1.473,0.785],[-1.319,0.839],[-1.164,0.8815],[-1.01,0.9139],[-0.8556,0.9381],[-0.7011,0.9558],[-0.5467,0.9686],[-0.3922,0.9778],[-0.2378,0.9843],[-0.08333,0.989],[0.07111,0.9922],[0.2256,0.9946],[0.38,0.9962]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9954],[-0.301,1,-0.301,0.9819],[-0.9208,0.9973,-0.9208,0.9287],[-1.523,0.7651,-1.523,0.7651],[-2.097,0.3193,-2.097,0.4649]],"tone":"bad"},{"type":"dots","points":[[-1.523,0.7651]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.8285],[-2.246,0.8733],[-2.091,0.9077],[-1.937,0.9335],[-1.782,0.9525],[-1.628,0.9662],[-1.473,0.9761],[-1.319,0.9831],[-1.164,0.9881],[-1.01,0.9916],[-0.8556,0.9941],[-0.7011,0.9959],[-0.5467,0.9971],[-0.3922,0.998],[-0.2378,0.9986],[-0.08333,0.999],[0.07111,0.9993],[0.2256,0.9995],[0.38,0.9997]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9996],[-0.301,1,-0.301,0.9984],[-0.9208,1,-0.9208,0.9932],[-1.523,0.9733,-1.523,0.9733],[-2.097,0.6177,-2.097,0.9066]],"tone":"bad"},{"type":"dots","points":[[-1.523,0.9733]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.9984],[-2.246,0.9989],[-2.091,0.9992],[-1.937,0.9994],[-1.782,0.9996],[-1.628,0.9997],[-1.473,0.9998],[-1.319,0.9999],[-1.164,0.9999],[-1.01,0.9999],[-0.8556,1],[-0.7011,1],[-0.5467,1],[-0.3922,1],[-0.2378,1],[-0.08333,1],[0.07111,1],[0.2256,1],[0.38,1]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,1],[-0.301,1,-0.301,1],[-0.9208,1,-0.9208,0.9999],[-1.523,0.9998,-1.523,0.9998],[-2.097,0.8939,-2.097,0.9992]],"tone":"bad"},{"type":"dots","points":[[-1.523,0.9998]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.001595],[-2.246,0.002275],[-2.091,0.003243],[-1.937,0.004621],[-1.782,0.006582],[-1.628,0.009367],[-1.473,0.01331],[-1.319,0.01889],[-1.164,0.02674],[-1.01,0.03774],[-0.8556,0.053],[-0.7011,0.07396],[-0.5467,0.1023],[-0.3922,0.1399],[-0.2378,0.1884],[-0.08333,0.2488],[0.07111,0.321],[0.2256,0.4028],[0.38,0.4905]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,0.8,0.301,0.4452],[-0.301,0.2,-0.301,0.1671],[-0.9208,0.048,-0.9208,0.04594],[-1.523,0.012,-1.523,0.0119],[-2.097,0.0032,-2.097,0.0032]],"tone":"bad"},{"type":"dots","points":[[-2.097,0.0032]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.004785],[-2.246,0.006815],[-2.091,0.009697],[-1.937,0.01378],[-1.782,0.01955],[-1.628,0.02767],[-1.473,0.03903],[-1.319,0.05478],[-1.164,0.07639],[-1.01,0.1056],[-0.8556,0.1441],[-0.7011,0.1938],[-0.5467,0.2554],[-0.3922,0.3286],[-0.2378,0.4113],[-0.08333,0.4992],[0.07111,0.5872],[0.2256,0.67],[0.38,0.7434]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,0.992,0.301,0.7072],[-0.301,0.488,-0.301,0.3765],[-0.9208,0.1372,-0.9208,0.1266],[-1.523,0.03557,-1.523,0.03496],[-2.097,0.009569,-2.097,0.009569]],"tone":"bad"},{"type":"dots","points":[[-2.097,0.009569]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.01276],[-2.246,0.01811],[-2.091,0.02565],[-1.937,0.0362],[-1.782,0.05088],[-1.628,0.07106],[-1.473,0.09842],[-1.319,0.1348],[-1.164,0.1819],[-1.01,0.2409],[-0.8556,0.3117],[-0.7011,0.3925],[-0.5467,0.4797],[-0.3922,0.5682],[-0.2378,0.6525],[-0.08333,0.7282],[0.07111,0.7927],[0.2256,0.8451],[0.38,0.8862]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.8665],[-0.301,0.8322,-0.301,0.6188],[-0.9208,0.3253,-0.9208,0.2804],[-1.523,0.09206,-1.523,0.08875],[-2.097,0.02532,-2.097,0.02532]],"tone":"bad"},{"type":"dots","points":[[-2.097,0.02532]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.03189],[-2.246,0.0449],[-2.091,0.06287],[-1.937,0.08738],[-1.782,0.1202],[-1.628,0.1632],[-1.473,0.2177],[-1.319,0.2842],[-1.164,0.3617],[-1.01,0.4471],[-0.8556,0.5358],[-0.7011,0.6222],[-0.5467,0.7015],[-0.3922,0.7703],[-0.2378,0.8272],[-0.08333,0.8723],[0.07111,0.907],[0.2256,0.9329],[0.38,0.952]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.943],[-0.301,0.9885,-0.301,0.8054],[-0.9208,0.6261,-0.9208,0.4983],[-1.523,0.2145,-1.523,0.1989],[-2.097,0.06209,-2.097,0.06209]],"tone":"bad"},{"type":"dots","points":[[-2.097,0.06209]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.07961],[-2.246,0.1099],[-2.091,0.1498],[-1.937,0.2009],[-1.782,0.264],[-1.628,0.3386],[-1.473,0.4222],[-1.319,0.5104],[-1.164,0.598],[-1.01,0.6798],[-0.8556,0.7519],[-0.7011,0.8122],[-0.5467,0.8605],[-0.3922,0.898],[-0.2378,0.9263],[-0.08333,0.9472],[0.07111,0.9624],[0.2256,0.9733],[0.38,0.9812]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9775],[-0.301,1,-0.301,0.9157],[-0.9208,0.9145,-0.9208,0.7228],[-1.523,0.4532,-1.523,0.3946],[-2.097,0.1481,-2.097,0.1481]],"tone":"bad"},{"type":"dots","points":[[-2.097,0.1481]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.1892],[-2.246,0.2499],[-2.091,0.3222],[-1.937,0.4042],[-1.782,0.4919],[-1.628,0.5801],[-1.473,0.6635],[-1.319,0.7378],[-1.164,0.8006],[-1.01,0.8514],[-0.8556,0.891],[-0.7011,0.9211],[-0.5467,0.9433],[-0.3922,0.9596],[-0.2378,0.9714],[-0.08333,0.9798],[0.07111,0.9857],[0.2256,0.99],[0.38,0.9929]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9915],[-0.301,1,-0.301,0.967],[-0.9208,0.9973,-0.9208,0.8756],[-1.523,0.7651,-1.523,0.6375],[-2.097,0.3193,-2.097,0.3193]],"tone":"bad"},{"type":"dots","points":[[-2.097,0.3193]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.4457],[-2.246,0.5343],[-2.091,0.6208],[-1.937,0.7003],[-1.782,0.7693],[-1.628,0.8264],[-1.473,0.8716],[-1.319,0.9065],[-1.164,0.9326],[-1.01,0.9518],[-0.8556,0.9657],[-0.7011,0.9757],[-0.5467,0.9829],[-0.3922,0.9879],[-0.2378,0.9915],[-0.08333,0.994],[0.07111,0.9958],[0.2256,0.9971],[0.38,0.9979]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9975],[-0.301,1,-0.301,0.9902],[-0.9208,1,-0.9208,0.9604],[-1.523,0.9733,-1.523,0.8583],[-2.097,0.6177,-2.097,0.6177]],"tone":"bad"},{"type":"dots","points":[[-2.097,0.6177]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2.4,0.8075],[-2.246,0.8568],[-2.091,0.8952],[-1.937,0.9242],[-1.782,0.9456],[-1.628,0.9613],[-1.473,0.9725],[-1.319,0.9806],[-1.164,0.9863],[-1.01,0.9904],[-0.8556,0.9932],[-0.7011,0.9953],[-0.5467,0.9967],[-0.3922,0.9977],[-0.2378,0.9984],[-0.08333,0.9989],[0.07111,0.9992],[0.2256,0.9994],[0.38,0.9996]],"tone":"second","dashed":true},{"type":"segments","pairs":[[0.301,1,0.301,0.9995],[-0.301,1,-0.301,0.9981],[-0.9208,1,-0.9208,0.9922],[-1.523,0.9998,-1.523,0.9693],[-2.097,0.8939,-2.097,0.8939]],"tone":"bad"},{"type":"dots","points":[[-2.097,0.8939]],"tone":"good","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 1: the direction of strength 0.12 has learned 4.8%. Ridge agrees there with the price 2.38. Largest gap elsewhere: 34.3 points.","hi-Latn":"Step 1: strength 0.12 wali direction 4.8% seekh chuki hai. Ridge wahan price 2.38 par milti hai. Baaki mein sabse bada gap: 34.3 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[0,1,2,3,4],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"1","tone":"main"},{"label":"Learned","value":"4.8%","tone":"good"},{"label":"Ridge price","value":"2.38","tone":"second"},{"label":"Largest gap","value":"34.3","tone":"bad"}]},{"caption":{"en":"Step 3: the direction of strength 0.12 has learned 13.7%. Ridge agrees there with the price 0.755. Largest gap elsewhere: 26.6 points.","hi-Latn":"Step 3: strength 0.12 wali direction 13.7% seekh chuki hai. Ridge wahan price 0.755 par milti hai. Baaki mein sabse bada gap: 26.6 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[5,6,7,8,9],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"3","tone":"main"},{"label":"Learned","value":"13.7%","tone":"good"},{"label":"Ridge price","value":"0.755","tone":"second"},{"label":"Largest gap","value":"26.6","tone":"bad"}]},{"caption":{"en":"Step 8: the direction of strength 0.12 has learned 32.5%. Ridge agrees there with the price 0.249. Largest gap elsewhere: 16.5 points.","hi-Latn":"Step 8: strength 0.12 wali direction 32.5% seekh chuki hai. Ridge wahan price 0.249 par milti hai. Baaki mein sabse bada gap: 16.5 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[10,11,12,13,14],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"8","tone":"main"},{"label":"Learned","value":"32.5%","tone":"good"},{"label":"Ridge price","value":"0.249","tone":"second"},{"label":"Largest gap","value":"16.5","tone":"bad"}]},{"caption":{"en":"Step 20: the direction of strength 0.12 has learned 62.6%. Ridge agrees there with the price 0.0717. Largest gap elsewhere: 11.4 points.","hi-Latn":"Step 20: strength 0.12 wali direction 62.6% seekh chuki hai. Ridge wahan price 0.0717 par milti hai. Baaki mein sabse bada gap: 11.4 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[15,16,17,18,19],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"20","tone":"main"},{"label":"Learned","value":"62.6%","tone":"good"},{"label":"Ridge price","value":"0.0717","tone":"second"},{"label":"Largest gap","value":"11.4","tone":"bad"}]},{"caption":{"en":"Step 50: the direction of strength 0.12 has learned 91.5%. Ridge agrees there with the price 0.0112. Largest gap elsewhere: 27.5 points.","hi-Latn":"Step 50: strength 0.12 wali direction 91.5% seekh chuki hai. Ridge wahan price 0.0112 par milti hai. Baaki mein sabse bada gap: 27.5 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[20,21,22,23,24],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"50","tone":"main"},{"label":"Learned","value":"91.5%","tone":"good"},{"label":"Ridge price","value":"0.0112","tone":"second"},{"label":"Largest gap","value":"27.5","tone":"bad"}]},{"caption":{"en":"Step 120: the direction of strength 0.12 has learned 99.7%. Ridge agrees there with the price 0.000329. Largest gap elsewhere: 64.1 points.","hi-Latn":"Step 120: strength 0.12 wali direction 99.7% seekh chuki hai. Ridge wahan price 0.000329 par milti hai. Baaki mein sabse bada gap: 64.1 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[25,26,27,28,29],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"120","tone":"main"},{"label":"Learned","value":"99.7%","tone":"good"},{"label":"Ridge price","value":"0.000329","tone":"second"},{"label":"Largest gap","value":"64.1","tone":"bad"}]},{"caption":{"en":"Step 300: the direction of strength 0.12 has learned 100.0%. Ridge agrees there with the price 0.000000. Largest gap elsewhere: 38.2 points.","hi-Latn":"Step 300: strength 0.12 wali direction 100.0% seekh chuki hai. Ridge wahan price 0.000000 par milti hai. Baaki mein sabse bada gap: 38.2 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[30,31,32,33,34],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"300","tone":"main"},{"label":"Learned","value":"100.0%","tone":"good"},{"label":"Ridge price","value":"0.000000","tone":"second"},{"label":"Largest gap","value":"38.2","tone":"bad"}]},{"caption":{"en":"Step 700: the direction of strength 0.12 has learned 100.0%. Ridge agrees there with the price 0.000000. Largest gap elsewhere: 10.6 points.","hi-Latn":"Step 700: strength 0.12 wali direction 100.0% seekh chuki hai. Ridge wahan price 0.000000 par milti hai. Baaki mein sabse bada gap: 10.6 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[35,31,36,37,34],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"700","tone":"main"},{"label":"Learned","value":"100.0%","tone":"good"},{"label":"Ridge price","value":"0.000000","tone":"second"},{"label":"Largest gap","value":"10.6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1: the direction of strength 0.03 has learned 1.2%. Ridge agrees there with the price 2.47. Largest gap elsewhere: 35.3 points.","hi-Latn":"Step 1: strength 0.03 wali direction 1.2% seekh chuki hai. Ridge wahan price 2.47 par milti hai. Baaki mein sabse bada gap: 35.3 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[0,38,39,3,40],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"1","tone":"main"},{"label":"Learned","value":"1.2%","tone":"good"},{"label":"Ridge price","value":"2.47","tone":"second"},{"label":"Largest gap","value":"35.3","tone":"bad"}]},{"caption":{"en":"Step 3: the direction of strength 0.03 has learned 3.6%. Ridge agrees there with the price 0.813. Largest gap elsewhere: 28.1 points.","hi-Latn":"Step 3: strength 0.03 wali direction 3.6% seekh chuki hai. Ridge wahan price 0.813 par milti hai. Baaki mein sabse bada gap: 28.1 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[5,41,42,8,43],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"3","tone":"main"},{"label":"Learned","value":"3.6%","tone":"good"},{"label":"Ridge price","value":"0.813","tone":"second"},{"label":"Largest gap","value":"28.1","tone":"bad"}]},{"caption":{"en":"Step 8: the direction of strength 0.03 has learned 9.2%. Ridge agrees there with the price 0.296. Largest gap elsewhere: 20.4 points.","hi-Latn":"Step 8: strength 0.03 wali direction 9.2% seekh chuki hai. Ridge wahan price 0.296 par milti hai. Baaki mein sabse bada gap: 20.4 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[10,44,45,13,46],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"8","tone":"main"},{"label":"Learned","value":"9.2%","tone":"good"},{"label":"Ridge price","value":"0.296","tone":"second"},{"label":"Largest gap","value":"20.4","tone":"bad"}]},{"caption":{"en":"Step 20: the direction of strength 0.03 has learned 21.5%. Ridge agrees there with the price 0.11. Largest gap elsewhere: 16.9 points.","hi-Latn":"Step 20: strength 0.03 wali direction 21.5% seekh chuki hai. Ridge wahan price 0.11 par milti hai. Baaki mein sabse bada gap: 16.9 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[15,47,48,18,49],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"20","tone":"main"},{"label":"Learned","value":"21.5%","tone":"good"},{"label":"Ridge price","value":"0.11","tone":"second"},{"label":"Largest gap","value":"16.9","tone":"bad"}]},{"caption":{"en":"Step 50: the direction of strength 0.03 has learned 45.3%. Ridge agrees there with the price 0.0362. Largest gap elsewhere: 14.6 points.","hi-Latn":"Step 50: strength 0.03 wali direction 45.3% seekh chuki hai. Ridge wahan price 0.0362 par milti hai. Baaki mein sabse bada gap: 14.6 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[20,50,51,23,52],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"50","tone":"main"},{"label":"Learned","value":"45.3%","tone":"good"},{"label":"Ridge price","value":"0.0362","tone":"second"},{"label":"Largest gap","value":"14.6","tone":"bad"}]},{"caption":{"en":"Step 120: the direction of strength 0.03 has learned 76.5%. Ridge agrees there with the price 0.00921. Largest gap elsewhere: 14.6 points.","hi-Latn":"Step 120: strength 0.03 wali direction 76.5% seekh chuki hai. Ridge wahan price 0.00921 par milti hai. Baaki mein sabse bada gap: 14.6 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[25,53,54,28,55],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"120","tone":"main"},{"label":"Learned","value":"76.5%","tone":"good"},{"label":"Ridge price","value":"0.00921","tone":"second"},{"label":"Largest gap","value":"14.6","tone":"bad"}]},{"caption":{"en":"Step 300: the direction of strength 0.03 has learned 97.3%. Ridge agrees there with the price 0.000824. Largest gap elsewhere: 28.9 points.","hi-Latn":"Step 300: strength 0.03 wali direction 97.3% seekh chuki hai. Ridge wahan price 0.000824 par milti hai. Baaki mein sabse bada gap: 28.9 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[30,56,57,33,58],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"300","tone":"main"},{"label":"Learned","value":"97.3%","tone":"good"},{"label":"Ridge price","value":"0.000824","tone":"second"},{"label":"Largest gap","value":"28.9","tone":"bad"}]},{"caption":{"en":"Step 700: the direction of strength 0.03 has learned 100.0%. Ridge agrees there with the price 6.41e-06. Largest gap elsewhere: 10.5 points.","hi-Latn":"Step 700: strength 0.03 wali direction 100.0% seekh chuki hai. Ridge wahan price 6.41e-06 par milti hai. Baaki mein sabse bada gap: 10.5 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[35,59,60,37,61],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"700","tone":"main"},{"label":"Learned","value":"100.0%","tone":"good"},{"label":"Ridge price","value":"6.41e-06","tone":"second"},{"label":"Largest gap","value":"10.5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 1: the direction of strength 0.008 has learned 0.3%. Ridge agrees there with the price 2.49. Largest gap elsewhere: 35.5 points.","hi-Latn":"Step 1: strength 0.008 wali direction 0.3% seekh chuki hai. Ridge wahan price 2.49 par milti hai. Baaki mein sabse bada gap: 35.5 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[0,62,63,3,64],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"1","tone":"main"},{"label":"Learned","value":"0.3%","tone":"good"},{"label":"Ridge price","value":"2.49","tone":"second"},{"label":"Largest gap","value":"35.5","tone":"bad"}]},{"caption":{"en":"Step 3: the direction of strength 0.008 has learned 1.0%. Ridge agrees there with the price 0.828. Largest gap elsewhere: 28.5 points.","hi-Latn":"Step 3: strength 0.008 wali direction 1.0% seekh chuki hai. Ridge wahan price 0.828 par milti hai. Baaki mein sabse bada gap: 28.5 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[5,65,66,8,67],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"3","tone":"main"},{"label":"Learned","value":"1.0%","tone":"good"},{"label":"Ridge price","value":"0.828","tone":"second"},{"label":"Largest gap","value":"28.5","tone":"bad"}]},{"caption":{"en":"Step 8: the direction of strength 0.008 has learned 2.5%. Ridge agrees there with the price 0.308. Largest gap elsewhere: 21.3 points.","hi-Latn":"Step 8: strength 0.008 wali direction 2.5% seekh chuki hai. Ridge wahan price 0.308 par milti hai. Baaki mein sabse bada gap: 21.3 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[10,68,69,13,70],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"8","tone":"main"},{"label":"Learned","value":"2.5%","tone":"good"},{"label":"Ridge price","value":"0.308","tone":"second"},{"label":"Largest gap","value":"21.3","tone":"bad"}]},{"caption":{"en":"Step 20: the direction of strength 0.008 has learned 6.2%. Ridge agrees there with the price 0.121. Largest gap elsewhere: 18.3 points.","hi-Latn":"Step 20: strength 0.008 wali direction 6.2% seekh chuki hai. Ridge wahan price 0.121 par milti hai. Baaki mein sabse bada gap: 18.3 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[15,71,72,18,73],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"20","tone":"main"},{"label":"Learned","value":"6.2%","tone":"good"},{"label":"Ridge price","value":"0.121","tone":"second"},{"label":"Largest gap","value":"18.3","tone":"bad"}]},{"caption":{"en":"Step 50: the direction of strength 0.008 has learned 14.8%. Ridge agrees there with the price 0.046. Largest gap elsewhere: 19.2 points.","hi-Latn":"Step 50: strength 0.008 wali direction 14.8% seekh chuki hai. Ridge wahan price 0.046 par milti hai. Baaki mein sabse bada gap: 19.2 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[20,74,75,23,76],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"50","tone":"main"},{"label":"Learned","value":"14.8%","tone":"good"},{"label":"Ridge price","value":"0.046","tone":"second"},{"label":"Largest gap","value":"19.2","tone":"bad"}]},{"caption":{"en":"Step 120: the direction of strength 0.008 has learned 31.9%. Ridge agrees there with the price 0.0171. Largest gap elsewhere: 12.8 points.","hi-Latn":"Step 120: strength 0.008 wali direction 31.9% seekh chuki hai. Ridge wahan price 0.0171 par milti hai. Baaki mein sabse bada gap: 12.8 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[25,77,78,28,79],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"120","tone":"main"},{"label":"Learned","value":"31.9%","tone":"good"},{"label":"Ridge price","value":"0.0171","tone":"second"},{"label":"Largest gap","value":"12.8","tone":"bad"}]},{"caption":{"en":"Step 300: the direction of strength 0.008 has learned 61.8%. Ridge agrees there with the price 0.00495. Largest gap elsewhere: 11.5 points.","hi-Latn":"Step 300: strength 0.008 wali direction 61.8% seekh chuki hai. Ridge wahan price 0.00495 par milti hai. Baaki mein sabse bada gap: 11.5 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[30,80,81,33,82],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"300","tone":"main"},{"label":"Learned","value":"61.8%","tone":"good"},{"label":"Ridge price","value":"0.00495","tone":"second"},{"label":"Largest gap","value":"11.5","tone":"bad"}]},{"caption":{"en":"Step 700: the direction of strength 0.008 has learned 89.4%. Ridge agrees there with the price 0.000949. Largest gap elsewhere: 3.0 points.","hi-Latn":"Step 700: strength 0.008 wali direction 89.4% seekh chuki hai. Ridge wahan price 0.000949 par milti hai. Baaki mein sabse bada gap: 3.0 points."},"panels":[{"type":"plot","x":[-2.4,0.4],"y":[0,1.05],"marks":[35,83,84,37,85],"xLabel":"log10 of the strength","yLabel":"learned share"}],"readouts":[{"label":"Step","value":"700","tone":"main"},{"label":"Learned","value":"89.4%","tone":"good"},{"label":"Ridge price","value":"0.000949","tone":"second"},{"label":"Largest gap","value":"3.0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which ridge price does T steps of gradient descent with step s match, in a direction of strength μ?",
+    "back": "Learned share f = 1 − (1 − sμ)^T, ridge share μ / (μ + λ). Equal shares give λ = μ(1 − f) / f. For weak directions this is about 1 / (sT)."
+  },
+  "related": [
+    "ml-weak-directions-shrink-more",
+    "ml-two-penalties-lose-the-zeros"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jaldi rukna bhi ek penalty hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d step steps` se shuru hota hai. Phir `n` lines mein `X` ki ek ek row ke `d` numbers, aur ek line mein `y` ke `n` numbers.",
+      "output_format": "Har case ke liye do lines: `d` weights; phir ginti wali directions ki sankhya aur unki prices. Is whole number ke siva sab 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d ≤ 200`\n- `the sum of n · d over all cases ≤ 100000`\n- `1 ≤ steps ≤ 1000000000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-100 ≤ every number of y ≤ 100, at most 2 decimals`\n- `0.000001 ≤ step ≤ 1, at most 6 decimals`\n- `step · (the sum of the squares of X) / n ≤ 1, so step · strength ≤ 1 for every direction`",
+      "statement_rules": {
+        "output_when_empty": "Agar X poora zero hai, to koi direction ginti mein nahi: weights 0 hain aur doosri line mein sirf 0 hai.",
+        "ties": "Barabar strength ki price bhi barabar hoti hai, isliye unka kram maayne nahi rakhta.",
+        "case": "Agar direction poori seekh li gayi hai, to uski price 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek row aur ek column lo. Ek step mein aakhri weight se doori kaise badalti hai, aur `steps` steps ke baad uska kitna bachta hai?",
+        "Strength `m` wali direction par bacha hua hissa har step mein `1 - s·m` se multiply hota hai, aur koi doosri direction beech mein nahi aati. Isliye `T` steps ke baad poore least squares hisse ka `1 - (1 - s·m)^T` share seekha gaya hai.",
+        "Ridge usi hisse ka `m / (m + λ)` share seekhti hai. Dono shares barabar rakho aur `λ` nikalo. Directions `X` ki singular values se lo: `m` squared singular value by `n` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har training step sach mein chalao; X^T X ko diagonal hone tak do do axes ghumakar strengths nikalo, aur har strength ke liye wahi training ek number par chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "X ko ek baar uski singular directions mein todo. Har ek mein bacha hua hissa har step ek tay factor se ghatta hai, isliye ek power kisi bhi steps ka seekha hua share deti hai, aur share se price milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Strengths 4 / 2 = 2 aur 1 / 2 = 0.5 hain. Har step bache hue hisse ka 0.5 aur 0.875 chhodta hai, isliye 2 steps ke baad 0.25 aur 0.765625 bachta hai. Poore weights 2 aur 8 se 1.5 aur 1.875 bante hain. Ridge pehle ka 0.75 price 2 / 0.75 - 2 = 0.666667 par seekhti hai."
+            },
+            {
+              "explanation": "Dono columns ek jaise hain, isliye sirf ek direction ginti mein hai, strength 2 ke saath. Ek step uska aadha hissa seekhta hai: weights 0 se (1, 1) par jaate hain, aur poora jawab (2, 2) hai. Ridge aadha tab seekhti hai jab price strength ke barabar ho."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Har direction mein kitna share seekha gaya, uski strength ke saamne. Steps badhne par ruki hui training ka curve baayein khisakta hai. Dashed ridge curve ek direction mein usse milaya gaya hai, jise tum chun sakte ho, aur red nishaan baaki directions ke gaps dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Step s wale gradient descent ke T steps, strength μ ki direction mein, kis ridge price ke barabar hain?",
+        "back": "Seekha hua share f = 1 − (1 − sμ)^T, ridge ka share μ / (μ + λ). Barabar rakhne par λ = μ(1 − f) / f. Weak directions mein ye lagbhag 1 / (sT) hai."
+      }
+    }
+  }
+}
