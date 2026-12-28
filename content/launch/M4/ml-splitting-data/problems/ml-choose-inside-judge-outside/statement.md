@@ -18,6 +18,6 @@ The honest score is the sum of step 3 over all piles, divided by `n`.
 
 **Choice rule.** Let $E$ be the smallest error among the brakes. Of all brakes with an error of at most $E + 0.000001$, pick the **largest brake**.
 
-**Write `honest_choice(x, y, fold, k, brakes)`.** All arrays are 1-D integer arrays. Return four things: the 1-D array of the picked brakes for piles `0` to `k - 1`, the honest score, the brake of the easy way, and the easy score. Do not change the inputs.
+**Write `honest_choice(x, y, fold, k, brakes)`.** All arrays are 1-D integer arrays. Return four things: the 1-D array of the picked brakes for piles `0` to `k - 1`, the honest score, the brake of the easy way, and the easy score. Do not change the inputs. One case can have 40,000 days, 50 piles and 100 brakes.
 
 The program around your function reads the cases and prints the results.

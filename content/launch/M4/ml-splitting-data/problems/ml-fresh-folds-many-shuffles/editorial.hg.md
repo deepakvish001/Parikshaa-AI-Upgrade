@@ -36,7 +36,7 @@ Rows 0, 1, 2 sab booth 1 ki hain, values 4, 6, 14, aur shuffle 2 0 1 hai, `k` 2.
 
 ### Brute force
 
-Har row ke liye baaki piles ki saari rows dekho. 4000 rows aur 20 shuffles par ye 320 million baar dekhna hai.
+Har row ke liye baaki piles ki saari rows dekho. 4000 rows aur 40 shuffles par ye 640 million baar dekhna hai.
 
 ### Optimal
 

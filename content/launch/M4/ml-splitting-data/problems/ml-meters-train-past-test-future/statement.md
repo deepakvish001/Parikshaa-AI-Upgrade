@@ -12,6 +12,6 @@ and there is a round for every $s_r$ that is not after the last day found in `da
 
 The **drift** of a round is the average use of its test rows minus the average use of its train rows. If a round has no test rows or no train rows, its drift is `0`.
 
-**Write `future_rounds(day, use, first, window, gap, horizon)`.** `day` and `use` are 1-D integer arrays. Return three 1-D arrays with one value per round, rounds in order: the number of train rows, the number of test rows and the drift. Do not change the inputs.
+**Write `future_rounds(day, use, first, window, gap, horizon)`.** `day` and `use` are 1-D integer arrays. Return three 1-D arrays with one value per round, rounds in order: the number of train rows, the number of test rows and the drift. Do not change the inputs. One case can have 40,000 rows and 20,000 rounds.
 
 The program around your function reads the cases and prints the results.

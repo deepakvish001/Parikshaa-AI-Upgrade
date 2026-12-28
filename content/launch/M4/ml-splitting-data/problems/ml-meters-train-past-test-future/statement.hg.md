@@ -12,6 +12,6 @@ aur har us $s_r$ ke liye ek round hai jo `day` ke aakhri din ke baad nahi hai. R
 
 Round ka **drift** uski test rows ka average use minus train rows ka average use hai. Agar round mein koi test row nahi ya koi train row nahi, to drift `0` hai.
 
-**`future_rounds(day, use, first, window, gap, horizon)` likho.** `day` aur `use` 1-D integer arrays hain. Teen 1-D arrays return karo, har round ki ek value, rounds ke kram mein: train rows ki ginti, test rows ki ginti aur drift. Inputs ko mat badalna.
+**`future_rounds(day, use, first, window, gap, horizon)` likho.** `day` aur `use` 1-D integer arrays hain. Teen 1-D arrays return karo, har round ki ek value, rounds ke kram mein: train rows ki ginti, test rows ki ginti aur drift. Inputs ko mat badalna. Ek case mein 40,000 rows aur 20,000 rounds ho sakte hain.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.

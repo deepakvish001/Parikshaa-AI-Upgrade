@@ -8,6 +8,6 @@ Office ne baantne ka ye tareeka tay kiya hai, taaki sabko wahi piles milein:
 
 Piles ke number 0 se `k - 1` tak hain aur shuru mein sab khaali hain.
 
-**`deal_houses(house, late, k)` likho.** `house` aur `late` lambai `n` ke 1-D integer arrays hain. Teen 1-D integer arrays return karo: rows ke kram mein har row ki pile, har pile ki rows ki ginti, aur har pile ki late rows ki ginti. Inputs ko mat badalna.
+**`deal_houses(house, late, k)` likho.** `house` aur `late` lambai `n` ke 1-D integer arrays hain. Teen 1-D integer arrays return karo: rows ke kram mein har row ki pile, har pile ki rows ki ginti, aur har pile ki late rows ki ginti. Inputs ko mat badalna. Ek case mein 50,000 ghar aur 2,000 piles ho sakti hain.
 
 Function ke aas paas ka program cases padhta hai aur result print karta hai.
