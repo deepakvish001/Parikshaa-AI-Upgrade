@@ -51,7 +51,7 @@ export interface ShimSetup {
  * console says, answers a check's questions through the probe, and stops a loop that never ends. It protects nothing:
  * the sandbox, the frame's own policy and Studio's checks on each message do that, whatever this page does to it.
  */
-export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProbeAnswer, blobs: Readonly<Record<string, string>>): void {
+export function previewShim(setup: ShimSetup, probe: ((op: WebProbeOp) => WebProbeAnswer) | null, blobs: Readonly<Record<string, string>>): void {
   const studio = window.parent;
   const post = studio.postMessage.bind(studio);
   const later = window.setTimeout.bind(window);
@@ -302,7 +302,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     if (event.source !== studio || typeof ask !== "object" || ask === null || ask.p !== setup.id) return;
     event.stopImmediatePropagation();
     if (ask.kind === "ping") tell({ kind: "pong", n: ask.n });
-    if (ask.kind === "ask" && ask.op !== undefined) {
+    if (ask.kind === "ask" && ask.op !== undefined && probe !== null) {
       const answer = probe(ask.op);
       // A picture's or a sheet's address as the file says it, not as this frame loads it.
       const say = () => tell({ kind: "answer", n: ask.n, answer: JSON.parse(JSON.stringify(answer), (_k, v: unknown) => (typeof v === "string" ? readable(v) : v)) });

@@ -3,7 +3,7 @@ import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Panes, PHONE_QUERY, useMedia, usePanes } from "@parikshaa/brand/kit";
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";
-import { decodeWebFiles, encodeWebFiles, readWebCheck, startFiles, WEB_LIMITS, webFilesProblems, webSetupOf, type WebFiles, type WebSetup } from "@parikshaa/core/web";
+import { decodeWebFiles, encodeWebFiles, startFiles, WEB_LIMITS, webFilesProblems, webSetupOf, type WebFiles, type WebSetup } from "@parikshaa/core/web";
 import { ApiError } from "../../api.ts";
 import { PlainCode } from "../../components/PlainCode.tsx";
 import type { CodeEditor as TheEditor } from "../../components/CodeEditor.tsx";
@@ -23,8 +23,8 @@ import { FileList, KindMark } from "./FileList.tsx";
 import { Close, Files, Page, Play, RotateCcw, Send } from "./glyphs.tsx";
 import { languageOf, modeOf } from "./modes.ts";
 import { Preview } from "./Preview.tsx";
-import { BuildProblems, ConsoleLines, RunResults, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
-import { runChecks, type CheckResult } from "./run.ts";
+import { BuildProblems, ConsoleLines, RunResults, shownCheck, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
+import type { CheckResult } from "./run.ts";
 import { SW } from "./words.ts";
 import "./studio.css";
 
@@ -34,6 +34,9 @@ import "./studio.css";
  * ours; Run does the visible checks there at once, and Submit sends the files to the judge, whose word alone counts.
  */
 const CodeEditor = lazy(() => import("../../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })), (props: Parameters<typeof TheEditor>[0]) => <PlainCode {...props} className="lw-plain" />);
+
+/** Run itself, with the checks' engine: fetched once the page stands, so it is there without a network too. */
+const runChunk = () => import("./run.ts");
 
 type Pane = "stmt" | "code" | "view";
 
@@ -95,7 +98,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     if (at !== null) document.getElementById(`${id}-t-${at}`)?.parentElement?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [at, id, phoneTab]);
 
-  const checks = useMemo(() => question.samples.flatMap((s) => readWebCheck(s.input) ?? []), [question.samples]);
+  const checks = useMemo(() => question.samples.flatMap((s) => shownCheck(s.input) ?? []), [question.samples]);
   const hg = langOf(problem.textLanguage) === "en-IN";
   const words: Words = (w) => (hg ? w.hg : w.en);
   const [panel, setPanel] = useState<"tests" | "problems" | "console">("tests");
@@ -153,7 +156,11 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   const tooLarge = webFilesProblems(files).length > 0;
 
   const runNo = useRef(0);
-  useEffect(() => () => void (runNo.current = -1), []);
+  useEffect(() => {
+    // A failure is told when Run is pressed, which asks again.
+    runChunk().catch(() => undefined);
+    return () => void (runNo.current = -1);
+  }, []);
   const run = async () => {
     if (running || tooLarge) return;
     const no = ++runNo.current;
@@ -165,6 +172,13 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     setRanOn(files);
     const told: (CheckResult | undefined)[] = [];
     try {
+      const chunk = await runChunk().catch(() => null);
+      if (runNo.current !== no) return;
+      if (chunk === null) {
+        setRanOn(null);
+        notify({ tone: "error", text: t(SW.runLost) });
+        return;
+      }
       const page = await building.now(files);
       if (runNo.current !== no) return;
       if (page === null) {
@@ -173,7 +187,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
         setPanel("problems");
         return;
       }
-      await runChecks(
+      await chunk.runChecks(
         checks,
         files,
         page,

@@ -83,6 +83,7 @@ export const SW = {
   tooSlow: ["The compiler took too long and was stopped. Look for a type that refers to itself without end."],
   lost: ["The compiler did not load. Check your connection; your code is safe."],
   tryAgain: ["Try again"],
+  runLost: ["Run did not load. Check your connection, then press it again; your code is safe."],
   // The console
   consoleEmpty: ["What your page logs, and its errors, show here."],
   clear: ["Clear"],

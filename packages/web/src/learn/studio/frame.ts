@@ -119,12 +119,14 @@ export function openFrame(options: {
   readonly height?: number;
   /** A check's frame: its script may move the focus. In the live preview it may not until the learner is in it, or an `autofocus` would take them out of the editor. */
   readonly focus?: boolean;
+  /** With `ask`: what answers in the page (core's `webProbeSource`). Without it nothing does. */
+  readonly probe?: string;
   readonly hear?: (message: FromFrame) => void;
   /** The frame has been taken away: it stopped answering. */
   readonly stuck?: () => void;
 }): PreviewFrame {
   const id = crypto.randomUUID();
-  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry, check: options.focus === true, arrive: options.arrive }, options.modules);
+  const page = buildPage(options.files, { id, to: window.location.origin, entry: options.entry, check: options.focus === true, probe: options.probe, arrive: options.arrive }, options.modules);
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("referrerpolicy", "no-referrer");
