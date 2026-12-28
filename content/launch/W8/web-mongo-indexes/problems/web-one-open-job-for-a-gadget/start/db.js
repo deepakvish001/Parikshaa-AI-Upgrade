@@ -2,7 +2,7 @@ import { MongoClient } from "mongodb";
 import { far } from "./far.js";
 
 // The shop's database, with a meter at its door. It writes down each command that goes in.
-const client = new MongoClient(await far(process.env.MONGO_URL), { monitorCommands: true, maxConnecting: 10 });
+const client = new MongoClient(await far(process.env.MONGO_URL), { monitorCommands: true, maxConnecting: 5 });
 export const db = client.db();
 
 let sent = [];

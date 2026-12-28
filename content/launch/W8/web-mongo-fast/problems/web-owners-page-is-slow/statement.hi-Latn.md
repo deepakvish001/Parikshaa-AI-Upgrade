@@ -9,9 +9,9 @@ Pata karo kyun, aur theek karo. Tum **`page.js`** aur **`indexes.js`** badal sak
 ```json
 {"week": {"jobs": 49, "taken": 31820},
  "best": [{"name": "Joseph Nair", "spent": 2840}],
- "team": [{"name": "Imran Qureshi", "open": 43}],
- "oldest": [{"_id": "K-2047", "gadget": "Vivo Y28", "takenOn": "2026-02-27T04:30:00.000Z"}],
- "toCall": ["K-2100"]}
+ "team": [{"name": "Imran Qureshi", "open": 42}],
+ "oldest": [{"_id": "K-1647", "gadget": "Table fan", "takenOn": "2026-02-27T04:30:00.000Z"}],
+ "toCall": ["K-1700"]}
 ```
 
 | Hissa | Kya hai |

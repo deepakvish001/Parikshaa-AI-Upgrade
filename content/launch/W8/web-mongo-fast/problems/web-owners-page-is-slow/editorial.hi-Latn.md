@@ -13,7 +13,7 @@
 
 **1. `$facet` chakkar bachata hai, padhna nahi.** Uske andar ki pipelines index use nahi kar saktin. Wo sabse pehle ho to MongoDB poora collection padhta hai. Dono sums ko wahi hafta chahiye, isliye use ek baar, aage hi chuno.
 
-**2. Chhoti taraf se shuru karo.** "Ready, aur un 1000 me nahi jinhe phone gaya" hamesha badhta rehta hai. "In 24 ready me se kisko phone gaya?" nahi badhta. `$nin` me index bhi kam hi madad karta hai: lagbhag sab kuch list ke bahar hota hai.
+**2. Chhoti taraf se shuru karo.** "Ready, aur un 565 me nahi jinhe phone gaya" hamesha badhta rehta hai. "In 24 ready me se kisko phone gaya?" nahi badhta. `$nin` me index bhi kam hi madad karta hai: lagbhag sab kuch list ke bahar hota hai.
 
 **3. Sabke liye ek baar gino.** `$group` har us technician ki line deta hai **jiske paas open jobs hain**. Log `technicians` se lo aur numbers unke saath rakho, jahan kuch nahi wahan 0.
 

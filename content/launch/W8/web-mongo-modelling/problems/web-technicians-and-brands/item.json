@@ -148,6 +148,13 @@
           "$file": "start/db.js"
         },
         "read_only": true
+      },
+      {
+        "path": "far.js",
+        "content": {
+          "$file": "start/far.js"
+        },
+        "read_only": true
       }
     ]
   },
@@ -567,8 +574,8 @@
       "id": "others-keep-their-names",
       "hidden": true,
       "title": {
-        "en": "The other brands keep their names",
-        "hg": "Baaki brands ke naam wahi rahein"
+        "en": "The other brands keep their names; a technician or brand that is not there",
+        "hg": "Baaki brands ke naam wahi rahein; technician ya brand jo hai hi nahi"
       },
       "steps": [
         {
@@ -721,6 +728,100 @@
             "en": "A brand's document holds more than `_id` and `name`.",
             "hg": "Brand ke document me `_id` aur `name` se zyada kuch hai."
           }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/technicians/T-02/brands/nokia",
+          "json": {
+            "since": 2026
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/technicians/T-77/brands/mi",
+          "json": {
+            "since": 2026
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/technicians/T-77/brands/mi"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/brands/nokia",
+          "json": {
+            "name": "Nokia"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/brands/nokia/technicians"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/technicians/T-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "_id": "T-02",
+            "name": "Imran Qureshi"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.brands",
+          "is": [
+            {
+              "id": "philips",
+              "name": "Philips",
+              "since": 2022
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "technicians",
+          "count": 4
+        },
+        {
+          "expect": "db",
+          "in": "brands",
+          "count": 5
         }
       ]
     },
@@ -728,8 +829,8 @@
       "id": "trained-already",
       "hidden": true,
       "title": {
-        "en": "Trained already, taken off already",
-        "hg": "Training pehle se hai, ya pehle hi hat chuki"
+        "en": "Trained already, taken off already, and the same training at once",
+        "hg": "Training pehle se hai, pehle hi hat chuki, aur wahi training ek saath"
       },
       "steps": [
         {
@@ -901,17 +1002,7 @@
             }
           ],
           "anyOrder": true
-        }
-      ]
-    },
-    {
-      "id": "same-training-at-once",
-      "hidden": true,
-      "title": {
-        "en": "The same training several times at once",
-        "hg": "Wahi training ek saath kai baar"
-      },
-      "steps": [
+        },
         {
           "do": "together",
           "requests": [
@@ -972,110 +1063,6 @@
             "en": "After the same training several times at once, the card does not hold each brand once.",
             "hg": "Wahi training ek saath kai baar aane ke baad card par har brand ek baar nahi hai."
           }
-        }
-      ]
-    },
-    {
-      "id": "nobody-and-nothing",
-      "hidden": true,
-      "title": {
-        "en": "A technician or a brand that is not there",
-        "hg": "Technician ya brand jo hai hi nahi"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "method": "PUT",
-          "path": "/technicians/T-02/brands/nokia",
-          "json": {
-            "since": 2026
-          }
-        },
-        {
-          "expect": "status",
-          "is": 404
-        },
-        {
-          "do": "request",
-          "method": "PUT",
-          "path": "/technicians/T-77/brands/mi",
-          "json": {
-            "since": 2026
-          }
-        },
-        {
-          "expect": "status",
-          "is": 404
-        },
-        {
-          "do": "request",
-          "method": "DELETE",
-          "path": "/technicians/T-77/brands/mi"
-        },
-        {
-          "expect": "status",
-          "is": 404
-        },
-        {
-          "do": "request",
-          "method": "PATCH",
-          "path": "/brands/nokia",
-          "json": {
-            "name": "Nokia"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 404
-        },
-        {
-          "do": "request",
-          "path": "/brands/nokia/technicians"
-        },
-        {
-          "expect": "status",
-          "is": 200
-        },
-        {
-          "expect": "json",
-          "is": []
-        },
-        {
-          "do": "request",
-          "path": "/technicians/T-02"
-        },
-        {
-          "expect": "status",
-          "is": 200
-        },
-        {
-          "expect": "json",
-          "has": {
-            "_id": "T-02",
-            "name": "Imran Qureshi"
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.brands",
-          "is": [
-            {
-              "id": "philips",
-              "name": "Philips",
-              "since": 2022
-            }
-          ],
-          "anyOrder": true
-        },
-        {
-          "expect": "db",
-          "in": "technicians",
-          "count": 4
-        },
-        {
-          "expect": "db",
-          "in": "brands",
-          "count": 5
         }
       ]
     }

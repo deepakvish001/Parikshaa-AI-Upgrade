@@ -1,6 +1,6 @@
 Shop ki ab teen branches hain aur ek collection, `jobs`. Uski paanch screens `screens.js` me taiyaar hain, aur sab dheemi hain. Har screen ke liye ek index se kaam ho jaata, par har naya job har index me likhna padta hai. Isliye owner sirf **teen** ki ijaazat deta hai, `_id_` ko chhod kar.
 
-**`indexes.js` me `prepare(db)` likho.** Wo har start par chalta hai; tab tak 1500 jobs aa chuke hote hain. Har field me ek hi simple value hai.
+**`indexes.js` me `prepare(db)` likho.** Wo har start par chalta hai; tab tak 900 jobs aa chuke hote hain. Har field me ek hi simple value hai.
 
 | Screen | Kya maangti hai |
 |---|---|
@@ -15,7 +15,7 @@ Shop ki ab teen branches hain aur ek collection, `jobs`. Uski paanch screens `sc
 | Screen | `looked` | `keys` |
 |---|---|---|
 | `/queue` | 20 | 100 |
-| `/numbers` | 0 | 520 |
+| `/numbers` | 0 | 320 |
 | `/book` | 10 | 20 |
 | `/month` | 0 | 80 |
 | `/dear` | 25 | 30 |

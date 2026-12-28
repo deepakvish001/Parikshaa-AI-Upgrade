@@ -513,8 +513,8 @@
       "id": "late-reading",
       "hidden": true,
       "title": {
-        "en": "A reading that comes late",
-        "hg": "Der se aayi reading"
+        "en": "A reading that comes late, and a meter with another zone",
+        "hg": "Der se aayi reading, aur doosre zone wala meter"
       },
       "steps": [
         {
@@ -628,17 +628,7 @@
           "expect": "db",
           "in": "hours",
           "count": 2
-        }
-      ]
-    },
-    {
-      "id": "another-zone",
-      "hidden": true,
-      "title": {
-        "en": "A meter with another zone",
-        "hg": "Doosre zone wala meter"
-      },
-      "steps": [
+        },
         {
           "do": "request",
           "method": "POST",
@@ -715,13 +705,82 @@
       ]
     },
     {
-      "id": "the-cold-box",
+      "id": "first-readings-at-once",
       "hidden": true,
       "title": {
-        "en": "Zero and below",
-        "hg": "Zero aur usse neeche"
+        "en": "The first readings of an hour all at once; zero and below",
+        "hg": "Ghante ki pehli readings ek saath; zero aur usse neeche"
       },
       "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/readings",
+              "json": {
+                "bench": "B2",
+                "at": "2026-03-04T10:15:20+05:30",
+                "temp": 61.5
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/readings",
+              "json": {
+                "bench": "B2",
+                "at": "2026-03-04T10:15:30+05:30",
+                "temp": 63
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/readings",
+              "json": {
+                "bench": "B2",
+                "at": "2026-03-04T10:15:40+05:30",
+                "temp": 70
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/readings",
+              "json": {
+                "bench": "B2",
+                "at": "2026-03-04T10:15:50+05:30",
+                "temp": 68
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "db",
+          "in": "hours",
+          "count": 1
+        },
+        {
+          "do": "request",
+          "path": "/benches/B2/hours/2026-03-04T10"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "hour": "2026-03-04T10",
+            "count": 4,
+            "average": 65.6,
+            "min": 61.5,
+            "max": 70
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.readings",
+          "count": 4
+        },
         {
           "do": "request",
           "method": "POST",
@@ -828,85 +887,6 @@
               "max": 5
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "first-readings-at-once",
-      "hidden": true,
-      "title": {
-        "en": "The first readings of an hour, all at once",
-        "hg": "Ghante ki pehli readings, sab ek saath"
-      },
-      "steps": [
-        {
-          "do": "together",
-          "requests": [
-            {
-              "method": "POST",
-              "path": "/readings",
-              "json": {
-                "bench": "B2",
-                "at": "2026-03-04T10:15:20+05:30",
-                "temp": 61.5
-              }
-            },
-            {
-              "method": "POST",
-              "path": "/readings",
-              "json": {
-                "bench": "B2",
-                "at": "2026-03-04T10:15:30+05:30",
-                "temp": 63
-              }
-            },
-            {
-              "method": "POST",
-              "path": "/readings",
-              "json": {
-                "bench": "B2",
-                "at": "2026-03-04T10:15:40+05:30",
-                "temp": 70
-              }
-            },
-            {
-              "method": "POST",
-              "path": "/readings",
-              "json": {
-                "bench": "B2",
-                "at": "2026-03-04T10:15:50+05:30",
-                "temp": 68
-              }
-            }
-          ]
-        },
-        {
-          "expect": "status",
-          "is": 201
-        },
-        {
-          "expect": "db",
-          "in": "hours",
-          "count": 1
-        },
-        {
-          "do": "request",
-          "path": "/benches/B2/hours/2026-03-04T10"
-        },
-        {
-          "expect": "json",
-          "has": {
-            "hour": "2026-03-04T10",
-            "count": 4,
-            "average": 65.6,
-            "min": 61.5,
-            "max": 70
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.readings",
-          "count": 4
         }
       ]
     }

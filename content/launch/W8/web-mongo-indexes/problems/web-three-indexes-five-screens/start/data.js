@@ -6,11 +6,11 @@ const technicians = ["Suresh Pillai", "Imran Qureshi", "Deepa Rawat", "Sanjib Bo
 const brands = ["Bajaj", "Philips", "Prestige", "Realme", "Redmi", "Samsung", "Vivo"];
 const day = 24 * 3600000;
 
-/** 1500 jobs, a new one every three hours. The same first number gives the same jobs. */
+/** 900 jobs, a new one every five hours. The same first number gives the same jobs. */
 export function makeJobs(first) {
-  return Array.from({ length: 1500 }, (_, k) => {
+  return Array.from({ length: 900 }, (_, k) => {
     const i = first + k;
-    const takenOn = new Date(Date.UTC(2025, 9, 1) + i * 3 * 3600000);
+    const takenOn = new Date(Date.UTC(2025, 9, 1) + i * 5 * 3600000);
     return {
       _id: "K-" + (10000 + i),
       branch: branches[(i * 7 + (i >> 4)) % 3],

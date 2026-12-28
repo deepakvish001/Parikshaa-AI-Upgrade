@@ -17,4 +17,4 @@ A job in the collection `jobs`:
 | `GET /jobs/K-0118` | one job, by `_id` | 1 (it is so already) |
 
 - Make **at most two** indexes. `GET /indexes` shows them, without the one on `_id` that MongoDB makes by itself.
-- `prepare` runs at every start of the server, also when the indexes are there already.
+- `prepare` runs at every start of the server.

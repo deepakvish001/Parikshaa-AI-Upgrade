@@ -551,11 +551,11 @@
       ]
     },
     {
-      "id": "one-index",
+      "id": "quiet-bench",
       "hidden": true,
       "title": {
-        "en": "One index, and no more",
-        "hg": "Ek index, usse zyada nahi"
+        "en": "One index only, the quietest bench, and one without jobs",
+        "hg": "Sirf ek index, sabse shaant bench, aur ek jiske paas koi job nahi"
       },
       "steps": [
         {
@@ -573,17 +573,7 @@
             "en": "There must be exactly one index besides the one on _id.",
             "hg": "_id wale ke alawa theek ek index hona chahiye."
           }
-        }
-      ]
-    },
-    {
-      "id": "quiet-bench",
-      "hidden": true,
-      "title": {
-        "en": "The quietest bench",
-        "hg": "Sabse shaant bench"
-      },
-      "steps": [
+        },
         {
           "do": "request",
           "path": "/next?bench=B-4&minutes=45"
@@ -818,6 +808,49 @@
           "expect": "json",
           "at": "$.looked",
           "max": 10,
+          "say": {
+            "en": "The database looked at more jobs than it gave back.",
+            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.keys",
+          "max": 40,
+          "say": {
+            "en": "The database walked over more than 40 entries of the index.",
+            "hg": "Database index ki 40 se zyada entries par chala."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/next?bench=B-9&minutes=60"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/meter"
+        },
+        {
+          "expect": "json",
+          "at": "$.sortInMemory",
+          "is": false,
+          "say": {
+            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
+            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.looked",
+          "max": 0,
           "say": {
             "en": "The database looked at more jobs than it gave back.",
             "hg": "Database ne jitne jobs diye, usse zyada dekhe."
@@ -1079,59 +1112,6 @@
           "expect": "json",
           "at": "$.looked",
           "max": 10,
-          "say": {
-            "en": "The database looked at more jobs than it gave back.",
-            "hg": "Database ne jitne jobs diye, usse zyada dekhe."
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.keys",
-          "max": 40,
-          "say": {
-            "en": "The database walked over more than 40 entries of the index.",
-            "hg": "Database index ki 40 se zyada entries par chala."
-          }
-        }
-      ]
-    },
-    {
-      "id": "nothing-for-it",
-      "hidden": true,
-      "title": {
-        "en": "A bench without jobs",
-        "hg": "Bench jiske paas koi job nahi"
-      },
-      "steps": [
-        {
-          "do": "request",
-          "path": "/next?bench=B-9&minutes=60"
-        },
-        {
-          "expect": "status",
-          "is": 200
-        },
-        {
-          "expect": "json",
-          "is": []
-        },
-        {
-          "do": "request",
-          "path": "/meter"
-        },
-        {
-          "expect": "json",
-          "at": "$.sortInMemory",
-          "is": false,
-          "say": {
-            "en": "The database put the jobs in order by itself: the index does not give them in the order of takenOn.",
-            "hg": "Database ne jobs ko khud order me lagaya: index unhe takenOn ke order me nahi deta."
-          }
-        },
-        {
-          "expect": "json",
-          "at": "$.looked",
-          "max": 0,
           "say": {
             "en": "The database looked at more jobs than it gave back.",
             "hg": "Database ne jitne jobs diye, usse zyada dekhe."

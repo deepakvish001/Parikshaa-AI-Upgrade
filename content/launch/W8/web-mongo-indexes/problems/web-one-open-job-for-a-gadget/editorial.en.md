@@ -14,7 +14,7 @@ jobs.createIndex({ serial: 1 }, { unique: true, partialFilterExpression: { open:
 
 When a job is closed, its entry leaves the index, and the serial is free again.
 
-**3. A small index for the list.** `{ takenOn: 1 }` with the same filter has 15 entries, not 1215. MongoDB uses it only if the query **says** that it wants nothing else: `{ open: true }`. With `{ open: { $ne: false } }` a job without the field would count as well, and that one is not in the index. So the index is left aside.
+**3. A small index for the list.** `{ takenOn: 1 }` with the same filter has 15 entries, not 315. MongoDB uses it only if the query **says** that it wants nothing else: `{ open: true }`. With `{ open: { $ne: false } }` a job without the field would count as well, and that one is not in the index. So the index is left aside.
 
 **4. Codes that expire.** A TTL index takes a document away so many seconds after the date in its field. `expiresAt` is the end itself, so `expireAfterSeconds: 0`. With a field `madeOn` it would be 1800.
 
