@@ -6,7 +6,7 @@ import type { TrackView } from "../practice/client.ts";
 import { useAddress } from "./address.ts";
 import { Box } from "./box.tsx";
 import { CardGrid, CatalogSection } from "./catalog-cards.tsx";
-import { lineOf, lookOf, partsOf } from "./catalog-look.ts";
+import { lineOf, lookOf, ML_PATH, mlPart, partsOf } from "./catalog-look.ts";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { courseGroups } from "./course-folders.ts";
@@ -70,10 +70,13 @@ export const CS = {
   // A course's page
   next: ["Next: {title}"],
   soonStages: ["Coming soon: {stages}"],
+  part: ["Part {n} of {of} in {path}"],
+  before: ["Before: {title}"],
+  then: ["After: {title}"],
 } as const satisfies Record<string, Tri>;
 
 /** The chips' names: the catalog's groups Learn knows, and the code languages. Any other group shows as the staff named it. */
-const GROUP_NAMES: Readonly<Record<string, Tri>> = { track: ["Full track"], lang: ["Language basics"], dsa: ["DSA"], cp: ["CP"], sql: ["SQL"], maths: ["Maths"], data: ["Data with Python"], systems: ["Systems"], sheet: ["Sheets"] };
+const GROUP_NAMES: Readonly<Record<string, Tri>> = { track: ["Full track"], lang: ["Language basics"], dsa: ["DSA"], cp: ["CP"], sql: ["SQL"], maths: ["Maths"], data: ["Data with Python"], systems: ["Systems"], ml: [ML_PATH.title], sheet: ["Sheets"] };
 const CODE_NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", java: "Java", python: "Python", javascript: "JavaScript" };
 
 const COURSES_SCREEN = screenById("courses")!;
@@ -317,6 +320,7 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
         under={next === null ? (laid.total > 0 ? <p className="fo-under">{t(C.allDone)}</p> : null) : <NextLine next={next} course={course} />}
         side={(detail.textLanguages?.length ?? 0) < 2 ? undefined : <TextLangSwitch languages={detail.textLanguages} served={detail.textLanguage} compact />}
       />
+      <PathLine slug={course.id} />
       {signedIn ? null : <SignedOutLine next={here} />}
       {laid.total === 0 ? <Empty icon={<COURSE_SCREEN.icon />} title={t(C.emptyTitle)} body={t(detail.outlined === true ? C.outlinedBody : C.emptyBody)} headingLevel={2} /> : null}
       {groups.length === 0 ? null : <FolderPage name={t(course.title)} lang={lang} up={{ name: t(COURSES_SCREEN.title), to: COURSES_SCREEN.id }} here={here} groups={groups} mode={mode} onMode={setMode} />}
@@ -328,6 +332,42 @@ function CoursePage({ view, course, detail }: { readonly view: TrackView | null;
       )}
       <About body={detail.body} faq={detail.faq} lang={lang} />
     </div>
+  );
+}
+
+/** Where a part of the path (Machine Learning and AI) stands in it, and the parts beside it that have something published. */
+function PathLine({ slug }: { readonly slug: string }) {
+  const { t } = useLearn();
+  const catalog = useCatalogIndex();
+  const n = mlPart(slug);
+  if (n === null) return null;
+  const live = (catalog.index?.courses ?? []).flatMap((c) => {
+    const part = mlPart(c.slug);
+    return part === null || !c.live ? [] : [{ part, card: c }];
+  });
+  const before = live.filter((c) => c.part < n).sort((a, b) => b.part - a.part)[0];
+  const then = live.filter((c) => c.part > n).sort((a, b) => a.part - b.part)[0];
+  const to = (at: (typeof live)[number] | undefined, words: Tri) => {
+    if (at === undefined) return null;
+    const [lead = "", tail = ""] = t(words).split("{title}");
+    return (
+      <ScreenLink to={`course/${at.card.slug}`} className="ln-btn ln-btn-sm">
+        <span>
+          {lead}
+          <span data-content lang={langOf(at.card.textLanguage)}>
+            {at.card.title}
+          </span>
+          {tail}
+        </span>
+      </ScreenLink>
+    );
+  };
+  return (
+    <nav className="lc-path" aria-label={ML_PATH.title}>
+      <p>{fill(t(CS.part), { n, of: ML_PATH.parts, path: ML_PATH.title })}</p>
+      {to(before, CS.before)}
+      {to(then, CS.then)}
+    </nav>
   );
 }
 

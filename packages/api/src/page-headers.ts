@@ -40,15 +40,64 @@ export function baseHeaders(options: { readonly openerPolicy?: boolean; readonly
 }
 
 /**
+ * Code Studio's preview (docs/learn/WEB-STUDIO.md, "Preview"): the page a learner's own page is written into, in a frame
+ * with `sandbox="allow-scripts"`. Its policy gives that page inline scripts, which no page of ours has, and nothing else:
+ * no network, no form, no frame, no worker, and by `sandbox` an origin that is nobody's even when it is opened on its own.
+ * Only this site may frame it.
+ *
+ * It is on this site until these name another, both read here, on the API's machine and at the Vercel build:
+ * - `STUDIO_PREVIEW_ORIGIN`: the domain that serves the preview; practice pages may then frame it. The web build needs
+ *   the same in `VITE_STUDIO_PREVIEW_ORIGIN`.
+ * - `STUDIO_SITE_ORIGIN`: on that domain, the site that may frame the preview.
+ */
+export const PREVIEW_PATH = "/studio-preview.html";
+export const isPreviewPage = (path: string): boolean => path.split(/[?#]/, 1)[0] === PREVIEW_PATH;
+
+export type StudioOrigins = Readonly<Record<string, string | undefined>>;
+const originIn = (env: StudioOrigins, name: string): string | null => {
+  const value = env[name];
+  if (value === undefined || value === "") return null;
+  const url = URL.canParse(value) ? new URL(value) : null;
+  if (url === null || !/^https?:$/.test(url.protocol) || url.origin !== value.replace(/\/$/, "")) throw new Error(`${name} is an origin, such as https://preview.example.in, not ${value}`);
+  return url.origin;
+};
+
+/** The preview page's headers in place of the site's own: `baseHeaders` still go first. */
+export function previewHeaders(env: StudioOrigins = process.env): Record<string, string> {
+  const site = originIn(env, "STUDIO_SITE_ORIGIN");
+  return {
+    // For a browser that does not know `frame-ancestors`; the rest read that, and not this.
+    "x-frame-options": "SAMEORIGIN",
+    "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), display-capture=(), fullscreen=(), screen-wake-lock=(), keyboard-map=()",
+    "content-security-policy": [
+      "sandbox allow-scripts",
+      "default-src 'none'",
+      "script-src 'unsafe-inline' blob:",
+      "style-src 'unsafe-inline' blob:",
+      "img-src data: blob:",
+      "font-src data:",
+      "connect-src 'none'",
+      "form-action 'none'",
+      "frame-src 'none'",
+      "worker-src 'none'",
+      "base-uri 'none'",
+      `frame-ancestors 'self'${site === null ? "" : ` ${site}`}`,
+    ].join("; "),
+  };
+}
+
+/**
  * A page's content security policy: scripts only from this origin, so an
  * injected <script> or inline handler does not run. The console, and a
  * practice site (where learners buy Plus), may load Razorpay's Checkout. A
  * practice site's pages may also frame a video player (Learn's lessons and
- * problems; `VIDEO_FRAME_ORIGINS`).
+ * problems; `VIDEO_FRAME_ORIGINS`) and Code Studio's preview: `'self'`, where the
+ * preview's page alone lets itself be framed, or its own domain.
  */
-export function pagePolicy(path: string): string {
+export function pagePolicy(path: string, env: StudioOrigins = process.env): string {
   const pays = path.startsWith("/console") || path.startsWith("/practice/");
   const razorpay = pays ? " https://*.razorpay.com" : "";
+  const learns = path.startsWith("/practice/");
   return [
     "default-src 'self'",
     `script-src 'self'${razorpay}`,
@@ -57,7 +106,7 @@ export function pagePolicy(path: string): string {
     `img-src 'self' data: blob:${razorpay}`,
     "font-src 'self' data:",
     `connect-src 'self'${razorpay}`,
-    `frame-src ${pays ? `https://*.razorpay.com${path.startsWith("/practice/") ? ` ${VIDEO_FRAME_ORIGINS.join(" ")}` : ""}` : "'none'"}`,
+    `frame-src ${pays ? `https://*.razorpay.com${learns ? ` ${VIDEO_FRAME_ORIGINS.join(" ")} ${originIn(env, "STUDIO_PREVIEW_ORIGIN") ?? "'self'"}` : ""}` : "'none'"}`,
     "media-src 'self' blob:",
     "worker-src 'self' blob:",
     "object-src 'none'",

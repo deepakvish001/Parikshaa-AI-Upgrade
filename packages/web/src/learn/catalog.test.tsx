@@ -6,7 +6,7 @@ import { catalogKey, codeLangOf, courseIdValid, trackOf, useCatalogIndex, useCou
 import { LearnProvider, type LearnState } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { fakeApi, SITE, type FakeApi } from "./fake-api.tsx";
-import { launchCatalog } from "./fixtures-courses.ts";
+import { COURSE_SLUGS, launchCatalog } from "./fixtures-courses.ts";
 import { CATALOG } from "./fixtures-tp1.ts";
 import { LAUNCH_TRACK } from "./launch.ts";
 
@@ -83,7 +83,7 @@ describe("the catalog facade", () => {
       return { body: CATALOG };
     };
     const { result } = renderHook(() => useCatalogIndex(), { wrapper: wrapper() });
-    expect(result.current.index?.courses).toHaveLength(21);
+    expect(result.current.index?.courses).toHaveLength(COURSE_SLUGS.length);
     expect(result.current.kept).toBe(true);
     release();
     await waitFor(() => expect(result.current.kept).toBe(false));

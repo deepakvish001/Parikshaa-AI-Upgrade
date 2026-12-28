@@ -25,7 +25,9 @@ interface Listed {
 const page = (screen: string, name: string, below: { readonly path?: string; readonly feature?: string } = {}): Listed => ({ path: below.path ?? screen, name, screen, ...(below.feature === undefined ? {} : { feature: below.feature }) });
 const PAGES: readonly Listed[] = [
   page("aaj", "Today"),
-  page("practice", "Problems"),
+  page("practice", "DSA Problems"),
+  page("ml", "ML Problems"),
+  page("web", "Web Problems"),
   page("plan", "My Prep"),
   page("plan", "My Prep", { path: "plan/new", feature: "planWizard" }),
   page("achievements", "Achievements"),

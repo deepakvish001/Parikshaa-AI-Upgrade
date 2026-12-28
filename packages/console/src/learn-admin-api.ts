@@ -156,7 +156,7 @@ export interface CatalogItemDraft {
 export type ContentItemState = "draft" | "published" | "changed";
 
 export interface ContentItemFilter {
-  readonly type?: "dsa" | "sql" | "mcq" | "lesson";
+  readonly type?: "dsa" | "sql" | "web" | "mcq" | "lesson";
   readonly state?: ContentItemState;
   readonly lang?: "missing-hi-Latn";
   readonly q?: string;

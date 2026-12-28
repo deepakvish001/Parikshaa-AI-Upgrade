@@ -134,6 +134,7 @@ export type MediaPlace = "statement" | "editorial" | "lesson";
 const STATEMENT_FIELDS: Partial<Record<ContentType, ReadonlySet<string>>> = {
   "dsa-problem": new Set(["statement", "input_format", "output_format", "constraints", "hints", "test_plan"]),
   "sql-problem": new Set(["stem", "hints"]),
+  "web-problem": new Set(["statement", "hints"]),
   mcq: new Set(["stem", "passage", "options", "images"]),
 };
 

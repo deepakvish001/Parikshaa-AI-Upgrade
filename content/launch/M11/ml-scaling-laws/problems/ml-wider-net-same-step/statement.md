@@ -2,7 +2,7 @@ A team tunes the learning rate on a narrow model of width $n_0$ and wants the sa
 
 $$h_1 = W x, \quad h_2 = U h_1, \quad f = v^\top h_2$$
 
-Here $x$ has $d$ numbers, $W$ is $n \times d$ (the **input** layer), $U$ is $n \times n$ (the **hidden** layer) and $v$ has $n$ numbers (the **output** layer). You get raw numbers $Z_W$, $Z_U$, $z_v$ and build the weights from them in one of two ways. Write $m = n / n_0$.
+Here $x$ has $d$ numbers, $W$ is $n \times d$ (the **input** layer), $U$ is $n \times n$ (the **hidden** layer) and $v$ has $n$ numbers (the **output** layer). You get raw numbers $Z_{W}$, $Z_{U}$, $z_{v}$ and build the weights from them in one of two ways: **plain**, or **muP** (short for maximal update parametrisation). Write $m = n / n_0$.
 
 | layer | plain: weight | plain: rate | muP: weight | muP: rate |
 |---|---|---|---|---|

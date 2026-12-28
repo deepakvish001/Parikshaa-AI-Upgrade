@@ -1,4 +1,4 @@
-import type { OrgId } from "@parikshaa/core";
+import { familyOf, type OrgId } from "@parikshaa/core";
 import {
   CommunitySlugTaken,
   RATINGS_MAX,
@@ -201,7 +201,7 @@ export class PrepCommunity {
     const [companies, reports, plus] = await Promise.all([this.#store.companies(scope), this.#store.reports(scope), this.#holdsPlus(site, learner)]);
     // Only which reported problems are shown: their briefs by id (the learner's scope reads the published ones alone).
     const problems = await this.#practice.problemBriefsByIds(scope, reports.map((r) => r.problemId));
-    const published = new Set(problems.filter((p) => p.published).map((p) => p.id));
+    const published = new Set(problems.filter((p) => p.published && familyOf(p.slug) === "dsa").map((p) => p.id));
     const since = addDays(this.#today(), -180);
     const out = new Map<string, { companies: { slug: string; name: string }[]; asked: number }>();
     for (const company of companies) {
@@ -289,7 +289,7 @@ export class PrepCommunity {
     for (let i = 0; lists.some((l) => l.problems.length > i); i++) {
       for (const { problems } of lists) {
         const p = problems[i];
-        if (p !== undefined && !solved.has(p.id) && !out.has(p.id)) out.set(p.id, { problem: p, askedBy: lists.filter((l) => l.name !== "" && l.problems.some((x) => x.id === p.id)).map((l) => l.name) });
+        if (p !== undefined && familyOf(p.slug) === "dsa" && !solved.has(p.id) && !out.has(p.id)) out.set(p.id, { problem: p, askedBy: lists.filter((l) => l.name !== "" && l.problems.some((x) => x.id === p.id)).map((l) => l.name) });
       }
     }
     return [...out.values()];
@@ -310,7 +310,7 @@ export class PrepCommunity {
       this.#store.experiences(scope, { status: "published" }),
       this.#store.logoVersions(scope),
     ]);
-    // Only whether each reported problem is published: briefs (whole problems, with tests, were the 75 MB read).
+    // Counted as its filter on DSA Problems lists them. Only whether each reported problem is published: briefs (whole problems, with tests, were the 75 MB read).
     const problems = await this.#practice.problemBriefsByIds(scope, reports.map((r) => r.problemId));
     const published = new Set(problems.filter((p) => p.published).map((p) => p.id));
     const since = addDays(this.#today(), -180);

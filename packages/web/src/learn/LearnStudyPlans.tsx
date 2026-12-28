@@ -43,7 +43,7 @@ export const SP = {
   retry: "Try again",
   noneTitle: "No study plans here yet",
   noneBody: "When the site's team publishes a plan, it shows here.",
-  toPractice: "Open Problems",
+  toPractice: "Open DSA Problems",
   way: "Which way should I go?",
   today: "Today",
   want: "I want",

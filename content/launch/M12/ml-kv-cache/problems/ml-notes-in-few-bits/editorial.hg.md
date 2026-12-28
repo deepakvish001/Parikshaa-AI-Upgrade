@@ -34,7 +34,7 @@ Row 1, 2, 5, 7 ki range 6 hai aur 2 ke teen steps hain, isliye levels 1, 3, 5, 7
 
 ### Brute force
 
-Tokens ke saare pairs aur row ke saare numbers par loop chalao. 2000 tokens par ye 2 million pairs hain, do baar, har ek mein 20 numbers: plain Python mein bahut dheema.
+Tokens ke saare pairs aur row ke saare numbers par loop chalao. 2000 tokens par ye 2 million pairs hain, do baar, har ek mein 20 numbers: plain Python mein dheema.
 
 ### Optimal
 

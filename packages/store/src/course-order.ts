@@ -115,3 +115,38 @@ export async function readCourseOrder(tx: SqlExecutor, orgId: OrgId, track: stri
   );
   return { modules, problems, stages: new Map(named.map((s) => [s.stage, { title: s.title, texts: titlesOf(s.text_language, s.translations) }])) };
 }
+
+/** A problem of a track, where it stands: `readTrackPlaces`. */
+export interface TrackPlace {
+  readonly id: string;
+  /** The track's place among those asked for, from 0. */
+  readonly track: number;
+  /** Its module's title, in the module's own words, and the module's place in the track. */
+  readonly module: string;
+  readonly moduleAt: number;
+}
+
+/**
+ * The published code problems of the published tracks `tracks`, in the tracks' order as given, then module by module,
+ * item by item: the order of a family's page (ML Problems). One in two places stands at its first.
+ */
+export async function readTrackPlaces(tx: SqlExecutor, orgId: OrgId, tracks: readonly string[]): Promise<readonly TrackPlace[]> {
+  if (tracks.length === 0) return [];
+  const rows = await tx.query<{ id: string; at: number | string; title: string; module_at: number | string }>(
+    `SELECT p.id, asked.at, m.title, m.position AS module_at
+       FROM unnest($2::text[]) WITH ORDINALITY AS asked (slug, at)
+       JOIN prep_tracks t ON t.org_id = $1 AND t.slug = asked.slug AND t.published
+       JOIN prep_modules m ON m.org_id = t.org_id AND m.track_id = t.id
+       JOIN prep_items i ON i.org_id = m.org_id AND i.module_id = m.id
+       JOIN practice_problems p ON p.org_id = i.org_id AND p.id = i.problem_id
+      WHERE p.published AND p.question_kind = 'code'
+      ORDER BY asked.at, m.position, i.position, p.id`,
+    [orgId, tracks],
+  );
+  const seen = new Set<string>();
+  return rows.flatMap((r) => {
+    if (seen.has(r.id)) return [];
+    seen.add(r.id);
+    return [{ id: r.id, track: Number(r.at) - 1, module: r.title, moduleAt: Number(r.module_at) }];
+  });
+}

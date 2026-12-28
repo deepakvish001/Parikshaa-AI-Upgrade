@@ -38,17 +38,17 @@ Chaaron pilots theek E = 2, A = 100, B = 200 par hain. Plans mein pehla lab ki i
 
 ### Example 1: ek budget ke do plans
 
-Niyam 2 + 100/√N + 200/√D, flops 6e12. Plan (5e5, 2e6) 2 + 0.141 + 0.141 = 2.283 deta hai aur plan (1e6, 1e6) 2.3. 4e6 tokens padhne ki ijaazat ho to pehla jeetta hai; sirf 1e6 ho to sirf doosra allowed hai.
+Niyam $2 + 100 / \sqrt{N} + 200 / \sqrt{D}$, flops 6e12. Plan (5e5, 2e6) 2 + 0.141 + 0.141 = 2.283 deta hai aur plan (1e6, 1e6) 2.3. 4e6 tokens padhne ki ijaazat ho to pehla jeetta hai; sirf 1e6 ho to sirf doosra allowed hai.
 
 **Kyun ye example?** Ye dikhata hai ki data ki limit niyam ka sabse pasandida plan chheen sakti hai.
 
 ### Brute force
 
-3 columns par normal equations, haath se hal, phir plans par loop. Ye bhi O(k + p) hai, par 100,000 plans par Python loop dheema hai aur columns ke size bahut alag hon to normal equations digits kho deti hain.
+3 columns par normal equations, haath se hal, phir plans par loop. Ye bhi O(k + p) hai aur yahan chal jaata hai, par columns ke size bahut alag hon to normal equations digits kho deti hain.
 
 ### Optimal
 
-Columns 1, N^-α aur D^-β banao aur least squares chalao; fit ki values se galti milti hai. Plans ke liye wahi columns banao aur ek baar multiply karo. Teeno limits ko boolean arrays banao, and se jodo, jo plan allowed nahi wahan infinity rakho, aur sabse chhoti value ka pehla index lo.
+Columns 1, $N^{-\alpha}$ aur $D^{-\beta}$ banao aur least squares chalao; fit ki values se galti milti hai. Plans ke liye wahi columns banao aur ek baar multiply karo. Teeno limits ko boolean arrays banao, and se jodo, jo plan allowed nahi wahan infinity rakho, aur sabse chhoti value ka pehla index lo.
 
 ## Code likho
 

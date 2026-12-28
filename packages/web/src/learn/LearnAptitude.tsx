@@ -7,7 +7,7 @@ import { ApiError } from "../api.ts";
 import type { Problem, ProblemSummary, Standing, Submission } from "../practice/client.ts";
 import { answerText, ChoiceField, letterOf, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, SoonTag, useLearnData, useOnline, useProblem, useProblems, useSubmissions, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, SoonTag, useLearnData, useOnline, useProblem, useProblemSet, useSubmissions, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, icon, Lock, Sparkles } from "./icons.tsx";
 import { PageHead } from "./page-head.tsx";
 import { areaOfSection } from "./question-areas.ts";
@@ -150,7 +150,7 @@ function Frame({ home, children }: { readonly home: SetHome; readonly children: 
 /** `topic`: a topic's address (`aptitude-quant-percentages`), "misses" or "quick". */
 export function Questions({ topic, home }: { readonly topic: string; readonly home: SetHome }) {
   const { textLang } = useTextLang();
-  const problems = useProblems();
+  const problems = useProblemSet("dsa");
   if (waitingForNetwork(problems)) {
     return (
       <Frame home={home}>
@@ -172,7 +172,7 @@ export function Questions({ topic, home }: { readonly topic: string; readonly ho
       </Frame>
     );
   }
-  return <SetPage all={problems.data} topic={topic} home={home} listIn={shownIn(textLang, problems.isPlaceholderData)} />;
+  return <SetPage all={problems.data.problems} topic={topic} home={home} listIn={shownIn(textLang, problems.isPlaceholderData)} />;
 }
 
 /** Ten of aptitude's questions (any, where the site has no such section), those not yet right first. */

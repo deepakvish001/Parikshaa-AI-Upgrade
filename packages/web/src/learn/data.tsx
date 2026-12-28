@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryObse
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
 import {
   DEFAULT_LEARN_CONFIG,
+  familyOf,
   isPlanTrack,
   normalizeLearnConfig,
   type CatalogCodeLang,
@@ -14,6 +15,7 @@ import {
   type SearchResults,
   type SearchType,
   type SheetView,
+  type ProblemFamily,
 } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import {
@@ -43,6 +45,7 @@ import {
   type PotdView,
   type Problem,
   type ProblemList,
+  type ProblemSet,
   type ProblemSummary,
   type ReadingOptions,
   type Revision,
@@ -434,6 +437,10 @@ export function useReading<T>(parts: readonly unknown[], read: (client: Practice
 export const useTracks = (enabled = true): UseQueryResult<readonly TrackSummary[]> =>
   useReading(["tracks"], async (client, reading) => (await client.tracks(reading)).filter((x) => !isPlanTrack(x.slug)), { session: false, enabled });
 
+/** The tracks a plan starts from: DSA's and the languages', never a stage of ML or Web Problems (core problem-families.ts). */
+export const useDsaTracks = (enabled = true): UseQueryResult<readonly TrackSummary[]> =>
+  useReading(["tracks", "dsa"], async (client, reading) => (await client.tracks(reading)).filter((x) => !isPlanTrack(x.slug) && familyOf(x.slug) === "dsa"), { session: false, enabled });
+
 /** One track, module by module, with the learner's standing on each item (K2-4), in the reading language; nothing is read without a track. Open to anyone. */
 export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
   useReading(["track", slug], (client, reading) => client.track(slug ?? "", reading), { session: false, enabled: slug !== null });
@@ -455,7 +462,10 @@ export const useLesson = (slug: string): UseQueryResult<Lesson | null> =>
     { session: false },
   );
 
-/** The site's problems, each with the learner's standing (K2-4), titled in the reading language. The API gives them all at once. Open to anyone. */
+/** One page's problems with the headings of their order: DSA, ML or Web Problems (core problem-families.ts), each read alone. Open to anyone. */
+export const useProblemSet = (family: ProblemFamily, enabled = true): UseQueryResult<ProblemSet> => useReading(["problems", family], (client, reading) => client.problemSet({ ...reading, family }), { session: false, enabled });
+
+/** Every problem of the site, whichever page it is on, each with the learner's standing (K2-4), titled in the reading language: for what holds or names any of them (a list, an experience). Open to anyone. */
 export const useProblems = (enabled = true): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false, enabled });
 
 /**

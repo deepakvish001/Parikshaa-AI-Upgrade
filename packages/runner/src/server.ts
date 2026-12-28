@@ -24,8 +24,8 @@ import { LANGUAGES } from "./languages.js";
 // The request's limits (execute.ts, where the API reads them too): 100 tests, or 4,000 with a stop rule's wallMs.
 export { MAX_TESTS, MAX_TESTS_WITH_WALL, MAX_WALL_MS };
 
-const runBody = z.object({
-  language: z.enum(LANGUAGES),
+const runBody = (languages: readonly [string, ...string[]]) => z.object({
+  language: z.enum(languages),
   source: z.string().max(256 * 1024),
   tests: z
     .array(
@@ -74,12 +74,15 @@ export interface RunnerServerOptions {
   readonly slots: readonly Slot[];
   /** Most requests allowed to wait for a slot. */
   readonly maxQueue?: number;
+  /** The languages it takes: the code runner's, unless given (the web judge takes `web` alone). */
+  readonly languages?: readonly [string, ...string[]];
   readonly run?: (request: RunRequest, options: SandboxOptions) => ReturnType<typeof execute>;
 }
 
 export function buildRunnerServer(options: RunnerServerOptions): FastifyInstance {
   const app = Fastify({ logger: false, bodyLimit: 110 * 1024 * 1024 });
   const run = options.run ?? execute;
+  const body = runBody(options.languages ?? LANGUAGES);
   const maxQueue = options.maxQueue ?? 200;
 
   const free: (Slot | null)[] = options.slots.length > 0 ? [...options.slots] : [null];
@@ -119,7 +122,7 @@ export function buildRunnerServer(options: RunnerServerOptions): FastifyInstance
 
   app.post("/run", async (request, reply) => {
     if (!authorised(request.headers.authorization)) return reply.code(401).send({ error: "unauthorised" });
-    const parsed = runBody.safeParse(request.body);
+    const parsed = body.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send({ error: "invalid_request", message: parsed.error.message });
     if (waiting.length >= maxQueue) return reply.code(503).send({ error: "busy" });
 

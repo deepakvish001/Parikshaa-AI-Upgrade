@@ -1,8 +1,10 @@
-import { tagSlug, type OrgId } from "@parikshaa/core";
+import { tagSlug, type OrgId, type OwnFamily } from "@parikshaa/core";
 import { practiceLearner, type CourseOrder, type LessonBrief, type PracticeStore, type PrepStore, type ProblemBrief, type TextTitles, type Track } from "@parikshaa/store";
+import { WEB_LANGUAGE } from "@parikshaa/core";
 import { COURSE_CHAPTERS, COURSE_MODULES, COURSE_TRACK } from "./course-problems.js";
 import { curriculumPlaces, type ModulePlace } from "./curriculum-places.js";
 import { patternsOf } from "./patterns.js";
+import { familyOrder, familySlugs, type FamilyOrder } from "./problem-families.js";
 
 /**
  * What every learner's page of a site reads alike, kept in this process (Learn speed, 23 Dec 2026): the published
@@ -76,6 +78,8 @@ export interface PublishedProblems {
   readonly slugs: ReadonlyMap<string, ReadonlySet<string>>;
   /** The course's code problems numbered in its order (course-order.ts); null on a site without the course. */
   readonly course: CourseOrder | null;
+  /** The order of ML Problems and of Web Problems (problem-families.ts). */
+  readonly families: Readonly<Record<OwnFamily, FamilyOrder>>;
 }
 
 /** The published problems of each site (the problem list, progress, a page's similar problems). */
@@ -84,18 +88,23 @@ export function publishedProblems(store: PracticeStore, now?: () => number): Sta
     stamp: (orgId) => store.problemListStamp(practiceLearner(orgId, null)),
     read: async (orgId) => {
       const scope = practiceLearner(orgId, null);
-      const [briefs, titles, course] = await Promise.all([store.problemBriefs(scope), store.problemTitles(scope), store.courseOrder(scope, COURSE_TRACK, COURSE_CHAPTERS, COURSE_MODULES)]);
+      const placesOf = (family: OwnFamily) => store.trackPlaces(scope, familySlugs(family));
+      const [briefs, titles, course, ml, web] = await Promise.all([store.problemBriefs(scope), store.problemTitles(scope), store.courseOrder(scope, COURSE_TRACK, COURSE_CHAPTERS, COURSE_MODULES), placesOf("ml"), placesOf("web")]);
       return {
         briefs,
         titles,
         patterns: new Map(briefs.map((p) => [p.id, patternsOf(p.tags)])),
         slugs: new Map(briefs.map((p) => [p.id, new Set(p.tags.map(tagSlug))])),
         course,
+        families: { ml: familyOrder("ml", ml), web: familyOrder("web", web) },
       };
     },
     ...(now === undefined ? {} : { now }),
   });
 }
+
+/** The slug of the web problems' track (docs/content/WEB-PROBLEM.md). */
+export const WEB_TRACK = "web";
 
 /** Everything a site's tracks show, but the learner's standing. */
 export interface PublishedTracks {
@@ -120,7 +129,7 @@ export function publishedTracks(practice: PracticeStore, prep: PrepStore, now?: 
     stamp: (orgId) => prep.publishedStamp(practiceLearner(orgId, null)),
     read: async (orgId) => {
       const scope = practiceLearner(orgId, null);
-      const [tracks, briefs, lessons, problemTitles, lessonTitles, quizzes] = await Promise.all([
+      const [allTracks, briefs, lessons, problemTitles, lessonTitles, quizzes] = await Promise.all([
         prep.tracks(scope, { withTranslations: true }),
         practice.problemBriefs(scope),
         prep.lessonBriefs(scope),
@@ -128,6 +137,9 @@ export function publishedTracks(practice: PracticeStore, prep: PrepStore, now?: 
         prep.lessonTitles(scope),
         prep.lessonQuizCounts(scope),
       ]);
+      // The web problems' track goes with them: while their switch is off no learner's scope reads one (migration 0123),
+      // and the track alone would be an empty course.
+      const tracks = briefs.some((p) => p.languages.includes(WEB_LANGUAGE)) ? allTracks : allTracks.filter((t) => t.slug !== WEB_TRACK);
       const named = new Set(tracks.flatMap((t) => t.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === null ? [] : [i.problemId])))));
       const written = new Map(lessons.map((l) => [l.id, l]));
       return {

@@ -1,0 +1,39 @@
+import sys
+import numpy as np
+
+
+def window_attention(F, G, V, w):
+    pass
+
+
+def made(n, d, e, seed):
+    i = np.arange(n, dtype=np.int64)[:, None]
+    j = np.arange(2 * d + e, dtype=np.int64)[None, :]
+    u = ((i + 1) ** 2 * (7919 * j + 104729) + (i + 1) * seed) % 1000003
+    power = np.where(j < d, u // 9 % 18 - 9, 8 - 18 * i // n)
+    feature = (1 + u % 9) * 10.0 ** power
+    return feature[:, :d], feature[:, d:2 * d], (u[:, 2 * d:] % 2001) / 10 - 100
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+
+    def table(rows, cols):
+        nonlocal at
+        out = np.array(data[at:at + rows * cols], dtype=np.float64).reshape(rows, cols)
+        at += rows * cols
+        return out
+
+    for _ in range(int(data[0])):
+        n, w, d, e, seed, step = (int(x) for x in data[at:at + 6])
+        at += 6
+        F, G, V = made(n, d, e, seed) if seed else (table(n, d), table(n, d), table(n, e))
+        out = window_attention(F, G, V, w)
+        shown = list(range(step - 1, n, step))
+        if shown[-1] != n - 1:
+            shown.append(n - 1)
+        print("\n".join(" ".join("%.6f" % x for x in out[i]) for i in shown))
+
+
+main()

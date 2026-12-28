@@ -3,8 +3,8 @@ import type { ProblemSummary, TrackItem } from "../practice/client.ts";
 import { trackOf, useCourseDef } from "./catalog.ts";
 import { courseTrack } from "./courses.ts";
 import { courseFromAddress } from "./launch.ts";
-import { courseProblems, coursePath, inCourseOrder, ORDER_PARAM } from "./course-order.ts";
-import { useProblems, useSheet, useTrack } from "./data.tsx";
+import { courseProblems, coursePath, orderFamily, orderQuery } from "./course-order.ts";
+import { useProblemSet, useSheet, useTrack } from "./data.tsx";
 
 /**
  * The order a lesson or a problem sits in, for its "previous" and "next" (TP1 S0c): the course's order when it is
@@ -89,7 +89,7 @@ export function problemReturnPath(slug: string, search: string = typeof window =
   const raw = new URLSearchParams(search).get("track");
   const track = raw !== null && SHEET_SLUG.test(raw) ? raw : null;
   const seq = sequenceFromAddress(search);
-  const kept = [course === null ? null : `course=${course}`, track === null ? null : `track=${track}`, seq === null ? null : `${SEQ_PARAM}=${seq}`, inCourseOrder(search) ? `${ORDER_PARAM}=course` : null].filter((x) => x !== null);
+  const kept = [course === null ? null : `course=${course}`, track === null ? null : `track=${track}`, seq === null ? null : `${SEQ_PARAM}=${seq}`, orderFamily(search) === null ? null : orderQuery(slug)].filter((x) => x !== null);
   return `problems/${slug}${kept.length === 0 ? "" : `?${kept.join("&")}`}`;
 }
 
@@ -151,8 +151,9 @@ export function courseSequenceIn(all: readonly ProblemSummary[], slug: string): 
 export function useSequence(at: SequencePlace): Sequence {
   const seq = at.seq === undefined ? sequenceFromAddress() : at.seq;
   // Opened from Practice's list: the list is here already, so its order reads nothing more.
-  const practice = at.kind === "problem" && seq === null && inCourseOrder();
-  const problems = useProblems(practice);
+  const order = at.kind === "problem" && seq === null ? orderFamily() : null;
+  const practice = order !== null;
+  const problems = useProblemSet(order ?? "dsa", practice);
   const course = useCourseDef(at.course ?? null) ?? null;
   const sheet = useSheet(seq);
   // Read in a sheet, the track is not needed: nothing is read for it.
@@ -162,7 +163,7 @@ export function useSequence(at: SequencePlace): Sequence {
     // A sheet that cannot be read (gone, or the network): no previous or next rather than the wrong ones.
     return NONE;
   }
-  if (practice) return problems.data === undefined ? NONE : courseSequenceIn(problems.data, at.slug);
+  if (practice) return problems.data === undefined ? NONE : courseSequenceIn(problems.data.problems, at.slug);
   if (track.data === undefined) return NONE;
   const view = course === null || course.track !== track.data.slug ? track.data : courseTrack(track.data, course);
   return sequenceIn(

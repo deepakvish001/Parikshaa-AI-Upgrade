@@ -508,7 +508,7 @@ describe("the problem workspace", () => {
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ status: 404, body: { error: "not_found" } });
     const first = renderLearn();
     expect(await screen.findByText(en(LW.notFoundTitle))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en(LW.toProblems) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+    expect(screen.getByRole("link", { name: "DSA Problems" })).toHaveAttribute("href", `/practice/${SITE}/practice`);
     first.unmount();
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ status: 500, body: { error: "internal" } });
     renderLearn();
