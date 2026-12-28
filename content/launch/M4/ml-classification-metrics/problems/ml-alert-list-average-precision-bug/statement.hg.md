@@ -12,6 +12,6 @@ Starter mein kisi ka likha hua program hai. Usme **do galtiyan** hain, aur offic
 - Jis list mein ek hi fraud ho, sabse upar aur wahan akela, use 1 nahi, 0 milta hai.
 - Sample 1 sahi aata hai, sample 2 nahi.
 
-**`average_precision(scores, fraud)` ko theek karo** taaki wo har list ke liye $AP$ return kare. `scores` 1-D float array hai aur `fraud` 0 aur 1 ka 1-D array. Rows ke order se farq nahi padna chahiye. Koi line badlo ya naya likho; inputs ko mat badalna.
+**`average_precision(scores, fraud)` ko theek karo** taaki wo har list ke liye $AP$ return kare. `scores` 1-D float array hai aur `fraud` 0 aur 1 ka 1-D array. Rows ke order se farq nahi padna chahiye. Koi line badlo ya naya likho; inputs ko mat badalna. Ek list mein 60000 accounts aur hazaaron alag scores ho sakte hain, aur function ko uske liye bhi kaafi tez hona chahiye.
 
 Function ke aas paas ka program sahi hai: wo cases padhta hai aur result print karta hai.
