@@ -585,9 +585,9 @@ describe("kit.css", () => {
     expect(kit).toContain(".kit-panes {");
     expect(read("learn.css")).toContain("--pen:");
   });
-  const defined = new Set([...`${read("tokens.css")}${read("learn.css")}${kit}`.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  const defined = new Set([...`${read("tokens.css")}${read("learn.css")}${read("look.css")}${kit}`.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
 
-  it("uses only tokens that tokens.css, learn.css or itself define", () => {
+  it("uses only tokens that tokens.css, learn.css, look.css or itself define", () => {
     const used = new Set([...kit.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]!));
     // --kit-m and --kit-c are set by kit.tsx on the element itself.
     const unknown = [...used].filter((name) => !defined.has(name) && name !== "--kit-m" && name !== "--kit-c");
