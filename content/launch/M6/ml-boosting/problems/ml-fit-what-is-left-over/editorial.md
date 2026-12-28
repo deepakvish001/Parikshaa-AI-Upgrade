@@ -31,7 +31,7 @@ Rain 1, 2, 3 and yield 0, 0, 6, rate 0.5. The mean is 2, the leftovers -2, -2, 4
 
 ### Brute force
 
-Try each cut and add up both sides again. With 20,000 farms and 300 rounds this is over 100 billion steps.
+Try each cut and add up both sides again. With 20,000 farms and 1,000 rounds this is about 400 billion steps.
 
 ### Optimal
 

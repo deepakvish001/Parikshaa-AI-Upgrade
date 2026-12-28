@@ -4,9 +4,9 @@ Ek bank bahut lambi loan file par trees ugata hai. Time bachane ke liye har feat
 - bends $h$ ka sum,
 - loans ki ginti.
 
-Ek node abhi do children mein kata hai. Uski table abhi bhi memory mein hai. Loans padhna dheema kaam hai, isliye sirf **chhote child** ke loans padhe gaye hain: `bins` ka shape `(m, d)`, aur `g` aur `h` ki length `m`. Node ke baaki saare loans **bade child** mein hain, aur unhe koi nahi padhega.
+Ek node abhi do children mein kata hai. Uski table abhi bhi memory mein hai. Loans padhna dheema kaam hai, isliye sirf **chhote child** ke loans padhe gaye hain: `bins` ka shape `(m, d)`, har loan ki ek row aur har feature ka ek column, aur unki slopes `g` aur bends `h`, dono ki length `m`. Node ke baaki saare loans **bade child** mein hain, aur unhe koi nahi padhega.
 
-Har child ka agla sabse achha cut dhoondho. Cut `(f, b)` loan ko left bhejta hai jab uske feature `f` ka bin `<= b` ho, `b` `0` se `B - 2` tak. $G$ aur $H$ child ke slopes aur bends ke sums hain, aur L aur R dono taraf ke; tab gain hai
+Har child ka agla sabse achha cut dhoondho. Cut `(f, b)` loan ko left bhejta hai jab uske feature `f` ka bin `<= b` ho, `b` `0` se `B - 2` tak. $G$ aur $H$ child ke slopes aur bends ke sums hain, L aur R dono taraf ke liye hain, aur $\lambda$ number `lam` hai; tab gain hai
 
 $$\text{gain} = \frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{G^2}{H + \lambda}$$
 

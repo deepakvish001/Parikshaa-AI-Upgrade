@@ -24,4 +24,4 @@ $$v = \frac{\sum r_i}{\sum q_i (1 - q_i)}$$
 
 aur $v = 0$ jab neeche ka sum $10^{-12}$ se kam ho.
 
-Bina rows wali leaf ka step 0 hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Bina rows wali leaf ka step 0 hai. `leaf` mein har row ka leaf number hai aur `L` leaves ki ginti hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.

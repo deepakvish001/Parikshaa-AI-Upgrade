@@ -31,7 +31,7 @@ Baarish 1, 2, 3 aur paidawar 0, 0, 6, rate 0.5. Mean 2 hai, leftovers -2, -2, 4.
 
 ### Brute force
 
-Har cut try karo aur dono sides dobara jodo. 20,000 khet aur 300 rounds par ye 100 billion se zyada steps hain.
+Har cut try karo aur dono sides dobara jodo. 20,000 khet aur 1,000 rounds par ye lagbhag 400 billion steps hain.
 
 ### Optimal
 

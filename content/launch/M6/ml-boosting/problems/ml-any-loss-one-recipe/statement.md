@@ -24,4 +24,4 @@ $$v = \frac{\sum r_i}{\sum q_i (1 - q_i)}$$
 
 and $v = 0$ when the lower sum is under $10^{-12}$.
 
-A leaf without rows has step 0. Do not change the inputs. The program around your function reads the cases and prints the results.
+A leaf without rows has step 0. `leaf` holds the leaf number of every row and `L` is the number of leaves. Do not change the inputs. The program around your function reads the cases and prints the results.
