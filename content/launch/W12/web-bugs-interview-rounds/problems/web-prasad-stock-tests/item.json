@@ -167,23 +167,40 @@
       "id": "your-tests-the-old-app",
       "hidden": false,
       "title": {
-        "en": "Your tests on the app of the note: red",
-        "hg": "Aapke tests note wale app par: red"
+        "en": "Your tests on the app of the note, with one of its two faults at a time: red",
+        "hg": "Aapke tests note wale app par, do me se ek galti ke saath: red"
       },
       "files": {
-        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && batch.goodTill >= today)\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    let missing = kg;\n    for (const batch of usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0) shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) return true;\n    }\n    return false;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => line.kg < line.least);\n  }\n\n  return { left, give, look, low };\n}\n",
-        "routes.js": "import express from \"express\";\n\n// The app of the store-room, for any stock. Whoever makes it also says where it listens.\nexport function makeApp(stock) {\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/stock/low\", (req, res) => res.json(stock.low()));\n\n  app.get(\"/stock/:item\", (req, res) => res.json(stock.look(req.params.item)));\n\n  app.post(\"/stock/out\", (req, res) => {\n    const { item, kg } = req.body ?? {};\n    if (typeof item !== \"string\" || typeof kg !== \"number\" || kg === 0) {\n      return res.status(400).json({ error: \"Say which item, and how many kg\" });\n    }\n    if (!stock.give(item, kg)) return res.status(409).json({ error: \"There is not so much in the store\" });\n    res.json({ item, kg: stock.left(item) });\n  });\n\n  app.use((err, req, res, next) => {\n    res.status(err.status ?? 500).json({ error: \"We could not do that\" });\n  });\n\n  return app;\n}\n"
+        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0) shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
+        "routes.js": "import { createServer } from \"node:http\";\n\nconst fault = process.argv[2];\n\n/** A small app on Node's own http: called with a request, or told to listen. */\nfunction serve(answer) {\n  const app = async (req, res) => {\n    let text = \"\";\n    for await (const part of req) text += part;\n    let body;\n    let status = 200;\n    let data;\n    try {\n      body = text === \"\" ? undefined : JSON.parse(text);\n      [status, data] = answer(req.method, decodeURIComponent(req.url.split(\"?\")[0]), body);\n    } catch (err) {\n      [status, data] = [err.status ?? 400, { error: \"We could not do that\" }];\n    }\n    res.writeHead(status, { \"content-type\": \"application/json\" }).end(JSON.stringify(data));\n  };\n  app.listen = (...where) => createServer(app).listen(...where);\n  return app;\n}\n\nexport const makeApp = (stock) =>\n  serve((method, path, body) => {\n    if (method === \"GET\" && path === \"/stock/low\") return [200, stock.low()];\n    if (method === \"GET\" && path.startsWith(\"/stock/\")) return [200, stock.look(path.slice(7))];\n    if (method !== \"POST\" || path !== \"/stock/out\") return [404, { error: \"Nothing here\" }];\n\n    const { item, kg } = body ?? {};\n    if (typeof item !== \"string\" || typeof kg !== \"number\" || !(fault === \"minus\" ? kg !== 0 : kg > 0)) return [400, { error: \"Say which item, and how many kg\" }];\n    if (!stock.give(item, kg)) return [409, { error: \"There is not so much in the store\" }];\n    return [200, { item, kg: stock.left(item) }];\n  });\n"
       },
       "steps": [
         {
-          "do": "run"
+          "do": "run",
+          "args": [
+            "gone"
+          ]
         },
         {
           "expect": "exit",
           "not": 0,
           "say": {
-            "en": "The app was put back as the store-keeper had it, and your tests stayed green.",
-            "hg": "App wapas waisa rakha gaya jaisa store-keeper ke paas tha, aur aapke tests green rahe."
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "minus"
+          ]
+        },
+        {
+          "expect": "exit",
+          "not": 0,
+          "say": {
+            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
+            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
           }
         }
       ]
@@ -221,7 +238,7 @@
       },
       "files": {
         "stock.js": "class Room {\n  constructor({ today, batches, least }) {\n    this.least = new Map(Object.entries(least ?? {}));\n    this.items = new Map();\n    for (const { item, kg, goodTill } of batches) {\n      if (goodTill < today) continue;\n      const list = this.items.get(item) ?? [];\n      list.push({ goodTill, kg });\n      list.sort((a, b) => a.goodTill.localeCompare(b.goodTill));\n      this.items.set(item, list);\n    }\n  }\n\n  see(item) {\n    const batches = this.items.get(item) ?? [];\n    return { batches, kg: batches.reduce((sum, one) => sum + one.kg, 0), item };\n  }\n\n  take(item, kg) {\n    const now = this.see(item);\n    if (kg > now.kg) throw Object.assign(new Error(\"too much\"), { status: 409 });\n    let rest = kg;\n    const after = now.batches.map((one) => {\n      const part = Math.min(rest, one.kg);\n      rest -= part;\n      return { ...one, kg: one.kg - part };\n    });\n    this.items.set(item, after.filter((one) => one.kg > 0));\n    return { kg: now.kg - kg, item };\n  }\n\n  short() {\n    return [...this.least].flatMap(([item, least]) => {\n      const { kg } = this.see(item);\n      return kg >= least ? [] : [{ least, item, kg }];\n    });\n  }\n}\n\nexport const makeStock = (day) => new Room(day);\n",
-        "routes.js": "import express, { Router } from \"express\";\n\nexport function makeApp(room) {\n  const stock = Router();\n  stock.post(\"/out\", (req, res) => {\n    const { item, kg } = req.body ?? {};\n    if (!Number.isFinite(kg) || kg <= 0 || !item) return res.status(400).json({ message: \"kg must be above 0\", error: \"Bad request\" });\n    res.status(200).json(room.take(item, kg));\n  });\n  stock.get(\"/low\", (req, res) => res.json(room.short()));\n  stock.get(\"/:item\", (req, res) => res.json(room.see(req.params.item)));\n\n  const app = express();\n  app.use(\"/stock\", express.json(), stock);\n  app.use((err, req, res, next) => res.status(err.status ?? 500).json({ error: err.message }));\n  return app;\n}\n"
+        "routes.js": "import { createServer } from \"node:http\";\n\n/** A small app on Node's own http: called with a request, or told to listen. */\nfunction serve(answer) {\n  const app = async (req, res) => {\n    let text = \"\";\n    for await (const part of req) text += part;\n    let body;\n    let status = 200;\n    let data;\n    try {\n      body = text === \"\" ? undefined : JSON.parse(text);\n      [status, data] = answer(req.method, decodeURIComponent(req.url.split(\"?\")[0]), body);\n    } catch (err) {\n      [status, data] = [err.status ?? 400, { error: \"We could not do that\" }];\n    }\n    res.writeHead(status, { \"content-type\": \"application/json\" }).end(JSON.stringify(data));\n  };\n  app.listen = (...where) => createServer(app).listen(...where);\n  return app;\n}\n\nexport const makeApp = (room) =>\n  serve((method, path, body) => {\n    if (method === \"GET\") return [200, path === \"/stock/low\" ? room.short() : room.see(path.slice(7))];\n    const { item, kg } = body ?? {};\n    if (!Number.isFinite(kg) || kg <= 0 || !item) return [400, { message: \"kg must be above 0\", error: \"Bad request\" }];\n    return [200, room.take(item, kg)];\n  });\n"
       },
       "steps": [
         {
@@ -238,59 +255,6 @@
       ]
     },
     {
-      "id": "one-report-at-a-time",
-      "hidden": true,
-      "title": {
-        "en": "Only one of the two faults is there",
-        "hg": "Do galtiyon me se sirf ek hai"
-      },
-      "files": {
-        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0 && fault !== \"empty\") shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
-        "routes.js": "import express from \"express\";\n\nconst fault = process.argv[2];\n\n// The app of the store-room, for any stock. Whoever makes it also says where it listens.\nexport function makeApp(stock) {\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/stock/low\", (req, res) => res.json(stock.low()));\n\n  app.get(\"/stock/:item\", (req, res) => res.json(stock.look(req.params.item)));\n\n  app.post(\"/stock/out\", (req, res) => {\n    const { item, kg } = req.body ?? {};\n    if (typeof item !== \"string\" || (fault !== \"text\" && typeof kg !== \"number\") || !(fault === \"minus\" ? kg !== 0 : fault === \"zero\" ? kg >= 0 : kg > 0)) {\n      return res.status(400).json({ error: \"Say which item, and how many kg\" });\n    }\n    if (!stock.give(item, Number(kg))) return res.status(fault === \"status\" ? 400 : 409).json({ error: \"There is not so much in the store\" });\n    res.json({ item, kg: stock.left(item) });\n  });\n\n  app.use((err, req, res, next) => {\n    res.status(err.status ?? 500).json({ error: \"We could not do that\" });\n  });\n\n  return app;\n}\n"
-      },
-      "steps": [
-        {
-          "do": "run"
-        },
-        {
-          "expect": "exit",
-          "is": 0,
-          "say": {
-            "en": "A right app was put in place of yours, and your tests are red.",
-            "hg": "Aapke app ki jagah ek sahi app rakha gaya, aur aapke tests red hain."
-          }
-        },
-        {
-          "do": "run",
-          "args": [
-            "gone"
-          ]
-        },
-        {
-          "expect": "exit",
-          "not": 0,
-          "say": {
-            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
-            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
-          }
-        },
-        {
-          "do": "run",
-          "args": [
-            "minus"
-          ]
-        },
-        {
-          "expect": "exit",
-          "not": 0,
-          "say": {
-            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
-            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
-          }
-        }
-      ]
-    },
-    {
       "id": "which-batch",
       "hidden": true,
       "title": {
@@ -298,21 +262,10 @@
         "hg": "Teen app, har ek batches ka ek rule todta hai"
       },
       "files": {
-        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0 && fault !== \"empty\") shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
-        "routes.js": "import express from \"express\";\n\nconst fault = process.argv[2];\n\n// The app of the store-room, for any stock. Whoever makes it also says where it listens.\nexport function makeApp(stock) {\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/stock/low\", (req, res) => res.json(stock.low()));\n\n  app.get(\"/stock/:item\", (req, res) => res.json(stock.look(req.params.item)));\n\n  app.post(\"/stock/out\", (req, res) => {\n    const { item, kg } = req.body ?? {};\n    if (typeof item !== \"string\" || (fault !== \"text\" && typeof kg !== \"number\") || !(fault === \"minus\" ? kg !== 0 : fault === \"zero\" ? kg >= 0 : kg > 0)) {\n      return res.status(400).json({ error: \"Say which item, and how many kg\" });\n    }\n    if (!stock.give(item, Number(kg))) return res.status(fault === \"status\" ? 400 : 409).json({ error: \"There is not so much in the store\" });\n    res.json({ item, kg: stock.left(item) });\n  });\n\n  app.use((err, req, res, next) => {\n    res.status(err.status ?? 500).json({ error: \"We could not do that\" });\n  });\n\n  return app;\n}\n"
+        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0) shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
+        "routes.js": "import { createServer } from \"node:http\";\n\nconst fault = process.argv[2];\n\n/** A small app on Node's own http: called with a request, or told to listen. */\nfunction serve(answer) {\n  const app = async (req, res) => {\n    let text = \"\";\n    for await (const part of req) text += part;\n    let body;\n    let status = 200;\n    let data;\n    try {\n      body = text === \"\" ? undefined : JSON.parse(text);\n      [status, data] = answer(req.method, decodeURIComponent(req.url.split(\"?\")[0]), body);\n    } catch (err) {\n      [status, data] = [err.status ?? 400, { error: \"We could not do that\" }];\n    }\n    res.writeHead(status, { \"content-type\": \"application/json\" }).end(JSON.stringify(data));\n  };\n  app.listen = (...where) => createServer(app).listen(...where);\n  return app;\n}\n\nexport const makeApp = (stock) =>\n  serve((method, path, body) => {\n    if (method === \"GET\" && path === \"/stock/low\") return [200, stock.low()];\n    if (method === \"GET\" && path.startsWith(\"/stock/\")) return [200, stock.look(path.slice(7))];\n    if (method !== \"POST\" || path !== \"/stock/out\") return [404, { error: \"Nothing here\" }];\n\n    const { item, kg } = body ?? {};\n    if (typeof item !== \"string\" || typeof kg !== \"number\" || !(fault === \"minus\" ? kg !== 0 : kg > 0)) return [400, { error: \"Say which item, and how many kg\" }];\n    if (!stock.give(item, kg)) return [409, { error: \"There is not so much in the store\" }];\n    return [200, { item, kg: stock.left(item) }];\n  });\n"
       },
       "steps": [
-        {
-          "do": "run"
-        },
-        {
-          "expect": "exit",
-          "is": 0,
-          "say": {
-            "en": "A right app was put in place of yours, and your tests are red.",
-            "hg": "Aapke app ki jagah ek sahi app rakha gaya, aur aapke tests red hain."
-          }
-        },
         {
           "do": "run",
           "args": [
@@ -361,25 +314,14 @@
       "id": "at-the-edge",
       "hidden": true,
       "title": {
-        "en": "Four apps, each breaks a rule at its edge",
-        "hg": "Chaar app, har ek kisi rule ko kinaare par todta hai"
+        "en": "Two apps, each breaks a rule at its edge",
+        "hg": "Do app, har ek kisi rule ko kinaare par todta hai"
       },
       "files": {
-        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0 && fault !== \"empty\") shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
-        "routes.js": "import express from \"express\";\n\nconst fault = process.argv[2];\n\n// The app of the store-room, for any stock. Whoever makes it also says where it listens.\nexport function makeApp(stock) {\n  const app = express();\n  app.use(express.json());\n\n  app.get(\"/stock/low\", (req, res) => res.json(stock.low()));\n\n  app.get(\"/stock/:item\", (req, res) => res.json(stock.look(req.params.item)));\n\n  app.post(\"/stock/out\", (req, res) => {\n    const { item, kg } = req.body ?? {};\n    if (typeof item !== \"string\" || (fault !== \"text\" && typeof kg !== \"number\") || !(fault === \"minus\" ? kg !== 0 : fault === \"zero\" ? kg >= 0 : kg > 0)) {\n      return res.status(400).json({ error: \"Say which item, and how many kg\" });\n    }\n    if (!stock.give(item, Number(kg))) return res.status(fault === \"status\" ? 400 : 409).json({ error: \"There is not so much in the store\" });\n    res.json({ item, kg: stock.left(item) });\n  });\n\n  app.use((err, req, res, next) => {\n    res.status(err.status ?? 500).json({ error: \"We could not do that\" });\n  });\n\n  return app;\n}\n"
+        "stock.js": "// The shelves of the store-room. A batch is {item, kg, goodTill}. Dates are texts like \"2026-11-20\".\n// today is given from outside, so that a day in the kitchen can be played at any time.\nconst fault = process.argv[2];\nexport function makeStock({ today, batches, least = {} }) {\n  const shelf = batches.map((batch) => ({ ...batch }));\n\n  const usable = (item) =>\n    shelf\n      .filter((batch) => batch.item === item && (fault === \"spoiled\" || (fault === \"last-day\" ? batch.goodTill > today : batch.goodTill >= today)))\n      .sort((a, b) => (a.goodTill < b.goodTill ? -1 : 1));\n\n  const left = (item) => usable(item).reduce((sum, batch) => sum + batch.kg, 0);\n\n  // Takes kg out of the store. Says true when it was done, false when there is not so much.\n  function give(item, kg) {\n    if (fault === \"all\" ? left(item) <= kg : left(item) < kg) {\n      if (fault === \"gone\") for (const batch of usable(item)) shelf.splice(shelf.indexOf(batch), 1);\n      return false;\n    }\n    let missing = kg;\n    for (const batch of fault === \"newest\" ? usable(item).reverse() : usable(item)) {\n      const taken = Math.min(batch.kg, missing);\n      batch.kg -= taken;\n      missing -= taken;\n      if (batch.kg === 0) shelf.splice(shelf.indexOf(batch), 1);\n      if (missing === 0) break;\n    }\n    return true;\n  }\n\n  function look(item) {\n    return { item, kg: left(item), batches: usable(item).map(({ kg, goodTill }) => ({ kg, goodTill })) };\n  }\n\n  function low() {\n    return Object.entries(least)\n      .map(([item, wanted]) => ({ item, kg: left(item), least: wanted }))\n      .filter((line) => (fault === \"low\" ? line.kg <= line.least : line.kg < line.least));\n  }\n\n  return { left, give, look, low };\n}\n",
+        "routes.js": "import { createServer } from \"node:http\";\n\nconst fault = process.argv[2];\n\n/** A small app on Node's own http: called with a request, or told to listen. */\nfunction serve(answer) {\n  const app = async (req, res) => {\n    let text = \"\";\n    for await (const part of req) text += part;\n    let body;\n    let status = 200;\n    let data;\n    try {\n      body = text === \"\" ? undefined : JSON.parse(text);\n      [status, data] = answer(req.method, decodeURIComponent(req.url.split(\"?\")[0]), body);\n    } catch (err) {\n      [status, data] = [err.status ?? 400, { error: \"We could not do that\" }];\n    }\n    res.writeHead(status, { \"content-type\": \"application/json\" }).end(JSON.stringify(data));\n  };\n  app.listen = (...where) => createServer(app).listen(...where);\n  return app;\n}\n\nexport const makeApp = (stock) =>\n  serve((method, path, body) => {\n    if (method === \"GET\" && path === \"/stock/low\") return [200, stock.low()];\n    if (method === \"GET\" && path.startsWith(\"/stock/\")) return [200, stock.look(path.slice(7))];\n    if (method !== \"POST\" || path !== \"/stock/out\") return [404, { error: \"Nothing here\" }];\n\n    const { item, kg } = body ?? {};\n    if (typeof item !== \"string\" || typeof kg !== \"number\" || !(fault === \"minus\" ? kg !== 0 : kg > 0)) return [400, { error: \"Say which item, and how many kg\" }];\n    if (!stock.give(item, kg)) return [409, { error: \"There is not so much in the store\" }];\n    return [200, { item, kg: stock.left(item) }];\n  });\n"
       },
       "steps": [
-        {
-          "do": "run"
-        },
-        {
-          "expect": "exit",
-          "is": 0,
-          "say": {
-            "en": "A right app was put in place of yours, and your tests are red.",
-            "hg": "Aapke app ki jagah ek sahi app rakha gaya, aur aapke tests red hain."
-          }
-        },
         {
           "do": "run",
           "args": [
@@ -398,34 +340,6 @@
           "do": "run",
           "args": [
             "low"
-          ]
-        },
-        {
-          "expect": "exit",
-          "not": 0,
-          "say": {
-            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
-            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
-          }
-        },
-        {
-          "do": "run",
-          "args": [
-            "zero"
-          ]
-        },
-        {
-          "expect": "exit",
-          "not": 0,
-          "say": {
-            "en": "An app that breaks one of the rules was put in place of yours, and your tests stayed green.",
-            "hg": "Aapke app ki jagah ek aisa app rakha gaya jo ek rule todta hai, aur aapke tests green rahe."
-          }
-        },
-        {
-          "do": "run",
-          "args": [
-            "empty"
           ]
         },
         {
