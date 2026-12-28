@@ -41,7 +41,18 @@ def wide(space):
             return type(r)(*map(up, r)) if hasattr(r, "_fields") else tuple(map(up, r)) if isinstance(r, tuple) else up(r)
         return g
     for k in ("solve", "inv", "pinv", "det", "slogdet", "eig", "eigh", "eigvals", "eigvalsh", "svd", "svdvals", "qr", "cholesky", "lstsq", "matrix_rank", "cond"): setattr(la, k, lapack(getattr(np.linalg, k)))
-    my.float64 = my.double = LD; space["float"] = LD; sys.modules["numpy"] = my; sys.modules["numpy.linalg"] = la
+    # A decimal of the input is read as the judge's double first: 0.6 stays the same number as 3 / 5 of whole numbers.
+    def read(f):
+        def g(x, *a, **k):
+            r = f(x, *a, **k); return np.asarray(f(x, dtype=np.float64)).astype(LD) if r.dtype == LD and np.asarray(x).dtype.kind in "USO" else r
+        return g
+    my.array, my.asarray = read(np.array), read(np.asarray)
+    class number(LD):
+        def __new__(cls, x=0.0): return LD(x if isinstance(x, LD) else float(x))
+    space["number"] = number
+    my.finfo = lambda t: np.finfo(np.float64 if t in (LD, number) else t)  # a program's own threshold for "zero" stays what it is
+    dumps = json.dumps; json.dumps = lambda *a, **k: dumps(*a, **{"default": float, **k})
+    my.float64 = my.double = LD; sys.modules["numpy"] = my; sys.modules["numpy.linalg"] = la
 
 def fork(path, text, cap, variant):
     """(ok, output) of a program in a child of this process: numpy is loaded already."""
@@ -54,7 +65,10 @@ def fork(path, text, cap, variant):
                 sys.stdin = open(0, closefd=False); sys.stdout = open(1, "w", closefd=False); sys.argv = [path]; sys.path[0] = os.path.dirname(path)
                 space = {"__name__": "__main__", "__file__": path}
                 if variant == "wide": wide(space)
-                exec(compile(open(path).read(), path, "exec"), space); sys.stdout.flush(); os._exit(0)
+                src = open(path).read()
+                if variant == "wide" and "json" not in src:  # json hands out plain floats, and such programs ask for their type
+                    space["float"] = space["number"]; src = re.sub(r"(dtype=|astype\(|, )float\)", r"\1np.float64)", re.sub(r"dtype=float\b", "dtype=np.float64", src))
+                exec(compile(src, path, "exec"), space); sys.stdout.flush(); os._exit(0)
             except SystemExit as e: sys.stdout.flush(); os._exit(0 if e.code in (None, 0) else 1)
             except BaseException: os._exit(1)
         _, st = os.waitpid(pid, 0); fo.seek(0); return st == 0, fo.read().decode()
