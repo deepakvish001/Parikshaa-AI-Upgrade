@@ -236,7 +236,7 @@ test("Run does as the judge where a script's hand is not a real one: double clic
   await expect(page.locator(".sto-sum")).toContainText(/checks pass|Every check/, { timeout: 60_000 });
   expect(await page.locator(".sto-checks .sto-failed").allInnerTexts()).toEqual([]);
   // And the judge itself says the same of the same page.
-  const judged = await webJudge(chromiumPath())({ language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: String(i), input: JSON.stringify(c), expected: "" })) }, { workRoot: await mkdtemp(join(tmpdir(), "web-same-")), slot: null });
+  const judged = await webJudge(chromiumPath)({ language: "web", source: encodeWebFiles(files), tests: checks.map((c, i) => ({ id: String(i), input: JSON.stringify(c), expected: "" })) }, { workRoot: await mkdtemp(join(tmpdir(), "web-same-")), slot: null });
   expect(judged.compiled && judged.tests.map((t) => t.stdout)).toEqual(checks.map(() => ""));
 });
 

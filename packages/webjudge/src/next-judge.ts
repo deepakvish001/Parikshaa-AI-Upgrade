@@ -6,7 +6,7 @@ import { startBrowser, type Browser } from "./browser.js";
 import { BrowserGone, CdpTimeout, PageHung } from "./cdp.js";
 import { NEXT_ORIGIN, NextSite } from "./next.js";
 import { openPage, type OpenPage } from "./page.js";
-import { brief, tail } from "./server/judge.js";
+import { shown } from "./server/judge.js";
 import type { Stage } from "./server/stage.js";
 
 /**
@@ -75,8 +75,7 @@ export class NextRun {
     const began = performance.now();
     const site = this.#site;
     const result = (status: TestResult["status"], stdout = "", stderr = ""): TestResult => ({ id: test.id, status, timeMs: Math.round(performance.now() - began), memoryKb: null, stdout, stderr });
-    const told = (status: TestResult["status"], o: Omit<ServerOutcome, "ok">) =>
-      result(status, JSON.stringify({ ...(o.message === undefined ? {} : { message: o.message }), ...(o.step === undefined ? {} : { step: o.step }), seen: o.seen.slice(0, 40).map(brief), log: tail(site.log) }));
+    const told = (status: TestResult["status"], o: Omit<ServerOutcome, "ok">) => result(status, shown({ ok: status === "passed", ...o }, site.log));
     if (check === null) return result("checker_error", "", "This check could not be read.");
     site.clearLog();
     if (this.#used || check.fresh === true || !site.well) {
