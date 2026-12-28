@@ -1,0 +1,517 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-school-bus-timings",
+  "version": 1,
+  "title": "The timings of the school buses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "nested-field",
+      "nested-update"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Arrays and nested data",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at Bus 11 beside Bus 4. Both have a `timing`, but the two objects are not alike. Which parts of it does the office ask about?",
+    "Ask about each time on its own, as a field inside `timing`. The new time can be written to the same place, so its neighbours are not touched.",
+    "A dotted name in quotes works in the filter and in `$set`. For the answer, the result of the update tells how many documents it found, and separately how many it changed."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "buses": [
+        {
+          "_id": "Bus 4",
+          "driver": "Harpreet Gill",
+          "timing": {
+            "leaves": "07:10",
+            "reaches": "07:55"
+          }
+        },
+        {
+          "_id": "Bus 7",
+          "driver": "Selvi Murugan",
+          "timing": {
+            "leaves": "07:10",
+            "reaches": "08:05"
+          }
+        },
+        {
+          "_id": "Bus 9",
+          "driver": "Abdul Karim",
+          "timing": {
+            "leaves": "07:10",
+            "reaches": "07:55"
+          }
+        },
+        {
+          "_id": "Bus 11",
+          "driver": "Nilima Saikia",
+          "timing": {
+            "leaves": "07:25",
+            "reaches": "07:55",
+            "note": "Waits at the level crossing"
+          }
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "buses.js",
+        "content": {
+          "$file": "start/buses.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "buses.js",
+      "content": {
+        "$file": "reference/buses.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "whole-timing",
+      "why": "Asks for a `timing` that is exactly these two fields in this order.",
+      "files": [
+        {
+          "path": "buses.js",
+          "content": {
+            "$file": "wrong/whole-timing/buses.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "timing-replaced",
+      "why": "Writes a new `timing` with the leaving time alone, so the rest of it is lost.",
+      "files": [
+        {
+          "path": "buses.js",
+          "content": {
+            "$file": "wrong/timing-replaced/buses.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-time-404",
+      "why": "Says 404 when the bus is there but already has this time.",
+      "files": [
+        {
+          "path": "buses.js",
+          "content": {
+            "$file": "wrong/same-time-404/buses.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "makes-a-bus",
+      "why": "Makes a new bus when the number is not known.",
+      "files": [
+        {
+          "path": "buses.js",
+          "content": {
+            "$file": "wrong/makes-a-bus/buses.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "leave-and-reach",
+      "hidden": false,
+      "title": {
+        "en": "Both times must fit",
+        "hg": "Dono time milne chahiye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/buses?leaves=07:10&reaches=07:55"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].bus",
+          "is": [
+            "Bus 4",
+            "Bus 9"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/buses?leaves=07:10&reaches=08:05"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].bus",
+          "is": [
+            "Bus 7"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/buses?leaves=07:25&reaches=08:05"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "new-time",
+      "hidden": false,
+      "title": {
+        "en": "A new leaving time, and the rest stays",
+        "hg": "Naya time, aur baaki sab waisa hi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/buses/Bus%2011/leaves",
+          "json": {
+            "leaves": "07:20"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "bus": "Bus 11",
+            "driver": "Nilima Saikia",
+            "timing": {
+              "leaves": "07:20",
+              "reaches": "07:55",
+              "note": "Waits at the level crossing"
+            }
+          }
+        },
+        {
+          "expect": "db",
+          "in": "buses",
+          "find": {
+            "timing.leaves": "07:10"
+          },
+          "count": 3,
+          "say": {
+            "en": "The other three buses must keep their time 07:10.",
+            "hg": "Baaki teen buses ka time 07:10 hi rehna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-time",
+      "hidden": false,
+      "title": {
+        "en": "The same time once more",
+        "hg": "Wahi time dobara"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/buses/Bus%204/leaves",
+          "json": {
+            "leaves": "07:10"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Bus 4 is there, so the answer is 200, even when its time was 07:10 already.",
+            "hg": "Bus 4 maujood hai, isliye jawab 200 hai, chahe uska time pehle se 07:10 ho."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.timing",
+          "is": {
+            "leaves": "07:10",
+            "reaches": "07:55"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-such-bus",
+      "hidden": false,
+      "title": {
+        "en": "A bus that is not there",
+        "hg": "Jo bus hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/buses/Bus%2040/leaves",
+          "json": {
+            "leaves": "07:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "db",
+          "in": "buses",
+          "find": {},
+          "count": 4,
+          "say": {
+            "en": "There were 4 buses, and a wrong number must not add one.",
+            "hg": "4 buses thi, aur galat number se nayi bus nahi banni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/buses/Bus%209/leaves",
+          "json": {
+            "leaves": "07:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.timing.leaves",
+          "is": "07:00"
+        }
+      ]
+    },
+    {
+      "id": "other-buses",
+      "hidden": true,
+      "title": {
+        "en": "Timings that were saved in different ways",
+        "hg": "Alag alag tarah se save hui timings"
+      },
+      "seed": {
+        "buses": [
+          {
+            "_id": "Bus 8",
+            "driver": "Tenzin Bhutia",
+            "timing": {
+              "reaches": "07:40",
+              "leaves": "06:50"
+            }
+          },
+          {
+            "_id": "Bus 3",
+            "driver": "Mahesh Gowda",
+            "timing": {
+              "leaves": "06:50",
+              "reaches": "07:45"
+            }
+          },
+          {
+            "_id": "Bus 5",
+            "driver": "Rubina Mir",
+            "timing": {
+              "leaves": "06:50",
+              "reaches": "07:40",
+              "note": "Small bus"
+            }
+          },
+          {
+            "_id": "Bus 2",
+            "driver": "Anselm Tirkey",
+            "timing": {
+              "leaves": "06:50",
+              "reaches": "07:40"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/buses?leaves=06:50&reaches=07:40"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].bus",
+          "is": [
+            "Bus 2",
+            "Bus 5",
+            "Bus 8"
+          ],
+          "anyOrder": true,
+          "say": {
+            "en": "Three buses leave at 06:50 and reach at 07:40. One has a note in `timing`, and one was saved with `reaches` first.",
+            "hg": "Teen buses 06:50 par nikalti hain aur 07:40 par pahunchti hain. Ek ki `timing` me note hai, aur ek me `reaches` pehle save hua tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/buses?leaves=07:40&reaches=06:50"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "change-then-search",
+      "hidden": true,
+      "title": {
+        "en": "Search again after a change",
+        "hg": "Badalne ke baad phir search"
+      },
+      "seed": {
+        "buses": [
+          {
+            "_id": "Bus 6",
+            "driver": "Farida Contractor",
+            "timing": {
+              "reaches": "08:00",
+              "gate": 2,
+              "leaves": "07:30",
+              "note": "Ladies' bus on Friday"
+            }
+          },
+          {
+            "_id": "Bus 1",
+            "driver": "Bikash Mahato",
+            "timing": {
+              "gate": 1,
+              "leaves": "07:15",
+              "reaches": "08:00"
+            }
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/buses/Bus%206/leaves",
+          "json": {
+            "leaves": "07:15"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.timing",
+          "is": {
+            "reaches": "08:00",
+            "leaves": "07:15",
+            "gate": 2,
+            "note": "Ladies' bus on Friday"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/buses?leaves=07:15&reaches=08:00"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].bus",
+          "is": [
+            "Bus 1",
+            "Bus 6"
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/buses?leaves=07:30&reaches=08:00"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School buses ki timing",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Bus 11 ko Bus 4 ke saath rakhkar dekho. Dono me `timing` hai, par dono objects ek jaise nahi hain. Office uske kaunse hisse pooch raha hai?",
+        "Har time ko alag se poocho, `timing` ke andar ke ek field ki tarah. Naya time bhi usi jagah likha ja sakta hai, taaki uske padosi waise hi rahen.",
+        "Quotes me dot wala naam filter me bhi chalta hai aur `$set` me bhi. Jawab ke liye, update ka result batata hai ki kitne documents mile, aur alag se ki kitne badle."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
