@@ -483,7 +483,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
         summary: "Run code on the examples, or on input of the learner's own",
         description:
           "Hidden tests are never run on request. Nothing is recorded. A web problem with a server side runs its shown checks on the judge; there `input` is JSON, the learner's own " +
-          'requests in a check\'s form (`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`), and each result\'s `stdout` is JSON: `message` (why it failed), `step`, `seen` (each request with its answer, or each run with its output) and `log`. Any other web problem runs in the browser (422).',
+          'requests in a check\'s form (`{"cookies": true, "steps": [{"do": "request", "path": "/"}]}`), and each result\'s `stdout` is JSON: `message` (why it failed), `step`, `seen` (each request with its answer, or each run with its output), `log`, and `db` (what the database held at the end, by collection: `count` and the first `docs`). Any other web problem runs in the browser (422).',
         security: LEARNER,
         params: problemParams,
         body: runBody,
