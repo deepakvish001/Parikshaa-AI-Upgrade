@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-edge-between-order-and-chaos",
+  "version": 1,
+  "title": "The edge between silence and noise",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "weight-initialisation",
+      "neural-networks",
+      "numerical-methods"
+    ],
+    "patterns": [
+      "fixed-point",
+      "parametrised-curve",
+      "monotone-search",
+      "numerical-integration"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the mean-field picture of deep random networks (Poole and others, 2016; Schoenholz and others, 2017).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Starting weights",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of questions. Each of the next `t` lines holds `b` and `w`.",
+  "output_format": "For every question one line: the edge and the rate, both with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 2000`\n- `b` is `0` or from `0.000001` to `5`\n- `0.05 ≤ w ≤ 10`\n- `b` has at most 6 decimals, `w` at most 4",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.05"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question.",
+    "no_answer": "The edge always exists; for b = 0 it is 1.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-a-few-smart-points.py"
+      },
+      "expect": "WA",
+      "why": "Takes the means over Z with ten special points of the bell curve, which is too rough once the level is high and the slope a narrow spike."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-after-fifty-layers.py"
+      },
+      "expect": "WA",
+      "why": "Walks through fifty layers and takes the level it finds, but near the edge the level is still sinking then."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-edge-at-the-given-level.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the mean slope at the level of the given network, but with another weight variance the level is another one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-after-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean of the slope and squares it after, which is smaller than the mean of the squares."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n0 0.5\n0 1\n0 0.05\n",
+          "expected": "1.000000000 -0.693147181\n1.000000000 0.000000000\n1.000000000 -2.995732274\n",
+          "explanation": "Without biases and with w at most 1 the level sinks to 0. There tanh' is 1, so the slope is w itself: ln 0.5, ln 1 and ln 0.05. The edge for b = 0 is 1."
+        },
+        {
+          "input": "2\n0.05 1.5\n0.05 2\n",
+          "expected": "1.760954640 -0.063327236\n1.760954640 0.046564832\n",
+          "explanation": "With b = 0.05 the edge lies between the two networks, near 1.76. So the first loses its signal (negative rate) and in the second a tiny gap grows (positive rate)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 2\n",
+          "note": "one network without biases, over the edge"
+        },
+        {
+          "input": "1\n0.1 1\n",
+          "note": "one ordinary network"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 0.05\n5 0.05\n0 10\n5 10\n",
+          "note": "all corners"
+        },
+        {
+          "input": "3\n0.000001 1\n0.000001 0.05\n0.000001 10\n",
+          "note": "smallest bias variance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 0.9999\n0 1.0001\n0 1.001\n0 0.99\n",
+          "note": "just beside the edge without biases"
+        },
+        {
+          "input": "4\n0.3 0.5\n0.3 2\n0.3 2.505\n0.3 9\n",
+          "note": "the same bias variance with different weights: the same edge"
+        },
+        {
+          "input": "3\n0.01 10\n2 9\n4.5 8\n",
+          "note": "large weights: a high level and a narrow slope"
+        },
+        {
+          "input": "3\n5 0.1\n3 0.5\n1 0.05\n",
+          "note": "a high bias level with small weights"
+        },
+        {
+          "input": "3\n0.00001 1.04\n0.0001 1.0861\n0.001 1.2\n",
+          "note": "the edge just over 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          "none"
+        ],
+        [
+          14,
+          12,
+          "tiny"
+        ],
+        [
+          15,
+          12,
+          "high"
+        ],
+        [
+          16,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "tiny"
+        ],
+        [
+          32,
+          2000,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Near the edge the level settles very slowly, so repeating layers costs hundreds of steps. A settled level is a value that one more layer does not change: how can you find it without walking through layers?",
+    "For the edge do not guess the weight variance. Suppose you already knew the level at the edge. Which weight variance makes the slope 1 there, and which bias variance then keeps the level where it is?",
+    "So each level gives one point of the edge, and the bias variance of that point only rises with the level. Halve on the level, for all questions at once. For the means, add up a fine even grid of points over Z, weighted with the bell curve."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · 50 · 50 · points)",
+      "space": "O(points)",
+      "summary": "Try weight variances by halving; for each one find the settled level by halving again, then read the slope, always with plain sums over a grid of Z."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t · 60 · points)",
+      "space": "O(t · points)",
+      "summary": "Describe the edge by its level q: the slope is 1 for w = 1 / E[tanh'²], and the level stays for b = q − w·E[tanh²]; b rises with q, so halve on q. The level for a given w comes from one more halving, all questions together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two nearly equal inputs go through forty tanh layers of a random network, and a line shows their gap in each layer. A slider changes the weight variance. A map beside it shows where this network lies: under the edge the gap dies, over it the gap grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"slider","label":{"en":"Weight variance","hi-Latn":"Weight variance"},"values":["0.8","1","1.2","1.4","1.6","1.8","2.1","2.5","2.9","3.3"],"start":2},{"id":"b","kind":"choice","label":{"en":"Bias variance","hi-Latn":"Bias variance"},"values":["0.05","0.3"],"start":0}],"marks":[{"type":"line","points":[[0,-2],[40,-2]],"tone":"mute","dashed":true},{"type":"line","points":[[0,-2.01],[1,-2.203],[2,-2.334],[3,-2.439],[4,-2.542],[5,-2.646],[6,-2.746],[7,-2.804],[8,-2.926],[9,-3.017],[10,-3.129],[11,-3.239],[12,-3.32],[13,-3.4],[14,-3.489],[15,-3.551],[16,-3.636],[17,-3.745],[18,-3.85],[19,-3.928],[20,-4.022],[21,-4.105],[22,-4.182],[23,-4.266],[24,-4.355],[25,-4.434],[26,-4.538],[27,-4.623],[28,-4.719],[29,-4.791],[30,-4.883],[31,-4.981],[32,-5.057],[33,-5.148],[34,-5.255],[35,-5.329],[36,-5.411],[37,-5.517],[38,-5.612],[39,-5.709],[40,-5.791]],"tone":"second"},{"type":"line","points":[[0,1],[5.746e-8,1.007],[0.000001253,1.02],[0.000007418,1.036],[0.0000257,1.054],[0.00006635,1.075],[0.0001421,1.097],[0.0002678,1.12],[0.0004595,1.145],[0.000734,1.17],[0.001109,1.196],[0.001601,1.223],[0.002227,1.25],[0.003005,1.277],[0.003949,1.305],[0.005076,1.333],[0.006399,1.362],[0.007933,1.391],[0.009691,1.419],[0.01168,1.448],[0.01392,1.478],[0.01642,1.507],[0.01918,1.536],[0.02222,1.565],[0.02555,1.595],[0.02916,1.624],[0.03308,1.654],[0.03729,1.683],[0.04182,1.712],[0.04667,1.742],[0.05184,1.771],[0.05733,1.801],[0.06315,1.83],[0.06931,1.859],[0.0758,1.888],[0.08263,1.918],[0.0898,1.947],[0.09731,1.976],[0.1052,2.005],[0.1134,2.034],[0.1219,2.063],[0.1308,2.092],[0.1401,2.121],[0.1497,2.15],[0.1597,2.178],[0.17,2.207],[0.1806,2.236],[0.1916,2.264],[0.203,2.293],[0.2147,2.321],[0.2268,2.349],[0.2392,2.378],[0.252,2.406],[0.2651,2.434],[0.2786,2.462],[0.2924,2.49],[0.3066,2.518]],"tone":"mute"},{"type":"words","at":[0.25,0.95],"text":{"en":"gap dies","hi-Latn":"gap mitta hai"},"tone":"second"},{"type":"words","at":[0.08,3.1],"text":{"en":"gap grows","hi-Latn":"gap badhta hai"},"tone":"bad"},{"type":"dots","points":[[0.05,0.8]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.203],[2,-2.366],[3,-2.524],[4,-2.673],[5,-2.839],[6,-3.008],[7,-3.152],[8,-3.348],[9,-3.526],[10,-3.727],[11,-3.909],[12,-4.063],[13,-4.222],[14,-4.374],[15,-4.527],[16,-4.695],[17,-4.839],[18,-4.981],[19,-5.14],[20,-5.298],[21,-5.451],[22,-5.623],[23,-5.805],[24,-5.964],[25,-6.128],[26,-6.294],[27,-6.46],[28,-6.614],[29,-6.768],[30,-6.916],[31,-7.11],[32,-7.264],[33,-7.429],[34,-7.585],[35,-7.724],[36,-7.864],[37,-8],[38,-8],[39,-8],[40,-8]],"tone":"second"},{"type":"dots","points":[[0.3,0.8]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.154],[2,-2.249],[3,-2.321],[4,-2.396],[5,-2.465],[6,-2.536],[7,-2.56],[8,-2.65],[9,-2.704],[10,-2.787],[11,-2.864],[12,-2.916],[13,-2.961],[14,-3.017],[15,-3.034],[16,-3.099],[17,-3.173],[18,-3.251],[19,-3.29],[20,-3.36],[21,-3.406],[22,-3.435],[23,-3.495],[24,-3.547],[25,-3.602],[26,-3.673],[27,-3.728],[28,-3.778],[29,-3.832],[30,-3.895],[31,-3.942],[32,-3.993],[33,-4.057],[34,-4.133],[35,-4.171],[36,-4.231],[37,-4.311],[38,-4.381],[39,-4.441],[40,-4.486]],"tone":"second"},{"type":"dots","points":[[0.05,1]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.154],[2,-2.279],[3,-2.398],[4,-2.515],[5,-2.644],[6,-2.776],[7,-2.889],[8,-3.05],[9,-3.194],[10,-3.358],[11,-3.509],[12,-3.621],[13,-3.757],[14,-3.876],[15,-3.986],[16,-4.128],[17,-4.234],[18,-4.339],[19,-4.449],[20,-4.569],[21,-4.683],[22,-4.814],[23,-4.96],[24,-5.078],[25,-5.192],[26,-5.324],[27,-5.44],[28,-5.564],[29,-5.675],[30,-5.786],[31,-5.93],[32,-6.054],[33,-6.176],[34,-6.291],[35,-6.39],[36,-6.503],[37,-6.635],[38,-6.75],[39,-6.89],[40,-7.025]],"tone":"second"},{"type":"dots","points":[[0.3,1]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.115],[2,-2.18],[3,-2.227],[4,-2.282],[5,-2.325],[6,-2.379],[7,-2.382],[8,-2.449],[9,-2.478],[10,-2.541],[11,-2.598],[12,-2.634],[13,-2.652],[14,-2.685],[15,-2.672],[16,-2.729],[17,-2.772],[18,-2.828],[19,-2.87],[20,-2.938],[21,-2.974],[22,-2.98],[23,-3.021],[24,-3.049],[25,-3.097],[26,-3.139],[27,-3.175],[28,-3.188],[29,-3.244],[30,-3.292],[31,-3.306],[32,-3.336],[33,-3.392],[34,-3.44],[35,-3.468],[36,-3.526],[37,-3.579],[38,-3.65],[39,-3.679],[40,-3.715]],"tone":"second"},{"type":"dots","points":[[0.05,1.2]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.115],[2,-2.208],[3,-2.299],[4,-2.392],[5,-2.493],[6,-2.598],[7,-2.692],[8,-2.83],[9,-2.945],[10,-3.083],[11,-3.206],[12,-3.281],[13,-3.404],[14,-3.493],[15,-3.573],[16,-3.697],[17,-3.784],[18,-3.865],[19,-3.941],[20,-4.036],[21,-4.121],[22,-4.217],[23,-4.327],[24,-4.417],[25,-4.496],[26,-4.593],[27,-4.675],[28,-4.77],[29,-4.845],[30,-4.931],[31,-5.031],[32,-5.13],[33,-5.221],[34,-5.297],[35,-5.376],[36,-5.466],[37,-5.582],[38,-5.676],[39,-5.791],[40,-5.897]],"tone":"second"},{"type":"dots","points":[[0.3,1.2]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.081],[2,-2.123],[3,-2.15],[4,-2.19],[5,-2.212],[6,-2.254],[7,-2.243],[8,-2.291],[9,-2.304],[10,-2.354],[11,-2.398],[12,-2.426],[13,-2.427],[14,-2.451],[15,-2.419],[16,-2.464],[17,-2.48],[18,-2.508],[19,-2.56],[20,-2.621],[21,-2.662],[22,-2.67],[23,-2.685],[24,-2.704],[25,-2.742],[26,-2.781],[27,-2.789],[28,-2.781],[29,-2.829],[30,-2.873],[31,-2.87],[32,-2.869],[33,-2.913],[34,-2.944],[35,-2.958],[36,-3],[37,-3.025],[38,-3.08],[39,-3.111],[40,-3.152]],"tone":"second"},{"type":"dots","points":[[0.05,1.4]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.081],[2,-2.148],[3,-2.218],[4,-2.293],[5,-2.37],[6,-2.457],[7,-2.538],[8,-2.658],[9,-2.748],[10,-2.866],[11,-2.963],[12,-3.011],[13,-3.126],[14,-3.182],[15,-3.25],[16,-3.358],[17,-3.425],[18,-3.491],[19,-3.544],[20,-3.628],[21,-3.694],[22,-3.756],[23,-3.834],[24,-3.913],[25,-3.965],[26,-4.027],[27,-4.094],[28,-4.165],[29,-4.214],[30,-4.289],[31,-4.355],[32,-4.422],[33,-4.486],[34,-4.53],[35,-4.6],[36,-4.658],[37,-4.767],[38,-4.841],[39,-4.936],[40,-4.995]],"tone":"second"},{"type":"dots","points":[[0.3,1.4]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.052],[2,-2.074],[3,-2.084],[4,-2.112],[5,-2.116],[6,-2.148],[7,-2.129],[8,-2.159],[9,-2.16],[10,-2.201],[11,-2.235],[12,-2.26],[13,-2.261],[14,-2.281],[15,-2.241],[16,-2.267],[17,-2.26],[18,-2.267],[19,-2.306],[20,-2.35],[21,-2.388],[22,-2.39],[23,-2.391],[24,-2.398],[25,-2.427],[26,-2.455],[27,-2.445],[28,-2.421],[29,-2.439],[30,-2.468],[31,-2.468],[32,-2.45],[33,-2.464],[34,-2.493],[35,-2.484],[36,-2.491],[37,-2.484],[38,-2.484],[39,-2.486],[40,-2.527]],"tone":"second"},{"type":"dots","points":[[0.05,1.6]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.052],[2,-2.098],[3,-2.151],[4,-2.211],[5,-2.267],[6,-2.343],[7,-2.414],[8,-2.518],[9,-2.584],[10,-2.68],[11,-2.756],[12,-2.786],[13,-2.891],[14,-2.916],[15,-2.987],[16,-3.079],[17,-3.125],[18,-3.173],[19,-3.216],[20,-3.303],[21,-3.361],[22,-3.388],[23,-3.446],[24,-3.534],[25,-3.572],[26,-3.608],[27,-3.667],[28,-3.724],[29,-3.743],[30,-3.814],[31,-3.859],[32,-3.889],[33,-3.939],[34,-3.967],[35,-4.034],[36,-4.058],[37,-4.15],[38,-4.202],[39,-4.274],[40,-4.277]],"tone":"second"},{"type":"dots","points":[[0.3,1.6]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-2.027],[2,-2.031],[3,-2.027],[4,-2.045],[5,-2.032],[6,-2.054],[7,-2.03],[8,-2.043],[9,-2.036],[10,-2.069],[11,-2.095],[12,-2.121],[13,-2.126],[14,-2.141],[15,-2.096],[16,-2.105],[17,-2.083],[18,-2.068],[19,-2.08],[20,-2.11],[21,-2.151],[22,-2.145],[23,-2.149],[24,-2.152],[25,-2.162],[26,-2.159],[27,-2.149],[28,-2.111],[29,-2.12],[30,-2.118],[31,-2.119],[32,-2.088],[33,-2.092],[34,-2.107],[35,-2.082],[36,-2.063],[37,-2.031],[38,-2.016],[39,-2.004],[40,-2.02]],"tone":"good"},{"type":"dots","points":[[0.05,1.8]],"tone":"good","big":true},{"type":"line","points":[[0,-2.01],[1,-2.027],[2,-2.053],[3,-2.094],[4,-2.141],[5,-2.179],[6,-2.249],[7,-2.31],[8,-2.398],[9,-2.442],[10,-2.511],[11,-2.571],[12,-2.59],[13,-2.676],[14,-2.682],[15,-2.753],[16,-2.829],[17,-2.857],[18,-2.893],[19,-2.936],[20,-3.036],[21,-3.092],[22,-3.106],[23,-3.145],[24,-3.233],[25,-3.297],[26,-3.319],[27,-3.36],[28,-3.395],[29,-3.378],[30,-3.44],[31,-3.478],[32,-3.487],[33,-3.542],[34,-3.55],[35,-3.61],[36,-3.612],[37,-3.694],[38,-3.74],[39,-3.772],[40,-3.743]],"tone":"second"},{"type":"dots","points":[[0.3,1.8]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-1.993],[2,-1.976],[3,-1.954],[4,-1.958],[5,-1.923],[6,-1.931],[7,-1.903],[8,-1.894],[9,-1.88],[10,-1.896],[11,-1.918],[12,-1.937],[13,-1.931],[14,-1.926],[15,-1.877],[16,-1.875],[17,-1.833],[18,-1.799],[19,-1.783],[20,-1.788],[21,-1.814],[22,-1.795],[23,-1.79],[24,-1.781],[25,-1.779],[26,-1.737],[27,-1.762],[28,-1.735],[29,-1.727],[30,-1.708],[31,-1.735],[32,-1.708],[33,-1.688],[34,-1.677],[35,-1.665],[36,-1.635],[37,-1.631],[38,-1.63],[39,-1.619],[40,-1.582]],"tone":"bad"},{"type":"dots","points":[[0.05,2.1]],"tone":"bad","big":true},{"type":"line","points":[[0,-2.01],[1,-1.993],[2,-1.996],[3,-2.021],[4,-2.055],[5,-2.07],[6,-2.133],[7,-2.18],[8,-2.241],[9,-2.255],[10,-2.28],[11,-2.326],[12,-2.344],[13,-2.392],[14,-2.388],[15,-2.42],[16,-2.468],[17,-2.472],[18,-2.498],[19,-2.526],[20,-2.615],[21,-2.661],[22,-2.666],[23,-2.672],[24,-2.683],[25,-2.738],[26,-2.754],[27,-2.757],[28,-2.769],[29,-2.727],[30,-2.738],[31,-2.726],[32,-2.736],[33,-2.748],[34,-2.772],[35,-2.807],[36,-2.824],[37,-2.88],[38,-2.895],[39,-2.89],[40,-2.904]],"tone":"second"},{"type":"dots","points":[[0.3,2.1]],"tone":"second","big":true},{"type":"line","points":[[0,-2.01],[1,-1.955],[2,-1.914],[3,-1.872],[4,-1.858],[5,-1.801],[6,-1.793],[7,-1.761],[8,-1.736],[9,-1.721],[10,-1.718],[11,-1.734],[12,-1.734],[13,-1.701],[14,-1.69],[15,-1.627],[16,-1.594],[17,-1.554],[18,-1.523],[19,-1.498],[20,-1.46],[21,-1.444],[22,-1.376],[23,-1.341],[24,-1.358],[25,-1.282],[26,-1.247],[27,-1.21],[28,-1.208],[29,-1.142],[30,-1.138],[31,-1.126],[32,-1.092],[33,-1.108],[34,-1.095],[35,-1.072],[36,-1.038],[37,-0.997],[38,-0.9939],[39,-0.9517],[40,-0.9199]],"tone":"bad"},{"type":"dots","points":[[0.05,2.5]],"tone":"bad","big":true},{"type":"line","points":[[0,-2.01],[1,-1.955],[2,-1.931],[3,-1.941],[4,-1.962],[5,-1.957],[6,-2.008],[7,-2.036],[8,-2.06],[9,-2.043],[10,-2.043],[11,-2.065],[12,-2.108],[13,-2.131],[14,-2.118],[15,-2.09],[16,-2.1],[17,-2.094],[18,-2.083],[19,-2.088],[20,-2.118],[21,-2.114],[22,-2.096],[23,-2.117],[24,-2.124],[25,-2.168],[26,-2.193],[27,-2.143],[28,-2.176],[29,-2.128],[30,-2.123],[31,-2.106],[32,-2.08],[33,-2.088],[34,-2.089],[35,-2.101],[36,-2.137],[37,-2.127],[38,-2.141],[39,-2.147],[40,-2.109]],"tone":"good"},{"type":"dots","points":[[0.3,2.5]],"tone":"good","big":true},{"type":"line","points":[[0,-2.01],[1,-1.923],[2,-1.862],[3,-1.803],[4,-1.773],[5,-1.7],[6,-1.679],[7,-1.644],[8,-1.614],[9,-1.6],[10,-1.578],[11,-1.549],[12,-1.547],[13,-1.495],[14,-1.482],[15,-1.395],[16,-1.339],[17,-1.312],[18,-1.289],[19,-1.238],[20,-1.21],[21,-1.202],[22,-1.164],[23,-1.145],[24,-1.151],[25,-1.093],[26,-1.059],[27,-1.024],[28,-0.993],[29,-0.9124],[30,-0.9268],[31,-0.8965],[32,-0.87],[33,-0.8674],[34,-0.8316],[35,-0.7652],[36,-0.7612],[37,-0.7553],[38,-0.6859],[39,-0.6448],[40,-0.5725]],"tone":"bad"},{"type":"dots","points":[[0.05,2.9]],"tone":"bad","big":true},{"type":"line","points":[[0,-2.01],[1,-1.923],[2,-1.877],[3,-1.873],[4,-1.884],[5,-1.865],[6,-1.898],[7,-1.909],[8,-1.903],[9,-1.871],[10,-1.869],[11,-1.86],[12,-1.91],[13,-1.896],[14,-1.87],[15,-1.838],[16,-1.82],[17,-1.799],[18,-1.743],[19,-1.773],[20,-1.78],[21,-1.736],[22,-1.698],[23,-1.681],[24,-1.712],[25,-1.744],[26,-1.732],[27,-1.699],[28,-1.69],[29,-1.651],[30,-1.658],[31,-1.614],[32,-1.574],[33,-1.585],[34,-1.585],[35,-1.528],[36,-1.525],[37,-1.479],[38,-1.44],[39,-1.387],[40,-1.321]],"tone":"bad"},{"type":"dots","points":[[0.3,2.9]],"tone":"bad","big":true},{"type":"line","points":[[0,-2.01],[1,-1.895],[2,-1.818],[3,-1.744],[4,-1.699],[5,-1.615],[6,-1.582],[7,-1.542],[8,-1.513],[9,-1.495],[10,-1.455],[11,-1.399],[12,-1.382],[13,-1.31],[14,-1.285],[15,-1.191],[16,-1.112],[17,-1.111],[18,-1.062],[19,-1.048],[20,-1.025],[21,-0.972],[22,-0.9048],[23,-0.8483],[24,-0.7878],[25,-0.7025],[26,-0.6525],[27,-0.5887],[28,-0.5433],[29,-0.4764],[30,-0.4135],[31,-0.3324],[32,-0.293],[33,-0.3069],[34,-0.2381],[35,-0.1991],[36,-0.1974],[37,-0.1914],[38,-0.1777],[39,-0.1514],[40,-0.1288]],"tone":"bad"},{"type":"dots","points":[[0.05,3.3]],"tone":"bad","big":true},{"type":"line","points":[[0,-2.01],[1,-1.895],[2,-1.831],[3,-1.813],[4,-1.815],[5,-1.785],[6,-1.794],[7,-1.79],[8,-1.758],[9,-1.726],[10,-1.711],[11,-1.665],[12,-1.702],[13,-1.637],[14,-1.612],[15,-1.581],[16,-1.553],[17,-1.535],[18,-1.451],[19,-1.489],[20,-1.462],[21,-1.426],[22,-1.374],[23,-1.337],[24,-1.347],[25,-1.342],[26,-1.318],[27,-1.265],[28,-1.193],[29,-1.155],[30,-1.091],[31,-1.061],[32,-1.008],[33,-0.984],[34,-0.9981],[35,-1.002],[36,-1.03],[37,-1.017],[38,-0.9638],[39,-0.9991],[40,-0.9641]],"tone":"bad"},{"type":"dots","points":[[0.3,3.3]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Weight variance 0.8 is under the edge. The gap starts at 0.01 and after 40 layers it is 1.6e-06.","hi-Latn":"Weight variance 0.8 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 1.6e-06 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,1],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,5],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"0.8","tone":"second"},{"label":"Gap at the end","value":"1.6e-06","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 0.8 is under the edge. The gap starts at 0.01 and after 40 layers it is under 0.0000001.","hi-Latn":"Weight variance 0.8 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.0000001 se kam hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,6],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,7],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"0.8","tone":"second"},{"label":"Gap at the end","value":"under 1e-7","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.0 is under the edge. The gap starts at 0.01 and after 40 layers it is 3.3e-05.","hi-Latn":"Weight variance 1.0 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 3.3e-05 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,8],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,9],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.0","tone":"second"},{"label":"Gap at the end","value":"3.3e-05","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.0 is under the edge. The gap starts at 0.01 and after 40 layers it is under 0.0000001.","hi-Latn":"Weight variance 1.0 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.0000001 se kam hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,10],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,11],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.0","tone":"second"},{"label":"Gap at the end","value":"under 1e-7","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.2 is under the edge. The gap starts at 0.01 and after 40 layers it is 0.00019.","hi-Latn":"Weight variance 1.2 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.00019 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,12],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,13],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.2","tone":"second"},{"label":"Gap at the end","value":"0.00019","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.2 is under the edge. The gap starts at 0.01 and after 40 layers it is 1.3e-06.","hi-Latn":"Weight variance 1.2 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 1.3e-06 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,14],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,15],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.2","tone":"second"},{"label":"Gap at the end","value":"1.3e-06","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.4 is under the edge. The gap starts at 0.01 and after 40 layers it is 0.00071.","hi-Latn":"Weight variance 1.4 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.00071 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,16],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,17],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.4","tone":"second"},{"label":"Gap at the end","value":"0.00071","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.4 is under the edge. The gap starts at 0.01 and after 40 layers it is 1e-05.","hi-Latn":"Weight variance 1.4 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 1e-05 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,18],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,19],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.4","tone":"second"},{"label":"Gap at the end","value":"1e-05","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.6 is under the edge. The gap starts at 0.01 and after 40 layers it is 0.003.","hi-Latn":"Weight variance 1.6 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.003 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,20],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,21],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.6","tone":"second"},{"label":"Gap at the end","value":"0.003","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.6 is under the edge. The gap starts at 0.01 and after 40 layers it is 5.3e-05.","hi-Latn":"Weight variance 1.6 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 5.3e-05 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,22],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,23],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.6","tone":"second"},{"label":"Gap at the end","value":"5.3e-05","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.8 is near the edge. The gap starts at 0.01 and after 40 layers it is 0.0095.","hi-Latn":"Weight variance 1.8 edge ke paas hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.0095 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,24],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,25],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.8","tone":"good"},{"label":"Gap at the end","value":"0.0095","tone":"good"}]}]},{"frames":[{"caption":{"en":"Weight variance 1.8 is under the edge. The gap starts at 0.01 and after 40 layers it is 0.00018.","hi-Latn":"Weight variance 1.8 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.00018 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,26],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,27],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"1.8","tone":"second"},{"label":"Gap at the end","value":"0.00018","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 2.1 is over the edge. The gap starts at 0.01 and after 40 layers it is 0.026.","hi-Latn":"Weight variance 2.1 edge ke upar hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.026 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,28],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,29],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"2.1","tone":"bad"},{"label":"Gap at the end","value":"0.026","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Weight variance 2.1 is under the edge. The gap starts at 0.01 and after 40 layers it is 0.0012.","hi-Latn":"Weight variance 2.1 edge ke neeche hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.0012 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,30],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,31],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"2.1","tone":"second"},{"label":"Gap at the end","value":"0.0012","tone":"second"}]}]},{"frames":[{"caption":{"en":"Weight variance 2.5 is over the edge. The gap starts at 0.01 and after 40 layers it is 0.12.","hi-Latn":"Weight variance 2.5 edge ke upar hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.12 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,32],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,33],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"2.5","tone":"bad"},{"label":"Gap at the end","value":"0.12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Weight variance 2.5 is near the edge. The gap starts at 0.01 and after 40 layers it is 0.0078.","hi-Latn":"Weight variance 2.5 edge ke paas hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.0078 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,34],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,35],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"2.5","tone":"good"},{"label":"Gap at the end","value":"0.0078","tone":"good"}]}]},{"frames":[{"caption":{"en":"Weight variance 2.9 is over the edge. The gap starts at 0.01 and after 40 layers it is 0.27.","hi-Latn":"Weight variance 2.9 edge ke upar hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.27 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,36],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,37],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"2.9","tone":"bad"},{"label":"Gap at the end","value":"0.27","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Weight variance 2.9 is over the edge. The gap starts at 0.01 and after 40 layers it is 0.048.","hi-Latn":"Weight variance 2.9 edge ke upar hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.048 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,38],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,39],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"2.9","tone":"bad"},{"label":"Gap at the end","value":"0.048","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Weight variance 3.3 is over the edge. The gap starts at 0.01 and after 40 layers it is 0.74.","hi-Latn":"Weight variance 3.3 edge ke upar hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.74 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,40],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,41],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"3.3","tone":"bad"},{"label":"Gap at the end","value":"0.74","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Weight variance 3.3 is over the edge. The gap starts at 0.01 and after 40 layers it is 0.11.","hi-Latn":"Weight variance 3.3 edge ke upar hai. Gap 0.01 se shuru hota hai aur 40 layers ke baad 0.11 hai."},"panels":[{"type":"plot","x":[0,40],"y":[-8,1],"marks":[0,42],"xLabel":"layer","yLabel":"log10 of the gap","title":{"en":"Gap between two inputs","hi-Latn":"Do inputs ka gap"}},{"type":"plot","x":[0,0.32],"y":[0.5,3.5],"marks":[2,3,4,43],"xLabel":"bias variance","yLabel":"weight variance","title":{"en":"Where this network lies","hi-Latn":"Ye network kahan hai"}}],"readouts":[{"label":"Weight variance","value":"3.3","tone":"bad"},{"label":"Gap at the end","value":"0.11","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the weight variance at which a deep tanh network neither forgets nor scrambles its input?",
+    "back": "Use the settled level q as the unknown. There w = 1 / E[tanh'²] gives slope 1 and b = q − w·E[tanh²] keeps the level. b rises with q, so halve on q until b is the given one."
+  },
+  "related": [
+    "ml-whisper-through-fifty-rooms",
+    "ml-which-layer-went-quiet",
+    "ml-turn-without-stretching"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khamoshi aur shor ke beech ki line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, sawaalon ki ginti. Agli `t` lines mein se har ek mein `b` aur `w` hain.",
+      "output_format": "Har sawaal ke liye ek line: edge aur rate, dono 9 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 2000`\n- `b` `0` hai ya `0.000001` se `5` tak\n- `0.05 ≤ w ≤ 10`\n- `b` mein zyada se zyada 6 decimals hain, `w` mein zyada se zyada 4",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai.",
+        "no_answer": "Edge hamesha hota hai; b = 0 ke liye wo 1 hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Edge ke paas level bahut dheere tikta hai, isliye layers dohrane mein saikdon steps lagte hain. Tika hua level wo value hai jise ek aur layer nahi badalti: use layers par chale bina kaise dhoondhoge?",
+        "Edge ke liye weight variance ka andaaza mat lagao. Maano tumhe edge wala level pehle se pata hai. Kaunsa weight variance wahan slope ko 1 banata hai, aur phir kaunsa bias variance level ko wahin rakhta hai?",
+        "Yaani har level edge ka ek point deta hai, aur us point ka bias variance level ke saath sirf badhta hai. Level par aadha karte jao, saare sawaalon ke liye ek saath. Means ke liye Z par ek baareek barabar grid lo aur bell curve ke weights ke saath jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Weight variance ko aadha karte hue try karo; har ek ke liye settled level phir se aadha karke dhoondho, phir slope padho, hamesha Z ki grid par saade sums se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Edge ko uske level q se likho: w = 1 / E[tanh'²] par slope 1 hai, aur b = q − w·E[tanh²] par level wahin rehta hai; b, q ke saath badhta hai, isliye q par aadha karo. Diye gaye w ka level ek aur baar aadha karke milta hai, saare sawaal ek saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina bias ke aur w zyada se zyada 1 ho to level 0 tak doob jaata hai. Wahan tanh' 1 hai, isliye slope khud w hai: ln 0.5, ln 1 aur ln 0.05. b = 0 ke liye edge 1 hai."
+            },
+            {
+              "explanation": "b = 0.05 ke saath edge dono networks ke beech, 1.76 ke paas hai. Isliye pehla apna signal kho deta hai (negative rate) aur doosre mein nanha gap badhta hai (positive rate)."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do lagbhag barabar inputs ek random network ki chaalis tanh layers se guzarte hain, aur ek line har layer mein unka gap dikhati hai. Slider weight variance badalta hai. Saath ka map batata hai ki ye network kahan hai: edge ke neeche gap mit jaata hai, upar badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Wo weight variance kaise milta hai jis par deep tanh network apna input na bhoole, na bikhere?",
+        "back": "Settled level q ko unknown maano. Wahan w = 1 / E[tanh'²] slope 1 deta hai aur b = q − w·E[tanh²] level ko tikaye rakhta hai. b, q ke saath badhta hai, isliye q par aadha karo jab tak b diya hua na mile."
+      }
+    }
+  }
+}
