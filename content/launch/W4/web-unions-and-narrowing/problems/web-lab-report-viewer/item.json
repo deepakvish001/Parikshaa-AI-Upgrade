@@ -1,0 +1,925 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-lab-report-viewer",
+  "version": 1,
+  "title": "One lab report at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "impossible-states",
+      "discriminated-union",
+      "stale-response",
+      "focus-management"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public idea of a state type in which contradicting values cannot be written is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Unions and narrowing",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down the four rows of the table. For each one ask: is there a chosen test, and is there a report? A variable that holds all four cases must say the same.",
+    "Make one type with a shape for each row, and give `report` to the open one alone. Then change the variable in one function only, which also draws the page.",
+    "For late answers, remember which loading screen you made and compare it with the current one when the answer comes. Before `Try again` goes away, move the focus to the test's button."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "parts.ts",
+        "content": {
+          "$file": "start/parts.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "viewer.ts",
+        "content": {
+          "$file": "start/viewer.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "viewer.ts",
+      "content": {
+        "$file": "reference/viewer.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "late-answer-wins",
+      "why": "Shows every answer that comes, also one for a test chosen earlier.",
+      "files": [
+        {
+          "path": "viewer.ts",
+          "content": {
+            "$file": "wrong/late-answer-wins/viewer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-falls-off",
+      "why": "Removes `Try again` while it has the focus, so a keyboard user is thrown back to the top of the page.",
+      "files": [
+        {
+          "path": "viewer.ts",
+          "content": {
+            "$file": "wrong/focus-falls-off/viewer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-report-kept",
+      "why": "Carries the last report into the loading and failed screens, so old values stand below another test's name.",
+      "files": [
+        {
+          "path": "viewer.ts",
+          "content": {
+            "$file": "wrong/old-report-kept/viewer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "report-maybe",
+      "why": "One loose shape with `test?` and `report?`, silenced with `!`: every contradicting mix can be written again.",
+      "files": [
+        {
+          "path": "viewer.ts",
+          "content": {
+            "$file": "wrong/report-maybe/viewer.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "choose",
+      "hidden": false,
+      "title": {
+        "en": "A chosen test opens its report",
+        "hg": "Chuna hua test apni report kholta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Choose a test."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Blood sugar is open."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "heading",
+            "name": "Blood sugar"
+          },
+          "is": 1
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "128 mg/dL"
+          },
+          "is": 1
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          },
+          "name": "aria-current",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Kidney"
+          },
+          "name": "aria-current",
+          "absent": true
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "error-alone",
+      "hidden": false,
+      "title": {
+        "en": "An error stands alone",
+        "hg": "Error akela rehta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Blood sugar is open."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Kidney"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Kidney did not open."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          },
+          "is": 1
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "heading",
+            "name": "Blood sugar"
+          },
+          "is": 0,
+          "say": {
+            "en": "The Blood sugar report must be gone by now.",
+            "hg": "Blood sugar ki report ab tak hat jaani chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Kidney"
+          },
+          "name": "aria-current",
+          "is": "true"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          },
+          "name": "aria-current",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "id": "try-again",
+      "hidden": false,
+      "title": {
+        "en": "Try again brings the report",
+        "hg": "Try again report laata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Kidney"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Kidney did not open."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Loading Kidney…"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          },
+          "is": 0
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Kidney is open."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "24 mg/dL"
+          },
+          "is": 1
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "loading-alone",
+      "hidden": true,
+      "title": {
+        "en": "No old report while the next one loads",
+        "hg": "Agli report aane tak purani nahi dikhti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Blood sugar is open."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Thyroid"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Loading Thyroid…"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "heading",
+            "name": "Blood sugar"
+          },
+          "is": 0,
+          "say": {
+            "en": "The Blood sugar report must be gone by now.",
+            "hg": "Blood sugar ki report ab tak hat jaani chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Thyroid is open."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "heading",
+            "name": "Thyroid"
+          },
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "late-report",
+      "hidden": true,
+      "title": {
+        "en": "A late report does not push in",
+        "hg": "Der se aayi report beech me nahi ghusti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Thyroid"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Blood sugar is open."
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Blood sugar is open."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "heading",
+            "name": "Thyroid"
+          },
+          "is": 0
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "heading",
+            "name": "Blood sugar"
+          },
+          "is": 1
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          },
+          "name": "aria-current",
+          "is": "true"
+        }
+      ]
+    },
+    {
+      "id": "late-failure",
+      "hidden": true,
+      "title": {
+        "en": "A late failure does not push in",
+        "hg": "Der se aayi failure beech me nahi ghusti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Liver"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Blood sugar is open."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          },
+          "is": 0
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "heading",
+            "name": "Blood sugar"
+          },
+          "is": 1
+        }
+      ]
+    },
+    {
+      "id": "focus",
+      "hidden": true,
+      "title": {
+        "en": "The keyboard never loses its place",
+        "hg": "Keyboard apni jagah kabhi nahi khota"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Blood sugar"
+          }
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "do": "press",
+          "key": "ArrowDown"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Kidney"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Kidney did not open."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Kidney"
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Kidney"
+          },
+          "say": {
+            "en": "After Try again the focus must be on the button of that test in the list.",
+            "hg": "Try again ke baad focus list me us test ke button par hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Kidney is open."
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Kidney"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-values",
+      "hidden": true,
+      "title": {
+        "en": "A report without values is open",
+        "hg": "Bina values ki report bhi khuli hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Vitamin D"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "status"
+          },
+          "is": "Vitamin D is open."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "text": "No values in this report."
+          },
+          "is": 1
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "The types stay honest",
+        "hg": "Types imaandaar rehte hain"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": ")!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": ")!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": ")!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "]!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "]!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "]!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` and `!` after a value in viewer.ts: let the types show what is wrong.",
+            "hg": "viewer.ts me `any`, `as`, `@ts-` aur value ke baad `!` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "let loading",
+          "say": {
+            "en": "Keep the whole state in one variable: `loading` and `error` must not stand beside it.",
+            "hg": "Poora state ek hi variable me rakho: uske saath `loading` aur `error` nahi hone chahiye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "viewer.ts",
+          "lacks": "let error",
+          "say": {
+            "en": "Keep the whole state in one variable: `loading` and `error` must not stand beside it.",
+            "hg": "Poora state ek hi variable me rakho: uske saath `loading` aur `error` nahi hone chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A page keeps `loading`, `error` and `report` apart. What is wrong?",
+    "back": "They can contradict each other. Use one union with a shape for each screen, so that a mix cannot be written."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek baar me ek lab report",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Table ki chaaron rows likho. Har ek ke liye poochho: kya koi test chuna hua hai, aur kya report hai? Chaaron cases rakhne wale variable ko bhi yahi kehna chahiye.",
+        "Ek type banao jisme har row ki ek shape ho, aur `report` sirf open wali ko do. Phir variable ko sirf ek function me badlo, jo page bhi banata hai.",
+        "Der se aaye jawabon ke liye yaad rakho ki tumne kaunsi loading screen banayi thi, aur jawab aane par use abhi wali se milao. `Try again` hatne se pehle focus ko us test ke button par le jao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Page `loading`, `error` aur `report` ko alag rakhta hai. Dikkat kya hai?",
+        "back": "Wo ek doosre ki baat kaat sakte hain. Ek union rakho jisme har screen ki ek shape ho, taaki ghaalmel likha hi na ja sake."
+      }
+    }
+  }
+}

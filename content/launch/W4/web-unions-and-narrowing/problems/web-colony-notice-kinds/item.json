@@ -1,0 +1,510 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-colony-notice-kinds",
+  "version": 1,
+  "title": "The new kind of notice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "exhaustive-check",
+      "never",
+      "discriminated-union"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the public idea of every kind handled, with a call that only accepts what cannot exist is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Unions and narrowing",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Open `notices.ts` and count the kinds. Then see which of them have a `case` of their own in the two functions, and which fall into `default`.",
+    "Give all four kinds a `case`. After that nothing can reach `default`, and TypeScript knows it: that is the place for the call from `guard.ts`.",
+    "In both files end with `return unreachable(notice)`. For a postponed notice compare `newDay` with `undefined` before you print it, and give it the number 1."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "notices.ts",
+        "content": {
+          "$file": "start/notices.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "guard.ts",
+        "content": {
+          "$file": "start/guard.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "text.ts",
+        "content": {
+          "$file": "start/text.ts"
+        }
+      },
+      {
+        "path": "urgency.ts",
+        "content": {
+          "$file": "start/urgency.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "text.ts",
+      "content": {
+        "$file": "reference/text.ts"
+      }
+    },
+    {
+      "path": "urgency.ts",
+      "content": {
+        "$file": "reference/urgency.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "polite-default",
+      "why": "Lets the new kind fall into a calm `default`, so nobody reads that the day has moved.",
+      "files": [
+        {
+          "path": "text.ts",
+          "content": {
+            "$file": "wrong/polite-default/text.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "default-keeps-the-rest",
+      "why": "Repairs `text` but not `urgency`: its `default` hangs the postponed notice at the bottom, and no type error says so.",
+      "files": [
+        {
+          "path": "urgency.ts",
+          "content": {
+            "$file": "wrong/default-keeps-the-rest/urgency.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-day-always-there",
+      "why": "Prints `newDay` as it is, so a notice without a new day says `moved to undefined`.",
+      "files": [
+        {
+          "path": "text.ts",
+          "content": {
+            "$file": "wrong/new-day-always-there/text.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-kind-by-force",
+      "why": "Takes whatever reaches `default` for a postponed notice, with `as`: the next kind would be shown as one too, without a word from the compiler.",
+      "files": [
+        {
+          "path": "text.ts",
+          "content": {
+            "$file": "wrong/last-kind-by-force/text.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "postponed",
+      "hidden": false,
+      "title": {
+        "en": "The put-off cleaning names its new day",
+        "hg": "Taali hui cleaning apna naya din batati hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#notices .postponed"
+          },
+          "is": "Tank cleaning: moved to Friday"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "old-kinds",
+      "hidden": false,
+      "title": {
+        "en": "The three old kinds read as before",
+        "hg": "Teeno purane kinds pehle jaise"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#notices .repair"
+          },
+          "is": "Lift 2: closed for 3 h"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#notices .meeting"
+          },
+          "is": "Yearly meeting: Sunday, in the hall"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#notices .dues"
+          },
+          "is": "Parking fee: pay ₹450"
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "hidden": false,
+      "title": {
+        "en": "The most urgent notice hangs on top",
+        "hg": "Sabse zaroori notice sabse upar"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#notices li"
+          },
+          "are": [
+            "Tank cleaning: moved to Friday",
+            "Lift 2: closed for 3 h",
+            "Yearly meeting: Sunday, in the hall",
+            "Parking fee: pay ₹450"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-new-day",
+      "hidden": true,
+      "title": {
+        "en": "Put off without a new day",
+        "hg": "Taala gaya, naya din tay nahi"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Wing"
+          },
+          "value": "b"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#notices .postponed",
+            "nth": 0
+          },
+          "is": "Holi lunch: put off, no new day yet"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#notices .postponed",
+            "nth": 1
+          },
+          "is": "Pest spray: moved to Monday"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "b-wing",
+      "hidden": true,
+      "title": {
+        "en": "The whole B wing board, and back",
+        "hg": "B wing ka poora board, aur wapas"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Wing"
+          },
+          "value": "b"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#notices li"
+          },
+          "are": [
+            "Holi lunch: put off, no new day yet",
+            "Pest spray: moved to Monday",
+            "Stair lights: closed for 1 h",
+            "Yoga group: Tuesday, in the garden",
+            "Water bill: pay ₹280",
+            "Diwali fund: pay ₹100"
+          ]
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Wing"
+          },
+          "value": "a"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#notices li",
+            "nth": 0
+          },
+          "is": "Tank cleaning: moved to Friday"
+        }
+      ]
+    },
+    {
+      "id": "guard-called",
+      "hidden": true,
+      "title": {
+        "en": "Both functions stop a kind nobody handles",
+        "hg": "Dono functions anjaane kind ko rokte hain"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "text.ts",
+          "has": "unreachable(notice)",
+          "say": {
+            "en": "End the function in text.ts with a call of `unreachable(notice)`, so that the next new kind is noticed.",
+            "hg": "text.ts ke function ke ant me `unreachable(notice)` ko call karo, taaki agla naya kind pakda jaaye."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "urgency.ts",
+          "has": "unreachable(notice)",
+          "say": {
+            "en": "End the function in urgency.ts with a call of `unreachable(notice)`, so that the next new kind is noticed.",
+            "hg": "urgency.ts ke function ke ant me `unreachable(notice)` ko call karo, taaki agla naya kind pakda jaaye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "No `any` and no `as`",
+        "hg": "`any` aur `as` nahi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "text.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in text.ts: let the types show what is wrong.",
+            "hg": "text.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "text.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in text.ts: let the types show what is wrong.",
+            "hg": "text.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "text.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in text.ts: let the types show what is wrong.",
+            "hg": "text.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "text.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in text.ts: let the types show what is wrong.",
+            "hg": "text.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "text.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in text.ts: let the types show what is wrong.",
+            "hg": "text.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "text.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in text.ts: let the types show what is wrong.",
+            "hg": "text.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "text.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in text.ts: let the types show what is wrong.",
+            "hg": "text.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "urgency.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in urgency.ts: let the types show what is wrong.",
+            "hg": "urgency.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "urgency.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in urgency.ts: let the types show what is wrong.",
+            "hg": "urgency.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "urgency.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in urgency.ts: let the types show what is wrong.",
+            "hg": "urgency.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "urgency.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in urgency.ts: let the types show what is wrong.",
+            "hg": "urgency.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "urgency.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in urgency.ts: let the types show what is wrong.",
+            "hg": "urgency.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "urgency.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in urgency.ts: let the types show what is wrong.",
+            "hg": "urgency.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "urgency.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "Leave out `any`, `as` and `@ts-` in urgency.ts: let the types show what is wrong.",
+            "hg": "urgency.ts me `any`, `as` aur `@ts-` mat lagao: types ko galti dikhane do."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you make the compiler tell you about a kind you forgot?",
+    "back": "Handle every kind, then pass the value to a function that takes only `never`. If a kind is left, the call is a type error that names it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye kind ka notice",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`notices.ts` kholo aur kinds gino. Phir dekho ki dono functions me kis-kis ka apna `case` hai, aur kaun `default` me girta hai.",
+        "Chaaron kinds ko `case` do. Uske baad `default` tak kuch pahunch nahi sakta, aur TypeScript ye jaanta hai: `guard.ts` wala call wahin aata hai.",
+        "Dono files ke ant me `return unreachable(notice)` likho. Postponed notice me chhaapne se pehle `newDay` ko `undefined` se milao, aur use number 1 do."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Jo kind tum bhool gaye, compiler use kaise bataye?",
+        "back": "Har kind sambhalo, phir value ko us function me do jo sirf `never` leta hai. Koi kind bacha to call type error hai aur uska naam leta hai."
+      }
+    }
+  }
+}
