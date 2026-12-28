@@ -1,0 +1,493 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-two-level-recorders",
+  "version": 1,
+  "title": "Two recorders, one feed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "node",
+      "streams",
+      "async"
+    ],
+    "patterns": [
+      "backpressure-by-hand"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Buffers and streams",
+      "position": 8
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own feed, recorders, nights, checks and editorial; the common idea of waiting for drain when write says false is used, for several targets at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "write() gives an answer that the starter throws away. What does it say when the paper has 4 readings waiting, and which event tells you that they are gone?",
+    "Write a reading to all, collect those that said false, and wait for all of them together. end() is not yet the end: there is an event for that too. And a broken recorder sends neither of these events.",
+    "Before the loop, make one promise that is rejected by the first error of any recorder, and let it also destroy the feed. Race every wait against it. In the catch destroy the feed and all recorders, and throw the same error."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "record.js",
+        "content": {
+          "$file": "start/record.js"
+        }
+      },
+      {
+        "path": "feed.js",
+        "content": {
+          "$file": "start/feed.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "night.json",
+        "content": {
+          "$file": "start/night.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "recorder.js",
+        "content": {
+          "$file": "start/recorder.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "record.js",
+      "content": {
+        "$file": "reference/record.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-drain-is-enough",
+      "why": "Goes on after the first drain, so the slower recorder fills up.",
+      "files": [
+        {
+          "path": "record.js",
+          "content": {
+            "$file": "wrong/one-drain-is-enough/record.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drains-in-turn",
+      "why": "Waits for one drain after the other, and misses the one that comes in the meantime.",
+      "files": [
+        {
+          "path": "record.js",
+          "content": {
+            "$file": "wrong/drains-in-turn/record.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "over-before-finished",
+      "why": "Calls end() and does not wait until the recorders have written everything.",
+      "files": [
+        {
+          "path": "record.js",
+          "content": {
+            "$file": "wrong/over-before-finished/record.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "waits-for-the-feed",
+      "why": "Notices a broken recorder only at the next reading, and a silent feed never gives one.",
+      "files": [
+        {
+          "path": "record.js",
+          "content": {
+            "$file": "wrong/waits-for-the-feed/record.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "a-night",
+      "hidden": false,
+      "title": {
+        "en": "The night of night.json",
+        "hg": "night.json ki raat"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "night.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "lacks": "waiting at once",
+          "say": {
+            "en": "More than 4 readings waited in a recorder. While one is full, no recorder may get a new reading.",
+            "hg": "Ek recorder me 4 se zyada readings intezaar kar rahi thi. Jab tak ek bhara hai, kisi recorder ko nayi reading nahi milni chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "record(): done\ndisk: 20 of 20 readings, finished, never more than 4 waiting\npaper: 20 of 20 readings, finished, never more than 4 waiting",
+          "say": {
+            "en": "Both recorders must have all 20 readings and be finished when record() is done.",
+            "hg": "record() ho jaane par dono recorders ke paas saari 20 readings hon aur wo finished hon."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "source",
+          "file": "record.js",
+          "lacks": "pipe",
+          "say": {
+            "en": "This time the waiting is yours: do it without pipe and pipeline.",
+            "hg": "Is baar intezaar tumhe khud karna hai: pipe aur pipeline ke bina karo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "paper-jams",
+      "hidden": false,
+      "title": {
+        "en": "The paper jams while it is waited for",
+        "hg": "Paper atakta hai jab uska intezaar ho raha hai"
+      },
+      "files": {
+        "jam.json": "{\n  \"readings\": 20,\n  \"recorders\": [\n    {\n      \"name\": \"disk\",\n      \"ms\": 0\n    },\n    {\n      \"name\": \"paper\",\n      \"ms\": 3,\n      \"jamsAt\": 6\n    }\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "jam.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "Unhandled 'error' event",
+          "say": {
+            "en": "A stream failed at a moment when nobody listened to its error, and that ended the whole program.",
+            "hg": "Ek stream aise pal fail hui jab uska error koi nahi sun raha tha, aur poora program khatam ho gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "gives no answer",
+          "say": {
+            "en": "The paper broke, so its drain never comes. record() must fail then, not wait on.",
+            "hg": "Paper toot gaya, isliye uska drain kabhi nahi aayega. record() ko tab fail hona hai, rukna nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "waiting at once",
+          "say": {
+            "en": "More than 4 readings waited in a recorder. While one is full, no recorder may get a new reading.",
+            "hg": "Ek recorder me 4 se zyada readings intezaar kar rahi thi. Jab tak ek bhara hai, kisi recorder ko nayi reading nahi milni chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "record(): failed, JAMMED\nfeed: closed\ndisk: closed, never more than 4 waiting\npaper: closed, never more than 4 waiting",
+          "say": {
+            "en": "record() must fail with the first error itself, JAMMED, and by then the feed and all recorders are destroyed.",
+            "hg": "record() ko pehle error, JAMMED, ke saath hi fail hona hai, aur tab tak feed aur saare recorders destroyed hon."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "feed-lost",
+      "hidden": false,
+      "title": {
+        "en": "The feed breaks in the middle",
+        "hg": "Feed beech me tootta hai"
+      },
+      "files": {
+        "lost.json": "{\n  \"readings\": 20,\n  \"breaksAfter\": 7,\n  \"recorders\": [\n    {\n      \"name\": \"disk\",\n      \"ms\": 0\n    },\n    {\n      \"name\": \"paper\",\n      \"ms\": 3\n    }\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "lost.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "Unhandled 'error' event",
+          "say": {
+            "en": "A stream failed at a moment when nobody listened to its error, and that ended the whole program.",
+            "hg": "Ek stream aise pal fail hui jab uska error koi nahi sun raha tha, aur poora program khatam ho gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "gives no answer",
+          "say": {
+            "en": "The feed broke. record() must fail then.",
+            "hg": "Feed toot gaya. record() ko tab fail hona hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "waiting at once",
+          "say": {
+            "en": "More than 4 readings waited in a recorder. While one is full, no recorder may get a new reading.",
+            "hg": "Ek recorder me 4 se zyada readings intezaar kar rahi thi. Jab tak ek bhara hai, kisi recorder ko nayi reading nahi milni chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "record(): failed, FEED_LOST\nfeed: closed\ndisk: closed, never more than 4 waiting\npaper: closed, never more than 4 waiting",
+          "say": {
+            "en": "record() must fail with the first error itself, FEED_LOST, and by then the feed and all recorders are destroyed.",
+            "hg": "record() ko pehle error, FEED_LOST, ke saath hi fail hona hai, aur tab tak feed aur saare recorders destroyed hon."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "slow-one-first",
+      "hidden": true,
+      "title": {
+        "en": "The slow recorder stands first, and a night without readings",
+        "hg": "Dheema recorder pehle, aur ek raat bina readings ke"
+      },
+      "files": {
+        "turned.json": "{\n  \"readings\": 15,\n  \"recorders\": [\n    {\n      \"name\": \"paper\",\n      \"ms\": 3\n    },\n    {\n      \"name\": \"disk\",\n      \"ms\": 0\n    }\n  ]\n}\n",
+        "quiet.json": "{\n  \"readings\": 0,\n  \"recorders\": [\n    {\n      \"name\": \"disk\",\n      \"ms\": 0\n    },\n    {\n      \"name\": \"paper\",\n      \"ms\": 3\n    }\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "turned.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "lacks": "gives no answer",
+          "say": {
+            "en": "record() waited for ever. Both were full, and the quick one had room again while you waited for the slow one.",
+            "hg": "record() hamesha ke liye ruka raha. Dono bhare the, aur tez wale me jagah tab ho gayi jab tum dheeme ka intezaar kar rahe the."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "waiting at once",
+          "say": {
+            "en": "More than 4 readings waited in a recorder. While one is full, no recorder may get a new reading.",
+            "hg": "Ek recorder me 4 se zyada readings intezaar kar rahi thi. Jab tak ek bhara hai, kisi recorder ko nayi reading nahi milni chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "record(): done\npaper: 15 of 15 readings, finished, never more than 4 waiting\ndisk: 15 of 15 readings, finished, never more than 4 waiting"
+        },
+        {
+          "do": "run",
+          "args": [
+            "quiet.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "record(): done\ndisk: 0 of 0 readings, finished, never more than 4 waiting\npaper: 0 of 0 readings, finished, never more than 4 waiting",
+          "say": {
+            "en": "Without readings the recorders are finished too.",
+            "hg": "Readings na hon tab bhi recorders finish hote hain."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "feed-is-silent",
+      "hidden": true,
+      "title": {
+        "en": "A recorder breaks while the feed is silent",
+        "hg": "Feed chup hai aur ek recorder tootta hai"
+      },
+      "files": {
+        "silent.json": "{\n  \"readings\": 20,\n  \"silentAfter\": 3,\n  \"recorders\": [\n    {\n      \"name\": \"paper\",\n      \"ms\": 3,\n      \"jamsAt\": 2\n    },\n    {\n      \"name\": \"disk\",\n      \"ms\": 0\n    }\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "silent.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "Unhandled 'error' event",
+          "say": {
+            "en": "A stream failed at a moment when nobody listened to its error, and that ended the whole program.",
+            "hg": "Ek stream aise pal fail hui jab uska error koi nahi sun raha tha, aur poora program khatam ho gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "gives no answer",
+          "say": {
+            "en": "The feed is open but silent, and the paper broke. record() must fail at once, not at the next reading.",
+            "hg": "Feed khula hai par chup hai, aur paper toot gaya. record() ko turant fail hona hai, agli reading par nahi."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "waiting at once",
+          "say": {
+            "en": "More than 4 readings waited in a recorder. While one is full, no recorder may get a new reading.",
+            "hg": "Ek recorder me 4 se zyada readings intezaar kar rahi thi. Jab tak ek bhara hai, kisi recorder ko nayi reading nahi milni chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "record(): failed, JAMMED\nfeed: closed\npaper: closed, never more than 4 waiting\ndisk: closed, never more than 4 waiting",
+          "say": {
+            "en": "record() must fail with the first error itself, JAMMED, and by then the feed and all recorders are destroyed.",
+            "hg": "record() ko pehle error, JAMMED, ke saath hi fail hona hai, aur tab tak feed aur saare recorders destroyed hon."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "breaks-at-the-end",
+      "hidden": true,
+      "title": {
+        "en": "A recorder breaks while it finishes",
+        "hg": "Recorder kaam poora karte hue tootta hai"
+      },
+      "files": {
+        "end.json": "{\n  \"readings\": 3,\n  \"recorders\": [\n    {\n      \"name\": \"disk\",\n      \"ms\": 0\n    },\n    {\n      \"name\": \"paper\",\n      \"ms\": 3,\n      \"jamsAt\": \"end\"\n    }\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "end.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "from": "stderr",
+          "lacks": "Unhandled 'error' event",
+          "say": {
+            "en": "A stream failed at a moment when nobody listened to its error, and that ended the whole program.",
+            "hg": "Ek stream aise pal fail hui jab uska error koi nahi sun raha tha, aur poora program khatam ho gaya."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "gives no answer",
+          "say": {
+            "en": "The paper broke while finishing, so its finish never comes. record() must fail then.",
+            "hg": "Paper kaam poora karte hue toota, isliye uska finish kabhi nahi aayega. record() ko tab fail hona hai."
+          }
+        },
+        {
+          "expect": "output",
+          "lacks": "waiting at once",
+          "say": {
+            "en": "More than 4 readings waited in a recorder. While one is full, no recorder may get a new reading.",
+            "hg": "Ek recorder me 4 se zyada readings intezaar kar rahi thi. Jab tak ek bhara hai, kisi recorder ko nayi reading nahi milni chahiye."
+          }
+        },
+        {
+          "expect": "output",
+          "is": "record(): failed, JAMMED\nfeed: closed\ndisk: closed, never more than 4 waiting\npaper: closed, never more than 4 waiting",
+          "say": {
+            "en": "record() must fail with the first error itself, JAMMED, and by then the feed and all recorders are destroyed.",
+            "hg": "record() ko pehle error, JAMMED, ke saath hi fail hona hai, aur tab tak feed aur saare recorders destroyed hon."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do recorders, ek feed",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "write() ek jawab deta hai jise starter phenk deta hai. Jab paper me 4 readings intezaar kar rahi hon to wo kya kehta hai, aur kaun sa event batata hai ki wo nipat gayi?",
+        "Reading sabko likho, jinhone false kaha unhe ikattha karo, aur un sabka ek saath intezaar karo. end() abhi end nahi hai: uske liye bhi ek event hai. Aur toota hua recorder inme se koi event nahi bhejta.",
+        "Loop se pehle ek promise banao jo kisi bhi recorder ke pehle error se reject ho, aur wahi feed ko bhi destroy kare. Har intezaar ko uske saath race karao. catch me feed aur saare recorders destroy karo, aur wahi error throw karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

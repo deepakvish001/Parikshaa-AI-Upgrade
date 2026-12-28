@@ -1,0 +1,334 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-wireless-from-the-pass",
+  "version": 1,
+  "title": "The wireless from the high pass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "streams"
+    ],
+    "patterns": [
+      "letter-cut-between-pieces"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Buffers and streams",
+      "position": 4
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wireless, driver, checks and editorial; decoding UTF-8 with a memory between pieces is a common need.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "In the starter's output, find the first `�`. Which bytes of that letter were in this piece, and which in the next?",
+    "Between two pieces something must remember the bytes of a letter that is not whole. Node has an object for just that, in a module of its own for decoding strings.",
+    "Make a `StringDecoder` inside the generator. Yield what its `write` returns for each piece, and after the loop what its `end` returns, if anything."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "stage.js",
+        "content": {
+          "$file": "start/stage.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "wireless.js",
+        "content": {
+          "$file": "start/wireless.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pass.txt",
+        "content": {
+          "$file": "start/pass.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "stage.js",
+      "content": {
+        "$file": "reference/stage.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "waits-for-the-end",
+      "why": "Joins all pieces first, so nothing can be read before the line is closed.",
+      "files": [
+        {
+          "path": "stage.js",
+          "content": {
+            "$file": "wrong/waits-for-the-end/stage.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "forgets-the-rest",
+      "why": "Never says that the line died inside a letter, so the report looks whole.",
+      "files": [
+        {
+          "path": "stage.js",
+          "content": {
+            "$file": "wrong/forgets-the-rest/stage.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-decoder-for-all",
+      "why": "Keeps one memory for all reports, so two that come at the same time mix their bytes.",
+      "files": [
+        {
+          "path": "stage.js",
+          "content": {
+            "$file": "wrong/one-decoder-for-all/stage.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "holds-one-byte",
+      "why": "Holds back only a letter's first byte, so a letter with two or three bytes in hand is broken.",
+      "files": [
+        {
+          "path": "stage.js",
+          "content": {
+            "$file": "wrong/holds-one-byte/stage.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "The report of the example",
+        "hg": "Example ki report"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pass.txt",
+            "--piece=5"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "piece 536e6f772c\n  text \"Snow,\"\npiece 20e2889234\n  text \" −4\"\npiece c2b04320f0\n  text \"°C \"\npiece 9f8f9420e0\n  text \"🏔 \"\npiece a4a0e0a482\n  text \"ठं\"\npiece e0a4a1\n  text \"ड\"\nline closed\npass.txt: Snow, −4°C 🏔 ठंड",
+          "say": {
+            "en": "Each piece must be followed at once by the letters it made whole, and only by those.",
+            "hg": "Har piece ke turant baad wahi letters aane chahiye jo usse poore hue, aur sirf wahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "small-pieces",
+      "hidden": false,
+      "title": {
+        "en": "Pieces of two bytes",
+        "hg": "Do bytes ke pieces"
+      },
+      "files": {
+        "camp.txt": "₹90 रोज"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "camp.txt",
+            "--piece=2"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "piece e282\npiece b939\n  text \"₹9\"\npiece 3020\n  text \"0 \"\npiece e0a4\npiece b0e0\n  text \"र\"\npiece a58b\n  text \"ो\"\npiece e0a4\npiece 9c\n  text \"ज\"\nline closed\ncamp.txt: ₹90 रोज"
+        }
+      ]
+    },
+    {
+      "id": "dies-between-letters",
+      "hidden": false,
+      "title": {
+        "en": "The line dies between two letters",
+        "hg": "Line do letters ke beech band hoti hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pass.txt",
+            "--dies-after=14"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "piece 536e6f772c\n  text \"Snow,\"\npiece 20e2889234\n  text \" −4\"\npiece c2b04320\n  text \"°C \"\nline closed\npass.txt: Snow, −4°C",
+          "say": {
+            "en": "The line closed after a whole letter, so nothing may follow.",
+            "hg": "Line ek poore letter ke baad band hui, isliye uske baad kuch nahi aana chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dies-in-a-letter",
+      "hidden": true,
+      "title": {
+        "en": "The line dies inside a letter",
+        "hg": "Line letter ke andar band hoti hai"
+      },
+      "files": {
+        "ridge.txt": "हवा 60 km/h, −9°C 🧣🏔"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pass.txt",
+            "--dies-after=17"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "piece 536e6f772c\n  text \"Snow,\"\npiece 20e2889234\n  text \" −4\"\npiece c2b04320f0\n  text \"°C \"\npiece 9f8f\nline closed\n  text \"�\"\npass.txt: Snow, −4°C �",
+          "say": {
+            "en": "The line died in the middle of a letter. One � must tell the reader so.",
+            "hg": "Line letter ke beech me band hui. Ek � se padhne wale ko ye pata chalna chahiye."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "ridge.txt",
+            "--dies-after=2"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "piece e0a4\nline closed\n  text \"�\"\nridge.txt: �"
+        }
+      ]
+    },
+    {
+      "id": "byte-by-byte",
+      "hidden": true,
+      "title": {
+        "en": "One byte at a time",
+        "hg": "Ek-ek byte"
+      },
+      "files": {
+        "ridge.txt": "हवा 60 km/h, −9°C 🧣🏔"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "ridge.txt",
+            "--piece=1"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "piece e0\npiece a4\npiece b9\n  text \"ह\"\npiece e0\npiece a4\npiece b5\n  text \"व\"\npiece e0\npiece a4\npiece be\n  text \"ा\"\npiece 20\n  text \" \"\npiece 36\n  text \"6\"\npiece 30\n  text \"0\"\npiece 20\n  text \" \"\npiece 6b\n  text \"k\"\npiece 6d\n  text \"m\"\npiece 2f\n  text \"/\"\npiece 68\n  text \"h\"\npiece 2c\n  text \",\"\npiece 20\n  text \" \"\npiece e2\npiece 88\npiece 92\n  text \"−\"\npiece 39\n  text \"9\"\npiece c2\npiece b0\n  text \"°\"\npiece 43\n  text \"C\"\npiece 20\n  text \" \"\npiece f0\npiece 9f\npiece a7\npiece a3\n  text \"🧣\"\npiece f0\npiece 9f\npiece 8f\npiece 94\n  text \"🏔\"\nline closed\nridge.txt: हवा 60 km/h, −9°C 🧣🏔"
+        }
+      ]
+    },
+    {
+      "id": "three-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Three reports at the same time",
+        "hg": "Ek hi samay teen reports"
+      },
+      "files": {
+        "ridge.txt": "हवा 60 km/h, −9°C 🧣🏔",
+        "lake.txt": "झील जमी है ❄ 100%"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "ridge.txt",
+            "lake.txt",
+            "pass.txt",
+            "--piece=1"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "ridge.txt: हवा 60 km/h, −9°C 🧣🏔\nlake.txt: झील जमी है ❄ 100%\npass.txt: Snow, −4°C 🏔 ठंड",
+          "say": {
+            "en": "Reports that came at the same time have mixed their letters.",
+            "hg": "Ek hi samay aayi reports ke letters aapas me mil gaye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Oonche pass ka wireless",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Starter ke output me pehla `�` dhoondho. Us letter ke kaun se bytes is piece me the, aur kaun se agle me?",
+        "Do pieces ke beech kisi ko adhoore letter ke bytes yaad rakhne honge. Node me bilkul isi kaam ka ek object hai, strings decode karne wale apne alag module me.",
+        "Generator ke andar ek `StringDecoder` banao. Har piece par uska `write` jo return kare wo yield karo, aur loop ke baad jo uska `end` return kare, agar kuch ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

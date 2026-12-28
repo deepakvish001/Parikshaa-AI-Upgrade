@@ -1,0 +1,306 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gauge-camera-photos",
+  "version": 1,
+  "title": "Photos from the gauge camera",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "node",
+      "buffers"
+    ],
+    "patterns": [
+      "kind-from-first-bytes"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Buffers and streams",
+      "position": 2
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own camera, files, checks and editorial; the marks of the four formats are public facts from their descriptions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "base64 is only a way to write bytes as letters. Everything asked is about the bytes, so make them first.",
+    "`Buffer.from` takes a second word that says how the text is written, and `toString` takes one that says how to write the bytes. Hex is easy to compare with the table.",
+    "Turn the beginning of the file into hex and see with which mark from a small list it starts. For the caption go from utf8 to bytes and from bytes to base64."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "photos.js",
+        "content": {
+          "$file": "start/photos.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "photos.json",
+        "content": {
+          "$file": "start/photos.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "photos.js",
+      "content": {
+        "$file": "reference/photos.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "size-of-the-text",
+      "why": "Gives the length of the base64 text as the size, which is about a third too much.",
+      "files": [
+        {
+          "path": "photos.js",
+          "content": {
+            "$file": "wrong/size-of-the-text/photos.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mark-anywhere",
+      "why": "Finds a mark in the middle of the file too, though it counts only at the beginning.",
+      "files": [
+        {
+          "path": "photos.js",
+          "content": {
+            "$file": "wrong/mark-anywhere/photos.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half-a-mark",
+      "why": "Takes a file for a PNG after four of the eight bytes of its mark.",
+      "files": [
+        {
+          "path": "photos.js",
+          "content": {
+            "$file": "wrong/half-a-mark/photos.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "caption-with-btoa",
+      "why": "Uses btoa for the caption, which fails for any letter beyond code 255, such as Hindi.",
+      "files": [
+        {
+          "path": "photos.js",
+          "content": {
+            "$file": "wrong/caption-with-btoa/photos.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "The photos of the example",
+        "hg": "Example ki photos"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "photos.json"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "gate-1.png: jpeg, 11 bytes, starts \"ffd8ffe0\"\npass.jpg: png, 12 bytes, starts \"89504e47\"\n  caption sent: UGFzcywgNiBhbQ==\nbill.pdf: pdf, 9 bytes, starts \"25504446\"\nfog.jpg: unknown, 3 bytes, starts \"666f67\""
+        }
+      ]
+    },
+    {
+      "id": "packed-log",
+      "hidden": false,
+      "title": {
+        "en": "A gzip file with a photo's name",
+        "hg": "Photo ke naam wali gzip file"
+      },
+      "files": {
+        "photos.json": "[{\"name\":\"noon.jpg\",\"data\":\"H4sIAAAAAAAAAw==\"}]"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "photos.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "noon.jpg: gzip, 10 bytes, starts \"1f8b0800\""
+        }
+      ]
+    },
+    {
+      "id": "empty-and-short",
+      "hidden": false,
+      "title": {
+        "en": "An empty file and a very short one",
+        "hg": "Khaali file aur ek bahut chhoti"
+      },
+      "files": {
+        "photos.json": "[{\"name\":\"lost.png\",\"data\":\"\"},{\"name\":\"cut.jpg\",\"data\":\"/9g=\"},{\"name\":\"log.gz\",\"data\":\"H4s=\"}]"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "photos.json"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "lost.png: unknown, 0 bytes, starts \"\"\ncut.jpg: unknown, 2 bytes, starts \"ffd8\"\nlog.gz: gzip, 2 bytes, starts \"1f8b\""
+        }
+      ]
+    },
+    {
+      "id": "cut-png",
+      "hidden": true,
+      "title": {
+        "en": "A mark that is not all there",
+        "hg": "Nishaan jo poora nahi hai"
+      },
+      "files": {
+        "photos.json": "[{\"name\":\"dusk.png\",\"data\":\"iVBORw==\"},{\"name\":\"dawn.png\",\"data\":\"iVBORwoaCgAA\"},{\"name\":\"night.gif\",\"data\":\"iVBORw0KGgo=\"}]"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "photos.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "dusk.png: unknown, 4 bytes, starts \"89504e47\"\ndawn.png: unknown, 9 bytes, starts \"89504e47\"\nnight.gif: png, 8 bytes, starts \"89504e47\"",
+          "say": {
+            "en": "A PNG begins with all eight bytes of its mark. Four of them are not enough.",
+            "hg": "PNG apne nishaan ke poore aath bytes se shuru hoti hai. Chaar kaafi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mark-inside",
+      "hidden": true,
+      "title": {
+        "en": "A mark in the middle of a file",
+        "hg": "File ke beech me nishaan"
+      },
+      "files": {
+        "photos.json": "[{\"name\":\"note.txt\",\"data\":\"c2VlICVQREYtMS4=\"},{\"name\":\"flood.pdf\",\"data\":\"/9j/2x+LCA==\"},{\"name\":\"odd.bin\",\"data\":\"AB+LCAAA\"}]"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "photos.json"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "note.txt: unknown, 11 bytes, starts \"73656520\"\nflood.pdf: jpeg, 7 bytes, starts \"ffd8ffdb\"\nodd.bin: unknown, 6 bytes, starts \"001f8b08\"",
+          "say": {
+            "en": "A mark counts only at the very beginning of the file.",
+            "hg": "Nishaan sirf file ki bilkul shuruaat me gina jaata hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hindi-caption",
+      "hidden": true,
+      "title": {
+        "en": "Captions with °, ₹ and Hindi",
+        "hg": "°, ₹ aur Hindi wale captions"
+      },
+      "files": {
+        "photos.json": "[{\"name\":\"a.jpg\",\"data\":\"/9j/\",\"caption\":\"गेट, 4°C\"},{\"name\":\"b.jpg\",\"data\":\"/9j/4Q==\",\"caption\":\"Fine ₹500\"},{\"name\":\"c.jpg\",\"data\":\"/9j/\",\"caption\":\"\"}]"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "photos.json"
+          ]
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        },
+        {
+          "expect": "output",
+          "is": "a.jpg: jpeg, 3 bytes, starts \"ffd8ff\"\n  caption sent: 4KSX4KWH4KSfLCA0wrBD\nb.jpg: jpeg, 4 bytes, starts \"ffd8ffe1\"\n  caption sent: RmluZSDigrk1MDA=\nc.jpg: jpeg, 3 bytes, starts \"ffd8ff\"\n  caption sent:"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gauge camera ki photos",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "base64 bas bytes ko letters me likhne ka tareeka hai. Jo kuch poocha gaya hai wo bytes ke baare me hai, isliye pehle wahi banao.",
+        "`Buffer.from` ka doosra word batata hai ki text kaise likha hai, aur `toString` ka word batata hai ki bytes kaise likhne hain. Hex ki table se tulna aasaan hai.",
+        "File ki shuruaat ko hex me badlo aur dekho ki wo ek chhoti list ke kis nishaan se shuru hoti hai. Caption ke liye utf8 se bytes aur bytes se base64 banao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

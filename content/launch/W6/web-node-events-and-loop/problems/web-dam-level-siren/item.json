@@ -1,0 +1,248 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-dam-level-siren",
+  "version": 1,
+  "title": "The siren of the dam",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "node",
+      "events"
+    ],
+    "patterns": [
+      "event-emitter"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Events, timers and the loop's order",
+      "position": 1
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own dam, events, day file, checks and editorial; only Node's EventEmitter itself is common knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the table row by row: one or two listeners for each event. Which of them must act every time, which only once, and which must be taken away later?",
+    "An emitter has a method for each of the three: one adds a listener for good, one for a single time, and one takes a listener away again.",
+    "Taking away works only with the very same function that was added, so keep the keeper's function in a variable. The siren's listener itself sends the next event on the dam."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "watch.js",
+        "content": {
+          "$file": "start/watch.js"
+        }
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "day.txt",
+        "content": {
+          "$file": "start/day.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "watch.js",
+      "content": {
+        "$file": "reference/watch.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "siren-every-time",
+      "why": "Listens for danger with on, so the siren sounds and the gates are opened again at every danger.",
+      "files": [
+        {
+          "path": "watch.js",
+          "content": {
+            "$file": "wrong/siren-every-time/watch.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "off-with-a-new-arrow",
+      "why": "Gives off a new function that only looks like the keeper's, so nothing is taken away.",
+      "files": [
+        {
+          "path": "watch.js",
+          "content": {
+            "$file": "wrong/off-with-a-new-arrow/watch.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-notes-any-more",
+      "why": "Takes away all listeners for level at the end of the shift, the one that notes too.",
+      "files": [
+        {
+          "path": "watch.js",
+          "content": {
+            "$file": "wrong/nobody-notes-any-more/watch.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-siren-for-all",
+      "why": "Remembers the first danger in one variable for the whole file, so the second dam's siren never sounds.",
+      "files": [
+        {
+          "path": "watch.js",
+          "content": {
+            "$file": "wrong/one-siren-for-all/watch.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example-day",
+      "hidden": false,
+      "title": {
+        "en": "The whole day of the example",
+        "hg": "Example ka poora din"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "[ Tons level 412\nnoted: 412 m\nkeeper hears: 412 m\n]\n[ Tons danger 415\nsiren: 415 m\ngate room: open at 415 m\n]\n[ Tons shift-over\n]\n[ Tons level 409\nnoted: 409 m\n]\nday over"
+        }
+      ]
+    },
+    {
+      "id": "every-level",
+      "hidden": false,
+      "title": {
+        "en": "Every level is noted, then the keeper hears it",
+        "hg": "Har level note hota hai, phir keeper sunta hai"
+      },
+      "files": {
+        "day.txt": "Tons level 401\nTons level 0\nTons level 403\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "[ Tons level 401\nnoted: 401 m\nkeeper hears: 401 m\n]\n[ Tons level 0\nnoted: 0 m\nkeeper hears: 0 m\n]\n[ Tons level 403\nnoted: 403 m\nkeeper hears: 403 m\n]\nday over"
+        }
+      ]
+    },
+    {
+      "id": "first-danger",
+      "hidden": false,
+      "title": {
+        "en": "The siren sounds inside the first danger, and only there",
+        "hg": "Siren pehle danger ke andar bajta hai, aur sirf wahin"
+      },
+      "files": {
+        "day.txt": "Tons danger 418\nTons danger 419\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "[ Tons danger 418\nsiren: 418 m\ngate room: open at 418 m\n]\n[ Tons danger 419\n]\nday over"
+        }
+      ]
+    },
+    {
+      "id": "two-dams",
+      "hidden": true,
+      "title": {
+        "en": "Two dams: each has its own siren and keeper",
+        "hg": "Do dams: har ek ka apna siren aur keeper"
+      },
+      "files": {
+        "day.txt": "Tons danger 420\nPabbar danger 96\nPabbar shift-over\nTons level 421\nPabbar danger 98\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "[ Tons danger 420\nsiren: 420 m\ngate room: open at 420 m\n]\n[ Pabbar danger 96\nsiren: 96 m\ngate room: open at 96 m\n]\n[ Pabbar shift-over\n]\n[ Tons level 421\nnoted: 421 m\nkeeper hears: 421 m\n]\n[ Pabbar danger 98\n]\nday over"
+        }
+      ]
+    },
+    {
+      "id": "shift-over-first",
+      "hidden": true,
+      "title": {
+        "en": "The shift is over before any level, and twice",
+        "hg": "Shift kisi level se pehle khatam, aur do baar"
+      },
+      "files": {
+        "day.txt": "Giri shift-over\nGiri shift-over\nGiri level 77\nGiri danger 80\n"
+      },
+      "steps": [
+        {
+          "do": "run"
+        },
+        {
+          "expect": "output",
+          "is": "[ Giri shift-over\n]\n[ Giri shift-over\n]\n[ Giri level 77\nnoted: 77 m\n]\n[ Giri danger 80\nsiren: 80 m\ngate room: open at 80 m\n]\nday over"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dam ka siren",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Table ki ek-ek row lo: har event ke liye ek ya do listeners. Kaun har baar kaam kare, kaun ek hi baar, aur kise baad me hatana hai?",
+        "Emitter ke paas teeno ke liye ek-ek method hai: ek listener ko hamesha ke liye jodta hai, ek sirf ek baar ke liye, aur ek listener ko wapas hatata hai.",
+        "Hatana tabhi chalta hai jab bilkul wahi function do jo joda tha, isliye keeper ka function ek variable me rakho. Siren ka listener khud dam par agla event bhejta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

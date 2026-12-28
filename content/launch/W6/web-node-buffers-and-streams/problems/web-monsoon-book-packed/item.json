@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-monsoon-book-packed",
+  "version": 1,
+  "title": "The monsoon book, packed on the way",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "node",
+      "streams",
+      "gzip"
+    ],
+    "patterns": [
+      "transform-stream-with-tail"
+    ],
+    "extra": []
+  },
+  "placement": [
+    {
+      "track": "web-w6",
+      "module": "Buffers and streams",
+      "position": 6
+    }
+  ],
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own rain book, its lines and units, the given files, checks and editorial; the common idea of a Transform that keeps the tail of a cut line, followed by gzip, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Run `lines book.txt` with the last number 16, then with 4096. What does your stage get in each case, and what does toMillimetres want?",
+    "After splitting, the last part may be only the beginning of a line. Keep it in the stream object and put it in front of the next piece. The same is true for the bytes of a cut letter; Node has a decoder that does this.",
+    "A Transform has a second method, called once after the last piece: there the kept part goes out. In pack, hand the source, your stage, a gzip stage and the file to pipeline of node:stream/promises, and wait for it."
+  ],
+  "setup": {
+    "runs": "program",
+    "entry": "main.js",
+    "start": "node main.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "book.js",
+        "content": {
+          "$file": "start/book.js"
+        }
+      },
+      {
+        "path": "book.txt",
+        "content": {
+          "$file": "start/book.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.js",
+        "content": {
+          "$file": "start/main.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rain.js",
+        "content": {
+          "$file": "start/rain.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "book.js",
+      "content": {
+        "$file": "reference/book.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "drops-the-last-line",
+      "why": "Has no _flush, so a last line without a line end never comes out.",
+      "files": [
+        {
+          "path": "book.js",
+          "content": {
+            "$file": "wrong/drops-the-last-line/book.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "text-of-every-piece",
+      "why": "Turns each piece into text on its own, so a Hindi letter cut between two pieces is broken.",
+      "files": [
+        {
+          "path": "book.js",
+          "content": {
+            "$file": "wrong/text-of-every-piece/book.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pipes-and-hopes",
+      "why": "Joins the streams with pipe, so the error of the source reaches nobody and ends the program.",
+      "files": [
+        {
+          "path": "book.js",
+          "content": {
+            "$file": "wrong/pipes-and-hopes/book.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "does-not-wait",
+      "why": "Starts the work and is done at once, before the file is written.",
+      "files": [
+        {
+          "path": "book.js",
+          "content": {
+            "$file": "wrong/does-not-wait/book.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "lines-in-big-pieces",
+      "hidden": false,
+      "title": {
+        "en": "The lines of book.txt, read in one piece",
+        "hg": "book.txt ki lines, ek hi tukde me padhi"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "lines",
+            "book.txt",
+            "4096"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "2026-07-14 Devgaon 31.8\n2026-07-14 Tapoli 10.2\n2026-07-15 Tapoli 50.8",
+          "say": {
+            "en": "Three lines come out: the cancelled day and the empty line are left out, also an empty one after the last \\n.",
+            "hg": "Teen lines bahar aati hain: cancelled din aur khaali line chhod di jaati hain, aakhri \\n ke baad wali khaali bhi."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "lines-in-small-pieces",
+      "hidden": false,
+      "title": {
+        "en": "The same book in pieces of 16 bytes, and of 1 byte",
+        "hg": "Wahi book 16 bytes ke, aur 1 byte ke tukdon me"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "lines",
+            "book.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "2026-07-14 Devgaon 31.8\n2026-07-14 Tapoli 10.2\n2026-07-15 Tapoli 50.8",
+          "say": {
+            "en": "With pieces of 16 bytes a line comes in two or more parts. toMillimetres needs it whole.",
+            "hg": "16 bytes ke tukdon me ek line do ya zyada hisson me aati hai. toMillimetres ko wo poori chahiye."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "lines",
+            "book.txt",
+            "1"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "2026-07-14 Devgaon 31.8\n2026-07-14 Tapoli 10.2\n2026-07-15 Tapoli 50.8"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "packed",
+      "hidden": false,
+      "title": {
+        "en": "pack writes a complete gzip file",
+        "hg": "pack poori gzip file likhta hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pack",
+            "book.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "book.gz: gzip, 3 lines\n2026-07-14 Devgaon 31.8\n2026-07-14 Tapoli 10.2\n2026-07-15 Tapoli 50.8",
+          "say": {
+            "en": "When the promise of pack is fulfilled, book.gz must be there, packed with gzip, with all three lines.",
+            "hg": "Jab pack ka promise fulfil ho, tab book.gz maujood ho, gzip se packed, teeno lines ke saath."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "hindi-names",
+      "hidden": true,
+      "title": {
+        "en": "Names in Hindi, cut inside a letter",
+        "hg": "Hindi ke naam, akshar ke beech se kate"
+      },
+      "files": {
+        "hindi.txt": "2026-08-01 देवगांव 0.25\n2026-08-02 टपोली 3.10\n2026-08-03 देवगांव cancelled\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "lines",
+            "hindi.txt",
+            "1"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "2026-08-01 देवगांव 6.4\n2026-08-02 टपोली 78.7",
+          "say": {
+            "en": "A letter of a Hindi name was cut between two pieces and is broken. Its bytes must wait for each other.",
+            "hg": "Hindi naam ka ek akshar do tukdon ke beech kat kar toot gaya. Uske bytes ko ek doosre ka intezaar karna hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "pack",
+            "hindi.txt",
+            "16"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "book.gz: gzip, 2 lines\n2026-08-01 देवगांव 6.4\n2026-08-02 टपोली 78.7"
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "no-last-line-end",
+      "hidden": true,
+      "title": {
+        "en": "A book whose last line has no end, and an empty book",
+        "hg": "Book jiski aakhri line khuli hai, aur khaali book"
+      },
+      "files": {
+        "open.txt": "2026-09-05 Tapoli 0.00\n2026-09-06 Tapoli 1.00",
+        "empty.txt": "\n\n"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pack",
+            "open.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "book.gz: gzip, 2 lines\n2026-09-05 Tapoli 0.0\n2026-09-06 Tapoli 25.4",
+          "say": {
+            "en": "The last line has no \\n after it. It still belongs to the book.",
+            "hg": "Aakhri line ke baad \\n nahi hai. Wo phir bhi book ka hissa hai."
+          }
+        },
+        {
+          "do": "run",
+          "args": [
+            "pack",
+            "empty.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "book.gz: gzip, 0 lines",
+          "say": {
+            "en": "A book of empty lines gives a gzip file with no line in it.",
+            "hg": "Sirf khaali lines wali book se aisi gzip file banti hai jisme koi line nahi."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "no-such-book",
+      "hidden": true,
+      "title": {
+        "en": "The source fails",
+        "hg": "Source fail hota hai"
+      },
+      "steps": [
+        {
+          "do": "run",
+          "args": [
+            "pack",
+            "winter.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "not packed: ENOENT",
+          "say": {
+            "en": "There is no winter.txt, so the source fails. The promise of pack must be rejected with that error; here it reached nobody.",
+            "hg": "winter.txt hai hi nahi, isliye source fail hota hai. pack ka promise usi error se reject hona chahiye; yahan wo kisi tak nahi pahuncha."
+          }
+        },
+        {
+          "expect": "exit",
+          "is": 1
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Monsoon ki book, raaste me hi packed",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`lines book.txt` ko aakhri number 16 ke saath chalao, phir 4096 ke saath. Dono baar tumhare stage ko kya milta hai, aur toMillimetres ko kya chahiye?",
+        "Split ke baad aakhri hissa shayad line ki sirf shuruaat ho. Use stream ke object me rakho aur agle tukde ke aage jodo. Kate hue akshar ke bytes ke saath bhi yahi baat hai; Node me ek decoder hai jo ye karta hai.",
+        "Transform ka ek doosra method hota hai, jo aakhri tukde ke baad ek baar call hota hai: rakha hua hissa wahin nikalta hai. pack me source, apna stage, gzip stage aur file, sab node:stream/promises ke pipeline ko do, aur uska intezaar karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
