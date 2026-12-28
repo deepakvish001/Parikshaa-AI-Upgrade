@@ -1,0 +1,940 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-my-flat-page",
+  "version": 1,
+  "title": "My flat's page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "middleware",
+      "express"
+    ],
+    "patterns": [
+      "auth-middleware",
+      "fresh-person-each-request"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Sessions and cookies",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two small steps lead from the cookie to the person, and each of them can find nothing. What happens to the request in that case?",
+    "Look up `req.cookies.sid` in `sessions`, then ask `findPerson` with what you found. Keep the person only on `req`, because everything outside the function is shared by all visitors.",
+    "If there is no person, delete the id from `sessions` and `return` the `401`, so that `next()` is never reached. Otherwise set `req.person` and call `next()`. Do not remember the person for the next request."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "who.js",
+        "content": {
+          "$file": "start/who.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "records.js",
+        "content": {
+          "$file": "start/records.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "login.js",
+        "content": {
+          "$file": "start/login.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "who.js",
+      "content": {
+        "$file": "reference/who.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "no-return",
+      "why": "Answers 401 but goes on to next(), so the door opens for a stranger.",
+      "files": [
+        {
+          "path": "who.js",
+          "content": {
+            "$file": "wrong/no-return/who.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remembers-the-person",
+      "why": "Reads each person once and keeps the copy: a new name does not show, and a removed person stays in.",
+      "files": [
+        {
+          "path": "who.js",
+          "content": {
+            "$file": "wrong/remembers-the-person/who.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "session-stays",
+      "why": "Refuses a removed person but leaves their session in the list for ever.",
+      "files": [
+        {
+          "path": "who.js",
+          "content": {
+            "$file": "wrong/session-stays/who.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "person-outside",
+      "why": "Keeps the person in a variable of the file, so a visitor without a cookie gets the last person's page.",
+      "files": [
+        {
+          "path": "who.js",
+          "content": {
+            "$file": "wrong/person-outside/who.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "my-own-page",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Name plate, dues and door of my flat",
+        "hg": "Mere flat ki name plate, dues aur door"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-009",
+            "password": "the lift hums at midnight"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/my/flat"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-009",
+            "name": "Bhaskar"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/my/dues"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-009",
+            "due": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/my/door"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "opened": true,
+            "for": "A-009"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/counts"
+        },
+        {
+          "expect": "json",
+          "at": "$.doorOpened",
+          "is": 1,
+          "say": {
+            "en": "The door should have opened exactly 1 time(s) by now.",
+            "hg": "Door ab tak theek 1 baar khulna chahiye tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-logged-in",
+      "hidden": false,
+      "title": {
+        "en": "Without a login nothing happens",
+        "hg": "Bina login ke kuch nahi hota"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/my/door"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please log in"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/counts"
+        },
+        {
+          "expect": "json",
+          "at": "$.doorOpened",
+          "is": 0,
+          "say": {
+            "en": "The door opened for somebody who is not logged in. The route ran although the answer was 401.",
+            "hg": "Door aise aadmi ke liye khula jo logged in nahi hai. Jawab 401 tha, phir bhi route chala."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/my/flat"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please log in"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/my/dues",
+          "headers": {
+            "cookie": "sid=an-id-nobody-has"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please log in"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-name",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "A changed name shows at once",
+        "hg": "Badla hua naam turant dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "seven clay pots on a shelf"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/my/flat"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "D-204",
+            "name": "Zoya"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/practice/people/p1",
+          "json": {
+            "name": "Zoya Rahman"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/my/flat"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "D-204",
+            "name": "Zoya Rahman"
+          },
+          "say": {
+            "en": "The records have changed, but the page still shows the old person.",
+            "hg": "Records badal gaye, par page abhi bhi purana person dikhata hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "moved-out",
+      "hidden": false,
+      "title": {
+        "en": "A removed person is out, and so is their session",
+        "hg": "Hataya gaya person bahar, aur uska session bhi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "seven clay pots on a shelf"
+          },
+          "save": {
+            "z": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-310",
+            "password": "red umbrella by the gate"
+          },
+          "save": {
+            "l": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/my/flat",
+          "headers": {
+            "cookie": "{{l}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/practice/people/p3"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/my/flat",
+          "headers": {
+            "cookie": "{{l}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A person who is no longer in the records still gets in.",
+            "hg": "Jo person ab records me nahi hai, wo ab bhi andar aa raha hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please log in"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/counts"
+        },
+        {
+          "expect": "json",
+          "at": "$.sessions",
+          "is": 1,
+          "say": {
+            "en": "Only Zoya's session should be left. The removed person's id is still in sessions.",
+            "hg": "Sirf Zoya ka session bachna chahiye. Hataye gaye person ki id abhi bhi sessions me hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/my/flat",
+          "headers": {
+            "cookie": "{{z}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "D-204",
+            "name": "Zoya"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-somebody-else",
+      "hidden": true,
+      "title": {
+        "en": "A stranger comes right after a person",
+        "hg": "Ek person ke theek baad anjaan aadmi aata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-310",
+            "password": "red umbrella by the gate"
+          },
+          "save": {
+            "l": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/my/dues",
+          "headers": {
+            "cookie": "{{l}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-310",
+            "due": 1850
+          }
+        },
+        {
+          "do": "request",
+          "path": "/my/dues"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Somebody without a login got a person's page. Where does that person come from?",
+            "hg": "Bina login wale ko kisi person ka page mil gaya. Wo person kahan se aaya?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please log in"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/my/flat",
+          "headers": {
+            "cookie": "sid=p3"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Somebody without a login got a person's page. Where does that person come from?",
+            "hg": "Bina login wale ko kisi person ka page mil gaya. Wo person kahan se aaya?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/my/flat",
+          "headers": {
+            "cookie": "sid=%E0%A4%A; p3; ="
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Somebody without a login got a person's page. Where does that person come from?",
+            "hg": "Bina login wale ko kisi person ka page mil gaya. Wo person kahan se aaya?"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please log in"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/my/door",
+          "headers": {
+            "cookie": "sid="
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Somebody without a login got a person's page. Where does that person come from?",
+            "hg": "Bina login wale ko kisi person ka page mil gaya. Wo person kahan se aaya?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/counts"
+        },
+        {
+          "expect": "json",
+          "at": "$.doorOpened",
+          "is": 0,
+          "say": {
+            "en": "The door opened for somebody who is not logged in. The route ran although the answer was 401.",
+            "hg": "Door aise aadmi ke liye khula jo logged in nahi hai. Jawab 401 tha, phir bhi route chala."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/my/door",
+          "headers": {
+            "cookie": "{{l}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "opened": true,
+            "for": "C-310"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Several people at the same moment",
+        "hg": "Ek hi pal me kai log"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "D-204",
+            "password": "seven clay pots on a shelf"
+          },
+          "save": {
+            "z": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-009",
+            "password": "the lift hums at midnight"
+          },
+          "save": {
+            "b": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-310",
+            "password": "red umbrella by the gate"
+          },
+          "save": {
+            "l": "header:set-cookie"
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/my/dues",
+              "headers": {
+                "cookie": "{{z}}"
+              }
+            },
+            {
+              "path": "/my/dues",
+              "headers": {
+                "cookie": "{{b}}"
+              }
+            },
+            {
+              "path": "/my/dues"
+            },
+            {
+              "path": "/my/dues",
+              "headers": {
+                "cookie": "{{l}}"
+              }
+            },
+            {
+              "path": "/my/flat",
+              "headers": {
+                "cookie": "{{z}}"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "of": 0,
+          "is": {
+            "flat": "D-204",
+            "due": 2400
+          }
+        },
+        {
+          "expect": "json",
+          "of": 1,
+          "is": {
+            "flat": "A-009",
+            "due": 0
+          }
+        },
+        {
+          "expect": "status",
+          "of": 2,
+          "is": 401,
+          "say": {
+            "en": "Somebody without a login got a person's page. Where does that person come from?",
+            "hg": "Bina login wale ko kisi person ka page mil gaya. Wo person kahan se aaya?"
+          }
+        },
+        {
+          "expect": "json",
+          "of": 3,
+          "is": {
+            "flat": "C-310",
+            "due": 1850
+          }
+        },
+        {
+          "expect": "json",
+          "of": 4,
+          "is": {
+            "flat": "D-204",
+            "name": "Zoya"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-flat-then-gone",
+      "hidden": true,
+      "title": {
+        "en": "Moved to another flat, then removed",
+        "hg": "Doosre flat me gaye, phir hata diye gaye"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-009",
+            "password": "the lift hums at midnight"
+          },
+          "save": {
+            "desk": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-009",
+            "password": "the lift hums at midnight"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/my/dues",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-009",
+            "due": 0
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/practice/people/p2",
+          "json": {
+            "flat": "E-001"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/my/dues",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "E-001",
+            "due": 900
+          },
+          "say": {
+            "en": "The records have changed, but the page still shows the old person.",
+            "hg": "Records badal gaye, par page abhi bhi purana person dikhata hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/practice/people/p2"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/my/door",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A person who is no longer in the records still gets in.",
+            "hg": "Jo person ab records me nahi hai, wo ab bhi andar aa raha hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/my/door",
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A person who is no longer in the records still gets in.",
+            "hg": "Jo person ab records me nahi hai, wo ab bhi andar aa raha hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Please log in"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/counts"
+        },
+        {
+          "expect": "json",
+          "at": "$.doorOpened",
+          "is": 0,
+          "say": {
+            "en": "The door opened for somebody who is not logged in. The route ran although the answer was 401.",
+            "hg": "Door aise aadmi ke liye khula jo logged in nahi hai. Jawab 401 tha, phir bhi route chala."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/counts"
+        },
+        {
+          "expect": "json",
+          "at": "$.sessions",
+          "is": 0
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mere flat ka page",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Cookie se person tak do chhote kadam hain, aur dono me kuch na mile, aisa ho sakta hai. Tab request ka kya hota hai?",
+        "`req.cookies.sid` ko `sessions` me dhoondho, phir jo mila usse `findPerson` se poocho. Person ko sirf `req` par rakho, kyunki function ke bahar ki har cheez sab visitors ki ek hi hoti hai.",
+        "Person na mile to id ko `sessions` se delete karo aur `401` ko `return` karo, taaki `next()` tak baat pahunche hi nahi. Warna `req.person` set karo aur `next()` bulao. Person ko agli request ke liye yaad mat rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
