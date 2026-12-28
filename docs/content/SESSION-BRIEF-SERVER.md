@@ -1,0 +1,102 @@
+# Brief for a content session: Web Problems with a server (W6 to W12)
+
+430 problems: Node.js 60 (W6), Express 100 (W7), MongoDB 80 (W8), Next.js 80 (W9), login, testing and deploy 70 (W11), full-stack bugs 40 (W12). Your lane is in the table at the end; your branch is yours alone.
+**First read [SESSION-BRIEF-WEB.md](SESSION-BRIEF-WEB.md)**: "Ours only", "How to work: fast", "The problem" and "Before a problem is done" hold here word for word. This file says only what is different.
+
+**The form** is `docs/content/SERVER-PROBLEM.md` (it comes with branch `claude/web-node-judge`): the steps, what is installed, how to run the checks. Where it and this file differ, it wins. What the judge can run, and why:
+[WEB-STUDIO.md](../learn/WEB-STUDIO.md), part three. Do not write a check from this file's words: copy its form from there.
+
+**The cards** (chapters, titles, counts, levels, `cover`) are in `docs/content/curriculum/language-tracks.json`. Each `cover` point is taught by at least one problem; small ones share a problem. A folder's manifest is there: never change it.
+
+## When a folder can start
+
+| Folder | Needs |
+|---|---|
+| W6, W7, W11 | The Node and Express judge |
+| W8, W12 | The database too. Write and check nothing that our database refuses with an error: tell the coordinator, and go on with the next problem |
+| W9 | The Next.js builder, on a machine of its own. Until it is there no W9 item can say PASS, so none is pushed |
+
+## The problem
+
+- **The learner sees the work at once.** One or two files to write; the rest given and `read_only`: the data, the store, `listen`, the seed. `server.js` listens on `process.env.PORT`. A problem on routes has a ready store; a problem on the
+  store has ready routes.
+- **The starter runs.** It starts, answers something, and fails for the right reason, never by a crash at the start, unless the crash is the lesson.
+- **The statement is a small contract**: a table of method, address, body, status and answer, one example with its exact JSON, and every case a check holds: not found, wrong input, empty list, twice. Say each error's status and its shape. 90 to 220 words.
+- **JavaScript in modules** (`import`) in W6 to W8 and W11; TypeScript where the card speaks of types, and in all of W9.
+- **What there is:** `express` 5, `mongodb`, `zod`, `jsonwebtoken`, `cookie-parser`, and Node's own modules. Not there, so never in a statement or an editorial's code: `mongoose`, `cors`, `helmet`, `multer`, `bcrypt`, `express-session`,
+  `dotenv`, `jest`, `supertest`, `nodemon`. An editorial may say in one line which package people use at work for what the learner has just built.
+- **Express is version 5:** an async route that throws reaches the error handler; `req.body` is `undefined` without a parser; `req.query` cannot be set; the rest of a path is `/files/*name`, an optional part `{/:id}`. Most answers on the net are for version 4.
+- **Next.js is version 16:** `proxy.ts`, not `middleware.ts`; `params`, `searchParams`, `cookies()` and `headers()` are awaited; `"use cache"`, `cacheLife`, `cacheTag`; `revalidateTag` takes a profile; a `@slot` needs a `default.tsx`. No font or picture from the net.
+- **MongoDB:** no text search, no geo, no change streams, no replica sets, and no true `explain`. In "Indexes and explain" the learner reads **saved** `explain` results given as files, writes the function that judges them, or makes the
+  index and the check reads the list of indexes. Show a slow query by the number of calls or documents, counted by a read-only helper, never by time.
+- **Story worlds** of everyday India, one for each lane, so that no two lanes tell the same: they are in the table. One or two lines of story; names, places and prices that could be real; money in paise or whole rupees; times with `+05:30`.
+
+## A good check
+
+- **It asks as a caller does**: a request, then status, header and JSON. Never how the code is built, which function it calls or what the log says word for word (a log only for what the lesson is: no password in it, one line a request).
+- **5 to 8 checks**, 3 or more shown, 2 or more hidden. Each starts a new process and a new database, so put one story into one check: make, read, change, read again.
+- **A Submit takes 8 s or less** on a slow server, where a check costs about 1 s before it does anything. Over that: fewer checks with more steps.
+- **No real waits.** Nothing sleeps longer than 300 ms, in the learner's code or in ours. A session that ended, an old token or a minute that passed comes from the seed, or from a clock that is handed over (a read-only `clock.js`, `mock.timers`). A
+  slow service is a read-only file of the project that answers after 100 ms.
+- **Hidden checks use** other data, another order, the edge (0, empty, the limit and one past it), broken JSON, a wrong type, an id of nobody, the same request twice, two at once, a restart.
+- **Compare only what the statement fixes.** Not the order of fields, not an `ObjectId`, not a time of now, not the words of an error unless they are given. A list without a stated order is compared as a set.
+- **At once means at once**: a race is shown with `together`, and the reference must pass it 20 times of 20, the wrong solution fail it 20 times of 20. If it is a matter of luck, widen the gap in a read-only file (a store that answers after 20 ms).
+- **Safety is checked by attack**: ask for the neighbour's order, send `{"$ne": null}`, `role: "admin"`, `../`, a changed token. Then check that the honest caller is still served.
+- **A Dockerfile, a CI file or `package.json`** is held by its text: few rules, each said in the statement, none on spaces, quotes, order that does not matter, or an exact patch version. Try three right files written in three ways.
+
+## A second right solution
+
+Write it in `/tmp` in **another shape** and run the checks: `Router` against `app`, a class against functions, `Map` against array, a pipeline against `find` and a loop, `safeParse` against `parse` with `catch`, a middleware against a line in the route, 404 from the
+route against one from the error handler. If it fails, the check is wrong or the statement leaves something out.
+
+## Wrong solutions people really send
+
+3 or 4 for each problem, each passing most checks, one caught only by a hidden check:
+
+- **Node:** a missing `await`; `await` in `forEach`; a letter cut between two pieces; a path from `cwd`; `exit(1)` forgotten; an `error` event nobody hears.
+- **Express:** no `return` after an answer; `/:id` before `/today`; `Number(x) || 10`, which loses 0; 200 with an error inside; the error handler with three arguments; `{...old, ...req.body}`; state in a variable shared by all requests; `limit` without a top.
+- **MongoDB:** the id as text; `matchedCount` taken for `modifiedCount`; two conditions on a list without `$elemMatch`; read, then write; `find` first instead of a unique index; `$match` after the `$group`; a client for each request.
+- **Next.js:** `"use client"` at the top of the page; the check only in the layout or the proxy; nothing revalidated after saving; `redirect` inside `try`; one person's data in a shared cache.
+- **Login:** `===` on hashes; a different answer for an unknown email; logout that only clears the cookie; `decode` for `verify`; the owner never compared; a reset link that works twice.
+
+## Tests written by the learner (W11)
+
+The learner writes the test file; the code under test is given. Our checks run it against the **right** code (it must be green) and against 3 to 5 copies with **one planted bug each** (it must be red). Every planted bug breaks a rule that the statement says; shown checks
+name one or two of them, the hidden ones say only "a bug that your tests did not see". Wrong solutions: no `await`, so always green; only the easy case; a test of how it is done, red on right code written differently.
+
+## Full-stack bugs (W12)
+
+A small finished app of 5 to 10 files (routes, store, page), 150 to 300 lines, clean but for one or two bugs of the kind seen at work. The statement is **the report**: who, what they did, what they saw, what they expected, in their own words, and then the rules of the app in five
+lines. Never the file, never the word for the fault. The checks: the report itself, what worked before still works, and the same fault with other data. No comment, name or odd style gives the place away. The editorial walks the way: what I saw, what I asked next, where it was, how to see it sooner.
+Express and React from W4 to W8; no Next.js here.
+
+## Lanes
+
+20 lanes of 20 to 26 problems, whole chapters each. Branch from the branch you are told; push only to your own.
+
+| Lane | Branch | Folder | Chapters (problems) | In all | Story world |
+|---|---|---|---|---|---|
+| 01 | `claude/web-s-01` | W6 | web-node-first-programs 5, web-node-modules 6, web-node-promises 6, web-node-files 6 | 23 | A hostel: mess, laundry, water cans |
+| 02 | `claude/web-s-02` | W6 | web-node-errors 5, web-node-events-and-loop 7, web-node-buffers-and-streams 8 | 20 | A weather post and a dam in the hills |
+| 03 | `claude/web-s-03` | W6, W7 | web-node-command-line 5, web-node-http-by-hand 7, web-node-workers-and-processes 5, web-express-first-routes 7 | 24 | A village library and its reading room |
+| 04 | `claude/web-s-04` | W7 | web-express-params-and-query 7, web-express-bodies 7, web-express-middleware 8 | 22 | A tiffin service |
+| 05 | `claude/web-s-05` | W7 | web-express-validation 8, web-express-rest-design 8, web-express-errors 7 | 23 | A district sports meet |
+| 06 | `claude/web-s-06` | W7 | web-express-lists-and-pages 7, web-express-routers-and-layers 8, web-express-files 7 | 22 | A second-hand book market |
+| 07 | `claude/web-s-07` | W7 | web-express-headers-and-cookies 5, web-express-caching 5, web-express-other-services 5, web-express-versions 5, web-express-interview-rounds 6 | 26 | City buses and passes |
+| 08 | `claude/web-s-08` | W8 | web-mongo-first-documents 6, web-mongo-finding 8, web-mongo-updating 6 | 20 | A kirana shop |
+| 09 | `claude/web-s-09` | W8 | web-mongo-arrays-and-nesting 8, web-mongo-with-express 6, web-mongo-rules 6 | 20 | A school: classes, marks, bus stops |
+| 10 | `claude/web-s-10` | W8 | web-mongo-groups 7, web-mongo-joins-and-windows 7, web-mongo-together 6 | 20 | A milk cooperative |
+| 11 | `claude/web-s-11` | W8 | web-mongo-modelling 7, web-mongo-indexes 8, web-mongo-fast 5 | 20 | A repair shop for phones and mixers |
+| 12 | `claude/web-s-12` | W9 | web-next-first-pages 6, web-next-server-and-client 7, web-next-params 7 | 20 | A handloom fair |
+| 13 | `claude/web-s-13` | W9 | web-next-server-data 7, web-next-loading-and-errors 6, web-next-route-handlers 7 | 20 | A trekking club |
+| 14 | `claude/web-s-14` | W9 | web-next-forms-and-actions 8, web-next-caching 7, web-next-metadata 5 | 20 | A blood donation camp |
+| 15 | `claude/web-s-15` | W9 | web-next-images-and-fonts 5, web-next-proxy-and-auth 8, web-next-interview-rounds 7 | 20 | A local news and events site |
+| 16 | `claude/web-s-16` | W11 | web-auth-passwords 6, web-auth-sessions 7, web-auth-jwt 6, web-auth-roles 5 | 24 | A housing society's gate and notices |
+| 17 | `claude/web-s-17` | W11 | web-auth-reset-links 5, web-auth-rate-limits 5, web-auth-csrf-and-cors 6, web-auth-common-holes 7 | 23 | A clinic's appointments |
+| 18 | `claude/web-s-18` | W11 | web-tests-first 6, web-tests-of-an-api 6, web-ready-to-run 6, web-docker-and-ci 5 | 23 | A courier office |
+| 19 | `claude/web-s-19` | W12 | web-bugs-following-a-request 7, web-bugs-wrong-data 7, web-bugs-lost-and-doubled 6 | 20 | A wedding caterer, a cricket ground, a coaching class |
+| 20 | `claude/web-s-20` | W12 | web-bugs-who-may-see 7, web-bugs-slow-and-falling 6, web-bugs-interview-rounds 7 | 20 | A gas agency, a homestay, a temple trust's kitchen |
+
+**Order:** 01 to 07 and 16 to 18 as soon as the Node judge is there; 08 to 11, 19 and 20 with the database; 12 to 15 with the Next.js builder. Lane 03 goes over two folders (W6 and W7).
+
+Left out on purpose, since the judge cannot hold them: WebSockets, GraphQL, Redis, queues of their own, ORMs, real mail, TLS, Kubernetes, text and geo search, change streams.
