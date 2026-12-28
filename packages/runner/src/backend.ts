@@ -3,17 +3,48 @@ import type { RunRequest, RunResult } from "./execute.js";
 import { FallbackCodeRunner, Judge0CodeRunner } from "./judge0.js";
 import { WEB } from "./languages.js";
 
-/** Every program to the code runner, every web project to the web judge; whichever is not set up says so. */
+/** Whether a web project is a Next.js site (core `encodeProject`), which has judges of its own. */
+function isNext(source: string): boolean {
+  try {
+    return (JSON.parse(source) as { run?: { runs?: unknown } } | null)?.run?.runs === "next";
+  } catch {
+    return false;
+  }
+}
+
+/** Several of one kind, each doing one submission at a time: the next goes to the one with the fewest of ours. */
+export class LeastBusyRunner implements CodeRunner {
+  readonly #all: readonly { readonly runner: CodeRunner; busy: number }[];
+
+  constructor(runners: readonly CodeRunner[]) {
+    this.#all = runners.map((runner) => ({ runner, busy: 0 }));
+  }
+
+  async run(request: RunRequest): Promise<RunResult> {
+    const one = this.#all.reduce((least, each) => (each.busy < least.busy ? each : least));
+    one.busy++;
+    try {
+      return await one.runner.run(request);
+    } finally {
+      one.busy--;
+    }
+  }
+}
+
+/** Every program to the code runner, every web project to the web judge, Next.js sites to theirs; whichever is not set up says so. */
 export class WebRoutedRunner implements CodeRunner {
   readonly #code: CodeRunner | undefined;
   readonly #web: CodeRunner | undefined;
+  readonly #next: CodeRunner | undefined;
 
-  constructor(code: CodeRunner | undefined, web: CodeRunner | undefined) {
+  constructor(code: CodeRunner | undefined, web: CodeRunner | undefined, next?: CodeRunner) {
     this.#code = code;
     this.#web = web;
+    this.#next = next;
   }
 
   run(request: RunRequest): Promise<RunResult> {
+    if (request.language === WEB && isNext(request.source)) return this.#next?.run(request) ?? Promise.reject(new RunnerUnavailable("No Next.js judge is configured (NEXT_RUNNER_URLS)"));
     const runner = request.language === WEB ? this.#web : this.#code;
     if (runner === undefined) return Promise.reject(new RunnerUnavailable(request.language === WEB ? "No web judge is configured (WEB_RUNNER_URL)" : "No code runner is configured"));
     return runner.run(request);
@@ -29,10 +60,23 @@ export function webRunnerFromEnv(env: Readonly<Record<string, string | undefined
   return new HttpCodeRunner(url, token);
 }
 
-/** A runner with the web judge beside it, where there is one; the runner itself where there is none. */
+/** A build and its checks, each up to 90 s, and the submission before it. */
+const NEXT_TIMEOUT_MS = 300_000;
+/** The Next.js judges at `NEXT_RUNNER_URLS` (a comma between two), with `NEXT_RUNNER_TOKEN`; undefined when it is not set. */
+export function nextRunnerFromEnv(env: Readonly<Record<string, string | undefined>>): CodeRunner | undefined {
+  const urls = (env["NEXT_RUNNER_URLS"] ?? "").split(",").map((u) => u.trim()).filter(Boolean);
+  if (urls.length === 0) return undefined;
+  const token = env["NEXT_RUNNER_TOKEN"];
+  // A token of its own: these judges stand on another machine, which should not hold the code runner's.
+  if (token === undefined || token === "") throw new Error("Missing required environment variable: NEXT_RUNNER_TOKEN");
+  return new LeastBusyRunner(urls.map((url) => new HttpCodeRunner(url, token, { timeoutMs: NEXT_TIMEOUT_MS })));
+}
+
+/** A runner with the web judge and the Next.js judges beside it, where there are any; the runner itself where there are none. */
 export function withWebRunner(code: CodeRunner, env: Readonly<Record<string, string | undefined>>): CodeRunner {
   const web = webRunnerFromEnv(env);
-  return web === undefined ? code : new WebRoutedRunner(code, web);
+  const next = nextRunnerFromEnv(env);
+  return web === undefined && next === undefined ? code : new WebRoutedRunner(code, web, next);
 }
 
 /**

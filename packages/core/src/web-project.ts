@@ -58,6 +58,8 @@ export interface WebSetup {
   readonly packages?: readonly ServerPackage[];
   readonly env?: Readonly<Record<string, string>>;
   readonly seed?: ServerSeed;
+  /** Of a Next.js site alone (next-project.ts): `"use cache"`, `cacheLife` and `cacheTag`. */
+  readonly cacheComponents?: boolean;
 }
 
 /** What a project runs, when it is not a plain page: a server or a program in Node, or a Next.js site (next-project.ts), which has file names and limits of its own. */
@@ -117,7 +119,7 @@ export function webSetupProblems(setup: unknown): string[] {
   const out = webFilesProblems(Object.fromEntries(list.map((f) => [f.path, f.content])), setup["runs"] as WebRuns | undefined);
   if (new Set(list.map((f) => f.path)).size !== list.length) out.push("files: a path repeats");
   if (typeof setup["allowNew"] !== "boolean") out.push("allowNew: true or false");
-  if (setup["runs"] === "next") return [...out, ...nextSetupProblems(setup["entry"], list.map((f) => f.path))];
+  if (setup["runs"] === "next") return [...out, ...nextSetupProblems(setup, list.map((f) => f.path))];
   if (setup["runs"] !== undefined) return [...out, ...serverRunProblems(setup, setup["entry"], list.map((f) => f.path))];
   // One name for every project: the judge is given the files alone.
   if (setup["entry"] !== "index.html" || !list.some((f) => f.path === "index.html")) out.push("entry: index.html, a file of the list");

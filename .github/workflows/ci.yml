@@ -47,6 +47,19 @@ jobs:
       - run: sudo -E env "PATH=$PATH" REQUIRE_CHROMIUM=1 npx vitest run
         working-directory: packages/webjudge
 
+      # A learner's server against its hostile tests: only under gVisor, whose release is pinned and checked.
+      - name: Server sandbox under gVisor
+        run: |
+          curl -sSfL -o runsc.deb https://storage.googleapis.com/gvisor/releases/pool/20261228.0/binary-amd64/runsc.deb
+          echo "50767ee670d335ec5fcf7c1ccf477197911b856f732d4b874e0f45c5d743fc24  runsc.deb" | sha256sum -c -
+          dpkg-deb -x runsc.deb gvisor
+          sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/webjudge-gvisor.sh
+      # The Next.js judge's, with Next.js from its own lock file and the cache its image would have.
+      - run: |
+          (cd packages/webjudge/next-kit && npm ci --no-audit --no-fund --ignore-scripts)
+          node packages/webjudge/dist/next-warm.js
+          sudo -E env "PATH=$PATH" RUNSC="$PWD/gvisor/usr/bin/runsc" scripts/nextjudge-gvisor.sh
+
       - run: npm run build -w @parikshaa/web
       - run: npm run build -w @parikshaa/console
 
@@ -121,6 +134,13 @@ jobs:
           push: false
           cache-from: type=gha,scope=webjudge
           cache-to: type=gha,mode=max,scope=webjudge
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.nextjudge
+          push: false
+          cache-from: type=gha,scope=nextjudge
+          cache-to: type=gha,mode=max,scope=nextjudge
 
   # docs/DEPLOY-AWS.md: the AWS setup is code, held to what it promises
   # without an AWS account. The Terraform is formatted and valid, its tests
