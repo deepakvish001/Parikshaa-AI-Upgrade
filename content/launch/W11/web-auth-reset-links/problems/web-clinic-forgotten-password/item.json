@@ -1,0 +1,835 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-forgotten-password",
+  "version": 1,
+  "title": "The forgotten password at reception",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "reset-link",
+      "hashed-token",
+      "expiry"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own clinic, API, files, checks and editorial; the common idea of a reset link by email is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Reset links and codes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Send `/forgot` a known and an unknown email and lay the two answers side by side. Anything that differs tells a stranger who works at the clinic.",
+    "Think of `links.json` in the wrong hands. What could stand there instead of the token, so that you can still find the row when the token comes back, but nobody can go from the row to the token?",
+    "In `/reset` the order matters: look at the shape of the token and the password first, then find the link and its end, and only then remove it and set the password. Nothing in this route has to log anybody in."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser",
+      "zod"
+    ],
+    "env": {
+      "SITE_URL": "https://neemtreeclinic.example"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reset.js",
+        "content": {
+          "$file": "start/reset.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reset.js",
+      "content": {
+        "$file": "reference/reset.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "says-no-such-email",
+      "why": "Answers 404 for an unknown email, so anybody can find out who has an account.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/says-no-such-email/reset.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keeps-the-token",
+      "why": "Keeps the token itself in links.json: whoever reads the file can use every open link.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/keeps-the-token/reset.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seconds-for-ms",
+      "why": "Adds 15 * 60 to a time in milliseconds, so the link ends after 0.9 seconds.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/seconds-for-ms/reset.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spent-too-early",
+      "why": "Removes the link before it looks at the password, so a password that is too short uses the link up.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/spent-too-early/reset.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "works-again",
+      "why": "Never removes the link, so it changes the password again and again until its end.",
+      "files": [
+        {
+          "path": "reset.js",
+          "content": {
+            "$file": "wrong/works-again/reset.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "same-answer",
+      "hidden": false,
+      "title": {
+        "en": "The same answer for every email",
+        "hg": "Har email ke liye wahi jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "nobody@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "message": "If this email is with us, a letter is on its way."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 202
+        },
+        {
+          "expect": "json",
+          "is": {
+            "message": "If this email is with us, a letter is on its way."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].to",
+          "is": "farida@post.example"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].link",
+          "has": "https://neemtreeclinic.example/reset?token="
+        },
+        {
+          "expect": "json",
+          "at": "$[0].tokenLength",
+          "min": 43
+        }
+      ]
+    },
+    {
+      "id": "new-password",
+      "hidden": false,
+      "title": {
+        "en": "The link gives a new password",
+        "hg": "Link se naya password"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "absent": true,
+          "say": {
+            "en": "The reset has logged somebody in. It should only change the password.",
+            "hg": "Reset ne kisi ko login kar diya. Use sirf password badalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Farida Shaikh"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "works-once",
+      "hidden": false,
+      "title": {
+        "en": "A link works once",
+        "hg": "Link ek hi baar chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "joseph@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "first-new-password"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "second-new-password"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "first-new-password"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "what-is-kept",
+      "hidden": false,
+      "title": {
+        "en": "The token is not in the file",
+        "hg": "File me token nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "expect": "file",
+          "path": "links.json",
+          "lacks": "{{t}}",
+          "say": {
+            "en": "The token stands in links.json. Whoever reads a copy of the file can use the link.",
+            "hg": "Token links.json me likha hai. File ki copy padhne wala koi bhi link use kar sakta hai."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "links.json",
+          "has": "personId"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        }
+      ]
+    },
+    {
+      "id": "fifteen-minutes",
+      "hidden": true,
+      "title": {
+        "en": "Good for 15 minutes, not a second more",
+        "hg": "15 minute tak, ek second bhi zyada nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 899
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "just-in-time-1459"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "joseph@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "late": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 900
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{late}}",
+            "password": "a-moment-too-late"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "just-in-time-1459"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "too-short",
+      "hidden": true,
+      "title": {
+        "en": "A password that is too short does not use the link up",
+        "hg": "Chhota password link ko kharch nahi karta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "joseph@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "nine-char"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": 1234567890
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "monsoon-cricket"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{t}}",
+            "password": "ten-chars!"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "ten-chars!"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "no-such-link",
+      "hidden": true,
+      "env": {
+        "SITE_URL": "https://staff.neemtreeclinic.example"
+      },
+      "title": {
+        "en": "A made-up token, or none",
+        "hg": "Banaya hua token, ya token hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "farida@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "t": "$[-1].token",
+            "first": "$[0].token"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].link",
+          "has": "https://staff.neemtreeclinic.example/reset?token="
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "neem-tree",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": null,
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/forgot",
+          "json": {
+            "email": "joseph@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "second": "$[-1].token"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].token",
+          "not": "{{first}}"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/reset",
+          "json": {
+            "token": "{{second}}",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "joseph@post.example",
+            "password": "neem-tree-at-noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "email": "farida@post.example",
+            "password": "tulsi-and-ginger"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Reception ka bhoola hua password",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "`/forgot` ko ek jaana-pehchaana aur ek anjaan email bhejo, aur dono jawab saath rakh kar dekho. Jo bhi alag hai, wo ajnabi ko bata deta hai ki clinic me kaun kaam karta hai.",
+        "Socho ki `links.json` galat haathon me hai. Token ki jagah wahan kya likha ho, ki token wapas aane par row mil jaaye, par row se token tak koi na pahunche?",
+        "`/reset` me kram maayne rakhta hai: pehle token aur password ki shape dekho, phir link aur uska ant, aur tabhi link hatao aur password badlo. Is route ko kisi ko login karne ki zaroorat nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

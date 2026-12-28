@@ -1,0 +1,700 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-links-that-cancel",
+  "version": 1,
+  "title": "The link that cancelled by itself",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "security",
+      "cookies"
+    ],
+    "patterns": [
+      "safe-methods",
+      "same-site-cookies"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, server, files, checks and editorial; the common rule that a GET changes nothing is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "CORS and CSRF",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look for the routes that change something. Which of them does a browser run by merely opening an address?",
+    "Give each of those addresses two routes. The one for opening only draws the question; the one for the button does what the old route did, with the same check of whose appointment it is.",
+    "The third argument of res.cookie takes the options. Patients arrive by a link from outside, so their cookie must survive that; reception never does, so theirs can be the stricter kind."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "env": {
+      "DESK_PIN": "8080"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "routes.js",
+        "content": {
+          "$file": "start/routes.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "pages.js",
+        "content": {
+          "$file": "start/pages.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "routes.js",
+      "content": {
+        "$file": "reference/routes.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "logout-by-link",
+      "why": "Repairs cancelling, but a GET to /logout still logs out.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/logout-by-link/routes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-handler-for-all",
+      "why": "One handler for every method: it asks on GET and cancels on anything else, so a HEAD cancels.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/one-handler-for-all/routes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-cookie-options",
+      "why": "Gives reception's cookie the same Lax as the patients' one.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/same-cookie-options/routes.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "owner-forgotten",
+      "why": "The page that asks looks whose appointment it is, the POST that cancels does not.",
+      "files": [
+        {
+          "path": "routes.js",
+          "content": {
+            "$file": "wrong/owner-forgotten/routes.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "cancel-asks",
+      "hidden": false,
+      "title": {
+        "en": "Opening the cancel link only asks",
+        "hg": "Cancel ka link kholne par sirf sawaal"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/appointments/a1/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "action=\"/appointments/a1/cancel\"",
+          "say": {
+            "en": "The page should have the form that askPage draws, with this appointment's cancel address.",
+            "hg": "Page me askPage ka form chahiye, isi appointment ke cancel address ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "body",
+          "has": "Dr Meera Nair, 12 January, 10:20: booked",
+          "say": {
+            "en": "Kavita only opened the link, and her appointment is gone.",
+            "hg": "Kavita ne sirf link khola tha, aur uska appointment chala gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel-done",
+      "hidden": false,
+      "title": {
+        "en": "The button cancels",
+        "hg": "Button dabane par cancel"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/appointments"
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "body",
+          "has": "Dr Meera Nair, 12 January, 10:20: cancelled"
+        },
+        {
+          "expect": "body",
+          "has": "Dr Imran Shaikh, 14 January, 17:00: booked"
+        }
+      ]
+    },
+    {
+      "id": "logout",
+      "hidden": false,
+      "title": {
+        "en": "Log out: ask first, then do it",
+        "hg": "Logout: pehle poocho, phir karo"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/logout"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "action=\"/logout\"",
+          "say": {
+            "en": "GET /logout should show the form that askPage draws.",
+            "hg": "GET /logout par askPage ka form dikhna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "Kavita only opened /logout, and she is logged out already.",
+            "hg": "Kavita ne sirf /logout khola tha, aur wo logout ho chuki hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/"
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "cookies",
+      "hidden": false,
+      "title": {
+        "en": "Lax for patients, Strict for reception",
+        "hg": "Patients ke liye Lax, reception ke liye Strict"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "sid="
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "httponly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "samesite=lax",
+          "say": {
+            "en": "The cookie sid should have SameSite=Lax: patients come from a link in their webmail.",
+            "hg": "Cookie sid par SameSite=Lax chahiye: patient apne webmail ke link se aate hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "form": {
+            "pin": "8080"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "desk="
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "httponly"
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "samesite=strict",
+          "say": {
+            "en": "The cookie desk should have SameSite=Strict: reception never comes from another site.",
+            "hg": "Cookie desk par SameSite=Strict chahiye: reception kabhi doosri site se nahi aata."
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-looking",
+      "hidden": true,
+      "title": {
+        "en": "HEAD changes nothing either",
+        "hg": "HEAD se bhi kuch nahi badalta"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00034",
+            "pin": "3141"
+          }
+        },
+        {
+          "do": "request",
+          "method": "HEAD",
+          "path": "/appointments/a2/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "HEAD",
+          "path": "/logout"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/appointments/a2/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A HEAD request to /logout ended the session.",
+            "hg": "/logout par HEAD request ne session khatam kar diya."
+          }
+        },
+        {
+          "expect": "body",
+          "has": "Dr Meera Nair, 12 January, 11:40: booked",
+          "say": {
+            "en": "A HEAD request cancelled the appointment.",
+            "hg": "HEAD request ne appointment cancel kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a2/cancel",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/appointments"
+        },
+        {
+          "expect": "body",
+          "has": "Dr Meera Nair, 12 January, 11:40: cancelled"
+        }
+      ]
+    },
+    {
+      "id": "whose-is-it",
+      "hidden": true,
+      "title": {
+        "en": "Only one's own appointment",
+        "hg": "Sirf apna appointment"
+      },
+      "cookies": true,
+      "steps": [
+        {
+          "do": "request",
+          "path": "/appointments/a3/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a3/cancel",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00034",
+            "pin": "3141"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/appointments/a3/cancel"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a3/cancel",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a9/cancel",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "form": {
+            "pin": "8080"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/desk/appointments"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Dr Imran Shaikh, 14 January, 17:00: booked",
+          "say": {
+            "en": "Ramesh cancelled Kavita's appointment.",
+            "hg": "Ramesh ne Kavita ka appointment cancel kar diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/appointments/a3/arrived",
+          "form": {}
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/desk/appointments"
+        },
+        {
+          "expect": "body",
+          "has": "Dr Imran Shaikh, 14 January, 17:00: arrived"
+        }
+      ]
+    },
+    {
+      "id": "session-is-over",
+      "hidden": true,
+      "title": {
+        "en": "The old session id opens nothing",
+        "hg": "Purani session id se kuch nahi khulta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00012",
+            "pin": "2718"
+          },
+          "save": {
+            "old": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "form": {
+            "phone": "+91 90000 00034",
+            "pin": "3141"
+          },
+          "save": {
+            "other": "header:set-cookie"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/logout",
+          "form": {},
+          "headers": {
+            "cookie": "{{old}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 303
+        },
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "cookie": "{{old}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The cookie was cleared, but the session goes on: a copy of the old cookie still works.",
+            "hg": "Cookie to saaf hui, par session chal raha hai: purani cookie ki copy abhi bhi kaam karti hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/appointments/a1/cancel",
+          "form": {},
+          "headers": {
+            "cookie": "{{old}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/appointments",
+          "headers": {
+            "cookie": "{{other}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Dr Meera Nair, 12 January, 11:40: booked"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-slots-on-other-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Link jo khud cancel kar deta tha",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Wo routes dhoondho jo kuch badalte hain. Unme se kaunse sirf address khulne se hi chal jaate hain?",
+        "Aise har address ko do route do. Kholne wala sirf sawaal dikhata hai; button wala wahi karta hai jo purana route karta tha, aur wahi jaanch bhi ki appointment kiska hai.",
+        "res.cookie ka teesra argument options leta hai. Patient bahar ke link se aate hain, isliye unki cookie ko tab bhi aana chahiye; reception kabhi aise nahi aata, isliye uski cookie zyada sakht ho sakti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
