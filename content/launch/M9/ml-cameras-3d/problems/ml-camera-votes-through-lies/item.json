@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-camera-votes-through-lies",
+  "version": 1,
+  "title": "The honest matches elect a matrix",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ransac",
+      "homography"
+    ],
+    "patterns": [
+      "ransac",
+      "adaptive-stopping",
+      "batched-minimal-solver"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is random sample consensus for a homography, with a sidedness test of the minimal samples and an adaptive number of trials.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Cameras and 3-D",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `s`, `k`, `limit`, `flat` and `miss`; then `n` lines `x y u v` with the matches; `s` lines with the four row numbers of a sample; and `k` lines `x y` with the spots of `asks`.",
+  "output_format": "For every case one line with the four whole numbers: best sample, samples looked at, its votes, votes of the new matrix. Then `k` lines with the spots, 6 decimals each. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ n ≤ 5000, 1 ≤ s ≤ 20000, 1 ≤ k ≤ 20`\n- `the sum of n · s over all cases ≤ 20000000`\n- `-10000 ≤ x, y, u, v ≤ 10000`\n- `0.1 ≤ limit ≤ 20, 1 ≤ flat ≤ 100000, 0.000001 ≤ miss ≤ 0.5`\n- `the four row numbers of a sample are different`\n- No vote and no stop depends on the last digits of a number, and `c` is clearly above 0 at every spot of `asks`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 4,
+      "max": 5000,
+      "note": "the sum of n times s over all cases is at most 20000000"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 20,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "flat",
+      "type": "float",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "miss",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.000001 to 0.5"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least four matches, one sample and one asked spot.",
+    "ties": "The earliest sample with the most votes is the best.",
+    "no_answer": "If every sample is skipped, print 0, the number of samples, 0, 0 and zeros for the spots.",
+    "floating": "Every number is compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-spots-behind.py"
+      },
+      "expect": "WA",
+      "why": "Never looks at the sign of c, so a spot behind the camera votes when its false picture happens to fall on the match."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lets-mirrors-run.py"
+      },
+      "expect": "WA",
+      "why": "Skips only the flat triples and lets a sample win that shows the field in a mirror."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skipped-do-not-count.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the samples that were not skipped, so it looks at more samples than the rule allows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-of-equals.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later sample with the same number of votes take over."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 6 2 0.5 10 0.05\n0 0 5 1\n10 0 15 1\n10 10 15 11\n0 10 5 11\n20 5 25 6\n5 20 50 1\n0 1 2 5\n0 1 2 3\n1 2 3 4\n3 0 1 2\n0 2 4 3\n4 3 2 1\n7 7\n0 -5\n",
+          "expected": "2 5 5 5\n12.000000 8.000000\n5.000000 -4.000000\n",
+          "explanation": "All matches but the last are a shift by (5, 1). Sample 1 is skipped: matches 0, 1 and 5 lie on one line in photo 2. Sample 2 gets 5 votes. Now 1 - (5/6)^4 = 0.5177; its power 4 is 0.0718 and its power 5 is 0.0372, below 0.05, so sample 6 is never looked at."
+        },
+        {
+          "input": "1\n4 2 1 1 10 0.1\n0 0 100 0\n50 0 50 0\n50 40 50 40\n0 40 100 40\n0 1 2 3\n2 0 3 1\n20 20\n",
+          "expected": "0 2 0 0\n0.000000 0.000000\n",
+          "explanation": "Photo 2 shows the four spots in a mirror, so every D changes its sign. Both samples are skipped and there is no best."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 1 100 0.01\n0 0 5 8\n100 0 104.55 -1.82\n100 80 114.91 61.4\n0 80 20.19 76.92\n0 1 2 3\n50 40\n",
+          "note": "four matches, one sample: every match votes and it stops at once"
+        },
+        {
+          "input": "1\n4 1 2 1 10 0.5\n0 0 3 4\n10 0 13 4\n20 0 23 4\n0 30 3 34\n0 1 2 3\n5 5\n1 1\n",
+          "note": "the only sample is flat"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3 1 20 100000 0.5\n-10000 -10000 10000 -10000\n10000 -10000 10000 10000\n10000 10000 -10000 10000\n-10000 10000 -10000 -10000\n0 0 0 0\n9000 1 1 2\n0 1 2 5\n0 1 2 3\n3 2 1 0\n10000 0\n",
+          "note": "the largest coordinates, limit and miss"
+        },
+        {
+          "input": "1\n8 8 1 0.1 1 1e-06\n0 0 -7 2\n100 0 93 2\n100 80 93 82\n0 80 -7 82\n50 30 43 32\n150 120 143 122\n30 140 500 300\n-40 50 2 900\n4 5 2 7\n0 6 3 1\n0 1 7 2\n7 6 1 3\n1 4 7 0\n3 7 2 1\n6 1 0 7\n7 1 6 0\n1 2\n",
+          "note": "the smallest limit and miss: all samples are used up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 4 1 2 50 0.05\n0 0 20 0\n100 0 120 0\n100 80 120 80\n0 80 20 80\n9 5 -51 40\n109 5 49 40\n109 85 49 120\n9 85 -51 120\n4 5 6 7\n0 1 2 3\n0 2 1 3\n0 1 5 6\n10 10\n",
+          "note": "two groups with equal votes: the earlier sample stays"
+        },
+        {
+          "input": "1\n9 3 1 1 20 0.1\n0 0 0 0\n30 0 75 0\n30 40 75 100\n0 40 0 40\n10 25 12.5 31.25\n80 10 -133.33 -16.67\n90 30 -112.5 -37.5\n100 -20 -100 20\n120 5 -85.71 -3.57\n0 1 2 3\n5 6 7 8\n1 0 4 2\n20 20\n",
+          "note": "spots behind the camera fall on their matches and still do not vote"
+        },
+        {
+          "input": "1\n10 4 1 1 50 0.2\n0 0 5 5\n100 0 105 5\n100 80 105 85\n0 80 5 85\n4 7 300 0\n104 7 200 0\n104 87 200 80\n4 87 300 80\n54 37 250 30\n154 127 150 120\n4 5 6 7\n5 7 8 9\n0 1 2 3\n4 6 8 9\n50 50\n",
+          "note": "the mirrored matches are the larger group"
+        },
+        {
+          "input": "1\n7 7 1 1 100 0.2\n0 0 1 1\n50 0 51 1\n100 0 101 1\n150 0 151 1\n0 90 1 91\n100 70 101 71\n9 9 500 40\n0 1 2 3\n1 0 2 4\n0 1 2 5\n0 2 4 5\n1 3 4 5\n0 3 5 4\n3 2 1 4\n3 3\n",
+          "note": "skipped samples count for the stop rule"
+        },
+        {
+          "input": "1\n10 3 2 1 50 0.1\n0 0 0 0\n100 0 101.3 0\n100 80 100 80\n0 80 0 80.4\n50 30 50 30.6\n150 120 150.4 119.5\n30 140 29.7 140.4\n-40 50 -39.4 50.5\n120 10 120 10\n60 100 60.2 99.8\n0 1 2 3\n0 4 8 9\n1 3 4 5\n50 50\n200 -30\n",
+          "note": "the new matrix wins votes that the best sample missed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          16,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          14,
+          40,
+          "steep"
+        ],
+        [
+          13,
+          20,
+          18,
+          30,
+          "mirror"
+        ],
+        [
+          14,
+          25,
+          9,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          15,
+          30,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          24,
+          50,
+          "steep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1000,
+          20000,
+          "hard"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          200,
+          500,
+          "steep"
+        ],
+        [
+          32,
+          20,
+          300,
+          400,
+          "mirror"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The stop rule needs the samples in order, but the matrices and the votes do not. Work out both for a block of some hundred samples at once, then walk through the block's vote counts with a plain loop.",
+    "Four spots give $p_3 = \\lambda_0 p_0 + \\lambda_1 p_1 + \\lambda_2 p_2$ with $p = (x, y, 1)$. Each $\\lambda$ is a quotient of two of the $D$ that the skip rule already needs. Photo 2 has its own $\\mu$ in the same way.",
+    "$H$ must send $p_k$ to a multiple of $q_k$ for $k = 0, 1, 2$, and the sum $p_3$ to $q_3$. So the multiple is $\\mu_k / \\lambda_k$, and $H = [q_0\\ q_1\\ q_2]\\,\\text{diag}(\\mu / \\lambda)\\,[p_0\\ p_1\\ p_2]^{-1}$. When all signs of $D$ agree, the multiples, which are the values of $c$, are above 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · n)",
+      "space": "O(n)",
+      "summary": "Take one sample at a time, solve eight equations for its matrix by elimination, and ask every match in a loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(i · n) for i samples looked at",
+      "space": "O(n)",
+      "summary": "Build the matrices of a whole block of samples from their triangle areas, count all votes of the block in one product, and walk through the counts until the stop rule holds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "16 matches of two photos as arrows from the old to the new spot. In each round 4 of them are chosen, and the matches that agree turn green. Below, the number of samples needed falls whenever a better sample is found, until the rounds made reach it.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lies","kind":"choice","label":{"en":"Lies among 16","hi-Latn":"16 mein jhooth"},"values":["2","4","6"],"start":2}],"marks":[{"type":"arrows","pairs":[[0.7759,1.445,2.779,2.347],[4.103,0.483,6,1.809],[5.7,0.504,7.44,1.997],[8.671,1.596,9.853,3.32],[0.7216,2.673,2.537,3.462],[3.729,2.893,5.264,3.999],[5.231,3.37,10.24,4.571],[7.631,2.326,10.26,6.718],[0.8119,4.599,2.321,5.293],[3.644,5.392,4.729,6.288],[5.743,4.779,6.752,5.874],[7.84,4.776,8.601,6.138],[1.769,7.1,2.789,7.667],[3.75,6.42,4.657,7.215],[5.283,6.154,6.098,7.122],[8.462,7.145,8.704,8.251]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.769,7.1],[5.231,3.37],[7.631,2.326],[8.671,1.596]],"tone":"main","big":true},{"type":"line","points":[[0,0],[24,24]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,26]],"tone":"second","big":true},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.7759,1.445,2.779,2.347],[0.7216,2.673,2.537,3.462],[3.729,2.893,5.264,3.999],[0.8119,4.599,2.321,5.293],[3.644,5.392,4.729,6.288],[5.743,4.779,6.752,5.874],[7.84,4.776,8.601,6.138],[1.769,7.1,2.789,7.667],[3.75,6.42,4.657,7.215],[5.283,6.154,6.098,7.122]],"tone":"good"},{"type":"dots","points":[[0.7216,2.673],[5.743,4.779],[7.84,4.776],[1.769,7.1]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,19]],"tone":"second"},{"type":"dots","points":[[2,19]],"tone":"second","big":true},{"type":"dots","points":[[2,2]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.7759,1.445,2.779,2.347],[4.103,0.483,6,1.809],[5.7,0.504,7.44,1.997],[8.671,1.596,9.853,3.32],[0.7216,2.673,2.537,3.462],[3.729,2.893,5.264,3.999],[0.8119,4.599,2.321,5.293],[3.644,5.392,4.729,6.288],[5.743,4.779,6.752,5.874],[7.84,4.776,8.601,6.138],[1.769,7.1,2.789,7.667],[3.75,6.42,4.657,7.215],[5.283,6.154,6.098,7.122],[8.462,7.145,8.704,8.251]],"tone":"good"},{"type":"dots","points":[[5.7,0.504],[0.7216,2.673],[3.729,2.893],[1.769,7.1]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,19],[3,4]],"tone":"second"},{"type":"dots","points":[[3,4]],"tone":"second","big":true},{"type":"dots","points":[[3,3]],"tone":"main","big":true},{"type":"dots","points":[[3.75,6.42],[8.462,7.145],[1.769,7.1],[3.729,2.893]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,19],[3,4],[4,4]],"tone":"second"},{"type":"dots","points":[[4,4]],"tone":"second","big":true},{"type":"dots","points":[[4,4]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.054,0.5846,1.65,5.574],[3.67,0.7098,5.603,1.994],[6.218,1.004,7.845,2.528],[8.15,0.8674,10.77,1.231],[0.8666,3.091,2.573,3.897],[4.179,3.024,5.667,4.153],[5.369,2.852,6.705,4.14],[8.031,3.437,8.996,4.889],[0.7095,4.539,2.199,5.245],[3.563,4.278,4.543,1.018],[5.932,5.168,6.83,6.243],[7.937,5.249,8.582,6.518],[0.9741,6.854,2.118,7.343],[4.099,7.231,4.888,7.979],[5.483,6.634,6.186,7.535],[7.829,7.28,9.039,8.593]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[1.054,0.5846,1.65,5.574],[5.369,2.852,6.705,4.14],[5.932,5.168,6.83,6.243],[0.9741,6.854,2.118,7.343]],"tone":"good"},{"type":"dots","points":[[5.369,2.852],[1.054,0.5846],[5.932,5.168],[0.9741,6.854]],"tone":"main","big":true},{"type":"arrows","pairs":[[4.179,3.024,5.667,4.153],[5.932,5.168,6.83,6.243],[7.937,5.249,8.582,6.518],[5.483,6.634,6.186,7.535],[7.829,7.28,9.039,8.593]],"tone":"good"},{"type":"dots","points":[[4.179,3.024],[7.829,7.28],[7.937,5.249],[5.483,6.634]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26]],"tone":"second"},{"type":"dots","points":[[2,26]],"tone":"second","big":true},{"type":"arrows","pairs":[[8.031,3.437,8.996,4.889],[5.932,5.168,6.83,6.243],[4.099,7.231,4.888,7.979],[5.483,6.634,6.186,7.535]],"tone":"good"},{"type":"dots","points":[[5.932,5.168],[4.099,7.231],[5.483,6.634],[8.031,3.437]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26]],"tone":"second"},{"type":"dots","points":[[3,26]],"tone":"second","big":true},{"type":"arrows","pairs":[[8.15,0.8674,10.77,1.231],[8.031,3.437,8.996,4.889],[5.932,5.168,6.83,6.243],[0.9741,6.854,2.118,7.343],[4.099,7.231,4.888,7.979],[5.483,6.634,6.186,7.535]],"tone":"good"},{"type":"dots","points":[[8.15,0.8674],[4.099,7.231],[0.9741,6.854],[5.932,5.168]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26]],"tone":"second"},{"type":"dots","points":[[4,26]],"tone":"second","big":true},{"type":"dots","points":[[0.8666,3.091],[0.7095,4.539],[5.483,6.634],[0.9741,6.854]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26]],"tone":"second"},{"type":"dots","points":[[5,26]],"tone":"second","big":true},{"type":"dots","points":[[5,5]],"tone":"main","big":true},{"type":"arrows","pairs":[[3.67,0.7098,5.603,1.994],[6.218,1.004,7.845,2.528],[0.8666,3.091,2.573,3.897],[4.179,3.024,5.667,4.153],[5.369,2.852,6.705,4.14],[8.031,3.437,8.996,4.889],[0.7095,4.539,2.199,5.245],[5.932,5.168,6.83,6.243],[7.937,5.249,8.582,6.518],[0.9741,6.854,2.118,7.343],[4.099,7.231,4.888,7.979],[5.483,6.634,6.186,7.535]],"tone":"good"},{"type":"dots","points":[[7.937,5.249],[5.369,2.852],[0.8666,3.091],[6.218,1.004]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,8]],"tone":"second"},{"type":"dots","points":[[6,8]],"tone":"second","big":true},{"type":"dots","points":[[6,6]],"tone":"main","big":true},{"type":"arrows","pairs":[[3.67,0.7098,5.603,1.994],[0.8666,3.091,2.573,3.897],[4.179,3.024,5.667,4.153],[0.7095,4.539,2.199,5.245],[5.483,6.634,6.186,7.535],[7.829,7.28,9.039,8.593]],"tone":"good"},{"type":"dots","points":[[7.829,7.28],[5.483,6.634],[0.7095,4.539],[3.67,0.7098]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,8],[7,8]],"tone":"second"},{"type":"dots","points":[[7,8]],"tone":"second","big":true},{"type":"dots","points":[[7,7]],"tone":"main","big":true},{"type":"arrows","pairs":[[1.054,0.5846,1.65,5.574],[8.15,0.8674,10.77,1.231],[5.369,2.852,6.705,4.14],[7.829,7.28,9.039,8.593]],"tone":"good"},{"type":"dots","points":[[1.054,0.5846],[8.15,0.8674],[7.829,7.28],[5.369,2.852]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,8],[7,8],[8,8]],"tone":"second"},{"type":"dots","points":[[8,8]],"tone":"second","big":true},{"type":"dots","points":[[8,8]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.6222,1.101,2.678,2.033],[3.357,1.498,5.159,2.676],[5.96,1.027,7.619,2.553],[8.713,0.7428,10.1,2.557],[1.688,2.807,5.373,4.978],[3.746,3.462,5.973,1.013],[6.229,3.026,7.479,4.371],[8.528,2.329,9.628,3.954],[1.1,5.231,2.432,5.885],[3.854,4.741,10.09,6.674],[5.421,4.617,8.56,1.668],[8.002,4.339,8.814,5.736],[1.812,6.878,5.047,4.035],[3.542,6.318,2.509,4.142],[5.551,6.595,6.266,7.477],[7.604,6.501,8.083,7.583]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.357,1.498],[7.604,6.501],[5.421,4.617],[1.1,5.231]],"tone":"main","big":true},{"type":"dots","points":[[7.604,6.501],[3.746,3.462],[8.528,2.329],[1.688,2.807]],"tone":"main","big":true},{"type":"dots","points":[[3.746,3.462],[5.421,4.617],[1.688,2.807],[5.96,1.027]],"tone":"main","big":true},{"type":"dots","points":[[5.421,4.617],[8.713,0.7428],[3.854,4.741],[7.604,6.501]],"tone":"main","big":true},{"type":"dots","points":[[1.1,5.231],[8.713,0.7428],[5.96,1.027],[5.421,4.617]],"tone":"main","big":true},{"type":"arrows","pairs":[[3.357,1.498,5.159,2.676],[5.96,1.027,7.619,2.553],[1.688,2.807,5.373,4.978],[8.002,4.339,8.814,5.736]],"tone":"good"},{"type":"dots","points":[[5.96,1.027],[3.357,1.498],[8.002,4.339],[1.688,2.807]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26]],"tone":"second"},{"type":"dots","points":[[6,26]],"tone":"second","big":true},{"type":"dots","points":[[3.542,6.318],[1.812,6.878],[8.002,4.339],[7.604,6.501]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26]],"tone":"second"},{"type":"dots","points":[[7,26]],"tone":"second","big":true},{"type":"arrows","pairs":[[3.746,3.462,5.973,1.013],[8.002,4.339,8.814,5.736],[1.812,6.878,5.047,4.035],[7.604,6.501,8.083,7.583]],"tone":"good"},{"type":"dots","points":[[1.812,6.878],[3.746,3.462],[7.604,6.501],[8.002,4.339]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26]],"tone":"second"},{"type":"dots","points":[[8,26]],"tone":"second","big":true},{"type":"dots","points":[[0.6222,1.101],[3.746,3.462],[1.812,6.878],[3.542,6.318]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26]],"tone":"second"},{"type":"dots","points":[[9,26]],"tone":"second","big":true},{"type":"dots","points":[[9,9]],"tone":"main","big":true},{"type":"dots","points":[[6.229,3.026],[1.1,5.231],[1.688,2.807],[0.6222,1.101]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26]],"tone":"second"},{"type":"dots","points":[[10,26]],"tone":"second","big":true},{"type":"dots","points":[[10,10]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.6222,1.101,2.678,2.033],[3.357,1.498,5.159,2.676],[5.96,1.027,7.619,2.553],[8.713,0.7428,10.1,2.557],[6.229,3.026,7.479,4.371],[8.528,2.329,9.628,3.954],[8.002,4.339,8.814,5.736],[7.604,6.501,8.083,7.583]],"tone":"good"},{"type":"dots","points":[[3.357,1.498],[0.6222,1.101],[8.713,0.7428],[8.002,4.339]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26]],"tone":"second"},{"type":"dots","points":[[11,26]],"tone":"second","big":true},{"type":"dots","points":[[11,11]],"tone":"main","big":true},{"type":"dots","points":[[8.002,4.339],[5.96,1.027],[5.421,4.617],[1.1,5.231]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26],[12,26]],"tone":"second"},{"type":"dots","points":[[12,26]],"tone":"second","big":true},{"type":"dots","points":[[12,12]],"tone":"main","big":true},{"type":"dots","points":[[8.528,2.329],[8.002,4.339],[1.688,2.807],[1.812,6.878]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26],[12,26],[13,26]],"tone":"second"},{"type":"dots","points":[[13,26]],"tone":"second","big":true},{"type":"dots","points":[[13,13]],"tone":"main","big":true},{"type":"dots","points":[[8.713,0.7428],[0.6222,1.101],[5.421,4.617],[1.1,5.231]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26],[12,26],[13,26],[14,26]],"tone":"second"},{"type":"dots","points":[[14,26]],"tone":"second","big":true},{"type":"dots","points":[[14,14]],"tone":"main","big":true},{"type":"dots","points":[[3.542,6.318],[7.604,6.501],[8.528,2.329],[1.688,2.807]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26],[12,26],[13,26],[14,26],[15,26]],"tone":"second"},{"type":"dots","points":[[15,26]],"tone":"second","big":true},{"type":"dots","points":[[15,15]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.6222,1.101,2.678,2.033],[3.357,1.498,5.159,2.676],[5.96,1.027,7.619,2.553],[8.713,0.7428,10.1,2.557],[6.229,3.026,7.479,4.371],[8.528,2.329,9.628,3.954],[8.002,4.339,8.814,5.736],[5.551,6.595,6.266,7.477],[7.604,6.501,8.083,7.583]],"tone":"good"},{"type":"dots","points":[[5.96,1.027],[7.604,6.501],[8.713,0.7428],[0.6222,1.101]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26],[12,26],[13,26],[14,26],[15,26],[16,26]],"tone":"second"},{"type":"dots","points":[[16,26]],"tone":"second","big":true},{"type":"dots","points":[[16,16]],"tone":"main","big":true},{"type":"arrows","pairs":[[0.6222,1.101,2.678,2.033],[3.357,1.498,5.159,2.676],[5.96,1.027,7.619,2.553],[8.713,0.7428,10.1,2.557],[6.229,3.026,7.479,4.371],[8.528,2.329,9.628,3.954],[1.1,5.231,2.432,5.885],[8.002,4.339,8.814,5.736],[5.551,6.595,6.266,7.477],[7.604,6.501,8.083,7.583]],"tone":"good"},{"type":"dots","points":[[5.551,6.595],[1.1,5.231],[5.96,1.027],[8.713,0.7428]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26],[12,26],[13,26],[14,26],[15,26],[16,26],[17,19]],"tone":"second"},{"type":"dots","points":[[17,19]],"tone":"second","big":true},{"type":"dots","points":[[17,17]],"tone":"main","big":true},{"type":"dots","points":[[7.604,6.501],[3.854,4.741],[5.96,1.027],[6.229,3.026]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26],[12,26],[13,26],[14,26],[15,26],[16,26],[17,19],[18,19]],"tone":"second"},{"type":"dots","points":[[18,19]],"tone":"second","big":true},{"type":"dots","points":[[18,18]],"tone":"main","big":true},{"type":"dots","points":[[6.229,3.026],[3.746,3.462],[3.854,4.741],[3.357,1.498]],"tone":"main","big":true},{"type":"line","points":[[1,26],[2,26],[3,26],[4,26],[5,26],[6,26],[7,26],[8,26],[9,26],[10,26],[11,26],[12,26],[13,26],[14,26],[15,26],[16,26],[17,19],[18,19],[19,19]],"tone":"second"},{"type":"dots","points":[[19,19]],"tone":"second","big":true},{"type":"dots","points":[[19,19]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Sample 1 is skipped: three spots nearly on a line, or mirrored. Chance that all 1 samples held a lie: 1.00.","hi-Latn":"Sample 1 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 1 samples mein jhooth hone ka chance: 1.00."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[0,1],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,3,4],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"1","tone":"main"},{"label":"Best so far","value":"0 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 2 gets 10 of 16 votes, the new best. Chance that all 2 samples held a lie: 0.72.","hi-Latn":"Sample 2 ko 16 mein se 10 votes mile, naya best. Saare 2 samples mein jhooth hone ka chance: 0.72."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[0,5,6],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,7,8,9],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"2","tone":"main"},{"label":"Best so far","value":"10 of 16","tone":"good"},{"label":"Needed","value":"19","tone":"second"}]},{"caption":{"en":"Sample 3 gets 14 of 16 votes, the new best. Chance that all 3 samples held a lie: 0.07.","hi-Latn":"Sample 3 ko 16 mein se 14 votes mile, naya best. Saare 3 samples mein jhooth hone ka chance: 0.07."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[0,10,11],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,12,13,14],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"3","tone":"main"},{"label":"Best so far","value":"14 of 16","tone":"good"},{"label":"Needed","value":"4","tone":"second"}]},{"caption":{"en":"Sample 4 gets 14 of 16 votes. Chance that all 4 samples held a lie: 0.03. Stop.","hi-Latn":"Sample 4 ko 16 mein se 14 votes mile. Saare 4 samples mein jhooth hone ka chance: 0.03. Ruko."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[0,10,15],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,16,17,18],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"4","tone":"main"},{"label":"Best so far","value":"14 of 16","tone":"good"},{"label":"Needed","value":"4","tone":"second"}]}]},{"frames":[{"caption":{"en":"Sample 1 gets 4 of 16 votes, the new best. Chance that all 1 samples held a lie: 1.00.","hi-Latn":"Sample 1 ko 16 mein se 4 votes mile, naya best. Saare 1 samples mein jhooth hone ka chance: 1.00."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[19,20,21],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,3,4],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"1","tone":"main"},{"label":"Best so far","value":"4 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 2 gets 5 of 16 votes, the new best. Chance that all 2 samples held a lie: 0.98.","hi-Latn":"Sample 2 ko 16 mein se 5 votes mile, naya best. Saare 2 samples mein jhooth hone ka chance: 0.98."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[19,22,23],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,24,25,9],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"2","tone":"main"},{"label":"Best so far","value":"5 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 3 gets 4 of 16 votes. Chance that all 3 samples held a lie: 0.97.","hi-Latn":"Sample 3 ko 16 mein se 4 votes mile. Saare 3 samples mein jhooth hone ka chance: 0.97."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[19,26,27],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,28,29,14],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"3","tone":"main"},{"label":"Best so far","value":"5 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 4 gets 6 of 16 votes, the new best. Chance that all 4 samples held a lie: 0.92.","hi-Latn":"Sample 4 ko 16 mein se 6 votes mile, naya best. Saare 4 samples mein jhooth hone ka chance: 0.92."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[19,30,31],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,32,33,18],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"4","tone":"main"},{"label":"Best so far","value":"6 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 5 is skipped: three spots nearly on a line, or mirrored. Chance that all 5 samples held a lie: 0.90.","hi-Latn":"Sample 5 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 5 samples mein jhooth hone ka chance: 0.90."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[19,34],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,35,36,37],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"5","tone":"main"},{"label":"Best so far","value":"6 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 6 gets 12 of 16 votes, the new best. Chance that all 6 samples held a lie: 0.10.","hi-Latn":"Sample 6 ko 16 mein se 12 votes mile, naya best. Saare 6 samples mein jhooth hone ka chance: 0.10."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[19,38,39],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,40,41,42],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"6","tone":"main"},{"label":"Best so far","value":"12 of 16","tone":"good"},{"label":"Needed","value":"8","tone":"second"}]},{"caption":{"en":"Sample 7 gets 6 of 16 votes. Chance that all 7 samples held a lie: 0.07.","hi-Latn":"Sample 7 ko 16 mein se 6 votes mile. Saare 7 samples mein jhooth hone ka chance: 0.07."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[19,43,44],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,45,46,47],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"7","tone":"main"},{"label":"Best so far","value":"12 of 16","tone":"good"},{"label":"Needed","value":"8","tone":"second"}]},{"caption":{"en":"Sample 8 gets 4 of 16 votes. Chance that all 8 samples held a lie: 0.05. Stop.","hi-Latn":"Sample 8 ko 16 mein se 4 votes mile. Saare 8 samples mein jhooth hone ka chance: 0.05. Ruko."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[19,48,49],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,50,51,52],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"8","tone":"main"},{"label":"Best so far","value":"12 of 16","tone":"good"},{"label":"Needed","value":"8","tone":"second"}]}]},{"frames":[{"caption":{"en":"Sample 1 is skipped: three spots nearly on a line, or mirrored. Chance that all 1 samples held a lie: 1.00.","hi-Latn":"Sample 1 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 1 samples mein jhooth hone ka chance: 1.00."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,54],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,3,4],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"1","tone":"main"},{"label":"Best so far","value":"0 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 2 is skipped: three spots nearly on a line, or mirrored. Chance that all 2 samples held a lie: 1.00.","hi-Latn":"Sample 2 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 2 samples mein jhooth hone ka chance: 1.00."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,55],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,24,25,9],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"2","tone":"main"},{"label":"Best so far","value":"0 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 3 is skipped: three spots nearly on a line, or mirrored. Chance that all 3 samples held a lie: 1.00.","hi-Latn":"Sample 3 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 3 samples mein jhooth hone ka chance: 1.00."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,56],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,28,29,14],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"3","tone":"main"},{"label":"Best so far","value":"0 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 4 is skipped: three spots nearly on a line, or mirrored. Chance that all 4 samples held a lie: 1.00.","hi-Latn":"Sample 4 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 4 samples mein jhooth hone ka chance: 1.00."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,57],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,32,33,18],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"4","tone":"main"},{"label":"Best so far","value":"0 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 5 is skipped: three spots nearly on a line, or mirrored. Chance that all 5 samples held a lie: 1.00.","hi-Latn":"Sample 5 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 5 samples mein jhooth hone ka chance: 1.00."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,58],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,35,36,37],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"5","tone":"main"},{"label":"Best so far","value":"0 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 6 gets 4 of 16 votes, the new best. Chance that all 6 samples held a lie: 0.98.","hi-Latn":"Sample 6 ko 16 mein se 4 votes mile, naya best. Saare 6 samples mein jhooth hone ka chance: 0.98."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,59,60],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,61,62,42],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"6","tone":"main"},{"label":"Best so far","value":"4 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 7 is skipped: three spots nearly on a line, or mirrored. Chance that all 7 samples held a lie: 0.97.","hi-Latn":"Sample 7 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 7 samples mein jhooth hone ka chance: 0.97."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,63],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,64,65,47],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"7","tone":"main"},{"label":"Best so far","value":"4 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 8 gets 4 of 16 votes. Chance that all 8 samples held a lie: 0.97.","hi-Latn":"Sample 8 ko 16 mein se 4 votes mile. Saare 8 samples mein jhooth hone ka chance: 0.97."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,66,67],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,68,69,52],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"8","tone":"main"},{"label":"Best so far","value":"4 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 9 is skipped: three spots nearly on a line, or mirrored. Chance that all 9 samples held a lie: 0.97.","hi-Latn":"Sample 9 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 9 samples mein jhooth hone ka chance: 0.97."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,70],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,71,72,73],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"9","tone":"main"},{"label":"Best so far","value":"4 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 10 is skipped: three spots nearly on a line, or mirrored. Chance that all 10 samples held a lie: 0.96.","hi-Latn":"Sample 10 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 10 samples mein jhooth hone ka chance: 0.96."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,74],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,75,76,77],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"10","tone":"main"},{"label":"Best so far","value":"4 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 11 gets 8 of 16 votes, the new best. Chance that all 11 samples held a lie: 0.49.","hi-Latn":"Sample 11 ko 16 mein se 8 votes mile, naya best. Saare 11 samples mein jhooth hone ka chance: 0.49."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,78,79],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,80,81,82],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"11","tone":"main"},{"label":"Best so far","value":"8 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 12 is skipped: three spots nearly on a line, or mirrored. Chance that all 12 samples held a lie: 0.46.","hi-Latn":"Sample 12 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 12 samples mein jhooth hone ka chance: 0.46."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,83],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,84,85,86],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"12","tone":"main"},{"label":"Best so far","value":"8 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 13 is skipped: three spots nearly on a line, or mirrored. Chance that all 13 samples held a lie: 0.43.","hi-Latn":"Sample 13 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 13 samples mein jhooth hone ka chance: 0.43."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,87],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,88,89,90],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"13","tone":"main"},{"label":"Best so far","value":"8 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 14 is skipped: three spots nearly on a line, or mirrored. Chance that all 14 samples held a lie: 0.41.","hi-Latn":"Sample 14 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 14 samples mein jhooth hone ka chance: 0.41."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,91],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,92,93,94],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"14","tone":"main"},{"label":"Best so far","value":"8 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 15 is skipped: three spots nearly on a line, or mirrored. Chance that all 15 samples held a lie: 0.38.","hi-Latn":"Sample 15 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 15 samples mein jhooth hone ka chance: 0.38."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,95],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,96,97,98],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"15","tone":"main"},{"label":"Best so far","value":"8 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 16 gets 9 of 16 votes, the new best. Chance that all 16 samples held a lie: 0.18.","hi-Latn":"Sample 16 ko 16 mein se 9 votes mile, naya best. Saare 16 samples mein jhooth hone ka chance: 0.18."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,99,100],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,101,102,103],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"16","tone":"main"},{"label":"Best so far","value":"9 of 16","tone":"good"},{"label":"Needed","value":"more than 24","tone":"second"}]},{"caption":{"en":"Sample 17 gets 10 of 16 votes, the new best. Chance that all 17 samples held a lie: 0.06.","hi-Latn":"Sample 17 ko 16 mein se 10 votes mile, naya best. Saare 17 samples mein jhooth hone ka chance: 0.06."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,104,105],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,106,107,108],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"17","tone":"main"},{"label":"Best so far","value":"10 of 16","tone":"good"},{"label":"Needed","value":"19","tone":"second"}]},{"caption":{"en":"Sample 18 is skipped: three spots nearly on a line, or mirrored. Chance that all 18 samples held a lie: 0.05.","hi-Latn":"Sample 18 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 18 samples mein jhooth hone ka chance: 0.05."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,109],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,110,111,112],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"18","tone":"main"},{"label":"Best so far","value":"10 of 16","tone":"good"},{"label":"Needed","value":"19","tone":"second"}]},{"caption":{"en":"Sample 19 is skipped: three spots nearly on a line, or mirrored. Chance that all 19 samples held a lie: 0.04. Stop.","hi-Latn":"Sample 19 chhoda gaya: teen spots lagbhag ek line par, ya mirror. Saare 19 samples mein jhooth hone ka chance: 0.04. Ruko."},"panels":[{"type":"plot","x":[0,12],"y":[0,10],"marks":[53,113],"xLabel":"x","yLabel":"y","title":{"en":"4 chosen (dots), votes (green arrows)","hi-Latn":"4 chune (dots), votes (hare arrows)"}},{"type":"plot","x":[0,24],"y":[0,26],"marks":[2,114,115,116],"xLabel":"samples looked at","yLabel":"samples needed"}],"readouts":[{"label":"Sample","value":"19","tone":"main"},{"label":"Best so far","value":"10 of 16","tone":"good"},{"label":"Needed","value":"19","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does RANSAC find a homography among many lies, and when may it stop?",
+    "back": "Fit samples of 4 matches, count who agrees, keep the first sample with the most votes. Skip samples with flat or mirrored triples. With the share w of votes, stop when (1 - w^4)^i is at most the allowed miss. Then refit on all voters."
+  },
+  "related": [
+    "ml-flatten-number-plate",
+    "ml-two-scans-snap-together",
+    "ml-line-where-match-must-be"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sachche matches matrix chunte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line mein `n`, `s`, `k`, `limit`, `flat` aur `miss`; phir `n` lines `x y u v` matches ki; `s` lines mein ek sample ke chaar row numbers; aur `k` lines `x y` mein `asks` ke spots.",
+      "output_format": "Har case ke liye ek line mein chaar poore numbers: best sample, dekhe gaye samples, uske votes, nayi matrix ke votes. Phir `k` lines mein spots, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ n ≤ 5000, 1 ≤ s ≤ 20000, 1 ≤ k ≤ 20`\n- `the sum of n · s over all cases ≤ 20000000`\n- `-10000 ≤ x, y, u, v ≤ 10000`\n- `0.1 ≤ limit ≤ 20, 1 ≤ flat ≤ 100000, 0.000001 ≤ miss ≤ 0.5`\n- `the four row numbers of a sample are different`\n- Koi vote aur koi rukna kisi number ke aakhri digits par nirbhar nahi, aur `asks` ke har spot par `c` saaf 0 se upar hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam chaar matches, ek sample aur ek poochha hua spot hamesha hota hai.",
+        "ties": "Sabse zyada votes wala sabse pehla sample best hai.",
+        "no_answer": "Agar har sample chhoda jaaye, to 0, samples ki ginti, 0, 0 aur spots ke liye zeros print karo.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai, absolute ya relative."
+      },
+      "hints": [
+        "Rukne ke niyam ko samples kram mein chahiye, par matrices aur votes ko nahi. Kuch sau samples ke block ke liye dono ek saath nikaalo, phir block ke votes par saade loop se chalo.",
+        "Chaar spots se $p_3 = \\lambda_0 p_0 + \\lambda_1 p_1 + \\lambda_2 p_2$ milta hai, jahan $p = (x, y, 1)$. Har $\\lambda$ un do $D$ ka quotient hai jo chhodne ke niyam ko waise bhi chahiye. Photo 2 ka apna $\\mu$ isi tarah milta hai.",
+        "$H$ ko $k = 0, 1, 2$ ke liye $p_k$ ko $q_k$ ke multiple par bhejna hai, aur sum $p_3$ ko $q_3$ par. Isliye multiple $\\mu_k / \\lambda_k$ hai, aur $H = [q_0\\ q_1\\ q_2]\\,\\text{diag}(\\mu / \\lambda)\\,[p_0\\ p_1\\ p_2]^{-1}$. Jab $D$ ke saare signs milte hain, to ye multiples, jo $c$ ki values hain, 0 se upar hote hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek sample lo, uski matrix ke liye aath equations elimination se hal karo, aur loop mein har match se poochho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Samples ke poore block ki matrices unke triangle areas se banao, block ke saare votes ek product mein gino, aur counts par chalo jab tak rukne ka niyam sach na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aakhri ke alawa saare matches (5, 1) ka shift hain. Sample 1 chhoda gaya: matches 0, 1 aur 5 photo 2 mein ek line par hain. Sample 2 ko 5 votes milte hain. Ab 1 - (5/6)^4 = 0.5177; uski power 4 0.0718 hai aur power 5 0.0372, 0.05 se kam, isliye sample 6 kabhi nahi dekha jaata."
+            },
+            {
+              "explanation": "Photo 2 chaaron spots ko mirror mein dikhati hai, isliye har D ka sign badalta hai. Dono samples chhode jaate hain aur koi best nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do photos ke 16 matches, purane spot se naye spot tak arrows. Har round mein unmein se 4 chune jaate hain, aur jo matches sehmat hain wo hare ho jaate hain. Neeche, zaroori samples ki ginti har behtar sample par girti hai, jab tak ho chuke rounds us tak na pahunch jaayen."
+        }
+      ],
+      "revision_card": {
+        "front": "RANSAC bahut saare jhooth ke beech homography kaise dhoondhta hai, aur kab ruk sakta hai?",
+        "back": "4 matches ke samples fit karo, gino kaun sehmat hai, sabse zyada votes wala pehla sample rakho. Flat ya mirror tikdiyon wale samples chhodo. Votes ka hissa w ho to tab ruko jab (1 - w^4)^i allowed miss tak aa jaaye. Phir saare voters par dobara fit karo."
+      }
+    }
+  }
+}
