@@ -86,9 +86,6 @@ export const FS = {
   answer: "Answer",
   read: "Read",
   again: "Again",
-  readFolder: "Read {name}",
-  practiseFolder: "Practise {name}",
-  practise: "Practise",
   failed: "That did not go through. Nothing is lost; try again.",
   // the note
   noteLabel: "Your note",
@@ -97,7 +94,6 @@ export const FS = {
   keep: "Save",
   noteSaved: "Note saved.",
   noteGone: "Note removed.",
-  signIn: "Sign in to keep your progress",
 } as const;
 
 /* ---------------- the columns ---------------- */

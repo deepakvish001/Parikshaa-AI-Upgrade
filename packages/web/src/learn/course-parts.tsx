@@ -1,57 +1,42 @@
-import { useId } from "react";
 import { Empty } from "@parikshaa/brand/kit";
 import type { Difficulty, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
-import { courseFromCard, followedCard, isQuiz, itemPath, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
+import { courseFromCard, followedCard, isQuiz, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
 import { Failed, isNotFound, Loading, Offline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
-import { useDifficultyHidden } from "./hidden-tags.ts";
-import { ArrowRight, BookOpen, CircleHelp, CodeXml, icon } from "./icons.tsx";
+import { icon } from "./icons.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
 import { PageHead } from "./page-head.tsx";
 import type { Tone, Tri } from "./screens.ts";
-import { A, D, fill } from "./text.ts";
+import { A, D } from "./text.ts";
 import "./learn-course.css";
 
 /**
  * What a course's page (LearnCourse.tsx) and Aaj in launch mode (LearnToday.tsx) share (TP1 S0c split them so the
  * course pages and the day can change apart): the words, the launch track's read with the states before a page can
- * show, an item's standing, the signed-out line, a page's numbers and the next-thing card. L2a: Aaj's read is the
- * catalog's (`useCourse`).
+ * show, an item's standing and the signed-out line. L2a: Aaj's read is the catalog's (`useCourse`).
  */
 
 export const C = {
   progress: ["{done} of {items} done"],
   partProgress: ["{title}: {done} of {total} done"],
-  stages: ["Stages"],
   soon: ["Coming soon"],
-  partial: ["{n} of {m} chapters are here; the rest are on their way."],
-  outlined: ["The lessons of this stage are being written. Open a chapter to see what it will teach."],
-  outlinedPractice: ["The lessons of this stage are being written. Practise its problems now, and open a chapter to see what it will teach."],
-  chapter: ["Chapter"],
   lessonSoon: ["Lesson coming soon"],
   lesson: ["Lesson"],
   problem: ["Problem"],
   quizOne: ["Quiz"],
-  quizMany: ["Quizzes"],
   minutes: ["{n} min"],
   stDone: ["Done"],
   stTried: ["Tried, not solved yet"],
   stLocked: ["Needs Plus"],
   stOpen: ["Not started"],
-  next: ["Up next"],
-  readLesson: ["Read the lesson"],
-  solveProblem: ["Solve the problem"],
-  answerQuiz: ["Answer the quiz"],
   allDone: ["Every chapter here is done. The next stage comes soon."],
   signedOut: ["You are not signed in, so the course shows without your progress."],
   signIn: ["Sign in to keep your progress"],
   emptyTitle: ["The course is on its way"],
   emptyBody: ["Its first chapters show here as soon as they are published."],
   outlinedBody: ["Its lessons are being written. What each chapter will teach is below."],
-  more: ["More in this course"],
-  moduleList: ["Modules"],
   noCourseTitle: ["No course at this address"],
   noCourseBody: ["Every course is on the Courses page."],
   seeCourses: ["See every course"],
@@ -66,14 +51,6 @@ export const C = {
   openCourse: ["Open the whole course"],
   chaptersOf: ["Chapters in {module}"],
   chapterProblems: ["{done} of {n} problems"],
-  lessonN: ["{n} lesson"],
-  lessons: ["{n} lessons"],
-  problemN: ["{n} problem"],
-  problemsN: ["{n} problems"],
-  // Real counts beside a page's title, each only when the API gives it (never below the floor)
-  countsLabel: ["In numbers"],
-  learnerN: ["{n} learner"],
-  learners: ["{n} learners"],
 } as const satisfies Record<string, Tri>;
 
 export const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };
@@ -208,63 +185,3 @@ export function whereOf(next: CourseNext): string {
 
 /** What an item is, in a word: an MCQ is a quiz, never a problem. */
 export const kindWord = (item: TrackItem): Tri => (item.kind === "lesson" ? C.lesson : isQuiz(item) ? C.quizOne : C.problem);
-
-/** The next lesson or problem, as a card with the way to open it (in course `at`, whose track is `track`). */
-export function NextCard({ next, at, track = LAUNCH_TRACK }: { readonly next: CourseNext; readonly at: string; readonly track?: string }) {
-  const { t } = useLearn();
-  const noLevel = useDifficultyHidden();
-  const id = useId();
-  const { item } = next;
-  return (
-    <section className="ln-card lc-next" aria-labelledby={`${id}-next`}>
-      <span className={`lc-next-ic ${item.kind === "lesson" ? "lc-k-lesson" : "lc-k-problem"}`} aria-hidden="true">
-        {item.kind === "lesson" ? <BookOpen /> : isQuiz(item) ? <CircleHelp /> : <CodeXml />}
-      </span>
-      <div className="ln-grow lc-next-text">
-        <p className="ln-eyebrow" id={`${id}-next`}>
-          {t(C.next)}
-        </p>
-        <b className="lc-next-title">{item.title}</b>
-        <span className="ln-faint">
-          {whereOf(next)} · {t(kindWord(item))}
-          {item.difficulty === null || noLevel ? "" : ` · ${t(LEVEL_WORD[item.difficulty])}`} · {fill(t(C.minutes), { n: item.estMinutes })}
-        </span>
-      </div>
-      <ScreenLink to={itemPath(item, at, track)} className="ln-btn ln-btn-pri">
-        {t(item.kind === "lesson" ? C.readLesson : isQuiz(item) ? C.answerQuiz : C.solveProblem)}
-        <ArrowRight aria-hidden="true" />
-      </ScreenLink>
-    </section>
-  );
-}
-
-/* ---------------- numbers under a page's title ---------------- */
-
-/** `n` in the word for one or for many ("1 module", "4 modules"). */
-const count = (n: number, one: Tri, many: Tri, t: (tri: Tri) => string): readonly [number, string] => [n, fill(t(n === 1 ? one : many), { n: "" }).trim()];
-
-/** A page's real numbers under its title, each big over its word (the mock's `.hs2`). */
-export function Numbers({ of }: { readonly of: readonly (readonly [n: number, word: string])[] }) {
-  const { t } = useLearn();
-  return (
-    <ul className="lc-nums" aria-label={t(C.countsLabel)}>
-      {of.map(([n, word]) => (
-        <li key={word}>
-          <b>{n.toLocaleString("en-IN")}</b> {word}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** The real counts beside a page's title (learners, problems, lessons): each only when the API gives one; nothing at all when none. */
-export function CountsLine({ counts }: { readonly counts: { readonly learners: number | null; readonly problems: number | null; readonly lessons: number | null } | undefined }) {
-  const { t } = useLearn();
-  if (counts === undefined) return null;
-  const parts = [
-    counts.learners === null ? null : count(counts.learners, C.learnerN, C.learners, t),
-    counts.problems === null ? null : count(counts.problems, C.problemN, C.problemsN, t),
-    counts.lessons === null ? null : count(counts.lessons, C.lessonN, C.lessons, t),
-  ].filter((part) => part !== null);
-  return parts.length === 0 ? null : <Numbers of={parts} />;
-}

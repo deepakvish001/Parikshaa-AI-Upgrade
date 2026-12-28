@@ -24,8 +24,6 @@ export const FP = {
   mode: "Read or practise",
   toPractise: "Back to the menu",
   toRead: "Read with folders",
-  done: "{done} of {total} done",
-  right: "{done} of {total} right",
 } as const;
 
 /** "76 of 1,426 done", or "right" for questions. */

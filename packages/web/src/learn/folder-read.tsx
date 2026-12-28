@@ -38,8 +38,6 @@ export const FR = {
   limits: "Limits",
   example: "Example {n}",
   gone: "This problem is not here any more.",
-  practiseN: "Practise {n} problems",
-  practiseOne: "Practise 1 problem",
   readLesson: "Read the lesson",
   lessonOf: "A lesson of {n} minutes, then its problems from easy to hard.",
   copy: "Copy code",

@@ -45,7 +45,6 @@ import "./quiz.css";
  */
 
 export const AP = {
-  eyebrow: ["Aptitude"],
   missesTitle: ["Your mistakes"],
   missesNone: ["No mistakes left"],
   missesNoneBody: ["Every question you tried, you have got right. Pick a topic for more."],

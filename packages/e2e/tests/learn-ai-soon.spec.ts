@@ -146,7 +146,7 @@ test("on a phone, on paper: Sahayak in More and a lesson's Ask Sahayak open the 
 
   const lesson = day.lessons[0]!;
   await page.goto(`/practice/${site}/lessons/${lesson.slug}?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("main").getByRole("link", { name: "DSA for placements" })).toBeVisible();
+  await expect(page.getByRole("main").getByText("DSA for placements", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Ask Sahayak about this lesson Soon" }).click();
   await card(page.getByRole("dialog", { name: "Sahayak" }));
   await chromeIsEnglish(page);

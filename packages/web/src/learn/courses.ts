@@ -390,9 +390,6 @@ const moduleKey = (module: CourseModule, i: number): string => `${i}-${module.ch
 export const modulesOf = (view: CourseView): readonly PlacedInCourse[] =>
   [...view.stages.flatMap((stage) => stage.modules.map((module) => ({ module, stage }))), ...view.other.map((module) => ({ module, stage: null }))].map((p, i) => ({ ...p, key: moduleKey(p.module, i) }));
 
-/** Where this tab keeps the module last opened in a course, so coming back from a lesson shows the same one. */
-export const moduleKeyOf = (site: string, course: string): string => `parikshaa.learn.${site}.module.${course}`;
-
 /** This tab's own memory; where a browser has none, a choice is kept for the page only. */
 export const tabStore = {
   get(key: string): string | null {
@@ -415,15 +412,6 @@ export const tabStore = {
 export function twoParts(title: string): readonly [string, string] {
   const at = title.indexOf(": ");
   return at < 0 ? [title, ""] : [title.slice(0, at), title.slice(at + 2)];
-}
-
-/** A chapter's place among the modules a course lists: its module, and the two numbers its colour comes from (chapter-art.tsx). Null for one the course does not have. */
-export function chapterSpot(view: CourseView, slug: string): { readonly module: CourseModule; readonly moduleAt: number; readonly at: number } | null {
-  for (const [moduleAt, { module }] of modulesOf(view).entries()) {
-    const at = module.chapters.filter((c) => c.lesson !== null || c.toCome !== null).findIndex((c) => (c.lesson ?? c.toCome)!.slug === slug);
-    if (at >= 0) return { module, moduleAt, at };
-  }
-  return null;
 }
 
 /** The track as a course holds it (its modules, in its order, with its items), for a lesson's contents and neighbours. */
