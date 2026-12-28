@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-map-turned-about-a-pin-bug",
+  "version": 1,
+  "title": "The map that slips off its pin",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "transformations"
+    ],
+    "patterns": [
+      "order-of-transformations",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is turning points about a centre that is not the origin.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "What a matrix does",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `n` on one line; then the two numbers of the pin, `sx`, `sy` and `degrees` on one line; then `n` lines with x and y of a place.",
+  "output_format": "For every place one line: its new x and y with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ x, y, pin ≤ 1000`\n- `0.1 ≤ sx, sy ≤ 10`\n- `-720 ≤ degrees ≤ 720`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "sx",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "sy",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "degrees",
+      "type": "float",
+      "min": -720,
+      "max": 720
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one place.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stretch-after-the-turn.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the pin but stretches after the turn, so the stretch goes along the wall and not along the map's own streets."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pin-back-before-the-turn.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the stretch but puts the pin back before the turn, so the map turns about (0, 0)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Puts the points, which are rows, before the table without turning the table over, so the map goes clockwise."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n2 1 2 1 90\n2 1\n3 1\n2 4\n",
+          "expected": "2.000000 1.000000\n2.000000 3.000000\n-1.000000 1.000000\n",
+          "explanation": "The first place is under the pin and stays. The second is 1 to the right of the pin: the stretch makes it 2, the quarter turn puts it 2 above the pin. The third is 3 above and ends 3 to the left."
+        },
+        {
+          "input": "2\n2\n10 -5 0.5 2 -90\n14 -4\n10 -5\n1\n0 0 1 1 180\n3 -7\n",
+          "expected": "12.000000 -7.000000\n10.000000 -5.000000\n-3.000000 7.000000\n",
+          "explanation": "Case 1 turns clockwise. (4, 1) from the pin becomes (2, 2) by the stretch and (2, -2) by the turn. Case 2 has the pin at (0, 0) and no stretch."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5 5 2 3 37\n5 5\n",
+          "note": "one place under the pin"
+        },
+        {
+          "input": "1\n1\n4 -2 1 1 0\n7 8\n",
+          "note": "nothing moves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n-1000 1000 10 0.1 720\n1000 -1000\n-1000 -1000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n2\n1000 1000 0.1 0.1 -720\n-1000 -1000\n999 1000\n",
+          "note": "largest turn back, smallest stretch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n3 4 2 2 30\n4 4\n3 5\n0 0\n",
+          "note": "equal stretches: the order of stretch and turn cannot be seen, the pin can"
+        },
+        {
+          "input": "1\n3\n0 0 3 0.5 30\n1 0\n0 1\n1 1\n",
+          "note": "pin at home, unequal stretches: only the order of stretch and turn can be seen"
+        },
+        {
+          "input": "1\n2\n1 2 4 5 0\n2 3\n0 0\n",
+          "note": "no turn at all"
+        },
+        {
+          "input": "1\n2\n-6 2 0.5 4 -45\n-2 2\n-6 3\n",
+          "note": "two places at right angles seen from the pin"
+        },
+        {
+          "input": "1\n2\n1 1 1 1 1\n2 1\n101 1\n",
+          "note": "a turn of 1 degree is not a turn of 1 radian"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          "quarter"
+        ],
+        [
+          14,
+          40,
+          5,
+          "plain"
+        ],
+        [
+          15,
+          40,
+          5,
+          "home"
+        ],
+        [
+          16,
+          50,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          30,
+          "quarter"
+        ],
+        [
+          32,
+          60,
+          300,
+          "home"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow the place under the pin through the program line by line. Where should it be after each line, and where is it?",
+    "`R` turns about (0, 0) and nothing else. So during the turn, and during the stretch, the pin has to be at (0, 0).",
+    "Every line of the program is needed and none is missing. Write the four moves on slips of paper and lay them in the order the statement tells."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "For each place, measure how far it is from the pin along x and y, and write its new spot with one formula."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Move the pin to (0, 0), stretch, turn, move the pin back: the same four moves, in the order in which the statement tells them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small block of streets on a plane with a pin. It turns in steps of 30 degrees around the pin, and a dashed copy shows the same turn around the point (0, 0). The pin can be put in three places.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pin","kind":"choice","label":{"en":"The pin is","hi-Latn":"Pin kahan hai"},"values":["on a corner","inside","far away"],"start":0}],"marks":[{"type":"line","points":[[2,1],[5,1],[5,2],[3,2],[3,3],[2,3],[2,1]],"tone":"mute"},{"type":"line","points":[[2,1],[5,1],[5,2],[3,2],[3,3],[2,3],[2,1]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[5,1],[5,2],[3,2],[3,3],[2,3],[2,1]],"tone":"main"},{"type":"dots","points":[[5,1]],"tone":"good"},{"type":"dots","points":[[2,1]],"tone":"second","big":true,"labels":["pin"]},{"type":"dots","points":[[0,0]],"tone":"bad","shape":"cross"},{"type":"line","points":[[1.232,1.866],[3.83,3.366],[3.33,4.232],[1.598,3.232],[1.098,4.098],[0.2321,3.598],[1.232,1.866]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[4.598,2.5],[4.098,3.366],[2.366,2.366],[1.866,3.232],[1,2.732],[2,1]],"tone":"main"},{"type":"dots","points":[[4.598,2.5]],"tone":"good"},{"type":"line","points":[[0.134,2.232],[1.634,4.83],[0.7679,5.33],[-0.2321,3.598],[-1.098,4.098],[-1.598,3.232],[0.134,2.232]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[3.5,3.598],[2.634,4.098],[1.634,2.366],[0.7679,2.866],[0.2679,2],[2,1]],"tone":"main"},{"type":"dots","points":[[3.5,3.598]],"tone":"good"},{"type":"line","points":[[-1,2],[-1,5],[-2,5],[-2,3],[-3,3],[-3,2],[-1,2]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[2,4],[1,4],[1,2],[0,2],[0,1],[2,1]],"tone":"main"},{"type":"dots","points":[[2,4]],"tone":"good"},{"type":"line","points":[[-1.866,1.232],[-3.366,3.83],[-4.232,3.33],[-3.232,1.598],[-4.098,1.098],[-3.598,0.2321],[-1.866,1.232]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[0.5,3.598],[-0.366,3.098],[0.634,1.366],[-0.2321,0.866],[0.2679,4.441e-16],[2,1]],"tone":"main"},{"type":"dots","points":[[0.5,3.598]],"tone":"good"},{"type":"line","points":[[-2.232,0.134],[-4.83,1.634],[-5.33,0.7679],[-3.598,-0.2321],[-4.098,-1.098],[-3.232,-1.598],[-2.232,0.134]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[-0.5981,2.5],[-1.098,1.634],[0.634,0.634],[0.134,-0.2321],[1,-0.7321],[2,1]],"tone":"main"},{"type":"dots","points":[[-0.5981,2.5]],"tone":"good"},{"type":"line","points":[[-2,-1],[-5,-1],[-5,-2],[-3,-2],[-3,-3],[-2,-3],[-2,-1]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[-1,1],[-1,4.441e-16],[1,2.22e-16],[1,-1],[2,-1],[2,1]],"tone":"main"},{"type":"dots","points":[[-1,1]],"tone":"good"},{"type":"line","points":[[-1.232,-1.866],[-3.83,-3.366],[-3.33,-4.232],[-1.598,-3.232],[-1.098,-4.098],[-0.2321,-3.598],[-1.232,-1.866]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[-0.5981,-0.5],[-0.09808,-1.366],[1.634,-0.366],[2.134,-1.232],[3,-0.7321],[2,1]],"tone":"main"},{"type":"dots","points":[[-0.5981,-0.5]],"tone":"good"},{"type":"line","points":[[-0.134,-2.232],[-1.634,-4.83],[-0.7679,-5.33],[0.2321,-3.598],[1.098,-4.098],[1.598,-3.232],[-0.134,-2.232]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[0.5,-1.598],[1.366,-2.098],[2.366,-0.366],[3.232,-0.866],[3.732,-8.882e-16],[2,1]],"tone":"main"},{"type":"dots","points":[[0.5,-1.598]],"tone":"good"},{"type":"line","points":[[1,-2],[1,-5],[2,-5],[2,-3],[3,-3],[3,-2],[1,-2]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[2,-2],[3,-2],[3,-1.837e-16],[4,-3.674e-16],[4,1],[2,1]],"tone":"main"},{"type":"dots","points":[[2,-2]],"tone":"good"},{"type":"line","points":[[1.866,-1.232],[3.366,-3.83],[4.232,-3.33],[3.232,-1.598],[4.098,-1.098],[3.598,-0.2321],[1.866,-1.232]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[3.5,-1.598],[4.366,-1.098],[3.366,0.634],[4.232,1.134],[3.732,2],[2,1]],"tone":"main"},{"type":"dots","points":[[3.5,-1.598]],"tone":"good"},{"type":"line","points":[[2.232,-0.134],[4.83,-1.634],[5.33,-0.7679],[3.598,0.2321],[4.098,1.098],[3.232,1.598],[2.232,-0.134]],"tone":"bad","dashed":true},{"type":"line","points":[[2,1],[4.598,-0.5],[5.098,0.366],[3.366,1.366],[3.866,2.232],[3,2.732],[2,1]],"tone":"main"},{"type":"dots","points":[[4.598,-0.5]],"tone":"good"},{"type":"dots","points":[[2.5,1.5]],"tone":"second","big":true,"labels":["pin"]},{"type":"line","points":[[2.317,0.817],[4.915,2.317],[4.415,3.183],[2.683,2.183],[2.183,3.049],[1.317,2.549],[2.317,0.817]],"tone":"main"},{"type":"dots","points":[[4.915,2.317]],"tone":"good"},{"type":"line","points":[[2.683,0.817],[4.183,3.415],[3.317,3.915],[2.317,2.183],[1.451,2.683],[0.951,1.817],[2.683,0.817]],"tone":"main"},{"type":"dots","points":[[4.183,3.415]],"tone":"good"},{"type":"line","points":[[3,1],[3,4],[2,4],[2,2],[1,2],[1,1],[3,1]],"tone":"main"},{"type":"dots","points":[[3,4]],"tone":"good"},{"type":"line","points":[[3.183,1.317],[1.683,3.915],[0.817,3.415],[1.817,1.683],[0.951,1.183],[1.451,0.317],[3.183,1.317]],"tone":"main"},{"type":"dots","points":[[1.683,3.915]],"tone":"good"},{"type":"line","points":[[3.183,1.683],[0.5849,3.183],[0.08494,2.317],[1.817,1.317],[1.317,0.451],[2.183,-0.04904],[3.183,1.683]],"tone":"main"},{"type":"dots","points":[[0.5849,3.183]],"tone":"good"},{"type":"line","points":[[3,2],[6.123e-17,2],[-6.123e-17,1],[2,1],[2,0],[3,0],[3,2]],"tone":"main"},{"type":"dots","points":[[6.123e-17,2]],"tone":"good"},{"type":"line","points":[[2.683,2.183],[0.08494,0.683],[0.5849,-0.183],[2.317,0.817],[2.817,-0.04904],[3.683,0.451],[2.683,2.183]],"tone":"main"},{"type":"dots","points":[[0.08494,0.683]],"tone":"good"},{"type":"line","points":[[2.317,2.183],[0.817,-0.4151],[1.683,-0.9151],[2.683,0.817],[3.549,0.317],[4.049,1.183],[2.317,2.183]],"tone":"main"},{"type":"dots","points":[[0.817,-0.4151]],"tone":"good"},{"type":"line","points":[[2,2],[2,-1],[3,-1],[3,1],[4,1],[4,2],[2,2]],"tone":"main"},{"type":"dots","points":[[2,-1]],"tone":"good"},{"type":"line","points":[[1.817,1.683],[3.317,-0.9151],[4.183,-0.4151],[3.183,1.317],[4.049,1.817],[3.549,2.683],[1.817,1.683]],"tone":"main"},{"type":"dots","points":[[3.317,-0.9151]],"tone":"good"},{"type":"line","points":[[1.817,1.317],[4.415,-0.183],[4.915,0.683],[3.183,1.683],[3.683,2.549],[2.817,3.049],[1.817,1.317]],"tone":"main"},{"type":"dots","points":[[4.415,-0.183]],"tone":"good"},{"type":"dots","points":[[-1,3]],"tone":"second","big":true,"labels":["pin"]},{"type":"line","points":[[2.598,2.768],[5.196,4.268],[4.696,5.134],[2.964,4.134],[2.464,5],[1.598,4.5],[2.598,2.768]],"tone":"main"},{"type":"dots","points":[[5.196,4.268]],"tone":"good"},{"type":"line","points":[[2.232,4.598],[3.732,7.196],[2.866,7.696],[1.866,5.964],[1,6.464],[0.5,5.598],[2.232,4.598]],"tone":"main"},{"type":"dots","points":[[3.732,7.196]],"tone":"good"},{"type":"line","points":[[1,6],[1,9],[3.331e-16,9],[2.22e-16,7],[-1,7],[-1,6],[1,6]],"tone":"main"},{"type":"dots","points":[[1,9]],"tone":"good"},{"type":"line","points":[[-0.7679,6.598],[-2.268,9.196],[-3.134,8.696],[-2.134,6.964],[-3,6.464],[-2.5,5.598],[-0.7679,6.598]],"tone":"main"},{"type":"dots","points":[[-2.268,9.196]],"tone":"good"},{"type":"line","points":[[-2.598,6.232],[-5.196,7.732],[-5.696,6.866],[-3.964,5.866],[-4.464,5],[-3.598,4.5],[-2.598,6.232]],"tone":"main"},{"type":"dots","points":[[-5.196,7.732]],"tone":"good"},{"type":"line","points":[[-4,5],[-7,5],[-7,4],[-5,4],[-5,3],[-4,3],[-4,5]],"tone":"main"},{"type":"dots","points":[[-7,5]],"tone":"good"},{"type":"line","points":[[-4.598,3.232],[-7.196,1.732],[-6.696,0.866],[-4.964,1.866],[-4.464,1],[-3.598,1.5],[-4.598,3.232]],"tone":"main"},{"type":"dots","points":[[-7.196,1.732]],"tone":"good"},{"type":"line","points":[[-4.232,1.402],[-5.732,-1.196],[-4.866,-1.696],[-3.866,0.0359],[-3,-0.4641],[-2.5,0.4019],[-4.232,1.402]],"tone":"main"},{"type":"dots","points":[[-5.732,-1.196]],"tone":"good"},{"type":"line","points":[[-3,3.674e-16],[-3,-3],[-2,-3],[-2,-1],[-1,-1],[-1,0],[-3,3.674e-16]],"tone":"main"},{"type":"dots","points":[[-3,-3]],"tone":"good"},{"type":"line","points":[[-1.232,-0.5981],[0.2679,-3.196],[1.134,-2.696],[0.134,-0.9641],[1,-0.4641],[0.5,0.4019],[-1.232,-0.5981]],"tone":"main"},{"type":"dots","points":[[0.2679,-3.196]],"tone":"good"},{"type":"line","points":[[0.5981,-0.2321],[3.196,-1.732],[3.696,-0.866],[1.964,0.134],[2.464,1],[1.598,1.5],[0.5981,-0.2321]],"tone":"main"},{"type":"dots","points":[[3.196,-1.732]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Turned 0 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 0.00 off.","hi-Latn":"0 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 0.00 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,1,2,3,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"0","tone":"main"},{"label":"Corner","value":"(5.00, 1.00)","tone":"good"},{"label":"Pin slips by","value":"0.00","tone":"bad"}]},{"caption":{"en":"Turned 30 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 1.16 off.","hi-Latn":"30 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 1.16 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,6,7,8,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"30","tone":"main"},{"label":"Corner","value":"(4.60, 2.50)","tone":"good"},{"label":"Pin slips by","value":"1.16","tone":"bad"}]},{"caption":{"en":"Turned 60 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 2.24 off.","hi-Latn":"60 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 2.24 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,9,10,11,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"60","tone":"main"},{"label":"Corner","value":"(3.50, 3.60)","tone":"good"},{"label":"Pin slips by","value":"2.24","tone":"bad"}]},{"caption":{"en":"Turned 90 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 3.16 off.","hi-Latn":"90 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 3.16 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,12,13,14,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"90","tone":"main"},{"label":"Corner","value":"(2.00, 4.00)","tone":"good"},{"label":"Pin slips by","value":"3.16","tone":"bad"}]},{"caption":{"en":"Turned 120 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 3.87 off.","hi-Latn":"120 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 3.87 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,15,16,17,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"120","tone":"main"},{"label":"Corner","value":"(0.50, 3.60)","tone":"good"},{"label":"Pin slips by","value":"3.87","tone":"bad"}]},{"caption":{"en":"Turned 150 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 4.32 off.","hi-Latn":"150 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 4.32 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,18,19,20,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"150","tone":"main"},{"label":"Corner","value":"(-0.60, 2.50)","tone":"good"},{"label":"Pin slips by","value":"4.32","tone":"bad"}]},{"caption":{"en":"Turned 180 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 4.47 off.","hi-Latn":"180 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 4.47 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,21,22,23,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"180","tone":"main"},{"label":"Corner","value":"(-1.00, 1.00)","tone":"good"},{"label":"Pin slips by","value":"4.47","tone":"bad"}]},{"caption":{"en":"Turned 210 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 4.32 off.","hi-Latn":"210 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 4.32 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,24,25,26,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"210","tone":"main"},{"label":"Corner","value":"(-0.60, -0.50)","tone":"good"},{"label":"Pin slips by","value":"4.32","tone":"bad"}]},{"caption":{"en":"Turned 240 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 3.87 off.","hi-Latn":"240 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 3.87 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,27,28,29,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"240","tone":"main"},{"label":"Corner","value":"(0.50, -1.60)","tone":"good"},{"label":"Pin slips by","value":"3.87","tone":"bad"}]},{"caption":{"en":"Turned 270 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 3.16 off.","hi-Latn":"270 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 3.16 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,30,31,32,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"270","tone":"main"},{"label":"Corner","value":"(2.00, -2.00)","tone":"good"},{"label":"Pin slips by","value":"3.16","tone":"bad"}]},{"caption":{"en":"Turned 300 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 2.24 off.","hi-Latn":"300 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 2.24 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,33,34,35,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"300","tone":"main"},{"label":"Corner","value":"(3.50, -1.60)","tone":"good"},{"label":"Pin slips by","value":"2.24","tone":"bad"}]},{"caption":{"en":"Turned 330 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 1.16 off.","hi-Latn":"330 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 1.16 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,36,37,38,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"330","tone":"main"},{"label":"Corner","value":"(4.60, -0.50)","tone":"good"},{"label":"Pin slips by","value":"1.16","tone":"bad"}]},{"caption":{"en":"Turned 360 degrees. The green corner is still 3.00 from the pin. Around (0, 0), dashed, the pin's place would be 0.00 off.","hi-Latn":"360 degrees ghooma. Green kona ab bhi pin se 3.00 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 0.00 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,1,2,3,4,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"360","tone":"main"},{"label":"Corner","value":"(5.00, 1.00)","tone":"good"},{"label":"Pin slips by","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Turned 0 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 0.00 off.","hi-Latn":"0 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 0.00 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,1,2,3,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"0","tone":"main"},{"label":"Corner","value":"(5.00, 1.00)","tone":"good"},{"label":"Pin slips by","value":"0.00","tone":"bad"}]},{"caption":{"en":"Turned 30 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 1.51 off.","hi-Latn":"30 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 1.51 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,6,40,41,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"30","tone":"main"},{"label":"Corner","value":"(4.92, 2.32)","tone":"good"},{"label":"Pin slips by","value":"1.51","tone":"bad"}]},{"caption":{"en":"Turned 60 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 2.92 off.","hi-Latn":"60 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 2.92 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,9,42,43,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"60","tone":"main"},{"label":"Corner","value":"(4.18, 3.42)","tone":"good"},{"label":"Pin slips by","value":"2.92","tone":"bad"}]},{"caption":{"en":"Turned 90 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 4.12 off.","hi-Latn":"90 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 4.12 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,12,44,45,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"90","tone":"main"},{"label":"Corner","value":"(3.00, 4.00)","tone":"good"},{"label":"Pin slips by","value":"4.12","tone":"bad"}]},{"caption":{"en":"Turned 120 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 5.05 off.","hi-Latn":"120 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 5.05 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,15,46,47,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"120","tone":"main"},{"label":"Corner","value":"(1.68, 3.92)","tone":"good"},{"label":"Pin slips by","value":"5.05","tone":"bad"}]},{"caption":{"en":"Turned 150 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 5.63 off.","hi-Latn":"150 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 5.63 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,18,48,49,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"150","tone":"main"},{"label":"Corner","value":"(0.58, 3.18)","tone":"good"},{"label":"Pin slips by","value":"5.63","tone":"bad"}]},{"caption":{"en":"Turned 180 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 5.83 off.","hi-Latn":"180 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 5.83 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,21,50,51,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"180","tone":"main"},{"label":"Corner","value":"(0.00, 2.00)","tone":"good"},{"label":"Pin slips by","value":"5.83","tone":"bad"}]},{"caption":{"en":"Turned 210 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 5.63 off.","hi-Latn":"210 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 5.63 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,24,52,53,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"210","tone":"main"},{"label":"Corner","value":"(0.08, 0.68)","tone":"good"},{"label":"Pin slips by","value":"5.63","tone":"bad"}]},{"caption":{"en":"Turned 240 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 5.05 off.","hi-Latn":"240 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 5.05 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,27,54,55,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"240","tone":"main"},{"label":"Corner","value":"(0.82, -0.42)","tone":"good"},{"label":"Pin slips by","value":"5.05","tone":"bad"}]},{"caption":{"en":"Turned 270 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 4.12 off.","hi-Latn":"270 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 4.12 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,30,56,57,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"270","tone":"main"},{"label":"Corner","value":"(2.00, -1.00)","tone":"good"},{"label":"Pin slips by","value":"4.12","tone":"bad"}]},{"caption":{"en":"Turned 300 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 2.92 off.","hi-Latn":"300 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 2.92 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,33,58,59,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"300","tone":"main"},{"label":"Corner","value":"(3.32, -0.92)","tone":"good"},{"label":"Pin slips by","value":"2.92","tone":"bad"}]},{"caption":{"en":"Turned 330 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 1.51 off.","hi-Latn":"330 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 1.51 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,36,60,61,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"330","tone":"main"},{"label":"Corner","value":"(4.42, -0.18)","tone":"good"},{"label":"Pin slips by","value":"1.51","tone":"bad"}]},{"caption":{"en":"Turned 360 degrees. The green corner is still 2.55 from the pin. Around (0, 0), dashed, the pin's place would be 0.00 off.","hi-Latn":"360 degrees ghooma. Green kona ab bhi pin se 2.55 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 0.00 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,1,2,3,39,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"360","tone":"main"},{"label":"Corner","value":"(5.00, 1.00)","tone":"good"},{"label":"Pin slips by","value":"0.00","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Turned 0 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 0.00 off.","hi-Latn":"0 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 0.00 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,1,2,3,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"0","tone":"main"},{"label":"Corner","value":"(5.00, 1.00)","tone":"good"},{"label":"Pin slips by","value":"0.00","tone":"bad"}]},{"caption":{"en":"Turned 30 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 1.64 off.","hi-Latn":"30 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 1.64 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,6,63,64,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"30","tone":"main"},{"label":"Corner","value":"(5.20, 4.27)","tone":"good"},{"label":"Pin slips by","value":"1.64","tone":"bad"}]},{"caption":{"en":"Turned 60 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 3.16 off.","hi-Latn":"60 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 3.16 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,9,65,66,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"60","tone":"main"},{"label":"Corner","value":"(3.73, 7.20)","tone":"good"},{"label":"Pin slips by","value":"3.16","tone":"bad"}]},{"caption":{"en":"Turned 90 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 4.47 off.","hi-Latn":"90 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 4.47 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,12,67,68,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"90","tone":"main"},{"label":"Corner","value":"(1.00, 9.00)","tone":"good"},{"label":"Pin slips by","value":"4.47","tone":"bad"}]},{"caption":{"en":"Turned 120 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 5.48 off.","hi-Latn":"120 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 5.48 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,15,69,70,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"120","tone":"main"},{"label":"Corner","value":"(-2.27, 9.20)","tone":"good"},{"label":"Pin slips by","value":"5.48","tone":"bad"}]},{"caption":{"en":"Turned 150 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 6.11 off.","hi-Latn":"150 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 6.11 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,18,71,72,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"150","tone":"main"},{"label":"Corner","value":"(-5.20, 7.73)","tone":"good"},{"label":"Pin slips by","value":"6.11","tone":"bad"}]},{"caption":{"en":"Turned 180 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 6.32 off.","hi-Latn":"180 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 6.32 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,21,73,74,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"180","tone":"main"},{"label":"Corner","value":"(-7.00, 5.00)","tone":"good"},{"label":"Pin slips by","value":"6.32","tone":"bad"}]},{"caption":{"en":"Turned 210 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 6.11 off.","hi-Latn":"210 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 6.11 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,24,75,76,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"210","tone":"main"},{"label":"Corner","value":"(-7.20, 1.73)","tone":"good"},{"label":"Pin slips by","value":"6.11","tone":"bad"}]},{"caption":{"en":"Turned 240 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 5.48 off.","hi-Latn":"240 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 5.48 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,27,77,78,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"240","tone":"main"},{"label":"Corner","value":"(-5.73, -1.20)","tone":"good"},{"label":"Pin slips by","value":"5.48","tone":"bad"}]},{"caption":{"en":"Turned 270 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 4.47 off.","hi-Latn":"270 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 4.47 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,30,79,80,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"270","tone":"main"},{"label":"Corner","value":"(-3.00, -3.00)","tone":"good"},{"label":"Pin slips by","value":"4.47","tone":"bad"}]},{"caption":{"en":"Turned 300 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 3.16 off.","hi-Latn":"300 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 3.16 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,33,81,82,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"300","tone":"main"},{"label":"Corner","value":"(0.27, -3.20)","tone":"good"},{"label":"Pin slips by","value":"3.16","tone":"bad"}]},{"caption":{"en":"Turned 330 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 1.64 off.","hi-Latn":"330 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 1.64 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,36,83,84,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"330","tone":"main"},{"label":"Corner","value":"(3.20, -1.73)","tone":"good"},{"label":"Pin slips by","value":"1.64","tone":"bad"}]},{"caption":{"en":"Turned 360 degrees. The green corner is still 6.32 from the pin. Around (0, 0), dashed, the pin's place would be 0.00 off.","hi-Latn":"360 degrees ghooma. Green kona ab bhi pin se 6.32 door hai. (0, 0) ke chaaron taraf, dashed, pin ki jagah 0.00 hat jaati."},"panels":[{"type":"plot","x":[-8,8],"y":[-6,10],"marks":[0,1,2,3,62,5],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"Degrees","value":"360","tone":"main"},{"label":"Corner","value":"(5.00, 1.00)","tone":"good"},{"label":"Pin slips by","value":"0.00","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you turn (or stretch) points about a centre that is not (0, 0)?",
+    "back": "Take the centre away, do the turn or stretch, add the centre back. The table R only knows (0, 0). With unequal stretches the order of stretch and turn matters too: first the stretch along the map's own directions, then the turn."
+  },
+  "related": [
+    "ml-map-stretch-turn-slant",
+    "ml-which-pair-goes-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Map jo apni pin se khisak jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `n` hai; phir ek line par pin ke do numbers, `sx`, `sy` aur `degrees`; phir `n` lines, har ek mein ek jagah ka x aur y.",
+      "output_format": "Har jagah ke liye ek line: uska naya x aur y, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-1000 ≤ x, y, pin ≤ 1000`\n- `0.1 ≤ sx, sy ≤ 10`\n- `-720 ≤ degrees ≤ 720`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek jagah hamesha hoti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Pin ke neeche ki jagah ko program mein line by line follow karo. Har line ke baad use kahan hona chahiye, aur wo kahan hai?",
+        "`R` sirf (0, 0) ke chaaron taraf ghumata hai. Isliye ghumate waqt, aur stretch karte waqt, pin ko (0, 0) par hona padega.",
+        "Program ki har line zaroori hai aur koi kam nahi hai. Chaaron kaam parchiyon par likho aur statement ke kram mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah ke liye naapo ki wo pin se x aur y mein kitni door hai, aur ek formula se uski nayi jagah likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pin ko (0, 0) par lao, stretch karo, ghumao, pin ko wapas le jao: wahi chaar kaam, statement ke kram mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli jagah pin ke neeche hai aur wahin rehti hai. Doosri pin se 1 daayein hai: stretch use 2 karta hai, quarter turn use pin se 2 upar rakhta hai. Teesri 3 upar hai aur 3 baayein pahunchti hai."
+            },
+            {
+              "explanation": "Case 1 clockwise ghoomta hai. Pin se (4, 1) stretch ke baad (2, 2) aur ghoomne ke baad (2, -2) banta hai. Case 2 mein pin (0, 0) par hai aur stretch nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Plane par sadkon ka ek chhota block aur ek pin. Wo pin ke chaaron taraf 30 degrees ke steps mein ghoomta hai, aur ek dashed copy wahi turn (0, 0) ke chaaron taraf dikhati hai. Pin teen jagah lag sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Points ko aise centre ke chaaron taraf kaise ghumate (ya stretch karte) hain jo (0, 0) nahi hai?",
+        "back": "Centre ghatao, ghumao ya stretch karo, centre wapas jodo. Table R sirf (0, 0) ko jaanta hai. Stretch barabar na hon to stretch aur turn ka kram bhi maayne rakhta hai: pehle map ki apni dishaon mein stretch, phir turn."
+      }
+    }
+  }
+}

@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-map-stretch-turn-slant",
+  "version": 1,
+  "title": "Many moves of a map, one small table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "matrix",
+      "linear-algebra",
+      "transformations"
+    ],
+    "patterns": [
+      "linear-map",
+      "matrix-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of rotation, scaling and shear matrices joined into one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "What a matrix does",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `s n`; then come `s` lines with one move each, as written above; then `n` lines with `x y`.",
+  "output_format": "For every case first one line with the four numbers of `M`, row by row; then `n` lines with the moved points. All numbers have 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ s ≤ 8`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-360 ≤ degrees ≤ 360`\n- `-3 ≤ a, b, k ≤ 3 in stretch and slant`\n- `-1000 ≤ x, y ≤ 1000, at most 2 decimals everywhere`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "degrees",
+      "type": "float",
+      "min": -360,
+      "max": 360
+    },
+    {
+      "name": "factor",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no moves the matrix is the identity and the points stay.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-move-first.py"
+      },
+      "expect": "WA",
+      "why": "Puts each new move on the right, so the last move is done first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Has the minus sign at the wrong sine, so it turns clockwise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-as-columns.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the points, which are rows, by M itself: that is the turned over matrix at work."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-degrees-as-radians.py"
+      },
+      "expect": "WA",
+      "why": "Gives degrees to cos and sin, which want radians."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\nturn 90\nstretch 2 1\n1 0\n3 4\n",
+          "expected": "0.000000 -2.000000 1.000000 0.000000\n0.000000 1.000000\n-8.000000 3.000000\n",
+          "explanation": "The turn sends (3, 4) to (-4, 3), then the stretch doubles x: (-8, 3). The columns of the matrix are the final places of (1, 0) and (0, 1): (0, 1) and (-2, 0)."
+        },
+        {
+          "input": "2\n1 1\nslant 0.5\n2 4\n0 1\n7 -3\n",
+          "expected": "1.000000 0.500000 0.000000 1.000000\n4.000000 4.000000\n1.000000 0.000000 0.000000 1.000000\n7.000000 -3.000000\n",
+          "explanation": "The slant adds half of y = 4 to x = 2, which gives 4. Case 2 has no moves, so the matrix is the identity."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nturn 30\n2 0\n",
+          "note": "one turn, one point"
+        },
+        {
+          "input": "1\n0 2\n5 6\n-1 0\n",
+          "note": "no moves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 2\nstretch 3 3\nslant 3\nstretch -3 3\nslant -3\nstretch 3 -3\nslant 3\nstretch 3 3\nslant 3\n1000 1000\n-1000 1000\n",
+          "note": "largest moves and points"
+        },
+        {
+          "input": "1\n3 2\nturn 360\nturn -360\nturn 0\n1000 -1000\n0.01 -0.01\n",
+          "note": "full turns bring everything back"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1\nslant 1\nturn 90\n1 2\n2 1\nturn 90\nslant 1\n1 2\n",
+          "note": "the same two moves in both orders"
+        },
+        {
+          "input": "1\n2 2\nstretch 1 0\nturn 45\n3 9\n-3 5\n",
+          "note": "a stretch by 0 presses the map flat"
+        },
+        {
+          "input": "1\n2 2\nstretch -1 1\nturn -90\n2 1\n0 3\n",
+          "note": "a mirror and a clockwise turn"
+        },
+        {
+          "input": "1\n2 1\nslant 0.25\nslant 1.5\n4 2\n",
+          "note": "two slants add up"
+        },
+        {
+          "input": "1\n1 2\nturn 60\n1 2\n3 5\n",
+          "note": "exactly two points, where rows and columns look alike"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "quarter"
+        ],
+        [
+          13,
+          30,
+          3,
+          "turns"
+        ],
+        [
+          14,
+          40,
+          3,
+          "stretches"
+        ],
+        [
+          15,
+          40,
+          3,
+          "slants"
+        ],
+        [
+          16,
+          40,
+          5,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "long"
+        ],
+        [
+          32,
+          60,
+          2,
+          "quarter"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the small matrix of each kind of move. Its first column is where the point (1, 0) goes, its second column is where (0, 1) goes.",
+    "After move 1 with matrix A the point is A p. Move 2 with matrix B works on that: B (A p). Which matrix stands closer to the point?",
+    "Start with the identity and put each new move on the left. The points are rows here, but M wants columns, so turn something over before you multiply all points at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s n)",
+      "space": "O(n)",
+      "summary": "Move every point through all the moves one after another, and send (1, 0) and (0, 1) along to read the columns of the matrix."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s + n)",
+      "space": "O(n)",
+      "summary": "Multiply the small matrices into one, each new move on the left, and use this one matrix for all points together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small flag on a map with two arrows from the centre, for (1, 0) and (0, 1). The flag turns, stretches and slants little by little. The choice changes the order of the same three moves, and the end place is different.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of the moves","hi-Latn":"Moves ka order"},"values":["turn first","slant first"],"start":0}],"marks":[{"type":"line","points":[[0,0],[0,2],[1.2,1.6],[0,1.2]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[0,2],[1.2,1.6],[0,1.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1,0]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0,1]],"tone":"third"},{"type":"line","points":[[0,0],[-0.684,1.879],[0.5804,1.914],[-0.4104,1.128]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9397,0.342]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.342,0.9397]],"tone":"third"},{"type":"line","points":[[0,0],[-1.286,1.532],[-0.1092,1.997],[-0.7713,0.9193]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.766,0.6428]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.6428,0.766]],"tone":"third"},{"type":"line","points":[[0,0],[-1.732,1],[-0.7856,1.839],[-1.039,0.6]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.5,0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.866,0.5]],"tone":"third"},{"type":"line","points":[[0,0],[-2.309,1],[-1.048,1.839],[-1.386,0.6]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.6667,0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.155,0.5]],"tone":"third"},{"type":"line","points":[[0,0],[-2.887,1],[-1.309,1.839],[-1.732,0.6]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.8333,0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.443,0.5]],"tone":"third"},{"type":"line","points":[[0,0],[-3.464,1],[-1.571,1.839],[-2.078,0.6]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1,0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.732,0.5]],"tone":"third"},{"type":"line","points":[[0,0],[-3.297,1],[-1.265,1.839],[-1.978,0.6]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.144,0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.649,0.5]],"tone":"third"},{"type":"line","points":[[0,0],[-3.131,1],[-0.9582,1.839],[-1.878,0.6]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.289,0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.565,0.5]],"tone":"third"},{"type":"line","points":[[0,0],[-2.964,1],[-0.6517,1.839],[-1.778,0.6]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.433,0.866]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.482,0.5]],"tone":"third"},{"type":"line","points":[[0,0],[0.3333,2],[1.467,1.6],[0.2,1.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.1667,1]],"tone":"third"},{"type":"line","points":[[0,0],[0.6667,2],[1.733,1.6],[0.4,1.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.3333,1]],"tone":"third"},{"type":"line","points":[[0,0],[1,2],[2,1.6],[0.6,1.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.5,1]],"tone":"third"},{"type":"line","points":[[0,0],[1.333,2],[2.667,1.6],[0.8,1.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.333,0]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.6667,1]],"tone":"third"},{"type":"line","points":[[0,0],[1.667,2],[3.333,1.6],[1,1.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.667,0]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.8333,1]],"tone":"third"},{"type":"line","points":[[0,0],[2,2],[4,1.6],[1.2,1.2]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2,0]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1,1]],"tone":"third"},{"type":"line","points":[[0,0],[1.195,2.563],[3.212,2.872],[0.7172,1.538]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.879,0.684]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.5977,1.282]],"tone":"third"},{"type":"line","points":[[0,0],[0.2465,2.818],[2.036,3.797],[0.1479,1.691]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.532,1.286]],"tone":"second"},{"type":"arrows","pairs":[[0,0,0.1233,1.409]],"tone":"third"},{"type":"line","points":[[0,0],[-0.7321,2.732],[0.6144,4.264],[-0.4392,1.639]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1,1.732]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-0.366,1.366]],"tone":"third"}],"scenes":[{"frames":[{"caption":{"en":"Before any move. The arrows show (1, 0) and (0, 1).","hi-Latn":"Koi move nahi hua. Arrows (1, 0) aur (0, 1) dikhate hain."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,1,2,3],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.00, 0.00","tone":"second"},{"label":"(0, 1) goes to","value":"0.00, 1.00","tone":"third"}]},{"caption":{"en":"Turning anticlockwise: 20 of 60 degrees.","hi-Latn":"Anticlockwise ghoom raha hai: 60 mein se 20 degrees."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,4,5,6],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"0.94, 0.34","tone":"second"},{"label":"(0, 1) goes to","value":"-0.34, 0.94","tone":"third"}]},{"caption":{"en":"Turning anticlockwise: 40 of 60 degrees.","hi-Latn":"Anticlockwise ghoom raha hai: 60 mein se 40 degrees."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,7,8,9],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"0.77, 0.64","tone":"second"},{"label":"(0, 1) goes to","value":"-0.64, 0.77","tone":"third"}]},{"caption":{"en":"Turning anticlockwise: 60 of 60 degrees.","hi-Latn":"Anticlockwise ghoom raha hai: 60 mein se 60 degrees."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,10,11,12],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"0.50, 0.87","tone":"second"},{"label":"(0, 1) goes to","value":"-0.87, 0.50","tone":"third"}]},{"caption":{"en":"Stretching x: 1.33 times as wide.","hi-Latn":"x khinch raha hai: 1.33 guna chauda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,13,14,15],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"0.67, 0.87","tone":"second"},{"label":"(0, 1) goes to","value":"-1.15, 0.50","tone":"third"}]},{"caption":{"en":"Stretching x: 1.67 times as wide.","hi-Latn":"x khinch raha hai: 1.67 guna chauda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,16,17,18],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"0.83, 0.87","tone":"second"},{"label":"(0, 1) goes to","value":"-1.44, 0.50","tone":"third"}]},{"caption":{"en":"Stretching x: 2.00 times as wide.","hi-Latn":"x khinch raha hai: 2.00 guna chauda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,19,20,21],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.00, 0.87","tone":"second"},{"label":"(0, 1) goes to","value":"-1.73, 0.50","tone":"third"}]},{"caption":{"en":"Slanting: x gets 0.17 times y added.","hi-Latn":"Tirchha ho raha hai: x mein y ka 0.17 guna juda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,22,23,24],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.14, 0.87","tone":"second"},{"label":"(0, 1) goes to","value":"-1.65, 0.50","tone":"third"}]},{"caption":{"en":"Slanting: x gets 0.33 times y added.","hi-Latn":"Tirchha ho raha hai: x mein y ka 0.33 guna juda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,25,26,27],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.29, 0.87","tone":"second"},{"label":"(0, 1) goes to","value":"-1.57, 0.50","tone":"third"}]},{"caption":{"en":"Slanting: x gets 0.50 times y added.","hi-Latn":"Tirchha ho raha hai: x mein y ka 0.50 guna juda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,28,29,30],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.43, 0.87","tone":"second"},{"label":"(0, 1) goes to","value":"-1.48, 0.50","tone":"third"}]}]},{"frames":[{"caption":{"en":"Before any move. The arrows show (1, 0) and (0, 1).","hi-Latn":"Koi move nahi hua. Arrows (1, 0) aur (0, 1) dikhate hain."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,1,2,3],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.00, 0.00","tone":"second"},{"label":"(0, 1) goes to","value":"0.00, 1.00","tone":"third"}]},{"caption":{"en":"Slanting: x gets 0.17 times y added.","hi-Latn":"Tirchha ho raha hai: x mein y ka 0.17 guna juda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,31,2,32],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.00, 0.00","tone":"second"},{"label":"(0, 1) goes to","value":"0.17, 1.00","tone":"third"}]},{"caption":{"en":"Slanting: x gets 0.33 times y added.","hi-Latn":"Tirchha ho raha hai: x mein y ka 0.33 guna juda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,33,2,34],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.00, 0.00","tone":"second"},{"label":"(0, 1) goes to","value":"0.33, 1.00","tone":"third"}]},{"caption":{"en":"Slanting: x gets 0.50 times y added.","hi-Latn":"Tirchha ho raha hai: x mein y ka 0.50 guna juda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,35,2,36],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.00, 0.00","tone":"second"},{"label":"(0, 1) goes to","value":"0.50, 1.00","tone":"third"}]},{"caption":{"en":"Stretching x: 1.33 times as wide.","hi-Latn":"x khinch raha hai: 1.33 guna chauda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,37,38,39],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.33, 0.00","tone":"second"},{"label":"(0, 1) goes to","value":"0.67, 1.00","tone":"third"}]},{"caption":{"en":"Stretching x: 1.67 times as wide.","hi-Latn":"x khinch raha hai: 1.67 guna chauda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,40,41,42],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.67, 0.00","tone":"second"},{"label":"(0, 1) goes to","value":"0.83, 1.00","tone":"third"}]},{"caption":{"en":"Stretching x: 2.00 times as wide.","hi-Latn":"x khinch raha hai: 2.00 guna chauda."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,43,44,45],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"2.00, 0.00","tone":"second"},{"label":"(0, 1) goes to","value":"1.00, 1.00","tone":"third"}]},{"caption":{"en":"Turning anticlockwise: 20 of 60 degrees.","hi-Latn":"Anticlockwise ghoom raha hai: 60 mein se 20 degrees."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,46,47,48],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.88, 0.68","tone":"second"},{"label":"(0, 1) goes to","value":"0.60, 1.28","tone":"third"}]},{"caption":{"en":"Turning anticlockwise: 40 of 60 degrees.","hi-Latn":"Anticlockwise ghoom raha hai: 60 mein se 40 degrees."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,49,50,51],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.53, 1.29","tone":"second"},{"label":"(0, 1) goes to","value":"0.12, 1.41","tone":"third"}]},{"caption":{"en":"Turning anticlockwise: 60 of 60 degrees.","hi-Latn":"Anticlockwise ghoom raha hai: 60 mein se 60 degrees."},"panels":[{"type":"plot","x":[-5,5],"y":[-3,3],"marks":[0,52,53,54],"xLabel":"x","yLabel":"y","equal":true}],"readouts":[{"label":"(1, 0) goes to","value":"1.00, 1.73","tone":"second"},{"label":"(0, 1) goes to","value":"-0.37, 1.37","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Moves A, then B, then C are done to a point. Which one matrix does it all?",
+    "back": "C B A. The first move stands closest to the point, each later move goes on the left. If the points are rows, multiply by the turned over matrix on the right."
+  },
+  "related": [
+    "ml-ink-mix-by-columns",
+    "ml-mixer-knobs-left-or-right",
+    "ml-which-pair-goes-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Map ki kai chaalein, ek chhoti table",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `s n` wali line se shuru hota hai; phir `s` lines hain, har ek mein ek move, jaisa upar likha hai; phir `n` lines mein `x y`.",
+      "output_format": "Har case ke liye pehle ek line mein `M` ke chaar numbers, row by row; phir `n` lines mein hile hue points. Sab numbers 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ s ≤ 8`\n- `1 ≤ n ≤ 20000`\n- `the sum of n over all cases ≤ 20000`\n- `-360 ≤ degrees ≤ 360`\n- `-3 ≤ a, b, k ≤ 3 in stretch and slant`\n- `-1000 ≤ x, y ≤ 1000, at most 2 decimals everywhere`",
+      "statement_rules": {
+        "output_when_empty": "Koi move na ho to matrix identity hai aur points wahin rehte hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Har tarah ke move ki chhoti matrix likho. Uska pehla column batata hai ki point (1, 0) kahan jaata hai, doosra column ki (0, 1) kahan jaata hai.",
+        "Move 1 ki matrix A ke baad point A p hai. Move 2 ki matrix B usi par kaam karti hai: B (A p). Point ke paas kaunsi matrix khadi hai?",
+        "Identity se shuru karo aur har naya move left mein lagao. Yahan points rows hain, par M ko columns chahiye, isliye saare points ek saath guna karne se pehle kuch palatna hoga."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har point ko ek ek karke saare moves se guzaro, aur matrix ke columns padhne ke liye (1, 0) aur (0, 1) ko bhi saath bhejo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chhoti matrices ko guna karke ek banao, har naya move left mein, aur isi ek matrix ko saare points par ek saath lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Turn (3, 4) ko (-4, 3) par bhejta hai, phir stretch x ko double karta hai: (-8, 3). Matrix ke columns (1, 0) aur (0, 1) ki aakhri jagah hain: (0, 1) aur (-2, 0)."
+            },
+            {
+              "explanation": "Slant x = 2 mein y = 4 ka aadha jodta hai, to 4 milta hai. Case 2 mein koi move nahi, isliye matrix identity hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Map par ek chhota jhanda aur centre se do arrows, (1, 0) aur (0, 1) ke liye. Jhanda dheere dheere ghumta, khinchta aur tirchha hota hai. Choice se unhi teen moves ka order badalta hai, aur aakhri jagah alag hoti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek point par pehle A, phir B, phir C move hota hai. Kaunsi ek matrix sab kar deti hai?",
+        "back": "C B A. Pehla move point ke sabse paas hota hai, har agla move left mein lagta hai. Agar points rows hain to right mein palti hui matrix se guna karo."
+      }
+    }
+  }
+}

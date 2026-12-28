@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-carpet-made-of-tiles",
+  "version": 1,
+  "title": "The carpet made of tiles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "block-matrices"
+    ],
+    "patterns": [
+      "block-product",
+      "sparse-work"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is multiplying matrices block by block.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "What a matrix does",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `R`, `C`, `k` and `g`, the number of tiles that are not empty; a line with the `R` heights; a line with the `C` widths; then the rows of `X`, each with `k` numbers. Then come the `g` tiles. A plain tile is one line `i j plain c`. A full tile is a line `i j full` and then its rows. No place is named twice.",
+  "output_format": "For every case the rows of `Y`, one a line, with 4 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R, C ≤ 300`\n- `0 ≤ g ≤ 2000`\n- `the sum of all heights, the sum of all widths, and each of them times k, over all cases ≤ 60000`\n- `the numbers of all full tiles together ≤ 100000`\n- `-100 ≤ number ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "k times the rows of X, and of Y, is at most 60000 over all cases"
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tile row in which every tile is empty gives rows of zeros in Y.",
+    "floating": "All numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-tile-wins.py"
+      },
+      "expect": "WA",
+      "why": "Writes each tile's part over the piece of Y, so only the last tile of a tile row is left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-means-c-everywhere.py"
+      },
+      "expect": "WA",
+      "why": "Reads a plain tile as a table with c in every place, so every row gets the sum of the whole piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-tiles-the-same-size.py"
+      },
+      "expect": "FAIL",
+      "why": "Finds the pieces of Y with the first height only, as if all tile rows were equally high."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 3\n2 1\n2 1\n1 0\n2 1\n5 -1\n0 0 plain 3\n0 1 full\n1\n2\n1 1 full\n4\n",
+          "expected": "8.0000 -1.0000\n16.0000 1.0000\n20.0000 -4.0000\n",
+          "explanation": "The first two rows of Y get 3 times the first two rows of X, (3, 0) and (6, 3), and from the full tile 1 and 2 times (5, -1). The last row is 4 times (5, -1)."
+        },
+        {
+          "input": "1\n2 1 1 1\n1 2\n2\n4\n7\n1 0 plain -1\n",
+          "expected": "0.0000\n-4.0000\n-7.0000\n",
+          "explanation": "The first tile row has only an empty tile, so its row of Y is 0. The plain tile gives -1 times the rows 4 and 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1\n1\n5\n0 0 plain 2\n",
+          "note": "one plain tile of one number"
+        },
+        {
+          "input": "1\n1 1 1 1\n1\n1\n5\n0 0 full\n-3\n",
+          "note": "one full tile of one number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 0\n1 3\n2 1 1\n1 2\n3 4\n5 6\n7 8\n",
+          "note": "no tile at all: only zeros, with the right number of rows"
+        },
+        {
+          "input": "1\n1 2 1 2\n2\n2 1\n100\n-100\n100\n0 1 full\n100\n-100\n0 0 plain -100\n",
+          "note": "largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 1 3\n2\n2 2 2\n1\n2\n3\n4\n5\n6\n0 2 plain 1\n0 0 plain 10\n0 1 full\n1 1\n0 -1\n",
+          "note": "three tiles add into one piece of Y"
+        },
+        {
+          "input": "1\n2 2 1 2\n1 3\n3 1\n1\n2\n3\n4\n0 0 full\n1 10 100\n1 1 full\n1\n2\n3\n",
+          "note": "a full tile that is wide, and one that is tall"
+        },
+        {
+          "input": "1\n3 1 2 3\n3 1 2\n1\n2 5\n2 0 full\n1\n2\n1 0 plain 7\n0 0 full\n1\n1\n-1\n",
+          "note": "tile rows of different heights"
+        },
+        {
+          "input": "1\n1 1 1 1\n2\n2\n1\n10\n0 0 full\n1 2\n3 4\n",
+          "note": "square full tile that differs from its turned-over self"
+        },
+        {
+          "input": "1\n2 2 1 2\n2 2\n2 5\n1\n2\n9\n9\n9\n9\n9\n1 0 plain 0.5\n0 0 plain 0\n",
+          "note": "a tile column nobody reads"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          3,
+          3,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          4,
+          3,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          4,
+          3,
+          2,
+          "thin"
+        ],
+        [
+          14,
+          40,
+          2,
+          5,
+          4,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          5,
+          2,
+          4,
+          2,
+          "thin"
+        ],
+        [
+          16,
+          40,
+          3,
+          3,
+          1,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          15,
+          15,
+          18,
+          200,
+          "dense"
+        ],
+        [
+          22,
+          1,
+          10,
+          10,
+          30,
+          180,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          300,
+          300,
+          200,
+          1,
+          "big"
+        ],
+        [
+          32,
+          1,
+          300,
+          300,
+          100,
+          2,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one tile alone. Which rows of `X` does it read, and to which rows of `Y` does it give something?",
+    "The first row of a piece is the sum of the sizes before it. Heights place the pieces of `Y`, widths place the pieces of `X`. Work out both lists of starts once.",
+    "Begin with `Y` full of zeros and go over the tiles in the dictionary only. A full tile adds a small matrix product to its piece, a plain tile adds `c` times a piece of `X`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H W k)",
+      "space": "O(H W)",
+      "summary": "Write the whole table M out, zeros and all, and multiply it with X in the plain way."
+    },
+    {
+      "name": "optimal",
+      "time": "O(F k + P k)",
+      "space": "O(H k)",
+      "summary": "Go over the tiles that are there: a full one adds its small product to its piece of Y, a plain one adds c times a piece of X. F is the count of numbers in full tiles, P the rows of plain tiles, H the rows of Y."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A carpet of four by four tiles, some empty, some plain, some full. The tiles are visited one by one, and two bars compare the multiplications done so far with those of the whole table.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"plan","kind":"choice","label":{"en":"Carpet","hi-Latn":"Carpet"},"values":["bordered","mostly plain"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Tile (0, 0) is full: piece X0 gives piece Y0 a part, 100 multiplications.","hi-Latn":"Tile (0, 0) full hai: tukda X0 tukde Y0 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[100,100],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"100","tone":"good"},{"label":"Whole table","value":"100","tone":"bad"}]},{"caption":{"en":"Tile (0, 1) is full: piece X1 gives piece Y0 a part, 100 multiplications.","hi-Latn":"Tile (0, 1) full hai: tukda X1 tukde Y0 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","main",null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[200,200],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"200","tone":"good"},{"label":"Whole table","value":"200","tone":"bad"}]},{"caption":{"en":"Tile (0, 2) is full: piece X2 gives piece Y0 a part, 100 multiplications.","hi-Latn":"Tile (0, 2) full hai: tukda X2 tukde Y0 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[300,300],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"300","tone":"good"},{"label":"Whole table","value":"300","tone":"bad"}]},{"caption":{"en":"Tile (0, 3) is full: piece X3 gives piece Y0 a part, 100 multiplications.","hi-Latn":"Tile (0, 3) full hai: tukda X3 tukde Y0 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[400,400],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"400","tone":"good"},{"label":"Whole table","value":"400","tone":"bad"}]},{"caption":{"en":"Tile (1, 0) is full: piece X0 gives piece Y1 a part, 100 multiplications.","hi-Latn":"Tile (1, 0) full hai: tukda X0 tukde Y1 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[500,500],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"500","tone":"good"},{"label":"Whole table","value":"500","tone":"bad"}]},{"caption":{"en":"Tile (1, 1) is empty: piece X1 gives piece Y1 nothing, 0 multiplications.","hi-Latn":"Tile (1, 1) empty hai: tukda X1 tukde Y1 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[500,600],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"500","tone":"good"},{"label":"Whole table","value":"600","tone":"bad"}]},{"caption":{"en":"Tile (1, 2) is empty: piece X2 gives piece Y1 nothing, 0 multiplications.","hi-Latn":"Tile (1, 2) empty hai: tukda X2 tukde Y1 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[500,700],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"500","tone":"good"},{"label":"Whole table","value":"700","tone":"bad"}]},{"caption":{"en":"Tile (1, 3) is full: piece X3 gives piece Y1 a part, 100 multiplications.","hi-Latn":"Tile (1, 3) full hai: tukda X3 tukde Y1 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[600,800],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"600","tone":"good"},{"label":"Whole table","value":"800","tone":"bad"}]},{"caption":{"en":"Tile (2, 0) is full: piece X0 gives piece Y2 a part, 100 multiplications.","hi-Latn":"Tile (2, 0) full hai: tukda X0 tukde Y2 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","second"],["main",null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[700,900],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"700","tone":"good"},{"label":"Whole table","value":"900","tone":"bad"}]},{"caption":{"en":"Tile (2, 1) is empty: piece X1 gives piece Y2 nothing, 0 multiplications.","hi-Latn":"Tile (2, 1) empty hai: tukda X1 tukde Y2 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","second"],["second","main",null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[700,1000],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"700","tone":"good"},{"label":"Whole table","value":"1000","tone":"bad"}]},{"caption":{"en":"Tile (2, 2) is empty: piece X2 gives piece Y2 nothing, 0 multiplications.","hi-Latn":"Tile (2, 2) empty hai: tukda X2 tukde Y2 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","second"],["second","mute","main",null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[700,1100],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"700","tone":"good"},{"label":"Whole table","value":"1100","tone":"bad"}]},{"caption":{"en":"Tile (2, 3) is full: piece X3 gives piece Y2 a part, 100 multiplications.","hi-Latn":"Tile (2, 3) full hai: tukda X3 tukde Y2 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","second"],["second","mute","mute","main"],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[800,1200],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"800","tone":"good"},{"label":"Whole table","value":"1200","tone":"bad"}]},{"caption":{"en":"Tile (3, 0) is full: piece X0 gives piece Y3 a part, 100 multiplications.","hi-Latn":"Tile (3, 0) full hai: tukda X0 tukde Y3 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","second"],["second","mute","mute","second"],["main",null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[900,1300],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"900","tone":"good"},{"label":"Whole table","value":"1300","tone":"bad"}]},{"caption":{"en":"Tile (3, 1) is full: piece X1 gives piece Y3 a part, 100 multiplications.","hi-Latn":"Tile (3, 1) full hai: tukda X1 tukde Y3 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","second"],["second","mute","mute","second"],["second","main",null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[1000,1400],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"1000","tone":"good"},{"label":"Whole table","value":"1400","tone":"bad"}]},{"caption":{"en":"Tile (3, 2) is full: piece X2 gives piece Y3 a part, 100 multiplications.","hi-Latn":"Tile (3, 2) full hai: tukda X2 tukde Y3 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","second"],["second","mute","mute","second"],["second","second","main",null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[1100,1500],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"1100","tone":"good"},{"label":"Whole table","value":"1500","tone":"bad"}]},{"caption":{"en":"Tile (3, 3) is full: piece X3 gives piece Y3 a part, 100 multiplications.","hi-Latn":"Tile (3, 3) full hai: tukda X3 tukde Y3 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["full","full","full","full"],["full","0","0","full"],["full","0","0","full"],["full","full","full","full"]],"tones":[["second","second","second","second"],["second","mute","mute","second"],["second","mute","mute","second"],["second","second","second","main"]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[1200,1600],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"1200","tone":"good"},{"label":"Whole table","value":"1600","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Tile (0, 0) is plain: piece X0 gives piece Y0 a part, 10 multiplications.","hi-Latn":"Tile (0, 0) plain hai: tukda X0 tukde Y0 ko ek hissa deta hai, 10 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[10,100],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"10","tone":"good"},{"label":"Whole table","value":"100","tone":"bad"}]},{"caption":{"en":"Tile (0, 1) is full: piece X1 gives piece Y0 a part, 100 multiplications.","hi-Latn":"Tile (0, 1) full hai: tukda X1 tukde Y0 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","main",null,null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[110,200],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"110","tone":"good"},{"label":"Whole table","value":"200","tone":"bad"}]},{"caption":{"en":"Tile (0, 2) is empty: piece X2 gives piece Y0 nothing, 0 multiplications.","hi-Latn":"Tile (0, 2) empty hai: tukda X2 tukde Y0 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","main",null],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[110,300],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"110","tone":"good"},{"label":"Whole table","value":"300","tone":"bad"}]},{"caption":{"en":"Tile (0, 3) is empty: piece X3 gives piece Y0 nothing, 0 multiplications.","hi-Latn":"Tile (0, 3) empty hai: tukda X3 tukde Y0 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","main"],[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[110,400],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"110","tone":"good"},{"label":"Whole table","value":"400","tone":"bad"}]},{"caption":{"en":"Tile (1, 0) is empty: piece X0 gives piece Y1 nothing, 0 multiplications.","hi-Latn":"Tile (1, 0) empty hai: tukda X0 tukde Y1 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[110,500],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"110","tone":"good"},{"label":"Whole table","value":"500","tone":"bad"}]},{"caption":{"en":"Tile (1, 1) is plain: piece X1 gives piece Y1 a part, 10 multiplications.","hi-Latn":"Tile (1, 1) plain hai: tukda X1 tukde Y1 ko ek hissa deta hai, 10 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[120,600],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"120","tone":"good"},{"label":"Whole table","value":"600","tone":"bad"}]},{"caption":{"en":"Tile (1, 2) is full: piece X2 gives piece Y1 a part, 100 multiplications.","hi-Latn":"Tile (1, 2) full hai: tukda X2 tukde Y1 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[220,700],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"220","tone":"good"},{"label":"Whole table","value":"700","tone":"bad"}]},{"caption":{"en":"Tile (1, 3) is empty: piece X3 gives piece Y1 nothing, 0 multiplications.","hi-Latn":"Tile (1, 3) empty hai: tukda X3 tukde Y1 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[220,800],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"220","tone":"good"},{"label":"Whole table","value":"800","tone":"bad"}]},{"caption":{"en":"Tile (2, 0) is empty: piece X0 gives piece Y2 nothing, 0 multiplications.","hi-Latn":"Tile (2, 0) empty hai: tukda X0 tukde Y2 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","mute"],["main",null,null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[220,900],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"220","tone":"good"},{"label":"Whole table","value":"900","tone":"bad"}]},{"caption":{"en":"Tile (2, 1) is empty: piece X1 gives piece Y2 nothing, 0 multiplications.","hi-Latn":"Tile (2, 1) empty hai: tukda X1 tukde Y2 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","mute"],["mute","main",null,null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[220,1000],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"220","tone":"good"},{"label":"Whole table","value":"1000","tone":"bad"}]},{"caption":{"en":"Tile (2, 2) is plain: piece X2 gives piece Y2 a part, 10 multiplications.","hi-Latn":"Tile (2, 2) plain hai: tukda X2 tukde Y2 ko ek hissa deta hai, 10 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","mute"],["mute","mute","main",null],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[230,1100],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"230","tone":"good"},{"label":"Whole table","value":"1100","tone":"bad"}]},{"caption":{"en":"Tile (2, 3) is full: piece X3 gives piece Y2 a part, 100 multiplications.","hi-Latn":"Tile (2, 3) full hai: tukda X3 tukde Y2 ko ek hissa deta hai, 100 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","mute"],["mute","mute","second","main"],[null,null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[330,1200],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"330","tone":"good"},{"label":"Whole table","value":"1200","tone":"bad"}]},{"caption":{"en":"Tile (3, 0) is empty: piece X0 gives piece Y3 nothing, 0 multiplications.","hi-Latn":"Tile (3, 0) empty hai: tukda X0 tukde Y3 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","mute"],["mute","mute","second","second"],["main",null,null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[330,1300],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"330","tone":"good"},{"label":"Whole table","value":"1300","tone":"bad"}]},{"caption":{"en":"Tile (3, 1) is empty: piece X1 gives piece Y3 nothing, 0 multiplications.","hi-Latn":"Tile (3, 1) empty hai: tukda X1 tukde Y3 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","mute"],["mute","mute","second","second"],["mute","main",null,null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[330,1400],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"330","tone":"good"},{"label":"Whole table","value":"1400","tone":"bad"}]},{"caption":{"en":"Tile (3, 2) is empty: piece X2 gives piece Y3 nothing, 0 multiplications.","hi-Latn":"Tile (3, 2) empty hai: tukda X2 tukde Y3 ko kuch nahi deta hai, 0 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","mute"],["mute","mute","second","second"],["mute","mute","main",null]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[330,1500],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"330","tone":"good"},{"label":"Whole table","value":"1500","tone":"bad"}]},{"caption":{"en":"Tile (3, 3) is plain: piece X3 gives piece Y3 a part, 10 multiplications.","hi-Latn":"Tile (3, 3) plain hai: tukda X3 tukde Y3 ko ek hissa deta hai, 10 multiplications."},"panels":[{"type":"cells","rows":[["plain","full","0","0"],["0","plain","full","0"],["0","0","plain","full"],["0","0","0","plain"]],"tones":[["second","second","mute","mute"],["mute","second","second","mute"],["mute","mute","second","second"],["mute","mute","mute","main"]],"rowNames":["Y0","Y1","Y2","Y3"],"colNames":["X0","X1","X2","X3"],"title":{"en":"Tiles, each 10 by 10","hi-Latn":"Tiles, har ek 10 guna 10"}},{"type":"bars","names":["by tiles","whole table"],"values":[340,1600],"range":[0,1600],"tones":["good","bad"],"title":{"en":"Multiplications for one column","hi-Latn":"Ek column ke multiplications"}}],"readouts":[{"label":"By tiles","value":"340","tone":"good"},{"label":"Whole table","value":"1600","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A big matrix is cut into blocks, many of them zero or a multiple of the identity. How do you multiply it with X?",
+    "back": "Cut X by the block widths. Each block (i, j) adds block times X_j to Y_i. Skip zero blocks, use a plain scaling for c times the identity, and never build the big matrix."
+  },
+  "related": [
+    "ml-which-pair-goes-first",
+    "ml-mixer-knobs-left-or-right"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiles se bana carpet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `R`, `C`, `k` aur `g` hain, aakhri matlab un tiles ki ginti jo empty nahi; ek line par `R` heights; ek line par `C` widths; phir `X` ki rows, har ek mein `k` numbers. Phir `g` tiles aati hain. Plain tile ek line hai `i j plain c`. Full tile mein line `i j full` aur phir uski rows. Koi jagah do baar nahi aati.",
+      "output_format": "Har case ke liye `Y` ki rows, ek line mein ek, 4 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R, C ≤ 300`\n- `0 ≤ g ≤ 2000`\n- `the sum of all heights, the sum of all widths, and each of them times k, over all cases ≤ 60000`\n- `the numbers of all full tiles together ≤ 100000`\n- `-100 ≤ number ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Jis tile row ki har tile empty hai, wo Y mein zeros ki rows deti hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Ek akeli tile lo. Wo `X` ki kaunsi rows padhti hai, aur `Y` ki kin rows ko kuch deti hai?",
+        "Kisi tukde ki pehli row usse pehle ke sizes ka sum hai. Heights `Y` ke tukde rakhti hain, widths `X` ke. Starts ki dono lists ek baar nikaal lo.",
+        "`Y` ko zeros se shuru karo aur sirf dictionary ki tiles par jao. Full tile apne tukde mein ek chhota matrix product jodti hai, plain tile `X` ke ek tukde ka `c` guna jodti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora table M likho, zeros ke saath, aur use X se seedhe tareeke se multiply karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf maujood tiles par jao: full tile apna chhota product Y ke apne tukde mein jodti hai, plain tile X ke tukde ka c guna. F full tiles ke numbers ki ginti hai, P plain tiles ki rows, H Y ki rows."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Y ki pehli do rows ko X ki pehli do rows ka 3 guna milta hai, (3, 0) aur (6, 3), aur full tile se (5, -1) ka 1 aur 2 guna. Aakhri row (5, -1) ka 4 guna hai."
+            },
+            {
+              "explanation": "Pehli tile row mein sirf empty tile hai, isliye Y ki wo row 0 hai. Plain tile rows 4 aur 7 ka -1 guna deti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar guna chaar tiles ka carpet, kuch empty, kuch plain, kuch full. Tiles ek ek karke dekhi jaati hain, aur do bars ab tak ke multiplications ko poore table ke multiplications se compare karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Badi matrix blocks mein kati hai, jinmein se kai zero ya identity ka multiple hain. Use X se kaise multiply karte hain?",
+        "back": "X ko block widths se kaato. Har block (i, j), Y_i mein block guna X_j jodta hai. Zero blocks chhodo, c guna identity ke liye bas scaling karo, aur badi matrix kabhi mat banao."
+      }
+    }
+  }
+}

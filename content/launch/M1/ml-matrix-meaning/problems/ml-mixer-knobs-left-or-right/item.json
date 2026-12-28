@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-mixer-knobs-left-or-right",
+  "version": 1,
+  "title": "One row of knobs on the sound mixer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 940,
+  "tags": {
+    "topics": [
+      "numpy",
+      "matrix",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "diagonal-matrix",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of multiplying by a diagonal matrix from the left or from the right.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "What a matrix does",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `m n side`, where `side` is `L` or `R`; then come `m` lines with `n` numbers each; then one line with the knobs: `m` of them for `L`, `n` of them for `R`.",
+  "output_format": "For every case the new table: `m` lines with `n` numbers each, 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 40000`\n- `the sum of m · n over all cases ≤ 40000`\n- `-100 ≤ loudness ≤ 100, at most 2 decimals`\n- `-10 ≤ knob ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of m * n over all cases is at most 40000"
+    },
+    {
+      "name": "side",
+      "type": "char"
+    },
+    {
+      "name": "loudness",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "knob",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one speaker and one instrument.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sides-swapped.py"
+      },
+      "expect": "FAIL",
+      "why": "Turns the columns for L and the rows for R; on a table that is not square the shapes do not even fit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-length.py"
+      },
+      "expect": "WA",
+      "why": "Chooses rows or columns by the number of knobs, so on a square table it always takes the columns."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 L\n1.00 2.00 3.00\n4.00 5.00 6.00\n10.00 0.50\n",
+          "expected": "10.000000 20.000000 30.000000\n2.000000 2.500000 3.000000\n",
+          "explanation": "Side L has one knob for each row. Row 1 is multiplied by 10 and row 2 by 0.5."
+        },
+        {
+          "input": "2\n2 3 R\n1.00 2.00 3.00\n4.00 5.00 6.00\n0.00 1.00 -2.00\n2 2 L\n1.00 2.00\n3.00 4.00\n3.00 1.00\n",
+          "expected": "0.000000 2.000000 -6.000000\n0.000000 5.000000 -12.000000\n3.000000 6.000000\n3.000000 4.000000\n",
+          "explanation": "In case 1 the knobs belong to the columns: column 1 goes silent, column 2 stays, column 3 is doubled and turned negative. In case 2 only row 1 is multiplied by 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 L\n2.50\n4.00\n",
+          "note": "one cell, left"
+        },
+        {
+          "input": "1\n1 1 R\n-2.50\n4.00\n",
+          "note": "one cell, right"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 R\n100.00 -100.00 100.00\n-100.00 100.00 0.01\n10.00 -10.00 0.01\n",
+          "note": "largest values"
+        },
+        {
+          "input": "2\n2 3 L\n1.25 2.50 3.75\n4.00 5.00 6.00\n1.00 1.00\n2 3 R\n1.25 2.50 3.75\n4.00 5.00 6.00\n1.00 1.00 1.00\n",
+          "note": "all knobs at 1: the identity changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 L\n1.00 2.00\n3.00 4.00\n2.00 3.00\n2 2 R\n1.00 2.00\n3.00 4.00\n2.00 3.00\n",
+          "note": "a square table, both sides"
+        },
+        {
+          "input": "2\n1 3 L\n1.00 2.00 3.00\n2.00\n1 3 R\n1.00 2.00 3.00\n2.00 3.00 4.00\n",
+          "note": "one speaker, both sides"
+        },
+        {
+          "input": "2\n3 1 L\n1.00\n2.00\n3.00\n2.00 3.00 4.00\n3 1 R\n1.00\n2.00\n3.00\n2.00\n",
+          "note": "one instrument, both sides"
+        },
+        {
+          "input": "1\n2 2 R\n5.00 6.00\n7.00 8.00\n0.00 0.00\n",
+          "note": "all knobs at 0"
+        },
+        {
+          "input": "1\n3 3 L\n1.00 10.00 100.00\n2.00 20.00 50.00\n3.00 30.00 25.00\n-1.00 0.50 4.00\n",
+          "note": "a square table with different rows and columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          "square"
+        ],
+        [
+          14,
+          40,
+          5,
+          "ones"
+        ],
+        [
+          15,
+          40,
+          7,
+          "tall"
+        ],
+        [
+          16,
+          40,
+          7,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40000,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          25,
+          "square"
+        ],
+        [
+          32,
+          1,
+          40000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a table with 2 rows and 3 columns. How many knobs does side `L` have, and which numbers does the first knob touch?",
+    "One side is easy in NumPy: a list of `n` numbers times a table lines up with the columns by itself. What happens if you do the same with a list of `m` numbers?",
+    "For the rows, give the list the shape `(m, 1)`. Then each knob stands beside its own row and is used for the whole row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n)",
+      "space": "O(m n)",
+      "summary": "Walk over every cell and multiply it by the knob of its row or of its column."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m n)",
+      "space": "O(m n)",
+      "summary": "Multiply the table by the knobs with the right shape: a column of knobs for the rows, a plain list for the columns."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Knobs as bars above a table of speakers and instruments. Step by step each knob multiplies its whole row on side L, or its whole column on side R, and the changed cells light up.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"side","kind":"choice","label":{"en":"Side of the knobs","hi-Latn":"Knobs ki side"},"values":["L","R"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Side L: 3 knobs, one for each speaker, that is each row.","hi-Latn":"Side L: 3 knobs, har speaker yaani har row ka ek."},"panels":[{"type":"bars","names":["speaker 1","speaker 2","speaker 3"],"values":[2,0.5,-1],"range":[-1,3],"tones":["mute","mute","mute"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["4","2","6","1"],["3","5","2","8"],["6","1","4","2"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"0 of 3"}]},{"caption":{"en":"Knob 2 multiplies the row of speaker 1: now 8, 4, 12, 2.","hi-Latn":"Knob 2 ne speaker 1 ki row ko guna kiya: ab 8, 4, 12, 2."},"panels":[{"type":"bars","names":["speaker 1","speaker 2","speaker 3"],"values":[2,0.5,-1],"range":[-1,3],"tones":["main","mute","mute"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["8","4","12","2"],["3","5","2","8"],["6","1","4","2"]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"1 of 3"}]},{"caption":{"en":"Knob 0.5 multiplies the row of speaker 2: now 1.5, 2.5, 1, 4.","hi-Latn":"Knob 0.5 ne speaker 2 ki row ko guna kiya: ab 1.5, 2.5, 1, 4."},"panels":[{"type":"bars","names":["speaker 1","speaker 2","speaker 3"],"values":[2,0.5,-1],"range":[-1,3],"tones":["second","main","mute"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["8","4","12","2"],["1.5","2.5","1","4"],["6","1","4","2"]],"tones":[["mute","mute","mute","mute"],["main","main","main","main"],[null,null,null,null]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"2 of 3"}]},{"caption":{"en":"Knob -1 multiplies the row of speaker 3: now -6, -1, -4, -2.","hi-Latn":"Knob -1 ne speaker 3 ki row ko guna kiya: ab -6, -1, -4, -2."},"panels":[{"type":"bars","names":["speaker 1","speaker 2","speaker 3"],"values":[2,0.5,-1],"range":[-1,3],"tones":["second","second","main"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["8","4","12","2"],["1.5","2.5","1","4"],["-6","-1","-4","-2"]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["main","main","main","main"]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"3 of 3"}]}]},{"frames":[{"caption":{"en":"Side R: 4 knobs, one for each instrument, that is each column.","hi-Latn":"Side R: 4 knobs, har instrument yaani har column ka ek."},"panels":[{"type":"bars","names":["dhol","flute","sitar","voice"],"values":[1,3,0,0.5],"range":[-1,3],"tones":["mute","mute","mute","mute"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["4","2","6","1"],["3","5","2","8"],["6","1","4","2"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"0 of 4"}]},{"caption":{"en":"Knob 1 multiplies the column of dhol: now 4, 3, 6.","hi-Latn":"Knob 1 ne dhol ke column ko guna kiya: ab 4, 3, 6."},"panels":[{"type":"bars","names":["dhol","flute","sitar","voice"],"values":[1,3,0,0.5],"range":[-1,3],"tones":["main","mute","mute","mute"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["4","2","6","1"],["3","5","2","8"],["6","1","4","2"]],"tones":[["main",null,null,null],["main",null,null,null],["main",null,null,null]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"1 of 4"}]},{"caption":{"en":"Knob 3 multiplies the column of flute: now 6, 15, 3.","hi-Latn":"Knob 3 ne flute ke column ko guna kiya: ab 6, 15, 3."},"panels":[{"type":"bars","names":["dhol","flute","sitar","voice"],"values":[1,3,0,0.5],"range":[-1,3],"tones":["second","main","mute","mute"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["4","6","6","1"],["3","15","2","8"],["6","3","4","2"]],"tones":[["mute","main",null,null],["mute","main",null,null],["mute","main",null,null]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"2 of 4"}]},{"caption":{"en":"Knob 0 multiplies the column of sitar: now 0, 0, 0.","hi-Latn":"Knob 0 ne sitar ke column ko guna kiya: ab 0, 0, 0."},"panels":[{"type":"bars","names":["dhol","flute","sitar","voice"],"values":[1,3,0,0.5],"range":[-1,3],"tones":["second","second","main","mute"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["4","6","0","1"],["3","15","0","8"],["6","3","0","2"]],"tones":[["mute","mute","main",null],["mute","mute","main",null],["mute","mute","main",null]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"3 of 4"}]},{"caption":{"en":"Knob 0.5 multiplies the column of voice: now 0.5, 4, 1.","hi-Latn":"Knob 0.5 ne voice ke column ko guna kiya: ab 0.5, 4, 1."},"panels":[{"type":"bars","names":["dhol","flute","sitar","voice"],"values":[1,3,0,0.5],"range":[-1,3],"tones":["second","second","second","main"],"title":{"en":"Knobs","hi-Latn":"Knobs"}},{"type":"cells","rows":[["4","6","0","0.5"],["3","15","0","4"],["6","3","0","1"]],"tones":[["mute","mute","mute","main"],["mute","mute","mute","main"],["mute","mute","mute","main"]],"rowNames":["speaker 1","speaker 2","speaker 3"],"colNames":["dhol","flute","sitar","voice"],"title":{"en":"Loudness","hi-Latn":"Loudness"}}],"readouts":[{"label":"Knobs used","value":"4 of 4"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does multiplying by a diagonal matrix do from the left, and from the right?",
+    "back": "From the left it multiplies each row by its number, from the right each column. The matrix itself is never needed: a list of numbers with the right shape is enough."
+  },
+  "related": [
+    "ml-ink-mix-by-columns",
+    "ml-order-book-turned-over"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sound mixer par knobs ki ek line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m n side` wali line se shuru hota hai, jahan `side` `L` ya `R` hai; phir `m` lines hain jinmein `n` numbers hain; phir ek line mein knobs: `L` par `m` knobs, `R` par `n` knobs.",
+      "output_format": "Har case ke liye nayi table: `m` lines, har ek mein `n` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega, absolute ya relative.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 40000`\n- `the sum of m · n over all cases ≤ 40000`\n- `-100 ≤ loudness ≤ 100, at most 2 decimals`\n- `-10 ≤ knob ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek speaker aur ek instrument hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "2 rows aur 3 columns ki table lo. Side `L` par kitne knobs hain, aur pehla knob kaunse numbers ko chhoota hai?",
+        "Ek side NumPy mein aasaan hai: `n` numbers ki list ko table se guna karo to wo apne aap columns ke saath lag jaati hai. `m` numbers ki list ke saath yahi karo to kya hoga?",
+        "Rows ke liye list ko shape `(m, 1)` do. Tab har knob apni row ke bagal mein khada hota hai aur poori row par lagta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell par jao aur use uski row ya uske column ke knob se guna karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ko sahi shape wale knobs se guna karo: rows ke liye knobs ka column, columns ke liye seedhi list."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Side L par har row ka ek knob hai. Row 1 ko 10 se aur row 2 ko 0.5 se guna kiya."
+            },
+            {
+              "explanation": "Case 1 mein knobs columns ke hain: column 1 chup ho gaya, column 2 waisa hi raha, column 3 double hokar negative hua. Case 2 mein sirf row 1 ko 3 se guna kiya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Knobs bars ki tarah speakers aur instruments ki table ke upar hain. Ek ek karke har knob side L par apni poori row ko, ya side R par apne poore column ko guna karta hai, aur badle hue cells chamakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Diagonal matrix se left se guna karne par kya hota hai, aur right se?",
+        "back": "Left se har row apne number se guna hoti hai, right se har column. Matrix ko banane ki zaroorat nahi: sahi shape wali numbers ki list kaafi hai."
+      }
+    }
+  }
+}

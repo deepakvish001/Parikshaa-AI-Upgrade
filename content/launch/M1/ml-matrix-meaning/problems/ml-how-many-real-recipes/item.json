@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-many-real-recipes",
+  "version": 1,
+  "title": "How many recipes are really new?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "rank"
+    ],
+    "patterns": [
+      "elimination",
+      "relative-tolerance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the rank of a matrix found by elimination.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "What a matrix does",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `m` and `n` on one line and then `m` lines of `n` numbers. A number may be written like `3e-7`.",
+  "output_format": "For every case one line: the count of new recipes and then their row numbers, with spaces between them.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 500`\n- `the sum of m * n over all cases ≤ 200000`\n- `every number is 0 or has an absolute value from 1e-12 to 1e12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum of m * n is at most 200000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "amount",
+      "type": "float",
+      "min": -1000000000000,
+      "max": 1000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no recipe is new, print only 0.",
+    "ties": "Of two recipes that say the same, the upper one is new.",
+    "floating": "A leftover counts as nothing at 1e-9 times the largest number of the recipe as written, or less."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-line-for-all-units.py"
+      },
+      "expect": "WA",
+      "why": "Compares the leftover with a fixed 1e-9, so a real recipe written in a tiny unit is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-exact-zero-is-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Asks for a leftover of exactly 0, so rounding dust turns old recipes into new ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-powders-in-their-order.py"
+      },
+      "expect": "WA",
+      "why": "Always uses the next powder in the order of the columns as the pivot and gives up on a row whose number there is 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3\n1 2 0\n2 4 0\n0 1 1\n1 3 1\n",
+          "expected": "2 1 3\n",
+          "explanation": "Row 2 is twice row 1. Row 3 has a powder that rows 1 and 2 never use, so it is new. Row 4 is row 1 plus row 3."
+        },
+        {
+          "input": "2\n4 2\n0 0\n0.3 0.1\n0.0000003 0.0000001\n0 5\n2 2\n1e-10 0\n0 2e-10\n",
+          "expected": "2 2 4\n2 1 2\n",
+          "explanation": "In case 1 the zero row is not new and row 3 is row 2 in another unit. In case 2 the numbers are tiny, but neither recipe can be made from the other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n-4\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n1 1\n0\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2\n1 1\n1 -1\n3 7\n0 1\n1 0\n",
+          "note": "more recipes than powders: at most n are new"
+        },
+        {
+          "input": "1\n3 2\n1e12 -1e12\n1e-12 1e-12\n1e-12 -1e-12\n",
+          "note": "largest and smallest numbers in one notebook"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0 0 5\n0 2 1\n3 1 1\n",
+          "note": "the first powder is missing in the first recipes"
+        },
+        {
+          "input": "1\n4 3\n0.1 0.2 0.3\n0.1 0.2 0.3\n0.1 0.2 0.3\n0.1 0.2 0.3\n",
+          "note": "all recipes the same"
+        },
+        {
+          "input": "1\n4 4\n1 2 3 4\n2 3 4 5\n3 5 7 9\n1 1 1 1\n",
+          "note": "no two rows are multiples of each other, but the third is a mix"
+        },
+        {
+          "input": "1\n4 3\n0.1 0.7 0.3\n0.3 0.1 0.9\n0.4 0.8 1.2\n0.7 0.9 2.1\n",
+          "note": "rounding dust: tenths and thirds of whole recipes"
+        },
+        {
+          "input": "1\n3 2\n1000 2000\n1000 2000.01\n5 7\n",
+          "note": "a small but real difference"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          7,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          4,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          6,
+          5,
+          3,
+          "near"
+        ],
+        [
+          15,
+          40,
+          6,
+          6,
+          6,
+          "plain"
+        ],
+        [
+          16,
+          40,
+          10,
+          6,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          500,
+          400,
+          300,
+          "full"
+        ],
+        [
+          22,
+          5,
+          200,
+          200,
+          150,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          400,
+          400,
+          400,
+          "units"
+        ],
+        [
+          32,
+          1,
+          500,
+          300,
+          250,
+          "units"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the first recipe that is not all zeros. How much of it must you take out of a lower recipe so that one chosen powder is gone there?",
+    "When that powder is gone from every lower row, the first recipe can not help any more. Go on with the next row: what is left of it decides whether it is new, and if so it does the same job for the rows below.",
+    "Use as the chosen powder the one with the largest absolute leftover in the row: never a tiny or zero one. Keep each row's largest number from the start, to measure the leftover against."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m r n)",
+      "space": "O(r n)",
+      "summary": "Work with exact fractions: for each recipe take out the new recipes kept so far, one after the other, and see whether anything is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m r n)",
+      "space": "O(m n)",
+      "summary": "Go down the rows; a row with a leftover above the line is new, and one array step takes it out of all rows below, with its largest leftover as the pivot. r is the count of new recipes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Recipes of two powders drawn as arrows on a plane. Each new arrow is compared with those before it; what they can not explain is drawn as a leftover arrow. The slider moves the tip of the third recipe.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"height","kind":"slider","label":{"en":"Powder B in recipe 3","hi-Latn":"Recipe 3 mein powder B"},"values":["0","0.5","1","1.5","2","3","4"],"start":5}],"marks":[{"type":"arrows","pairs":[[0,0,4,2]],"tone":"main"},{"type":"dots","points":[[4,2]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,2,1]],"tone":"main"},{"type":"line","points":[[-0.5,-0.25],[5,2.5]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,4,2]],"tone":"second"},{"type":"dots","points":[[2,1]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,3,0]],"tone":"main"},{"type":"arrows","pairs":[[0,0,4,2],[0,0,2,1]],"tone":"second"},{"type":"arrows","pairs":[[0,0,3,1.5]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[3,1.5,3,0]],"tone":"good"},{"type":"dots","points":[[3,0]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,1,4]],"tone":"main"},{"type":"rects","boxes":[[-0.5,-0.5,5,5]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,4,2],[0,0,2,1],[0,0,3,0]],"tone":"second"},{"type":"dots","points":[[1,4]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,3,0.5]],"tone":"main"},{"type":"arrows","pairs":[[3,1.5,3,0.5]],"tone":"good"},{"type":"dots","points":[[3,0.5]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,4,2],[0,0,2,1],[0,0,3,0.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,3,1]],"tone":"main"},{"type":"arrows","pairs":[[3,1.5,3,1]],"tone":"good"},{"type":"dots","points":[[3,1]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,4,2],[0,0,2,1],[0,0,3,1]],"tone":"second"},{"type":"arrows","pairs":[[0,0,3,1.5]],"tone":"main"},{"type":"dots","points":[[3,1.5]],"tone":"bad","shape":"cross","big":true},{"type":"arrows","pairs":[[0,0,4,2],[0,0,2,1],[0,0,3,1.5]],"tone":"second"},{"type":"arrows","pairs":[[0,0,1,0.5]],"tone":"third","dashed":true},{"type":"arrows","pairs":[[1,0.5,1,4]],"tone":"good"},{"type":"dots","points":[[1,4]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,3,2]],"tone":"main"},{"type":"arrows","pairs":[[3,1.5,3,2]],"tone":"good"},{"type":"dots","points":[[3,2]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,4,2],[0,0,2,1],[0,0,3,2]],"tone":"second"},{"type":"arrows","pairs":[[0,0,3,3]],"tone":"main"},{"type":"arrows","pairs":[[3,1.5,3,3]],"tone":"good"},{"type":"dots","points":[[3,3]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,4,2],[0,0,2,1],[0,0,3,3]],"tone":"second"},{"type":"arrows","pairs":[[0,0,3,4]],"tone":"main"},{"type":"arrows","pairs":[[3,1.5,3,4]],"tone":"good"},{"type":"dots","points":[[3,4]],"tone":"good","big":true},{"type":"arrows","pairs":[[0,0,4,2],[0,0,2,1],[0,0,3,4]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Recipe 1 arrives: 4 of powder A, 2 of powder B.","hi-Latn":"Recipe 1 aayi: powder A 4, powder B 2."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"0","tone":"good"}]},{"caption":{"en":"Nothing stands above it, so recipe 1 is new. Alone it reaches one line.","hi-Latn":"Iske upar kuch nahi, isliye recipe 1 nayi hai. Akeli wo ek line tak pahunchti hai."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0,1],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"4","tone":"good"}]},{"caption":{"en":"Recipe 2 arrives: 2 of powder A, 1 of powder B.","hi-Latn":"Recipe 2 aayi: powder A 2, powder B 1."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.5 of recipe 1 gives exactly this. Nothing is left: recipe 2 is not new.","hi-Latn":"Recipe 1 ka 0.5 guna theek yahi hai. Kuch nahi bacha: recipe 2 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2,5],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]},{"caption":{"en":"Recipe 3 arrives: 3 of powder A, 0 of powder B.","hi-Latn":"Recipe 3 aayi: powder A 3, powder B 0."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,6],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.75 of recipe 1 explains (3, 1.5). -1.5 of powder B is left, so recipe 3 is new. Two new ones reach everything.","hi-Latn":"Recipe 1 ka 0.75 guna (3, 1.5) samjhata hai. Powder B ka -1.5 bacha, isliye recipe 3 nayi hai. Do nayi sab tak pahunchti hain."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,6,8,9,10],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"1.5","tone":"good"}]},{"caption":{"en":"Recipe 4 arrives: 1 of powder A, 4 of powder B.","hi-Latn":"Recipe 4 aayi: powder A 1, powder B 4."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,13,11],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"}]},{"caption":{"en":"0.25 of recipe 1 and -2.33333 of what was new in recipe 3 give it. Nothing is left: recipe 4 is not new.","hi-Latn":"Recipe 1 ka 0.25 aur recipe 3 ke naye hisse ka -2.33333 guna ise bana dete hain. Kuch nahi bacha: recipe 4 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,13,11,14],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Recipe 1 arrives: 4 of powder A, 2 of powder B.","hi-Latn":"Recipe 1 aayi: powder A 4, powder B 2."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"0","tone":"good"}]},{"caption":{"en":"Nothing stands above it, so recipe 1 is new. Alone it reaches one line.","hi-Latn":"Iske upar kuch nahi, isliye recipe 1 nayi hai. Akeli wo ek line tak pahunchti hai."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0,1],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"4","tone":"good"}]},{"caption":{"en":"Recipe 2 arrives: 2 of powder A, 1 of powder B.","hi-Latn":"Recipe 2 aayi: powder A 2, powder B 1."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.5 of recipe 1 gives exactly this. Nothing is left: recipe 2 is not new.","hi-Latn":"Recipe 1 ka 0.5 guna theek yahi hai. Kuch nahi bacha: recipe 2 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2,5],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]},{"caption":{"en":"Recipe 3 arrives: 3 of powder A, 0.5 of powder B.","hi-Latn":"Recipe 3 aayi: powder A 3, powder B 0.5."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,15],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.75 of recipe 1 explains (3, 1.5). -1 of powder B is left, so recipe 3 is new. Two new ones reach everything.","hi-Latn":"Recipe 1 ka 0.75 guna (3, 1.5) samjhata hai. Powder B ka -1 bacha, isliye recipe 3 nayi hai. Do nayi sab tak pahunchti hain."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,15,8,16,17],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"1","tone":"good"}]},{"caption":{"en":"Recipe 4 arrives: 1 of powder A, 4 of powder B.","hi-Latn":"Recipe 4 aayi: powder A 1, powder B 4."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,18,11],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"}]},{"caption":{"en":"0.25 of recipe 1 and -3.5 of what was new in recipe 3 give it. Nothing is left: recipe 4 is not new.","hi-Latn":"Recipe 1 ka 0.25 aur recipe 3 ke naye hisse ka -3.5 guna ise bana dete hain. Kuch nahi bacha: recipe 4 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,18,11,14],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Recipe 1 arrives: 4 of powder A, 2 of powder B.","hi-Latn":"Recipe 1 aayi: powder A 4, powder B 2."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"0","tone":"good"}]},{"caption":{"en":"Nothing stands above it, so recipe 1 is new. Alone it reaches one line.","hi-Latn":"Iske upar kuch nahi, isliye recipe 1 nayi hai. Akeli wo ek line tak pahunchti hai."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0,1],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"4","tone":"good"}]},{"caption":{"en":"Recipe 2 arrives: 2 of powder A, 1 of powder B.","hi-Latn":"Recipe 2 aayi: powder A 2, powder B 1."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.5 of recipe 1 gives exactly this. Nothing is left: recipe 2 is not new.","hi-Latn":"Recipe 1 ka 0.5 guna theek yahi hai. Kuch nahi bacha: recipe 2 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2,5],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]},{"caption":{"en":"Recipe 3 arrives: 3 of powder A, 1 of powder B.","hi-Latn":"Recipe 3 aayi: powder A 3, powder B 1."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,19],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.75 of recipe 1 explains (3, 1.5). -0.5 of powder B is left, so recipe 3 is new. Two new ones reach everything.","hi-Latn":"Recipe 1 ka 0.75 guna (3, 1.5) samjhata hai. Powder B ka -0.5 bacha, isliye recipe 3 nayi hai. Do nayi sab tak pahunchti hain."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,19,8,20,21],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"0.5","tone":"good"}]},{"caption":{"en":"Recipe 4 arrives: 1 of powder A, 4 of powder B.","hi-Latn":"Recipe 4 aayi: powder A 1, powder B 4."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,22,11],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"}]},{"caption":{"en":"0.25 of recipe 1 and -7 of what was new in recipe 3 give it. Nothing is left: recipe 4 is not new.","hi-Latn":"Recipe 1 ka 0.25 aur recipe 3 ke naye hisse ka -7 guna ise bana dete hain. Kuch nahi bacha: recipe 4 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,22,11,14],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Recipe 1 arrives: 4 of powder A, 2 of powder B.","hi-Latn":"Recipe 1 aayi: powder A 4, powder B 2."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"0","tone":"good"}]},{"caption":{"en":"Nothing stands above it, so recipe 1 is new. Alone it reaches one line.","hi-Latn":"Iske upar kuch nahi, isliye recipe 1 nayi hai. Akeli wo ek line tak pahunchti hai."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0,1],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"4","tone":"good"}]},{"caption":{"en":"Recipe 2 arrives: 2 of powder A, 1 of powder B.","hi-Latn":"Recipe 2 aayi: powder A 2, powder B 1."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.5 of recipe 1 gives exactly this. Nothing is left: recipe 2 is not new.","hi-Latn":"Recipe 1 ka 0.5 guna theek yahi hai. Kuch nahi bacha: recipe 2 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2,5],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]},{"caption":{"en":"Recipe 3 arrives: 3 of powder A, 1.5 of powder B.","hi-Latn":"Recipe 3 aayi: powder A 3, powder B 1.5."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,23],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.75 of recipe 1 gives exactly this. Nothing is left: recipe 3 is not new.","hi-Latn":"Recipe 1 ka 0.75 guna theek yahi hai. Kuch nahi bacha: recipe 3 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,23,24],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]},{"caption":{"en":"Recipe 4 arrives: 1 of powder A, 4 of powder B.","hi-Latn":"Recipe 4 aayi: powder A 1, powder B 4."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,25,11],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.25 of recipe 1 explains (1, 0.5). 3.5 of powder B is left, so recipe 4 is new. Two new ones reach everything.","hi-Latn":"Recipe 1 ka 0.25 guna (1, 0.5) samjhata hai. Powder B ka 3.5 bacha, isliye recipe 4 nayi hai. Do nayi sab tak pahunchti hain."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,25,11,26,27,28],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"3.5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Recipe 1 arrives: 4 of powder A, 2 of powder B.","hi-Latn":"Recipe 1 aayi: powder A 4, powder B 2."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"0","tone":"good"}]},{"caption":{"en":"Nothing stands above it, so recipe 1 is new. Alone it reaches one line.","hi-Latn":"Iske upar kuch nahi, isliye recipe 1 nayi hai. Akeli wo ek line tak pahunchti hai."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0,1],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"4","tone":"good"}]},{"caption":{"en":"Recipe 2 arrives: 2 of powder A, 1 of powder B.","hi-Latn":"Recipe 2 aayi: powder A 2, powder B 1."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.5 of recipe 1 gives exactly this. Nothing is left: recipe 2 is not new.","hi-Latn":"Recipe 1 ka 0.5 guna theek yahi hai. Kuch nahi bacha: recipe 2 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2,5],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]},{"caption":{"en":"Recipe 3 arrives: 3 of powder A, 2 of powder B.","hi-Latn":"Recipe 3 aayi: powder A 3, powder B 2."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,29],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.75 of recipe 1 explains (3, 1.5). 0.5 of powder B is left, so recipe 3 is new. Two new ones reach everything.","hi-Latn":"Recipe 1 ka 0.75 guna (3, 1.5) samjhata hai. Powder B ka 0.5 bacha, isliye recipe 3 nayi hai. Do nayi sab tak pahunchti hain."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,29,8,30,31],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"0.5","tone":"good"}]},{"caption":{"en":"Recipe 4 arrives: 1 of powder A, 4 of powder B.","hi-Latn":"Recipe 4 aayi: powder A 1, powder B 4."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,32,11],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"}]},{"caption":{"en":"0.25 of recipe 1 and 7 of what was new in recipe 3 give it. Nothing is left: recipe 4 is not new.","hi-Latn":"Recipe 1 ka 0.25 aur recipe 3 ke naye hisse ka 7 guna ise bana dete hain. Kuch nahi bacha: recipe 4 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,32,11,14],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Recipe 1 arrives: 4 of powder A, 2 of powder B.","hi-Latn":"Recipe 1 aayi: powder A 4, powder B 2."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"0","tone":"good"}]},{"caption":{"en":"Nothing stands above it, so recipe 1 is new. Alone it reaches one line.","hi-Latn":"Iske upar kuch nahi, isliye recipe 1 nayi hai. Akeli wo ek line tak pahunchti hai."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0,1],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"4","tone":"good"}]},{"caption":{"en":"Recipe 2 arrives: 2 of powder A, 1 of powder B.","hi-Latn":"Recipe 2 aayi: powder A 2, powder B 1."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.5 of recipe 1 gives exactly this. Nothing is left: recipe 2 is not new.","hi-Latn":"Recipe 1 ka 0.5 guna theek yahi hai. Kuch nahi bacha: recipe 2 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2,5],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]},{"caption":{"en":"Recipe 3 arrives: 3 of powder A, 3 of powder B.","hi-Latn":"Recipe 3 aayi: powder A 3, powder B 3."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,33],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.75 of recipe 1 explains (3, 1.5). 1.5 of powder B is left, so recipe 3 is new. Two new ones reach everything.","hi-Latn":"Recipe 1 ka 0.75 guna (3, 1.5) samjhata hai. Powder B ka 1.5 bacha, isliye recipe 3 nayi hai. Do nayi sab tak pahunchti hain."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,33,8,34,35],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"1.5","tone":"good"}]},{"caption":{"en":"Recipe 4 arrives: 1 of powder A, 4 of powder B.","hi-Latn":"Recipe 4 aayi: powder A 1, powder B 4."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,36,11],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"}]},{"caption":{"en":"0.25 of recipe 1 and 2.33333 of what was new in recipe 3 give it. Nothing is left: recipe 4 is not new.","hi-Latn":"Recipe 1 ka 0.25 aur recipe 3 ke naye hisse ka 2.33333 guna ise bana dete hain. Kuch nahi bacha: recipe 4 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,36,11,14],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Recipe 1 arrives: 4 of powder A, 2 of powder B.","hi-Latn":"Recipe 1 aayi: powder A 4, powder B 2."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"0","tone":"good"}]},{"caption":{"en":"Nothing stands above it, so recipe 1 is new. Alone it reaches one line.","hi-Latn":"Iske upar kuch nahi, isliye recipe 1 nayi hai. Akeli wo ek line tak pahunchti hai."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[0,1],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"4","tone":"good"}]},{"caption":{"en":"Recipe 2 arrives: 2 of powder A, 1 of powder B.","hi-Latn":"Recipe 2 aayi: powder A 2, powder B 1."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.5 of recipe 1 gives exactly this. Nothing is left: recipe 2 is not new.","hi-Latn":"Recipe 1 ka 0.5 guna theek yahi hai. Kuch nahi bacha: recipe 2 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,4,2,5],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]},{"caption":{"en":"Recipe 3 arrives: 3 of powder A, 4 of powder B.","hi-Latn":"Recipe 3 aayi: powder A 3, powder B 4."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,37],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"1","tone":"good"}]},{"caption":{"en":"0.75 of recipe 1 explains (3, 1.5). 2.5 of powder B is left, so recipe 3 is new. Two new ones reach everything.","hi-Latn":"Recipe 1 ka 0.75 guna (3, 1.5) samjhata hai. Powder B ka 2.5 bacha, isliye recipe 3 nayi hai. Do nayi sab tak pahunchti hain."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[3,7,37,8,38,39],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"2.5","tone":"good"}]},{"caption":{"en":"Recipe 4 arrives: 1 of powder A, 4 of powder B.","hi-Latn":"Recipe 4 aayi: powder A 1, powder B 4."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,40,11],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"}]},{"caption":{"en":"0.25 of recipe 1 and 1.4 of what was new in recipe 3 give it. Nothing is left: recipe 4 is not new.","hi-Latn":"Recipe 1 ka 0.25 aur recipe 3 ke naye hisse ka 1.4 guna ise bana dete hain. Kuch nahi bacha: recipe 4 nayi nahi."},"panels":[{"type":"plot","x":[-0.5,5],"y":[-0.5,5],"marks":[12,40,11,14],"xLabel":"powder A","yLabel":"powder B","equal":true}],"readouts":[{"label":"New so far","value":"2","tone":"good"},{"label":"Largest leftover","value":"0","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the rank of a matrix, and how do you find it with a computer?",
+    "back": "The number of rows that are not a mix of the rows above. Take each new row out of all rows below, with its largest leftover as the pivot. A row whose leftover is tiny next to the row's own first size is a mix."
+  },
+  "related": [
+    "ml-ink-mix-by-columns",
+    "ml-carpet-made-of-tiles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitni recipes sach mein nayi hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `m` aur `n` hain aur phir `m` lines, har ek mein `n` numbers. Number `3e-7` ki tarah bhi likha ho sakta hai.",
+      "output_format": "Har case ke liye ek line: nayi recipes ki ginti aur phir unke row numbers, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 500`\n- `the sum of m * n over all cases ≤ 200000`\n- `every number is 0 or has an absolute value from 1e-12 to 1e12`",
+      "statement_rules": {
+        "output_when_empty": "Koi recipe nayi na ho to sirf 0 print karo.",
+        "ties": "Do recipes ek hi baat kahein to upar wali nayi hai.",
+        "floating": "Leftover recipe ke likhe hue sabse bade number ka 1e-9 guna ya usse kam ho to kuch nahi maana jaata."
+      },
+      "hints": [
+        "Pehli recipe lo jo poori zero nahi. Neeche ki recipe mein se use kitna nikaalna hoga ki wahan ek chuna hua powder khatam ho jaaye?",
+        "Jab wo powder neeche ki har row se chala jaaye, to pehli recipe aur madad nahi kar sakti. Agli row par jao: uska jo bacha hai wahi batata hai ki wo nayi hai ya nahi, aur nayi ho to wo neeche ki rows ke liye yahi kaam karti hai.",
+        "Chuna hua powder wo rakho jiska row mein absolute leftover sabse bada ho: chhota ya zero wala kabhi nahi. Har row ka shuru ka sabse bada number yaad rakho, leftover ko usi se naapna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Exact fractions se kaam karo: har recipe mein se ab tak rakhi nayi recipes ek ek karke nikaalo aur dekho ki kuch bacha ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows par neeche jao; jis row ka leftover line se upar ho wo nayi hai, aur ek array step use neeche ki sab rows se nikaal deta hai, uske sabse bade leftover ko pivot lekar. r nayi recipes ki ginti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 2 row 1 ka do guna hai. Row 3 mein ek powder hai jo rows 1 aur 2 mein nahi, isliye wo nayi hai. Row 4 row 1 plus row 3 hai."
+            },
+            {
+              "explanation": "Case 1 mein zero row nayi nahi hai aur row 3 wahi row 2 hai, doosri unit mein. Case 2 mein numbers bahut chhote hain, par koi recipe doosri se nahi ban sakti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do powders ki recipes plane par arrows ki tarah. Har naya arrow pehle walon se compare hota hai; jo wo nahi samjha paate wo leftover arrow hai. Slider teesri recipe ki nok ko hilata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Matrix ka rank kya hai, aur computer se use kaise nikaalte hain?",
+        "back": "Un rows ki ginti jo upar ki rows ka mix nahi hain. Har nayi row ko neeche ki sab rows se nikaalo, uske sabse bade leftover ko pivot lekar. Jis row ka leftover uske shuru ke size ke saamne bahut chhota ho, wo mix hai."
+      }
+    }
+  }
+}

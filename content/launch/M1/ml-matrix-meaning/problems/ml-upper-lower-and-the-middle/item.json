@@ -1,0 +1,397 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-upper-lower-and-the-middle",
+  "version": 1,
+  "title": "What shape is this peg board?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra",
+      "triangular-matrices"
+    ],
+    "patterns": [
+      "matrix-shape-check",
+      "diagonal-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is naming diagonal and triangular matrices.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m1",
+      "module": "What a matrix does",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has `n` on one line and then `n` lines of `n` numbers.",
+  "output_format": "For every case one line: the name and the size with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `the sum of n * n over all cases ≤ 80000`\n- `-1000 ≤ height ≤ 1000`\n- `every height is at most 1e-12 away from 0 or 1, or at least 1e-4 away from both`\n- `|size| ≤ 1e15`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of n * n is at most 80000"
+    },
+    {
+      "name": "height",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A board always has at least one hole.",
+    "ties": "The first name of the list that fits.",
+    "floating": "Zero and one are met within 1e-9; the size is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wants-exact-zeros.py"
+      },
+      "expect": "WA",
+      "why": "Compares with 0 and 1 exactly, so a peg measured as 0.0000000000001 spoils the shape."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ones-in-the-middle-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls a board identity as soon as the middle holds only ones, without looking at the corners."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-size-from-the-middle-anyway.py"
+      },
+      "expect": "WA",
+      "why": "Gives the product of the middle for a board with no shape, where it means nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3\n2 5 1\n0 -3 4\n0 0 0.5\n2\n1 0.0000000000001\n0 1\n2\n1 2\n3 4\n",
+          "expected": "upper -3.000000\nidentity 1.000000\nnone 0.000000\n",
+          "explanation": "In case 1 only the corner above holds numbers, and 2 · (-3) · 0.5 = -3. In case 2 the tiny number counts as 0. In case 3 both corners hold numbers."
+        },
+        {
+          "input": "2\n2\n4 0\n0 -2\n3\n1 0 0\n6 1 0\n0 2 1\n",
+          "expected": "diagonal -8.000000\nlower 1.000000\n",
+          "explanation": "Case 1 has empty corners but its middle is not all ones. Case 2 has ones in the middle, yet 6 and 2 stand below it, so it is lower and not identity."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5\n",
+          "note": "one hole, not 1"
+        },
+        {
+          "input": "1\n1\n1\n",
+          "note": "one hole, exactly 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000 -1000 1000 0\n0 -1000 1000 1000\n0 0 1000 -1000\n0 0 0 1000\n",
+          "note": "largest heights"
+        },
+        {
+          "input": "2\n1\n0\n3\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "one hole that is 0, and a board of zeros"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4\n1 0 0 0.0001\n0 1 0 0\n0 0 1 0\n0 0 0 1\n4\n1 0 0 0\n0 1 0 0\n0 0 1 0\n-0.0001 0 0 1\n",
+          "note": "only the far corners hold a number"
+        },
+        {
+          "input": "2\n3\n2 0 0\n-5 3 0\n-1 -2 4\n3\n2 -7 -1\n0 3 -4\n0 0 4\n",
+          "note": "negative numbers in a corner, the largest value there is 0"
+        },
+        {
+          "input": "2\n2\n0.9999999999999 -0.0000000000001\n0.0000000000001 1.0000000000001\n2\n3 -0.0000000000001\n2 1\n",
+          "note": "measured ones and zeros"
+        },
+        {
+          "input": "1\n3\n2 1 1\n0 0 6\n0 0 5\n",
+          "note": "a zero in the middle of a triangle"
+        },
+        {
+          "input": "1\n3\n1 2 3\n2 1 4\n3 4 1\n",
+          "note": "equal to its own turned-over table, but no shape"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          28,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          35,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          3,
+          "noise"
+        ],
+        [
+          14,
+          30,
+          7,
+          "noise"
+        ],
+        [
+          15,
+          40,
+          5,
+          "corner"
+        ],
+        [
+          16,
+          40,
+          2,
+          "corner"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          7,
+          100,
+          "full"
+        ],
+        [
+          22,
+          2,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          30,
+          "noise"
+        ],
+        [
+          32,
+          50,
+          30,
+          "corner"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cut the board into three parts: the middle, the corner below it and the corner above it. What does each name say about each part?",
+    "Two yes or no questions decide almost everything: is the corner below empty, is the corner above empty? NumPy can hand you either corner alone, with the rest set to 0.",
+    "\"Empty\" means the largest absolute value of the corner is at most 1e-9. When both corners are empty, look whether every middle number is close to 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Walk over every hole with two loops and note what kind of place breaks a rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Take the corner below and the corner above as arrays, ask for the largest absolute value of each, and let the two answers and the middle pick the name."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A board of four rows and four columns. The corner below the middle is checked first, then the corner above, then the middle numbers are multiplied one by one until the board gets its name.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"board","kind":"choice","label":{"en":"Board","hi-Latn":"Board"},"values":["stairs up","stairs down","only the middle","one stray peg"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"A new board. The middle runs from the top left to the bottom right.","hi-Latn":"Naya board. Middle upar baayein se neeche daayein tak jaata hai."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[0,0,0,2]],"tones":[["main","mute","mute","mute"],["mute","main","mute","mute"],["mute","mute","main","mute"],["mute","mute","mute","main"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}]},{"caption":{"en":"Corner below the middle: the largest number is 0, so it is empty.","hi-Latn":"Middle ke neeche ka kona: sabse bada number 0, isliye wo khaali hai."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[0,0,0,2]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","second","mute","mute"],["second","second","second","mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Below","value":"0","tone":"good"}]},{"caption":{"en":"Corner above the middle: the largest number is 5, so it is not empty.","hi-Latn":"Middle ke upar ka kona: sabse bada number 5, isliye wo khaali nahi."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[0,0,0,2]],"tones":[["mute","bad","bad","bad"],["mute","mute","bad","bad"],["mute","mute","mute","bad"],["mute","mute","mute","mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Below","value":"0","tone":"good"},{"label":"Above","value":"5","tone":"bad"}]},{"caption":{"en":"Middle number 1: 1 times 2 is 2.","hi-Latn":"Middle number 1: 1 guna 2 hai 2."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[0,0,0,2]],"tones":[["main","mute","mute","mute"],["mute",null,"mute","mute"],["mute","mute",null,"mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"2","tone":"main"}]},{"caption":{"en":"Middle number 2: 2 times 3 is 6.","hi-Latn":"Middle number 2: 2 guna 3 hai 6."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[0,0,0,2]],"tones":[["good","mute","mute","mute"],["mute","main","mute","mute"],["mute","mute",null,"mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"6","tone":"main"}]},{"caption":{"en":"Middle number 3: 6 times 1 is 6.","hi-Latn":"Middle number 3: 6 guna 1 hai 6."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[0,0,0,2]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","main","mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"6","tone":"main"}]},{"caption":{"en":"Middle number 4: 6 times 2 is 12.","hi-Latn":"Middle number 4: 6 guna 2 hai 12."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[0,0,0,2]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","main"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"12","tone":"main"}]},{"caption":{"en":"The name is upper and the size is 12.","hi-Latn":"Naam upper hai aur size 12."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[0,0,0,2]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","good"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Name","value":"upper","tone":"good"},{"label":"Size","value":"12","tone":"good"}]}]},{"frames":[{"caption":{"en":"A new board. The middle runs from the top left to the bottom right.","hi-Latn":"Naya board. Middle upar baayein se neeche daayein tak jaata hai."},"panels":[{"type":"cells","rows":[[3,0,0,0],[2,-1,0,0],[4,1,2,0],[1,5,3,2]],"tones":[["main","mute","mute","mute"],["mute","main","mute","mute"],["mute","mute","main","mute"],["mute","mute","mute","main"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}]},{"caption":{"en":"Corner below the middle: the largest number is 5, so it is not empty.","hi-Latn":"Middle ke neeche ka kona: sabse bada number 5, isliye wo khaali nahi."},"panels":[{"type":"cells","rows":[[3,0,0,0],[2,-1,0,0],[4,1,2,0],[1,5,3,2]],"tones":[["mute","mute","mute","mute"],["bad","mute","mute","mute"],["bad","bad","mute","mute"],["bad","bad","bad","mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Below","value":"5","tone":"bad"}]},{"caption":{"en":"Corner above the middle: the largest number is 0, so it is empty.","hi-Latn":"Middle ke upar ka kona: sabse bada number 0, isliye wo khaali hai."},"panels":[{"type":"cells","rows":[[3,0,0,0],[2,-1,0,0],[4,1,2,0],[1,5,3,2]],"tones":[["mute","second","second","second"],["mute","mute","second","second"],["mute","mute","mute","second"],["mute","mute","mute","mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Below","value":"5","tone":"bad"},{"label":"Above","value":"0","tone":"good"}]},{"caption":{"en":"Middle number 1: 1 times 3 is 3.","hi-Latn":"Middle number 1: 1 guna 3 hai 3."},"panels":[{"type":"cells","rows":[[3,0,0,0],[2,-1,0,0],[4,1,2,0],[1,5,3,2]],"tones":[["main","mute","mute","mute"],["mute",null,"mute","mute"],["mute","mute",null,"mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"3","tone":"main"}]},{"caption":{"en":"Middle number 2: 3 times -1 is -3.","hi-Latn":"Middle number 2: 3 guna -1 hai -3."},"panels":[{"type":"cells","rows":[[3,0,0,0],[2,-1,0,0],[4,1,2,0],[1,5,3,2]],"tones":[["good","mute","mute","mute"],["mute","main","mute","mute"],["mute","mute",null,"mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"-3","tone":"main"}]},{"caption":{"en":"Middle number 3: -3 times 2 is -6.","hi-Latn":"Middle number 3: -3 guna 2 hai -6."},"panels":[{"type":"cells","rows":[[3,0,0,0],[2,-1,0,0],[4,1,2,0],[1,5,3,2]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","main","mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"-6","tone":"main"}]},{"caption":{"en":"Middle number 4: -6 times 2 is -12.","hi-Latn":"Middle number 4: -6 guna 2 hai -12."},"panels":[{"type":"cells","rows":[[3,0,0,0],[2,-1,0,0],[4,1,2,0],[1,5,3,2]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","main"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"-12","tone":"main"}]},{"caption":{"en":"The name is lower and the size is -12.","hi-Latn":"Naam lower hai aur size -12."},"panels":[{"type":"cells","rows":[[3,0,0,0],[2,-1,0,0],[4,1,2,0],[1,5,3,2]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","good"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Name","value":"lower","tone":"good"},{"label":"Size","value":"-12","tone":"good"}]}]},{"frames":[{"caption":{"en":"A new board. The middle runs from the top left to the bottom right.","hi-Latn":"Naya board. Middle upar baayein se neeche daayein tak jaata hai."},"panels":[{"type":"cells","rows":[[2,0,0,0],[0,5,0,0],[0,0,-1,0],[0,0,0,3]],"tones":[["main","mute","mute","mute"],["mute","main","mute","mute"],["mute","mute","main","mute"],["mute","mute","mute","main"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}]},{"caption":{"en":"Corner below the middle: the largest number is 0, so it is empty.","hi-Latn":"Middle ke neeche ka kona: sabse bada number 0, isliye wo khaali hai."},"panels":[{"type":"cells","rows":[[2,0,0,0],[0,5,0,0],[0,0,-1,0],[0,0,0,3]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","second","mute","mute"],["second","second","second","mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Below","value":"0","tone":"good"}]},{"caption":{"en":"Corner above the middle: the largest number is 0, so it is empty.","hi-Latn":"Middle ke upar ka kona: sabse bada number 0, isliye wo khaali hai."},"panels":[{"type":"cells","rows":[[2,0,0,0],[0,5,0,0],[0,0,-1,0],[0,0,0,3]],"tones":[["mute","second","second","second"],["mute","mute","second","second"],["mute","mute","mute","second"],["mute","mute","mute","mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Below","value":"0","tone":"good"},{"label":"Above","value":"0","tone":"good"}]},{"caption":{"en":"Middle number 1: 1 times 2 is 2.","hi-Latn":"Middle number 1: 1 guna 2 hai 2."},"panels":[{"type":"cells","rows":[[2,0,0,0],[0,5,0,0],[0,0,-1,0],[0,0,0,3]],"tones":[["main","mute","mute","mute"],["mute",null,"mute","mute"],["mute","mute",null,"mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"2","tone":"main"}]},{"caption":{"en":"Middle number 2: 2 times 5 is 10.","hi-Latn":"Middle number 2: 2 guna 5 hai 10."},"panels":[{"type":"cells","rows":[[2,0,0,0],[0,5,0,0],[0,0,-1,0],[0,0,0,3]],"tones":[["good","mute","mute","mute"],["mute","main","mute","mute"],["mute","mute",null,"mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"10","tone":"main"}]},{"caption":{"en":"Middle number 3: 10 times -1 is -10.","hi-Latn":"Middle number 3: 10 guna -1 hai -10."},"panels":[{"type":"cells","rows":[[2,0,0,0],[0,5,0,0],[0,0,-1,0],[0,0,0,3]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","main","mute"],["mute","mute","mute",null]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"-10","tone":"main"}]},{"caption":{"en":"Middle number 4: -10 times 3 is -30.","hi-Latn":"Middle number 4: -10 guna 3 hai -30."},"panels":[{"type":"cells","rows":[[2,0,0,0],[0,5,0,0],[0,0,-1,0],[0,0,0,3]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","main"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Size so far","value":"-30","tone":"main"}]},{"caption":{"en":"The name is diagonal and the size is -30.","hi-Latn":"Naam diagonal hai aur size -30."},"panels":[{"type":"cells","rows":[[2,0,0,0],[0,5,0,0],[0,0,-1,0],[0,0,0,3]],"tones":[["good","mute","mute","mute"],["mute","good","mute","mute"],["mute","mute","good","mute"],["mute","mute","mute","good"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Name","value":"diagonal","tone":"good"},{"label":"Size","value":"-30","tone":"good"}]}]},{"frames":[{"caption":{"en":"A new board. The middle runs from the top left to the bottom right.","hi-Latn":"Naya board. Middle upar baayein se neeche daayein tak jaata hai."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[6,0,0,2]],"tones":[["main","mute","mute","mute"],["mute","main","mute","mute"],["mute","mute","main","mute"],["mute","mute","mute","main"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}]},{"caption":{"en":"Corner below the middle: the largest number is 6, so it is not empty.","hi-Latn":"Middle ke neeche ka kona: sabse bada number 6, isliye wo khaali nahi."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[6,0,0,2]],"tones":[["mute","mute","mute","mute"],["second","mute","mute","mute"],["second","second","mute","mute"],["bad","second","second","mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Below","value":"6","tone":"bad"}]},{"caption":{"en":"Corner above the middle: the largest number is 5, so it is not empty.","hi-Latn":"Middle ke upar ka kona: sabse bada number 5, isliye wo khaali nahi."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[6,0,0,2]],"tones":[["mute","bad","bad","bad"],["mute","mute","bad","bad"],["mute","mute","mute","bad"],["mute","mute","mute","mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Below","value":"6","tone":"bad"},{"label":"Above","value":"5","tone":"bad"}]},{"caption":{"en":"Both corners hold a number, so the board is none and its size is not in the middle alone.","hi-Latn":"Dono konon mein number hai, isliye board none hai aur uska size sirf middle mein nahi hai."},"panels":[{"type":"cells","rows":[[2,1,4,3],[0,3,5,1],[0,0,1,2],[6,0,0,2]],"tones":[["mute","bad","bad","bad"],[null,"mute","bad","bad"],[null,null,"mute","bad"],["bad",null,null,"mute"]],"rowNames":["row 1","row 2","row 3","row 4"],"colNames":["col 1","col 2","col 3","col 4"]}],"readouts":[{"label":"Name","value":"none","tone":"bad"},{"label":"Size","value":"0"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do the names diagonal, upper and lower triangular say, and what is special about the middle numbers of such a matrix?",
+    "back": "Diagonal: zeros outside the middle. Upper: zeros below it. Lower: zeros above it. For all of them the product of the middle numbers is the factor by which areas or volumes grow. Test for zero with a small tolerance."
+  },
+  "related": [
+    "ml-mixer-knobs-left-or-right",
+    "ml-which-pair-goes-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye peg board kis shape ka hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line par `n` hai aur phir `n` lines, har ek mein `n` numbers.",
+      "output_format": "Har case ke liye ek line: naam aur size, 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `the sum of n * n over all cases ≤ 80000`\n- `-1000 ≤ height ≤ 1000`\n- `every height is at most 1e-12 away from 0 or 1, or at least 1e-4 away from both`\n- `|size| ≤ 1e15`",
+      "statement_rules": {
+        "output_when_empty": "Board mein kam se kam ek chhed hamesha hota hai.",
+        "ties": "List ka pehla naam jo fit ho.",
+        "floating": "Zero aur one 1e-9 ki chhoot se maane jaate hain; size 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Board ko teen hisson mein baanto: middle, uske neeche ka kona aur uske upar ka kona. Har naam har hisse ke baare mein kya kehta hai?",
+        "Do haan ya na wale sawaal lagbhag sab tay kar dete hain: neeche ka kona khaali hai, upar ka kona khaali hai? NumPy koi bhi ek kona alag de sakta hai, baaki sab 0 karke.",
+        "\"Khaali\" matlab kone ki sabse badi absolute value 1e-9 se zyada nahi. Dono kone khaali hon to dekho ki middle ka har number 1 ke paas hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do loops se har chhed par jao aur likho ki kis tarah ki jagah kaunsa niyam todti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Neeche aur upar ke kone ko array ki tarah lo, dono ki sabse badi absolute value dekho, aur in do jawabon aur middle se naam chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein sirf upar ke kone mein numbers hain, aur 2 · (-3) · 0.5 = -3. Case 2 mein chhota sa number 0 maana jaata hai. Case 3 mein dono konon mein numbers hain."
+            },
+            {
+              "explanation": "Case 1 ke kone khaali hain par middle mein sab 1 nahi. Case 2 ke middle mein 1 hain, par neeche 6 aur 2 hain, isliye wo lower hai, identity nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar rows aur chaar columns ka board. Pehle middle ke neeche ka kona dekha jaata hai, phir upar ka, phir middle ke numbers ek ek karke multiply hote hain aur board ko naam milta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Diagonal, upper aur lower triangular naam kya kehte hain, aur aisi matrix ke middle numbers mein kya khaas hai?",
+        "back": "Diagonal: middle ke bahar zero. Upper: uske neeche zero. Lower: uske upar zero. In sab mein middle ke numbers ka product batata hai ki area ya volume kitne guna hota hai. Zero ko chhoti si tolerance ke saath dekho."
+      }
+    }
+  }
+}

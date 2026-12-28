@@ -1,0 +1,41 @@
+import sys
+import numpy as np
+
+
+def carpet_times(heights, widths, tiles, X):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+
+    def table(rows, cols):
+        nonlocal at
+        out = np.array(data[at:at + rows * cols], dtype=np.float64).reshape(rows, cols)
+        at += rows * cols
+        return out
+
+    for _ in range(int(data[0])):
+        R, C, k, g = [int(x) for x in data[at:at + 4]]
+        at += 4
+        heights = [int(x) for x in data[at:at + R]]
+        at += R
+        widths = [int(x) for x in data[at:at + C]]
+        at += C
+        X = table(sum(widths), k)
+        tiles = {}
+        for _ in range(g):
+            i, j, kind = int(data[at]), int(data[at + 1]), data[at + 2]
+            at += 3
+            if kind == "plain":
+                tiles[(i, j)] = float(data[at])
+                at += 1
+            else:
+                tiles[(i, j)] = table(heights[i], widths[j])
+        Y = np.round(carpet_times(heights, widths, tiles, X), 4) + 0.0
+        for row in Y.tolist():
+            print(" ".join("%.4f" % v for v in row))
+
+
+main()
