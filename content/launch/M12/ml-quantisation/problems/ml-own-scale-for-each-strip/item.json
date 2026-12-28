@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-own-scale-for-each-strip",
+  "version": 1,
+  "title": "One scale for all, or one for each strip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quantisation",
+      "matrices"
+    ],
+    "patterns": [
+      "per-axis-maximum",
+      "group-reduction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic comparison of per-tensor, per-channel and per-group weight quantisation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Quantisation",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `r`, `c`, `b` and `g`; then `r` lines follow with `c` numbers each.",
+  "output_format": "For every case one line: the errors for whole, row and group, with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r, c ≤ 60000`\n- `the sum of r * c over all cases ≤ 60000`\n- `2 ≤ b ≤ 8`\n- `1 ≤ g ≤ 60000`\n- `-100 ≤ w ≤ 100, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of r * c is at most 60000"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The matrix always holds at least one number.",
+    "ties": "An exact half goes to the even number.",
+    "floating": "The errors are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scale-per-column.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest size along the wrong axis, so each column has a scale instead of each row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-group-means.py"
+      },
+      "expect": "WA",
+      "why": "Averages the errors of the groups, so a short last group counts as much as a full one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-strip-divides.py"
+      },
+      "expect": "WA",
+      "why": "Divides 0 by a scale of 0 when a whole strip is 0, and the result is not a number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-groups-cross-the-rows.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the matrix as one long line, so when g does not divide the columns a group takes numbers from two rows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4 3 2\n9.000 3.000 6.000 1.600\n3.000 1.000 1.000 -1.000\n",
+          "expected": "0.620000000 0.245000000 0.020000000\n",
+          "explanation": "With 3 bits top is 3. Whole: the scale is 3, so 1.6 comes back as 3 and the three ones as 0: (1.96 + 3) / 8. Row: row 2 gets scale 1 and is exact: 1.96 / 8. Group: 6 and 1.6 get scale 2, so 1.6 comes back as 2: 0.16 / 8."
+        },
+        {
+          "input": "1\n1 3 2 2\n5.000 5.000 -2.000\n",
+          "expected": "1.333333333 1.333333333 0.000000000\n",
+          "explanation": "With 2 bits the marks are only -scale, 0 and scale. Sharing the scale 5, the -2 becomes 0: 4 / 3. The groups are (5, 5) and the short one (-2), and both are exact."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 4 1\n2.500\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n1 1 2 3\n0.000\n",
+          "note": "one zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 3 4\n100.000\n-0.001\n40.000\n-100.000\n3.300\n",
+          "note": "one column: rows and groups are single numbers"
+        },
+        {
+          "input": "1\n2 5 8 60000\n100.000 -99.999 0.001 50.500 7.250\n0.300 0.200 -0.100 0.050 0.010\n",
+          "note": "g larger than the row, most bits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 3 2\n1.000 0.300 -0.700 0.200\n0.000 0.000 0.000 0.000\n8.000 -3.100 2.200 5.300\n",
+          "note": "a row of zeros"
+        },
+        {
+          "input": "1\n2 3 4 2\n0.000 0.000 0.000\n0.000 0.000 0.000\n",
+          "note": "a matrix of zeros"
+        },
+        {
+          "input": "1\n3 3 3 2\n9.000 7.000 8.000\n0.900 0.400 0.500\n0.030 0.080 0.020\n",
+          "note": "a square matrix whose rows and columns differ"
+        },
+        {
+          "input": "1\n2 5 2 2\n1.000 1.000 2.000 2.000 90.000\n5.000 2.000 7.000 3.000 4.000\n",
+          "note": "a short last group with a large error in it"
+        },
+        {
+          "input": "1\n3 5 3 3\n1.000 0.700 0.400 0.300 0.200\n95.000 12.000 40.000 3.000 1.900\n-60.000 2.000 9.000 0.500 0.300\n",
+          "note": "g does not divide the columns and the next row starts with a large number"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          30,
+          "plain"
+        ],
+        [
+          13,
+          30,
+          30,
+          "zeros"
+        ],
+        [
+          14,
+          30,
+          40,
+          "neg"
+        ],
+        [
+          15,
+          40,
+          24,
+          "rows"
+        ],
+        [
+          16,
+          40,
+          60,
+          "spike"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          12,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1000,
+          "zeros"
+        ],
+        [
+          32,
+          60,
+          1000,
+          "spike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The rounding is the same in all three ways. Only the scale differs, so write one helper that takes a scale for every number.",
+    "Keep the dimension when you take the largest size of each row, so that the row's scale lines up with the row and not with a column.",
+    "For the groups, find the largest size in each block that starts at column 0, g, 2g and so on, then repeat it over its block. Put 1 in place of a scale of 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * c)",
+      "space": "O(c)",
+      "summary": "Cut the matrix into its sets as plain lists, find each set's scale and add up the squared misses of all sets."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * c)",
+      "space": "O(r * c)",
+      "summary": "Find the largest size over the matrix, along each row and in each block of a row, spread it back to the shape of the matrix, and use one rounding step for all three."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of 4 rows and 8 columns shows how far each weight is off after rounding, darker for more. Play goes from one scale for all to one for each row and one for each group of 4, and bars show the three errors.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bits","kind":"slider","label":{"en":"Bits","hi-Latn":"Bits"},"values":["2","3","4","5","6"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The weights before rounding. Row 2 holds 7.9; many others are below 0.5 in size.","hi-Latn":"Rounding se pehle ke weights. Row 2 mein 7.9 hai; bahut se doosre 0.5 se chhote hain."},"panels":[{"type":"cells","rows":[["0.42","-0.31","0.17","0.26","-0.08","0.11","0.05","-0.12"],["7.90","-2.30","3.10","1.20","0.33","-0.51","0.24","0.47"],["-0.90","0.64","0.38","-1.10","1.30","0.72","-0.27","0.95"],["0.06","0.13","-0.09","0.02","2.60","-1.70","0.83","2.10"]],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"bits","value":"2"},{"label":"marks each side","value":"1"}]},{"caption":{"en":"One scale for all: 1 in use. 31 of 32 weights become 0, and the error is 1.1852.","hi-Latn":"Sabka ek scale: 1 scale lage. 32 mein se 31 weights 0 ban gaye, aur error 1.1852 hai."},"panels":[{"type":"cells","rows":[[0.42,0.31,0.17,0.26,0.08,0.11,0.05,0.12],[0,2.3,3.1,1.2,0.33,0.51,0.24,0.47],[0.9,0.64,0.38,1.1,1.3,0.72,0.27,0.95],[0.06,0.13,0.09,0.02,2.6,1.7,0.83,2.1]],"heat":[0,3.1],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for all","hi-Latn":"Kitna galat: sabka ek scale"}},{"type":"bars","names":["whole","row","group"],"values":[1.185,0,0],"range":[0,1.304],"tones":["main","mute","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"1"},{"label":"became 0","value":"31","tone":"bad"},{"label":"error","value":"1.1852","tone":"main"}]},{"caption":{"en":"One scale a row: 4 in use. 20 of 32 weights become 0, and the error is 0.6298.","hi-Latn":"Har row ka scale: 4 scale lage. 32 mein se 20 weights 0 ban gaye, aur error 0.6298 hai."},"panels":[{"type":"cells","rows":[[0,0.11,0.17,0.16,0.08,0.11,0.05,0.12],[0,2.3,3.1,1.2,0.33,0.51,0.24,0.47],[0.4,0.64,0.38,0.2,0,0.58,0.27,0.35],[0.06,0.13,0.09,0.02,0,0.9,0.83,0.5]],"heat":[0,3.1],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale a row","hi-Latn":"Kitna galat: har row ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[1.185,0.6298,0],"range":[0,1.304],"tones":["mute","main","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"4"},{"label":"became 0","value":"20","tone":"bad"},{"label":"error","value":"0.6298","tone":"main"}]},{"caption":{"en":"One scale for 4 neighbours: 8 in use. 11 of 32 weights become 0, and the error is 0.5995.","hi-Latn":"4 padosiyon ka scale: 8 scale lage. 32 mein se 11 weights 0 ban gaye, aur error 0.5995 hai."},"panels":[{"type":"cells","rows":[[0,0.11,0.17,0.16,0.04,0.01,0.05,0],[0,2.3,3.1,1.2,0.18,0,0.24,0.04],[0.2,0.46,0.38,0,0,0.58,0.27,0.35],[0.06,0,0.04,0.02,0,0.9,0.83,0.5]],"heat":[0,3.1],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for 4 neighbours","hi-Latn":"Kitna galat: 4 padosiyon ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[1.185,0.6298,0.5995],"range":[0,1.304],"tones":["mute","mute","main"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"8"},{"label":"became 0","value":"11","tone":"bad"},{"label":"error","value":"0.5995","tone":"main"}]}]},{"frames":[{"caption":{"en":"The weights before rounding. Row 2 holds 7.9; many others are below 0.5 in size.","hi-Latn":"Rounding se pehle ke weights. Row 2 mein 7.9 hai; bahut se doosre 0.5 se chhote hain."},"panels":[{"type":"cells","rows":[["0.42","-0.31","0.17","0.26","-0.08","0.11","0.05","-0.12"],["7.90","-2.30","3.10","1.20","0.33","-0.51","0.24","0.47"],["-0.90","0.64","0.38","-1.10","1.30","0.72","-0.27","0.95"],["0.06","0.13","-0.09","0.02","2.60","-1.70","0.83","2.10"]],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"bits","value":"3"},{"label":"marks each side","value":"3"}]},{"caption":{"en":"One scale for all: 1 in use. 26 of 32 weights become 0, and the error is 0.3267.","hi-Latn":"Sabka ek scale: 1 scale lage. 32 mein se 26 weights 0 ban gaye, aur error 0.3267 hai."},"panels":[{"type":"cells","rows":[[0.42,0.31,0.17,0.26,0.08,0.11,0.05,0.12],[0,0.33,0.47,1.2,0.33,0.51,0.24,0.47],[0.9,0.64,0.38,1.1,1.3,0.72,0.27,0.95],[0.06,0.13,0.09,0.02,0.03,0.93,0.83,0.53]],"heat":[0,1.3],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for all","hi-Latn":"Kitna galat: sabka ek scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.3267,0,0],"range":[0,0.3593],"tones":["main","mute","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"1"},{"label":"became 0","value":"26","tone":"bad"},{"label":"error","value":"0.3267","tone":"main"}]},{"caption":{"en":"One scale a row: 4 in use. 10 of 32 weights become 0, and the error is 0.0854.","hi-Latn":"Har row ka scale: 4 scale lage. 32 mein se 10 weights 0 ban gaye, aur error 0.0854 hai."},"panels":[{"type":"cells","rows":[[0,0.03,0.03,0.02,0.06,0.03,0.05,0.02],[0,0.33,0.47,1.2,0.33,0.51,0.24,0.47],[0.03,0.21,0.05,0.2,0,0.15,0.16,0.08],[0.06,0.13,0.09,0.02,0,0.03,0.04,0.37]],"heat":[0,1.3],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale a row","hi-Latn":"Kitna galat: har row ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.3267,0.08543,0],"range":[0,0.3593],"tones":["mute","main","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"4"},{"label":"became 0","value":"10","tone":"bad"},{"label":"error","value":"0.0854","tone":"main"}]},{"caption":{"en":"One scale for 4 neighbours: 8 in use. 2 of 32 weights become 0, and the error is 0.0627.","hi-Latn":"4 padosiyon ka scale: 8 scale lage. 32 mein se 2 weights 0 ban gaye, aur error 0.0627 hai."},"panels":[{"type":"cells","rows":[[0,0.03,0.03,0.02,0,0.01,0.01,0],[0,0.33,0.47,1.2,0.01,0,0.07,0.04],[0.17,0.09,0.01,0,0,0.15,0.16,0.08],[0.02,0,0,0.02,0,0.03,0.04,0.37]],"heat":[0,1.3],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for 4 neighbours","hi-Latn":"Kitna galat: 4 padosiyon ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.3267,0.08543,0.06273],"range":[0,0.3593],"tones":["mute","mute","main"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"8"},{"label":"became 0","value":"2","tone":"bad"},{"label":"error","value":"0.0627","tone":"main"}]}]},{"frames":[{"caption":{"en":"The weights before rounding. Row 2 holds 7.9; many others are below 0.5 in size.","hi-Latn":"Rounding se pehle ke weights. Row 2 mein 7.9 hai; bahut se doosre 0.5 se chhote hain."},"panels":[{"type":"cells","rows":[["0.42","-0.31","0.17","0.26","-0.08","0.11","0.05","-0.12"],["7.90","-2.30","3.10","1.20","0.33","-0.51","0.24","0.47"],["-0.90","0.64","0.38","-1.10","1.30","0.72","-0.27","0.95"],["0.06","0.13","-0.09","0.02","2.60","-1.70","0.83","2.10"]],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"bits","value":"4"},{"label":"marks each side","value":"7"}]},{"caption":{"en":"One scale for all: 1 in use. 18 of 32 weights become 0, and the error is 0.0765.","hi-Latn":"Sabka ek scale: 1 scale lage. 32 mein se 18 weights 0 ban gaye, aur error 0.0765 hai."},"panels":[{"type":"cells","rows":[[0.42,0.31,0.17,0.26,0.08,0.11,0.05,0.12],[0,0.04,0.29,0.07,0.33,0.51,0.24,0.47],[0.23,0.49,0.38,0.03,0.17,0.41,0.27,0.18],[0.06,0.13,0.09,0.02,0.34,0.56,0.3,0.16]],"heat":[0,0.5571],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for all","hi-Latn":"Kitna galat: sabka ek scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.07652,0,0],"range":[0,0.08417],"tones":["main","mute","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"1"},{"label":"became 0","value":"18","tone":"bad"},{"label":"error","value":"0.0765","tone":"main"}]},{"caption":{"en":"One scale a row: 4 in use. 8 of 32 weights become 0, and the error is 0.0260.","hi-Latn":"Har row ka scale: 4 scale lage. 32 mein se 8 weights 0 ban gaye, aur error 0.0260 hai."},"panels":[{"type":"cells","rows":[[0,0.01,0.01,0.02,0.02,0.01,0.01,0],[0,0.04,0.29,0.07,0.33,0.51,0.24,0.47],[0.03,0.08,0.01,0.01,0,0.02,0.08,0.02],[0.06,0.13,0.09,0.02,0,0.16,0.09,0.13]],"heat":[0,0.5571],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale a row","hi-Latn":"Kitna galat: har row ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.07652,0.02597,0],"range":[0,0.08417],"tones":["mute","main","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"4"},{"label":"became 0","value":"8","tone":"bad"},{"label":"error","value":"0.0260","tone":"main"}]},{"caption":{"en":"One scale for 4 neighbours: 8 in use. 0 of 32 weights become 0, and the error is 0.0048.","hi-Latn":"4 padosiyon ka scale: 8 scale lage. 32 mein se 0 weights 0 ban gaye, aur error 0.0048 hai."},"panels":[{"type":"cells","rows":[[0,0.01,0.01,0.02,0.01,0.01,0,0],[0,0.04,0.29,0.07,0.03,0,0.02,0.03],[0.04,0.01,0.07,0,0,0.02,0.08,0.02],[0,0,0,0,0,0.16,0.09,0.13]],"heat":[0,0.5571],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for 4 neighbours","hi-Latn":"Kitna galat: 4 padosiyon ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.07652,0.02597,0.00485],"range":[0,0.08417],"tones":["mute","mute","main"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"8"},{"label":"became 0","value":"0","tone":"bad"},{"label":"error","value":"0.0048","tone":"main"}]}]},{"frames":[{"caption":{"en":"The weights before rounding. Row 2 holds 7.9; many others are below 0.5 in size.","hi-Latn":"Rounding se pehle ke weights. Row 2 mein 7.9 hai; bahut se doosre 0.5 se chhote hain."},"panels":[{"type":"cells","rows":[["0.42","-0.31","0.17","0.26","-0.08","0.11","0.05","-0.12"],["7.90","-2.30","3.10","1.20","0.33","-0.51","0.24","0.47"],["-0.90","0.64","0.38","-1.10","1.30","0.72","-0.27","0.95"],["0.06","0.13","-0.09","0.02","2.60","-1.70","0.83","2.10"]],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"bits","value":"5"},{"label":"marks each side","value":"15"}]},{"caption":{"en":"One scale for all: 1 in use. 11 of 32 weights become 0, and the error is 0.0213.","hi-Latn":"Sabka ek scale: 1 scale lage. 32 mein se 11 weights 0 ban gaye, aur error 0.0213 hai."},"panels":[{"type":"cells","rows":[[0.11,0.22,0.17,0.26,0.08,0.11,0.05,0.12],[0,0.19,0.06,0.15,0.2,0.02,0.24,0.06],[0.15,0.11,0.15,0.05,0.25,0.19,0.26,0.1],[0.06,0.13,0.09,0.02,0.03,0.12,0.22,0.01]],"heat":[0,0.26],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for all","hi-Latn":"Kitna galat: sabka ek scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.0213,0,0],"range":[0,0.02343],"tones":["main","mute","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"1"},{"label":"became 0","value":"11","tone":"bad"},{"label":"error","value":"0.0213","tone":"main"}]},{"caption":{"en":"One scale a row: 4 in use. 3 of 32 weights become 0, and the error is 0.0057.","hi-Latn":"Har row ka scale: 4 scale lage. 32 mein se 3 weights 0 ban gaye, aur error 0.0057 hai."},"panels":[{"type":"cells","rows":[[0,0,0,0.01,0,0,0.01,0.01],[0,0.19,0.06,0.15,0.2,0.02,0.24,0.06],[0.03,0.03,0.03,0.03,0,0.03,0.01,0],[0.06,0.04,0.08,0.02,0,0.03,0.04,0.02]],"heat":[0,0.26],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale a row","hi-Latn":"Kitna galat: har row ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.0213,0.005718,0],"range":[0,0.02343],"tones":["mute","main","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"4"},{"label":"became 0","value":"3","tone":"bad"},{"label":"error","value":"0.0057","tone":"main"}]},{"caption":{"en":"One scale for 4 neighbours: 8 in use. 0 of 32 weights become 0, and the error is 0.0021.","hi-Latn":"4 padosiyon ka scale: 8 scale lage. 32 mein se 0 weights 0 ban gaye, aur error 0.0021 hai."},"panels":[{"type":"cells","rows":[[0,0,0,0.01,0,0,0,0],[0,0.19,0.06,0.15,0.01,0,0,0.01],[0.02,0.02,0.01,0,0,0.03,0.01,0],[0,0,0,0,0,0.03,0.04,0.02]],"heat":[0,0.26],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for 4 neighbours","hi-Latn":"Kitna galat: 4 padosiyon ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.0213,0.005718,0.002106],"range":[0,0.02343],"tones":["mute","mute","main"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"8"},{"label":"became 0","value":"0","tone":"bad"},{"label":"error","value":"0.0021","tone":"main"}]}]},{"frames":[{"caption":{"en":"The weights before rounding. Row 2 holds 7.9; many others are below 0.5 in size.","hi-Latn":"Rounding se pehle ke weights. Row 2 mein 7.9 hai; bahut se doosre 0.5 se chhote hain."},"panels":[{"type":"cells","rows":[["0.42","-0.31","0.17","0.26","-0.08","0.11","0.05","-0.12"],["7.90","-2.30","3.10","1.20","0.33","-0.51","0.24","0.47"],["-0.90","0.64","0.38","-1.10","1.30","0.72","-0.27","0.95"],["0.06","0.13","-0.09","0.02","2.60","-1.70","0.83","2.10"]],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"bits","value":"6"},{"label":"marks each side","value":"31"}]},{"caption":{"en":"One scale for all: 1 in use. 7 of 32 weights become 0, and the error is 0.0054.","hi-Latn":"Sabka ek scale: 1 scale lage. 32 mein se 7 weights 0 ban gaye, aur error 0.0054 hai."},"panels":[{"type":"cells","rows":[[0.09,0.06,0.08,0.01,0.08,0.11,0.05,0.12],[0,0.01,0.04,0.07,0.08,0,0.01,0.04],[0.12,0.12,0.13,0.08,0.03,0.04,0.02,0.07],[0.06,0.12,0.09,0.02,0.05,0.08,0.07,0.06]],"heat":[0,0.1252],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for all","hi-Latn":"Kitna galat: sabka ek scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.005422,0,0],"range":[0,0.005964],"tones":["main","mute","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"1"},{"label":"became 0","value":"7","tone":"bad"},{"label":"error","value":"0.0054","tone":"main"}]},{"caption":{"en":"One scale a row: 4 in use. 1 of 32 weights become 0, and the error is 0.0006.","hi-Latn":"Har row ka scale: 4 scale lage. 32 mein se 1 weights 0 ban gaye, aur error 0.0006 hai."},"panels":[{"type":"cells","rows":[[0,0,0.01,0,0,0,0,0],[0,0.01,0.04,0.07,0.08,0,0.01,0.04],[0.02,0.01,0,0.01,0,0.01,0.02,0.01],[0.02,0.04,0.01,0.02,0,0.02,0.01,0]],"heat":[0,0.1252],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale a row","hi-Latn":"Kitna galat: har row ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.005422,0.0005951,0],"range":[0,0.005964],"tones":["mute","main","mute"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"4"},{"label":"became 0","value":"1","tone":"bad"},{"label":"error","value":"0.0006","tone":"main"}]},{"caption":{"en":"One scale for 4 neighbours: 8 in use. 0 of 32 weights become 0, and the error is 0.0003.","hi-Latn":"4 padosiyon ka scale: 8 scale lage. 32 mein se 0 weights 0 ban gaye, aur error 0.0003 hai."},"panels":[{"type":"cells","rows":[[0,0,0.01,0,0,0,0,0],[0,0.01,0.04,0.07,0,0,0.01,0.01],[0.01,0,0.01,0,0,0.01,0.02,0.01],[0,0,0,0,0,0.02,0.01,0]],"heat":[0,0.1252],"rowNames":["row 1","row 2","row 3","row 4"],"title":{"en":"How far off: one scale for 4 neighbours","hi-Latn":"Kitna galat: 4 padosiyon ka scale"}},{"type":"bars","names":["whole","row","group"],"values":[0.005422,0.0005951,0.0002791],"range":[0,0.005964],"tones":["mute","mute","main"],"title":{"en":"Mean squared error","hi-Latn":"Mean squared error"}}],"readouts":[{"label":"scales stored","value":"8"},{"label":"became 0","value":"0","tone":"bad"},{"label":"error","value":"0.0003","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does one scale a row, or one a group, beat one scale for the whole weight matrix?",
+    "back": "A scale must reach the largest number that shares it. Smaller sets keep one large weight from making the marks wide for all others. The price is more scales to store."
+  },
+  "related": [
+    "ml-centred-or-shifted-ruler",
+    "ml-ruler-of-256-marks",
+    "ml-which-layer-suffers-most"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabka ek scale, ya har patti ka apna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `r`, `c`, `b` aur `g` hain; phir `r` lines aati hain, har ek mein `c` numbers.",
+      "output_format": "Har case ke liye ek line: whole, row aur group ke errors, 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ r, c ≤ 60000`\n- `the sum of r * c over all cases ≤ 60000`\n- `2 ≤ b ≤ 8`\n- `1 ≤ g ≤ 60000`\n- `-100 ≤ w ≤ 100, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Matrix mein kam se kam ek number hamesha hota hai.",
+        "ties": "Theek aadha even number par jaata hai.",
+        "floating": "Errors 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Rounding teeno tareekon mein ek jaisi hai. Sirf scale alag hai, isliye ek helper likho jo har number ka scale leta ho.",
+        "Har row ki bina sign ki sabse badi value lete waqt dimension ko bachao, taaki row ka scale row ke saath lage, column ke saath nahi.",
+        "Groups ke liye column 0, g, 2g aur aage se shuru hone wale har block ki sabse badi value nikalo, phir use apne block par dohrao. 0 scale ki jagah 1 rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Matrix ko simple lists mein sets mein kaato, har set ka scale nikalo aur saare sets ke squared farq jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore matrix, har row aur row ke har block ki bina sign ki sabse badi value nikalo, use matrix ke shape par phailao, aur teeno ke liye ek hi rounding step use karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 bits par top 3 hai. Whole: scale 3 hai, isliye 1.6 wapas 3 banta hai aur teeno 1 wale 0: (1.96 + 3) / 8. Row: row 2 ko scale 1 milta hai aur wo bilkul sahi hai: 1.96 / 8. Group: 6 aur 1.6 ko scale 2 milta hai, isliye 1.6 wapas 2 banta hai: 0.16 / 8."
+            },
+            {
+              "explanation": "2 bits mein nishaan sirf -scale, 0 aur scale hain. Scale 5 baantne par -2 ban jaata hai 0: 4 / 3. Groups (5, 5) aur chhota group (-2) hain, aur dono bilkul sahi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "4 rows aur 8 columns ki table dikhati hai ki rounding ke baad har weight kitna galat hai, zyada galat to zyada gehra. Play sabke ek scale se har row ke scale aur 4 ke har group ke scale tak jaata hai, aur bars teeno errors dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Poore weight matrix ke ek scale se har row ya har group ka scale behtar kyun hai?",
+        "back": "Scale ko apne set ke sabse bade number tak pahunchna hota hai. Chhote sets mein ek bada weight baaki sabke nishaan chaude nahi karta. Keemat ye hai ki zyada scales store hote hain."
+      }
+    }
+  }
+}
