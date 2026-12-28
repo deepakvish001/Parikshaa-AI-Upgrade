@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-copy-few-or-drop-many",
+  "version": 1,
+  "title": "Two ways to level a lopsided table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "imbalance"
+    ],
+    "patterns": [
+      "group-by-sort",
+      "rank-in-group"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of random under sampling and over sampling.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Rare classes and costs",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`; the `n` labels; the `n` keys; then `w`, the number of draws, and the `w` draws in the same line.",
+  "output_format": "For every case two lines, one for each way: the length of the list, then its row indices.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0 ≤ w, and the sum of w over all cases ≤ 60000`\n- `0 ≤ label ≤ 1000`\n- `0 ≤ key, draw ≤ 9999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "key",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "name": "draw",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When all labels are already level there are no copies and the second line is 0.",
+    "ties": "Of rows with equal keys the one with the smaller index is kept first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-row-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the row with the larger index when two keys are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-from-the-key-order.py"
+      },
+      "expect": "WA",
+      "why": "Uses the list sorted by key for the copies too, so a place points at another row of the label."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-the-draws-again.py"
+      },
+      "expect": "WA",
+      "why": "Every label starts from the first draw again, so two labels use the same random numbers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5\n3 3 7 3 7\n40 10 30 20 50\n1 6000\n",
+          "expected": "4 1 2 3 4\n1 4\n",
+          "explanation": "Label 3 has rows 0, 1, 3 and label 7 has rows 2, 4. Dropping keeps two each: the keys 10 and 20 of label 3 are rows 1 and 3. Copying needs one more row of label 7: 6000 · 2 / 10000 = 1.2, so place 1, which is row 4."
+        },
+        {
+          "input": "2\n7\n8 2 2 5 8 2 8\n5 9 4 7 2 8 6\n2 1234 9876\n2\n6 1\n0 0\n0\n",
+          "expected": "3 2 3 4\n2 3 3\n2 0 1\n0\n",
+          "explanation": "In case 1 label 5 has only row 3, so one row of each label stays, and both copies are row 3. In case 2 the labels are level already."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n4\n7\n0\n",
+          "note": "one row"
+        },
+        {
+          "input": "1\n3\n1 0 1\n8 5 3\n1 9999\n",
+          "note": "two labels, two rows against one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000 1000 0 1000\n9999 9999 9999 9999\n2 9999 9999\n",
+          "note": "largest label, key and draw"
+        },
+        {
+          "input": "1\n4\n0 1000 0 0\n0 0 0 0\n2 0 0\n",
+          "note": "smallest draws"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n1 2 1 1 2 1\n5 5 5 5 5 5\n2 4999 5000\n",
+          "note": "equal keys everywhere: the earlier rows stay"
+        },
+        {
+          "input": "1\n9\n4 4 4 4 4 1 1 9 9\n1 2 3 4 5 9 8 7 6\n6 100 9000 6000 9999 0 5000\n",
+          "note": "two labels need copies and share the draws"
+        },
+        {
+          "input": "1\n7\n3 0 3 0 3 0 3\n50 40 30 20 10 5 1\n1 2000\n",
+          "note": "rows of a label are not in key order"
+        },
+        {
+          "input": "1\n4\n9 9 9 9\n3 1 2 0\n0\n",
+          "note": "one label only"
+        },
+        {
+          "input": "1\n8\n2 2 2 2 2 6 6 6\n1 1 2 2 3 3 2 1\n2 3333 3334\n",
+          "note": "draws right at the edge between two places"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          12,
+          "ends"
+        ],
+        [
+          14,
+          40,
+          12,
+          "level"
+        ],
+        [
+          15,
+          60,
+          20,
+          "tie"
+        ],
+        [
+          16,
+          60,
+          30,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          3500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          700,
+          "tie"
+        ],
+        [
+          32,
+          40,
+          700,
+          "ends"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Put rows of the same label next to each other. Then a label is only a start and a length.",
+    "For dropping, sort by label and then by key: a row's place minus the start of its label is its rank, and only ranks below `small` stay.",
+    "For copying, sort by label alone and keep the index order. Repeat each label's number as often as it needs copies; then the start, the length and the draw of every copy line up in three arrays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K · n log n + w)",
+      "space": "O(n + w)",
+      "summary": "For each label collect its rows by walking through the whole table, sort them by key to drop, and make the copies one at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + w)",
+      "space": "O(n + w)",
+      "summary": "Sort the rows by label and key, rank them inside their label and keep the low ranks; for the copies repeat each label as often as needed and compute all places at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fifteen rows of three labels, one lane for each label, with nine, four and two rows. Choose drop and rows leave until each lane has two; choose copy and copies join until each lane has nine.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Way","hi-Latn":"Tareeka"},"values":["drop","copy"],"start":0}],"marks":[{"type":"words","at":[-2.1,2],"text":{"en":"nothing"},"tone":"mute"},{"type":"dots","points":[[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2]],"tone":"main","big":true,"labels":["0","1","3","4","6","8","9","11","13"]},{"type":"words","at":[-2.1,1],"text":{"en":"bought"},"tone":"mute"},{"type":"dots","points":[[0,1],[1,1],[2,1],[3,1]],"tone":"main","big":true,"labels":["2","7","10","14"]},{"type":"words","at":[-2.1,0],"text":{"en":"sent back"},"tone":"mute"},{"type":"dots","points":[[0,0],[1,0]],"tone":"main","big":true,"labels":["5","12"]},{"type":"dots","points":[[0,2],[1,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2]],"tone":"main","big":true,"labels":["0","1","4","6","8","9","11","13"]},{"type":"dots","points":[[2,2]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[0,2],[1,2],[4,2],[5,2],[6,2],[7,2],[8,2]],"tone":"main","big":true,"labels":["0","1","6","8","9","11","13"]},{"type":"dots","points":[[2,2],[3,2]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,2],[4,2],[5,2],[6,2],[7,2],[8,2]],"tone":"main","big":true,"labels":["1","6","8","9","11","13"]},{"type":"dots","points":[[0,2],[2,2],[3,2]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[1,2],[4,2],[5,2],[6,2],[7,2]],"tone":"main","big":true,"labels":["1","6","8","9","11"]},{"type":"dots","points":[[0,2],[2,2],[3,2],[8,2]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[4,2],[5,2],[6,2],[7,2]],"tone":"main","big":true,"labels":["6","8","9","11"]},{"type":"dots","points":[[0,2],[1,2],[2,2],[3,2],[8,2]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[4,2],[6,2],[7,2]],"tone":"main","big":true,"labels":["6","9","11"]},{"type":"dots","points":[[0,2],[1,2],[2,2],[3,2],[5,2],[8,2]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[4,2],[6,2]],"tone":"main","big":true,"labels":["6","9"]},{"type":"dots","points":[[0,2],[1,2],[2,2],[3,2],[5,2],[7,2],[8,2]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[0,1],[2,1],[3,1]],"tone":"main","big":true,"labels":["2","10","14"]},{"type":"dots","points":[[1,1]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[0,1],[2,1]],"tone":"main","big":true,"labels":["2","10"]},{"type":"dots","points":[[1,1],[3,1]],"tone":"mute","shape":"cross"},{"type":"dots","points":[[4,1]],"tone":"good","shape":"square","big":true,"labels":["14"]},{"type":"dots","points":[[4,1],[5,1]],"tone":"good","shape":"square","big":true,"labels":["14","2"]},{"type":"dots","points":[[4,1],[5,1],[6,1]],"tone":"good","shape":"square","big":true,"labels":["14","2","14"]},{"type":"dots","points":[[4,1],[5,1],[6,1],[7,1]],"tone":"good","shape":"square","big":true,"labels":["14","2","14","7"]},{"type":"dots","points":[[4,1],[5,1],[6,1],[7,1],[8,1]],"tone":"good","shape":"square","big":true,"labels":["14","2","14","7","2"]},{"type":"dots","points":[[2,0]],"tone":"good","shape":"square","big":true,"labels":["5"]},{"type":"dots","points":[[2,0],[3,0]],"tone":"good","shape":"square","big":true,"labels":["5","12"]},{"type":"dots","points":[[2,0],[3,0],[4,0]],"tone":"good","shape":"square","big":true,"labels":["5","12","5"]},{"type":"dots","points":[[2,0],[3,0],[4,0],[5,0]],"tone":"good","shape":"square","big":true,"labels":["5","12","5","5"]},{"type":"dots","points":[[2,0],[3,0],[4,0],[5,0],[6,0]],"tone":"good","shape":"square","big":true,"labels":["5","12","5","5","12"]},{"type":"dots","points":[[2,0],[3,0],[4,0],[5,0],[6,0],[7,0]],"tone":"good","shape":"square","big":true,"labels":["5","12","5","5","12","5"]},{"type":"dots","points":[[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0]],"tone":"good","shape":"square","big":true,"labels":["5","12","5","5","12","5","5"]}],"scenes":[{"frames":[{"caption":{"en":"The start: 9, 4 and 2 rows. The number at a dot is the row's index.","hi-Latn":"Shuruaat: 9, 4 aur 2 rows. Dot ka number row ka index hai."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 3 of 'nothing' has the largest key left there, 98, so it goes. 8 stay.","hi-Latn":"'nothing' ki row 3 ki key wahan bachi keys mein sabse badi hai, 98, isliye wo hat-ti hai. 8 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,6,7,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"8"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 4 of 'nothing' has the largest key left there, 93, so it goes. 7 stay.","hi-Latn":"'nothing' ki row 4 ki key wahan bachi keys mein sabse badi hai, 93, isliye wo hat-ti hai. 7 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,8,9,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"7"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 0 of 'nothing' has the largest key left there, 89, so it goes. 6 stay.","hi-Latn":"'nothing' ki row 0 ki key wahan bachi keys mein sabse badi hai, 89, isliye wo hat-ti hai. 6 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,10,11,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"6"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 13 of 'nothing' has the largest key left there, 70, so it goes. 5 stay.","hi-Latn":"'nothing' ki row 13 ki key wahan bachi keys mein sabse badi hai, 70, isliye wo hat-ti hai. 5 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,12,13,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"5"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 1 of 'nothing' has the largest key left there, 42, so it goes. 4 stay.","hi-Latn":"'nothing' ki row 1 ki key wahan bachi keys mein sabse badi hai, 42, isliye wo hat-ti hai. 4 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,14,15,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"4"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 8 of 'nothing' has the largest key left there, 41, so it goes. 3 stay.","hi-Latn":"'nothing' ki row 8 ki key wahan bachi keys mein sabse badi hai, 41, isliye wo hat-ti hai. 3 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,16,17,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"3"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 11 of 'nothing' has the largest key left there, 24, so it goes. 2 stay.","hi-Latn":"'nothing' ki row 11 ki key wahan bachi keys mein sabse badi hai, 24, isliye wo hat-ti hai. 2 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,18,19,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"2"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 7 of 'bought' has the largest key left there, 69, so it goes. 3 stay.","hi-Latn":"'bought' ki row 7 ki key wahan bachi keys mein sabse badi hai, 69, isliye wo hat-ti hai. 3 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,18,19,2,20,21,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"2"},{"label":"bought","value":"3"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Row 14 of 'bought' has the largest key left there, 58, so it goes. 2 stay.","hi-Latn":"'bought' ki row 14 ki key wahan bachi keys mein sabse badi hai, 58, isliye wo hat-ti hai. 2 bachi."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,18,19,2,22,23,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"2"},{"label":"bought","value":"2"},{"label":"sent back","value":"2"}]}]},{"frames":[{"caption":{"en":"The start: 9, 4 and 2 rows. The number at a dot is the row's index.","hi-Latn":"Shuruaat: 9, 4 aur 2 rows. Dot ka number row ka index hai."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"4"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Draw 8908 of 10000 falls on place 3 of 'bought': row 14 is copied. Now 5 rows.","hi-Latn":"Draw 8908, 10000 mein se, 'bought' ki jagah 3 par girta hai: row 14 copy hoti hai. Ab 5 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,24,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"5"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Draw 1670 of 10000 falls on place 0 of 'bought': row 2 is copied. Now 6 rows.","hi-Latn":"Draw 1670, 10000 mein se, 'bought' ki jagah 0 par girta hai: row 2 copy hoti hai. Ab 6 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,25,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"6"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Draw 9403 of 10000 falls on place 3 of 'bought': row 14 is copied. Now 7 rows.","hi-Latn":"Draw 9403, 10000 mein se, 'bought' ki jagah 3 par girta hai: row 14 copy hoti hai. Ab 7 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,26,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"7"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Draw 4085 of 10000 falls on place 1 of 'bought': row 7 is copied. Now 8 rows.","hi-Latn":"Draw 4085, 10000 mein se, 'bought' ki jagah 1 par girta hai: row 7 copy hoti hai. Ab 8 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,27,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"8"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Draw 214 of 10000 falls on place 0 of 'bought': row 2 is copied. Now 9 rows.","hi-Latn":"Draw 214, 10000 mein se, 'bought' ki jagah 0 par girta hai: row 2 copy hoti hai. Ab 9 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,28,4,5],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"9"},{"label":"sent back","value":"2"}]},{"caption":{"en":"Draw 3550 of 10000 falls on place 0 of 'sent back': row 5 is copied. Now 3 rows.","hi-Latn":"Draw 3550, 10000 mein se, 'sent back' ki jagah 0 par girta hai: row 5 copy hoti hai. Ab 3 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,28,4,5,29],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"9"},{"label":"sent back","value":"3"}]},{"caption":{"en":"Draw 6687 of 10000 falls on place 1 of 'sent back': row 12 is copied. Now 4 rows.","hi-Latn":"Draw 6687, 10000 mein se, 'sent back' ki jagah 1 par girta hai: row 12 copy hoti hai. Ab 4 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,28,4,5,30],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"9"},{"label":"sent back","value":"4"}]},{"caption":{"en":"Draw 4579 of 10000 falls on place 0 of 'sent back': row 5 is copied. Now 5 rows.","hi-Latn":"Draw 4579, 10000 mein se, 'sent back' ki jagah 0 par girta hai: row 5 copy hoti hai. Ab 5 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,28,4,5,31],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"9"},{"label":"sent back","value":"5"}]},{"caption":{"en":"Draw 2983 of 10000 falls on place 0 of 'sent back': row 5 is copied. Now 6 rows.","hi-Latn":"Draw 2983, 10000 mein se, 'sent back' ki jagah 0 par girta hai: row 5 copy hoti hai. Ab 6 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,28,4,5,32],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"9"},{"label":"sent back","value":"6"}]},{"caption":{"en":"Draw 6380 of 10000 falls on place 1 of 'sent back': row 12 is copied. Now 7 rows.","hi-Latn":"Draw 6380, 10000 mein se, 'sent back' ki jagah 1 par girta hai: row 12 copy hoti hai. Ab 7 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,28,4,5,33],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"9"},{"label":"sent back","value":"7"}]},{"caption":{"en":"Draw 2614 of 10000 falls on place 0 of 'sent back': row 5 is copied. Now 8 rows.","hi-Latn":"Draw 2614, 10000 mein se, 'sent back' ki jagah 0 par girta hai: row 5 copy hoti hai. Ab 8 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,28,4,5,34],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"9"},{"label":"sent back","value":"8"}]},{"caption":{"en":"Draw 1178 of 10000 falls on place 0 of 'sent back': row 5 is copied. Now 9 rows.","hi-Latn":"Draw 1178, 10000 mein se, 'sent back' ki jagah 0 par girta hai: row 5 copy hoti hai. Ab 9 rows."},"panels":[{"type":"plot","x":[-3.6,9],"y":[-0.5,2.7],"marks":[0,1,2,3,28,4,5,35],"xLabel":"rows of the label"}],"readouts":[{"label":"nothing","value":"9"},{"label":"bought","value":"9"},{"label":"sent back","value":"9"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you balance classes by dropping rows, and how by copying them?",
+    "back": "Drop: give every row a random key and keep the smallest keys of each class, down to the rarest class. Copy: draw rows of each class again, up to the largest. Do it on the training rows only."
+  },
+  "related": [
+    "ml-rare-leaf-disease-weights",
+    "ml-half-fraud-training-fix",
+    "ml-new-points-near-the-border"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek tarfa table ko barabar karne ke do tareeke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`; `n` labels; `n` keys; phir `w`, yaani draws ki ginti, aur usi line mein `w` draws.",
+      "output_format": "Har case ke liye do lines, har tareeke ki ek: list ki lambai, phir uske row indices.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0 ≤ w, and the sum of w over all cases ≤ 60000`\n- `0 ≤ label ≤ 1000`\n- `0 ≤ key, draw ≤ 9999`",
+      "statement_rules": {
+        "output_when_empty": "Jab saare labels pehle se barabar hain to koi copy nahi banti aur doosri line 0 hai.",
+        "ties": "Barabar keys wali rows mein chhote index wali pehle rakhi jaati hai."
+      },
+      "hints": [
+        "Ek hi label ki rows ko paas paas rakho. Tab label sirf ek shuruaat aur ek lambai hai.",
+        "Hatane ke liye label aur phir key se sort karo: row ki jagah minus uske label ki shuruaat uska rank hai, aur sirf `small` se chhote rank bachte hain.",
+        "Copy ke liye sirf label se sort karo aur index ka kram bachao. Har label ka number utni baar dohrao jitni copies use chahiye; tab har copy ki shuruaat, lambai aur draw teen arrays mein saath aa jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har label ke liye poori table par chal kar uski rows jama karo, hatane ke liye key se sort karo, aur copies ek ek karke banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows ko label aur key se sort karo, label ke andar rank do aur chhote rank rakho; copies ke liye har label ko zaroorat jitna dohrao aur saari jagahein ek saath nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Label 3 ki rows 0, 1, 3 hain aur label 7 ki 2, 4. Hatane par dono ki do rows bachti hain: label 3 ki keys 10 aur 20 rows 1 aur 3 hain. Copy mein label 7 ko ek aur row chahiye: 6000 · 2 / 10000 = 1.2, yaani jagah 1, jo row 4 hai."
+            },
+            {
+              "explanation": "Case 1 mein label 5 ki sirf row 3 hai, isliye har label ki ek row bachti hai, aur dono copies row 3 hain. Case 2 mein labels pehle se barabar hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen labels ki pandrah rows, har label ki ek lane, nau, chaar aur do rows ke saath. Drop chuno to rows hat-ti hain jab tak har lane mein do na bachein; copy chuno to copies judti hain jab tak har lane mein nau na ho jaayein."
+        }
+      ],
+      "revision_card": {
+        "front": "Rows hata kar classes barabar kaise karte hain, aur copy karke kaise?",
+        "back": "Hatao: har row ko random key do aur har class ki sabse chhoti keys rakho, sabse rare class jitni. Copy: har class ki rows dobara chuno, sabse badi class jitni. Ye sirf training rows par karo."
+      }
+    }
+  }
+}

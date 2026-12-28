@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-odd-reading-judged-by-others",
+  "version": 1,
+  "title": "Each reading judged by all the others",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "anomaly-detection",
+      "covariance"
+    ],
+    "patterns": [
+      "leave-one-out",
+      "rank-one-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic Mahalanobis distance, taken leave-one-out with the rank-one update of an inverse (Sherman and Morrison).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Rare classes and costs",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d` and `ridge`. Then come `n` lines with the `d` numbers of each row.",
+  "output_format": "For every case `n` lines: the score of each row with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 30000`, `1 ≤ d ≤ 6`\n- over all cases together: `n ≤ 30000`\n- `-30 ≤ reading ≤ 30`, whole numbers\n- `0 ≤ ridge ≤ 100`, a whole number\n- `ridge = 0` only when `n ≤ 60` and every matrix $C_i$ can be inverted",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "ridge",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -30,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least three rows.",
+    "floating": "Scores are compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ridge-before-division.py"
+      },
+      "expect": "WA",
+      "why": "Adds the ridge to the sum of products and forgets that this sum is divided by n - 2 later, so the ridge becomes far too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-column-alone.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the variances and ignores that the columns move together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-guarded-division.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the divisor away from 0 \"for safety\", which cuts down exactly the scores of the wildest rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refits-every-row.py"
+      },
+      "expect": "TLE",
+      "why": "Builds and solves a new covariance matrix for each row, which is right but far too slow for 30000 rows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 0\n1\n2\n3\n9\n",
+          "expected": "0.937984\n0.314103\n0.052632\n49.000000\n",
+          "explanation": "The row 9 is judged by 1, 2, 3: mean 2 and variance 1, so the score is 7 squared, 49. The row 3 is judged by 1, 2, 9: mean 4 and variance 19, so it is 1/19."
+        },
+        {
+          "input": "2\n4 2 0\n3 0\n-3 0\n0 1\n0 -1\n3 1 2\n0\n4\n10\n",
+          "expected": "5.333333\n5.333333\n5.333333\n5.333333\n2.450000\n0.019231\n6.400000\n",
+          "explanation": "In case 1 the first row has mean (-1, 0) and variances 3 and 1 around it: 4 squared over 3. In case 2 the row 10 is judged by 0 and 4: variance 8 plus ridge 2 is 10, and 64/10 = 6.4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1\n5\n5\n6\n",
+          "note": "three rows, one column"
+        },
+        {
+          "input": "1\n3 2 1\n7 7\n7 7\n7 7\n",
+          "note": "three equal rows: every score is 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 6 1\n-30 -30 -30 -30 -30 -30\n-30 -30 -30 -30 -30 -30\n-30 -30 -30 -30 -30 -30\n30 30 30 30 30 30\n",
+          "note": "the farthest a row can be from the others, smallest ridge"
+        },
+        {
+          "input": "1\n5 2 100\n30 -30\n-30 30\n30 30\n-30 -30\n0 0\n",
+          "note": "the largest ridge"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 6 2\n1 2 3 4 5 6\n6 5 4 3 2 1\n0 0 9 9 0 0\n-5 4 -3 2 -1 0\n",
+          "note": "more columns than rows: only the ridge makes the matrix invertible"
+        },
+        {
+          "input": "1\n6 3 3\n4 1 9\n4 2 7\n4 8 1\n4 5 5\n4 3 8\n4 9 0\n",
+          "note": "one sensor always sends the same number"
+        },
+        {
+          "input": "1\n8 2 1\n-9 -9\n-6 -6\n-3 -3\n0 0\n3 3\n6 6\n9 9\n5 -5\n",
+          "note": "two columns that move together: only one row breaks the pattern"
+        },
+        {
+          "input": "1\n12 1 50\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n30\n",
+          "note": "many rows with a ridge that must not shrink"
+        },
+        {
+          "input": "1\n7 2 0\n0 0\n1 2\n2 3\n3 7\n4 8\n5 9\n6 13\n",
+          "note": "no ridge, a strong slope between the columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          10,
+          4,
+          "plain"
+        ],
+        [
+          13,
+          30,
+          8,
+          6,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          "spike"
+        ],
+        [
+          15,
+          30,
+          12,
+          5,
+          "heavy"
+        ],
+        [
+          16,
+          30,
+          14,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          6,
+          "full"
+        ],
+        [
+          22,
+          3,
+          10000,
+          5,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          30000,
+          6,
+          "full"
+        ],
+        [
+          32,
+          60,
+          40,
+          6,
+          "spike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let $z_i$ be row $i$ minus the mean of **all** rows. How is $x_i - \\mu_i$ made from $z_i$ alone?",
+    "Look at the sum of products before any division. Taking row $i$ out changes that matrix by a single product $z_i z_i^\\top$ times a number that depends only on $n$.",
+    "Bring the ridge under the same division: $(n-2)\\lambda I$ joins the sum of products. With $B$ for that full matrix, $h_i = z_i^\\top B^{-1} z_i$ and $c = n/(n-1)$, the inverse of $B - c\\,z_i z_i^\\top$ between two $z_i$ is $h_i / (1 - c\\,h_i)$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 d^2)",
+      "space": "O(n d)",
+      "summary": "For each row, build the mean and covariance of the others from the start and solve the linear equations by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d^2 + d^3)",
+      "space": "O(n d)",
+      "summary": "Build one matrix from all rows, solve it once for all rows together, and correct each result for the row's own part with a closed form."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Nine quiet boxes and one that a slider moves away, drawn by temperature and damp. The first step draws the ellipse of all ten, stretched by the moving box; the second draws the ellipse of the nine others. Bars compare the two scores.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"away","kind":"slider","label":{"en":"Box moves away by","hi-Latn":"Box kitna door"},"values":["1","2","3","4","5","6","7","8","9"],"start":2}],"marks":[{"type":"line","points":[[7.494,6.963],[7.474,7.177],[7.413,7.355],[7.312,7.493],[7.174,7.589],[7,7.641],[6.793,7.649],[6.558,7.612],[6.297,7.532],[6.016,7.408],[5.72,7.244],[5.413,7.043],[5.1,6.807],[4.787,6.541],[4.48,6.249],[4.184,5.936],[3.903,5.609],[3.642,5.271],[3.407,4.93],[3.2,4.59],[3.026,4.258],[2.888,3.94],[2.787,3.64],[2.726,3.364],[2.706,3.117],[2.726,2.903],[2.787,2.725],[2.888,2.587],[3.026,2.491],[3.2,2.439],[3.407,2.431],[3.642,2.468],[3.903,2.548],[4.184,2.672],[4.48,2.836],[4.787,3.037],[5.1,3.273],[5.413,3.539],[5.72,3.831],[6.016,4.144],[6.297,4.471],[6.558,4.809],[6.793,5.15],[7,5.49],[7.174,5.822],[7.312,6.14],[7.413,6.44],[7.474,6.716],[7.494,6.963]],"tone":"second"},{"type":"dots","points":[[4,4],[5,6],[6,5],[3,3],[5,4],[7,7],[4,5],[6,7],[5,5]],"tone":"mute","big":true},{"type":"dots","points":[[6,4.4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[7.494,6.963],[7.474,7.177],[7.413,7.355],[7.312,7.493],[7.174,7.589],[7,7.641],[6.793,7.649],[6.558,7.612],[6.297,7.532],[6.016,7.408],[5.72,7.244],[5.413,7.043],[5.1,6.807],[4.787,6.541],[4.48,6.249],[4.184,5.936],[3.903,5.609],[3.642,5.271],[3.407,4.93],[3.2,4.59],[3.026,4.258],[2.888,3.94],[2.787,3.64],[2.726,3.364],[2.706,3.117],[2.726,2.903],[2.787,2.725],[2.888,2.587],[3.026,2.491],[3.2,2.439],[3.407,2.431],[3.642,2.468],[3.903,2.548],[4.184,2.672],[4.48,2.836],[4.787,3.037],[5.1,3.273],[5.413,3.539],[5.72,3.831],[6.016,4.144],[6.297,4.471],[6.558,4.809],[6.793,5.15],[7,5.49],[7.174,5.822],[7.312,6.14],[7.413,6.44],[7.474,6.716],[7.494,6.963]],"tone":"second","dashed":true},{"type":"line","points":[[7.449,7.356],[7.429,7.54],[7.366,7.681],[7.263,7.779],[7.121,7.831],[6.943,7.836],[6.732,7.795],[6.491,7.708],[6.225,7.576],[5.937,7.402],[5.634,7.19],[5.32,6.941],[5,6.661],[4.68,6.355],[4.366,6.027],[4.063,5.684],[3.775,5.331],[3.509,4.974],[3.268,4.619],[3.057,4.273],[2.879,3.942],[2.737,3.63],[2.634,3.343],[2.571,3.087],[2.551,2.866],[2.571,2.683],[2.634,2.541],[2.737,2.443],[2.879,2.392],[3.057,2.386],[3.268,2.427],[3.509,2.514],[3.775,2.646],[4.063,2.82],[4.366,3.033],[4.68,3.281],[5,3.561],[5.32,3.867],[5.634,4.195],[5.937,4.538],[6.225,4.891],[6.491,5.248],[6.732,5.603],[6.943,5.949],[7.121,6.281],[7.263,6.592],[7.366,6.879],[7.429,7.135],[7.449,7.356]],"tone":"main"},{"type":"line","points":[[7.833,6.438],[7.811,6.723],[7.743,6.978],[7.633,7.198],[7.48,7.381],[7.289,7.522],[7.062,7.62],[6.803,7.673],[6.517,7.68],[6.208,7.64],[5.882,7.555],[5.544,7.426],[5.2,7.256],[4.856,7.046],[4.518,6.801],[4.192,6.524],[3.883,6.222],[3.597,5.898],[3.338,5.558],[3.111,5.208],[2.92,4.855],[2.767,4.503],[2.657,4.16],[2.589,3.831],[2.567,3.522],[2.589,3.237],[2.657,2.982],[2.767,2.762],[2.92,2.579],[3.111,2.438],[3.338,2.34],[3.597,2.287],[3.883,2.28],[4.192,2.32],[4.518,2.405],[4.856,2.534],[5.2,2.704],[5.544,2.914],[5.882,3.159],[6.208,3.436],[6.517,3.738],[6.803,4.062],[7.062,4.402],[7.289,4.752],[7.48,5.105],[7.633,5.457],[7.743,5.8],[7.811,6.129],[7.833,6.438]],"tone":"second"},{"type":"dots","points":[[7,3.8]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[7.833,6.438],[7.811,6.723],[7.743,6.978],[7.633,7.198],[7.48,7.381],[7.289,7.522],[7.062,7.62],[6.803,7.673],[6.517,7.68],[6.208,7.64],[5.882,7.555],[5.544,7.426],[5.2,7.256],[4.856,7.046],[4.518,6.801],[4.192,6.524],[3.883,6.222],[3.597,5.898],[3.338,5.558],[3.111,5.208],[2.92,4.855],[2.767,4.503],[2.657,4.16],[2.589,3.831],[2.567,3.522],[2.589,3.237],[2.657,2.982],[2.767,2.762],[2.92,2.579],[3.111,2.438],[3.338,2.34],[3.597,2.287],[3.883,2.28],[4.192,2.32],[4.518,2.405],[4.856,2.534],[5.2,2.704],[5.544,2.914],[5.882,3.159],[6.208,3.436],[6.517,3.738],[6.803,4.062],[7.062,4.402],[7.289,4.752],[7.48,5.105],[7.633,5.457],[7.743,5.8],[7.811,6.129],[7.833,6.438]],"tone":"second","dashed":true},{"type":"line","points":[[8.289,5.788],[8.263,6.134],[8.187,6.459],[8.061,6.758],[7.888,7.025],[7.671,7.256],[7.413,7.448],[7.12,7.596],[6.794,7.698],[6.444,7.753],[6.074,7.759],[5.69,7.717],[5.3,7.626],[4.91,7.49],[4.526,7.309],[4.156,7.088],[3.806,6.83],[3.48,6.538],[3.187,6.22],[2.929,5.879],[2.712,5.521],[2.539,5.153],[2.413,4.782],[2.337,4.412],[2.311,4.052],[2.337,3.706],[2.413,3.381],[2.539,3.082],[2.712,2.815],[2.929,2.584],[3.187,2.392],[3.48,2.244],[3.806,2.142],[4.156,2.087],[4.526,2.081],[4.91,2.123],[5.3,2.214],[5.69,2.35],[6.074,2.531],[6.444,2.752],[6.794,3.01],[7.12,3.302],[7.413,3.62],[7.671,3.961],[7.888,4.319],[8.061,4.687],[8.187,5.058],[8.263,5.428],[8.289,5.788]],"tone":"second"},{"type":"dots","points":[[8,3.2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[8.289,5.788],[8.263,6.134],[8.187,6.459],[8.061,6.758],[7.888,7.025],[7.671,7.256],[7.413,7.448],[7.12,7.596],[6.794,7.698],[6.444,7.753],[6.074,7.759],[5.69,7.717],[5.3,7.626],[4.91,7.49],[4.526,7.309],[4.156,7.088],[3.806,6.83],[3.48,6.538],[3.187,6.22],[2.929,5.879],[2.712,5.521],[2.539,5.153],[2.413,4.782],[2.337,4.412],[2.311,4.052],[2.337,3.706],[2.413,3.381],[2.539,3.082],[2.712,2.815],[2.929,2.584],[3.187,2.392],[3.48,2.244],[3.806,2.142],[4.156,2.087],[4.526,2.081],[4.91,2.123],[5.3,2.214],[5.69,2.35],[6.074,2.531],[6.444,2.752],[6.794,3.01],[7.12,3.302],[7.413,3.62],[7.671,3.961],[7.888,4.319],[8.061,4.687],[8.187,5.058],[8.263,5.428],[8.289,5.788]],"tone":"second","dashed":true},{"type":"line","points":[[8.825,5.114],[8.796,5.505],[8.709,5.885],[8.565,6.248],[8.366,6.586],[8.118,6.896],[7.822,7.17],[7.485,7.405],[7.113,7.596],[6.711,7.74],[6.287,7.836],[5.847,7.88],[5.4,7.872],[4.953,7.813],[4.513,7.704],[4.089,7.546],[3.687,7.342],[3.315,7.095],[2.978,6.81],[2.682,6.492],[2.434,6.146],[2.235,5.778],[2.091,5.394],[2.004,5.001],[1.975,4.606],[2.004,4.215],[2.091,3.835],[2.235,3.472],[2.434,3.134],[2.682,2.824],[2.978,2.55],[3.315,2.315],[3.687,2.124],[4.089,1.98],[4.513,1.884],[4.953,1.84],[5.4,1.848],[5.847,1.907],[6.287,2.016],[6.711,2.174],[7.113,2.378],[7.485,2.625],[7.822,2.91],[8.118,3.228],[8.366,3.574],[8.565,3.942],[8.709,4.326],[8.796,4.719],[8.825,5.114]],"tone":"second"},{"type":"dots","points":[[9,2.6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[8.825,5.114],[8.796,5.505],[8.709,5.885],[8.565,6.248],[8.366,6.586],[8.118,6.896],[7.822,7.17],[7.485,7.405],[7.113,7.596],[6.711,7.74],[6.287,7.836],[5.847,7.88],[5.4,7.872],[4.953,7.813],[4.513,7.704],[4.089,7.546],[3.687,7.342],[3.315,7.095],[2.978,6.81],[2.682,6.492],[2.434,6.146],[2.235,5.778],[2.091,5.394],[2.004,5.001],[1.975,4.606],[2.004,4.215],[2.091,3.835],[2.235,3.472],[2.434,3.134],[2.682,2.824],[2.978,2.55],[3.315,2.315],[3.687,2.124],[4.089,1.98],[4.513,1.884],[4.953,1.84],[5.4,1.848],[5.847,1.907],[6.287,2.016],[6.711,2.174],[7.113,2.378],[7.485,2.625],[7.822,2.91],[8.118,3.228],[8.366,3.574],[8.565,3.942],[8.709,4.326],[8.796,4.719],[8.825,5.114]],"tone":"second","dashed":true},{"type":"line","points":[[9.416,4.459],[9.382,4.883],[9.282,5.305],[9.118,5.718],[8.891,6.115],[8.607,6.491],[8.269,6.837],[7.884,7.148],[7.458,7.419],[6.999,7.645],[6.513,7.823],[6.011,7.949],[5.5,8.021],[4.989,8.038],[4.487,7.999],[4.001,7.906],[3.542,7.759],[3.116,7.562],[2.731,7.318],[2.393,7.031],[2.109,6.705],[1.882,6.347],[1.718,5.962],[1.618,5.558],[1.584,5.141],[1.618,4.717],[1.718,4.295],[1.882,3.882],[2.109,3.485],[2.393,3.109],[2.731,2.763],[3.116,2.452],[3.542,2.181],[4.001,1.955],[4.487,1.777],[4.989,1.651],[5.5,1.579],[6.011,1.562],[6.513,1.601],[6.999,1.694],[7.458,1.841],[7.884,2.038],[8.269,2.282],[8.607,2.569],[8.891,2.895],[9.118,3.253],[9.282,3.638],[9.382,4.042],[9.416,4.459]],"tone":"second"},{"type":"dots","points":[[10,2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[9.416,4.459],[9.382,4.883],[9.282,5.305],[9.118,5.718],[8.891,6.115],[8.607,6.491],[8.269,6.837],[7.884,7.148],[7.458,7.419],[6.999,7.645],[6.513,7.823],[6.011,7.949],[5.5,8.021],[4.989,8.038],[4.487,7.999],[4.001,7.906],[3.542,7.759],[3.116,7.562],[2.731,7.318],[2.393,7.031],[2.109,6.705],[1.882,6.347],[1.718,5.962],[1.618,5.558],[1.584,5.141],[1.618,4.717],[1.718,4.295],[1.882,3.882],[2.109,3.485],[2.393,3.109],[2.731,2.763],[3.116,2.452],[3.542,2.181],[4.001,1.955],[4.487,1.777],[4.989,1.651],[5.5,1.579],[6.011,1.562],[6.513,1.601],[6.999,1.694],[7.458,1.841],[7.884,2.038],[8.269,2.282],[8.607,2.569],[8.891,2.895],[9.118,3.253],[9.282,3.638],[9.382,4.042],[9.416,4.459]],"tone":"second","dashed":true},{"type":"line","points":[[10.04,3.836],[10,4.282],[9.891,4.737],[9.704,5.191],[9.447,5.638],[9.124,6.07],[8.741,6.478],[8.304,6.857],[7.821,7.2],[7.3,7.501],[6.75,7.754],[6.18,7.956],[5.6,8.103],[5.02,8.192],[4.45,8.222],[3.9,8.193],[3.379,8.104],[2.896,7.958],[2.459,7.757],[2.076,7.505],[1.753,7.205],[1.496,6.862],[1.309,6.484],[1.196,6.076],[1.158,5.644],[1.196,5.198],[1.309,4.743],[1.496,4.289],[1.753,3.842],[2.076,3.41],[2.459,3.002],[2.896,2.623],[3.379,2.28],[3.9,1.979],[4.45,1.726],[5.02,1.524],[5.6,1.377],[6.18,1.288],[6.75,1.258],[7.3,1.287],[7.821,1.376],[8.304,1.522],[8.741,1.723],[9.124,1.975],[9.447,2.275],[9.704,2.618],[9.891,2.996],[10,3.404],[10.04,3.836]],"tone":"second"},{"type":"dots","points":[[11,1.4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[10.04,3.836],[10,4.282],[9.891,4.737],[9.704,5.191],[9.447,5.638],[9.124,6.07],[8.741,6.478],[8.304,6.857],[7.821,7.2],[7.3,7.501],[6.75,7.754],[6.18,7.956],[5.6,8.103],[5.02,8.192],[4.45,8.222],[3.9,8.193],[3.379,8.104],[2.896,7.958],[2.459,7.757],[2.076,7.505],[1.753,7.205],[1.496,6.862],[1.309,6.484],[1.196,6.076],[1.158,5.644],[1.196,5.198],[1.309,4.743],[1.496,4.289],[1.753,3.842],[2.076,3.41],[2.459,3.002],[2.896,2.623],[3.379,2.28],[3.9,1.979],[4.45,1.726],[5.02,1.524],[5.6,1.377],[6.18,1.288],[6.75,1.258],[7.3,1.287],[7.821,1.376],[8.304,1.522],[8.741,1.723],[9.124,1.975],[9.447,2.275],[9.704,2.618],[9.891,2.996],[10,3.404],[10.04,3.836]],"tone":"second","dashed":true},{"type":"line","points":[[10.69,3.242],[10.65,3.706],[10.52,4.187],[10.31,4.676],[10.02,5.165],[9.661,5.646],[9.231,6.111],[8.74,6.551],[8.197,6.959],[7.611,7.328],[6.992,7.651],[6.352,7.924],[5.7,8.142],[5.048,8.3],[4.408,8.396],[3.789,8.429],[3.203,8.397],[2.66,8.302],[2.169,8.145],[1.739,7.928],[1.376,7.656],[1.087,7.334],[0.8768,6.965],[0.7494,6.558],[0.7067,6.118],[0.7494,5.654],[0.8768,5.173],[1.087,4.684],[1.376,4.195],[1.739,3.714],[2.169,3.249],[2.66,2.809],[3.203,2.401],[3.789,2.032],[4.408,1.709],[5.048,1.436],[5.7,1.218],[6.352,1.06],[6.992,0.9641],[7.611,0.9315],[8.197,0.963],[8.74,1.058],[9.231,1.215],[9.661,1.432],[10.02,1.704],[10.31,2.026],[10.52,2.395],[10.65,2.802],[10.69,3.242]],"tone":"second"},{"type":"dots","points":[[12,0.8]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[10.69,3.242],[10.65,3.706],[10.52,4.187],[10.31,4.676],[10.02,5.165],[9.661,5.646],[9.231,6.111],[8.74,6.551],[8.197,6.959],[7.611,7.328],[6.992,7.651],[6.352,7.924],[5.7,8.142],[5.048,8.3],[4.408,8.396],[3.789,8.429],[3.203,8.397],[2.66,8.302],[2.169,8.145],[1.739,7.928],[1.376,7.656],[1.087,7.334],[0.8768,6.965],[0.7494,6.558],[0.7067,6.118],[0.7494,5.654],[0.8768,5.173],[1.087,4.684],[1.376,4.195],[1.739,3.714],[2.169,3.249],[2.66,2.809],[3.203,2.401],[3.789,2.032],[4.408,1.709],[5.048,1.436],[5.7,1.218],[6.352,1.06],[6.992,0.9641],[7.611,0.9315],[8.197,0.963],[8.74,1.058],[9.231,1.215],[9.661,1.432],[10.02,1.704],[10.31,2.026],[10.52,2.395],[10.65,2.802],[10.69,3.242]],"tone":"second","dashed":true},{"type":"line","points":[[11.36,2.673],[11.31,3.151],[11.17,3.654],[10.94,4.173],[10.62,4.7],[10.21,5.226],[9.733,5.741],[9.186,6.237],[8.581,6.706],[7.928,7.138],[7.239,7.528],[6.526,7.868],[5.8,8.152],[5.074,8.376],[4.361,8.536],[3.672,8.628],[3.019,8.652],[2.414,8.607],[1.867,8.494],[1.388,8.315],[0.9834,8.072],[0.6616,7.77],[0.4277,7.414],[0.2858,7.011],[0.2382,6.567],[0.2858,6.089],[0.4277,5.586],[0.6616,5.067],[0.9834,4.54],[1.388,4.014],[1.867,3.499],[2.414,3.003],[3.019,2.534],[3.672,2.102],[4.361,1.712],[5.074,1.372],[5.8,1.088],[6.526,0.8641],[7.239,0.7045],[7.928,0.6118],[8.581,0.5878],[9.186,0.6328],[9.733,0.746],[10.21,0.9255],[10.62,1.168],[10.94,1.47],[11.17,1.826],[11.31,2.229],[11.36,2.673]],"tone":"second"},{"type":"dots","points":[[13,0.2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[11.36,2.673],[11.31,3.151],[11.17,3.654],[10.94,4.173],[10.62,4.7],[10.21,5.226],[9.733,5.741],[9.186,6.237],[8.581,6.706],[7.928,7.138],[7.239,7.528],[6.526,7.868],[5.8,8.152],[5.074,8.376],[4.361,8.536],[3.672,8.628],[3.019,8.652],[2.414,8.607],[1.867,8.494],[1.388,8.315],[0.9834,8.072],[0.6616,7.77],[0.4277,7.414],[0.2858,7.011],[0.2382,6.567],[0.2858,6.089],[0.4277,5.586],[0.6616,5.067],[0.9834,4.54],[1.388,4.014],[1.867,3.499],[2.414,3.003],[3.019,2.534],[3.672,2.102],[4.361,1.712],[5.074,1.372],[5.8,1.088],[6.526,0.8641],[7.239,0.7045],[7.928,0.6118],[8.581,0.5878],[9.186,0.6328],[9.733,0.746],[10.21,0.9255],[10.62,1.168],[10.94,1.47],[11.17,1.826],[11.31,2.229],[11.36,2.673]],"tone":"second","dashed":true},{"type":"line","points":[[12.04,2.126],[11.99,2.615],[11.83,3.136],[11.58,3.683],[11.22,4.244],[10.77,4.811],[10.24,5.373],[9.639,5.921],[8.971,6.447],[8.251,6.939],[7.49,7.392],[6.702,7.795],[5.9,8.144],[5.098,8.431],[4.31,8.651],[3.549,8.802],[2.829,8.88],[2.161,8.885],[1.556,8.815],[1.027,8.673],[0.5802,8.46],[0.2248,8.18],[-0.03344,7.839],[-0.1902,7.441],[-0.2427,6.994],[-0.1902,6.505],[-0.03344,5.984],[0.2248,5.437],[0.5802,4.876],[1.027,4.309],[1.556,3.747],[2.161,3.199],[2.829,2.673],[3.549,2.181],[4.31,1.728],[5.098,1.325],[5.9,0.9764],[6.702,0.6894],[7.49,0.4686],[8.251,0.3178],[8.971,0.2395],[9.639,0.2353],[10.24,0.305],[10.77,0.4475],[11.22,0.6603],[11.58,0.9399],[11.83,1.281],[11.99,1.679],[12.04,2.126]],"tone":"second"},{"type":"dots","points":[[14,-0.4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[12.04,2.126],[11.99,2.615],[11.83,3.136],[11.58,3.683],[11.22,4.244],[10.77,4.811],[10.24,5.373],[9.639,5.921],[8.971,6.447],[8.251,6.939],[7.49,7.392],[6.702,7.795],[5.9,8.144],[5.098,8.431],[4.31,8.651],[3.549,8.802],[2.829,8.88],[2.161,8.885],[1.556,8.815],[1.027,8.673],[0.5802,8.46],[0.2248,8.18],[-0.03344,7.839],[-0.1902,7.441],[-0.2427,6.994],[-0.1902,6.505],[-0.03344,5.984],[0.2248,5.437],[0.5802,4.876],[1.027,4.309],[1.556,3.747],[2.161,3.199],[2.829,2.673],[3.549,2.181],[4.31,1.728],[5.098,1.325],[5.9,0.9764],[6.702,0.6894],[7.49,0.4686],[8.251,0.3178],[8.971,0.2395],[9.639,0.2353],[10.24,0.305],[10.77,0.4475],[11.22,0.6603],[11.58,0.9399],[11.83,1.281],[11.99,1.679],[12.04,2.126]],"tone":"second","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 2.9.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 2.9 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[0,1,2],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[2.945,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"2.9","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 5.1, not 2.9.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 5.1 hai, 2.9 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[3,4,1,2],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[2.945,5.078],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"2.9","tone":"second"},{"label":"Others only","value":"5.1","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 5.5.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 5.5 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[5,1,6],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[5.53,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"5.5","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 19.1, not 5.5.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 19.1 hai, 5.5 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[7,4,1,6],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[5.53,19.13],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"5.5","tone":"second"},{"label":"Others only","value":"19.1","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 6.7.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 6.7 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[8,1,9],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[6.69,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"6.7","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 42.2, not 6.7.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 42.2 hai, 6.7 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[10,4,1,9],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[6.69,42.17],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"6.7","tone":"second"},{"label":"Others only","value":"42.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 7.2.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 7.2 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[11,1,12],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.233,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.2","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 74.2, not 7.2.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 74.2 hai, 7.2 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[13,4,1,12],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.233,74.2],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.2","tone":"second"},{"label":"Others only","value":"74.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 7.5.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 7.5 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[14,1,15],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.52,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.5","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 115.2, not 7.5.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 115.2 hai, 7.5 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[16,4,1,15],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.52,115.2],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.5","tone":"second"},{"label":"Others only","value":"115.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 7.7.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 7.7 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[17,1,18],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.687,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.7","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 165.2, not 7.7.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 165.2 hai, 7.7 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[19,4,1,18],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.687,165.2],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.7","tone":"second"},{"label":"Others only","value":"165.2","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 7.8.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 7.8 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[20,1,21],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.791,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.8","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 224.3, not 7.8.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 224.3 hai, 7.8 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[22,4,1,21],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.791,224.3],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.8","tone":"second"},{"label":"Others only","value":"224.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 7.9.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 7.9 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[23,1,24],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.861,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.9","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 292.3, not 7.9.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 292.3 hai, 7.9 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[25,4,1,24],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.861,292.3],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.9","tone":"second"},{"label":"Others only","value":"292.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cross helped to draw this ellipse and pulls it its way. Its score is only 7.9.","hi-Latn":"Is ellipse ko banane mein cross bhi shaamil tha aur use apni taraf kheenchta hai. Uska score sirf 7.9 hai."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[26,1,27],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.91,0],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.9","tone":"second"}]},{"caption":{"en":"The solid ellipse comes from the nine others alone. By their measure the cross scores 369.2, not 7.9.","hi-Latn":"Poori line wala ellipse sirf baaki nau se bana hai. Unke naap se cross ka score 369.2 hai, 7.9 nahi."},"panels":[{"type":"plot","x":[-3,16],"y":[-3,11],"marks":[28,4,1,27],"xLabel":"temperature","yLabel":"damp","title":{"en":"Two steps of spread around the mean","hi-Latn":"Mean ke aas paas do kadam ka spread"}},{"type":"bars","names":["itself counted","others only"],"values":[7.91,369.2],"range":[0,420],"tones":["second","main"],"title":{"en":"Score of the cross","hi-Latn":"Cross ka score"}}],"readouts":[{"label":"Itself counted","value":"7.9","tone":"second"},{"label":"Others only","value":"369.2","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you score every row against the mean and covariance of all the other rows without a refit for each?",
+    "back": "Taking out row i changes the sum of products by one product of z with itself. Solve the full matrix once, h = z B⁻¹ z, and correct with h / (1 − c h), c = n/(n − 1)."
+  },
+  "related": [
+    "ml-new-points-near-the-border",
+    "ml-rare-leaf-disease-weights",
+    "ml-alerts-team-can-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har reading ka faisla baaki sab karein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d` aur `ridge` hain. Phir `n` lines mein har row ke `d` numbers.",
+      "output_format": "Har case ke liye `n` lines: har row ka score 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 30000`, `1 ≤ d ≤ 6`\n- saare cases mila kar: `n ≤ 30000`\n- `-30 ≤ reading ≤ 30`, whole numbers\n- `0 ≤ ridge ≤ 100`, whole number\n- `ridge = 0` sirf tab jab `n ≤ 60` ho aur har matrix $C_i$ ka inverse ho",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam teen rows hamesha hoti hain.",
+        "floating": "Scores 0.00001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Maano $z_i$ row $i$ minus **saari** rows ka mean hai. $x_i - \\mu_i$ sirf $z_i$ se kaise banta hai?",
+        "Divide karne se pehle products ka sum dekho. Row $i$ ko nikaalne se us matrix mein sirf ek product $z_i z_i^\\top$ ka farq aata hai, ek number se guna, jo sirf $n$ par tika hai.",
+        "Ridge ko usi division ke andar lao: $(n-2)\\lambda I$ products ke sum mein judta hai. Us poori matrix ko $B$ kaho, $h_i = z_i^\\top B^{-1} z_i$ aur $c = n/(n-1)$; tab $B - c\\,z_i z_i^\\top$ ka inverse do $z_i$ ke beech $h_i / (1 - c\\,h_i)$ hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke liye baaki rows ka mean aur covariance shuru se banao aur linear equations elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari rows se ek matrix banao, use ek hi baar saari rows ke liye solve karo, aur har result se us row ka apna hissa closed form se hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 9 ka faisla 1, 2, 3 karte hain: mean 2 aur variance 1, isliye score 7 ka square, 49. Row 3 ka faisla 1, 2, 9 karte hain: mean 4 aur variance 19, isliye 1/19."
+            },
+            {
+              "explanation": "Case 1 mein pehli row ke liye mean (-1, 0) aur variances 3 aur 1 hain: 4 ka square divided by 3. Case 2 mein row 10 ka faisla 0 aur 4 karte hain: variance 8 plus ridge 2, yaani 10, aur 64/10 = 6.4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau shaant boxes aur ek jise slider door le jaata hai, temperature aur nami ke hisaab se. Pehle step mein saare das ka ellipse banta hai, jise hilta box kheenchta hai; doosre mein baaki nau ka ellipse. Bars dono scores ki tulna karte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ka score baaki saari rows ke mean aur covariance se, har baar refit kiye bina, kaise nikaalein?",
+        "back": "Row i nikaalne par products ke sum mein sirf z ka khud se ek product badalta hai. Poori matrix ek baar solve karo, h = z B⁻¹ z, aur h / (1 − c h) se theek karo, c = n/(n − 1)."
+      }
+    }
+  }
+}

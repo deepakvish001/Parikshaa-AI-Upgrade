@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-mandi-price-four-errors",
+  "version": 1,
+  "title": "Four marks for one price guess",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "regression"
+    ],
+    "patterns": [
+      "vectorised-arithmetic",
+      "error-measures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic error measures MAE, MSE, RMSE and R2 of a regression.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging ranks and numbers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`; then the `n` true prices; then the `n` guesses.",
+  "output_format": "For every case one line with MAE, MSE, RMSE and $R^2$, each with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ price, guess ≤ 200000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "guess",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-squares-in-int32.py"
+      },
+      "expect": "WA",
+      "why": "Squares the misses in the dtype of the input, so a miss above 46340 rupees overflows int32 and the mean is nonsense."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-prices-always-zero.py"
+      },
+      "expect": "WA",
+      "why": "Returns 0 for equal true prices even when every guess is exactly right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-below-zero.py"
+      },
+      "expect": "WA",
+      "why": "Believes that R2 is a share and cuts it off at 0, which hides guesses worse than the plain mean."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n2000 2200 2100 2300\n2100 2200 2000 2300\n3\n1500 1500 1500\n1500 1530 1500\n",
+          "expected": "50.000000 5000.000000 70.710678 0.600000\n10.000000 300.000000 17.320508 0.000000\n",
+          "explanation": "In case 1 the misses are 100, 0, -100, 0: the squares add up to 20000, the spread of the true prices to 50000, so R2 is 1 - 0.4. In case 2 all true prices are equal and one guess is wrong, so R2 is 0."
+        },
+        {
+          "input": "1\n3\n10 20 30\n12 18 33\n",
+          "expected": "2.333333 5.666667 2.380476 0.915000\n",
+          "explanation": "The misses 2, -2, 3 give sizes 7 and squares 17; the spread is 200, so R2 is 1 - 17/200."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n500\n500\n",
+          "note": "one day, guessed right"
+        },
+        {
+          "input": "1\n1\n500\n480\n",
+          "note": "one day, guessed wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0 200000 0 200000\n200000 0 200000 200000\n",
+          "note": "the largest misses there can be"
+        },
+        {
+          "input": "2\n2\n0 0\n0 0\n2\n0 1\n1 0\n",
+          "note": "prices of zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n1800 1800 1800 1800 1800\n1800 1800 1800 1800 1800\n",
+          "note": "equal prices, all guessed right"
+        },
+        {
+          "input": "1\n3\n100 110 120\n120 100 90\n",
+          "note": "guesses worse than the plain mean"
+        },
+        {
+          "input": "2\n2\n1000 60000\n47341 60000\n2\n60000 1000\n13659 1000\n",
+          "note": "a miss whose square just passes the largest int32"
+        },
+        {
+          "input": "1\n4\n10 20 30 40\n25 25 25 25\n",
+          "note": "always the mean: R2 is 0"
+        },
+        {
+          "input": "1\n3\n7 9 11\n7 9 11\n",
+          "note": "perfect guesses for unequal prices"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          6,
+          "same"
+        ],
+        [
+          13,
+          30,
+          8,
+          "poor"
+        ],
+        [
+          14,
+          30,
+          8,
+          "wide"
+        ],
+        [
+          15,
+          40,
+          4,
+          "same"
+        ],
+        [
+          16,
+          40,
+          12,
+          "poor"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "wide"
+        ],
+        [
+          32,
+          60,
+          800,
+          "poor"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All four numbers grow from one array: the misses, guess minus truth. Make it once.",
+    "MAE is the mean of the sizes, MSE the mean of the squares. For the last number you also need the squared distances of the true prices from their own mean.",
+    "A miss of 50000 has the square 2500000000. Ask what the largest value of `int32` is, and change the type before you subtract and square. Treat equal true prices before you divide."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Walk over the days with plain Python numbers and add up each of the sums by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Turn the misses into 64-bit numbers once, take the means of their sizes and squares, and compare the sum of squares with the spread of the true prices."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five days with a true price and a guess each. Every miss grows into a square whose side is the miss, and bars show MAE and RMSE so far. The control makes the guess of day 4 worse.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"day4","kind":"slider","label":{"en":"Miss on day 4","hi-Latn":"Din 4 ka miss"},"values":["0","5","10","16"],"start":2}],"marks":[{"type":"rects","boxes":[[8,22,11,25]],"tone":"bad"},{"type":"dots","points":[[8,22],[28,28],[48,18],[68,25],[88,32]],"tone":"second","big":true},{"type":"dots","points":[[8,25]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[8,22,11,25]],"tone":"mute"},{"type":"rects","boxes":[[28,24,32,28]],"tone":"bad"},{"type":"dots","points":[[8,25],[28,24]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[8,22,11,25],[28,24,32,28]],"tone":"mute"},{"type":"rects","boxes":[[48,18,50,20]],"tone":"bad"},{"type":"dots","points":[[8,25],[28,24],[48,20]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[48,18,50,20]],"tone":"mute"},{"type":"dots","points":[[8,25],[28,24],[48,20],[68,25]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[8,22,11,25],[28,24,32,28],[48,18,50,20]],"tone":"mute"},{"type":"rects","boxes":[[88,29,91,32]],"tone":"bad"},{"type":"dots","points":[[8,25],[28,24],[48,20],[68,25],[88,29]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[68,25,73,30]],"tone":"bad"},{"type":"dots","points":[[8,25],[28,24],[48,20],[68,30]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[8,22,11,25],[28,24,32,28],[48,18,50,20],[68,25,73,30]],"tone":"mute"},{"type":"dots","points":[[8,25],[28,24],[48,20],[68,30],[88,29]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[68,25,78,35]],"tone":"bad"},{"type":"dots","points":[[8,25],[28,24],[48,20],[68,35]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[8,22,11,25],[28,24,32,28],[48,18,50,20],[68,25,78,35]],"tone":"mute"},{"type":"dots","points":[[8,25],[28,24],[48,20],[68,35],[88,29]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[68,25,84,41]],"tone":"bad"},{"type":"dots","points":[[8,25],[28,24],[48,20],[68,41]],"tone":"main","shape":"cross","big":true},{"type":"rects","boxes":[[8,22,11,25],[28,24,32,28],[48,18,50,20],[68,25,84,41]],"tone":"mute"},{"type":"dots","points":[[8,25],[28,24],[48,20],[68,41],[88,29]],"tone":"main","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Day 1: the miss is 3, its square has area 9. MAE is 3.00, RMSE 3.00.","hi-Latn":"Din 1: miss 3 hai, uske square ka area 9. MAE 3.00 hai, RMSE 3.00."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[0,1,2],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3,3],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.00","tone":"second"},{"label":"MSE","value":"9.00"},{"label":"RMSE","value":"3.00","tone":"main"},{"label":"R2","value":"-"}]},{"caption":{"en":"Day 2: the miss is 4, its square has area 16. MAE is 3.50, RMSE 3.54.","hi-Latn":"Din 2: miss 4 hai, uske square ka area 16. MAE 3.50 hai, RMSE 3.54."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[3,4,1,5],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3.5,3.536],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.50","tone":"second"},{"label":"MSE","value":"12.50"},{"label":"RMSE","value":"3.54","tone":"main"},{"label":"R2","value":"-0.39"}]},{"caption":{"en":"Day 3: the miss is 2, its square has area 4. MAE is 3.00, RMSE 3.11.","hi-Latn":"Din 3: miss 2 hai, uske square ka area 4. MAE 3.00 hai, RMSE 3.11."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[6,7,1,8],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3,3.109],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.00","tone":"second"},{"label":"MSE","value":"9.67"},{"label":"RMSE","value":"3.11","tone":"main"},{"label":"R2","value":"0.43"}]},{"caption":{"en":"Day 4: the miss is 0, its square has area 0. MAE is 2.25, RMSE 2.69.","hi-Latn":"Din 4: miss 0 hai, uske square ka area 0. MAE 2.25 hai, RMSE 2.69."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[6,9,1,10],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[2.25,2.693],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"2.25","tone":"second"},{"label":"MSE","value":"7.25"},{"label":"RMSE","value":"2.69","tone":"main"},{"label":"R2","value":"0.47"}]},{"caption":{"en":"Day 5: the miss is 3, its square has area 9. MAE is 2.40, RMSE 2.76.","hi-Latn":"Din 5: miss 3 hai, uske square ka area 9. MAE 2.40 hai, RMSE 2.76."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[11,12,1,13],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[2.4,2.757],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"2.40","tone":"second"},{"label":"MSE","value":"7.60"},{"label":"RMSE","value":"2.76","tone":"main"},{"label":"R2","value":"0.67"}]}]},{"frames":[{"caption":{"en":"Day 1: the miss is 3, its square has area 9. MAE is 3.00, RMSE 3.00.","hi-Latn":"Din 1: miss 3 hai, uske square ka area 9. MAE 3.00 hai, RMSE 3.00."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[0,1,2],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3,3],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.00","tone":"second"},{"label":"MSE","value":"9.00"},{"label":"RMSE","value":"3.00","tone":"main"},{"label":"R2","value":"-"}]},{"caption":{"en":"Day 2: the miss is 4, its square has area 16. MAE is 3.50, RMSE 3.54.","hi-Latn":"Din 2: miss 4 hai, uske square ka area 16. MAE 3.50 hai, RMSE 3.54."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[3,4,1,5],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3.5,3.536],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.50","tone":"second"},{"label":"MSE","value":"12.50"},{"label":"RMSE","value":"3.54","tone":"main"},{"label":"R2","value":"-0.39"}]},{"caption":{"en":"Day 3: the miss is 2, its square has area 4. MAE is 3.00, RMSE 3.11.","hi-Latn":"Din 3: miss 2 hai, uske square ka area 4. MAE 3.00 hai, RMSE 3.11."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[6,7,1,8],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3,3.109],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.00","tone":"second"},{"label":"MSE","value":"9.67"},{"label":"RMSE","value":"3.11","tone":"main"},{"label":"R2","value":"0.43"}]},{"caption":{"en":"Day 4: the miss is 5, its square has area 25. MAE is 3.50, RMSE 3.67.","hi-Latn":"Din 4: miss 5 hai, uske square ka area 25. MAE 3.50 hai, RMSE 3.67."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[11,14,1,15],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3.5,3.674],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.50","tone":"second"},{"label":"MSE","value":"13.50"},{"label":"RMSE","value":"3.67","tone":"main"},{"label":"R2","value":"0.01"}]},{"caption":{"en":"Day 5: the miss is 3, its square has area 9. MAE is 3.40, RMSE 3.55.","hi-Latn":"Din 5: miss 3 hai, uske square ka area 9. MAE 3.40 hai, RMSE 3.55."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[16,12,1,17],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3.4,3.55],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.40","tone":"second"},{"label":"MSE","value":"12.60"},{"label":"RMSE","value":"3.55","tone":"main"},{"label":"R2","value":"0.46"}]}]},{"frames":[{"caption":{"en":"Day 1: the miss is 3, its square has area 9. MAE is 3.00, RMSE 3.00.","hi-Latn":"Din 1: miss 3 hai, uske square ka area 9. MAE 3.00 hai, RMSE 3.00."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[0,1,2],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3,3],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.00","tone":"second"},{"label":"MSE","value":"9.00"},{"label":"RMSE","value":"3.00","tone":"main"},{"label":"R2","value":"-"}]},{"caption":{"en":"Day 2: the miss is 4, its square has area 16. MAE is 3.50, RMSE 3.54.","hi-Latn":"Din 2: miss 4 hai, uske square ka area 16. MAE 3.50 hai, RMSE 3.54."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[3,4,1,5],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3.5,3.536],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.50","tone":"second"},{"label":"MSE","value":"12.50"},{"label":"RMSE","value":"3.54","tone":"main"},{"label":"R2","value":"-0.39"}]},{"caption":{"en":"Day 3: the miss is 2, its square has area 4. MAE is 3.00, RMSE 3.11.","hi-Latn":"Din 3: miss 2 hai, uske square ka area 4. MAE 3.00 hai, RMSE 3.11."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[6,7,1,8],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3,3.109],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.00","tone":"second"},{"label":"MSE","value":"9.67"},{"label":"RMSE","value":"3.11","tone":"main"},{"label":"R2","value":"0.43"}]},{"caption":{"en":"Day 4: the miss is 10, its square has area 100. MAE is 4.75, RMSE 5.68.","hi-Latn":"Din 4: miss 10 hai, uske square ka area 100. MAE 4.75 hai, RMSE 5.68."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[11,18,1,19],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[4.75,5.679],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"4.75","tone":"second"},{"label":"MSE","value":"32.25"},{"label":"RMSE","value":"5.68","tone":"main"},{"label":"R2","value":"-1.36"}]},{"caption":{"en":"Day 5: the miss is 3, its square has area 9. MAE is 4.40, RMSE 5.25.","hi-Latn":"Din 5: miss 3 hai, uske square ka area 9. MAE 4.40 hai, RMSE 5.25."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[20,12,1,21],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[4.4,5.254],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"4.40","tone":"second"},{"label":"MSE","value":"27.60"},{"label":"RMSE","value":"5.25","tone":"main"},{"label":"R2","value":"-0.19"}]}]},{"frames":[{"caption":{"en":"Day 1: the miss is 3, its square has area 9. MAE is 3.00, RMSE 3.00.","hi-Latn":"Din 1: miss 3 hai, uske square ka area 9. MAE 3.00 hai, RMSE 3.00."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[0,1,2],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3,3],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.00","tone":"second"},{"label":"MSE","value":"9.00"},{"label":"RMSE","value":"3.00","tone":"main"},{"label":"R2","value":"-"}]},{"caption":{"en":"Day 2: the miss is 4, its square has area 16. MAE is 3.50, RMSE 3.54.","hi-Latn":"Din 2: miss 4 hai, uske square ka area 16. MAE 3.50 hai, RMSE 3.54."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[3,4,1,5],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3.5,3.536],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.50","tone":"second"},{"label":"MSE","value":"12.50"},{"label":"RMSE","value":"3.54","tone":"main"},{"label":"R2","value":"-0.39"}]},{"caption":{"en":"Day 3: the miss is 2, its square has area 4. MAE is 3.00, RMSE 3.11.","hi-Latn":"Din 3: miss 2 hai, uske square ka area 4. MAE 3.00 hai, RMSE 3.11."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[6,7,1,8],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[3,3.109],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"3.00","tone":"second"},{"label":"MSE","value":"9.67"},{"label":"RMSE","value":"3.11","tone":"main"},{"label":"R2","value":"0.43"}]},{"caption":{"en":"Day 4: the miss is 16, its square has area 256. MAE is 6.25, RMSE 8.44.","hi-Latn":"Din 4: miss 16 hai, uske square ka area 256. MAE 6.25 hai, RMSE 8.44."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[11,22,1,23],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[6.25,8.441],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"6.25","tone":"second"},{"label":"MSE","value":"71.25"},{"label":"RMSE","value":"8.44","tone":"main"},{"label":"R2","value":"-4.21"}]},{"caption":{"en":"Day 5: the miss is 3, its square has area 9. MAE is 5.60, RMSE 7.67.","hi-Latn":"Din 5: miss 3 hai, uske square ka area 9. MAE 5.60 hai, RMSE 7.67."},"panels":[{"type":"plot","x":[0,110],"y":[0,50],"marks":[24,12,1,25],"xLabel":"days, left to right","yLabel":"Rs per kg","equal":true,"title":{"en":"Circle: true price. Cross: guess","hi-Latn":"Gol: asli price. Cross: guess"}},{"type":"bars","names":["MAE","RMSE"],"values":[5.6,7.668],"range":[0,10],"tones":["second","main"],"title":{"en":"Errors so far, in rupees","hi-Latn":"Ab tak ke errors, rupayon mein"}}],"readouts":[{"label":"MAE","value":"5.60","tone":"second"},{"label":"MSE","value":"58.80"},{"label":"RMSE","value":"7.67","tone":"main"},{"label":"R2","value":"-1.53"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do MAE, RMSE and R2 each tell about a set of guesses?",
+    "back": "MAE is the usual miss. RMSE is in the same unit but large misses weigh more. R2 compares the squared misses with always saying the mean: 1 is perfect, 0 no better, below 0 worse."
+  },
+  "related": [
+    "ml-percent-error-small-shop-trap",
+    "ml-stock-for-nine-days-of-ten",
+    "ml-huber-loss-slope-bug"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek price guess ke chaar number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`; phir `n` asli prices; phir `n` guesses.",
+      "output_format": "Har case ke liye ek line: MAE, MSE, RMSE aur $R^2$, sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ price, guess ≤ 200000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hamesha hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Chaaron numbers ek hi array se nikalte hain: misses, yaani guess minus truth. Use ek baar banao.",
+        "MAE misses ke sizes ka mean hai, aur MSE unke squares ka mean hai. Aakhri number ke liye asli prices ki apne hi mean se squared doori bhi nikaalni padegi.",
+        "50000 ke miss ka square 2500000000 hai. Socho ki `int32` ki sabse badi value kya hai, aur subtract aur square se pehle type badlo. Barabar asli prices ko divide se pehle sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plain Python numbers ke saath har din par chalo aur har sum ko haath se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Misses ko ek baar 64-bit numbers mein badlo, unke sizes aur squares ke mean lo, aur squares ke sum ko asli prices ke failaav se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein misses 100, 0, -100, 0 hain: squares ka sum 20000 hai, asli prices ka failaav 50000, isliye R2 1 - 0.4 hai. Case 2 mein saare asli prices barabar hain aur ek guess galat hai, isliye R2 0 hai."
+            },
+            {
+              "explanation": "Misses 2, -2, 3 ke sizes ka sum 7 aur squares ka 17 hai; failaav 200 hai, isliye R2 1 - 17/200 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch din, har din ka asli price aur guess. Har miss ek square banta hai jiski side wahi miss hai, aur bars ab tak ka MAE aur RMSE dikhate hain. Control din 4 ka guess bigaadta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "MAE, RMSE aur R2 guesses ke baare mein kya batate hain?",
+        "back": "MAE aam miss hai. RMSE usi unit mein hai par bade miss ka wazan zyada hai. R2 squared misses ko hamesha mean bolne se compare karta hai: 1 perfect, 0 behtar nahi, 0 se neeche badtar."
+      }
+    }
+  }
+}

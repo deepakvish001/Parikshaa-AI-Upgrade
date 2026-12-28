@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-percent-error-small-shop-trap",
+  "version": 1,
+  "title": "Five packets wrong, big shop or small",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1130,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "regression"
+    ],
+    "patterns": [
+      "masking",
+      "axis-reduction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic percentage errors MAPE and WAPE.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging ranks and numbers",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `s` shops and `d` days. Then come `s` lines with the true sales of `d` days, then `s` lines with the guesses.",
+  "output_format": "For every shop one line: the MAPE with 6 decimals, the number of days left out, and the WAPE with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ s, d ≤ 40000`\n- `the sum of s · d over all cases ≤ 40000`\n- `0 ≤ sale, guess ≤ 100000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of s * d over all cases is at most 40000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "sale",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "guess",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one shop and one day.",
+    "no_answer": "A shop whose true sales are all 0 gets -1 for the MAPE and -1 for the WAPE.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-error-forgets-empty-days.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the days with no sale out of the WAPE too, so packets guessed for a closed day cost nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plus-and-minus-cancel.py"
+      },
+      "expect": "WA",
+      "why": "Adds the misses with their signs and takes the size at the end, so too many on one day hides too few on another."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shop-with-no-sale-is-perfect.py"
+      },
+      "expect": "WA",
+      "why": "Gives a shop that sold nothing an error of 0 instead of -1, so it looks perfectly guessed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4\n5 10 0 20\n100 200 150 50\n10 10 0 25\n105 200 155 55\n",
+          "expected": "41.666667 1 28.571429\n4.583333 0 3.000000\n",
+          "explanation": "Shop 1 is off by 100%, 0% and 25% on the three days with a sale, so MAPE is 125/3, and one day is left out. It missed 10 packets of 35. Shop 2 has misses of 5 too, but they are small beside its sales."
+        },
+        {
+          "input": "1\n1 3\n4 0 8\n3 0 4\n",
+          "expected": "37.500000 1 41.666667\n",
+          "explanation": "The percents are 25 and 50 with mean 37.5; the whole miss is 5 of 12 packets."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n7\n",
+          "note": "one shop, one day with no sale"
+        },
+        {
+          "input": "1\n1 1\n4\n9\n",
+          "note": "one shop, one day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n100000 100000\n1 100000\n0 0\n100000 0\n",
+          "note": "the largest numbers, and a guess of nothing"
+        },
+        {
+          "input": "1\n5 1\n1\n0\n3\n0\n5\n0\n0\n9\n2\n5\n",
+          "note": "one day, many shops"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4\n0 10 0 10\n50 10 50 10\n",
+          "note": "packets guessed for a day with no sale"
+        },
+        {
+          "input": "1\n2 3\n10 20 30\n5 5 5\n20 10 30\n0 10 5\n",
+          "note": "too many and too few cancel"
+        },
+        {
+          "input": "1\n3 3\n0 0 0\n0 0 0\n0 1 0\n0 0 0\n3 0 1\n0 1 0\n",
+          "note": "a shop that sold nothing, guessed right and wrong"
+        },
+        {
+          "input": "1\n3 3\n1 2 3\n0 5 6\n7 0 0\n3 2 1\n4 5 0\n7 7 7\n",
+          "note": "a square table, where the axis matters"
+        },
+        {
+          "input": "1\n2 3\n1 2 3\n4 0 6\n1 2 3\n4 0 6\n",
+          "note": "perfect guesses"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          6,
+          "plain"
+        ],
+        [
+          12,
+          20,
+          4,
+          6,
+          "zeros"
+        ],
+        [
+          13,
+          20,
+          5,
+          5,
+          "zeros"
+        ],
+        [
+          14,
+          30,
+          3,
+          4,
+          "tiny"
+        ],
+        [
+          15,
+          30,
+          6,
+          3,
+          "tiny"
+        ],
+        [
+          16,
+          20,
+          3,
+          12,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          2,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2,
+          20000,
+          "full"
+        ],
+        [
+          32,
+          20,
+          40,
+          50,
+          "zeros"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One value a shop: along which axis do the sums run?",
+    "Make a table that says which true sales are above 0. Its row sums are the number of days that count for the MAPE, and the rest of the days are left out.",
+    "Divide only where the true sale is above 0 and put 0 elsewhere, then add up each row. For the WAPE keep the misses of all days and take their sizes before adding."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s · d)",
+      "space": "O(1)",
+      "summary": "Go shop by shop and day by day, keep the percents of the days with a sale in a list and add up the misses."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s · d)",
+      "space": "O(s · d)",
+      "summary": "Mark the days with a sale, divide only there, and take row sums for the percents, the days and the misses."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two shops, both missed by 5 packets. The slider changes the true sale of the small shop; its percent error runs up a steep curve as the sale gets small, and bars compare the two ways to put both shops into one number.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"sale","kind":"slider","label":{"en":"Small shop's true sale","hi-Latn":"Chhoti dukaan ki sale"},"values":["80","60","40","25","15","10","7","5","3","2"],"start":3}],"marks":[{"type":"line","points":[[2,250],[2.5,200],[3,166.7],[4,125],[5,100],[6,83.33],[8,62.5],[10,50],[13,38.46],[17,29.41],[22,22.73],[30,16.67],[40,12.5],[55,9.091],[75,6.667],[105,4.762]],"tone":"mute"},{"type":"segments","pairs":[[80,0,80,6.25]],"tone":"main","dashed":true},{"type":"dots","points":[[100,5]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[80,6.25]],"tone":"main","big":true},{"type":"segments","pairs":[[60,0,60,8.333]],"tone":"main","dashed":true},{"type":"dots","points":[[60,8.333]],"tone":"main","big":true},{"type":"segments","pairs":[[40,0,40,12.5]],"tone":"main","dashed":true},{"type":"dots","points":[[40,12.5]],"tone":"main","big":true},{"type":"segments","pairs":[[25,0,25,20]],"tone":"main","dashed":true},{"type":"dots","points":[[25,20]],"tone":"main","big":true},{"type":"segments","pairs":[[15,0,15,33.33]],"tone":"main","dashed":true},{"type":"dots","points":[[15,33.33]],"tone":"main","big":true},{"type":"segments","pairs":[[10,0,10,50]],"tone":"main","dashed":true},{"type":"dots","points":[[10,50]],"tone":"main","big":true},{"type":"segments","pairs":[[7,0,7,71.43]],"tone":"main","dashed":true},{"type":"dots","points":[[7,71.43]],"tone":"bad","big":true},{"type":"segments","pairs":[[5,0,5,100]],"tone":"main","dashed":true},{"type":"dots","points":[[5,100]],"tone":"bad","big":true},{"type":"segments","pairs":[[3,0,3,166.7]],"tone":"main","dashed":true},{"type":"dots","points":[[3,166.7]],"tone":"bad","big":true},{"type":"segments","pairs":[[2,0,2,250]],"tone":"main","dashed":true},{"type":"dots","points":[[2,250]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"The small shop sells 80: a miss of 5 is 6.2%. MAPE of both shops is 5.6%, WAPE only 5.6%.","hi-Latn":"Chhoti dukaan 80 bechti hai: 5 ka miss 6.2% hai. Dono dukaanon ka MAPE 5.6% hai, WAPE sirf 5.6%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,1,2,3],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[6.25,5,5.625,5.556],"range":[0,260],"tones":["main","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"6.2%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"5.6%","tone":"third"},{"label":"WAPE","value":"5.6%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 60: a miss of 5 is 8.3%. MAPE of both shops is 6.7%, WAPE only 6.2%.","hi-Latn":"Chhoti dukaan 60 bechti hai: 5 ka miss 8.3% hai. Dono dukaanon ka MAPE 6.7% hai, WAPE sirf 6.2%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,4,2,5],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[8.333,5,6.667,6.25],"range":[0,260],"tones":["main","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"8.3%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"6.7%","tone":"third"},{"label":"WAPE","value":"6.2%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 40: a miss of 5 is 12.5%. MAPE of both shops is 8.8%, WAPE only 7.1%.","hi-Latn":"Chhoti dukaan 40 bechti hai: 5 ka miss 12.5% hai. Dono dukaanon ka MAPE 8.8% hai, WAPE sirf 7.1%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,6,2,7],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[12.5,5,8.75,7.143],"range":[0,260],"tones":["main","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"12.5%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"8.8%","tone":"third"},{"label":"WAPE","value":"7.1%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 25: a miss of 5 is 20.0%. MAPE of both shops is 12.5%, WAPE only 8.0%.","hi-Latn":"Chhoti dukaan 25 bechti hai: 5 ka miss 20.0% hai. Dono dukaanon ka MAPE 12.5% hai, WAPE sirf 8.0%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,8,2,9],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[20,5,12.5,8],"range":[0,260],"tones":["main","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"20.0%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"12.5%","tone":"third"},{"label":"WAPE","value":"8.0%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 15: a miss of 5 is 33.3%. MAPE of both shops is 19.2%, WAPE only 8.7%.","hi-Latn":"Chhoti dukaan 15 bechti hai: 5 ka miss 33.3% hai. Dono dukaanon ka MAPE 19.2% hai, WAPE sirf 8.7%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,10,2,11],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[33.33,5,19.17,8.696],"range":[0,260],"tones":["main","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"33.3%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"19.2%","tone":"third"},{"label":"WAPE","value":"8.7%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 10: a miss of 5 is 50.0%. MAPE of both shops is 27.5%, WAPE only 9.1%.","hi-Latn":"Chhoti dukaan 10 bechti hai: 5 ka miss 50.0% hai. Dono dukaanon ka MAPE 27.5% hai, WAPE sirf 9.1%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,12,2,13],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[50,5,27.5,9.091],"range":[0,260],"tones":["main","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"50.0%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"27.5%","tone":"third"},{"label":"WAPE","value":"9.1%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 7: a miss of 5 is 71.4%. MAPE of both shops is 38.2%, WAPE only 9.3%.","hi-Latn":"Chhoti dukaan 7 bechti hai: 5 ka miss 71.4% hai. Dono dukaanon ka MAPE 38.2% hai, WAPE sirf 9.3%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,14,2,15],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[71.43,5,38.21,9.346],"range":[0,260],"tones":["bad","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"71.4%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"38.2%","tone":"third"},{"label":"WAPE","value":"9.3%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 5: a miss of 5 is 100.0%. MAPE of both shops is 52.5%, WAPE only 9.5%.","hi-Latn":"Chhoti dukaan 5 bechti hai: 5 ka miss 100.0% hai. Dono dukaanon ka MAPE 52.5% hai, WAPE sirf 9.5%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,16,2,17],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[100,5,52.5,9.524],"range":[0,260],"tones":["bad","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"100.0%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"52.5%","tone":"third"},{"label":"WAPE","value":"9.5%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 3: a miss of 5 is 166.7%. MAPE of both shops is 85.8%, WAPE only 9.7%.","hi-Latn":"Chhoti dukaan 3 bechti hai: 5 ka miss 166.7% hai. Dono dukaanon ka MAPE 85.8% hai, WAPE sirf 9.7%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,18,2,19],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[166.7,5,85.83,9.709],"range":[0,260],"tones":["bad","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"166.7%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"85.8%","tone":"third"},{"label":"WAPE","value":"9.7%","tone":"good"}]}]},{"frames":[{"caption":{"en":"The small shop sells 2: a miss of 5 is 250.0%. MAPE of both shops is 127.5%, WAPE only 9.8%.","hi-Latn":"Chhoti dukaan 2 bechti hai: 5 ka miss 250.0% hai. Dono dukaanon ka MAPE 127.5% hai, WAPE sirf 9.8%."},"panels":[{"type":"plot","x":[0,110],"y":[0,270],"marks":[0,20,2,21],"xLabel":"true sale","yLabel":"percent error","title":{"en":"Circle: small shop. Square: big shop","hi-Latn":"Gol: chhoti dukaan. Square: badi"}},{"type":"bars","names":["Small","Big","MAPE","WAPE"],"values":[250,5,127.5,9.804],"range":[0,260],"tones":["bad","second","third","good"],"title":{"en":"Percent error","hi-Latn":"Percent error"}}],"readouts":[{"label":"Small shop","value":"250.0%","tone":"main"},{"label":"Big shop","value":"5.0%","tone":"second"},{"label":"MAPE","value":"127.5%","tone":"third"},{"label":"WAPE","value":"9.8%","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why can MAPE look terrible while the forecast is fine?",
+    "back": "It divides each miss by its own true value, so small true values blow up, and zeros must be left out. WAPE divides the whole miss by the whole total, so large rows count more and zeros do no harm."
+  },
+  "related": [
+    "ml-mandi-price-four-errors",
+    "ml-stock-for-nine-days-of-ten",
+    "ml-huber-loss-slope-bug"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paanch packet ka farq, badi dukaan ya chhoti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `s` dukaanein aur `d` din hain. Phir `s` lines mein `d` dinon ki asli sales, phir `s` lines mein guesses.",
+      "output_format": "Har dukaan ke liye ek line: MAPE 6 decimals ke saath, chhode gaye dinon ki ginti, aur WAPE 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ s, d ≤ 40000`\n- `the sum of s · d over all cases ≤ 40000`\n- `0 ≤ sale, guess ≤ 100000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek dukaan aur ek din hamesha hota hai.",
+        "no_answer": "Jis dukaan ki saari asli sales 0 hain, uska MAPE -1 aur WAPE bhi -1 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Har dukaan ki ek value chahiye: sums kis axis par chalenge?",
+        "Ek table banao jo batati hai ki kaunsi asli sale 0 se upar hai. Uski row ka sum un dinon ki ginti hai jo MAPE mein aate hain, baaki din chhode gaye.",
+        "Sirf wahan divide karo jahan asli sale 0 se upar hai aur baaki jagah 0 rakho, phir har row ko jodo. WAPE ke liye saare dinon ke miss rakho aur jodne se pehle unka size lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dukaan dar dukaan aur din dar din chalo, sale wale dinon ke percent list mein rakho aur misses jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sale wale dinon ko mark karo, sirf wahan divide karo, aur percents, dinon aur misses ke row sums lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dukaan 1 sale wale teen dinon mein 100%, 0% aur 25% galat hai, isliye MAPE 125/3 hai, aur ek din chhoda gaya. Uska miss 35 mein se 10 packets hai. Dukaan 2 mein bhi 5 ke miss hain, par uski sale ke saamne wo chhote hain."
+            },
+            {
+              "explanation": "Percent 25 aur 50 hain, mean 37.5; poora miss 12 mein se 5 packets hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do dukaanein, dono mein 5 packets ka miss. Slider chhoti dukaan ki asli sale badalta hai; sale chhoti hote hi uska percent error khadi curve par chadhta hai, aur bars dono dukaanon ko ek number mein rakhne ke do tareeke dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Forecast theek hone par bhi MAPE itna kharab kyun dikh sakta hai?",
+        "back": "Wo har miss ko uski apni asli value se divide karta hai, isliye chhoti values par phat jaata hai aur zero chhodne padte hain. WAPE poore miss ko poore total se divide karta hai, isliye badi rows ka wazan zyada hai aur zero se dikkat nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stock-for-nine-days-of-ten",
+  "version": 1,
+  "title": "Enough milk on nine days of ten",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1380,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "regression"
+    ],
+    "patterns": [
+      "tilted-loss",
+      "broadcasting",
+      "sorted-columns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic quantile (pinball) loss with coverage and quantile crossing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging ranks and numbers",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n` days and `q` targets, then a line with the `q` targets. Then come `n` lines, one a day: the true sale, then the `q` levels.",
+  "output_format": "For every case `q` lines, one a column in the order of the input: the mean loss and the share of days it was enough, both with 6 decimals. Then one line with the number of days that contradict themselves. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 60000`\n- `1 ≤ q ≤ 20`\n- `the sum of n · q over all cases ≤ 60000`\n- `0.01 ≤ tau ≤ 0.99, 2 decimals, all different in a case`\n- `0 ≤ sale, level ≤ 100000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of n * q over all cases is at most 60000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "sale",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day and one target.",
+    "ties": "A level equal to the sale is enough. Equal levels for two targets are no contradiction.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-column-order.py"
+      },
+      "expect": "WA",
+      "why": "Compares neighbouring columns as they come, although the targets are not in rising order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-is-not-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls a day short when the level is exactly the sale, although all the milk was sold and nobody left without."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-pairs-not-days.py"
+      },
+      "expect": "WA",
+      "why": "Counts every pair of neighbouring targets in the wrong order, so one bad day can count several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-first-against-last.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the lowest target with the highest one and misses a contradiction in the middle."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2\n0.50 0.90\n20 25 40\n35 30 45\n50 40 60\n28 32 30\n",
+          "expected": "3.000000 0.500000\n1.050000 1.000000\n1\n",
+          "explanation": "Column 1 misses by 5, 5, 10 and 4, each at half price: 12 over 4 days. Column 2 is always enough and pays 0.1 a litre left over: 4.2 over 4 days. On day 4 the target 0.90 has less stock than 0.50, so one day contradicts itself."
+        },
+        {
+          "input": "1\n2 1\n0.25\n10 8\n12 15\n",
+          "expected": "1.375000 0.500000\n0\n",
+          "explanation": "Short by 2 costs 0.25 · 2 = 0.5, left over 3 costs 0.75 · 3 = 2.25; the mean is 1.375. One target alone cannot contradict itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.50\n7 7\n",
+          "note": "one day, one target, exactly enough"
+        },
+        {
+          "input": "1\n1 1\n0.90\n7 2\n",
+          "note": "one day, one target, short"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n0.01 0.99\n100000 0 0\n0 100000 100000\n",
+          "note": "the largest gaps and the outermost targets"
+        },
+        {
+          "input": "1\n1 20\n0.95 0.90 0.85 0.80 0.75 0.70 0.65 0.60 0.55 0.50 0.45 0.40 0.35 0.30 0.25 0.20 0.15 0.10 0.05 0.01\n50 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1\n",
+          "note": "twenty targets on one day, falling"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0.90 0.10 0.50\n10 14 6 10\n20 25 12 19\n5 9 1 4\n",
+          "note": "columns not in order, no contradiction"
+        },
+        {
+          "input": "1\n2 3\n0.50 0.90 0.10\n10 5 8 6\n10 8 8 8\n",
+          "note": "columns not in order, a contradiction that neighbours hide"
+        },
+        {
+          "input": "1\n3 2\n0.30 0.60\n4 4 4\n5 5 5\n6 6 7\n",
+          "note": "equal levels are no contradiction, equal sales are enough"
+        },
+        {
+          "input": "1\n2 4\n0.20 0.40 0.60 0.80\n9 5 3 8 2\n9 1 2 3 4\n",
+          "note": "two contradictions in one day count once"
+        },
+        {
+          "input": "1\n2 3\n0.10 0.50 0.90\n10 5 3 9\n10 5 12 9\n",
+          "note": "the outer targets agree, the middle does not"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          15,
+          6,
+          4,
+          "sorted"
+        ],
+        [
+          12,
+          15,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          8,
+          5,
+          "small"
+        ],
+        [
+          14,
+          15,
+          8,
+          5,
+          "messy"
+        ],
+        [
+          15,
+          20,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          10,
+          3,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          6000,
+          10,
+          "full"
+        ],
+        [
+          22,
+          3,
+          1000,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          1,
+          "full"
+        ],
+        [
+          32,
+          20,
+          150,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Subtract the levels from the sales to get one table of gaps. Which shape must `truth` have so that each row uses its own sale?",
+    "A gap above 0 costs `tau` a unit, a gap below 0 costs `1 - tau` a unit. The right multiplier depends on the column.",
+    "For the last number put the columns in the order of rising target first. After that a day contradicts itself exactly when some level is smaller than its left neighbour."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q^2)",
+      "space": "O(q)",
+      "summary": "Work out every loss by itself, and for the contradictions compare every pair of targets on every day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · q)",
+      "space": "O(n · q)",
+      "summary": "One table of gaps gives losses and coverage by columns; with the columns sorted by target, neighbours are enough to find the contradictions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The slider changes the target. The left plot shows how the loss tilts: the arm for running out gets steeper and the arm for leftover milk gets flatter. The right plot shows the mean loss of every stock level over ten days, and its lowest point moves right.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"tau","kind":"slider","label":{"en":"Target","hi-Latn":"Target"},"values":["0.1","0.2","0.3","0.4","0.5","0.6","0.7","0.8","0.9"],"start":4}],"marks":[{"type":"line","points":[[-10,9],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,1]],"tone":"bad"},{"type":"dots","points":[[-10,9]],"tone":"third","big":true},{"type":"dots","points":[[10,1]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,1.69],[9,1.59],[10,1.49],[11,1.39],[12,1.29],[13,1.29],[14,1.29],[15,1.29],[16,1.39],[17,1.49],[18,1.59],[19,1.79],[20,1.99],[21,2.29],[22,2.59],[23,2.99],[24,3.39],[25,3.79],[26,4.29],[27,4.79],[28,5.39],[29,5.99],[30,6.59],[31,7.29],[32,7.99],[33,8.69],[34,9.39],[35,10.09],[36,10.79],[37,11.59],[38,12.39],[39,13.19],[40,13.99],[41,14.79],[42,15.59],[43,16.39],[44,17.19],[45,18.09],[46,18.99],[47,19.89],[48,20.79]],"tone":"main"},{"type":"dots","points":[[12,0.6],[15,0.6],[18,0.6],[20,0.6],[22,0.6],[25,0.6],[27,0.6],[30,0.6],[36,0.6],[44,0.6]],"tone":"second"},{"type":"segments","pairs":[[12,0,12,1.29]],"tone":"good","dashed":true},{"type":"dots","points":[[12,1.29]],"tone":"good","big":true},{"type":"line","points":[[-10,8],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,2]],"tone":"bad"},{"type":"dots","points":[[-10,8]],"tone":"third","big":true},{"type":"dots","points":[[10,2]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,3.38],[9,3.18],[10,2.98],[11,2.78],[12,2.58],[13,2.48],[14,2.38],[15,2.28],[16,2.28],[17,2.28],[18,2.28],[19,2.38],[20,2.48],[21,2.68],[22,2.88],[23,3.18],[24,3.48],[25,3.78],[26,4.18],[27,4.58],[28,5.08],[29,5.58],[30,6.08],[31,6.68],[32,7.28],[33,7.88],[34,8.48],[35,9.08],[36,9.68],[37,10.38],[38,11.08],[39,11.78],[40,12.48],[41,13.18],[42,13.88],[43,14.58],[44,15.28],[45,16.08],[46,16.88],[47,17.68],[48,18.48]],"tone":"main"},{"type":"segments","pairs":[[15,0,15,2.28]],"tone":"good","dashed":true},{"type":"dots","points":[[15,2.28]],"tone":"good","big":true},{"type":"line","points":[[-10,7],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,3]],"tone":"bad"},{"type":"dots","points":[[-10,7]],"tone":"third","big":true},{"type":"dots","points":[[10,3]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,5.07],[9,4.77],[10,4.47],[11,4.17],[12,3.87],[13,3.67],[14,3.47],[15,3.27],[16,3.17],[17,3.07],[18,2.97],[19,2.97],[20,2.97],[21,3.07],[22,3.17],[23,3.37],[24,3.57],[25,3.77],[26,4.07],[27,4.37],[28,4.77],[29,5.17],[30,5.57],[31,6.07],[32,6.57],[33,7.07],[34,7.57],[35,8.07],[36,8.57],[37,9.17],[38,9.77],[39,10.37],[40,10.97],[41,11.57],[42,12.17],[43,12.77],[44,13.37],[45,14.07],[46,14.77],[47,15.47],[48,16.17]],"tone":"main"},{"type":"segments","pairs":[[18,0,18,2.97]],"tone":"good","dashed":true},{"type":"dots","points":[[18,2.97]],"tone":"good","big":true},{"type":"line","points":[[-10,6],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,4]],"tone":"bad"},{"type":"dots","points":[[-10,6]],"tone":"third","big":true},{"type":"dots","points":[[10,4]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,6.76],[9,6.36],[10,5.96],[11,5.56],[12,5.16],[13,4.86],[14,4.56],[15,4.26],[16,4.06],[17,3.86],[18,3.66],[19,3.56],[20,3.46],[21,3.46],[22,3.46],[23,3.56],[24,3.66],[25,3.76],[26,3.96],[27,4.16],[28,4.46],[29,4.76],[30,5.06],[31,5.46],[32,5.86],[33,6.26],[34,6.66],[35,7.06],[36,7.46],[37,7.96],[38,8.46],[39,8.96],[40,9.46],[41,9.96],[42,10.46],[43,10.96],[44,11.46],[45,12.06],[46,12.66],[47,13.26],[48,13.86]],"tone":"main"},{"type":"segments","pairs":[[20,0,20,3.46]],"tone":"good","dashed":true},{"type":"dots","points":[[20,3.46]],"tone":"good","big":true},{"type":"line","points":[[-10,5],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,5]],"tone":"bad"},{"type":"dots","points":[[-10,5]],"tone":"third","big":true},{"type":"dots","points":[[10,5]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,8.45],[9,7.95],[10,7.45],[11,6.95],[12,6.45],[13,6.05],[14,5.65],[15,5.25],[16,4.95],[17,4.65],[18,4.35],[19,4.15],[20,3.95],[21,3.85],[22,3.75],[23,3.75],[24,3.75],[25,3.75],[26,3.85],[27,3.95],[28,4.15],[29,4.35],[30,4.55],[31,4.85],[32,5.15],[33,5.45],[34,5.75],[35,6.05],[36,6.35],[37,6.75],[38,7.15],[39,7.55],[40,7.95],[41,8.35],[42,8.75],[43,9.15],[44,9.55],[45,10.05],[46,10.55],[47,11.05],[48,11.55]],"tone":"main"},{"type":"segments","pairs":[[22,0,22,3.75]],"tone":"good","dashed":true},{"type":"dots","points":[[22,3.75]],"tone":"good","big":true},{"type":"line","points":[[-10,4],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,6]],"tone":"bad"},{"type":"dots","points":[[-10,4]],"tone":"third","big":true},{"type":"dots","points":[[10,6]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,10.14],[9,9.54],[10,8.94],[11,8.34],[12,7.74],[13,7.24],[14,6.74],[15,6.24],[16,5.84],[17,5.44],[18,5.04],[19,4.74],[20,4.44],[21,4.24],[22,4.04],[23,3.94],[24,3.84],[25,3.74],[26,3.74],[27,3.74],[28,3.84],[29,3.94],[30,4.04],[31,4.24],[32,4.44],[33,4.64],[34,4.84],[35,5.04],[36,5.24],[37,5.54],[38,5.84],[39,6.14],[40,6.44],[41,6.74],[42,7.04],[43,7.34],[44,7.64],[45,8.04],[46,8.44],[47,8.84],[48,9.24]],"tone":"main"},{"type":"segments","pairs":[[25,0,25,3.74]],"tone":"good","dashed":true},{"type":"dots","points":[[25,3.74]],"tone":"good","big":true},{"type":"line","points":[[-10,3],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,7]],"tone":"bad"},{"type":"dots","points":[[-10,3]],"tone":"third","big":true},{"type":"dots","points":[[10,7]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,11.83],[9,11.13],[10,10.43],[11,9.73],[12,9.03],[13,8.43],[14,7.83],[15,7.23],[16,6.73],[17,6.23],[18,5.73],[19,5.33],[20,4.93],[21,4.63],[22,4.33],[23,4.13],[24,3.93],[25,3.73],[26,3.63],[27,3.53],[28,3.53],[29,3.53],[30,3.53],[31,3.63],[32,3.73],[33,3.83],[34,3.93],[35,4.03],[36,4.13],[37,4.33],[38,4.53],[39,4.73],[40,4.93],[41,5.13],[42,5.33],[43,5.53],[44,5.73],[45,6.03],[46,6.33],[47,6.63],[48,6.93]],"tone":"main"},{"type":"segments","pairs":[[27,0,27,3.53]],"tone":"good","dashed":true},{"type":"dots","points":[[27,3.53]],"tone":"good","big":true},{"type":"line","points":[[-10,2],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,8]],"tone":"bad"},{"type":"dots","points":[[-10,2]],"tone":"third","big":true},{"type":"dots","points":[[10,8]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,13.52],[9,12.72],[10,11.92],[11,11.12],[12,10.32],[13,9.62],[14,8.92],[15,8.22],[16,7.62],[17,7.02],[18,6.42],[19,5.92],[20,5.42],[21,5.02],[22,4.62],[23,4.32],[24,4.02],[25,3.72],[26,3.52],[27,3.32],[28,3.22],[29,3.12],[30,3.02],[31,3.02],[32,3.02],[33,3.02],[34,3.02],[35,3.02],[36,3.02],[37,3.12],[38,3.22],[39,3.32],[40,3.42],[41,3.52],[42,3.62],[43,3.72],[44,3.82],[45,4.02],[46,4.22],[47,4.42],[48,4.62]],"tone":"main"},{"type":"segments","pairs":[[30,0,30,3.02]],"tone":"good","dashed":true},{"type":"dots","points":[[30,3.02]],"tone":"good","big":true},{"type":"line","points":[[-10,1],[0,0]],"tone":"third"},{"type":"line","points":[[0,0],[10,9]],"tone":"bad"},{"type":"dots","points":[[-10,1]],"tone":"third","big":true},{"type":"dots","points":[[10,9]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[8,15.21],[9,14.31],[10,13.41],[11,12.51],[12,11.61],[13,10.81],[14,10.01],[15,9.21],[16,8.51],[17,7.81],[18,7.11],[19,6.51],[20,5.91],[21,5.41],[22,4.91],[23,4.51],[24,4.11],[25,3.71],[26,3.41],[27,3.11],[28,2.91],[29,2.71],[30,2.51],[31,2.41],[32,2.31],[33,2.21],[34,2.11],[35,2.01],[36,1.91],[37,1.91],[38,1.91],[39,1.91],[40,1.91],[41,1.91],[42,1.91],[43,1.91],[44,1.91],[45,2.01],[46,2.11],[47,2.21],[48,2.31]],"tone":"main"},{"type":"segments","pairs":[[36,0,36,1.91]],"tone":"good","dashed":true},{"type":"dots","points":[[36,1.91]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Target 0.1: a litre short costs 0.1, a litre left over 0.9. The cheapest stock is 12, enough on 1 of 10 days.","hi-Latn":"Target 0.1: ek litre kam pada to 0.1, ek litre bacha to 0.9. Sabse sasta stock 12 hai, 10 mein se 1 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[0,1,2,3],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[4,5,6,7],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.1"},{"label":"Best stock","value":"12","tone":"good"},{"label":"Mean loss","value":"1.29","tone":"main"},{"label":"Days enough","value":"1 of 10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Target 0.2: a litre short costs 0.2, a litre left over 0.8. The cheapest stock is 15, enough on 2 of 10 days.","hi-Latn":"Target 0.2: ek litre kam pada to 0.2, ek litre bacha to 0.8. Sabse sasta stock 15 hai, 10 mein se 2 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[8,9,10,11],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[12,5,13,14],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.2"},{"label":"Best stock","value":"15","tone":"good"},{"label":"Mean loss","value":"2.28","tone":"main"},{"label":"Days enough","value":"2 of 10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Target 0.3: a litre short costs 0.3, a litre left over 0.7. The cheapest stock is 18, enough on 3 of 10 days.","hi-Latn":"Target 0.3: ek litre kam pada to 0.3, ek litre bacha to 0.7. Sabse sasta stock 18 hai, 10 mein se 3 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[15,16,17,18],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[19,5,20,21],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.3"},{"label":"Best stock","value":"18","tone":"good"},{"label":"Mean loss","value":"2.97","tone":"main"},{"label":"Days enough","value":"3 of 10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Target 0.4: a litre short costs 0.4, a litre left over 0.6. The cheapest stock is 20, enough on 4 of 10 days.","hi-Latn":"Target 0.4: ek litre kam pada to 0.4, ek litre bacha to 0.6. Sabse sasta stock 20 hai, 10 mein se 4 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[22,23,24,25],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[26,5,27,28],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.4"},{"label":"Best stock","value":"20","tone":"good"},{"label":"Mean loss","value":"3.46","tone":"main"},{"label":"Days enough","value":"4 of 10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Target 0.5: a litre short costs 0.5, a litre left over 0.5. The cheapest stock is 22, enough on 5 of 10 days.","hi-Latn":"Target 0.5: ek litre kam pada to 0.5, ek litre bacha to 0.5. Sabse sasta stock 22 hai, 10 mein se 5 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[29,30,31,32],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[33,5,34,35],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.5"},{"label":"Best stock","value":"22","tone":"good"},{"label":"Mean loss","value":"3.75","tone":"main"},{"label":"Days enough","value":"5 of 10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Target 0.6: a litre short costs 0.6, a litre left over 0.4. The cheapest stock is 25, enough on 6 of 10 days.","hi-Latn":"Target 0.6: ek litre kam pada to 0.6, ek litre bacha to 0.4. Sabse sasta stock 25 hai, 10 mein se 6 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[36,37,38,39],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[40,5,41,42],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.6"},{"label":"Best stock","value":"25","tone":"good"},{"label":"Mean loss","value":"3.74","tone":"main"},{"label":"Days enough","value":"6 of 10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Target 0.7: a litre short costs 0.7, a litre left over 0.3. The cheapest stock is 27, enough on 7 of 10 days.","hi-Latn":"Target 0.7: ek litre kam pada to 0.7, ek litre bacha to 0.3. Sabse sasta stock 27 hai, 10 mein se 7 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[43,44,45,46],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[47,5,48,49],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.7"},{"label":"Best stock","value":"27","tone":"good"},{"label":"Mean loss","value":"3.53","tone":"main"},{"label":"Days enough","value":"7 of 10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Target 0.8: a litre short costs 0.8, a litre left over 0.2. The cheapest stock is 30, enough on 8 of 10 days.","hi-Latn":"Target 0.8: ek litre kam pada to 0.8, ek litre bacha to 0.2. Sabse sasta stock 30 hai, 10 mein se 8 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[50,51,52,53],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[54,5,55,56],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.8"},{"label":"Best stock","value":"30","tone":"good"},{"label":"Mean loss","value":"3.02","tone":"main"},{"label":"Days enough","value":"8 of 10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Target 0.9: a litre short costs 0.9, a litre left over 0.1. The cheapest stock is 36, enough on 9 of 10 days.","hi-Latn":"Target 0.9: ek litre kam pada to 0.9, ek litre bacha to 0.1. Sabse sasta stock 36 hai, 10 mein se 9 din poora."},"panels":[{"type":"plot","x":[-10,10],"y":[0,10],"marks":[57,58,59,60],"xLabel":"sale minus stock","yLabel":"loss","title":{"en":"Left: milk left over. Right: ran out","hi-Latn":"Baayein: doodh bacha. Daayein: kam pada"}},{"type":"plot","x":[6,50],"y":[0,25],"marks":[61,5,62,63],"xLabel":"stock level","yLabel":"mean loss","title":{"en":"Small dots: the sales of ten days","hi-Latn":"Chhote dots: das dinon ki sale"}}],"readouts":[{"label":"Target","value":"0.9"},{"label":"Best stock","value":"36","tone":"good"},{"label":"Mean loss","value":"1.91","tone":"main"},{"label":"Days enough","value":"9 of 10","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does the quantile (pinball) loss reward?",
+    "back": "Being short costs tau a unit, being over costs 1 - tau. The cheapest constant level is the tau quantile: the level that is enough on about a share tau of the days."
+  },
+  "related": [
+    "ml-mandi-price-four-errors",
+    "ml-huber-loss-slope-bug",
+    "ml-percent-error-small-shop-trap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Das mein se nau din doodh poora",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` din aur `q` targets ki ginti hai, phir ek line mein `q` targets. Phir `n` lines, ek din ki ek: asli sale, phir `q` levels.",
+      "output_format": "Har case ke liye `q` lines, input ke order mein ek column ki ek: mean loss aur kitne hisse dinon par wo poora pada, dono 6 decimals ke saath. Phir ek line mein khud ko kaatne wale dinon ki ginti. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 60000`\n- `1 ≤ q ≤ 20`\n- `the sum of n · q over all cases ≤ 60000`\n- `0.01 ≤ tau ≤ 0.99, 2 decimals, all different in a case`\n- `0 ≤ sale, level ≤ 100000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din aur ek target hamesha hota hai.",
+        "ties": "Level sale ke barabar ho to poora hai. Do targets ke barabar levels koi takraav nahi hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Sales mein se levels ghatakar gaps ki ek table banao. `truth` ka shape kya ho ki har row apni sale use kare?",
+        "0 se upar ka gap har unit par `tau` leta hai, 0 se neeche ka gap har unit par `1 - tau`. Sahi multiplier column par nirbhar hai.",
+        "Aakhri number ke liye pehle columns ko badhte target ke order mein rakho. Uske baad din khud ko tabhi kaatta hai jab koi level apne baayein wale se chhota ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har loss alag se nikaalo, aur takraav ke liye har din targets ki har jodi compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gaps ki ek table se columns ke loss aur coverage milte hain; columns target ke order mein hon to takraav dhoondhne ke liye padosi kaafi hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Column 1 ke miss 5, 5, 10 aur 4 hain, har ek aadhe daam par: 4 dinon mein 12. Column 2 hamesha poora hai aur bache litre par 0.1 deta hai: 4 dinon mein 4.2. Din 4 par target 0.90 ka stock 0.50 se kam hai, isliye ek din khud ko kaatta hai."
+            },
+            {
+              "explanation": "2 kam pada to 0.25 · 2 = 0.5, 3 bacha to 0.75 · 3 = 2.25; mean 1.375 hai. Akela target khud ko nahi kaat sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Slider target badalta hai. Pehla plot dikhata hai ki loss kaise jhukta hai: kam padne wali baanh khadi hoti hai aur bachne wali halki. Doosra plot das dinon par har stock level ka mean loss dikhata hai, aur uska sabse neecha point daayein khisakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Quantile (pinball) loss kis cheez ko inaam deta hai?",
+        "back": "Kam padne par har unit ka tau lagta hai, zyada hone par 1 - tau. Sabse sasta ek level tau quantile hota hai: jo lagbhag tau hisse dinon par poora pade."
+      }
+    }
+  }
+}

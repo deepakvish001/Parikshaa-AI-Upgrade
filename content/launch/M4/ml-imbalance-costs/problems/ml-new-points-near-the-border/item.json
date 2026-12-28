@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-new-points-near-the-border",
+  "version": 1,
+  "title": "New sick plants from the edge of the field",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "imbalance",
+      "neighbours"
+    ],
+    "patterns": [
+      "pairwise-distance",
+      "nearest-neighbours"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of making synthetic minority rows near the class border (borderline SMOTE).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Rare classes and costs",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `k` and `m`. Then come `n` lines, each with the `d` numbers of a row and its label. Then a line with the `m` values of `pick` and a line with the `m` values of `gap`.",
+  "output_format": "For every case first a line with the number of seeds and then their indices. After it, if there is a seed, `m` lines with the new rows, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 10000`, `1 ≤ d ≤ 6`\n- `1 ≤ k ≤ 20`, `k < n`\n- `1 ≤ m ≤ 2000`\n- over all cases together: `n ≤ 10000`, `m ≤ 2000`, at most `500` sick rows\n- at least `2` sick rows in every case\n- `-1000 ≤ x ≤ 1000` for every number of a row, whole numbers\n- `0 ≤ pick < k`, `0 ≤ gap ≤ 100`, whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 10000,
+      "note": "the sum over all cases is at most 10000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "pick",
+      "type": "int",
+      "min": 0,
+      "max": 19
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no seed, print only the line 0.",
+    "ties": "Of two rows equally far away, the one with the smaller index is nearer.",
+    "floating": "New rows are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-than-half.py"
+      },
+      "expect": "WA",
+      "why": "Asks for more than half healthy neighbours, so a row with exactly half of them is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-first-place.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by distance and throws away the first place as the row itself, but a healthy row with the same numbers may stand there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-larger-index-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Lets the larger index win when two rows are equally far away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-partner-when-few.py"
+      },
+      "expect": "WA",
+      "why": "When there are fewer sick partners than k, it takes the farthest one instead of going round with the remainder."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8 2 3 3\n0 0 1\n2 0 1\n10 0 1\n3 1 0\n0 3 0\n10 1 0\n11 0 0\n10 -2 0\n0 1 0\n50 25 10\n",
+          "expected": "2 0 1\n1.000000 0.000000\n4.000000 0.000000\n0.200000 0.000000\n",
+          "explanation": "Rows 0 and 1 each have 2 healthy rows among their 3 nearest, so both are seeds. Row 2 has 3 of 3 and is not. Row 2 can still be a partner: the second new row goes 25 percent of the way from row 1 to it."
+        },
+        {
+          "input": "2\n4 1 1 2\n0 1\n1 1\n9 0\n11 0\n0 0\n50 50\n6 1 3 1\n0 1\n4 1\n9 1\n5 0\n7 0\n-1 0\n1\n50\n",
+          "expected": "0\n3 0 1 2\n4.500000\n",
+          "explanation": "In case 1 the nearest row of each sick row is the other sick one, so there is no seed and no new row. In case 2 all three sick rows are seeds; the one draw uses row 0 and its partner number 1, the row at 9: halfway is 4.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 2\n0 1\n4 1\n6 0\n0 1\n0 100\n",
+          "note": "three rows: with k = 2 each sick row has exactly one healthy neighbour"
+        },
+        {
+          "input": "1\n3 2 1 1\n0 0 1\n5 5 1\n1 0 0\n0\n50\n",
+          "note": "three rows, k = 1: at least half but not all can never hold"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 6 4 4\n-1000 -1000 -1000 -1000 -1000 -1000 1\n1000 1000 1000 1000 1000 1000 1\n1000 -1000 1000 -1000 1000 -1000 0\n-1000 1000 -1000 1000 -1000 1000 0\n0 0 0 0 0 0 0\n0 1 2 3\n0 100 1 99\n",
+          "note": "numbers at both ends, k = n - 1"
+        },
+        {
+          "input": "1\n6 2 3 4\n0 0 1\n3 4 1\n-3 4 1\n1 1 0\n2 2 0\n-1 -1 0\n0 1 2 0\n0 100 0 100\n",
+          "note": "a gap of 0 gives the seed again and a gap of 100 the partner"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 1 4 3\n0 1\n2 1\n5 1\n1 0\n3 0\n40 0\n41 0\n0 1 3\n10 20 30\n",
+          "note": "exactly half of the neighbours are healthy"
+        },
+        {
+          "input": "2\n5 2 2 2\n3 3 0\n3 3 1\n4 3 1\n9 9 0\n9 8 0\n0 1\n50 25\n5 1 2 2\n7 0\n7 1\n7 1\n7 0\n7 0\n1 0\n50 80\n",
+          "note": "a healthy plant with a smaller index has the very same numbers as a sick one"
+        },
+        {
+          "input": "1\n9 2 7 5\n0 0 1\n6 0 1\n1 1 0\n2 2 0\n3 1 0\n4 4 0\n5 1 0\n7 7 0\n8 8 0\n6 5 4 3 2\n10 20 30 40 50\n",
+          "note": "only two sick rows and a large k: q is 1"
+        },
+        {
+          "input": "2\n6 1 3 3\n0 1\n1 0\n2 1\n-2 0\n3 1\n9 0\n0 1 2\n50 50 50\n6 1 3 3\n0 1\n1 0\n-2 0\n2 1\n3 1\n9 0\n0 1 2\n50 50 50\n",
+          "note": "the last neighbour is a tie between a healthy and a sick row, both ways round"
+        },
+        {
+          "input": "1\n8 2 4 6\n0 0 1\n2 1 1\n5 5 1\n1 1 0\n1 0 0\n4 5 0\n6 5 0\n0 9 0\n2 3 2 3 2 3\n25 25 25 75 75 75\n",
+          "note": "three sick rows and k = 4: picks 2 and 3 go round to 0 and 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          4,
+          2,
+          4,
+          4,
+          "tie"
+        ],
+        [
+          12,
+          40,
+          8,
+          5,
+          1,
+          5,
+          4,
+          "same"
+        ],
+        [
+          13,
+          40,
+          12,
+          6,
+          2,
+          4,
+          6,
+          "even"
+        ],
+        [
+          14,
+          40,
+          10,
+          3,
+          2,
+          9,
+          6,
+          "few"
+        ],
+        [
+          15,
+          40,
+          14,
+          7,
+          3,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          14,
+          7,
+          6,
+          7,
+          5,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          500,
+          6,
+          20,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          2000,
+          100,
+          4,
+          8,
+          400,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          150,
+          8,
+          2,
+          20,
+          30,
+          "tie"
+        ],
+        [
+          32,
+          60,
+          150,
+          8,
+          1,
+          20,
+          30,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Only sick rows ask for neighbours. How big is the table of distances from every sick row to every row?",
+    "The numbers are whole, so the distances are exact. Put distance and index into one whole number, and ties settle themselves. Make the entry of a row with itself huge before you look for the nearest.",
+    "For step 1 you need only which `k` rows are nearest, not their order. For step 2 take the columns of the sick rows from the same table and sort those; then the seed, partner and gap of all new rows are three index arrays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r n log n)",
+      "space": "O(n)",
+      "summary": "For each sick row, sort all other rows by distance and index, count the healthy ones among the first k, and build each new row by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r n d + r^2 log r)",
+      "space": "O(r n)",
+      "summary": "Make one table of exact distances from the r sick rows to all rows, join the index into each entry, pick the k smallest by partition, and build all new rows with index arrays."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Plants on a plane, sick ones as crosses and healthy ones as circles. One sick plant after another looks at its nearest plants and becomes a seed or not; then new points appear on lines between seeds and sick partners. A control sets how many neighbours are asked.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"k","kind":"choice","label":{"en":"Neighbours asked","hi-Latn":"Kitne neighbours"},"values":["3","4","5"],"start":0}],"marks":[{"type":"dots","points":[[7,3],[7,5],[6,7],[8,7],[9,4],[11,9],[13,9],[12,6],[10,7],[4,8],[9,1],[13,3],[7,9],[14,7]],"tone":"second"},{"type":"dots","points":[[2,2],[3,4],[1,4],[5,3],[5,6],[12,8]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[2,2,3,4],[2,2,1,4],[2,2,5,3]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[3,4,1,4],[3,4,2,2],[3,4,5,3]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[1,4,3,4],[1,4,2,2],[1,4,5,3]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,3,7,3],[5,3,3,4],[5,3,7,5]],"tone":"main"},{"type":"dots","points":[[2,2],[3,4],[1,4],[5,6],[12,8]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,3]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[5,6,6,7],[5,6,7,5],[5,6,4,8]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[12,8,11,9],[12,8,13,9],[12,8,12,6]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[5,3,3,4]],"tone":"third"},{"type":"dots","points":[[4.2,3.4]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[5,3,5,6]],"tone":"third"},{"type":"dots","points":[[4.2,3.4],[5,5.1]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[5,3,2,2]],"tone":"third"},{"type":"dots","points":[[4.2,3.4],[5,5.1],[3.35,2.45]],"tone":"good","shape":"square"},{"type":"dots","points":[[4.2,3.4],[5,5.1],[3.35,2.45],[4.4,3.3]],"tone":"good","shape":"square"},{"type":"dots","points":[[4.2,3.4],[5,5.1],[3.35,2.45],[4.4,3.3],[5,4.8]],"tone":"good","shape":"square"},{"type":"segments","pairs":[[2,2,3,4],[2,2,1,4],[2,2,5,3],[2,2,5,6]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[3,4,1,4],[3,4,2,2],[3,4,5,3],[3,4,5,6]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[1,4,3,4],[1,4,2,2],[1,4,5,3],[1,4,5,6]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,3,7,3],[5,3,3,4],[5,3,7,5],[5,3,5,6]],"tone":"main"},{"type":"segments","pairs":[[5,6,6,7],[5,6,7,5],[5,6,4,8],[5,6,3,4]],"tone":"main"},{"type":"dots","points":[[2,2],[3,4],[1,4],[12,8]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,3],[5,6]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[12,8,11,9],[12,8,13,9],[12,8,12,6],[12,8,10,7]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[5,6,5,3]],"tone":"third"},{"type":"dots","points":[[4.2,3.4],[5,3.9]],"tone":"good","shape":"square"},{"type":"dots","points":[[4.2,3.4],[5,3.9],[3.35,2.45]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[5,6,2,2]],"tone":"third"},{"type":"dots","points":[[4.2,3.4],[5,3.9],[3.35,2.45],[4.1,4.8]],"tone":"good","shape":"square"},{"type":"dots","points":[[4.2,3.4],[5,3.9],[3.35,2.45],[4.1,4.8],[3.8,3.6]],"tone":"good","shape":"square"},{"type":"segments","pairs":[[2,2,3,4],[2,2,1,4],[2,2,5,3],[2,2,5,6],[2,2,7,3]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[3,4,1,4],[3,4,2,2],[3,4,5,3],[3,4,5,6],[3,4,7,3]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[1,4,3,4],[1,4,2,2],[1,4,5,3],[1,4,5,6],[1,4,4,8]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,3,7,3],[5,3,3,4],[5,3,7,5],[5,3,5,6],[5,3,2,2]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[5,6,6,7],[5,6,7,5],[5,6,4,8],[5,6,3,4],[5,6,5,3]],"tone":"main"},{"type":"dots","points":[[2,2],[3,4],[1,4],[5,3],[12,8]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[5,6]],"tone":"main","shape":"cross","big":true},{"type":"segments","pairs":[[12,8,11,9],[12,8,13,9],[12,8,12,6],[12,8,10,7],[12,8,14,7]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[5,6,3,4]],"tone":"third"},{"type":"dots","points":[[4.2,5.2]],"tone":"good","shape":"square"},{"type":"dots","points":[[4.2,5.2],[5,3.9]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[5,6,1,4]],"tone":"third"},{"type":"dots","points":[[4.2,5.2],[5,3.9],[2.8,4.9]],"tone":"good","shape":"square"},{"type":"dots","points":[[4.2,5.2],[5,3.9],[2.8,4.9],[4.1,4.8]],"tone":"good","shape":"square"},{"type":"arrows","pairs":[[5,6,12,8]],"tone":"third"},{"type":"dots","points":[[4.2,5.2],[5,3.9],[2.8,4.9],[4.1,4.8],[9.2,7.2]],"tone":"good","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Six sick plants (crosses) and fourteen healthy ones (circles). Each sick plant will ask its 3 nearest plants.","hi-Latn":"Chhah bimar paudhe (cross) aur chaudah healthy (gol). Har bimar paudha apne 3 sabse paas ke paudhon se poochhega."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"The field","hi-Latn":"Khet"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (2, 2): 0 of 3 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (2, 2): 3 neighbours mein se 0 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[2,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (3, 4): 0 of 3 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (3, 4): 3 neighbours mein se 0 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[3,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (1, 4): 0 of 3 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (1, 4): 3 neighbours mein se 0 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[4,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (5, 3): 2 of 3 neighbours are healthy, on the border: a seed.","hi-Latn":"Paudha (5, 3): 3 neighbours mein se 2 healthy, border par: seed."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[5,0,6,7],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (5, 6): 3 of 3 neighbours are healthy, all healthy: it stands alone, not a seed.","hi-Latn":"Paudha (5, 6): 3 neighbours mein se 3 healthy, saare healthy: ye akela hai, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[8,0,6,7],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (12, 8): 3 of 3 neighbours are healthy, all healthy: it stands alone, not a seed.","hi-Latn":"Paudha (12, 8): 3 neighbours mein se 3 healthy, saare healthy: ye akela hai, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[9,0,6,7],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Seed (5, 3) and sick partner (3, 4): 40 percent of the way gives (4.2, 3.4).","hi-Latn":"Seed (5, 3) aur bimar partner (3, 4): 40 percent raste par (4.2, 3.4) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[10,0,6,7,11],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"1","tone":"good"}]},{"caption":{"en":"Seed (5, 3) and sick partner (5, 6): 70 percent of the way gives (5.0, 5.1).","hi-Latn":"Seed (5, 3) aur bimar partner (5, 6): 70 percent raste par (5.0, 5.1) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[12,0,6,7,13],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"2","tone":"good"}]},{"caption":{"en":"Seed (5, 3) and sick partner (2, 2): 55 percent of the way gives (3.3, 2.5).","hi-Latn":"Seed (5, 3) aur bimar partner (2, 2): 55 percent raste par (3.3, 2.5) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[14,0,6,7,15],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"3","tone":"good"}]},{"caption":{"en":"Seed (5, 3) and sick partner (3, 4): 30 percent of the way gives (4.4, 3.3).","hi-Latn":"Seed (5, 3) aur bimar partner (3, 4): 30 percent raste par (4.4, 3.3) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[10,0,6,7,16],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"4","tone":"good"}]},{"caption":{"en":"Seed (5, 3) and sick partner (5, 6): 60 percent of the way gives (5.0, 4.8).","hi-Latn":"Seed (5, 3) aur bimar partner (5, 6): 60 percent raste par (5.0, 4.8) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[12,0,6,7,17],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Six sick plants (crosses) and fourteen healthy ones (circles). Each sick plant will ask its 4 nearest plants.","hi-Latn":"Chhah bimar paudhe (cross) aur chaudah healthy (gol). Har bimar paudha apne 4 sabse paas ke paudhon se poochhega."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"The field","hi-Latn":"Khet"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (2, 2): 0 of 4 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (2, 2): 4 neighbours mein se 0 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[18,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (3, 4): 0 of 4 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (3, 4): 4 neighbours mein se 0 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[19,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (1, 4): 0 of 4 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (1, 4): 4 neighbours mein se 0 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[20,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (5, 3): 2 of 4 neighbours are healthy, on the border: a seed.","hi-Latn":"Paudha (5, 3): 4 neighbours mein se 2 healthy, border par: seed."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[21,0,6,7],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (5, 6): 3 of 4 neighbours are healthy, on the border: a seed.","hi-Latn":"Paudha (5, 6): 4 neighbours mein se 3 healthy, border par: seed."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[22,0,23,24],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"2","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (12, 8): 4 of 4 neighbours are healthy, all healthy: it stands alone, not a seed.","hi-Latn":"Paudha (12, 8): 4 neighbours mein se 4 healthy, saare healthy: ye akela hai, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[25,0,23,24],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"2","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Seed (5, 3) and sick partner (3, 4): 40 percent of the way gives (4.2, 3.4).","hi-Latn":"Seed (5, 3) aur bimar partner (3, 4): 40 percent raste par (4.2, 3.4) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[10,0,23,24,11],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"2","tone":"main"},{"label":"New points","value":"1","tone":"good"}]},{"caption":{"en":"Seed (5, 6) and sick partner (5, 3): 70 percent of the way gives (5.0, 3.9).","hi-Latn":"Seed (5, 6) aur bimar partner (5, 3): 70 percent raste par (5.0, 3.9) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[26,0,23,24,27],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"2","tone":"main"},{"label":"New points","value":"2","tone":"good"}]},{"caption":{"en":"Seed (5, 3) and sick partner (2, 2): 55 percent of the way gives (3.3, 2.5).","hi-Latn":"Seed (5, 3) aur bimar partner (2, 2): 55 percent raste par (3.3, 2.5) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[14,0,23,24,28],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"2","tone":"main"},{"label":"New points","value":"3","tone":"good"}]},{"caption":{"en":"Seed (5, 6) and sick partner (2, 2): 30 percent of the way gives (4.1, 4.8).","hi-Latn":"Seed (5, 6) aur bimar partner (2, 2): 30 percent raste par (4.1, 4.8) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[29,0,23,24,30],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"2","tone":"main"},{"label":"New points","value":"4","tone":"good"}]},{"caption":{"en":"Seed (5, 3) and sick partner (3, 4): 60 percent of the way gives (3.8, 3.6).","hi-Latn":"Seed (5, 3) aur bimar partner (3, 4): 60 percent raste par (3.8, 3.6) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[10,0,23,24,31],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"2","tone":"main"},{"label":"New points","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Six sick plants (crosses) and fourteen healthy ones (circles). Each sick plant will ask its 5 nearest plants.","hi-Latn":"Chhah bimar paudhe (cross) aur chaudah healthy (gol). Har bimar paudha apne 5 sabse paas ke paudhon se poochhega."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"The field","hi-Latn":"Khet"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (2, 2): 1 of 5 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (2, 2): 5 neighbours mein se 1 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[32,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (3, 4): 1 of 5 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (3, 4): 5 neighbours mein se 1 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[33,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (1, 4): 1 of 5 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (1, 4): 5 neighbours mein se 1 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[34,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (5, 3): 2 of 5 neighbours are healthy, less than half: deep among the sick, not a seed.","hi-Latn":"Paudha (5, 3): 5 neighbours mein se 2 healthy, aadhe se kam: bimaron ke beech, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[35,0,1],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"0","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (5, 6): 3 of 5 neighbours are healthy, on the border: a seed.","hi-Latn":"Paudha (5, 6): 5 neighbours mein se 3 healthy, border par: seed."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[36,0,37,38],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Plant (12, 8): 5 of 5 neighbours are healthy, all healthy: it stands alone, not a seed.","hi-Latn":"Paudha (12, 8): 5 neighbours mein se 5 healthy, saare healthy: ye akela hai, seed nahi."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[39,0,37,38],"xLabel":"leaf size","yLabel":"spots","title":{"en":"Who is a seed?","hi-Latn":"Seed kaun hai?"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"0","tone":"good"}]},{"caption":{"en":"Seed (5, 6) and sick partner (3, 4): 40 percent of the way gives (4.2, 5.2).","hi-Latn":"Seed (5, 6) aur bimar partner (3, 4): 40 percent raste par (4.2, 5.2) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[40,0,37,38,41],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"1","tone":"good"}]},{"caption":{"en":"Seed (5, 6) and sick partner (5, 3): 70 percent of the way gives (5.0, 3.9).","hi-Latn":"Seed (5, 6) aur bimar partner (5, 3): 70 percent raste par (5.0, 3.9) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[26,0,37,38,42],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"2","tone":"good"}]},{"caption":{"en":"Seed (5, 6) and sick partner (1, 4): 55 percent of the way gives (2.8, 4.9).","hi-Latn":"Seed (5, 6) aur bimar partner (1, 4): 55 percent raste par (2.8, 4.9) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[43,0,37,38,44],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"3","tone":"good"}]},{"caption":{"en":"Seed (5, 6) and sick partner (2, 2): 30 percent of the way gives (4.1, 4.8).","hi-Latn":"Seed (5, 6) aur bimar partner (2, 2): 30 percent raste par (4.1, 4.8) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[29,0,37,38,45],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"4","tone":"good"}]},{"caption":{"en":"Seed (5, 6) and sick partner (12, 8): 60 percent of the way gives (9.2, 7.2).","hi-Latn":"Seed (5, 6) aur bimar partner (12, 8): 60 percent raste par (9.2, 7.2) milta hai."},"panels":[{"type":"plot","x":[0,15],"y":[0,10],"marks":[46,0,37,38,47],"xLabel":"leaf size","yLabel":"spots","title":{"en":"A new point","hi-Latn":"Naya point"}}],"readouts":[{"label":"Seeds","value":"1","tone":"main"},{"label":"New points","value":"5","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you make new rows of a rare class only where it meets the common class?",
+    "back": "For each rare row count the common ones among its k nearest rows. At least half but not all: it is a seed. Go a random part of the way from the seed to one of its nearest rare rows."
+  },
+  "related": [
+    "ml-copy-few-or-drop-many",
+    "ml-rare-leaf-disease-weights",
+    "ml-half-fraud-training-fix"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ke kinare se naye bimar paudhe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `k` aur `m` hain. Phir `n` lines, har ek mein row ke `d` numbers aur uska label. Phir ek line mein `pick` ki `m` values aur ek line mein `gap` ki `m` values.",
+      "output_format": "Har case ke liye pehle ek line mein seeds ki ginti aur phir unke indices. Uske baad, agar koi seed hai, `m` lines mein nayi rows, har number 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `3 ≤ n ≤ 10000`, `1 ≤ d ≤ 6`\n- `1 ≤ k ≤ 20`, `k < n`\n- `1 ≤ m ≤ 2000`\n- saare cases mila kar: `n ≤ 10000`, `m ≤ 2000`, zyada se zyada `500` bimar rows\n- har case mein kam se kam `2` bimar rows\n- `-1000 ≤ x ≤ 1000` row ke har number ke liye, whole numbers\n- `0 ≤ pick < k`, `0 ≤ gap ≤ 100`, whole numbers",
+      "statement_rules": {
+        "output_when_empty": "Koi seed na ho to sirf line 0 print hoti hai.",
+        "ties": "Barabar door do rows mein chhote index wali paas hai.",
+        "floating": "Nayi rows 0.000001 ki chhoot ke saath dekhi jaati hain."
+      },
+      "hints": [
+        "Sirf bimar rows neighbours maangti hain. Har bimar row se har row tak ke distances ki table kitni badi hai?",
+        "Numbers whole hain, isliye distances exact hain. Distance aur index ko ek hi whole number mein rakho, to ties apne aap sulajh jaate hain. Sabse paas wali dhoondhne se pehle row ki khud se entry ko bahut bada kar do.",
+        "Step 1 mein sirf ye chahiye ki kaunsi `k` rows sabse paas hain, unka kram nahi. Step 2 ke liye usi table se bimar rows ke columns lo aur unhe sort karo; phir saari nayi rows ke seed, partner aur gap teen index arrays hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bimar row ke liye baaki saari rows ko distance aur index se sort karo, pehli k mein healthy gino, aur har nayi row haath se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "r bimar rows se saari rows tak exact distances ki ek table banao, har entry mein index jodo, k sabse chhoti partition se chuno, aur saari nayi rows index arrays se banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 0 aur 1 dono ki 3 sabse paas wali rows mein 2 healthy hain, isliye dono seeds hain. Row 2 ki 3 mein se 3 healthy hain, wo seed nahi. Row 2 phir bhi partner ban sakti hai: doosri nayi row, row 1 se uski taraf 25 percent raasta jaati hai."
+            },
+            {
+              "explanation": "Case 1 mein har bimar row ki sabse paas wali row doosri bimar row hai, isliye na seed hai na nayi row. Case 2 mein teeno bimar rows seed hain; ek hi draw row 0 aur uska partner number 1, yaani 9 wali row, leta hai: aadha raasta 4.5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek plane par paudhe, bimar cross hain aur healthy gol. Ek ek karke har bimar paudha apne sabse paas ke paudhe dekhta hai aur seed banta hai ya nahi; phir seeds aur bimar partners ke beech ki lines par naye points aate hain. Control batata hai ki kitne neighbours se poochha jaaye."
+        }
+      ],
+      "revision_card": {
+        "front": "Rare class ki nayi rows sirf wahan kaise banayein jahan wo common class se milti hai?",
+        "back": "Har rare row ki k sabse paas wali rows mein common gino. Kam se kam aadhi, par saari nahi: wo seed hai. Seed se uski kisi paas wali rare row ki taraf random hissa raasta jao."
+      }
+    }
+  }
+}

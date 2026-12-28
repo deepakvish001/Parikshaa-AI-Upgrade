@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-upi-alarm-cheapest-line",
+  "version": 1,
+  "title": "The alarm line that costs least",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "threshold",
+      "cost"
+    ],
+    "patterns": [
+      "sort-and-sweep",
+      "cumulative-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of choosing a classifier's threshold by its cost.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Rare classes and costs",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `miss` and `noise`; then the `n` scores; then the `n` values of `fraud`.",
+  "output_format": "For every case one line: the chosen line and its cost, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `1 ≤ miss, noise ≤ 10000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "fraud",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "miss",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "noise",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one transfer.",
+    "ties": "The largest line with the smallest cost.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-equal-scores.py"
+      },
+      "expect": "WA",
+      "why": "Reads the cost after every single transfer, so a line may stop only some of the transfers with the same score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-tries-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the line that stops nothing, so it stops an honest transfer even when that only costs money."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-line-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last smallest cost, which is the smallest line and not the largest one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 100 10\n0.9000 0.4000 0.7000 0.2000\n1 1 0 0\n2 5 50\n0.8000 0.3000\n0 1\n",
+          "expected": "0.400000 10.000000\n2.000000 5.000000\n",
+          "explanation": "In case 1 the line 0.4 stops both frauds and one honest transfer: cost 10. In case 2 stopping the fraud would also stop the honest transfer, 50 rupees, so missing it for 5 is cheaper."
+        },
+        {
+          "input": "1\n3 7 7\n0.5000 0.5000 0.5000\n1 0 1\n",
+          "expected": "0.500000 7.000000\n",
+          "explanation": "All three share one score, so they are stopped together: one honest transfer costs 7, less than the 14 of stopping nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 4\n0.0000\n1\n",
+          "note": "one fraud"
+        },
+        {
+          "input": "1\n1 3 4\n1.0000\n0\n",
+          "note": "one honest transfer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 10000 10000\n0.0000 1.0000 0.0000 1.0000\n1 0 0 1\n",
+          "note": "largest costs, scores at both ends"
+        },
+        {
+          "input": "1\n3 1 1\n0.0000 0.5000 1.0000\n0 1 0\n",
+          "note": "smallest costs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 5\n0.6000 0.6000\n1 0\n",
+          "note": "a tie between stopping nothing and stopping one of each: the larger line"
+        },
+        {
+          "input": "1\n5 9 1\n0.1000 0.9000 0.5000 0.5000 0.3000\n0 0 0 0 0\n",
+          "note": "no fraud at all"
+        },
+        {
+          "input": "1\n4 2 9\n0.2000 0.2000 0.2000 0.8000\n1 1 1 1\n",
+          "note": "only fraud, equal scores at the bottom"
+        },
+        {
+          "input": "1\n5 10 9\n0.7000 0.7000 0.7000 0.1000 0.1000\n1 0 0 1 0\n",
+          "note": "equal scores with fraud first and honest after"
+        },
+        {
+          "input": "1\n4 5 5\n0.9000 0.8000 0.7000 0.6000\n1 0 1 0\n",
+          "note": "the cheapest cost comes twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          8,
+          "none"
+        ],
+        [
+          14,
+          30,
+          8,
+          "all"
+        ],
+        [
+          15,
+          40,
+          5,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          12,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          800,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start with a line that stops nothing. What is its cost, and what changes when the line comes down past one transfer?",
+    "Put the scores in falling order. Each fraud you pass takes `miss` off the cost, each honest transfer adds `noise`: a running sum gives every cost at once.",
+    "Transfers with the same score are stopped together, so only the last place of each group of equal scores is a real line. The first smallest cost in falling order is the largest line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Try every score as the line and count both kinds of mistake from the start each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the scores in falling order and turn each transfer into a change of the cost; the running sum, read at the end of each group of equal scores, is the cost of every line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten transfers on a line by their risk score, fraud as crosses and honest ones as circles. The alarm line moves from right to left, and a second plot shows how the cost falls and then climbs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"noise","kind":"choice","label":{"en":"Cost of a wrong stop","hi-Latn":"Galat rokne ka kharch"},"values":["50","200","600"],"start":1}],"marks":[{"type":"rects","boxes":[[1,-1,1.05,1]],"tone":"mute"},{"type":"dots","points":[[0.12,0],[0.2,0],[0.31,0],[0.45,0],[0.52,0],[0.71,0]],"tone":"second","big":true},{"type":"dots","points":[[0.38,0],[0.6,0],[0.8,0],[0.93,0]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[1,-1,1,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050],[0.6,550],[0.52,600],[0.45,650],[0.38,150],[0.31,200],[0.2,250],[0.12,300]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,2000]],"tone":"main"},{"type":"dots","points":[[1,2000]],"tone":"main","big":true},{"type":"rects","boxes":[[0.93,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.93,-1,0.93,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500]],"tone":"main"},{"type":"dots","points":[[0.93,1500]],"tone":"main","big":true},{"type":"rects","boxes":[[0.8,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.8,-1,0.8,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000]],"tone":"main"},{"type":"dots","points":[[0.8,1000]],"tone":"main","big":true},{"type":"rects","boxes":[[0.71,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.71,-1,0.71,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050]],"tone":"main"},{"type":"dots","points":[[0.71,1050]],"tone":"main","big":true},{"type":"rects","boxes":[[0.6,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.6,-1,0.6,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050],[0.6,550]],"tone":"main"},{"type":"dots","points":[[0.6,550]],"tone":"main","big":true},{"type":"rects","boxes":[[0.52,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.52,-1,0.52,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050],[0.6,550],[0.52,600]],"tone":"main"},{"type":"dots","points":[[0.52,600]],"tone":"main","big":true},{"type":"rects","boxes":[[0.45,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.45,-1,0.45,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050],[0.6,550],[0.52,600],[0.45,650]],"tone":"main"},{"type":"dots","points":[[0.45,650]],"tone":"main","big":true},{"type":"rects","boxes":[[0.38,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.38,-1,0.38,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050],[0.6,550],[0.52,600],[0.45,650],[0.38,150]],"tone":"main"},{"type":"dots","points":[[0.38,150]],"tone":"good","big":true},{"type":"rects","boxes":[[0.31,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.31,-1,0.31,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050],[0.6,550],[0.52,600],[0.45,650],[0.38,150],[0.31,200]],"tone":"main"},{"type":"dots","points":[[0.31,200]],"tone":"main","big":true},{"type":"rects","boxes":[[0.2,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.2,-1,0.2,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050],[0.6,550],[0.52,600],[0.45,650],[0.38,150],[0.31,200],[0.2,250]],"tone":"main"},{"type":"dots","points":[[0.2,250]],"tone":"main","big":true},{"type":"rects","boxes":[[0.12,-1,1.05,1]],"tone":"mute"},{"type":"segments","pairs":[[0.12,-1,0.12,1]],"tone":"main"},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1050],[0.6,550],[0.52,600],[0.45,650],[0.38,150],[0.31,200],[0.2,250],[0.12,300]],"tone":"main"},{"type":"dots","points":[[0.12,300]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200],[0.6,700],[0.52,900],[0.45,1100],[0.38,600],[0.31,800],[0.2,1000],[0.12,1200]],"tone":"mute","dashed":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200]],"tone":"main"},{"type":"dots","points":[[0.71,1200]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200],[0.6,700]],"tone":"main"},{"type":"dots","points":[[0.6,700]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200],[0.6,700],[0.52,900]],"tone":"main"},{"type":"dots","points":[[0.52,900]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200],[0.6,700],[0.52,900],[0.45,1100]],"tone":"main"},{"type":"dots","points":[[0.45,1100]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200],[0.6,700],[0.52,900],[0.45,1100],[0.38,600]],"tone":"main"},{"type":"dots","points":[[0.38,600]],"tone":"good","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200],[0.6,700],[0.52,900],[0.45,1100],[0.38,600],[0.31,800]],"tone":"main"},{"type":"dots","points":[[0.31,800]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200],[0.6,700],[0.52,900],[0.45,1100],[0.38,600],[0.31,800],[0.2,1000]],"tone":"main"},{"type":"dots","points":[[0.2,1000]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1200],[0.6,700],[0.52,900],[0.45,1100],[0.38,600],[0.31,800],[0.2,1000],[0.12,1200]],"tone":"main"},{"type":"dots","points":[[0.12,1200]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600],[0.6,1100],[0.52,1700],[0.45,2300],[0.38,1800],[0.31,2400],[0.2,3000],[0.12,3600]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8,1000]],"tone":"good","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600]],"tone":"main"},{"type":"dots","points":[[0.71,1600]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600],[0.6,1100]],"tone":"main"},{"type":"dots","points":[[0.6,1100]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600],[0.6,1100],[0.52,1700]],"tone":"main"},{"type":"dots","points":[[0.52,1700]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600],[0.6,1100],[0.52,1700],[0.45,2300]],"tone":"main"},{"type":"dots","points":[[0.45,2300]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600],[0.6,1100],[0.52,1700],[0.45,2300],[0.38,1800]],"tone":"main"},{"type":"dots","points":[[0.38,1800]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600],[0.6,1100],[0.52,1700],[0.45,2300],[0.38,1800],[0.31,2400]],"tone":"main"},{"type":"dots","points":[[0.31,2400]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600],[0.6,1100],[0.52,1700],[0.45,2300],[0.38,1800],[0.31,2400],[0.2,3000]],"tone":"main"},{"type":"dots","points":[[0.2,3000]],"tone":"main","big":true},{"type":"line","points":[[1,2000],[0.93,1500],[0.8,1000],[0.71,1600],[0.6,1100],[0.52,1700],[0.45,2300],[0.38,1800],[0.31,2400],[0.2,3000],[0.12,3600]],"tone":"main"},{"type":"dots","points":[[0.12,3600]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"The line is at 1.00: 4 fraud missed, 0 honest stopped.","hi-Latn":"Line 1.00 par hai: 4 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[0,1,2,3],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,5,6],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 2000","tone":"main"},{"label":"Missed","value":"4","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.93: 3 fraud missed, 0 honest stopped.","hi-Latn":"Line 0.93 par hai: 3 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[7,1,2,8],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,9,10],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1500","tone":"main"},{"label":"Missed","value":"3","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.80: 2 fraud missed, 0 honest stopped.","hi-Latn":"Line 0.80 par hai: 2 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[11,1,2,12],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,13,14],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1000","tone":"main"},{"label":"Missed","value":"2","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.71: 2 fraud missed, 1 honest stopped.","hi-Latn":"Line 0.71 par hai: 2 fraud chhoot gaye, 1 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[15,1,2,16],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,17,18],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1050","tone":"main"},{"label":"Missed","value":"2","tone":"bad"},{"label":"Stopped by mistake","value":"1","tone":"second"}]},{"caption":{"en":"The line is at 0.60: 1 fraud missed, 1 honest stopped.","hi-Latn":"Line 0.60 par hai: 1 fraud chhoot gaye, 1 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[19,1,2,20],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,21,22],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 550","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"1","tone":"second"}]},{"caption":{"en":"The line is at 0.52: 1 fraud missed, 2 honest stopped.","hi-Latn":"Line 0.52 par hai: 1 fraud chhoot gaye, 2 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[23,1,2,24],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,25,26],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 600","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"2","tone":"second"}]},{"caption":{"en":"The line is at 0.45: 1 fraud missed, 3 honest stopped.","hi-Latn":"Line 0.45 par hai: 1 fraud chhoot gaye, 3 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[27,1,2,28],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,29,30],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 650","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"3","tone":"second"}]},{"caption":{"en":"The line is at 0.38: 0 fraud missed, 3 honest stopped.","hi-Latn":"Line 0.38 par hai: 0 fraud chhoot gaye, 3 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[31,1,2,32],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,33,34],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 150","tone":"good"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"3","tone":"second"}]},{"caption":{"en":"The line is at 0.31: 0 fraud missed, 4 honest stopped.","hi-Latn":"Line 0.31 par hai: 0 fraud chhoot gaye, 4 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[35,1,2,36],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,37,38],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 200","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"4","tone":"second"}]},{"caption":{"en":"The line is at 0.20: 0 fraud missed, 5 honest stopped.","hi-Latn":"Line 0.20 par hai: 0 fraud chhoot gaye, 5 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[39,1,2,40],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,41,42],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 250","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"5","tone":"second"}]},{"caption":{"en":"The line is at 0.12: 0 fraud missed, 6 honest stopped.","hi-Latn":"Line 0.12 par hai: 0 fraud chhoot gaye, 6 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[43,1,2,44],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[4,45,46],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 300","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"6","tone":"second"}]}]},{"frames":[{"caption":{"en":"The line is at 1.00: 4 fraud missed, 0 honest stopped.","hi-Latn":"Line 1.00 par hai: 4 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[0,1,2,3],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,5,6],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 2000","tone":"main"},{"label":"Missed","value":"4","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.93: 3 fraud missed, 0 honest stopped.","hi-Latn":"Line 0.93 par hai: 3 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[7,1,2,8],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,9,10],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1500","tone":"main"},{"label":"Missed","value":"3","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.80: 2 fraud missed, 0 honest stopped.","hi-Latn":"Line 0.80 par hai: 2 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[11,1,2,12],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,13,14],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1000","tone":"main"},{"label":"Missed","value":"2","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.71: 2 fraud missed, 1 honest stopped.","hi-Latn":"Line 0.71 par hai: 2 fraud chhoot gaye, 1 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[15,1,2,16],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,48,49],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1200","tone":"main"},{"label":"Missed","value":"2","tone":"bad"},{"label":"Stopped by mistake","value":"1","tone":"second"}]},{"caption":{"en":"The line is at 0.60: 1 fraud missed, 1 honest stopped.","hi-Latn":"Line 0.60 par hai: 1 fraud chhoot gaye, 1 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[19,1,2,20],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,50,51],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 700","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"1","tone":"second"}]},{"caption":{"en":"The line is at 0.52: 1 fraud missed, 2 honest stopped.","hi-Latn":"Line 0.52 par hai: 1 fraud chhoot gaye, 2 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[23,1,2,24],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,52,53],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 900","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"2","tone":"second"}]},{"caption":{"en":"The line is at 0.45: 1 fraud missed, 3 honest stopped.","hi-Latn":"Line 0.45 par hai: 1 fraud chhoot gaye, 3 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[27,1,2,28],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,54,55],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1100","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"3","tone":"second"}]},{"caption":{"en":"The line is at 0.38: 0 fraud missed, 3 honest stopped.","hi-Latn":"Line 0.38 par hai: 0 fraud chhoot gaye, 3 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[31,1,2,32],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,56,57],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 600","tone":"good"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"3","tone":"second"}]},{"caption":{"en":"The line is at 0.31: 0 fraud missed, 4 honest stopped.","hi-Latn":"Line 0.31 par hai: 0 fraud chhoot gaye, 4 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[35,1,2,36],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,58,59],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 800","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"4","tone":"second"}]},{"caption":{"en":"The line is at 0.20: 0 fraud missed, 5 honest stopped.","hi-Latn":"Line 0.20 par hai: 0 fraud chhoot gaye, 5 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[39,1,2,40],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,60,61],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1000","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"5","tone":"second"}]},{"caption":{"en":"The line is at 0.12: 0 fraud missed, 6 honest stopped.","hi-Latn":"Line 0.12 par hai: 0 fraud chhoot gaye, 6 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[43,1,2,44],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,2200],"marks":[47,62,63],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1200","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"6","tone":"second"}]}]},{"frames":[{"caption":{"en":"The line is at 1.00: 4 fraud missed, 0 honest stopped.","hi-Latn":"Line 1.00 par hai: 4 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[0,1,2,3],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,5,6],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 2000","tone":"main"},{"label":"Missed","value":"4","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.93: 3 fraud missed, 0 honest stopped.","hi-Latn":"Line 0.93 par hai: 3 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[7,1,2,8],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,9,10],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1500","tone":"main"},{"label":"Missed","value":"3","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.80: 2 fraud missed, 0 honest stopped.","hi-Latn":"Line 0.80 par hai: 2 fraud chhoot gaye, 0 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[11,1,2,12],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,13,65],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1000","tone":"good"},{"label":"Missed","value":"2","tone":"bad"},{"label":"Stopped by mistake","value":"0","tone":"second"}]},{"caption":{"en":"The line is at 0.71: 2 fraud missed, 1 honest stopped.","hi-Latn":"Line 0.71 par hai: 2 fraud chhoot gaye, 1 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[15,1,2,16],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,66,67],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1600","tone":"main"},{"label":"Missed","value":"2","tone":"bad"},{"label":"Stopped by mistake","value":"1","tone":"second"}]},{"caption":{"en":"The line is at 0.60: 1 fraud missed, 1 honest stopped.","hi-Latn":"Line 0.60 par hai: 1 fraud chhoot gaye, 1 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[19,1,2,20],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,68,69],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1100","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"1","tone":"second"}]},{"caption":{"en":"The line is at 0.52: 1 fraud missed, 2 honest stopped.","hi-Latn":"Line 0.52 par hai: 1 fraud chhoot gaye, 2 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[23,1,2,24],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,70,71],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1700","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"2","tone":"second"}]},{"caption":{"en":"The line is at 0.45: 1 fraud missed, 3 honest stopped.","hi-Latn":"Line 0.45 par hai: 1 fraud chhoot gaye, 3 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[27,1,2,28],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,72,73],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 2300","tone":"main"},{"label":"Missed","value":"1","tone":"bad"},{"label":"Stopped by mistake","value":"3","tone":"second"}]},{"caption":{"en":"The line is at 0.38: 0 fraud missed, 3 honest stopped.","hi-Latn":"Line 0.38 par hai: 0 fraud chhoot gaye, 3 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[31,1,2,32],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,74,75],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 1800","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"3","tone":"second"}]},{"caption":{"en":"The line is at 0.31: 0 fraud missed, 4 honest stopped.","hi-Latn":"Line 0.31 par hai: 0 fraud chhoot gaye, 4 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[35,1,2,36],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,76,77],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 2400","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"4","tone":"second"}]},{"caption":{"en":"The line is at 0.20: 0 fraud missed, 5 honest stopped.","hi-Latn":"Line 0.20 par hai: 0 fraud chhoot gaye, 5 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[39,1,2,40],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,78,79],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 3000","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"5","tone":"second"}]},{"caption":{"en":"The line is at 0.12: 0 fraud missed, 6 honest stopped.","hi-Latn":"Line 0.12 par hai: 0 fraud chhoot gaye, 6 sahi transfer ruke."},"panels":[{"type":"plot","x":[0,1.05],"y":[-1,1],"marks":[43,1,2,44],"xLabel":"risk score","title":{"en":"Stopped: everything right of the line","hi-Latn":"Ruke: line ke daayein sab"}},{"type":"plot","x":[0,1.05],"y":[0,3960],"marks":[64,80,81],"xLabel":"line","yLabel":"cost"}],"readouts":[{"label":"Cost","value":"Rs 3600","tone":"main"},{"label":"Missed","value":"0","tone":"bad"},{"label":"Stopped by mistake","value":"6","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the cheapest threshold of a classifier without counting again for each one?",
+    "back": "Sort by score, falling. Each item passed changes the cost by a fixed amount, so a running sum gives all costs. Read it only at the end of a group of equal scores."
+  },
+  "related": [
+    "ml-alerts-team-can-check",
+    "ml-block-review-or-pass"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse kam nuksaan wali alarm line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `miss` aur `noise`; phir `n` scores; phir `fraud` ki `n` values.",
+      "output_format": "Har case ke liye ek line: chuni hui line aur uski cost, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `1 ≤ miss, noise ≤ 10000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek transfer hamesha hota hai.",
+        "ties": "Sabse kam cost wali lines mein sabse badi.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Aisi line se shuru karo jo kuch nahi rokti. Uski cost kya hai, aur line ek transfer se neeche aaye to kya badalta hai?",
+        "Scores ko ghatte kram mein rakho. Har fraud ke paar jaane par cost se `miss` ghatta hai, har sahi transfer par `noise` judta hai: running sum se saari cost ek saath mil jaati hain.",
+        "Barabar score wale transfer ek saath rukte hain, isliye barabar scores ke group ki sirf aakhri jagah asli line hai. Ghatte kram mein pehli sabse kam cost hi sabse badi line hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har score ko line maan kar dono tarah ki galtiyan har baar shuru se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Scores ko ghatte kram mein lagao aur har transfer ko cost ke badlaav mein badlo; barabar scores ke har group ke ant par running sum hi us line ki cost hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein line 0.4 dono fraud aur ek sahi transfer rokti hai: cost 10. Case 2 mein fraud rokne par sahi transfer bhi rukega, 50 rupaye, isliye 5 dekar use chhodna sasta hai."
+            },
+            {
+              "explanation": "Teeno ka score ek hi hai, isliye saath rukte hain: ek sahi transfer ki cost 7, kuch na rokne ke 14 se kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das transfer apne risk score ke hisaab se ek line par hain, fraud cross hain aur sahi wale gol. Alarm line daayein se baayein chalti hai, aur doosra plot dikhata hai ki cost pehle girti hai aur phir badhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Classifier ki sabse sasti threshold har baar dobara gine bina kaise milti hai?",
+        "back": "Score ke ghatte kram mein lagao. Har item cost ko ek tay maatra se badalta hai, isliye running sum se saari cost milti hain. Use barabar scores ke group ke ant par hi padho."
+      }
+    }
+  }
+}

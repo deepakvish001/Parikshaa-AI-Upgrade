@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-alerts-team-can-check",
+  "version": 1,
+  "title": "Only so many alerts before the bank shuts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "precision",
+      "recall",
+      "budget"
+    ],
+    "patterns": [
+      "group-by-sort",
+      "rank-in-group"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of precision and recall at a fixed budget of checks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Rare classes and costs",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `n` and `budget`; the `n` days; the `n` scores; the `n` values of `fraud`; the `n` amounts in rupees.",
+  "output_format": "For every case one line: precision, recall and saved, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ budget ≤ 30000`\n- `0 ≤ day ≤ 100000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `1 ≤ amount ≤ 100000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "fraud",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one transfer. With no fraud, recall and saved are 0.",
+    "ties": "Of equal scores on one day the smaller index is checked first.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-unused-checks.py"
+      },
+      "expect": "WA",
+      "why": "Divides by budget times the number of days, although a short day has fewer transfers to check."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-later-row-wins-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Turns a rising sort around, so of two equal scores the larger index is checked first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-daily-precision.py"
+      },
+      "expect": "WA",
+      "why": "Averages the precision of the days, so a day with one transfer counts as much as a full one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2\n1 1 2 1 2 2\n0.9000 0.3000 0.8000 0.6000 0.4000 0.7000\n1 0 0 0 1 1\n500 200 300 100 900 700\n",
+          "expected": "0.500000 0.666667 0.571429\n",
+          "explanation": "Day 1 checks rows 0 and 3, day 2 rows 2 and 5. Rows 0 and 5 are fraud: 2 of 4 checks, 2 of 3 frauds, 1200 of 2100 rupees."
+        },
+        {
+          "input": "2\n3 1\n50 50 7\n0.2000 0.4000 0.9000\n1 0 0\n50 60 70\n2 2\n4 4\n0.5000 0.1000\n0 0\n10 20\n",
+          "expected": "0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n",
+          "explanation": "In case 1 each day checks one honest transfer and the fraud is missed. In case 2 there is no fraud at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n0.0000\n1\n1\n",
+          "note": "one transfer, fraud"
+        },
+        {
+          "input": "1\n1 5\n3\n1.0000\n0\n9\n",
+          "note": "one honest transfer, a bigger budget"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 30000\n100000 0 100000 0\n1.0000 0.0000 0.0000 1.0000\n1 1 1 0\n100000 100000 100000 100000\n",
+          "note": "largest day, amounts and budget"
+        },
+        {
+          "input": "1\n3 1\n100000 100000 100000\n0.9999 1.0000 0.9998\n0 1 1\n5 1 100000\n",
+          "note": "amounts far apart"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2\n8 8 8 8 8\n0.5000 0.5000 0.5000 0.5000 0.5000\n0 1 0 1 1\n10 20 30 40 50\n",
+          "note": "equal scores: the smaller index first"
+        },
+        {
+          "input": "1\n6 3\n2 9 9 9 9 9\n0.1000 0.9000 0.8000 0.7000 0.6000 0.5000\n1 0 1 0 1 1\n1000 1 2 3 4 5\n",
+          "note": "one short day and one long day"
+        },
+        {
+          "input": "1\n4 2\n4 1 3 2\n0.1000 0.2000 0.3000 0.4000\n0 1 1 0\n7 8 9 10\n",
+          "note": "every day has one transfer"
+        },
+        {
+          "input": "1\n6 1\n1 1 1 2 2 2\n0.9000 0.8000 0.7000 0.3000 0.2000 0.1000\n0 1 1 1 0 0\n5 50 500 5000 1 1\n",
+          "note": "the best scores are all on one day"
+        },
+        {
+          "input": "1\n6 1\n6 5 6 5 6 5\n0.7000 0.7000 0.7000 0.7000 0.7000 0.7000\n1 0 0 1 0 1\n100 200 300 400 500 600\n",
+          "note": "ties on two mixed days"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          "none"
+        ],
+        [
+          13,
+          40,
+          12,
+          "short"
+        ],
+        [
+          14,
+          40,
+          14,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          20,
+          "short"
+        ],
+        [
+          16,
+          60,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          6,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          600,
+          "mix"
+        ],
+        [
+          32,
+          50,
+          600,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one day alone the job is easy: sort by falling score and take the first few. How can one sort do this for all days?",
+    "Sort by day first and by falling score inside the day. Now each day is one block, and you need the place of every row inside its block.",
+    "Mark where a new day begins and carry that starting place along the block with a running maximum. A row is checked when its place minus the start of its block is below `budget`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For each transfer count the transfers of its day that come before it in the queue; it is checked when that count is below the budget."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort once by day and falling score, find each row's rank inside its day from the place where the day begins, and keep the ranks below the budget."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four days, each a lane with its transfers placed by score, fraud as crosses and honest ones as circles. A slider sets how many the team can check a day. Day by day the checked part of the lane is shaded from the right.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"budget","kind":"slider","label":{"en":"Checks a day","hi-Latn":"Ek din ke checks"},"values":["1","2","3","4","5","6"],"start":1}],"marks":[{"type":"rects","boxes":[[0.92,2.65,1.03,3.35]],"tone":"main"},{"type":"dots","points":[[0.88,3],[0.52,3],[0.33,3],[0.12,3]],"tone":"second","big":true},{"type":"dots","points":[[0.95,3],[0.7,3]],"tone":"bad","shape":"cross","big":true},{"type":"words","at":[-0.1,3],"text":{"en":"day 1","hi-Latn":"din 1"},"tone":"mute"},{"type":"dots","points":[[0.62,2],[0.2,2]],"tone":"second","big":true},{"type":"dots","points":[[0.41,2]],"tone":"bad","shape":"cross","big":true},{"type":"words","at":[-0.1,2],"text":{"en":"day 2","hi-Latn":"din 2"},"tone":"mute"},{"type":"dots","points":[[0.77,1],[0.45,1],[0.25,1]],"tone":"second","big":true},{"type":"dots","points":[[0.97,1],[0.91,1],[0.84,1],[0.6,1]],"tone":"bad","shape":"cross","big":true},{"type":"words","at":[-0.1,1],"text":{"en":"day 3","hi-Latn":"din 3"},"tone":"mute"},{"type":"dots","points":[[0.8,0],[0.55,0],[0.15,0]],"tone":"second","big":true},{"type":"dots","points":[[0.3,0]],"tone":"bad","shape":"cross","big":true},{"type":"words","at":[-0.1,0],"text":{"en":"day 4","hi-Latn":"din 4"},"tone":"mute"},{"type":"rects","boxes":[[0.92,2.65,1.03,3.35]],"tone":"mute"},{"type":"rects","boxes":[[0.59,1.65,1.03,2.35]],"tone":"main"},{"type":"rects","boxes":[[0.59,1.65,1.03,2.35]],"tone":"mute"},{"type":"rects","boxes":[[0.94,0.65,1.03,1.35]],"tone":"main"},{"type":"rects","boxes":[[0.94,0.65,1.03,1.35]],"tone":"mute"},{"type":"rects","boxes":[[0.77,-0.35,1.03,0.35]],"tone":"main"},{"type":"rects","boxes":[[0.85,2.65,1.03,3.35]],"tone":"main"},{"type":"rects","boxes":[[0.85,2.65,1.03,3.35]],"tone":"mute"},{"type":"rects","boxes":[[0.38,1.65,1.03,2.35]],"tone":"main"},{"type":"rects","boxes":[[0.38,1.65,1.03,2.35]],"tone":"mute"},{"type":"rects","boxes":[[0.88,0.65,1.03,1.35]],"tone":"main"},{"type":"rects","boxes":[[0.88,0.65,1.03,1.35]],"tone":"mute"},{"type":"rects","boxes":[[0.52,-0.35,1.03,0.35]],"tone":"main"},{"type":"rects","boxes":[[0.67,2.65,1.03,3.35]],"tone":"main"},{"type":"rects","boxes":[[0.67,2.65,1.03,3.35]],"tone":"mute"},{"type":"rects","boxes":[[0.17,1.65,1.03,2.35]],"tone":"main"},{"type":"rects","boxes":[[0.17,1.65,1.03,2.35]],"tone":"mute"},{"type":"rects","boxes":[[0.81,0.65,1.03,1.35]],"tone":"main"},{"type":"rects","boxes":[[0.81,0.65,1.03,1.35]],"tone":"mute"},{"type":"rects","boxes":[[0.27,-0.35,1.03,0.35]],"tone":"main"},{"type":"rects","boxes":[[0.49,2.65,1.03,3.35]],"tone":"main"},{"type":"rects","boxes":[[0.49,2.65,1.03,3.35]],"tone":"mute"},{"type":"rects","boxes":[[0.74,0.65,1.03,1.35]],"tone":"main"},{"type":"rects","boxes":[[0.74,0.65,1.03,1.35]],"tone":"mute"},{"type":"rects","boxes":[[0.12,-0.35,1.03,0.35]],"tone":"main"},{"type":"rects","boxes":[[0.3,2.65,1.03,3.35]],"tone":"main"},{"type":"rects","boxes":[[0.3,2.65,1.03,3.35]],"tone":"mute"},{"type":"rects","boxes":[[0.57,0.65,1.03,1.35]],"tone":"main"},{"type":"rects","boxes":[[0.57,0.65,1.03,1.35]],"tone":"mute"},{"type":"rects","boxes":[[0.09,2.65,1.03,3.35]],"tone":"main"},{"type":"rects","boxes":[[0.09,2.65,1.03,3.35]],"tone":"mute"},{"type":"rects","boxes":[[0.42,0.65,1.03,1.35]],"tone":"main"},{"type":"rects","boxes":[[0.42,0.65,1.03,1.35]],"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"Day 1 has 6 transfers: the team checks 1 and catches 1 fraud.","hi-Latn":"Din 1 mein 6 transfer hain: team 1 check karti hai aur 1 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"1","tone":"main"},{"label":"Caught","value":"1 of 8","tone":"bad"},{"label":"Precision so far","value":"1.00","tone":"main"},{"label":"Recall so far","value":"0.12","tone":"good"}]},{"caption":{"en":"Day 2 has 3 transfers: the team checks 1 and catches 0 fraud.","hi-Latn":"Din 2 mein 3 transfer hain: team 1 check karti hai aur 0 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[13,14,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"2","tone":"main"},{"label":"Caught","value":"1 of 8","tone":"bad"},{"label":"Precision so far","value":"0.50","tone":"main"},{"label":"Recall so far","value":"0.12","tone":"good"}]},{"caption":{"en":"Day 3 has 7 transfers: the team checks 1 and catches 1 fraud.","hi-Latn":"Din 3 mein 7 transfer hain: team 1 check karti hai aur 1 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[13,15,16,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"3","tone":"main"},{"label":"Caught","value":"2 of 8","tone":"bad"},{"label":"Precision so far","value":"0.67","tone":"main"},{"label":"Recall so far","value":"0.25","tone":"good"}]},{"caption":{"en":"Day 4 has 4 transfers: the team checks 1 and catches 0 fraud.","hi-Latn":"Din 4 mein 4 transfer hain: team 1 check karti hai aur 0 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[13,15,17,18,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"4","tone":"main"},{"label":"Caught","value":"2 of 8","tone":"bad"},{"label":"Precision so far","value":"0.50","tone":"main"},{"label":"Recall so far","value":"0.25","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 has 6 transfers: the team checks 2 and catches 1 fraud.","hi-Latn":"Din 1 mein 6 transfer hain: team 2 check karti hai aur 1 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[19,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"2","tone":"main"},{"label":"Caught","value":"1 of 8","tone":"bad"},{"label":"Precision so far","value":"0.50","tone":"main"},{"label":"Recall so far","value":"0.12","tone":"good"}]},{"caption":{"en":"Day 2 has 3 transfers: the team checks 2 and catches 1 fraud.","hi-Latn":"Din 2 mein 3 transfer hain: team 2 check karti hai aur 1 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[20,21,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"4","tone":"main"},{"label":"Caught","value":"2 of 8","tone":"bad"},{"label":"Precision so far","value":"0.50","tone":"main"},{"label":"Recall so far","value":"0.25","tone":"good"}]},{"caption":{"en":"Day 3 has 7 transfers: the team checks 2 and catches 2 fraud.","hi-Latn":"Din 3 mein 7 transfer hain: team 2 check karti hai aur 2 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[20,22,23,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"6","tone":"main"},{"label":"Caught","value":"4 of 8","tone":"bad"},{"label":"Precision so far","value":"0.67","tone":"main"},{"label":"Recall so far","value":"0.50","tone":"good"}]},{"caption":{"en":"Day 4 has 4 transfers: the team checks 2 and catches 0 fraud.","hi-Latn":"Din 4 mein 4 transfer hain: team 2 check karti hai aur 0 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[20,22,24,25,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"8","tone":"main"},{"label":"Caught","value":"4 of 8","tone":"bad"},{"label":"Precision so far","value":"0.50","tone":"main"},{"label":"Recall so far","value":"0.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 has 6 transfers: the team checks 3 and catches 2 fraud.","hi-Latn":"Din 1 mein 6 transfer hain: team 3 check karti hai aur 2 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[26,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"3","tone":"main"},{"label":"Caught","value":"2 of 8","tone":"bad"},{"label":"Precision so far","value":"0.67","tone":"main"},{"label":"Recall so far","value":"0.25","tone":"good"}]},{"caption":{"en":"Day 2 has 3 transfers: the team checks 3 and catches 1 fraud.","hi-Latn":"Din 2 mein 3 transfer hain: team 3 check karti hai aur 1 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[27,28,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"6","tone":"main"},{"label":"Caught","value":"3 of 8","tone":"bad"},{"label":"Precision so far","value":"0.50","tone":"main"},{"label":"Recall so far","value":"0.38","tone":"good"}]},{"caption":{"en":"Day 3 has 7 transfers: the team checks 3 and catches 3 fraud.","hi-Latn":"Din 3 mein 7 transfer hain: team 3 check karti hai aur 3 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[27,29,30,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"9","tone":"main"},{"label":"Caught","value":"6 of 8","tone":"bad"},{"label":"Precision so far","value":"0.67","tone":"main"},{"label":"Recall so far","value":"0.75","tone":"good"}]},{"caption":{"en":"Day 4 has 4 transfers: the team checks 3 and catches 1 fraud.","hi-Latn":"Din 4 mein 4 transfer hain: team 3 check karti hai aur 1 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[27,29,31,32,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"12","tone":"main"},{"label":"Caught","value":"7 of 8","tone":"bad"},{"label":"Precision so far","value":"0.58","tone":"main"},{"label":"Recall so far","value":"0.88","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 has 6 transfers: the team checks 4 and catches 2 fraud.","hi-Latn":"Din 1 mein 6 transfer hain: team 4 check karti hai aur 2 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[33,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"4","tone":"main"},{"label":"Caught","value":"2 of 8","tone":"bad"},{"label":"Precision so far","value":"0.50","tone":"main"},{"label":"Recall so far","value":"0.25","tone":"good"}]},{"caption":{"en":"Day 2 has 3 transfers: the team checks 3 and catches 1 fraud. 1 checks are lost.","hi-Latn":"Din 2 mein 3 transfer hain: team 3 check karti hai aur 1 fraud pakadti hai. 1 checks bekaar gaye."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[34,28,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"7","tone":"main"},{"label":"Caught","value":"3 of 8","tone":"bad"},{"label":"Precision so far","value":"0.43","tone":"main"},{"label":"Recall so far","value":"0.38","tone":"good"}]},{"caption":{"en":"Day 3 has 7 transfers: the team checks 4 and catches 3 fraud.","hi-Latn":"Din 3 mein 7 transfer hain: team 4 check karti hai aur 3 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[34,29,35,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"11","tone":"main"},{"label":"Caught","value":"6 of 8","tone":"bad"},{"label":"Precision so far","value":"0.55","tone":"main"},{"label":"Recall so far","value":"0.75","tone":"good"}]},{"caption":{"en":"Day 4 has 4 transfers: the team checks 4 and catches 1 fraud.","hi-Latn":"Din 4 mein 4 transfer hain: team 4 check karti hai aur 1 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[34,29,36,37,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"15","tone":"main"},{"label":"Caught","value":"7 of 8","tone":"bad"},{"label":"Precision so far","value":"0.47","tone":"main"},{"label":"Recall so far","value":"0.88","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 has 6 transfers: the team checks 5 and catches 2 fraud.","hi-Latn":"Din 1 mein 6 transfer hain: team 5 check karti hai aur 2 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[38,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"5","tone":"main"},{"label":"Caught","value":"2 of 8","tone":"bad"},{"label":"Precision so far","value":"0.40","tone":"main"},{"label":"Recall so far","value":"0.25","tone":"good"}]},{"caption":{"en":"Day 2 has 3 transfers: the team checks 3 and catches 1 fraud. 2 checks are lost.","hi-Latn":"Din 2 mein 3 transfer hain: team 3 check karti hai aur 1 fraud pakadti hai. 2 checks bekaar gaye."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[39,28,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"8","tone":"main"},{"label":"Caught","value":"3 of 8","tone":"bad"},{"label":"Precision so far","value":"0.38","tone":"main"},{"label":"Recall so far","value":"0.38","tone":"good"}]},{"caption":{"en":"Day 3 has 7 transfers: the team checks 5 and catches 4 fraud.","hi-Latn":"Din 3 mein 7 transfer hain: team 5 check karti hai aur 4 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[39,29,40,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"13","tone":"main"},{"label":"Caught","value":"7 of 8","tone":"bad"},{"label":"Precision so far","value":"0.54","tone":"main"},{"label":"Recall so far","value":"0.88","tone":"good"}]},{"caption":{"en":"Day 4 has 4 transfers: the team checks 4 and catches 1 fraud. 1 checks are lost.","hi-Latn":"Din 4 mein 4 transfer hain: team 4 check karti hai aur 1 fraud pakadti hai. 1 checks bekaar gaye."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[39,29,41,37,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"17","tone":"main"},{"label":"Caught","value":"8 of 8","tone":"bad"},{"label":"Precision so far","value":"0.47","tone":"main"},{"label":"Recall so far","value":"1.00","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 has 6 transfers: the team checks 6 and catches 2 fraud.","hi-Latn":"Din 1 mein 6 transfer hain: team 6 check karti hai aur 2 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[42,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"6","tone":"main"},{"label":"Caught","value":"2 of 8","tone":"bad"},{"label":"Precision so far","value":"0.33","tone":"main"},{"label":"Recall so far","value":"0.25","tone":"good"}]},{"caption":{"en":"Day 2 has 3 transfers: the team checks 3 and catches 1 fraud. 3 checks are lost.","hi-Latn":"Din 2 mein 3 transfer hain: team 3 check karti hai aur 1 fraud pakadti hai. 3 checks bekaar gaye."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[43,28,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"9","tone":"main"},{"label":"Caught","value":"3 of 8","tone":"bad"},{"label":"Precision so far","value":"0.33","tone":"main"},{"label":"Recall so far","value":"0.38","tone":"good"}]},{"caption":{"en":"Day 3 has 7 transfers: the team checks 6 and catches 4 fraud.","hi-Latn":"Din 3 mein 7 transfer hain: team 6 check karti hai aur 4 fraud pakadti hai."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[43,29,44,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"15","tone":"main"},{"label":"Caught","value":"7 of 8","tone":"bad"},{"label":"Precision so far","value":"0.47","tone":"main"},{"label":"Recall so far","value":"0.88","tone":"good"}]},{"caption":{"en":"Day 4 has 4 transfers: the team checks 4 and catches 1 fraud. 2 checks are lost.","hi-Latn":"Din 4 mein 4 transfer hain: team 4 check karti hai aur 1 fraud pakadti hai. 2 checks bekaar gaye."},"panels":[{"type":"plot","x":[-0.2,1.05],"y":[-0.5,3.5],"marks":[43,29,45,37,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"score"}],"readouts":[{"label":"Checked","value":"19","tone":"main"},{"label":"Caught","value":"8 of 8","tone":"bad"},{"label":"Precision so far","value":"0.42","tone":"main"},{"label":"Recall so far","value":"1.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you judge a model when people can check only B cases a day?",
+    "back": "Take the B highest scores of each day, fewer on a short day. Pool all checked cases: precision is caught / checked, recall is caught / all frauds. Never average the days."
+  },
+  "related": [
+    "ml-upi-alarm-cheapest-line",
+    "ml-block-review-or-pass",
+    "ml-copy-few-or-drop-many"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank band hone tak bas itne alerts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `n` aur `budget`; `n` din; `n` scores; `fraud` ki `n` values; `n` amounts rupaye mein.",
+      "output_format": "Har case ke liye ek line: precision, recall aur saved, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `1 ≤ budget ≤ 30000`\n- `0 ≤ day ≤ 100000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `1 ≤ amount ≤ 100000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek transfer hamesha hota hai. Fraud na ho to recall aur saved 0 hain.",
+        "ties": "Ek din ke barabar scores mein chhota index pehle check hota hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Akele ek din ka kaam aasaan hai: ghatte score mein sort karo aur pehle kuch le lo. Ek hi sort ye saare dinon ke liye kaise kare?",
+        "Pehle din se sort karo aur din ke andar ghatte score se. Ab har din ek block hai, aur tumhe har row ki apne block ke andar ki jagah chahiye.",
+        "Jahan naya din shuru hota hai wahan nishaan lagao aur us shuruaat ko running maximum se block mein aage le jao. Row tab check hoti hai jab uski jagah minus block ki shuruaat `budget` se kam ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har transfer ke liye gino ki us din ke kitne transfer queue mein usse pehle aate hain; ye ginti budget se kam ho to wo check hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar din aur ghatte score se sort karo, din ki shuruaat se har row ka din ke andar rank nikaalo, aur budget se chhote rank rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 mein rows 0 aur 3 check hoti hain, din 2 mein rows 2 aur 5. Rows 0 aur 5 fraud hain: 4 mein se 2 checks, 3 mein se 2 fraud, 2100 mein se 1200 rupaye."
+            },
+            {
+              "explanation": "Case 1 mein har din ek sahi transfer check hota hai aur fraud chhoot jaata hai. Case 2 mein fraud hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar din, har din ek lane jisme transfers score ke hisaab se rakhe hain, fraud cross hain aur sahi wale gol. Slider batata hai ki team ek din mein kitne check kar sakti hai. Din ba din lane ka check hua hissa daayein se rang jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab log ek din mein sirf B cases check kar sakte hain, to model ko kaise parkhein?",
+        "back": "Har din ke B sabse bade scores lo, chhote din mein kam. Saare checked cases ko milao: precision caught / checked hai, recall caught / all frauds. Dinon ka average kabhi mat lo."
+      }
+    }
+  }
+}

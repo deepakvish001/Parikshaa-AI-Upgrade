@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-models-same-transfers",
+  "version": 1,
+  "title": "Is the new fraud model really better?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "roc-auc",
+      "metrics"
+    ],
+    "patterns": [
+      "ranks-with-ties",
+      "paired-variance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the test of DeLong, DeLong and Clarke-Pearson (1988) for two correlated AUCs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging a classifier",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `k`, the number of transfers; then the `k` scores of model A; then the `k` scores of model B; then the `k` values of `fraud`.",
+  "output_format": "For every case one line: the AUC of A, the AUC of B, `se` and `z`, each with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ k ≤ 50000, the sum over all cases ≤ 50000`\n- `at least 2 frauds and 2 honest transfers in each case`\n- `0 ≤ score ≤ 1000000, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 4,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "fraud",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case holds at least 2 frauds and 2 honest transfers.",
+    "ties": "An equal score on the other side counts one half.",
+    "no_answer": "When v is 0, z is 0.",
+    "floating": "All four numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-if-on-other-transfers.py"
+      },
+      "expect": "WA",
+      "why": "Adds the two variances and leaves out the covariance, as if each model had its own set of transfers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-scores-count-zero.py"
+      },
+      "expect": "WA",
+      "why": "Counts only strictly lower scores, so a tie between a fraud and an honest transfer is worth nothing instead of one half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-other-count.py"
+      },
+      "expect": "WA",
+      "why": "Swaps the two counts, dividing the spread of the frauds by the number of honest transfers and the other way round."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-who-is-ahead.py"
+      },
+      "expect": "WA",
+      "why": "Uses the size of the difference only, so z is positive even when model B is the better one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n42 20 31 10\n31 10 20 42\n1 1 0 0\n",
+          "expected": "0.750000 0.250000 0.500000 1.000000\n",
+          "explanation": "Under A the frauds 42 and 20 have places 1 and 0.5, under B the frauds 31 and 10 have 0.5 and 0. The differences are 0.5 and 0.5 for the frauds, 0 and 1 for the honest ones, so v = 0/2 + 0.5/2 = 0.25 and z = 0.5 / 0.5."
+        },
+        {
+          "input": "1\n6\n20 30 40 60 10 50\n10 60 20 40 50 30\n1 0 1 1 0 0\n",
+          "expected": "0.666667 0.111111 0.314270 1.767767\n",
+          "explanation": "A is ahead by 0.555556, but with three transfers of each kind the doubt is large: z stays below 1.96, the usual line for a real difference."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n9 8 2 1\n70 60 50 40\n1 1 0 0\n",
+          "note": "both models put everything in the right order"
+        },
+        {
+          "input": "1\n4\n9 8 2 1\n1 2 8 9\n1 1 0 0\n",
+          "note": "A is perfect, B is upside down: v is 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n1000000 0 1000000 0 500000\n0 1000000 1000000 0 0\n1 1 0 0 0\n",
+          "note": "largest and smallest scores"
+        },
+        {
+          "input": "1\n10\n5 1 2 3 4 6 7 8 9 10\n10 9 8 7 6 5 4 3 2 1\n1 1 0 0 0 0 0 0 0 0\n",
+          "note": "two frauds among many honest transfers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n3 3 3 3 3 3\n8 8 8 8 8 8\n1 0 1 0 1 0\n",
+          "note": "all scores equal under both models"
+        },
+        {
+          "input": "1\n7\n4 2 6 5 1 3 7\n7 6 2 1 5 3 4\n1 1 0 0 1 0 0\n",
+          "note": "B is ahead of A"
+        },
+        {
+          "input": "1\n8\n2 2 1 3 2 1 3 2\n1 3 3 3 2 1 1 2\n1 1 1 1 0 0 0 0\n",
+          "note": "ties between frauds and honest transfers"
+        },
+        {
+          "input": "1\n6\n10 40 20 30 20 5\n101 401 201 301 201 51\n0 1 1 0 0 1\n",
+          "note": "B gives the same order as A on another scale"
+        },
+        {
+          "input": "2\n7\n6 5 7 3 4 2 5\n2 7 7 4 1 6 3\n1 1 1 1 1 0 0\n4\n5 5 5 1\n1 5 1 5\n1 0 1 0\n",
+          "note": "many frauds, few honest ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "ties"
+        ],
+        [
+          13,
+          40,
+          7,
+          "same"
+        ],
+        [
+          14,
+          40,
+          9,
+          "lopsided"
+        ],
+        [
+          15,
+          40,
+          14,
+          "real"
+        ],
+        [
+          16,
+          30,
+          14,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "half"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          "coarse"
+        ],
+        [
+          32,
+          50,
+          1000,
+          "real"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the places of one model first. To know how many honest scores lie below a fraud's score, do you need to look at each of them?",
+    "In a sorted list of the other side, one search finds how many scores are lower and another how many are lower or equal. The mean of the two counts treats ties as halves.",
+    "Keep the places in the order of the transfers, so A and B stay paired. Then $v$ needs only the spread of one number a transfer: its place under A minus its place under B."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * n)",
+      "space": "O(m + n)",
+      "summary": "Compare every fraud with every honest transfer to get the places, then fill the covariance tables with exact fractions, straight from the formulas."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log k)",
+      "space": "O(k)",
+      "summary": "Two binary searches in the sorted scores of the other side give every place with ties as halves; the variance of the paired differences is v without filling the covariance tables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Each transfer is a point: its place under model A to the right, its place under model B upward. Bars show how far each point is from the diagonal. Below, the interval for the difference of the two AUCs. The slider makes the models more alike: the points move to the diagonal and the interval shrinks.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"alike","kind":"slider","label":{"en":"How alike they are","hi-Latn":"Models kitne ek jaise"},"values":["0","0.3","0.6","0.8","0.95"],"start":1}],"marks":[{"type":"line","points":[[0,0],[1,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5714,0.4286],[0.8571,1],[0.7143,0.7857],[0.9286,0.1429],[0.2143,0.8571],[1,1],[0.9286,0.7857],[1,1],[1,1],[1,0.7857],[1,0.07143],[1,0.4286],[1,1],[1,0.7857]],"tone":"main","shape":"square"},{"type":"segments","pairs":[[0,0,0,3]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,1],[0.7143,0.9286],[0.9286,0.7143],[0.5714,0.7143],[1,0.4286],[0.9286,0.3571],[0.7857,0.8571],[0.8571,0.7143],[1,0.8571],[0.7857,0.7143],[0.9286,0.8571],[0.9286,0.8571],[0.9286,0.3571],[0.8571,0.7143]],"tone":"second","shape":"cross"},{"type":"segments","pairs":[[0.5714,0.5714,0.5714,0.4286],[0.8571,0.8571,0.8571,1],[0.7143,0.7143,0.7143,0.7857],[0.9286,0.9286,0.9286,0.1429],[0.2143,0.2143,0.2143,0.8571],[1,1,1,1],[0.9286,0.9286,0.9286,0.7857],[1,1,1,1],[1,1,1,1],[1,1,1,0.7857],[1,1,1,0.07143],[1,1,1,0.4286],[1,1,1,1],[1,1,1,0.7857],[1,1,1,1],[0.7143,0.7143,0.7143,0.9286],[0.9286,0.9286,0.9286,0.7143],[0.5714,0.5714,0.5714,0.7143],[1,1,1,0.4286],[0.9286,0.9286,0.9286,0.3571],[0.7857,0.7857,0.7857,0.8571],[0.8571,0.8571,0.8571,0.7143],[1,1,1,0.8571],[0.7857,0.7857,0.7857,0.7143],[0.9286,0.9286,0.9286,0.8571],[0.9286,0.9286,0.9286,0.8571],[0.9286,0.9286,0.9286,0.3571],[0.8571,0.8571,0.8571,0.7143]],"tone":"bad"},{"type":"dots","points":[[0.1531,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.08911,1,0.3952,1]],"tone":"mute"},{"type":"segments","pairs":[[-0.09414,2,0.4003,2]],"tone":"bad"},{"type":"dots","points":[[0.5714,0.1429],[0.8571,1],[0.7143,0.4286],[0.9286,0.1429],[0.2143,0.7143],[1,1],[0.9286,0.7143],[1,1],[1,1],[1,0.8571],[1,0.2857],[1,0.4286],[1,1],[1,0.8571]],"tone":"main","shape":"square"},{"type":"dots","points":[[1,1],[0.7143,0.7857],[0.9286,0.6429],[0.5714,0.5],[1,0.5],[0.9286,0.3571],[0.7857,0.7857],[0.8571,0.6429],[1,1],[0.7857,0.6429],[0.9286,0.8571],[0.9286,0.8571],[0.9286,0.3571],[0.8571,0.6429]],"tone":"second","shape":"cross"},{"type":"segments","pairs":[[0.5714,0.5714,0.5714,0.1429],[0.8571,0.8571,0.8571,1],[0.7143,0.7143,0.7143,0.4286],[0.9286,0.9286,0.9286,0.1429],[0.2143,0.2143,0.2143,0.7143],[1,1,1,1],[0.9286,0.9286,0.9286,0.7143],[1,1,1,1],[1,1,1,1],[1,1,1,0.8571],[1,1,1,0.2857],[1,1,1,0.4286],[1,1,1,1],[1,1,1,0.8571],[1,1,1,1],[0.7143,0.7143,0.7143,0.7857],[0.9286,0.9286,0.9286,0.6429],[0.5714,0.5714,0.5714,0.5],[1,1,1,0.5],[0.9286,0.9286,0.9286,0.3571],[0.7857,0.7857,0.7857,0.7857],[0.8571,0.8571,0.8571,0.6429],[1,1,1,1],[0.7857,0.7857,0.7857,0.6429],[0.9286,0.9286,0.9286,0.8571],[0.9286,0.9286,0.9286,0.8571],[0.9286,0.9286,0.9286,0.3571],[0.8571,0.8571,0.8571,0.6429]],"tone":"bad"},{"type":"dots","points":[[0.1888,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.05802,1,0.4356,1]],"tone":"mute"},{"type":"segments","pairs":[[-0.02652,2,0.4041,2]],"tone":"bad"},{"type":"dots","points":[[0.5714,0.1429],[0.8571,0.9286],[0.7143,0.4286],[0.9286,0.2143],[0.2143,0.4286],[1,1],[0.9286,0.5],[1,1],[1,1],[1,0.9286],[1,0.4286],[1,0.5],[1,1],[1,0.9286]],"tone":"main","shape":"square"},{"type":"dots","points":[[1,1],[0.7143,0.8571],[0.9286,0.6429],[0.5714,0.5],[1,0.5],[0.9286,0.5],[0.7857,0.8571],[0.8571,0.5],[1,1],[0.7857,0.5],[0.9286,0.8571],[0.9286,0.9286],[0.9286,0.2857],[0.8571,0.5]],"tone":"second","shape":"cross"},{"type":"segments","pairs":[[0.5714,0.5714,0.5714,0.1429],[0.8571,0.8571,0.8571,0.9286],[0.7143,0.7143,0.7143,0.4286],[0.9286,0.9286,0.9286,0.2143],[0.2143,0.2143,0.2143,0.4286],[1,1,1,1],[0.9286,0.9286,0.9286,0.5],[1,1,1,1],[1,1,1,1],[1,1,1,0.9286],[1,1,1,0.4286],[1,1,1,0.5],[1,1,1,1],[1,1,1,0.9286],[1,1,1,1],[0.7143,0.7143,0.7143,0.8571],[0.9286,0.9286,0.9286,0.6429],[0.5714,0.5714,0.5714,0.5],[1,1,1,0.5],[0.9286,0.9286,0.9286,0.5],[0.7857,0.7857,0.7857,0.8571],[0.8571,0.8571,0.8571,0.5],[1,1,1,1],[0.7857,0.7857,0.7857,0.5],[0.9286,0.9286,0.9286,0.8571],[0.9286,0.9286,0.9286,0.9286],[0.9286,0.9286,0.9286,0.2857],[0.8571,0.8571,0.8571,0.5]],"tone":"bad"},{"type":"dots","points":[[0.199,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.05042,1,0.4484,1]],"tone":"mute"},{"type":"segments","pairs":[[0.004637,2,0.3933,2]],"tone":"good"},{"type":"dots","points":[[0.5714,0.07143],[0.8571,0.8571],[0.7143,0.2857],[0.9286,0.2857],[0.2143,0.2143],[1,1],[0.9286,0.5],[1,1],[1,1],[1,1],[1,0.6429],[1,0.7143],[1,1],[1,1]],"tone":"main","shape":"square"},{"type":"dots","points":[[1,0.9286],[0.7143,0.7143],[0.9286,0.6429],[0.5714,0.4286],[1,0.7143],[0.9286,0.5],[0.7857,0.7143],[0.8571,0.6429],[1,1],[0.7857,0.5],[0.9286,0.8571],[0.9286,0.9286],[0.9286,0.4286],[0.8571,0.5714]],"tone":"second","shape":"cross"},{"type":"segments","pairs":[[0.5714,0.5714,0.5714,0.07143],[0.8571,0.8571,0.8571,0.8571],[0.7143,0.7143,0.7143,0.2857],[0.9286,0.9286,0.9286,0.2857],[0.2143,0.2143,0.2143,0.2143],[1,1,1,1],[0.9286,0.9286,0.9286,0.5],[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,0.6429],[1,1,1,0.7143],[1,1,1,1],[1,1,1,1],[1,1,1,0.9286],[0.7143,0.7143,0.7143,0.7143],[0.9286,0.9286,0.9286,0.6429],[0.5714,0.5714,0.5714,0.4286],[1,1,1,0.7143],[0.9286,0.9286,0.9286,0.5],[0.7857,0.7857,0.7857,0.7143],[0.8571,0.8571,0.8571,0.6429],[1,1,1,1],[0.7857,0.7857,0.7857,0.5],[0.9286,0.9286,0.9286,0.8571],[0.9286,0.9286,0.9286,0.9286],[0.9286,0.9286,0.9286,0.4286],[0.8571,0.8571,0.8571,0.5714]],"tone":"bad"},{"type":"segments","pairs":[[-0.05976,1,0.4373,1]],"tone":"mute"},{"type":"segments","pairs":[[0.03752,2,0.34,2]],"tone":"good"},{"type":"dots","points":[[0.5714,0.07143],[0.8571,0.7143],[0.7143,0.2143],[0.9286,0.4286],[0.2143,0.07143],[1,0.9286],[0.9286,0.3571],[1,1],[1,1],[1,1],[1,0.9286],[1,0.9286],[1,1],[1,1]],"tone":"main","shape":"square"},{"type":"dots","points":[[1,0.8571],[0.7143,0.6429],[0.9286,0.7143],[0.5714,0.3571],[1,0.7857],[0.9286,0.6429],[0.7857,0.6429],[0.8571,0.6429],[1,1],[0.7857,0.5714],[0.9286,0.7857],[0.9286,0.8571],[0.9286,0.5714],[0.8571,0.5714]],"tone":"second","shape":"cross"},{"type":"segments","pairs":[[0.5714,0.5714,0.5714,0.07143],[0.8571,0.8571,0.8571,0.7143],[0.7143,0.7143,0.7143,0.2143],[0.9286,0.9286,0.9286,0.4286],[0.2143,0.2143,0.2143,0.07143],[1,1,1,0.9286],[0.9286,0.9286,0.9286,0.3571],[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,0.9286],[1,1,1,0.9286],[1,1,1,1],[1,1,1,1],[1,1,1,0.8571],[0.7143,0.7143,0.7143,0.6429],[0.9286,0.9286,0.9286,0.7143],[0.5714,0.5714,0.5714,0.3571],[1,1,1,0.7857],[0.9286,0.9286,0.9286,0.6429],[0.7857,0.7857,0.7857,0.6429],[0.8571,0.8571,0.8571,0.6429],[1,1,1,1],[0.7857,0.7857,0.7857,0.5714],[0.9286,0.9286,0.9286,0.7857],[0.9286,0.9286,0.9286,0.8571],[0.9286,0.9286,0.9286,0.5714],[0.8571,0.8571,0.8571,0.5714]],"tone":"bad"},{"type":"dots","points":[[0.1837,2]],"tone":"main","big":true},{"type":"segments","pairs":[[-0.06949,1,0.4368,1]],"tone":"mute"},{"type":"segments","pairs":[[0.05537,2,0.312,2]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Each square is a fraud: its place under A and under B. The mean places are the AUCs, 0.87 and 0.72.","hi-Latn":"Har square ek fraud hai: A mein aur B mein uski jagah. Jagah ke mean hi AUC hain, 0.87 aur 0.72."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,1],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.719","tone":"second"}]},{"caption":{"en":"Crosses are the honest transfers. Their mean places are the same two AUCs.","hi-Latn":"Cross sahi transfer hain. Unki jagah ke mean bhi wahi do AUC hain."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,1,3],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.719","tone":"second"}]},{"caption":{"en":"The bars show where A and B do not agree. On the diagonal they agree fully. Mean difference 0.153.","hi-Latn":"Bars dikhate hain ki A aur B kahan sehmat nahi. Diagonal par poori sehmati hai. Mean farq 0.153."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,4,1,3],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,5],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.719","tone":"second"}]},{"caption":{"en":"The spread of the bars gives se 0.126. The interval covers 0. As if on separate transfers it would be the grey one.","hi-Latn":"Bars ke phailaav se se 0.126 aata hai. Interval 0 ko dhakta hai. Alag alag transfer maante to grey wala hota."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,4,1,3],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,6,7,5],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.719","tone":"second"},{"label":"se","value":"0.126"},{"label":"z","value":"1.21","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Each square is a fraud: its place under A and under B. The mean places are the AUCs, 0.87 and 0.68.","hi-Latn":"Har square ek fraud hai: A mein aur B mein uski jagah. Jagah ke mean hi AUC hain, 0.87 aur 0.68."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,8],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.684","tone":"second"}]},{"caption":{"en":"Crosses are the honest transfers. Their mean places are the same two AUCs.","hi-Latn":"Cross sahi transfer hain. Unki jagah ke mean bhi wahi do AUC hain."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,8,9],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.684","tone":"second"}]},{"caption":{"en":"The bars show where A and B do not agree. On the diagonal they agree fully. Mean difference 0.189.","hi-Latn":"Bars dikhate hain ki A aur B kahan sehmat nahi. Diagonal par poori sehmati hai. Mean farq 0.189."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,10,8,9],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,11],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.684","tone":"second"}]},{"caption":{"en":"The spread of the bars gives se 0.110. The interval covers 0. As if on separate transfers it would be the grey one.","hi-Latn":"Bars ke phailaav se se 0.110 aata hai. Interval 0 ko dhakta hai. Alag alag transfer maante to grey wala hota."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,10,8,9],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,12,13,11],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.684","tone":"second"},{"label":"se","value":"0.110"},{"label":"z","value":"1.72","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Each square is a fraud: its place under A and under B. The mean places are the AUCs, 0.87 and 0.67.","hi-Latn":"Har square ek fraud hai: A mein aur B mein uski jagah. Jagah ke mean hi AUC hain, 0.87 aur 0.67."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,14],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.673","tone":"second"}]},{"caption":{"en":"Crosses are the honest transfers. Their mean places are the same two AUCs.","hi-Latn":"Cross sahi transfer hain. Unki jagah ke mean bhi wahi do AUC hain."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,14,15],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.673","tone":"second"}]},{"caption":{"en":"The bars show where A and B do not agree. On the diagonal they agree fully. Mean difference 0.199.","hi-Latn":"Bars dikhate hain ki A aur B kahan sehmat nahi. Diagonal par poori sehmati hai. Mean farq 0.199."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,16,14,15],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,17],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.673","tone":"second"}]},{"caption":{"en":"The spread of the bars gives se 0.099. The interval stays above 0. As if on separate transfers it would be the grey one.","hi-Latn":"Bars ke phailaav se se 0.099 aata hai. Interval 0 se upar hai. Alag alag transfer maante to grey wala hota."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,16,14,15],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,18,19,17],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.673","tone":"second"},{"label":"se","value":"0.099"},{"label":"z","value":"2.01","tone":"good"}]}]},{"frames":[{"caption":{"en":"Each square is a fraud: its place under A and under B. The mean places are the AUCs, 0.87 and 0.68.","hi-Latn":"Har square ek fraud hai: A mein aur B mein uski jagah. Jagah ke mean hi AUC hain, 0.87 aur 0.68."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,20],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.684","tone":"second"}]},{"caption":{"en":"Crosses are the honest transfers. Their mean places are the same two AUCs.","hi-Latn":"Cross sahi transfer hain. Unki jagah ke mean bhi wahi do AUC hain."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,20,21],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.684","tone":"second"}]},{"caption":{"en":"The bars show where A and B do not agree. On the diagonal they agree fully. Mean difference 0.189.","hi-Latn":"Bars dikhate hain ki A aur B kahan sehmat nahi. Diagonal par poori sehmati hai. Mean farq 0.189."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,22,20,21],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,11],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.684","tone":"second"}]},{"caption":{"en":"The spread of the bars gives se 0.077. The interval stays above 0. As if on separate transfers it would be the grey one.","hi-Latn":"Bars ke phailaav se se 0.077 aata hai. Interval 0 se upar hai. Alag alag transfer maante to grey wala hota."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,22,20,21],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,23,24,11],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.684","tone":"second"},{"label":"se","value":"0.077"},{"label":"z","value":"2.45","tone":"good"}]}]},{"frames":[{"caption":{"en":"Each square is a fraud: its place under A and under B. The mean places are the AUCs, 0.87 and 0.69.","hi-Latn":"Har square ek fraud hai: A mein aur B mein uski jagah. Jagah ke mean hi AUC hain, 0.87 aur 0.69."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,25],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.689","tone":"second"}]},{"caption":{"en":"Crosses are the honest transfers. Their mean places are the same two AUCs.","hi-Latn":"Cross sahi transfer hain. Unki jagah ke mean bhi wahi do AUC hain."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,25,26],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.689","tone":"second"}]},{"caption":{"en":"The bars show where A and B do not agree. On the diagonal they agree fully. Mean difference 0.184.","hi-Latn":"Bars dikhate hain ki A aur B kahan sehmat nahi. Diagonal par poori sehmati hai. Mean farq 0.184."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,27,25,26],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,28],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.689","tone":"second"}]},{"caption":{"en":"The spread of the bars gives se 0.065. The interval stays above 0. As if on separate transfers it would be the grey one.","hi-Latn":"Bars ke phailaav se se 0.065 aata hai. Interval 0 se upar hai. Alag alag transfer maante to grey wala hota."},"panels":[{"type":"plot","x":[-0.03,1.03],"y":[-0.03,1.03],"marks":[0,27,25,26],"xLabel":"place under A","yLabel":"place under B"},{"type":"plot","x":[-0.3,0.6],"y":[0,3],"marks":[2,29,30,28],"xLabel":"AUC of A minus AUC of B"}],"readouts":[{"label":"AUC of A","value":"0.872","tone":"main"},{"label":"AUC of B","value":"0.689","tone":"second"},{"label":"se","value":"0.065"},{"label":"z","value":"2.81","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Two models scored the same rows. How do you test whether their AUCs differ?",
+    "back": "Give each row its place under both models. The variance of the paired differences, divided by the count, summed over the two classes, is the variance of the AUC difference. The difference over its square root is z."
+  },
+  "related": [
+    "ml-fraud-above-honest-chance",
+    "ml-alert-list-average-precision-bug",
+    "ml-never-falling-probability-map"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya naya fraud model sach mein behtar hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `k`, transfer ki ginti; phir model A ke `k` scores; phir model B ke `k` scores; phir `fraud` ki `k` values.",
+      "output_format": "Har case ke liye ek line: A ka AUC, B ka AUC, `se` aur `z`, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `4 ≤ k ≤ 50000, the sum over all cases ≤ 50000`\n- `at least 2 frauds and 2 honest transfers in each case`\n- `0 ≤ score ≤ 1000000, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam 2 fraud aur 2 sahi transfer hote hain.",
+        "ties": "Doosri taraf ka barabar score aadha gina jaata hai.",
+        "no_answer": "Jab v 0 ho, z 0 hai.",
+        "floating": "Chaaron numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle ek model ki jagah nikalo. Ek fraud ke score se neeche kitne sahi scores hain, ye jaanne ke liye kya har ek ko dekhna zaroori hai?",
+        "Doosri taraf ki sorted list mein ek search batati hai kitne scores kam hain, aur doosri kitne kam ya barabar hain. Dono gintiyon ka mean barabar scores ko aadha ginta hai.",
+        "Jagah ko transfer ke kram mein hi rakho, taaki A aur B ke pair bane rahen. Phir $v$ ke liye har transfer ka bas ek number chahiye: A mein uski jagah minus B mein uski jagah."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har fraud ko har sahi transfer se milakar jagah nikalo, phir formulas se seedhe exact fractions mein covariance tables bharo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Doosri taraf ke sorted scores mein do binary searches har jagah deti hain, barabar scores aadhe ginkar; paired farq ka variance hi v hai, covariance tables bharne ki zaroorat nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "A mein fraud 42 aur 20 ki jagah 1 aur 0.5 hai, B mein fraud 31 aur 10 ki 0.5 aur 0. Farq frauds ke liye 0.5 aur 0.5 hain, sahi transfer ke liye 0 aur 1, isliye v = 0/2 + 0.5/2 = 0.25 aur z = 0.5 / 0.5."
+            },
+            {
+              "explanation": "A 0.555556 se aage hai, par har tarah ke sirf teen transfer hain, isliye shak bada hai: z 1.96 se neeche rehta hai, jo asli farq ki aam line hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Har transfer ek point hai: daayein A mein uski jagah, upar B mein uski jagah. Bars dikhate hain ki point diagonal se kitna door hai. Neeche dono AUC ke farq ka interval hai. Slider models ko ek jaisa banata hai: points diagonal ke paas aate hain aur interval chhota hota hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do models ne wahi rows score ki hain. Unke AUC mein asli farq hai ya nahi, kaise jaanchte hain?",
+        "back": "Har row ko dono models mein uski jagah do. Paired farq ka variance, ginti se divide karke, dono classes par joda hua, AUC ke farq ka variance hai. Farq ko uske square root se divide karo to z milta hai."
+      }
+    }
+  }
+}
