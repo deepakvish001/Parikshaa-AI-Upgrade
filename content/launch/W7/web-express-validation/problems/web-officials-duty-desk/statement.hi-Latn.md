@@ -1,4 +1,4 @@
-Duty desk ke paas sports meet ke officials ki list hai. `server.js` ke routes taiyaar hain; wo `process.env.PORT` par sunta hai. Har route `validate({ params, query, body })` ke peeche khada hai aur sirf `req.valid` padhta hai. **`validate.js`, yaani middleware, aur `schemas.js`, yaani use diye jaane wale niyam, likho.**
+Duty desk sports meet ke officials ki list rakhta hai. `server.js` ke routes taiyaar hain; wo `process.env.PORT` par sunta hai. Har route `validate({ params, query, body })` ke peeche hai, sirf `req.valid` padhta hai. **`validate.js`, yaani middleware, aur `schemas.js`, yaani uske niyam, likho.**
 
 | Request | Field | Niyam | Agar na bheji jaaye |
 |---|---|---|---|
@@ -12,12 +12,12 @@ Duty desk ke paas sports meet ke officials ki list hai. `server.js` ke routes ta
 | `GET /officials` | `?role=`, `?active=` | `POST` jaisa | koi filter nahi |
 
 - Sirf `phone` `null` ho sakta hai.
-- Body ki baaki fields chhod di jaati hain, kabhi save nahi hoti.
-- Body ho hi nahi, to wo poori `body` ki galti hai. Jis `PATCH` me chaar me se ek bhi field nahi, wo bhi.
+- Body ki baaki fields hata di jaati hain.
+- Body ho hi nahi, ya `PATCH` me chaar me se ek bhi field na ho: ye poori `body` ki galti hai.
 - `req.valid` me `id` number hai, aur `active` aur `preview` true ya false hain, text nahi.
-- Baaki kaam routes karte hain: jo official hai hi nahi uske liye `404`, aur `?preview=true` par jawab me badlaav dikhta hai par kuch save nahi hota.
+- Baaki kaam routes karte hain: anjaan official par `404`, aur `?preview=true` par badlaav dikhta hai, save nahi hota.
 
-**Kahin bhi galti ho:** `400`, kuch nahi badalta, aur ek hi jawab me address, query aur body ki **saari** galat jagah hoti hain, har ek ek baar, kisi bhi kram me, words aapke apne. `PATCH /officials/abc?preview=maybe` aur body `{"role": "boss"}`:
+**Kahin bhi galti ho:** `400`, kuch nahi badalta, aur ek hi jawab me address, query aur body ki **saari** galat jagah, har ek ek baar, kisi bhi kram me, aapke apne words me. `PATCH /officials/abc?preview=maybe` aur body `{"role": "boss"}`:
 
 ```json
 {"errors": [{"at": "params.id", "message": "…"}, {"at": "query.preview", "message": "…"}, {"at": "body.role", "message": "…"}]}
