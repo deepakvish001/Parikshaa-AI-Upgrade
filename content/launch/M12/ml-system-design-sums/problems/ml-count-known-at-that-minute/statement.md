@@ -8,4 +8,4 @@ Now the team builds training rows from past rides. For a ride of driver `a` at m
 
 **Write `known_then(driver, measured, delay, value, ask_driver, ask_time, alive, fallback)`.** The first four are arrays of length `n`, one record at each place, in no particular order. `ask_driver` and `ask_time` have length `m`. Return two arrays of length `m`: the values, and the ages `q - measured` of the records used, with `-1` where the fallback was used. Do not change the inputs.
 
-With 15,000 records and 15,000 rides, comparing every ride with every record is too slow.
+With 15,000 records and 15,000 rides, plain loops that compare every ride with every record are too slow.

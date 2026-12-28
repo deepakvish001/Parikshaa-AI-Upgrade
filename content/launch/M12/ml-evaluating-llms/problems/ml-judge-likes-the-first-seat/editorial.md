@@ -32,7 +32,7 @@ Round 1 has 8 answers and 6 points: 0.75. Round 2 has 2 answers and 1 point: 0.5
 
 ### Brute force
 
-Walk pair by pair, name the winner of each verdict and count. The logic is the same, but 240,000 verdicts one at a time are slow in Python.
+Walk pair by pair, name the winner of each verdict and count. The logic is the same, but 240,000 verdicts one at a time take far longer than a few array steps.
 
 ### Optimal
 

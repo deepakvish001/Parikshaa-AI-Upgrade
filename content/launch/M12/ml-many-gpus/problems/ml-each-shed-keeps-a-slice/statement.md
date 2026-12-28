@@ -4,13 +4,14 @@ In step $k = 1, 2, \ldots, K$ every shed has its own gradient for **all** `N` we
 
 1. Shed `p` collects slice `p` of every shed's gradient and takes the plain mean over the `P` sheds.
 2. The sheds find the length $G$ of the **whole** mean gradient. If $G$ is larger than `clip`, the mean gradient is multiplied by $\text{clip} / G$.
-3. Shed `p` updates its own slice with the scaled gradient $g$; $m$ and $v$ start at 0:
+3. Shed `p` updates its own slice with the scaled gradient $g$, by the rule below.
+4. Every shed gets all new slices of `w`.
+
+The rule of step 3 is Adam; the notes $m$ and $v$ start at 0:
 
 $$m = \beta_1 m + (1 - \beta_1) g, \quad v = \beta_2 v + (1 - \beta_2) g^2$$
 
 $$w = w - \eta \cdot \frac{m / (1 - \beta_1^k)}{\sqrt{v / (1 - \beta_2^k)} + \epsilon}$$
-
-4. Every shed gets all new slices of `w`.
 
 Numbers go straight from shed to shed, never through a third one. In one step shed `p` sends: to each other shed, that shed's slice of its own gradient; to each other shed, **one** number for step 2; and to each other shed, its new slice of `w`.
 
