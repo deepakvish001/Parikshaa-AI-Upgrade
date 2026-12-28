@@ -8,7 +8,7 @@ aur khet $x$ ke liye $x^\top \beta$ jawab deta hai (koi constant nahi judta). Hu
 2. **Weights.** Un saare $w$ mein se jinmein $w_b \ge 0$ aur $\sum_b w_b = 1$ ho, wo $w$ dhoondho jisse $\|y - Pw\|^2 + \mu \|w\|^2$ sabse chhota ho. $\mu > 0$ hai, isliye aisa theek ek hi hai.
 3. **Final jawab.** Har salahkaar ko ek baar aur train karo, **saari** rows par, aur naye kheton ke andaaze $w$ se mix karo.
 
-Step 1 ko shabd ke hisaab se karein to hazaaron trainings ho sakti hain, har khet ke 150 tak numbers ke saath. Ise bahut kam kaam mein karna hai, aur phir bhi exact.
+Step 1 ko shabd ke hisaab se karein to hazaaron trainings ho sakti hain, har khet ke 400 tak numbers ke saath. Ise bahut kam kaam mein karna hai, aur phir bhi exact.
 
 **`blend_advisers(X, y, village, lams, mu, new_X)` likho.** `village` mein 0 se `K - 1` tak ke whole numbers hain, kisi bhi kram mein; har gaon ki kam se kam ek row hai aur `K` kam se kam 2 hai. Teen 1-D arrays return karo:
 

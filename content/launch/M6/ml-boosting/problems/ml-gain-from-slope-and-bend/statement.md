@@ -2,7 +2,7 @@ A loan desk adds one more small tree to its model. For every old loan it knows t
 
 $$\text{cost}(w) = G w + \frac{1}{2} (H + \lambda) w^2 + \gamma$$
 
-Here $G$ is the sum of $g_i$ and $H$ the sum of $h_i$ over the loans in the leaf, $\lambda$ keeps $w$ small, and $\gamma$ is the fixed price of having a leaf. Every leaf uses the $w$ that makes its own cost the smallest.
+Here $G$ is the sum of $g_i$ and $H$ the sum of $h_i$ over the loans in the leaf, $\lambda$ (`lam`) keeps $w$ small, and $\gamma$ (`gamma`) is the fixed price of having a leaf. Every leaf uses the $w$ that makes its own cost the smallest.
 
 Now all loans sit in one leaf. A **cut** takes one feature and a threshold: a loan goes left when its value is `<=` the threshold, else right. The **gain** of a cut is the smallest cost of the one leaf minus the sum of the smallest costs of the two new leaves.
 

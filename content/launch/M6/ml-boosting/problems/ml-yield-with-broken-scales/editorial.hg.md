@@ -29,7 +29,7 @@ Input      Output
 - Kharab taraazu zyadatar upar ki taraf galti karte hain, isliye mean har jagah upar khinchta hai.
 - Effects judte hain, har ek ek reading ka.
 
-> **Note:** Bade numbers hata dena sirf aadha kaam karta hai: 20 ka teen guna 60 hai, jo accha khet lagta hai.
+> **Note:** Bade numbers hata dena sirf aadha kaam karta hai: 30 wala khet 60 likha ho to accha khet lagta hai.
 
 ## Hal tak pahuncho
 

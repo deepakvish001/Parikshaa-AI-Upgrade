@@ -4,12 +4,12 @@ Tree `b` **saari** rows se ugta hai:
 
 1. Node 0 root hai aur usme har row hai. Nodes apne number ke kram mein dekhe jaate hain. Node katne par uske left bachche ko agla khaali number milta hai aur right bachche ko uske baad wala.
 2. Node leaf hai agar wo depth `depth` par hai (root depth 0 par hai), ya usme `min_rows` se kam rows hain, ya uski saari yields barabar hain, ya usme har column ki ek hi value hai.
-3. Warna har column $j$ ke liye **isi node ki rows mein** sabse chhoti value $lo_j$ aur sabse badi $hi_j$ lo. Jahan $lo_j < hi_j$ hai, phenka hua cut hai
+3. Warna har column $j$ ke liye **isi node ki rows mein** sabse chhoti value $\text{lo}_j$ aur sabse badi $\text{hi}_j$ lo. Jahan $\text{lo}_j < \text{hi}_j$ hai, phenka hua cut hai
 
-$$c_j = lo_j + U_{b,k,j} \cdot (hi_j - lo_j)$$
+$$c_j = \text{lo}_j + U_{b,k,j} \cdot (\text{hi}_j - \text{lo}_j)$$
 
 jahan $k$ node ka number hai. $x_j \le c_j$ wali rows left jaati hain, baaki right.
-4. Wo column rakho jisme variance sabse zyada girta hai. Yahan $n$ rows ki ginti hai aur $\text{Var}$ rows ki ginti se bhaag deta hai:
+4. Wo column rakho jisme variance sabse zyada girta hai. Yahan $n$ rows ki ginti hai, $\text{Var}$ unki yields ka variance hai (rows ki ginti se bhaag), aur $l$ aur $r$ left aur right side hain:
 
 $$\text{fall} = \text{Var} - \frac{n_l}{n} \text{Var}_l - \frac{n_r}{n} \text{Var}_r$$
 

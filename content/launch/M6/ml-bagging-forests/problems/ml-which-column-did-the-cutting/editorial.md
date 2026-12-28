@@ -24,7 +24,7 @@ The root takes away 12 of the variance 18 with column 0, and the second cut take
 ## Understand The Problem
 
 - A row drawn three times has weight 3, and a row not drawn has weight 0.
-- The share $W_v / W_{root}$ makes a cut near the root worth more than the same cut on a few rows.
+- The share $W_v / W_{\text{root}}$ makes a cut near the root worth more than the same cut on a few rows.
 - Each tree has one voice: its sums are divided before the mean.
 
 > **Note:** These numbers come only from training rows. A column with many different values gets many chances to cut, so it can collect credit by luck.
@@ -43,7 +43,7 @@ Write out the drawn rows and split lists node by node, with a variance from scra
 
 ### Optimal
 
-Move all rows one level at a time and add each count to the node where the row stands, with a grouped sum. That gives the size $W$ and the sum of bills $S$ of every node in any numbering. Because $W \cdot \text{Var}$ is the sum of squares minus $S^2 / W$, the squares cancel in a split, and the fall is $(S_l^2/W_l + S_r^2/W_r - S_v^2/W_v) / W_{root}$. Add the falls by column, divide by the total, and take the mean.
+Move all rows one level at a time and add each count to the node where the row stands, with a grouped sum. That gives the size $W$ and the sum of bills $S$ of every node in any numbering. Because $W \cdot \text{Var}$ is the sum of squares minus $S^2 / W$, the squares cancel in a split, and the fall is $(S_l^2/W_l + S_r^2/W_r - S_v^2/W_v) / W_{\text{root}}$. Add the falls by column, divide by the total, and take the mean.
 
 ## Writing The Solution
 

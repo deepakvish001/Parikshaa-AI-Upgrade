@@ -38,7 +38,7 @@ for _ in range(t):
     head = line().split()
     need(len(head) == 4, "n q M rate")
     n, q, rounds, rate = int(head[0]), int(head[1]), int(head[2]), float(head[3])
-    need(1 <= n <= 20000 and 1 <= q <= 5000 and 0 <= rounds <= 300 and 0 < rate <= 1, "sizes and rate in range")
+    need(1 <= n <= 20000 and 1 <= q <= 5000 and 0 <= rounds <= 1000 and 0 < rate <= 1, "sizes and rate in range")
     total += n
     asked += q
     ints(n, 0, 100000)

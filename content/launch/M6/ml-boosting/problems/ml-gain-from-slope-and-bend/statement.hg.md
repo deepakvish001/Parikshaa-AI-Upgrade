@@ -2,7 +2,7 @@ Ek loan desk apne model mein ek aur chhota tree jodta hai. Har purane loan ke do
 
 $$\text{cost}(w) = G w + \frac{1}{2} (H + \lambda) w^2 + \gamma$$
 
-Yahan $G$ leaf ke loans ke $g_i$ ka sum hai aur $H$ unke $h_i$ ka sum, $\lambda$ $w$ ko chhota rakhta hai, aur $\gamma$ ek leaf rakhne ka tay daam hai. Har leaf wahi $w$ leti hai jisse uski apni cost sabse kam ho.
+Yahan $G$ leaf ke loans ke $g_i$ ka sum hai aur $H$ unke $h_i$ ka sum, $\lambda$ (`lam`) $w$ ko chhota rakhta hai, aur $\gamma$ (`gamma`) ek leaf rakhne ka tay daam hai. Har leaf wahi $w$ leti hai jisse uski apni cost sabse kam ho.
 
 Abhi saare loans ek hi leaf mein hain. Ek **cut** ek feature aur ek threshold leta hai: loan ki value threshold se `<=` ho to wo left jaata hai, warna right. Cut ka **gain** hai: ek leaf ki sabse kam cost, minus do nayi leaves ki sabse kam costs ka sum.
 

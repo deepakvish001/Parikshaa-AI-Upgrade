@@ -34,7 +34,7 @@ Do khet x = 1, yields 4 aur 10, λ = 1. Dono par train: 14 / 3, to pehla error 4
 
 ### Brute force
 
-Har gaon aur salahkaar ke liye phir se train karo. 400 gaon par ye 150 unknowns wale 2400 systems hain, har ek 800 rows jodne ke baad.
+Har gaon aur salahkaar ke liye phir se train karo. 400 gaon par ye 400 tak unknowns wale 2400 systems hain, har ek lagbhag saari rows jodne ke baad.
 
 ### Optimal
 

@@ -4,12 +4,12 @@ Tree `b` grows from **all** the rows:
 
 1. Node 0 is the root and holds every row. Nodes are handled in the order of their numbers. When a node is cut, its left child takes the next free number and its right child the one after.
 2. A node is a leaf if it is at depth `depth` (the root is at depth 0), or holds fewer than `min_rows` rows, or all its yields are equal, or every column has one single value in it.
-3. Otherwise, for each column $j$ take the smallest value $lo_j$ and the largest $hi_j$ **among the rows of this node**. Where $lo_j < hi_j$, the thrown cut is
+3. Otherwise, for each column $j$ take the smallest value $\text{lo}_j$ and the largest $\text{hi}_j$ **among the rows of this node**. Where $\text{lo}_j < \text{hi}_j$, the thrown cut is
 
-$$c_j = lo_j + U_{b,k,j} \cdot (hi_j - lo_j)$$
+$$c_j = \text{lo}_j + U_{b,k,j} \cdot (\text{hi}_j - \text{lo}_j)$$
 
 with $k$ the number of the node. Rows with $x_j \le c_j$ go left, the others right.
-4. Keep the column with the largest fall in variance, where $n$ counts rows and $\text{Var}$ divides by the number of rows:
+4. Keep the column with the largest fall in variance, where $n$ counts rows, $\text{Var}$ is the variance of their yields (divided by the number of rows), and $l$ and $r$ mark the left and the right side:
 
 $$\text{fall} = \text{Var} - \frac{n_l}{n} \text{Var}_l - \frac{n_r}{n} \text{Var}_r$$
 

@@ -39,8 +39,8 @@ def predict(X, y, X_new):
         _, j, k = best
         if j is None:
             break
-        low = 0.1 * middle([v for v, b in zip(miss, band[j]) if b <= k])
-        high = 0.1 * middle([v for v, b in zip(miss, band[j]) if b > k])
+        low = 0.2 * middle([v for v, b in zip(miss, band[j]) if b <= k])
+        high = 0.2 * middle([v for v, b in zip(miss, band[j]) if b > k])
         now = [v + (low if b <= k else high) for v, b in zip(now, band[j])]
         out = [v + (low if row[j] <= lines[j][k] else high) for v, row in zip(out, X_new)]
     return out

@@ -4,7 +4,7 @@ A yield tree has grown too large. Every node $v$ knows its cost $R(v)$: the squa
 
 $$B_\alpha = \sum_{v \in \text{leaves}} R(v) + \alpha \cdot (\text{number of leaves})$$
 
-For each price the shop keeps the tree with the smallest bill, and if several have it, the one with the **fewest leaves**. As $\alpha$ grows from 0, this tree changes only at a few prices.
+For each price we keep the tree with the smallest bill, and if several have it, the one with the **fewest leaves**. As $\alpha$ grows from 0, this tree changes only at a few prices.
 
 **Write `prune_by_price(left, right, cost, asked)`.** Node 0 is the root; a leaf has `left = right = -1`; other nodes may be numbered in any order. `cost` holds whole numbers and `asked` is an array of prices. Return three things:
 

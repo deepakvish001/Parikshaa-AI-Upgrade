@@ -6,7 +6,7 @@ Logon ne saalon mein tree ko haath se badla hai, isliye ek hi raaste par wahi co
 
 Ek insaan `x` ke liye sirf wahi sawaal dekho jo usse sach mein pooche gaye. Har column `j` ke liye sabse tang range nikalo jo ye sawaal milkar saabit karte hain:
 
-$$low_j < x_j \le high_j$$
+$$\text{low}_j < x_j \le \text{high}_j$$
 
 Agar koi sawaal neeche ka sira nahi deta, to `low[j]` `-1000000` hai. Agar koi sawaal upar ka sira nahi deta, to `high[j]` `1000000` hai.
 

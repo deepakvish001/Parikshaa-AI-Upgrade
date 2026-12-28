@@ -13,4 +13,4 @@ What is known about the farms:
 
 $$\frac{1}{m} \sum_{i=1}^{m} |\hat{y}_i - r_i| \le 2.8$$
 
-One value for all farms gets about 12, one single question about 6.5, and a tree that goes on until every training farm is alone about 5. A careful solution stays near 1. Use no random numbers without a fixed seed.
+One value for all farms gets about 12, one single question about 7, and a tree that goes on until every training farm is alone about 5. A careful solution stays near 1. Use no random numbers without a fixed seed.

@@ -4,7 +4,9 @@ Har dher (node) ke liye sabse achha sawaal pehle se pata hai. Dher `i` `depth[i]
 
 Sawaal kitna kaam ka hai, ye poori dukaan ke hisaab se gina jaata hai. Dher aur uske do hisson mein $n$, $n_L$, $n_R$ bills hon to:
 
-$$fall = \frac{n}{total} \left( mix - \frac{n_L}{n} \cdot mix_L - \frac{n_R}{n} \cdot mix_R \right)$$
+$$\text{fall} = \frac{n}{\text{total}} \left( \text{mix} - \frac{n_L}{n} \cdot \text{mix}_L - \frac{n_R}{n} \cdot \text{mix}_R \right)$$
+
+$\text{mix}_L$ aur $\text{mix}_R$ dher ke `left_mix` aur `right_mix` hain.
 
 Rules ko **isi kram mein** dekho. Jo pehla rule sach ho, wahi rukne ki wajah hai:
 

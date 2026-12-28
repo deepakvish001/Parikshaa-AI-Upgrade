@@ -38,7 +38,7 @@ Rain 2, 4, 8 with yields 10, 20, 60. With 0.5000001 the cut is near 2 + 0.5 · 6
 
 ### Brute force
 
-Split lists of rows for each column and compute all variances in plain Python. For 4000 rows, 5 columns, 20 trees and 8 levels that is over 3 million row visits, several times over.
+Split lists of rows for each column and compute all variances in plain Python. For 20000 rows, 5 columns, 96 trees and 4 levels that is over 38 million row visits, several times over.
 
 ### Optimal
 

@@ -24,7 +24,7 @@ Root column 0 se variance 18 mein se 12 hata deta hai, aur doosra cut column 1 s
 ## Samasya samjho
 
 - Teen baar nikli row ka weight 3 hai, aur jo nahi nikli uska 0.
-- Hissa $W_v / W_{root}$ ki wajah se root ke paas ka cut kuch hi rows wale cut se zyada keemti hai.
+- Hissa $W_v / W_{\text{root}}$ ki wajah se root ke paas ka cut kuch hi rows wale cut se zyada keemti hai.
 - Har tree ki ek awaaz hai: uske sums mean se pehle hi bhaag diye jaate hain.
 
 > **Note:** Ye numbers sirf training rows se aate hain. Jis column mein bahut alag values hon use kaatne ke bahut mauke milte hain, isliye wo kismat se bhi credit jama kar sakta hai.
@@ -43,7 +43,7 @@ Nikli hui rows likho aur node dar node list baanto, har jagah variance shuru se.
 
 ### Optimal
 
-Saari rows ko ek ek level neeche le jao aur grouped sum se har count us node mein jodo jahan row khadi hai. Isse har node ka size $W$ aur bills ka sum $S$ milta hai, numbering kaisi bhi ho. Kyunki $W \cdot \text{Var}$ squares ka sum minus $S^2 / W$ hai, split mein squares kat jaate hain, aur giraavat $(S_l^2/W_l + S_r^2/W_r - S_v^2/W_v) / W_{root}$ hai. Giraavat ko column se jodo, total se bhaag do, aur mean lo.
+Saari rows ko ek ek level neeche le jao aur grouped sum se har count us node mein jodo jahan row khadi hai. Isse har node ka size $W$ aur bills ka sum $S$ milta hai, numbering kaisi bhi ho. Kyunki $W \cdot \text{Var}$ squares ka sum minus $S^2 / W$ hai, split mein squares kat jaate hain, aur giraavat $(S_l^2/W_l + S_r^2/W_r - S_v^2/W_v) / W_{\text{root}}$ hai. Giraavat ko column se jodo, total se bhaag do, aur mean lo.
 
 ## Code likho
 

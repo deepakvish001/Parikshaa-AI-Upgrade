@@ -4,7 +4,9 @@ For each pile (a node) the best question is already known. Pile `i` stands at `d
 
 How much the question helps is counted against the whole shop. With $n$, $n_L$, $n_R$ bills in the pile and its two parts:
 
-$$fall = \frac{n}{total} \left( mix - \frac{n_L}{n} \cdot mix_L - \frac{n_R}{n} \cdot mix_R \right)$$
+$$\text{fall} = \frac{n}{\text{total}} \left( \text{mix} - \frac{n_L}{n} \cdot \text{mix}_L - \frac{n_R}{n} \cdot \text{mix}_R \right)$$
+
+$\text{mix}_L$ and $\text{mix}_R$ are `left_mix` and `right_mix` of the pile.
 
 Check the rules **in this order**. The first one that is true is the reason to stop:
 

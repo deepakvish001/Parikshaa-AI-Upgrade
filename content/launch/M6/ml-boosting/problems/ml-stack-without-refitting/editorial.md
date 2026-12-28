@@ -34,7 +34,7 @@ Two fields x = 1 with yields 4 and 10, λ = 1. Trained on both: 14 / 3, so the f
 
 ### Brute force
 
-Train for every village and adviser again. With 400 villages that is 2400 systems with 150 unknowns, each after adding up 800 rows.
+Train for every village and adviser again. With 400 villages that is 2400 systems with up to 400 unknowns, each after adding up almost all rows.
 
 ### Optimal
 

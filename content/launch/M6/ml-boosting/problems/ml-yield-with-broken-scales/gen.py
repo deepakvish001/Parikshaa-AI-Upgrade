@@ -15,10 +15,10 @@ def rule(district, p):
     r = random.Random(district * 6151 + 29)
     parts = []
     for j, shape in zip(r.sample(range(p), 4), r.sample(["ramp", "hump", "step", "wave"], 4)):
-        parts.append((j, shape, r.uniform(12, 20), r.uniform(30, 70), r.random() < 0.5))
+        parts.append((j, shape, r.uniform(18, 28), r.uniform(30, 70), r.random() < 0.5))
 
     def truth(x):
-        value = 16.0
+        value = 10.0
         for j, shape, high, c, flip in parts:
             z = x[j] - c
             if shape == "ramp":
@@ -57,7 +57,10 @@ for case in range(t):
         v = truth(x) + (0 if kind == "practice" else rng.gauss(0, 3))
         if (i in (2, 5)) if kind == "practice" else rng.random() < 0.25:
             u = rng.random()
-            v = v * 3 if u < 0.7 else v * 10 if u < 0.85 else 0
+            if kind == "practice":
+                v = v * 3 if u < 0.7 else v * 10 if u < 0.85 else 0
+            else:
+                v = v * rng.uniform(1.6, 2.8) if u < 0.85 else v * rng.uniform(5, 12) if u < 0.92 else 0
         out.append("%s %.1f" % (show(x), max(0.0, v)))
     out += [show(x) for x in farms[n:]]
 print("\n".join(out))

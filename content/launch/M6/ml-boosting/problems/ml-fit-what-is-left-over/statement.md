@@ -8,6 +8,6 @@ The first guess is the same for every farm: the mean of all `y`. Then come `M` r
 
 The allowed cuts are the midpoints between two neighbouring **different** values of `x` in sorted order. Take the cut with the smallest mean of $(r_i - \text{mean of its side})^2$ over the training farms. Two cuts whose means differ by less than `0.000000001` count as equal; among all cuts that are equal to the best one, take the **smallest** cut. If all `x` are the same there is no cut, and the guess stays the mean.
 
-**Write `fit_leftovers(x, y, rate, M, ask)`.** `x` and `y` have shape `(n,)`, `ask` holds the rain of `q` other farms. Return the `q` guesses after `M` rounds. The rows of `x` are not sorted. Do not change the inputs.
+**Write `fit_leftovers(x, y, rate, M, ask)`.** `x` and `y` have shape `(n,)`, `ask` holds the rain of `q` other farms. Return the `q` guesses after `M` rounds. The rows of `x` are not sorted. Do not change the inputs. With 20000 farms and 1000 rounds, a Python loop over the farms in every round is too slow.
 
 The program around your function reads the cases and prints the results.

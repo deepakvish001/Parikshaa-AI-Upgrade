@@ -4,9 +4,9 @@ A bank grows trees on a very long loan file. To save time every feature is kept 
 - the sum of the bends $h$,
 - the number of loans.
 
-One node has just been cut into two children. Its table is still in memory. Reading loans is slow, so only the loans of the **smaller child** have been read: `bins` of shape `(m, d)`, and `g` and `h` of length `m`. All other loans of the node are in the **larger child**, and nobody will read them.
+One node has just been cut into two children. Its table is still in memory. Reading loans is slow, so only the loans of the **smaller child** have been read: `bins` of shape `(m, d)`, one row for each loan and one column for each feature, and its slopes `g` and bends `h`, both of length `m`. All other loans of the node are in the **larger child**, and nobody will read them.
 
-Find the best next cut of each child. A cut `(f, b)` sends a loan left when its feature `f` has a bin `<= b`, for `b` from `0` to `B - 2`. With $G$ and $H$ the sums of slopes and bends in the child, and L and R for the two sides, its gain is
+Find the best next cut of each child. A cut `(f, b)` sends a loan left when its feature `f` has a bin `<= b`, for `b` from `0` to `B - 2`. With $G$ and $H$ the sums of slopes and bends in the child, L and R for the two sides, and $\lambda$ the number `lam`, its gain is
 
 $$\text{gain} = \frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{G^2}{H + \lambda}$$
 

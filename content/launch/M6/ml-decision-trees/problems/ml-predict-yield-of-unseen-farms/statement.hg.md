@@ -13,4 +13,4 @@ Kheton ke baare mein itna pata hai:
 
 $$\frac{1}{m} \sum_{i=1}^{m} |\hat{y}_i - r_i| \le 2.8$$
 
-Saare kheton ke liye ek hi value ko karib 12 milta hai, ek akele sawaal ko karib 6.5, aur jo tree tab tak chale jab tak har training khet akela na ho, use karib 5. Dhyan se bana solution 1 ke aas paas rehta hai. Bina fixed seed ke random numbers mat lo.
+Saare kheton ke liye ek hi value ko karib 12 milta hai, ek akele sawaal ko karib 7, aur jo tree tab tak chale jab tak har training khet akela na ho, use karib 5. Dhyan se bana solution 1 ke aas paas rehta hai. Bina fixed seed ke random numbers mat lo.

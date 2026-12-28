@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shrink-undo-broadcast",
+  "version": 1,
+  "title": "Fold the slope back to the small page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autograd",
+      "broadcasting"
+    ],
+    "patterns": [
+      "undo-broadcast",
+      "sum-over-axes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own small engine, story, numbers and tests; the classic idea of undoing a broadcast in reverse-mode differentiation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "A tensor autograd",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines. First the big shape: `d`, then `d` sizes. Then the numbers of `slope`, row by row (the last axis moves fastest). Then the small shape in the same form: `k`, then `k` sizes; for `()` the line is `0`.",
+  "output_format": "For every case two lines: the shape of the returned array (number of axes, then the sizes), and its numbers row by row, each with up to 10 significant digits. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k ≤ d ≤ 5, d ≥ 1`\n- `1 ≤ s ≤ 100000` for every size `s`\n- `N ≤ 100000` for the numbers of slope in all cases together\n- `-100 ≤ slope ≤ 100`, at most 2 decimals\n- The small shape can always be stretched to the big one",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "slope",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No axis has size 0, so there is always at least one number.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-missing-axes.py"
+      },
+      "expect": "WA",
+      "why": "Sums away the axes the small shape does not have but forgets the axes of size 1, so a (3, 1) page gets a slope that is too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-ones.py"
+      },
+      "expect": "WA",
+      "why": "Sums the axes of size 1 but lets them disappear, so the slope does not have the shape of the value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-mean.py"
+      },
+      "expect": "WA",
+      "why": "Averages the copies in place of adding them, but each copy moves the result by its own amount."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-copy-only.py"
+      },
+      "expect": "WA",
+      "why": "Cuts out one copy instead of adding all of them, which is right only when nothing was stretched."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 3\n1 2 3 10 20 30\n1 3\n2 2 3\n1 2 3 10 20 30\n2 2 1\n",
+          "expected": "1 3\n11 22 33\n2 2 1\n6 60\n",
+          "explanation": "In case 1 each of the 3 numbers was used in both rows: 1 + 10, 2 + 20, 3 + 30. In case 2 each row had one number, used in 3 columns: 1 + 2 + 3 = 6 and 10 + 20 + 30 = 60, and the shape stays `(2, 1)`."
+        },
+        {
+          "input": "2\n3 2 2 2\n1 2 3 4 5 6 7 8\n2 1 2\n2 1 2\n1.5 -4\n0\n",
+          "expected": "2 1 2\n16 20\n0\n-2.5\n",
+          "explanation": "In case 1 the first axis was missing and the middle one had size 1: 1 + 3 + 5 + 7 = 16 and 2 + 4 + 6 + 8 = 20. In case 2 a single number was used twice: 1.5 - 4 = -2.5, and its shape `()` prints as `0`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7.25\n1 1\n",
+          "note": "one number, one axis, nothing stretched"
+        },
+        {
+          "input": "1\n1 1\n-3.5\n0\n",
+          "note": "one number for a single price with no axes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 1 2 1 2\n1 2 3 4 5 6 7 8\n0\n",
+          "note": "five axes down to no axes"
+        },
+        {
+          "input": "1\n5 2 2 2 2 2\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32\n5 1 2 1 2 1\n",
+          "note": "five axes, every second one stretched"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 3 1\n4 5 6\n3 1 3 1\n",
+          "note": "the big shape has size 1 too: nothing was copied there"
+        },
+        {
+          "input": "2\n2 3 3\n1 2 3 4 5 6 7 8 9\n2 1 3\n2 3 3\n1 2 3 4 5 6 7 8 9\n2 3 1\n",
+          "note": "a square table hides the wrong axis: a row page and a column page"
+        },
+        {
+          "input": "1\n2 2 2\n1 10 100 50\n1 2\n",
+          "note": "a missing axis with the same size as the one that stays"
+        },
+        {
+          "input": "2\n2 4 1\n5 -5 2.5 -2.5\n1 1\n2 1 4\n5 -5 2.5 -2.5\n2 1 1\n",
+          "note": "slopes that cancel, and a row of one"
+        },
+        {
+          "input": "1\n3 2 3 2\n1 1 1 1 1 1 2 2 2 2 2 2\n3 1 1 1\n",
+          "note": "all axes there, all of size 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          60,
+          "ones"
+        ],
+        [
+          13,
+          30,
+          80,
+          "square"
+        ],
+        [
+          14,
+          20,
+          60,
+          "same"
+        ],
+        [
+          15,
+          60,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1500,
+          "mix"
+        ],
+        [
+          32,
+          5,
+          20000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the shapes `(3, 4)` and `(4,)`. Which big cells hold a copy of the first small number? What about `(3, 1)`?",
+    "There are two kinds of stretched axes: those the small shape does not have at all, and those where it has size 1. Line the two shapes up from the right to tell them apart.",
+    "The missing axes must disappear after the sum, but an axis of size 1 must stay in the result as an axis of size 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N * d)",
+      "space": "O(N)",
+      "summary": "Visit every big cell, work out which small cell it was copied from, and add its slope there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N)",
+      "space": "O(N)",
+      "summary": "Sum away the axes the small shape does not have, then sum every axis where the small shape has size 1 and keep that axis."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of slopes with 3 rows and 4 columns, and a small table for the shape you choose. Cell after cell of the big table lights up and its number is added to the small cell it was copied from.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"shape","kind":"choice","label":{"en":"Shape of the small page","hi-Latn":"Chhote page ki shape"},"values":["(4,)","(3, 1)","()"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The slope came back in the big shape (3, 4). The small page has shape (4,), so its cells were copied.","hi-Latn":"Slope badi shape (3, 4) mein aaya. Chhote page ki shape (4,) hai, yaani uske cells copy hue the."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[["0","0","0","0"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"0 of 12"}]},{"caption":{"en":"Row 0, column 0: its slope 2 joins the small cell it came from: 0 becomes 2.","hi-Latn":"Row 0, column 0: iska slope 2 apne chhote cell mein judta hai: 0 se 2 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["main","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[2,0,0,0]],"tones":[["main","mute","mute","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"1 of 12"},{"label":"This small cell","value":"2","tone":"main"}]},{"caption":{"en":"Row 0, column 1: its slope -1 joins the small cell it came from: 0 becomes -1.","hi-Latn":"Row 0, column 1: iska slope -1 apne chhote cell mein judta hai: 0 se -1 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","main","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[2,-1,0,0]],"tones":[["mute","main","mute","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"2 of 12"},{"label":"This small cell","value":"-1","tone":"main"}]},{"caption":{"en":"Row 0, column 2: its slope 0.5 joins the small cell it came from: 0 becomes 0.5.","hi-Latn":"Row 0, column 2: iska slope 0.5 apne chhote cell mein judta hai: 0 se 0.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","main","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[2,-1,0.5,0]],"tones":[["mute","mute","main","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"3 of 12"},{"label":"This small cell","value":"0.5","tone":"main"}]},{"caption":{"en":"Row 0, column 3: its slope 3 joins the small cell it came from: 0 becomes 3.","hi-Latn":"Row 0, column 3: iska slope 3 apne chhote cell mein judta hai: 0 se 3 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[2,-1,0.5,3]],"tones":[["mute","mute","mute","main"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"4 of 12"},{"label":"This small cell","value":"3","tone":"main"}]},{"caption":{"en":"Row 1, column 0: its slope 1 joins the small cell it came from: 2 becomes 3.","hi-Latn":"Row 1, column 0: iska slope 1 apne chhote cell mein judta hai: 2 se 3 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["main","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[3,-1,0.5,3]],"tones":[["main","mute","mute","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"5 of 12"},{"label":"This small cell","value":"3","tone":"main"}]},{"caption":{"en":"Row 1, column 1: its slope 4 joins the small cell it came from: -1 becomes 3.","hi-Latn":"Row 1, column 1: iska slope 4 apne chhote cell mein judta hai: -1 se 3 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","main","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[3,3,0.5,3]],"tones":[["mute","main","mute","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"6 of 12"},{"label":"This small cell","value":"3","tone":"main"}]},{"caption":{"en":"Row 1, column 2: its slope -2 joins the small cell it came from: 0.5 becomes -1.5.","hi-Latn":"Row 1, column 2: iska slope -2 apne chhote cell mein judta hai: 0.5 se -1.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","main","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[3,3,-1.5,3]],"tones":[["mute","mute","main","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"7 of 12"},{"label":"This small cell","value":"-1.5","tone":"main"}]},{"caption":{"en":"Row 1, column 3: its slope 0.5 joins the small cell it came from: 3 becomes 3.5.","hi-Latn":"Row 1, column 3: iska slope 0.5 apne chhote cell mein judta hai: 3 se 3.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","main"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[3,3,-1.5,3.5]],"tones":[["mute","mute","mute","main"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"8 of 12"},{"label":"This small cell","value":"3.5","tone":"main"}]},{"caption":{"en":"Row 2, column 0: its slope -3 joins the small cell it came from: 3 becomes 0.","hi-Latn":"Row 2, column 0: iska slope -3 apne chhote cell mein judta hai: 3 se 0 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["main","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[0,3,-1.5,3.5]],"tones":[["main","mute","mute","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"9 of 12"},{"label":"This small cell","value":"0","tone":"main"}]},{"caption":{"en":"Row 2, column 1: its slope 2 joins the small cell it came from: 3 becomes 5.","hi-Latn":"Row 2, column 1: iska slope 2 apne chhote cell mein judta hai: 3 se 5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","main","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[0,5,-1.5,3.5]],"tones":[["mute","main","mute","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"10 of 12"},{"label":"This small cell","value":"5","tone":"main"}]},{"caption":{"en":"Row 2, column 2: its slope 1.5 joins the small cell it came from: -1.5 becomes 0.","hi-Latn":"Row 2, column 2: iska slope 1.5 apne chhote cell mein judta hai: -1.5 se 0 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","main","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[0,5,0,3.5]],"tones":[["mute","mute","main","mute"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"11 of 12"},{"label":"This small cell","value":"0","tone":"main"}]},{"caption":{"en":"Row 2, column 3: its slope 1 joins the small cell it came from: 3.5 becomes 4.5.","hi-Latn":"Row 2, column 3: iska slope 1 apne chhote cell mein judta hai: 3.5 se 4.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","main"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[0,5,0,4.5]],"tones":[["good","good","good","good"]],"title":{"en":"Slope of shape (4,)","hi-Latn":"Shape (4,) ka slope"}}],"readouts":[{"label":"Added so far","value":"12 of 12"},{"label":"This small cell","value":"4.5","tone":"main"}]}]},{"frames":[{"caption":{"en":"The slope came back in the big shape (3, 4). The small page has shape (3, 1), so its cells were copied.","hi-Latn":"Slope badi shape (3, 4) mein aaya. Chhote page ki shape (3, 1) hai, yaani uske cells copy hue the."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[["0"],["0"],["0"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"0 of 12"}]},{"caption":{"en":"Row 0, column 0: its slope 2 joins the small cell it came from: 0 becomes 2.","hi-Latn":"Row 0, column 0: iska slope 2 apne chhote cell mein judta hai: 0 se 2 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["main","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[2],[0],[0]],"tones":[["main"],["mute"],["mute"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"1 of 12"},{"label":"This small cell","value":"2","tone":"main"}]},{"caption":{"en":"Row 0, column 1: its slope -1 joins the small cell it came from: 2 becomes 1.","hi-Latn":"Row 0, column 1: iska slope -1 apne chhote cell mein judta hai: 2 se 1 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","main","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[1],[0],[0]],"tones":[["main"],["mute"],["mute"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"2 of 12"},{"label":"This small cell","value":"1","tone":"main"}]},{"caption":{"en":"Row 0, column 2: its slope 0.5 joins the small cell it came from: 1 becomes 1.5.","hi-Latn":"Row 0, column 2: iska slope 0.5 apne chhote cell mein judta hai: 1 se 1.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","main","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[1.5],[0],[0]],"tones":[["main"],["mute"],["mute"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"3 of 12"},{"label":"This small cell","value":"1.5","tone":"main"}]},{"caption":{"en":"Row 0, column 3: its slope 3 joins the small cell it came from: 1.5 becomes 4.5.","hi-Latn":"Row 0, column 3: iska slope 3 apne chhote cell mein judta hai: 1.5 se 4.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[0],[0]],"tones":[["main"],["mute"],["mute"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"4 of 12"},{"label":"This small cell","value":"4.5","tone":"main"}]},{"caption":{"en":"Row 1, column 0: its slope 1 joins the small cell it came from: 0 becomes 1.","hi-Latn":"Row 1, column 0: iska slope 1 apne chhote cell mein judta hai: 0 se 1 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["main","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[1],[0]],"tones":[["mute"],["main"],["mute"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"5 of 12"},{"label":"This small cell","value":"1","tone":"main"}]},{"caption":{"en":"Row 1, column 1: its slope 4 joins the small cell it came from: 1 becomes 5.","hi-Latn":"Row 1, column 1: iska slope 4 apne chhote cell mein judta hai: 1 se 5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","main","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[5],[0]],"tones":[["mute"],["main"],["mute"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"6 of 12"},{"label":"This small cell","value":"5","tone":"main"}]},{"caption":{"en":"Row 1, column 2: its slope -2 joins the small cell it came from: 5 becomes 3.","hi-Latn":"Row 1, column 2: iska slope -2 apne chhote cell mein judta hai: 5 se 3 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","main","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[3],[0]],"tones":[["mute"],["main"],["mute"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"7 of 12"},{"label":"This small cell","value":"3","tone":"main"}]},{"caption":{"en":"Row 1, column 3: its slope 0.5 joins the small cell it came from: 3 becomes 3.5.","hi-Latn":"Row 1, column 3: iska slope 0.5 apne chhote cell mein judta hai: 3 se 3.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","main"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[3.5],[0]],"tones":[["mute"],["main"],["mute"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"8 of 12"},{"label":"This small cell","value":"3.5","tone":"main"}]},{"caption":{"en":"Row 2, column 0: its slope -3 joins the small cell it came from: 0 becomes -3.","hi-Latn":"Row 2, column 0: iska slope -3 apne chhote cell mein judta hai: 0 se -3 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["main","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[3.5],[-3]],"tones":[["mute"],["mute"],["main"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"9 of 12"},{"label":"This small cell","value":"-3","tone":"main"}]},{"caption":{"en":"Row 2, column 1: its slope 2 joins the small cell it came from: -3 becomes -1.","hi-Latn":"Row 2, column 1: iska slope 2 apne chhote cell mein judta hai: -3 se -1 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","main","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[3.5],[-1]],"tones":[["mute"],["mute"],["main"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"10 of 12"},{"label":"This small cell","value":"-1","tone":"main"}]},{"caption":{"en":"Row 2, column 2: its slope 1.5 joins the small cell it came from: -1 becomes 0.5.","hi-Latn":"Row 2, column 2: iska slope 1.5 apne chhote cell mein judta hai: -1 se 0.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","main","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[3.5],[0.5]],"tones":[["mute"],["mute"],["main"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"11 of 12"},{"label":"This small cell","value":"0.5","tone":"main"}]},{"caption":{"en":"Row 2, column 3: its slope 1 joins the small cell it came from: 0.5 becomes 1.5.","hi-Latn":"Row 2, column 3: iska slope 1 apne chhote cell mein judta hai: 0.5 se 1.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","main"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5],[3.5],[1.5]],"tones":[["good"],["good"],["good"]],"title":{"en":"Slope of shape (3, 1)","hi-Latn":"Shape (3, 1) ka slope"}}],"readouts":[{"label":"Added so far","value":"12 of 12"},{"label":"This small cell","value":"1.5","tone":"main"}]}]},{"frames":[{"caption":{"en":"The slope came back in the big shape (3, 4). The small page has shape (), so its cells were copied.","hi-Latn":"Slope badi shape (3, 4) mein aaya. Chhote page ki shape () hai, yaani uske cells copy hue the."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[["0"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"0 of 12"}]},{"caption":{"en":"Row 0, column 0: its slope 2 joins the small cell it came from: 0 becomes 2.","hi-Latn":"Row 0, column 0: iska slope 2 apne chhote cell mein judta hai: 0 se 2 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["main","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[2]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"1 of 12"},{"label":"This small cell","value":"2","tone":"main"}]},{"caption":{"en":"Row 0, column 1: its slope -1 joins the small cell it came from: 2 becomes 1.","hi-Latn":"Row 0, column 1: iska slope -1 apne chhote cell mein judta hai: 2 se 1 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","main","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[1]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"2 of 12"},{"label":"This small cell","value":"1","tone":"main"}]},{"caption":{"en":"Row 0, column 2: its slope 0.5 joins the small cell it came from: 1 becomes 1.5.","hi-Latn":"Row 0, column 2: iska slope 0.5 apne chhote cell mein judta hai: 1 se 1.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","main","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[1.5]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"3 of 12"},{"label":"This small cell","value":"1.5","tone":"main"}]},{"caption":{"en":"Row 0, column 3: its slope 3 joins the small cell it came from: 1.5 becomes 4.5.","hi-Latn":"Row 0, column 3: iska slope 3 apne chhote cell mein judta hai: 1.5 se 4.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","main"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[4.5]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"4 of 12"},{"label":"This small cell","value":"4.5","tone":"main"}]},{"caption":{"en":"Row 1, column 0: its slope 1 joins the small cell it came from: 4.5 becomes 5.5.","hi-Latn":"Row 1, column 0: iska slope 1 apne chhote cell mein judta hai: 4.5 se 5.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["main","mute","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[5.5]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"5 of 12"},{"label":"This small cell","value":"5.5","tone":"main"}]},{"caption":{"en":"Row 1, column 1: its slope 4 joins the small cell it came from: 5.5 becomes 9.5.","hi-Latn":"Row 1, column 1: iska slope 4 apne chhote cell mein judta hai: 5.5 se 9.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","main","mute","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[9.5]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"6 of 12"},{"label":"This small cell","value":"9.5","tone":"main"}]},{"caption":{"en":"Row 1, column 2: its slope -2 joins the small cell it came from: 9.5 becomes 7.5.","hi-Latn":"Row 1, column 2: iska slope -2 apne chhote cell mein judta hai: 9.5 se 7.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","main","mute"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[7.5]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"7 of 12"},{"label":"This small cell","value":"7.5","tone":"main"}]},{"caption":{"en":"Row 1, column 3: its slope 0.5 joins the small cell it came from: 7.5 becomes 8.","hi-Latn":"Row 1, column 3: iska slope 0.5 apne chhote cell mein judta hai: 7.5 se 8 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","main"],["mute","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[8]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"8 of 12"},{"label":"This small cell","value":"8","tone":"main"}]},{"caption":{"en":"Row 2, column 0: its slope -3 joins the small cell it came from: 8 becomes 5.","hi-Latn":"Row 2, column 0: iska slope -3 apne chhote cell mein judta hai: 8 se 5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["main","mute","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[5]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"9 of 12"},{"label":"This small cell","value":"5","tone":"main"}]},{"caption":{"en":"Row 2, column 1: its slope 2 joins the small cell it came from: 5 becomes 7.","hi-Latn":"Row 2, column 1: iska slope 2 apne chhote cell mein judta hai: 5 se 7 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","main","mute","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[7]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"10 of 12"},{"label":"This small cell","value":"7","tone":"main"}]},{"caption":{"en":"Row 2, column 2: its slope 1.5 joins the small cell it came from: 7 becomes 8.5.","hi-Latn":"Row 2, column 2: iska slope 1.5 apne chhote cell mein judta hai: 7 se 8.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","main","mute"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[8.5]],"tones":[["main"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"11 of 12"},{"label":"This small cell","value":"8.5","tone":"main"}]},{"caption":{"en":"Row 2, column 3: its slope 1 joins the small cell it came from: 8.5 becomes 9.5.","hi-Latn":"Row 2, column 3: iska slope 1 apne chhote cell mein judta hai: 8.5 se 9.5 ho gaya."},"panels":[{"type":"cells","rows":[[2,-1,0.5,3],[1,4,-2,0.5],[-3,2,1.5,1]],"tones":[["second","second","second","second"],["second","second","second","second"],["second","second","second","main"]],"title":{"en":"Slope that came back, (3, 4)","hi-Latn":"Wapas aaya slope, (3, 4)"}},{"type":"cells","rows":[[9.5]],"tones":[["good"]],"title":{"en":"Slope of shape ()","hi-Latn":"Shape () ka slope"}}],"readouts":[{"label":"Added so far","value":"12 of 12"},{"label":"This small cell","value":"9.5","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A small page was stretched by broadcasting. How does its slope get the small shape again?",
+    "back": "Add up the slopes of all copies. Sum away the axes it did not have (they are on the left), and sum with the axis kept wherever its size was 1. Slope and value then have the same shape."
+  },
+  "related": [
+    "ml-push-through-plus-times",
+    "ml-sheet-matmul-push",
+    "ml-sum-mean-push-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Slope ko chhote page ke size mein wapas modo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain. Pehle badi shape: `d`, phir `d` sizes. Phir `slope` ke numbers, row by row (aakhri axis sabse tez chalta hai). Phir usi roop mein chhoti shape: `k`, phir `k` sizes; `()` ke liye line `0` hai.",
+      "output_format": "Har case ke liye do lines: return hue array ki shape (axes ki ginti, phir sizes), aur uske numbers row by row, har ek 10 significant digits tak. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k ≤ d ≤ 5, d ≥ 1`\n- `1 ≤ s ≤ 100000` har size `s` ke liye\n- `N ≤ 100000`, saare cases mein slope ke numbers milakar\n- `-100 ≤ slope ≤ 100`, zyada se zyada 2 decimals\n- Chhoti shape hamesha badi shape tak phail sakti hai",
+      "statement_rules": {
+        "output_when_empty": "Kisi axis ka size 0 nahi hota, isliye kam se kam ek number hamesha hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Shapes `(3, 4)` aur `(4,)` lo. Pehle chhote number ki copy kin bade cells mein hai? Aur `(3, 1)` ho to?",
+        "Phaile hue axes do tarah ke hain: jo chhoti shape mein hain hi nahi, aur jinka size usme 1 hai. Dono shapes ko right se milao to farq dikh jaata hai.",
+        "Jo axes nahi the wo sum ke baad gayab hone chahiye, par size 1 wala axis result mein size 1 ka axis bankar rehna chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bade cell par jao, nikalo ki wo kis chhote cell ki copy hai, aur uska slope wahan jod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo axes chhoti shape mein nahi hain unhe sum karke hatao, phir jis axis ka size chhoti shape mein 1 hai use sum karo par axis ko rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein teeno numbers dono rows mein lage the: 1 + 10, 2 + 20, 3 + 30. Case 2 mein har row ka ek number tha jo 3 columns mein laga: 1 + 2 + 3 = 6 aur 10 + 20 + 30 = 60, aur shape `(2, 1)` hi rehti hai."
+            },
+            {
+              "explanation": "Case 1 mein pehla axis tha hi nahi aur beech wale ka size 1 tha: 1 + 3 + 5 + 7 = 16 aur 2 + 4 + 6 + 8 = 20. Case 2 mein ek akela number do baar laga: 1.5 - 4 = -2.5, aur uski shape `()` `0` print hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "3 rows aur 4 columns ki slopes ki table, aur chuni hui shape ki ek chhoti table. Badi table ka ek ek cell chamakta hai aur uska number us chhote cell mein judta hai jiski wo copy hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Broadcasting se ek chhota page phail gaya. Uske slope ko chhoti shape wapas kaise milti hai?",
+        "back": "Saari copies ke slopes jodo. Jo axes uske paas nahi the (wo left mein hote hain) unhe sum karke hatao, aur jahan size 1 tha wahan axis ko rakhte hue sum karo. Tab slope aur value ki shape ek hi hoti hai."
+      }
+    }
+  }
+}

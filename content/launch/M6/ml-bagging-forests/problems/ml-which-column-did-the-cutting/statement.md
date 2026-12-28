@@ -4,7 +4,7 @@ Each tree was trained on its own lucky draw: `counts[b][i]` says how many times 
 
 For a node $v$ of tree $b$, let $W_v$ be the number of drawn rows that reach it, and $\text{Var}_v$ the variance of their bills (divide by $W_v$). The fall made by a split node $v$ with children $l$ and $r$ is
 
-$$g_v = \frac{W_v}{W_{root}} \left( \text{Var}_v - \frac{W_l}{W_v} \text{Var}_l - \frac{W_r}{W_v} \text{Var}_r \right)$$
+$$g_v = \frac{W_v}{W_{\text{root}}} \left( \text{Var}_v - \frac{W_l}{W_v} \text{Var}_l - \frac{W_r}{W_v} \text{Var}_r \right)$$
 
 A node with no rows has variance 0, and a split node with no rows has $g_v = 0$.
 
