@@ -6,7 +6,7 @@
 
 What the server offers, and the phone app uses:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/bookings` | `200` and `[{"id": 1, "net": 1, "hour": "06:00", "name": "Tejas Bhosale"}, …]` |
 | `POST /api/bookings` with `{"net": 2, "hour": "07:00", "name": "Sahil Shinde"}` | `201` and the booking with its `id`; `409` if the hour is taken; `400` if something is missing |

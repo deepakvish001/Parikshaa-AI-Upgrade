@@ -8,7 +8,7 @@
 
 **Pata lagao kyun, aur theek karo.** Page bahut saare phones par khula hai: jo wo bhejta hai wo waisa hi rahega.
 
-| | |
+| Request | Jawab |
 |---|---|
 | `POST /api/payments`, header `Idempotency-Key: dubey-friday`, body `{"booking": 104, "rupees": 25000}` | `201` aur `{"id": "…", "booking": 104, "rupees": 25000, "receipt": "AB-…"}` |
 | `GET /api/bookings/104` | `200` aur booking, saath me `paid`, `balance` aur uski `payments`, sabse purani pehle |

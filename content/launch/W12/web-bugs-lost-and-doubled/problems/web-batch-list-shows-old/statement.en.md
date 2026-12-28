@@ -8,7 +8,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/batches/:id/students` | `200` and `[{"roll": 4, "name": "Deven Patil"}, …]`, by roll number; `id` is `morning`, `evening` or `weekend` |
 | `POST /api/batches/:id/students` with `{"name": "Nida Siddiqui"}` | `201` and `{"roll": 8, "name": "Nida Siddiqui", "batch": "weekend"}` |

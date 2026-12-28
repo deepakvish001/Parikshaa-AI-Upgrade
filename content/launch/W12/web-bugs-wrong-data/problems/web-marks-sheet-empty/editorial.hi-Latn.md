@@ -46,6 +46,6 @@ await saveMark(_id, found._id, marks);
 
 Jab koi list khaali ho aur honi nahi chahiye, filter ko us document ke saath print karo jo use milna chahiye tha, `console.log` se, page par nahi. Log ek ke aas-paas `new ObjectId('…')` likhta hai aur doosre ke aas-paas sirf quotes. Page par dono ek jaise dikhte hain.
 
-Aur ek border rakho: text wahin ObjectId ban jaaye jahan request andar aati hai, aur uske aage sirf ObjectId chale. Database me ye rule hota ki `student` hamesha `objectId` ho, to Monday ka pehla galat mark hi mana ho jaata, ek error ke saath jo field ka naam bataata.
+Aur ek border rakho: text wahin ObjectId ban jaaye jahan request andar aati hai, aur uske aage sirf ObjectId chale. Database me ye rule hota ki `student` hamesha `objectId` ho, to Monday ka pehla galat mark hi mana ho jaata, ek error ke saath jiska `errInfo` field ka naam bataata.
 
 [[code-tabs]]

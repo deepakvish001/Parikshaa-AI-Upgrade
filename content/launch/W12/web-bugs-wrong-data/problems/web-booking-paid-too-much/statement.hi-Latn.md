@@ -8,7 +8,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/ledger` | `200` aur list, date ke order me, phir `no` ke: `[{"no": 104, "family": "Khan", "date": "2026-12-12", "total": 170000, "paid": 80000, "balance": 90000}, …]` |
 | `GET /api/bookings/104` | `200` aur booking, apne `payments` ke saath |

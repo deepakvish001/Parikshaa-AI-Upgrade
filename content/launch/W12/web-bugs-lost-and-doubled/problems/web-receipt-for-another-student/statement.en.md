@@ -8,7 +8,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `POST /api/fees` with `{"roll": 12, "amount": 2000}` | `201` and `{"no": 241, "roll": 12, "name": "Asha Nair", "amount": 2000, "balance": 7000}` |
 | `GET /api/fees/241` | `200` and the same receipt once more |

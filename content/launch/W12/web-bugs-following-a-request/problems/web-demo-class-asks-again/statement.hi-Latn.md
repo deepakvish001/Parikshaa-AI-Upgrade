@@ -8,7 +8,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/demos` | `200` aur `[{"id": "maths-10", "subject": "Maths", "for": "Class 10", "day": "2026-11-15", "hour": "11:00", "left": 1}, …]`, sabse pehle aane wali class pehle |
 | `POST /api/demos/:id/requests`, body `{"student": "Sana Pathan", "phone": "99210 77881"}` | `201` aur `{"student", "phone", "subject", "day", "hour", "call"}`; `call` office ka phone hai |

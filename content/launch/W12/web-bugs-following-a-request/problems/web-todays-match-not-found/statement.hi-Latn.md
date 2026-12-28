@@ -6,7 +6,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/matches/today` | `200` aur `{"id": 7, "date": "2026-11-08", "time": "09:30", "home": "Shivaji Cricket Club", "away": "Deolali Union", "overs": 40, "entry": 30}` |
 | `GET /api/matches/next` | `200` aur baad ke kisi din ka pehla match |

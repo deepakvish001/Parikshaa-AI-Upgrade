@@ -8,7 +8,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/report?from=2026-11-01&to=2026-11-30` | `200` and `[{"day": "2026-11-03", "bookings": 1, "rupees": 4500}, …]` |
 | `GET /api/bookings` | `200` and the register, as it is today |

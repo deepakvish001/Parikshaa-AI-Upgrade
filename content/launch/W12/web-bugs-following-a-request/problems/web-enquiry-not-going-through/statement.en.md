@@ -6,7 +6,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `POST /api/enquiries` with `{"name": "Neha Verma", "phone": "98450 12345", "course": "Class 10 Maths"}` | `201` and `{"id": 3, "name": "Neha Verma", "phone": "9845012345", "course": "Class 10 Maths"}` |
 | `GET /api/enquiries` | `200` and the list, oldest first |

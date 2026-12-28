@@ -6,7 +6,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/functions` | `200` aur saare functions, pakaane ke order me |
 | `POST /api/functions/1/more`, body `{"plates": "5"}` (page) ya `{"plates": 5}` (phone) | `200` aur `{"id": 1, "name": "Verma, haldi", "hall": "At home, Hazratganj", "plates": 15}` |

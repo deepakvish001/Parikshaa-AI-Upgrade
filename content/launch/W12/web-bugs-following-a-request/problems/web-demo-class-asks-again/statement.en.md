@@ -8,7 +8,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/demos` | `200` and `[{"id": "maths-10", "subject": "Maths", "for": "Class 10", "day": "2026-11-15", "hour": "11:00", "left": 1}, …]`, the next class first |
 | `POST /api/demos/:id/requests` with `{"student": "Sana Pathan", "phone": "99210 77881"}` | `201` and `{"student", "phone", "subject", "day", "hour", "call"}`; `call` is the office's phone |

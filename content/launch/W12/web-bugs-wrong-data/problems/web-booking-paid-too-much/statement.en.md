@@ -8,7 +8,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/ledger` | `200` and a list, by date, then by `no`: `[{"no": 104, "family": "Khan", "date": "2026-12-12", "total": 170000, "paid": 80000, "balance": 90000}, …]` |
 | `GET /api/bookings/104` | `200` and the booking with its `payments` |

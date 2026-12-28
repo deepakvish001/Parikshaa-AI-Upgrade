@@ -8,7 +8,7 @@
 
 **Find out why and repair it.** The page is open on many phones: what it sends stays as it is.
 
-| | |
+| Request | Answer |
 |---|---|
 | `POST /api/payments`, header `Idempotency-Key: dubey-friday`, body `{"booking": 104, "rupees": 25000}` | `201` and `{"id": "…", "booking": 104, "rupees": 25000, "receipt": "AB-…"}` |
 | `GET /api/bookings/104` | `200` and the booking with `paid`, `balance` and its `payments`, oldest first |

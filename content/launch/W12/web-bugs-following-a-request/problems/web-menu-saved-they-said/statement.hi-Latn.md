@@ -8,7 +8,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `POST /api/menu`, body `{"dish": "Kesar Phirni", "kind": "Sweet", "rate": 55}` | `201` aur `{"id": 6, "dish": "Kesar Phirni", "kind": "Sweet", "rate": 55}` |
 | … kuch kam ya galat ho | `400`, rate ke liye `{"error": "The rate is a whole number from 1 to 2000"}` |

@@ -6,7 +6,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `GET /api/functions` | `200` and all functions in cooking order |
 | `POST /api/functions/1/more` with `{"plates": "5"}` (the page) or `{"plates": 5}` (a phone) | `200` and `{"id": 1, "name": "Verma, haldi", "hall": "At home, Hazratganj", "plates": 15}` |

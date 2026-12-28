@@ -6,7 +6,7 @@
 
 Kaise chalna chahiye:
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/students/:id` | `200` aur `{"roll": 1, "name": "Asha Kulkarni", "marks": [{"test": "Algebra", "date": "2026-11-08", "marks": 38, "outOf": 50}, …]}`, sabse purana test pehle |
 | `GET /api/tests/:id` | `200` aur `{"title", "date", "outOf", "marks": [{"roll", "name", "marks"}, …]}`, roll number ke order me |

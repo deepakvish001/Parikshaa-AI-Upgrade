@@ -39,7 +39,7 @@ await client.withSession((session) => session.withTransaction(async () => {
 }));
 ```
 
-Three things matter. Each call gets the `session`, or it stands outside. The refusal **throws**, because only that undoes the first write. And the present batch is read inside: when two people move Sana at once, the second one starts again and finds her where the first has put her. The line on `students` makes sure that the two always meet, even if she was in no batch before.
+Three things matter. Each call gets the `session`, or it stands outside. The refusal **throws**, because that undoes the first write; a plain `return` would keep it. And the present batch is read inside: when two people move Sana at once, the second one starts again and finds her where the first has put her. The line on `students` makes sure that the two always meet, even if she was in no batch before.
 
 The notice is one write, so it needs no transaction, only a condition:
 

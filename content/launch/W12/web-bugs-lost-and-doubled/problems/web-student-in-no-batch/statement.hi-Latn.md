@@ -6,7 +6,7 @@
 
 **Pata lagao kyun, aur theek karo.**
 
-| | |
+| Request | Jawab |
 |---|---|
 | `GET /api/batches` | `200` aur batches time ke order me, har ek me `id`, `seats`, `students` (`roll`, `name`, seat ke order me), `notice` aur `version` |
 | `PUT /api/students/14/batch`, body `{"batch": "noon"}` | `200` aur `{"roll": 14, "name": "Sana Ansari", "batch": "noon", "slip": "M-…"}` |

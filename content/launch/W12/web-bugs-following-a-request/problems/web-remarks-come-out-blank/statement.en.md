@@ -6,7 +6,7 @@
 
 How it should work:
 
-| | |
+| Request | Answer |
 |---|---|
 | `POST /api/remarks/7` with `{"text": "Homework not done", "call": true}` | `201` and `{"id": 3, "date": "2026-11-10", "roll": 7, "text": "Homework not done", "call": true}` |
 | `GET /api/remarks` | `200` and all remarks, newest first |
