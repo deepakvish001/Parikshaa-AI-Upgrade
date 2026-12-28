@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-trace-blame-through-memory",
+  "version": 1,
+  "title": "Which step is to blame?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "state-space-models",
+      "backpropagation"
+    ],
+    "patterns": [
+      "backward-sweep",
+      "series-near-zero"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the exact gradient of a diagonal state space layer with its own step size for every word.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Mixture of experts and state space",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `T N`. Then come six lines: `x`, `g`, `s` with `T` numbers each and `a`, `b`, `c` with `N` numbers each.",
+  "output_format": "For every case five lines: the loss, then the derivatives for `a`, for `b`, for `c` and for `s`, all with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ T ≤ 20000`\n- `the sum of T over all cases ≤ 20000`\n- `1 ≤ N ≤ 8`\n- `-5 ≤ a ≤ 0`\n- `0.001 ≤ s ≤ 2`\n- `-3 ≤ x, b, c ≤ 3`\n- `-5 ≤ g ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -5,
+      "max": 0
+    },
+    {
+      "name": "s",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "g",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step and one memory place.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-blame-at-rate-zero.py"
+      },
+      "expect": "WA",
+      "why": "Treats the added part as constant when the rate is 0, so half a square of the step size goes missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-formula-right-up-to-zero.py"
+      },
+      "expect": "WA",
+      "why": "Uses the closed formula for every rate that is not exactly 0, where tiny rates turn rounding errors into huge numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fades-with-its-own-step.py"
+      },
+      "expect": "WA",
+      "why": "Brings the blame back with the fading of step t itself, but it is the next step that fades the state."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-step-only-fades.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a longer step also writes more of the new number into the memory."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1\n1 2\n0 4\n1 2\n0\n1\n1\n",
+          "expected": "1.000000\n7.000000\n6.000000\n6.000000\n2.000000 2.000000\n",
+          "explanation": "With a = 0 the memory just adds step times number: 1, then 1 + 4 = 5. The errors are 1 and 1. The blame is 1 for state 2 and 1 + 1 = 2 for state 1. For a: 2 x 0.5 at step 1, and 1 x (2 x 1 + 2 x 2) = 6 at step 2, together 7."
+        },
+        {
+          "input": "1\n3 2\n2 -1 0.5\n1 0 0\n0.5 1 0.25\n-1 0\n1 0.5\n1 -2\n",
+          "expected": "0.834000\n-0.255273 0.775552\n-0.793276 2.496431\n-0.793276 -0.624108\n1.951677 -0.254642 -0.043939\n",
+          "explanation": "Place 1 fades and place 2 does not. Each has its own derivatives for a, b and c, but a step size serves both places, so its derivative adds up both."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n2\n1\n0.5\n0\n1\n3\n",
+          "note": "one step, one place, rate 0"
+        },
+        {
+          "input": "1\n1 1\n-1.5\n0.5\n1\n-2\n2\n1\n",
+          "note": "one step, one place, a real rate"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n3 -3 3 -3\n-3 3 -3 3\n2 0.001 2 0.001\n-5 0\n3 -3\n3 3\n",
+          "note": "the fastest fading with the longest and the shortest step"
+        },
+        {
+          "input": "1\n3 6\n1 2 -1\n0 1 0.5\n1 0.5 2\n-0.5 -0.499 -0.25 -0.1 -0.01 -1\n1 1 1 1 1 1\n1 -1 1 -1 1 -1\n",
+          "note": "rates on both sides of where a formula has to change"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n1 -2 3\n0 0 0\n1 0.7 0.003\n-1e-12 -1e-9 -1e-8 -1e-6\n1 1 1 1\n1 0.5 1 0.5\n",
+          "note": "rates of almost nothing: the closed formula loses all its digits"
+        },
+        {
+          "input": "1\n2 1\n1 1\n1 2\n1 1\n0\n1\n1\n",
+          "note": "no error at all: every derivative is 0"
+        },
+        {
+          "input": "1\n3 2\n1 2 3\n1 1 1\n0.5 0.5 0.5\n-1 0\n1 1\n0 0\n",
+          "note": "the memory is never read (c is 0), but c still gets blame"
+        },
+        {
+          "input": "1\n3 1\n1 2 3\n1 -1 1\n0.5 1 1.5\n-0.3\n0\n2\n",
+          "note": "nothing is written (b is 0)"
+        },
+        {
+          "input": "1\n2 5\n1 -1\n0.5 0.5\n0.3 0.6\n-0.7 -0.7 -0.7 -0.7 -0.7\n1 2 -1 0.5 0\n1 -1 2 0.5 3\n",
+          "note": "more places than steps, all with the same rate"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          8,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          30,
+          8,
+          4,
+          "tiny"
+        ],
+        [
+          14,
+          30,
+          10,
+          3,
+          "same"
+        ],
+        [
+          15,
+          40,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          25,
+          4,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          8,
+          "full-mix"
+        ],
+        [
+          22,
+          1,
+          20000,
+          8,
+          "full-zero"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8000,
+          8,
+          "full-tiny"
+        ],
+        [
+          32,
+          1,
+          20000,
+          8,
+          "full-same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The loss feels $h_t$ in two ways: through the output of step t itself, and through the next state, which carries on a part of it.",
+    "Let the blame of $h_t$ be the derivative of L with respect to it. It is `c` times the error at t, plus exp(a s) of the **next** step times the blame of the next state. One sweep from the last step to the first gives all of them, and each parameter's share is the blame times its local derivative.",
+    "With z = a s, the derivative of phi with respect to `a` is s² (z exp(z) - exp(z) + 1) / z². Near z = 0 that divides noise by almost nothing. There use its power series, the sum of z^k / (k! (k + 2)) for k = 0, 1, 2, ..., times s²."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T N (T + N))",
+      "space": "O(T + N)",
+      "summary": "For every single parameter run the whole recurrence again together with the change that this one parameter causes, and add up error times change of the output."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T N)",
+      "space": "O(T N)",
+      "summary": "Run forward once and keep the states, then sweep backward once carrying the blame of the state; every derivative is a sum of blame times a local derivative, with a power series for phi near zero."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A chain of six memory states with their errors above. One state is pushed up by 0.2 and the push travels to the right; bars show how the loss changes for each state pushed so far. A choice sets the rate.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"choice","label":{"en":"Rate a","hi-Latn":"Rate a"},"values":["0","-0.5"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Rate 0. Nobody is pushed yet: the loss is half the sum of the squared errors, 3.25.","hi-Latn":"Rate 0. Abhi kisi ko nahi dhakela: loss errors ke squares ke jod ka aadha hai, 3.25."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.50","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"1.00","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"1.00","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"0.00","tone":"second"},{"id":"e3","x":0.584,"y":0.82,"text":"0.00","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"1.00","tone":"second"},{"id":"e4","x":0.752,"y":0.82,"text":"0.50","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"1.00","tone":"second"},{"id":"e5","x":0.92,"y":0.82,"text":"2.00","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"1.50","tone":"second"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"second"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"second"},{"from":"h2","to":"h3","tone":"second"},{"from":"h4","to":"e4","tone":"second"},{"from":"h3","to":"h4","tone":"second"},{"from":"h5","to":"e5","tone":"second"},{"from":"h4","to":"h5","tone":"second"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[0,0,0,0,0,0],"range":[-0.4,1.4],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"3.25"},{"label":"Loss now","value":"3.25","tone":"main"}]},{"caption":{"en":"State 1 is pushed up by 0.20. The last state still feels 0.20 of it. The loss goes from 3.25 to 4.37.","hi-Latn":"State 1 ko 0.20 upar dhakela. Aakhri state ko uska 0.20 mehsoos hota hai. Loss 3.25 se 4.37 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.70","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"1.20","tone":"main"},{"id":"e1","x":0.248,"y":0.82,"text":"1.20","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"1.20","tone":"third"},{"id":"e2","x":0.416,"y":0.82,"text":"1.20","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"0.20","tone":"third"},{"id":"e3","x":0.584,"y":0.82,"text":"0.20","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"1.20","tone":"third"},{"id":"e4","x":0.752,"y":0.82,"text":"0.70","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"1.20","tone":"third"},{"id":"e5","x":0.92,"y":0.82,"text":"2.20","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"1.70","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"main"},{"from":"h1","to":"e1","tone":"third"},{"from":"h0","to":"h1","text":"+0.20","tone":"third"},{"from":"h2","to":"e2","tone":"third"},{"from":"h1","to":"h2","text":"+0.20","tone":"third"},{"from":"h3","to":"e3","tone":"third"},{"from":"h2","to":"h3","text":"+0.20","tone":"third"},{"from":"h4","to":"e4","tone":"third"},{"from":"h3","to":"h4","text":"+0.20","tone":"third"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.20","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[1.12,0,0,0,0,0],"range":[-0.4,1.4],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"3.25"},{"label":"Loss now","value":"4.37","tone":"main"}]},{"caption":{"en":"State 2 is pushed up by 0.20. The last state still feels 0.20 of it. The loss goes from 3.25 to 4.25.","hi-Latn":"State 2 ko 0.20 upar dhakela. Aakhri state ko uska 0.20 mehsoos hota hai. Loss 3.25 se 4.25 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.50","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"1.00","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"1.20","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"1.20","tone":"main"},{"id":"e2","x":0.416,"y":0.82,"text":"1.20","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"0.20","tone":"third"},{"id":"e3","x":0.584,"y":0.82,"text":"0.20","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"1.20","tone":"third"},{"id":"e4","x":0.752,"y":0.82,"text":"0.70","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"1.20","tone":"third"},{"id":"e5","x":0.92,"y":0.82,"text":"2.20","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"1.70","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"main"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"third"},{"from":"h1","to":"h2","text":"+0.20","tone":"third"},{"from":"h3","to":"e3","tone":"third"},{"from":"h2","to":"h3","text":"+0.20","tone":"third"},{"from":"h4","to":"e4","tone":"third"},{"from":"h3","to":"h4","text":"+0.20","tone":"third"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.20","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[1.12,1,0,0,0,0],"range":[-0.4,1.4],"tones":["third","main","mute","mute","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"3.25"},{"label":"Loss now","value":"4.25","tone":"main"}]},{"caption":{"en":"State 3 is pushed up by 0.20. The last state still feels 0.20 of it. The loss goes from 3.25 to 4.03.","hi-Latn":"State 3 ko 0.20 upar dhakela. Aakhri state ko uska 0.20 mehsoos hota hai. Loss 3.25 se 4.03 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.50","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"1.00","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"1.00","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"1.20","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"0.20","tone":"main"},{"id":"e3","x":0.584,"y":0.82,"text":"0.20","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"1.20","tone":"third"},{"id":"e4","x":0.752,"y":0.82,"text":"0.70","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"1.20","tone":"third"},{"id":"e5","x":0.92,"y":0.82,"text":"2.20","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"1.70","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"main"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"third"},{"from":"h2","to":"h3","text":"+0.20","tone":"third"},{"from":"h4","to":"e4","tone":"third"},{"from":"h3","to":"h4","text":"+0.20","tone":"third"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.20","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[1.12,1,0.78,0,0,0],"range":[-0.4,1.4],"tones":["third","third","main","mute","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"3.25"},{"label":"Loss now","value":"4.03","tone":"main"}]},{"caption":{"en":"State 4 is pushed up by 0.20. The last state still feels 0.20 of it. The loss goes from 3.25 to 3.81.","hi-Latn":"State 4 ko 0.20 upar dhakela. Aakhri state ko uska 0.20 mehsoos hota hai. Loss 3.25 se 3.81 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.50","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"1.00","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"1.00","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"0.00","tone":"second"},{"id":"e3","x":0.584,"y":0.82,"text":"0.20","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"1.20","tone":"main"},{"id":"e4","x":0.752,"y":0.82,"text":"0.70","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"1.20","tone":"third"},{"id":"e5","x":0.92,"y":0.82,"text":"2.20","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"1.70","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"second"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"main"},{"from":"h2","to":"h3","tone":"second"},{"from":"h4","to":"e4","tone":"third"},{"from":"h3","to":"h4","text":"+0.20","tone":"third"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.20","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[1.12,1,0.78,0.56,0,0],"range":[-0.4,1.4],"tones":["third","third","third","main","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"3.25"},{"label":"Loss now","value":"3.81","tone":"main"}]},{"caption":{"en":"State 5 is pushed up by 0.20. The last state still feels 0.20 of it. The loss goes from 3.25 to 3.79.","hi-Latn":"State 5 ko 0.20 upar dhakela. Aakhri state ko uska 0.20 mehsoos hota hai. Loss 3.25 se 3.79 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.50","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"1.00","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"1.00","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"0.00","tone":"second"},{"id":"e3","x":0.584,"y":0.82,"text":"0.00","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"1.00","tone":"second"},{"id":"e4","x":0.752,"y":0.82,"text":"0.70","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"1.20","tone":"main"},{"id":"e5","x":0.92,"y":0.82,"text":"2.20","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"1.70","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"second"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"second"},{"from":"h2","to":"h3","tone":"second"},{"from":"h4","to":"e4","tone":"main"},{"from":"h3","to":"h4","tone":"second"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.20","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[1.12,1,0.78,0.56,0.54,0],"range":[-0.4,1.4],"tones":["third","third","third","third","main","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"3.25"},{"label":"Loss now","value":"3.79","tone":"main"}]},{"caption":{"en":"State 6 is pushed up by 0.20. The last state still feels 0.20 of it. The loss goes from 3.25 to 3.67.","hi-Latn":"State 6 ko 0.20 upar dhakela. Aakhri state ko uska 0.20 mehsoos hota hai. Loss 3.25 se 3.67 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.50","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"1.00","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"1.00","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"1.00","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"0.00","tone":"second"},{"id":"e3","x":0.584,"y":0.82,"text":"0.00","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"1.00","tone":"second"},{"id":"e4","x":0.752,"y":0.82,"text":"0.50","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"1.00","tone":"second"},{"id":"e5","x":0.92,"y":0.82,"text":"2.20","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"1.70","tone":"main"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"second"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"second"},{"from":"h2","to":"h3","tone":"second"},{"from":"h4","to":"e4","tone":"second"},{"from":"h3","to":"h4","tone":"second"},{"from":"h5","to":"e5","tone":"main"},{"from":"h4","to":"h5","tone":"second"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[1.12,1,0.78,0.56,0.54,0.42],"range":[-0.4,1.4],"tones":["third","third","third","third","third","main"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"3.25"},{"label":"Loss now","value":"3.67","tone":"main"}]}]},{"frames":[{"caption":{"en":"Rate -0.5. Nobody is pushed yet: the loss is half the sum of the squared errors, 1.08.","hi-Latn":"Rate -0.5. Abhi kisi ko nahi dhakela: loss errors ke squares ke jod ka aadha hai, 1.08."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.29","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"0.79","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"0.61","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"0.61","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"0.58","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"-0.42","tone":"second"},{"id":"e3","x":0.584,"y":0.82,"text":"-0.44","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"0.56","tone":"second"},{"id":"e4","x":0.752,"y":0.82,"text":"-0.23","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"0.27","tone":"second"},{"id":"e5","x":0.92,"y":0.82,"text":"1.05","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"0.55","tone":"second"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"second"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"second"},{"from":"h2","to":"h3","tone":"second"},{"from":"h4","to":"e4","tone":"second"},{"from":"h3","to":"h4","tone":"second"},{"from":"h5","to":"e5","tone":"second"},{"from":"h4","to":"h5","tone":"second"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[0,0,0,0,0,0],"range":[-0.4,1.4],"tones":["mute","mute","mute","mute","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"1.08"},{"label":"Loss now","value":"1.08","tone":"main"}]},{"caption":{"en":"State 1 is pushed up by 0.20. The last state still feels 0.02 of it. The loss goes from 1.08 to 1.31.","hi-Latn":"State 1 ko 0.20 upar dhakela. Aakhri state ko uska 0.02 mehsoos hota hai. Loss 1.08 se 1.31 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.49","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"0.99","tone":"main"},{"id":"e1","x":0.248,"y":0.82,"text":"0.77","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"0.77","tone":"third"},{"id":"e2","x":0.416,"y":0.82,"text":"0.68","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"-0.32","tone":"third"},{"id":"e3","x":0.584,"y":0.82,"text":"-0.36","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"0.64","tone":"third"},{"id":"e4","x":0.752,"y":0.82,"text":"-0.20","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"0.30","tone":"third"},{"id":"e5","x":0.92,"y":0.82,"text":"1.08","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"0.58","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"main"},{"from":"h1","to":"e1","tone":"third"},{"from":"h0","to":"h1","text":"+0.16","tone":"third"},{"from":"h2","to":"e2","tone":"third"},{"from":"h1","to":"h2","text":"+0.09","tone":"third"},{"from":"h3","to":"e3","tone":"third"},{"from":"h2","to":"h3","text":"+0.07","tone":"third"},{"from":"h4","to":"e4","tone":"third"},{"from":"h3","to":"h4","text":"+0.03","tone":"third"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.02","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[0.23,0,0,0,0,0],"range":[-0.4,1.4],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"1.08"},{"label":"Loss now","value":"1.31","tone":"main"}]},{"caption":{"en":"State 2 is pushed up by 0.20. The last state still feels 0.03 of it. The loss goes from 1.08 to 1.28.","hi-Latn":"State 2 ko 0.20 upar dhakela. Aakhri state ko uska 0.03 mehsoos hota hai. Loss 1.08 se 1.28 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.29","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"0.79","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"0.81","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"0.81","tone":"main"},{"id":"e2","x":0.416,"y":0.82,"text":"0.71","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"-0.29","tone":"third"},{"id":"e3","x":0.584,"y":0.82,"text":"-0.34","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"0.66","tone":"third"},{"id":"e4","x":0.752,"y":0.82,"text":"-0.19","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"0.31","tone":"third"},{"id":"e5","x":0.92,"y":0.82,"text":"1.08","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"0.58","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"main"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"third"},{"from":"h1","to":"h2","text":"+0.12","tone":"third"},{"from":"h3","to":"e3","tone":"third"},{"from":"h2","to":"h3","text":"+0.09","tone":"third"},{"from":"h4","to":"e4","tone":"third"},{"from":"h3","to":"h4","text":"+0.04","tone":"third"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.03","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[0.23,0.2033,0,0,0,0],"range":[-0.4,1.4],"tones":["third","main","mute","mute","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"1.08"},{"label":"Loss now","value":"1.28","tone":"main"}]},{"caption":{"en":"State 3 is pushed up by 0.20. The last state still feels 0.04 of it. The loss goes from 1.08 to 1.19.","hi-Latn":"State 3 ko 0.20 upar dhakela. Aakhri state ko uska 0.04 mehsoos hota hai. Loss 1.08 se 1.19 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.29","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"0.79","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"0.61","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"0.61","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"0.78","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"-0.22","tone":"main"},{"id":"e3","x":0.584,"y":0.82,"text":"-0.28","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"0.72","tone":"third"},{"id":"e4","x":0.752,"y":0.82,"text":"-0.16","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"0.34","tone":"third"},{"id":"e5","x":0.92,"y":0.82,"text":"1.10","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"0.60","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"main"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"third"},{"from":"h2","to":"h3","text":"+0.16","tone":"third"},{"from":"h4","to":"e4","tone":"third"},{"from":"h3","to":"h4","text":"+0.07","tone":"third"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.04","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[0.23,0.2033,0.1143,0,0,0],"range":[-0.4,1.4],"tones":["third","third","main","mute","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"1.08"},{"label":"Loss now","value":"1.19","tone":"main"}]},{"caption":{"en":"State 4 is pushed up by 0.20. The last state still feels 0.06 of it. The loss goes from 1.08 to 1.06.","hi-Latn":"State 4 ko 0.20 upar dhakela. Aakhri state ko uska 0.06 mehsoos hota hai. Loss 1.08 se 1.06 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.29","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"0.79","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"0.61","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"0.61","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"0.58","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"-0.42","tone":"second"},{"id":"e3","x":0.584,"y":0.82,"text":"-0.24","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"0.76","tone":"main"},{"id":"e4","x":0.752,"y":0.82,"text":"-0.14","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"0.36","tone":"third"},{"id":"e5","x":0.92,"y":0.82,"text":"1.11","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"0.61","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"second"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"main"},{"from":"h2","to":"h3","tone":"second"},{"from":"h4","to":"e4","tone":"third"},{"from":"h3","to":"h4","text":"+0.09","tone":"third"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.06","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[0.23,0.2033,0.1143,-0.02338,0,0],"range":[-0.4,1.4],"tones":["third","third","third","main","mute","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"1.08"},{"label":"Loss now","value":"1.06","tone":"main"}]},{"caption":{"en":"State 5 is pushed up by 0.20. The last state still feels 0.12 of it. The loss goes from 1.08 to 1.19.","hi-Latn":"State 5 ko 0.20 upar dhakela. Aakhri state ko uska 0.12 mehsoos hota hai. Loss 1.08 se 1.19 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.29","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"0.79","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"0.61","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"0.61","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"0.58","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"-0.42","tone":"second"},{"id":"e3","x":0.584,"y":0.82,"text":"-0.44","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"0.56","tone":"second"},{"id":"e4","x":0.752,"y":0.82,"text":"-0.03","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"0.47","tone":"main"},{"id":"e5","x":0.92,"y":0.82,"text":"1.18","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"0.68","tone":"third"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"second"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"second"},{"from":"h2","to":"h3","tone":"second"},{"from":"h4","to":"e4","tone":"main"},{"from":"h3","to":"h4","tone":"second"},{"from":"h5","to":"e5","tone":"third"},{"from":"h4","to":"h5","text":"+0.12","tone":"third"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[0.23,0.2033,0.1143,-0.02338,0.1083,0],"range":[-0.4,1.4],"tones":["third","third","third","third","main","mute"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"1.08"},{"label":"Loss now","value":"1.19","tone":"main"}]},{"caption":{"en":"State 6 is pushed up by 0.20. The last state still feels 0.20 of it. The loss goes from 1.08 to 1.31.","hi-Latn":"State 6 ko 0.20 upar dhakela. Aakhri state ko uska 0.20 mehsoos hota hai. Loss 1.08 se 1.31 hota hai."},"panels":[{"type":"net","nodes":[{"id":"e0","x":0.08,"y":0.82,"text":"0.29","tone":"bad"},{"id":"h0","x":0.08,"y":0.25,"text":"0.79","tone":"second"},{"id":"e1","x":0.248,"y":0.82,"text":"0.61","tone":"bad"},{"id":"h1","x":0.248,"y":0.25,"text":"0.61","tone":"second"},{"id":"e2","x":0.416,"y":0.82,"text":"0.58","tone":"bad"},{"id":"h2","x":0.416,"y":0.25,"text":"-0.42","tone":"second"},{"id":"e3","x":0.584,"y":0.82,"text":"-0.44","tone":"bad"},{"id":"h3","x":0.584,"y":0.25,"text":"0.56","tone":"second"},{"id":"e4","x":0.752,"y":0.82,"text":"-0.23","tone":"bad"},{"id":"h4","x":0.752,"y":0.25,"text":"0.27","tone":"second"},{"id":"e5","x":0.92,"y":0.82,"text":"1.25","tone":"bad"},{"id":"h5","x":0.92,"y":0.25,"text":"0.75","tone":"main"}],"edges":[{"from":"h0","to":"e0","tone":"second"},{"from":"h1","to":"e1","tone":"second"},{"from":"h0","to":"h1","tone":"second"},{"from":"h2","to":"e2","tone":"second"},{"from":"h1","to":"h2","tone":"second"},{"from":"h3","to":"e3","tone":"second"},{"from":"h2","to":"h3","tone":"second"},{"from":"h4","to":"e4","tone":"second"},{"from":"h3","to":"h4","tone":"second"},{"from":"h5","to":"e5","tone":"main"},{"from":"h4","to":"h5","tone":"second"}],"title":{"en":"Above: errors. Below: memory.","hi-Latn":"Upar: errors. Neeche: memory."}},{"type":"bars","names":["push h1","push h2","push h3","push h4","push h5","push h6"],"values":[0.23,0.2033,0.1143,-0.02338,0.1083,0.2309],"range":[-0.4,1.4],"tones":["third","third","third","third","third","main"],"title":{"en":"Change of the loss","hi-Latn":"Loss mein badlaav"}}],"readouts":[{"label":"Loss before","value":"1.08"},{"label":"Loss now","value":"1.31","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the exact gradient of a long recurrence with respect to every step size at once?",
+    "back": "Run forward and keep the states. Sweep backward: blame of a state = its own error signal + the next step's fading times the next blame. Each derivative is blame times a local derivative. Near a rate of 0 use a power series."
+  },
+  "related": [
+    "ml-from-smooth-to-steps",
+    "ml-how-fast-to-forget",
+    "ml-any-stretch-of-notes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galti kis step ki hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `T N` hai. Phir chhah lines hain: `x`, `g`, `s`, har ek mein `T` numbers, aur `a`, `b`, `c`, har ek mein `N` numbers.",
+      "output_format": "Har case ke liye paanch lines: loss, phir `a`, `b`, `c` aur `s` ke derivatives, sab 6 decimals ke saath. `0.000001` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ T ≤ 20000`\n- `the sum of T over all cases ≤ 20000`\n- `1 ≤ N ≤ 8`\n- `-5 ≤ a ≤ 0`\n- `0.001 ≤ s ≤ 2`\n- `-3 ≤ x, b, c ≤ 3`\n- `-5 ≤ g ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step aur memory ki ek jagah hamesha hoti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedha ya relative."
+      },
+      "hints": [
+        "Loss ko $h_t$ do raaston se mehsoos hota hai: step t ke apne output se, aur agli state se, jo uska ek hissa aage le jaati hai.",
+        "$h_t$ ki galti yaani L ka uske hisaab se derivative. Wo t par error guna `c` hai, plus **agle** step ka exp(a s) guna agli state ki galti. Aakhri step se pehle tak ek hi chakkar sab de deta hai, aur har parameter ka hissa us galti guna uska local derivative hai.",
+        "z = a s ho to phi ka `a` ke hisaab se derivative s² (z exp(z) - exp(z) + 1) / z² hai. z = 0 ke paas ye rounding ke shor ko lagbhag zero se baant deta hai. Wahan uski power series lo: k = 0, 1, 2, ... ke liye z^k / (k! (k + 2)) ka jod, guna s²."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ek parameter ke liye poori recurrence dobara chalao, saath mein wo badlaav lekar jo sirf isi parameter se aata hai, aur error guna output ka badlaav jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar aage chalo aur states rakho, phir ek baar peeche chalo aur state ki galti saath le jao; har derivative galti guna local derivative ka jod hai, aur zero ke paas phi ke liye power series hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "a = 0 par memory bas step guna number jodti hai: 1, phir 1 + 4 = 5. Errors 1 aur 1 hain. State 2 ki galti 1 hai aur state 1 ki 1 + 1 = 2. a ke liye: step 1 par 2 x 0.5, aur step 2 par 1 x (2 x 1 + 2 x 2) = 6, kul 7."
+            },
+            {
+              "explanation": "Jagah 1 mitti hai aur jagah 2 nahi. a, b aur c ke derivatives har jagah ke apne hain, par step size dono jagah ke kaam aata hai, isliye uska derivative dono ko jodta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhah memory states ki chain, upar unke errors. Ek state ko 0.2 upar dhakela jaata hai aur dhakka daayein jaata hai; bars dikhate hain ki ab tak dhakeli har state se loss kitna badla. Rate tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Lambi recurrence ka har step size ke liye exact gradient ek saath kaise nikaalein?",
+        "back": "Aage chalo aur states rakho. Phir peeche chalo: state ki galti = uska apna error + agle step ka fading guna agli galti. Har derivative galti guna local derivative hai. Rate 0 ke paas power series lo."
+      }
+    }
+  }
+}

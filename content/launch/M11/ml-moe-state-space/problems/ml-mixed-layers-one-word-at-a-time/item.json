@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-mixed-layers-one-word-at-a-time",
+  "version": 1,
+  "title": "Right on short notes, wrong on long ones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "state-space-models",
+      "attention",
+      "inference"
+    ],
+    "patterns": [
+      "per-layer-cache",
+      "sliding-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers, broken program and tests; hybrid models that mix state space and attention layers, run with a cache.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Mixture of experts and state space",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d w pattern`, where `pattern` is a word of letters `S` and `A`, one per layer. Then come the parts of every layer in order: 3 rows for `S`; for `A` the `d` rows of $Q$, then of $K$, then of $V$. Then come the `n` words, one row each.",
+  "output_format": "For every case `n` lines with the answers, 6 decimals, and then one line with the size of the store after the last word. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 1500`\n- `the sum of n over all cases ≤ 1500`\n- `1 ≤ d ≤ 16`\n- `1 ≤ w ≤ 2000`\n- `1 to 6 layers`\n- `-1 ≤ a ≤ 1`\n- `-5 ≤ b, c, Q, K, V ≤ 5`\n- `-100 ≤ x ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1500,
+      "note": "the sum over all cases is at most 1500"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "pattern",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "a",
+      "type": "float",
+      "min": -1,
+      "max": 1
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and one layer. Before the first word every layer S holds zeros and every layer A holds nothing.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-starter.py"
+      },
+      "expect": "WA",
+      "why": "The broken program itself: one state and one list of keys for all layers of a kind, and a window with one word too many."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-before-adding.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last w old words and then adds the new one, so a layer A sees w + 1 words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-place-for-each-kind.py"
+      },
+      "expect": "WA",
+      "why": "Repairs the window but still lets all layers with the same letter share one place in the store."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-every-word.py"
+      },
+      "expect": "WA",
+      "why": "Attends to the right words but never throws old keys and values away, so the store grows with the text."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 4 SA\n0.5\n2\n1\n0\n1\n4\n30\n-20\n",
+          "expected": "36.000000\n-21.000000\n5\n",
+          "explanation": "Layer S: the states are 2 and -1, so the words become 32 and -21. Layer A has Q = 0, so it takes the plain mean of 4 and -4: it adds 4 to the first word and 0 to the second. The store holds 1 state, 2 keys and 2 values."
+        },
+        {
+          "input": "1\n2 1 1 SS\n0.5\n2\n3\n0.5\n2\n3\n10\n20\n",
+          "expected": "22.000000\n38.000000\n2\n",
+          "explanation": "Both layers have a state of their own. Word 1: both states become 2, and each layer adds 6. Word 2: both states become 3, and each layer adds 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 1 S\n0.5 -0.5\n1 1\n1 2\n3 4\n",
+          "note": "one word, one layer S"
+        },
+        {
+          "input": "1\n1 1 1 A\n1\n1\n1\n-5\n",
+          "note": "one word, one layer A"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1 A\n1 0\n0 1\n1 0\n0 1\n1 2\n-1 1\n1 2\n3 4\n-5 6\n7 -8\n",
+          "note": "window 1: every word sees only itself"
+        },
+        {
+          "input": "2\n3 1 3 A\n1\n1\n2\n1\n-2\n3\n4 1 3 A\n1\n1\n2\n1\n-2\n3\n-4\n",
+          "note": "the text is exactly as long as the window, then one word longer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 SA\n0.9 0.9\n1 1\n1 1\n1 1\n1 1\n1 -1\n0 1\n2 0\n0 2\n0 0\n1 2\n0 0\n",
+          "note": "words of zeros"
+        },
+        {
+          "input": "1\n5 1 2 SAS\n1\n2\n2\n1\n1\n1\n-1\n-2\n2\n100\n-100\n100\n100\n-100\n",
+          "note": "a state that never fades, large words"
+        },
+        {
+          "input": "1\n7 2 2 AAA\n1 0\n0 1\n0 1\n1 0\n1 1\n0 1\n0.5 0\n0 0.5\n1 1\n1 -1\n0 2\n1 0\n2 0\n0 -2\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 1\n-1 1\n2 1\n-3 2\n0.5 0.5\n",
+          "note": "only layers A, longer than the window"
+        },
+        {
+          "input": "1\n4 3 5 SSS\n0.1 0.2 0.3\n1 1 1\n1 1 1\n0.9 0.8 0.7\n1 -1 1\n-1 1 1\n-0.5 -0.5 -0.5\n2 2 2\n1 0 -1\n1 2 3\n4 5 6\n-7 8 -9\n1 0 0\n",
+          "note": "only layers S, all different"
+        },
+        {
+          "input": "1\n3 2 2000 ASA\n1 1\n0 1\n1 0\n1 1\n2 0\n0 1\n0.5 0.25\n1 1\n1 1\n0 1\n1 0\n1 0\n0 1\n1 1\n1 -1\n1 2\n2 1\n-1 1\n",
+          "note": "a window far longer than the text"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          10,
+          4,
+          9,
+          "short"
+        ],
+        [
+          14,
+          30,
+          9,
+          3,
+          3,
+          "alla"
+        ],
+        [
+          15,
+          30,
+          9,
+          5,
+          3,
+          "alls"
+        ],
+        [
+          16,
+          30,
+          12,
+          4,
+          4,
+          "sharp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          16,
+          100,
+          "full-mix"
+        ],
+        [
+          22,
+          1,
+          1500,
+          16,
+          2000,
+          "full-mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1500,
+          16,
+          700,
+          "full-alla"
+        ],
+        [
+          32,
+          40,
+          37,
+          6,
+          8,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the pattern `SS` and one word. Follow by hand which numbers the second layer finds in its state.",
+    "Count the words that a layer `A` sees with `w` = 1. It should be the current word alone.",
+    "Each layer needs a place of its own in the store, found by its number in the stack and not by its letter. For a layer `A` first add the new key and value, then keep the last `w`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n (n + d) d) for each layer",
+      "space": "O(n d)",
+      "summary": "Forget the store: push the whole text through one layer after the other, each word looking back at the inputs of the same layer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n w d) for a layer A and O(n d) for a layer S",
+      "space": "O(w d) for a layer A and O(d) for a layer S",
+      "summary": "Give every layer its own entry in the store: one state for a layer S, and the keys and values of the last w words, the new one included, for a layer A."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four layers in rows and ten words in columns. For the current word each cell shows how much of the layer's note comes from that earlier word, and bars show how many numbers each layer holds. A choice sets the window.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"window","kind":"choice","label":{"en":"Window of the A layers","hi-Latn":"A layers ki window"},"values":["3","6"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Word 1: every layer still sees the whole text. Each A layer holds 4 numbers, each S layer 2.","hi-Latn":"Word 1: har layer ko abhi poora text dikhta hai. Har A layer 4 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["1.00","","","","","","","","",""],["1.00","","","","","","","","",""],["1.00","","","","","","","","",""],["1.00","","","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,4,2,4],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"1","tone":"main"},{"label":"Store in all","value":"12"}]},{"caption":{"en":"Word 2: every layer still sees the whole text. Each A layer holds 8 numbers, each S layer 2.","hi-Latn":"Word 2: har layer ko abhi poora text dikhta hai. Har A layer 8 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["0.37","0.62","","","","","","","",""],["0.21","0.79","","","","","","","",""],["0.46","0.54","","","","","","","",""],["0.12","0.88","","","","","","","",""]],"tones":[["second","main",null,null,null,null,null,null,null,null],["third","main",null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null],["third","main",null,null,null,null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,8,2,8],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"2","tone":"main"},{"label":"Store in all","value":"20"}]},{"caption":{"en":"Word 3: every layer still sees the whole text. Each A layer holds 12 numbers, each S layer 2.","hi-Latn":"Word 3: har layer ko abhi poora text dikhta hai. Har A layer 12 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["0.18","0.31","0.51","","","","","","",""],["0.50","0.20","0.30","","","","","","",""],["0.28","0.33","0.39","","","","","","",""],["0.02","0.79","0.19","","","","","","",""]],"tones":[["second","second","main",null,null,null,null,null,null,null],["third","third","main",null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null],["third","third","main",null,null,null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"3","tone":"main"},{"label":"Store in all","value":"28"}]},{"caption":{"en":"Word 4: the A layers no longer see 1 old word. The S layers still hear them, more and more faintly.","hi-Latn":"Word 4: A layers ko ab sabse purane words nahi dikhte (1). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.10","0.17","0.28","0.46","","","","","",""],["","0.45","0.05","0.50","","","","","",""],["0.19","0.23","0.27","0.31","","","","","",""],["","0.64","0.24","0.12","","","","","",""]],"tones":[["second","second","second","main",null,null,null,null,null,null],["mute","third","third","main",null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null],["mute","third","third","main",null,null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"4","tone":"main"},{"label":"Store in all","value":"28"}]},{"caption":{"en":"Word 5: the A layers no longer see 2 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 5: A layers ko ab sabse purane words nahi dikhte (2). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.06","0.09","0.16","0.26","0.43","","","","",""],["","","0.59","0.04","0.36","","","","",""],["0.14","0.17","0.19","0.23","0.27","","","","",""],["","","0.32","0.10","0.58","","","","",""]],"tones":[["second","second","second","second","main",null,null,null,null,null],["mute","mute","third","third","main",null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null],["mute","mute","third","third","main",null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"5","tone":"main"},{"label":"Store in all","value":"28"}]},{"caption":{"en":"Word 6: the A layers no longer see 3 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 6: A layers ko ab sabse purane words nahi dikhte (3). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.03","0.05","0.09","0.15","0.25","0.42","","","",""],["","","","0.76","0.02","0.22","","","",""],["0.11","0.13","0.15","0.17","0.20","0.24","","","",""],["","","","0.17","0.67","0.16","","","",""]],"tones":[["second","second","second","second","second","main",null,null,null,null],["mute","mute","mute","third","third","main",null,null,null,null],["second","second","second","second","second","main",null,null,null,null],["mute","mute","mute","third","third","main",null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"6","tone":"main"},{"label":"Store in all","value":"28"}]},{"caption":{"en":"Word 7: the A layers no longer see 4 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 7: A layers ko ab sabse purane words nahi dikhte (4). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.02","0.03","0.05","0.09","0.15","0.25","0.41","","",""],["","","","","0.77","0.07","0.16","","",""],["0.08","0.10","0.12","0.14","0.16","0.19","0.22","","",""],["","","","","0.24","0.57","0.19","","",""]],"tones":[["second","second","second","second","second","second","main",null,null,null],["mute","mute","mute","mute","third","third","main",null,null,null],["second","second","second","second","second","second","main",null,null,null],["mute","mute","mute","mute","third","third","main",null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"7","tone":"main"},{"label":"Store in all","value":"28"}]},{"caption":{"en":"Word 8: the A layers no longer see 5 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 8: A layers ko ab sabse purane words nahi dikhte (5). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.01","0.02","0.03","0.05","0.09","0.15","0.24","0.41","",""],["","","","","","0.31","0.23","0.46","",""],["0.07","0.08","0.09","0.11","0.13","0.15","0.18","0.21","",""],["","","","","","0.29","0.17","0.54","",""]],"tones":[["second","second","second","second","second","second","second","main",null,null],["mute","mute","mute","mute","mute","third","third","main",null,null],["second","second","second","second","second","second","second","main",null,null],["mute","mute","mute","mute","mute","third","third","main",null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"8","tone":"main"},{"label":"Store in all","value":"28"}]},{"caption":{"en":"Word 9: the A layers no longer see 6 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 9: A layers ko ab sabse purane words nahi dikhte (6). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.01","0.01","0.02","0.03","0.05","0.09","0.15","0.24","0.40",""],["","","","","","","0.21","0.35","0.44",""],["0.05","0.06","0.07","0.09","0.10","0.12","0.14","0.17","0.20",""],["","","","","","","0.12","0.44","0.45",""]],"tones":[["second","second","second","second","second","second","second","second","main",null],["mute","mute","mute","mute","mute","mute","third","third","main",null],["second","second","second","second","second","second","second","second","main",null],["mute","mute","mute","mute","mute","mute","third","third","main",null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"9","tone":"main"},{"label":"Store in all","value":"28"}]},{"caption":{"en":"Word 10: the A layers no longer see 7 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 10: A layers ko ab sabse purane words nahi dikhte (7). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.00","0.01","0.01","0.02","0.03","0.05","0.09","0.14","0.24","0.40"],["","","","","","","","0.23","0.27","0.50"],["0.04","0.05","0.06","0.07","0.08","0.10","0.11","0.13","0.16","0.19"],["","","","","","","","0.33","0.33","0.34"]],"tones":[["second","second","second","second","second","second","second","second","second","main"],["mute","mute","mute","mute","mute","mute","mute","third","third","main"],["second","second","second","second","second","second","second","second","second","main"],["mute","mute","mute","mute","mute","mute","mute","third","third","main"]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"10","tone":"main"},{"label":"Store in all","value":"28"}]}]},{"frames":[{"caption":{"en":"Word 1: every layer still sees the whole text. Each A layer holds 4 numbers, each S layer 2.","hi-Latn":"Word 1: har layer ko abhi poora text dikhta hai. Har A layer 4 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["1.00","","","","","","","","",""],["1.00","","","","","","","","",""],["1.00","","","","","","","","",""],["1.00","","","","","","","","",""]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,4,2,4],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"1","tone":"main"},{"label":"Store in all","value":"12"}]},{"caption":{"en":"Word 2: every layer still sees the whole text. Each A layer holds 8 numbers, each S layer 2.","hi-Latn":"Word 2: har layer ko abhi poora text dikhta hai. Har A layer 8 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["0.37","0.62","","","","","","","",""],["0.21","0.79","","","","","","","",""],["0.46","0.54","","","","","","","",""],["0.12","0.88","","","","","","","",""]],"tones":[["second","main",null,null,null,null,null,null,null,null],["third","main",null,null,null,null,null,null,null,null],["second","main",null,null,null,null,null,null,null,null],["third","main",null,null,null,null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,8,2,8],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"2","tone":"main"},{"label":"Store in all","value":"20"}]},{"caption":{"en":"Word 3: every layer still sees the whole text. Each A layer holds 12 numbers, each S layer 2.","hi-Latn":"Word 3: har layer ko abhi poora text dikhta hai. Har A layer 12 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["0.18","0.31","0.51","","","","","","",""],["0.50","0.20","0.30","","","","","","",""],["0.28","0.33","0.39","","","","","","",""],["0.02","0.79","0.19","","","","","","",""]],"tones":[["second","second","main",null,null,null,null,null,null,null],["third","third","main",null,null,null,null,null,null,null],["second","second","main",null,null,null,null,null,null,null],["third","third","main",null,null,null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,12,2,12],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"3","tone":"main"},{"label":"Store in all","value":"28"}]},{"caption":{"en":"Word 4: every layer still sees the whole text. Each A layer holds 16 numbers, each S layer 2.","hi-Latn":"Word 4: har layer ko abhi poora text dikhta hai. Har A layer 16 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["0.10","0.17","0.28","0.46","","","","","",""],["0.33","0.30","0.03","0.33","","","","","",""],["0.19","0.23","0.27","0.31","","","","","",""],["0.12","0.56","0.21","0.11","","","","","",""]],"tones":[["second","second","second","main",null,null,null,null,null,null],["third","third","third","main",null,null,null,null,null,null],["second","second","second","main",null,null,null,null,null,null],["third","third","third","main",null,null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,16,2,16],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"4","tone":"main"},{"label":"Store in all","value":"36"}]},{"caption":{"en":"Word 5: every layer still sees the whole text. Each A layer holds 20 numbers, each S layer 2.","hi-Latn":"Word 5: har layer ko abhi poora text dikhta hai. Har A layer 20 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["0.06","0.09","0.16","0.26","0.43","","","","",""],["0.04","0.05","0.54","0.04","0.33","","","","",""],["0.14","0.17","0.19","0.23","0.27","","","","",""],["0.01","0.38","0.17","0.04","0.39","","","","",""]],"tones":[["second","second","second","second","main",null,null,null,null,null],["third","third","third","third","main",null,null,null,null,null],["second","second","second","second","main",null,null,null,null,null],["third","third","third","third","main",null,null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,20,2,20],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"5","tone":"main"},{"label":"Store in all","value":"44"}]},{"caption":{"en":"Word 6: every layer still sees the whole text. Each A layer holds 24 numbers, each S layer 2.","hi-Latn":"Word 6: har layer ko abhi poora text dikhta hai. Har A layer 24 numbers rakhti hai, har S layer 2."},"panels":[{"type":"cells","rows":[["0.03","0.05","0.09","0.15","0.25","0.42","","","",""],["0.37","0.13","0.01","0.37","0.01","0.11","","","",""],["0.11","0.13","0.15","0.17","0.20","0.24","","","",""],["0.05","0.39","0.13","0.05","0.31","0.06","","","",""]],"tones":[["second","second","second","second","second","main",null,null,null,null],["third","third","third","third","third","main",null,null,null,null],["second","second","second","second","second","main",null,null,null,null],["third","third","third","third","third","main",null,null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,24,2,24],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"6","tone":"main"},{"label":"Store in all","value":"52"}]},{"caption":{"en":"Word 7: the A layers no longer see 1 old word. The S layers still hear them, more and more faintly.","hi-Latn":"Word 7: A layers ko ab sabse purane words nahi dikhte (1). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.02","0.03","0.05","0.09","0.15","0.25","0.41","","",""],["","0.04","0.43","0.01","0.40","0.04","0.08","","",""],["0.08","0.10","0.12","0.14","0.16","0.19","0.22","","",""],["","0.06","0.16","0.33","0.07","0.31","0.07","","",""]],"tones":[["second","second","second","second","second","second","main",null,null,null],["mute","third","third","third","third","third","main",null,null,null],["second","second","second","second","second","second","main",null,null,null],["mute","third","third","third","third","third","main",null,null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,24,2,24],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"7","tone":"main"},{"label":"Store in all","value":"52"}]},{"caption":{"en":"Word 8: the A layers no longer see 2 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 8: A layers ko ab sabse purane words nahi dikhte (2). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.01","0.02","0.03","0.05","0.09","0.15","0.24","0.41","",""],["","","0.01","0.51","0.02","0.14","0.10","0.21","",""],["0.07","0.08","0.09","0.11","0.13","0.15","0.18","0.21","",""],["","","0.11","0.16","0.12","0.15","0.23","0.22","",""]],"tones":[["second","second","second","second","second","second","second","main",null,null],["mute","mute","third","third","third","third","third","main",null,null],["second","second","second","second","second","second","second","main",null,null],["mute","mute","third","third","third","third","third","main",null,null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,24,2,24],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"8","tone":"main"},{"label":"Store in all","value":"52"}]},{"caption":{"en":"Word 9: the A layers no longer see 3 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 9: A layers ko ab sabse purane words nahi dikhte (3). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.01","0.01","0.02","0.03","0.05","0.09","0.15","0.24","0.40",""],["","","","0.40","0.02","0.11","0.10","0.16","0.21",""],["0.05","0.06","0.07","0.09","0.10","0.12","0.14","0.17","0.20",""],["","","","0.15","0.07","0.14","0.15","0.23","0.26",""]],"tones":[["second","second","second","second","second","second","second","second","main",null],["mute","mute","mute","third","third","third","third","third","main",null],["second","second","second","second","second","second","second","second","main",null],["mute","mute","mute","third","third","third","third","third","main",null]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,24,2,24],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"9","tone":"main"},{"label":"Store in all","value":"52"}]},{"caption":{"en":"Word 10: the A layers no longer see 4 old words. The S layers still hear them, more and more faintly.","hi-Latn":"Word 10: A layers ko ab sabse purane words nahi dikhte (4). S layers unhe ab bhi sunti hain, dheere dheere kam."},"panels":[{"type":"cells","rows":[["0.00","0.01","0.01","0.02","0.03","0.05","0.09","0.14","0.24","0.40"],["","","","","0.07","0.11","0.21","0.14","0.16","0.30"],["0.04","0.05","0.06","0.07","0.08","0.10","0.11","0.13","0.16","0.19"],["","","","","0.01","0.10","0.03","0.26","0.30","0.31"]],"tones":[["second","second","second","second","second","second","second","second","second","main"],["mute","mute","mute","mute","third","third","third","third","third","main"],["second","second","second","second","second","second","second","second","second","main"],["mute","mute","mute","mute","third","third","third","third","third","main"]],"rowNames":["1: S","2: A","3: S","4: A"],"colNames":["w1","w2","w3","w4","w5","w6","w7","w8","w9","w10"],"title":{"en":"Share of each word in the layer's note","hi-Latn":"Layer ke note mein har word ka hissa"}},{"type":"bars","names":["1: S","2: A","3: S","4: A"],"values":[2,24,2,24],"range":[0,40],"tones":["second","third","second","third"],"title":{"en":"Numbers held in the store","hi-Latn":"Store mein rakhe numbers"}}],"readouts":[{"label":"Words read","value":"10","tone":"main"},{"label":"Store in all","value":"52"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What must a mixed stack of state space and attention layers store to run word by word?",
+    "back": "For each layer on its own: one state of fixed size for a state space layer, and the keys and values of the last w words, the new one included, for an attention layer. Only the second kind grows, up to the window."
+  },
+  "related": [
+    "ml-how-fast-to-forget",
+    "ml-from-smooth-to-steps",
+    "ml-any-stretch-of-notes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote notes par sahi, lambe par galat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n d w pattern` hai, jahan `pattern` letters `S` aur `A` ka ek word hai, har layer ka ek letter. Phir kram se har layer ke hisse: `S` ke liye 3 rows; `A` ke liye $Q$ ki `d` rows, phir $K$ ki, phir $V$ ki. Phir `n` words, har ek ki ek row.",
+      "output_format": "Har case ke liye jawab ki `n` lines, 6 decimals ke saath, aur phir ek line mein aakhri word ke baad store ka size. `0.000001` tak ka farq chalega, seedha ya relative.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ n ≤ 1500`\n- `the sum of n over all cases ≤ 1500`\n- `1 ≤ d ≤ 16`\n- `1 ≤ w ≤ 2000`\n- `1 to 6 layers`\n- `-1 ≤ a ≤ 1`\n- `-5 ≤ b, c, Q, K, V ≤ 5`\n- `-100 ≤ x ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word aur ek layer hamesha hote hain. Pehle word se pehle har layer S mein zero hain aur har layer A khaali hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, seedha ya relative."
+      },
+      "hints": [
+        "Pattern `SS` aur ek word lo. Haath se dekho ki doosri layer ko apni state mein kaunse numbers milte hain.",
+        "`w` = 1 par gino ki layer `A` kitne words dekhti hai. Sirf abhi wala word dikhna chahiye.",
+        "Store mein har layer ki apni jagah chahiye, jo dher mein uske number se mile, letter se nahi. Layer `A` mein pehle nayi key aur value jodo, phir aakhri `w` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Store bhool jao: poore text ko ek ke baad ek layer se guzaaro, har word usi layer ke pichhle inputs ko dekhe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Store mein har layer ko apni jagah do: layer S ke liye ek state, aur layer A ke liye aakhri w words ki keys aur values, naya word bhi ginkar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Layer S: states 2 aur -1 hain, isliye words 32 aur -21 bante hain. Layer A mein Q = 0 hai, isliye wo 4 aur -4 ka seedha average leti hai: pehle word mein 4 jodti hai, doosre mein 0. Store mein 1 state, 2 keys aur 2 values hain."
+            },
+            {
+              "explanation": "Dono layers ki apni apni state hai. Word 1: dono states 2 banti hain aur har layer 6 jodti hai. Word 2: dono states 3 banti hain aur har layer 9 jodti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar layers rows mein aur das words columns mein. Abhi wale word ke liye har khaana dikhata hai ki layer ka kitna hissa us pichhle word se aata hai, aur bars dikhate hain ki har layer kitne numbers rakhti hai. Window tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "State space aur attention layers ka mila hua dher word dar word chalane ke liye kya store karta hai?",
+        "back": "Har layer ka alag: state space layer ke liye tay size ki ek state, aur attention layer ke liye aakhri w words ki keys aur values, naya word bhi. Sirf doosri kism badhti hai, window tak."
+      }
+    }
+  }
+}
