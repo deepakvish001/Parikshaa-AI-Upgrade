@@ -26,7 +26,7 @@ Ye sab index me honi chahiye.
 
 **4. Order aur limit sawaal me hi.** Entries pehle se sorted hain, isliye database pehli baarah leta hai aur ruk jaata hai. Program me sort karne ke liye pehle saare ready jobs chahiye.
 
-`explain` me ye turant dikhta hai: `totalDocsExamined` 0 hai, aur `IXSCAN` ke upar koi `FETCH` nahi hai. Asli MongoDB inhi steps wale `aggregate` ka jawab bhi aise de sakta hai.
+`explain` me ye turant dikhta hai: `totalDocsExamined` 0 hai, aur `IXSCAN` ke upar koi `FETCH` nahi hai. Inhi steps wale `aggregate` ka jawab bhi aise hi milta hai.
 
 ## Kab nahi
 

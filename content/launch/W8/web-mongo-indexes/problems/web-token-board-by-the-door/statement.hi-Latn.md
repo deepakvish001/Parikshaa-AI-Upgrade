@@ -22,5 +22,4 @@ Repair shop ke darwaze ke paas ek screen lagi hai: kaun sa token ready hai, aur 
 
 - Kinhi do ready jobs ka token ek jaisa nahi hota, aur har ek ki shelf hoti hai.
 - `POST /jobs/K-0861/shelf` `{"shelf": "D-9"}` ke saath job ko ready banata hai, `POST /jobs/K-0861/given` use hata deta hai. Agle `GET /board` me ye dikhna chahiye.
-- `find` se poocho, `aggregate` se nahi: aggregation ke liye hamara practice database ye bachat nahi dikhata.
 - `prepare()` har start par chalta hai. Baaki files taiyaar hain.

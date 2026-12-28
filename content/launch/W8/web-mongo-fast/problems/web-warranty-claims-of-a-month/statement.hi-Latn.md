@@ -26,5 +26,5 @@ W-2509,2026-02-02,"Iyer, Meenakshi",Folder display 5,450
 | | Matlab | Zyada se zyada |
 |---|---|---|
 | `trips` | database ko bheji gayi commands | 20 |
-| `looked` | mahine ke claims dhoondhne me kitne claims dekhe | lines + 10 |
+| `looked` | kitne claims dekhe, aur unke liye `$lookup` ne kitne parts padhe | 2 × lines + 10 |
 | `held` | database se liye par abhi likhe nahi gaye claims, sabse bure pal me | 100 |

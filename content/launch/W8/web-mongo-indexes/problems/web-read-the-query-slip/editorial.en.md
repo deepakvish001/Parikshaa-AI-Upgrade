@@ -26,7 +26,7 @@ LIMIT        stops after 20
 | `IXSCAN` | a piece of an index was walked |
 | `FETCH` | the document was fetched for a key |
 | `SORT` | the result was collected and sorted in memory, as no index gave that order |
-| `EXPRESS_IXSCAN` | a short way for one simple equality, from MongoDB 8.0; before that `IDHACK`, for `_id` alone |
+| `EXPRESS_IXSCAN` | a short way for one simple equality, from MongoDB 8.0. `IDHACK` is the older one, for `_id` alone, and is still seen at times |
 
 ## When is a plan bad?
 

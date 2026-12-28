@@ -20,7 +20,7 @@ export const lineWritten = () => written++;
 // Later it asks MongoDB how those commands are answered, by a door of its own.
 const asker = new MongoClient(process.env.MONGO_URL).db();
 
-/** What the commands since startMeter cost: trips, the claims that were looked at to find those of the month, and the most that were held at once. */
+/** What the commands since startMeter cost: trips, the claims looked at with the parts joined to them, and the most that were held at once. */
 export async function readMeter() {
   const trips = sent.length;
   let looked = 0;
