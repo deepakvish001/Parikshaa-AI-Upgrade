@@ -23,4 +23,4 @@ Requests at the same moment count as one after the other, in any order. Each fin
 - They remove each other: `204`, `401`.
 - Both leave: `204`, `409`.
 
-Errors are `{"error": "…"}`. In `login.js`, `whoIs(req)` promises the sender as they are now, or `null`. Each function of `people.js` takes 30 ms. Packages: `express`, `cookie-parser`. The server listens on `process.env.PORT`.
+Errors are `{"error": "…"}`. In `login.js`, `whoIs(req)` promises the sender as they are now, or `null`. Each function of `people.js` takes 15 ms. Packages: `express`, `cookie-parser`. The server listens on `process.env.PORT`.

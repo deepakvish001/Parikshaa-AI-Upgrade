@@ -13,20 +13,20 @@ const save = () => writeFileSync(FILE, JSON.stringify(rows, null, 2));
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function insert(row) {
-  await pause(40);
+  await pause(20);
   rows.push(structuredClone(row));
   save();
 }
 
 /** A copy of the first row that fits, or null. */
 export async function find(filter) {
-  await pause(30);
+  await pause(15);
   return structuredClone(rows.find(fits(filter)) ?? null);
 }
 
 /** Writes these fields into every row that fits. Gives back how many there were. */
 export async function change(filter, fields) {
-  await pause(30);
+  await pause(15);
   const found = rows.filter(fits(filter));
   for (const row of found) Object.assign(row, structuredClone(fields));
   save();
@@ -35,7 +35,7 @@ export async function change(filter, fields) {
 
 /** Removes every row that fits. Gives back how many there were. */
 export async function remove(filter) {
-  await pause(20);
+  await pause(10);
   const before = rows.length;
   rows = rows.filter((row) => !fits(filter)(row));
   save();

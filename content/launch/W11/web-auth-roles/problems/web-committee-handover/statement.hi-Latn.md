@@ -23,4 +23,4 @@ Ek hi pal me aayi requests ek ke baad ek gini jaati hain, order koi bhi ho. Har 
 - Dono ek doosre ko nikaalte hain: `204`, `401`.
 - Dono jaate hain: `204`, `409`.
 
-Errors `{"error": "…"}` hain. `login.js` me `whoIs(req)` ek promise deta hai: bhejne wala jaisa abhi hai, ya `null`. `people.js` ka har function 30 ms leta hai. Packages: `express`, `cookie-parser`. Server `process.env.PORT` par sunta hai.
+Errors `{"error": "…"}` hain. `login.js` me `whoIs(req)` ek promise deta hai: bhejne wala jaisa abhi hai, ya `null`. `people.js` ka har function 15 ms leta hai. Packages: `express`, `cookie-parser`. Server `process.env.PORT` par sunta hai.
