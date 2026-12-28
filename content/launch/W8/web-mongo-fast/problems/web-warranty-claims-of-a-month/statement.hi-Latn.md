@@ -12,6 +12,7 @@ W-2509,2026-02-02,"Iyer, Meenakshi",Folder display 5,450
 - Har line ke liye `await out.write(claim)` bulao, `{_id, closedOn, customer, part, amount}` ke saath. `part` me `parts` wala **naam** hota hai, ya `null` agar wo part ab nahi rakha jaata. Line ka baaki kaam, aur file ki pehli line, tumhare liye ho chuki hai.
 - `month` koi mahina na ho, jaise `2026-13`, `2026-2` ya `feb`, to kuch mat likho aur `false` lautao: server `400` deta hai.
 - Jis mahine me claims nahi, uski file me sirf pehli line hoti hai.
+- **Jodne se pehle chhaanto**: pehle mahine ke claims chuno, uske baad hi unke parts ke naam lao.
 
 ```json
 {"_id": "W-2509", "brand": "Vivo", "closedOn": "2026-02-02T04:30:00Z", "customer": "Iyer, Meenakshi", "part": "P-14", "amount": 450}

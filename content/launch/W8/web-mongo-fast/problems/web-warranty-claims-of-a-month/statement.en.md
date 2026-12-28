@@ -12,6 +12,7 @@ W-2509,2026-02-02,"Iyer, Meenakshi",Folder display 5,450
 - For each line call `await out.write(claim)` with `{_id, closedOn, customer, part, amount}`, where `part` is the **name** from `parts`, or `null` if that part is no longer kept. The rest of the line, and the first line of the file, are done for you.
 - If `month` is not a month, such as `2026-13`, `2026-2` or `feb`, write nothing and return `false`: the server answers `400`.
 - A month without claims gives the first line alone.
+- **Filter before you join**: choose the claims of the month first, and only then fetch the names of their parts.
 
 ```json
 {"_id": "W-2509", "brand": "Vivo", "closedOn": "2026-02-02T04:30:00Z", "customer": "Iyer, Meenakshi", "part": "P-14", "amount": 450}
