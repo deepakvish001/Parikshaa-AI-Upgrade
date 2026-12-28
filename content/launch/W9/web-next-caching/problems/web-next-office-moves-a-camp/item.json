@@ -1,0 +1,616 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-office-moves-a-camp",
+  "version": 1,
+  "title": "The office moves a camp",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "caching",
+      "http"
+    ],
+    "patterns": [
+      "cache-tag",
+      "revalidate-tag",
+      "stale-while-revalidate"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Caching and revalidation",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "lib/camps.ts",
+    "cache_components": true,
+    "allow_new": false,
+    "files": [
+      {
+        "path": "lib/camps.ts",
+        "content": {
+          "$file": "start/lib/camps.ts"
+        }
+      },
+      {
+        "path": "app/api/changed/route.ts",
+        "content": {
+          "$file": "start/app/api/changed/route.ts"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/camps/[slug]/page.tsx",
+        "content": {
+          "$file": "start/app/camps/[slug]/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/office.ts",
+        "content": {
+          "$file": "start/lib/office.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/office/[slug]/route.ts",
+        "content": {
+          "$file": "start/app/api/office/[slug]/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/api/reads/route.ts",
+        "content": {
+          "$file": "start/app/api/reads/route.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "lib/camps.ts",
+      "content": {
+        "$file": "reference/lib/camps.ts"
+      }
+    },
+    {
+      "path": "app/api/changed/route.ts",
+      "content": {
+        "$file": "reference/app/api/changed/route.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-tag-for-all",
+      "why": "Every camp carries the same tag, so one change has all of them fetched again.",
+      "files": [
+        {
+          "path": "lib/camps.ts",
+          "content": {
+            "$file": "wrong/one-tag-for-all/lib/camps.ts"
+          }
+        },
+        {
+          "path": "app/api/changed/route.ts",
+          "content": {
+            "$file": "wrong/one-tag-for-all/app/api/changed/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-forgotten",
+      "why": "Only the camp's own page is made new. The list on the home page shows the old day until next year.",
+      "files": [
+        {
+          "path": "app/api/changed/route.ts",
+          "content": {
+            "$file": "wrong/list-forgotten/app/api/changed/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "urgent-like-the-rest",
+      "why": "Marks an urgent change like any other, so the next visitor is still sent to the wrong day.",
+      "files": [
+        {
+          "path": "app/api/changed/route.ts",
+          "content": {
+            "$file": "wrong/urgent-like-the-rest/app/api/changed/route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-at-once",
+      "why": "Throws the kept answer away each time. After a small change the next visitor waits for the office.",
+      "files": [
+        {
+          "path": "app/api/changed/route.ts",
+          "content": {
+            "$file": "wrong/always-at-once/app/api/changed/route.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "kept",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Visits do not go to the office",
+        "hg": "Visits office tak nahi jaati"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "expect": "body",
+          "has": "10 January"
+        },
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "s-maxage=2592000",
+          "say": {
+            "en": "The list may be kept for 30 days: the answer of / should say s-maxage=2592000.",
+            "hg": "List 30 din rakhi ja sakti hai: / ke jawab me s-maxage=2592000 hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "nashik": 1,
+            "list": 0
+          },
+          "say": {
+            "en": "The office was asked a different number of times than expected: nashik 1, list 0.",
+            "hg": "Office se jitni baar poochha jaana tha utni baar nahi poochha gaya: nashik 1, list 0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "changed",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "After the call, the camp and the list have the new day",
+        "hg": "Call ke baad camp aur list me naya din hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/office/nashik",
+          "json": {
+            "day": "24 January"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/changed",
+          "json": {
+            "slug": "nashik"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.slug",
+          "is": "nashik"
+        },
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "expect": "body",
+          "has": "24 January"
+        },
+        {
+          "expect": "body",
+          "lacks": "10 January"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Nashik, 24 January"
+        },
+        {
+          "expect": "body",
+          "has": "Alibag, 17 January"
+        }
+      ]
+    },
+    {
+      "id": "urgent",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "After an urgent call the very next visitor sees the new day",
+        "hg": "Urgent call ke baad agla hi visitor naya din dekhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/camps/alibag"
+        },
+        {
+          "expect": "body",
+          "has": "17 January"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/office/alibag",
+          "json": {
+            "day": "31 January"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/changed",
+          "json": {
+            "slug": "alibag",
+            "urgent": true
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.urgent",
+          "is": true
+        },
+        {
+          "do": "request",
+          "path": "/camps/alibag"
+        },
+        {
+          "expect": "body",
+          "has": "31 January"
+        },
+        {
+          "expect": "body",
+          "lacks": "17 January"
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Alibag, 31 January"
+        }
+      ]
+    },
+    {
+      "id": "others",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "A change of one camp leaves the kept answer of the other",
+        "hg": "Ek camp badalne se doosre ka rakha hua jawab wahin rehta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "do": "request",
+          "path": "/camps/alibag"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/office/nashik",
+          "json": {
+            "day": "7 February"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/changed",
+          "json": {
+            "slug": "nashik"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "expect": "body",
+          "has": "7 February"
+        },
+        {
+          "do": "request",
+          "path": "/camps/alibag"
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "request",
+          "path": "/camps/alibag"
+        },
+        {
+          "expect": "body",
+          "has": "17 January"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "nashik": 2,
+            "alibag": 1
+          },
+          "say": {
+            "en": "The office was asked a different number of times than expected: nashik 2, alibag 1.",
+            "hg": "Office se jitni baar poochha jaana tha utni baar nahi poochha gaya: nashik 2, alibag 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "After a small change nobody waits: the kept page is given once more",
+        "hg": "Chhote badlav ke baad koi nahi rukta: rakha hua page ek baar aur milta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/api/office/nashik",
+          "json": {
+            "day": "14 February"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/changed",
+          "json": {
+            "slug": "nashik"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Nashik, 10 January",
+          "say": {
+            "en": "After a change that is not urgent, the first visitor should get the kept list at once, and not wait for the office.",
+            "hg": "Jo badlav urgent nahi, uske baad pehle visitor ko rakhi hui list turant milni chahiye, office ka intezaar nahi."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 250
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "body",
+          "has": "Nashik, 14 February"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "list": 1
+          },
+          "say": {
+            "en": "The office was asked a different number of times than expected: list 1.",
+            "hg": "Office se jitni baar poochha jaana tha utni baar nahi poochha gaya: list 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "silent",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "A call without a change, and a camp that is not there",
+        "hg": "Bina badlav ki call, aur camp jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/changed",
+          "json": {
+            "slug": "nashik",
+            "urgent": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/camps/nashik"
+        },
+        {
+          "expect": "body",
+          "has": "10 January"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "nashik": 2
+          },
+          "say": {
+            "en": "The office was asked a different number of times than expected: nashik 2.",
+            "hg": "Office se jitni baar poochha jaana tha utni baar nahi poochha gaya: nashik 2."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/camps/alibag"
+        },
+        {
+          "expect": "body",
+          "has": "17 January"
+        },
+        {
+          "do": "request",
+          "path": "/api/reads"
+        },
+        {
+          "expect": "json",
+          "has": {
+            "alibag": 1
+          },
+          "say": {
+            "en": "The office was asked a different number of times than expected: alibag 1.",
+            "hg": "Office se jitni baar poochha jaana tha utni baar nahi poochha gaya: alibag 1."
+          }
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "The answers may live long, if somebody can end their life early. For that a kept answer can carry a label. Whoever knows the label can later say: this one is out of date.",
+    "One label for the list, one for each camp, made from its slug. A change of Nashik concerns two of them.",
+    "The function that marks a label as old takes a second argument: for how long the old answer may still be shown. For urgent changes that is no time at all."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Office camp ka din badal deta hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jawab lambi umar ke ho sakte hain, agar koi unhe pehle khatam kar sake. Iske liye rakhe hue jawab par label lag sakta hai. Jise label pata ho wo baad me keh sakta hai: ye purana ho gaya.",
+        "Ek label list ka, aur har camp ka ek, uske slug se bana. Nashik ke badlav se do labels ka lena-dena hai.",
+        "Label ko purana batane wala function ek doosra argument leta hai: purana jawab abhi kitni der aur dikh sakta hai. Urgent badlav ke liye bilkul nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

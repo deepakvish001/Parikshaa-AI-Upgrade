@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { order } from "@/app/actions";
 
 function Send({ kind, children }: { kind: string; children: string }) {
+  const { pending } = useFormStatus();
   const [pressed, setPressed] = useState(false);
-  const press = () => {
-    setPressed(true);
-    setTimeout(() => setPressed(false), 1500);
-  };
+  useEffect(() => {
+    if (!pending) setPressed(false);
+  }, [pending]);
   return (
-    <button name="kind" value={kind} onClick={press} aria-disabled={pressed}>
+    <button name="kind" value={kind} disabled={pending} onClick={() => setPressed(true)}>
       {pressed ? "Sending…" : children}
     </button>
   );

@@ -1,0 +1,504 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-camp-duty-board",
+  "version": 1,
+  "title": "The duty board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react",
+      "forms"
+    ],
+    "patterns": [
+      "use-optimistic",
+      "action-from-a-button"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Forms and server actions",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/duty-board.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "components/duty-board.tsx",
+        "content": {
+          "$file": "start/components/duty-board.tsx"
+        }
+      },
+      {
+        "path": "app/actions.ts",
+        "content": {
+          "$file": "start/app/actions.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/duties.ts",
+        "content": {
+          "$file": "start/lib/duties.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "components/duty-board.tsx",
+      "content": {
+        "$file": "reference/components/duty-board.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "waits-for-the-answer",
+      "why": "Says that it is saving, but the number and the button change only when the server has answered.",
+      "files": [
+        {
+          "path": "components/duty-board.tsx",
+          "content": {
+            "$file": "wrong/waits-for-the-answer/components/duty-board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-taken-back",
+      "why": "Keeps a copy in useState and changes it at once. Nobody takes the change back when the server says no.",
+      "files": [
+        {
+          "path": "components/duty-board.tsx",
+          "content": {
+            "$file": "wrong/never-taken-back/components/duty-board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-taken-back",
+      "why": "Takes the whole board back to how it was before the click, and with it the second duty that was joined meanwhile.",
+      "files": [
+        {
+          "path": "components/duty-board.tsx",
+          "content": {
+            "$file": "wrong/all-taken-back/components/duty-board.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-click-leaves",
+      "why": "The button is not disabled while the change is under way. It already says Leave, so the second click of a hasty thumb takes the duty back.",
+      "files": [
+        {
+          "path": "components/duty-board.tsx",
+          "content": {
+            "$file": "wrong/second-click-leaves/components/duty-board.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "at-once",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Joining shows at once, and stays",
+        "hg": "Join turant dikhta hai, aur bana rehta hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 2 of 4"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Join Water table"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 3 of 4, with you (saving…)"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 3 of 4, with you"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Leave Water table"
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 3 of 4, with you"
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "When somebody was faster, it is taken back and said",
+        "hg": "Koi pehle aa gaya to wapas liya jaata hai aur bataya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Join Registration desk"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 1
+          },
+          "is": "Registration desk: 3 of 3, with you (saving…)"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Registration desk: somebody was faster."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 1
+          },
+          "lacks": "with you"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 1
+          },
+          "lacks": "saving"
+        }
+      ]
+    },
+    {
+      "id": "leave",
+      "hidden": false,
+      "fresh": true,
+      "title": {
+        "en": "Leaving shows at once too",
+        "hg": "Leave bhi turant dikhta hai"
+      },
+      "steps": [
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Full Ambulance"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Leave Parking"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 2
+          },
+          "is": "Parking: 0 of 2 (saving…)"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 2
+          },
+          "is": "Parking: 0 of 2"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Join Parking"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "truth",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "After a refusal the row shows what the server has now",
+        "hg": "Mana hone ke baad row wahi dikhati hai jo server ke paas ab hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Join Registration desk"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "is": "Registration desk: somebody was faster."
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 1
+          },
+          "is": "Registration desk: 3 of 3"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Full Registration desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Leave Parking"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "text": "somebody was faster"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 2
+          },
+          "is": "Parking: 0 of 2"
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Two duties at once: a refusal of one leaves the other alone",
+        "hg": "Ek saath do duties: ek ki na doosri ko nahi chhedti"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Join Registration desk"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Join Water table"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 3 of 4, with you (saving…)"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 3 of 4, with you"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 1
+          },
+          "is": "Registration desk: 3 of 3"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 2
+          },
+          "is": "Parking: 1 of 2, with you"
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 3 of 4, with you"
+        }
+      ]
+    },
+    {
+      "id": "twice",
+      "hidden": true,
+      "fresh": true,
+      "title": {
+        "en": "Two quick clicks join once and do not leave again",
+        "hg": "Do jaldi clicks ek baar join karte hain, wapas leave nahi"
+      },
+      "steps": [
+        {
+          "do": "dblclick",
+          "on": {
+            "role": "button",
+            "name": "Join Water table"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 3 of 4, with you"
+        },
+        {
+          "do": "wait",
+          "ms": 700
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "main li p",
+            "nth": 0
+          },
+          "is": "Water table: 3 of 4, with you"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "Think of two lists: the one the server gave, and the one shown while an answer is on its way. The second is never stored, only worked out.",
+    "React has a hook for a value that holds only while an action runs. Give it the server's list and a function that says how one change alters it.",
+    "An action called from a button, not from a form, needs a transition around it. Show the change inside that transition, before the await, and set the message after it."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Duty board",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do lists socho: ek jo server ne di, aur ek jo jawab aane tak dikhti hai. Doosri kabhi rakhi nahi jaati, sirf nikaali jaati hai.",
+        "React me ek hook hai aisi value ke liye jo sirf action chalne tak rehti hai. Use server ki list do, aur ek function jo batata hai ki ek badlav use kaise badalta hai.",
+        "Form se nahi, button se call hone wale action ke aas-paas transition chahiye. Badlav usi transition ke andar, await se pehle dikhao, aur message uske baad set karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
