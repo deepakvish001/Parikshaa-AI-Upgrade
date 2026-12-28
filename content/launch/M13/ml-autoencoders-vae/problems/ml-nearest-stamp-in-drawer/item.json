@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-nearest-stamp-in-drawer",
+  "version": 1,
+  "title": "The nearest stamp in the drawer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autoencoders",
+      "vector-quantisation",
+      "gradients"
+    ],
+    "patterns": [
+      "pairwise-distances",
+      "straight-through-gradient",
+      "scatter-add"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic vector quantisation layer with its codebook and commitment losses.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Autoencoders and VAE",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `m`, `k` and `gamma`. Then come `n` rows of `Z`, `m` rows of `E` and `n` rows of `G`.",
+  "output_format": "For every case: one line with the `n` stamp numbers; one line with the drawer loss, the loyalty loss and the busy count; `n` lines with the gradient for `Z`; `m` lines with the gradient for `E`. Real numbers have 8 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ k ≤ 16`\n- `the sum of n * k over all cases ≤ 20000`\n- `the sum of m * k over all cases ≤ 4000`\n- `-20 ≤ every number of Z and E ≤ 20, multiples of 0.125`\n- `-10 ≤ every number of G ≤ 10, 0 ≤ gamma ≤ 4`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "gamma",
+      "type": "float",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "Z",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "E",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "G",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one code and at least one stamp.",
+    "ties": "The lowest stamp number at the smallest distance.",
+    "case": "A stamp that no code chose has a gradient of zeros.",
+    "floating": "Real numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-code-overwrites.py"
+      },
+      "expect": "WA",
+      "why": "Writes to a repeated index with a plain `+=`, so a stamp chosen by many codes keeps the gradient of only one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-the-decoder.py"
+      },
+      "expect": "WA",
+      "why": "Does not hand the decoder's gradient to the codes, so the encoder never learns from the picture."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-per-stamp.py"
+      },
+      "expect": "WA",
+      "why": "Divides each stamp's gradient by the number of its own codes and not by the size of the batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-stamp-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the highest stamp number among equally near stamps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 0.50\n1.000\n3.000\n0.000\n2.000\n9.000\n0.100\n-0.200\n",
+          "expected": "0 1\n1.00000000 0.50000000 2.00000000\n0.60000000\n0.30000000\n-1.00000000\n-1.00000000\n0.00000000\n",
+          "explanation": "Code 1 is as near to stamp 0 as to stamp 1, so stamp 0 wins. Code 3 takes stamp 1. Both squared distances are 1. The first code's gradient is 0.1 + 0.5 x 2 x 1 / 2 = 0.6. Two stamps are used equally, so the busy count is 2."
+        },
+        {
+          "input": "1\n4 2 2 0.25\n1.000 1.000\n1.500 0.500\n0.500 2.000\n-3.000 0.000\n1.000 0.500\n-2.000 0.000\n0.000 0.000\n0.500 0.500\n-1.000 0.000\n0.000 1.000\n",
+          "expected": "0 0 0 1\n1.00000000 0.25000000 1.75476535\n0.00000000 0.06250000\n0.56250000 0.50000000\n-1.06250000 0.18750000\n-0.12500000 1.00000000\n0.00000000 -1.00000000\n0.50000000 0.00000000\n",
+          "explanation": "Three codes choose stamp 0, and it adds up all three gradients. The shares are 0.75 and 0.25, so the busy count is about 1.75, less than 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1.00\n2.000\n-1.000\n0.500\n",
+          "note": "one code, one stamp, one number"
+        },
+        {
+          "input": "1\n1 2 2 0.25\n1.125 -0.500\n4.000 4.000\n1.125 -0.500\n0.300 -0.700\n",
+          "note": "the code is the stamp: only the decoder's gradient is left"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 4.00\n20.000 20.000 20.000\n-20.000 -20.000 -20.000\n-20.000 -20.000 20.000\n20.000 -20.000 -20.000\n10.000 -10.000 0.000\n0.000 10.000 -10.000\n",
+          "note": "far corners of the range"
+        },
+        {
+          "input": "1\n3 2 2 0.00\n0.125 0.250\n3.000 3.000\n-1.000 0.500\n0.000 0.000\n2.000 2.500\n1.000 2.000\n3.000 4.000\n5.000 6.000\n",
+          "note": "gamma 0: codes feel only the decoder"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 2 0.25\n1.000 2.000\n-1.000 0.000\n0.500 0.500\n1.000 1.000\n1.000 1.000\n1.000 1.000\n1.000 1.000\n0.100 0.200\n0.300 0.400\n0.500 0.600\n",
+          "note": "all stamps are the same: stamp 0 takes everything"
+        },
+        {
+          "input": "1\n4 3 2 1.00\n1.000 1.000\n1.000 1.000\n1.000 1.000\n1.000 1.000\n5.000 5.000\n1.500 1.250\n-4.000 0.000\n0.000 0.000\n0.000 0.000\n0.000 0.000\n0.000 0.000\n",
+          "note": "all codes are the same and fall on one stamp in the middle of the drawer"
+        },
+        {
+          "input": "1\n3 4 1 0.50\n0.000\n1.000\n-1.000\n2.000\n1.000\n-1.000\n-2.000\n0.100\n0.200\n0.300\n",
+          "note": "ties between stamps on both sides"
+        },
+        {
+          "input": "1\n3 3 2 0.25\n0.000 0.125\n4.000 4.250\n-4.000 4.000\n-4.000 4.500\n0.000 0.000\n4.000 4.000\n1.000 0.000\n0.000 1.000\n1.000 1.000\n",
+          "note": "every stamp used once: the busy count is the number of stamps"
+        },
+        {
+          "input": "1\n2 6 3 2.00\n1.000 0.000 0.000\n0.000 0.000 1.000\n3.000 3.000 3.000\n0.000 1.000 0.000\n0.000 0.000 2.000\n1.500 0.000 0.000\n-1.000 -1.000 -1.000\n0.000 0.000 5.000\n0.250 -0.250 0.500\n-0.500 0.750 0.000\n",
+          "note": "more stamps than codes, most stay unused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          4,
+          3,
+          "plain"
+        ],
+        [
+          12,
+          30,
+          6,
+          5,
+          2,
+          "tie"
+        ],
+        [
+          13,
+          20,
+          8,
+          5,
+          3,
+          "copies"
+        ],
+        [
+          14,
+          20,
+          8,
+          4,
+          3,
+          "one"
+        ],
+        [
+          15,
+          30,
+          1,
+          6,
+          4,
+          "plain"
+        ],
+        [
+          16,
+          40,
+          9,
+          6,
+          1,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          1000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1250,
+          250,
+          16,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          12,
+          4,
+          "tie"
+        ],
+        [
+          32,
+          40,
+          40,
+          12,
+          4,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Get the stamp numbers first. After that, every other answer needs only the differences between each code and its own stamp.",
+    "Up to 5000000 pairs of code and stamp are too many for a loop. Open the square $\\|z - e\\|^2$ into three parts; one of them is a matrix product.",
+    "Several codes may choose the same stamp, and the stamp must collect the gradient of all of them. Writing to a repeated index keeps only the last one: you need an operation that adds."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m k)",
+      "space": "O((n + m) k)",
+      "summary": "Compare each code with every stamp in a loop, keep the first smallest distance and add its share to every answer at once."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m k)",
+      "space": "O(n m)",
+      "summary": "Get all squared distances from one matrix product, take the first smallest in each row, and collect the stamps' gradients with an adding scatter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight codes as dots and a few stamps as squares on a plane. One after another each code finds its nearest stamp, a bar chart counts the choices, and at the end the stamps move towards their codes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"many","kind":"choice","label":{"en":"Stamps in the drawer","hi-Latn":"Daraaz mein mohar"},"values":["2","3","4"],"start":2}],"marks":[{"type":"arrows","pairs":[[0.6,3.2,2,2.4]],"tone":"good"},{"type":"dots","points":[[0.6,3.2]],"tone":"good","big":true},{"type":"dots","points":[[0.6,3.2],[1.1,2.5],[1.6,3.4],[3.3,0.7],[3.9,1.3],[2.7,1.2],[4.4,3.3],[1.4,1.1]],"tone":"second"},{"type":"dots","points":[[2,2.4],[2.6,1.9]],"tone":"main","shape":"square","big":true,"labels":["0","1"]},{"type":"arrows","pairs":[[1.1,2.5,2,2.4]],"tone":"good"},{"type":"dots","points":[[1.1,2.5]],"tone":"good","big":true},{"type":"segments","pairs":[[0.6,3.2,2,2.4]],"tone":"mute"},{"type":"arrows","pairs":[[1.6,3.4,2,2.4]],"tone":"good"},{"type":"dots","points":[[1.6,3.4]],"tone":"good","big":true},{"type":"segments","pairs":[[0.6,3.2,2,2.4],[1.1,2.5,2,2.4]],"tone":"mute"},{"type":"arrows","pairs":[[3.3,0.7,2.6,1.9]],"tone":"good"},{"type":"dots","points":[[3.3,0.7]],"tone":"good","big":true},{"type":"segments","pairs":[[0.6,3.2,2,2.4],[1.1,2.5,2,2.4],[1.6,3.4,2,2.4]],"tone":"mute"},{"type":"arrows","pairs":[[3.9,1.3,2.6,1.9]],"tone":"good"},{"type":"dots","points":[[3.9,1.3]],"tone":"good","big":true},{"type":"segments","pairs":[[0.6,3.2,2,2.4],[1.1,2.5,2,2.4],[1.6,3.4,2,2.4],[3.3,0.7,2.6,1.9]],"tone":"mute"},{"type":"arrows","pairs":[[2.7,1.2,2.6,1.9]],"tone":"good"},{"type":"dots","points":[[2.7,1.2]],"tone":"good","big":true},{"type":"segments","pairs":[[0.6,3.2,2,2.4],[1.1,2.5,2,2.4],[1.6,3.4,2,2.4],[3.3,0.7,2.6,1.9],[3.9,1.3,2.6,1.9]],"tone":"mute"},{"type":"arrows","pairs":[[4.4,3.3,2.6,1.9]],"tone":"good"},{"type":"dots","points":[[4.4,3.3]],"tone":"good","big":true},{"type":"segments","pairs":[[0.6,3.2,2,2.4],[1.1,2.5,2,2.4],[1.6,3.4,2,2.4],[3.3,0.7,2.6,1.9],[3.9,1.3,2.6,1.9],[2.7,1.2,2.6,1.9]],"tone":"mute"},{"type":"arrows","pairs":[[1.4,1.1,2,2.4]],"tone":"good"},{"type":"dots","points":[[1.4,1.1]],"tone":"good","big":true},{"type":"segments","pairs":[[0.6,3.2,2,2.4],[1.1,2.5,2,2.4],[1.6,3.4,2,2.4],[3.3,0.7,2.6,1.9],[3.9,1.3,2.6,1.9],[2.7,1.2,2.6,1.9],[4.4,3.3,2.6,1.9]],"tone":"mute"},{"type":"arrows","pairs":[[2,2.4,1.423,2.505],[2.6,1.9,3.283,1.708]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.423,2.505],[1.1,2.5,1.423,2.505],[1.6,3.4,1.423,2.505],[3.3,0.7,3.283,1.708],[3.9,1.3,3.283,1.708],[2.7,1.2,3.283,1.708],[4.4,3.3,3.283,1.708],[1.4,1.1,1.423,2.505]],"tone":"mute"},{"type":"dots","points":[[1.423,2.505],[3.283,1.708]],"tone":"main","shape":"square","big":true,"labels":["0","1"]},{"type":"arrows","pairs":[[2,2.4,1.249,2.537],[2.6,1.9,3.487,1.65]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.249,2.537],[1.1,2.5,1.249,2.537],[1.6,3.4,1.249,2.537],[3.3,0.7,3.487,1.65],[3.9,1.3,3.487,1.65],[2.7,1.2,3.487,1.65],[4.4,3.3,3.487,1.65],[1.4,1.1,1.249,2.537]],"tone":"mute"},{"type":"dots","points":[[1.249,2.537],[3.487,1.65]],"tone":"main","shape":"square","big":true,"labels":["0","1"]},{"type":"arrows","pairs":[[2,2.4,1.197,2.546],[2.6,1.9,3.549,1.632]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.197,2.546],[1.1,2.5,1.197,2.546],[1.6,3.4,1.197,2.546],[3.3,0.7,3.549,1.632],[3.9,1.3,3.549,1.632],[2.7,1.2,3.549,1.632],[4.4,3.3,3.549,1.632],[1.4,1.1,1.197,2.546]],"tone":"mute"},{"type":"dots","points":[[1.197,2.546],[3.549,1.632]],"tone":"main","shape":"square","big":true,"labels":["0","1"]},{"type":"dots","points":[[2,2.4],[2.6,1.9],[4.7,2.5]],"tone":"main","shape":"square","big":true,"labels":["0","1","2"]},{"type":"arrows","pairs":[[4.4,3.3,4.7,2.5]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,2,2.4],[1.1,2.5,2,2.4],[1.6,3.4,2,2.4],[3.3,0.7,2.6,1.9],[3.9,1.3,2.6,1.9],[2.7,1.2,2.6,1.9],[4.4,3.3,4.7,2.5]],"tone":"mute"},{"type":"arrows","pairs":[[2,2.4,1.423,2.505],[2.6,1.9,2.968,1.462],[4.7,2.5,4.647,2.64]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.423,2.505],[1.1,2.5,1.423,2.505],[1.6,3.4,1.423,2.505],[3.3,0.7,2.968,1.462],[3.9,1.3,2.968,1.462],[2.7,1.2,2.968,1.462],[4.4,3.3,4.647,2.64],[1.4,1.1,1.423,2.505]],"tone":"mute"},{"type":"dots","points":[[1.423,2.505],[2.968,1.462],[4.647,2.64]],"tone":"main","shape":"square","big":true,"labels":["0","1","2"]},{"type":"arrows","pairs":[[2,2.4,1.249,2.537],[2.6,1.9,3.142,1.255],[4.7,2.5,4.604,2.756]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.249,2.537],[1.1,2.5,1.249,2.537],[1.6,3.4,1.249,2.537],[3.3,0.7,3.142,1.255],[3.9,1.3,3.142,1.255],[2.7,1.2,3.142,1.255],[4.4,3.3,4.604,2.756],[1.4,1.1,1.249,2.537]],"tone":"mute"},{"type":"dots","points":[[1.249,2.537],[3.142,1.255],[4.604,2.756]],"tone":"main","shape":"square","big":true,"labels":["0","1","2"]},{"type":"arrows","pairs":[[2,2.4,1.197,2.546],[2.6,1.9,3.225,1.156],[4.7,2.5,4.568,2.851]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.197,2.546],[1.1,2.5,1.197,2.546],[1.6,3.4,1.197,2.546],[3.3,0.7,3.225,1.156],[3.9,1.3,3.225,1.156],[2.7,1.2,3.225,1.156],[4.4,3.3,4.568,2.851],[1.4,1.1,1.197,2.546]],"tone":"mute"},{"type":"dots","points":[[1.197,2.546],[3.225,1.156],[4.568,2.851]],"tone":"main","shape":"square","big":true,"labels":["0","1","2"]},{"type":"dots","points":[[2,2.4],[2.6,1.9],[4.7,2.5],[0.3,0.3]],"tone":"main","shape":"square","big":true,"labels":["0","1","2","3"]},{"type":"arrows","pairs":[[1.4,1.1,0.3,0.3]],"tone":"good"},{"type":"arrows","pairs":[[2,2.4,1.528,2.732],[2.6,1.9,2.968,1.462],[4.7,2.5,4.647,2.64],[0.3,0.3,0.4925,0.44]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.528,2.732],[1.1,2.5,1.528,2.732],[1.6,3.4,1.528,2.732],[3.3,0.7,2.968,1.462],[3.9,1.3,2.968,1.462],[2.7,1.2,2.968,1.462],[4.4,3.3,4.647,2.64],[1.4,1.1,0.4925,0.44]],"tone":"mute"},{"type":"dots","points":[[1.528,2.732],[2.968,1.462],[4.647,2.64],[0.4925,0.44]],"tone":"main","shape":"square","big":true,"labels":["0","1","2","3"]},{"type":"arrows","pairs":[[2,2.4,1.303,2.89],[2.6,1.9,3.142,1.255],[4.7,2.5,4.604,2.756],[0.3,0.3,0.6513,0.5555]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.303,2.89],[1.1,2.5,1.303,2.89],[1.6,3.4,1.303,2.89],[3.3,0.7,3.142,1.255],[3.9,1.3,3.142,1.255],[2.7,1.2,3.142,1.255],[4.4,3.3,4.604,2.756],[1.4,1.1,0.6513,0.5555]],"tone":"mute"},{"type":"dots","points":[[1.303,2.89],[3.142,1.255],[4.604,2.756],[0.6513,0.5555]],"tone":"main","shape":"square","big":true,"labels":["0","1","2","3"]},{"type":"arrows","pairs":[[2,2.4,1.196,2.965],[2.6,1.9,3.225,1.156],[4.7,2.5,4.568,2.851],[0.3,0.3,0.7823,0.6508]],"tone":"good"},{"type":"segments","pairs":[[0.6,3.2,1.196,2.965],[1.1,2.5,1.196,2.965],[1.6,3.4,1.196,2.965],[3.3,0.7,3.225,1.156],[3.9,1.3,3.225,1.156],[2.7,1.2,3.225,1.156],[4.4,3.3,4.568,2.851],[1.4,1.1,0.7823,0.6508]],"tone":"mute"},{"type":"dots","points":[[1.196,2.965],[3.225,1.156],[4.568,2.851],[0.7823,0.6508]],"tone":"main","shape":"square","big":true,"labels":["0","1","2","3"]}],"scenes":[{"frames":[{"caption":{"en":"Code 0: the nearest of 2 stamps is stamp 0, 1.61 away.","hi-Latn":"Code 0: 2 mohar mein sabse paas mohar 0 hai, 1.61 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[0,1,2,3],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[1,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.61","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 1: the nearest of 2 stamps is stamp 0, 0.91 away.","hi-Latn":"Code 1: 2 mohar mein sabse paas mohar 0 hai, 0.91 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[6,4,5,2,3],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[2,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"0.91","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 2: the nearest of 2 stamps is stamp 0, 1.08 away.","hi-Latn":"Code 2: 2 mohar mein sabse paas mohar 0 hai, 1.08 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[9,7,8,2,3],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[3,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.08","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 3: the nearest of 2 stamps is stamp 1, 1.39 away.","hi-Latn":"Code 3: 2 mohar mein sabse paas mohar 1 hai, 1.39 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[12,10,11,2,3],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[3,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.39","tone":"good"},{"label":"Busy count so far","value":"1.75"}]},{"caption":{"en":"Code 4: the nearest of 2 stamps is stamp 1, 1.43 away.","hi-Latn":"Code 4: 2 mohar mein sabse paas mohar 1 hai, 1.43 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[15,13,14,2,3],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[3,2],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.43","tone":"good"},{"label":"Busy count so far","value":"1.96"}]},{"caption":{"en":"Code 5: the nearest of 2 stamps is stamp 1, 0.71 away.","hi-Latn":"Code 5: 2 mohar mein sabse paas mohar 1 hai, 0.71 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[18,16,17,2,3],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[3,3],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"0.71","tone":"good"},{"label":"Busy count so far","value":"2.00"}]},{"caption":{"en":"Code 6: the nearest of 2 stamps is stamp 1, 2.28 away.","hi-Latn":"Code 6: 2 mohar mein sabse paas mohar 1 hai, 2.28 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[21,19,20,2,3],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[3,4],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"2.28","tone":"good"},{"label":"Busy count so far","value":"1.98"}]},{"caption":{"en":"Code 7: the nearest of 2 stamps is stamp 0, 1.43 away.","hi-Latn":"Code 7: 2 mohar mein sabse paas mohar 0 hai, 1.43 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[24,22,23,2,3],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[4,4],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.43","tone":"good"},{"label":"Busy count so far","value":"2.00"}]},{"caption":{"en":"Move 1: every used stamp goes towards its own codes. The drawer loss is now 1.252.","hi-Latn":"Move 1: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 1.252 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[26,25,2,27],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[4,4],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"1.252","tone":"good"},{"label":"Busy count","value":"2.00"}]},{"caption":{"en":"Move 2: every used stamp goes towards its own codes. The drawer loss is now 1.181.","hi-Latn":"Move 2: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 1.181 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[29,28,2,30],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[4,4],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"1.181","tone":"good"},{"label":"Busy count","value":"2.00"}]},{"caption":{"en":"Move 3: every used stamp goes towards its own codes. The drawer loss is now 1.175.","hi-Latn":"Move 3: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 1.175 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[32,31,2,33],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1"],"values":[4,4],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"1.175","tone":"good"},{"label":"Busy count","value":"2.00"}]}]},{"frames":[{"caption":{"en":"Code 0: the nearest of 3 stamps is stamp 0, 1.61 away.","hi-Latn":"Code 0: 3 mohar mein sabse paas mohar 0 hai, 1.61 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[0,1,2,34],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[1,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.61","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 1: the nearest of 3 stamps is stamp 0, 0.91 away.","hi-Latn":"Code 1: 3 mohar mein sabse paas mohar 0 hai, 0.91 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[6,4,5,2,34],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[2,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"0.91","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 2: the nearest of 3 stamps is stamp 0, 1.08 away.","hi-Latn":"Code 2: 3 mohar mein sabse paas mohar 0 hai, 1.08 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[9,7,8,2,34],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[3,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.08","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 3: the nearest of 3 stamps is stamp 1, 1.39 away.","hi-Latn":"Code 3: 3 mohar mein sabse paas mohar 1 hai, 1.39 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[12,10,11,2,34],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[3,1,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.39","tone":"good"},{"label":"Busy count so far","value":"1.75"}]},{"caption":{"en":"Code 4: the nearest of 3 stamps is stamp 1, 1.43 away.","hi-Latn":"Code 4: 3 mohar mein sabse paas mohar 1 hai, 1.43 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[15,13,14,2,34],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[3,2,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.43","tone":"good"},{"label":"Busy count so far","value":"1.96"}]},{"caption":{"en":"Code 5: the nearest of 3 stamps is stamp 1, 0.71 away.","hi-Latn":"Code 5: 3 mohar mein sabse paas mohar 1 hai, 0.71 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[18,16,17,2,34],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[3,3,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"0.71","tone":"good"},{"label":"Busy count so far","value":"2.00"}]},{"caption":{"en":"Code 6: the nearest of 3 stamps is stamp 2, 0.85 away.","hi-Latn":"Code 6: 3 mohar mein sabse paas mohar 2 hai, 0.85 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[21,35,20,2,34],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[3,3,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"0.85","tone":"good"},{"label":"Busy count so far","value":"2.73"}]},{"caption":{"en":"Code 7: the nearest of 3 stamps is stamp 0, 1.43 away.","hi-Latn":"Code 7: 3 mohar mein sabse paas mohar 0 hai, 1.43 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[36,22,23,2,34],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[4,3,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.43","tone":"good"},{"label":"Busy count so far","value":"2.65"}]},{"caption":{"en":"Move 1: every used stamp goes towards its own codes. The drawer loss is now 0.787.","hi-Latn":"Move 1: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 0.787 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[38,37,2,39],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[4,3,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"0.787","tone":"good"},{"label":"Busy count","value":"2.65"}]},{"caption":{"en":"Move 2: every used stamp goes towards its own codes. The drawer loss is now 0.661.","hi-Latn":"Move 2: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 0.661 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[41,40,2,42],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[4,3,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"0.661","tone":"good"},{"label":"Busy count","value":"2.65"}]},{"caption":{"en":"Move 3: every used stamp goes towards its own codes. The drawer loss is now 0.627.","hi-Latn":"Move 3: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 0.627 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[44,43,2,45],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2"],"values":[4,3,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"0.627","tone":"good"},{"label":"Busy count","value":"2.65"}]}]},{"frames":[{"caption":{"en":"Code 0: the nearest of 4 stamps is stamp 0, 1.61 away.","hi-Latn":"Code 0: 4 mohar mein sabse paas mohar 0 hai, 1.61 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[0,1,2,46],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[1,0,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.61","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 1: the nearest of 4 stamps is stamp 0, 0.91 away.","hi-Latn":"Code 1: 4 mohar mein sabse paas mohar 0 hai, 0.91 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[6,4,5,2,46],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[2,0,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"0.91","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 2: the nearest of 4 stamps is stamp 0, 1.08 away.","hi-Latn":"Code 2: 4 mohar mein sabse paas mohar 0 hai, 1.08 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[9,7,8,2,46],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,0,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.08","tone":"good"},{"label":"Busy count so far","value":"1.00"}]},{"caption":{"en":"Code 3: the nearest of 4 stamps is stamp 1, 1.39 away.","hi-Latn":"Code 3: 4 mohar mein sabse paas mohar 1 hai, 1.39 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[12,10,11,2,46],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,1,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.39","tone":"good"},{"label":"Busy count so far","value":"1.75"}]},{"caption":{"en":"Code 4: the nearest of 4 stamps is stamp 1, 1.43 away.","hi-Latn":"Code 4: 4 mohar mein sabse paas mohar 1 hai, 1.43 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[15,13,14,2,46],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,2,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.43","tone":"good"},{"label":"Busy count so far","value":"1.96"}]},{"caption":{"en":"Code 5: the nearest of 4 stamps is stamp 1, 0.71 away.","hi-Latn":"Code 5: 4 mohar mein sabse paas mohar 1 hai, 0.71 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[18,16,17,2,46],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,3,0,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"0.71","tone":"good"},{"label":"Busy count so far","value":"2.00"}]},{"caption":{"en":"Code 6: the nearest of 4 stamps is stamp 2, 0.85 away.","hi-Latn":"Code 6: 4 mohar mein sabse paas mohar 2 hai, 0.85 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[21,35,20,2,46],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,3,1,0],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"0.85","tone":"good"},{"label":"Busy count so far","value":"2.73"}]},{"caption":{"en":"Code 7: the nearest of 4 stamps is stamp 3, 1.36 away.","hi-Latn":"Code 7: 4 mohar mein sabse paas mohar 3 hai, 1.36 door."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[36,47,23,2,46],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,3,1,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Distance","value":"1.36","tone":"good"},{"label":"Busy count so far","value":"3.51"}]},{"caption":{"en":"Move 1: every used stamp goes towards its own codes. The drawer loss is now 0.656.","hi-Latn":"Move 1: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 0.656 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[49,48,2,50],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,3,1,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"0.656","tone":"good"},{"label":"Busy count","value":"3.51"}]},{"caption":{"en":"Move 2: every used stamp goes towards its own codes. The drawer loss is now 0.429.","hi-Latn":"Move 2: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 0.429 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[52,51,2,53],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,3,1,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"0.429","tone":"good"},{"label":"Busy count","value":"3.51"}]},{"caption":{"en":"Move 3: every used stamp goes towards its own codes. The drawer loss is now 0.346.","hi-Latn":"Move 3: har use hui mohar apne codes ki taraf jaati hai. Daraaz loss ab 0.346 hai."},"panels":[{"type":"plot","x":[0,5.2],"y":[0,4],"marks":[55,54,2,56],"xLabel":"number 1","yLabel":"number 2"},{"type":"bars","names":["stamp 0","stamp 1","stamp 2","stamp 3"],"values":[3,3,1,1],"range":[0,8],"title":{"en":"Codes per stamp","hi-Latn":"Har mohar ke codes"}}],"readouts":[{"label":"Drawer loss","value":"0.346","tone":"good"},{"label":"Busy count","value":"3.51"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a vector quantisation layer, who gets which gradient?",
+    "back": "The decoder's gradient passes unchanged from the chosen stamp to the code. The codebook loss moves only the stamps, added over all their codes. The commitment loss pulls only the codes to their stamps."
+  },
+  "related": [
+    "ml-walk-between-two-prints",
+    "ml-few-busy-neurons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Daraaz ki sabse paas wali mohar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `m`, `k` aur `gamma` se shuru hota hai. Phir `Z` ki `n` rows, `E` ki `m` rows aur `G` ki `n` rows aati hain.",
+      "output_format": "Har case ke liye: ek line mein `n` mohar numbers; ek line mein daraaz loss, wafadari loss aur busy count; `n` lines mein `Z` ka gradient; `m` lines mein `E` ka gradient. Real numbers 8 decimals ke saath hain; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ k ≤ 16`\n- `the sum of n * k over all cases ≤ 20000`\n- `the sum of m * k over all cases ≤ 4000`\n- `-20 ≤ every number of Z and E ≤ 20, multiples of 0.125`\n- `-10 ≤ every number of G ≤ 10, 0 ≤ gamma ≤ 4`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek code aur kam se kam ek mohar hamesha hoti hai.",
+        "ties": "Sabse kam doori wali mohar mein sabse chhota number.",
+        "case": "Jo mohar kisi code ne nahi chuni, uska gradient zeros hai.",
+        "floating": "Real numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle mohar ke numbers nikalo. Uske baad har jawab ko sirf har code aur uski apni mohar ka farq chahiye.",
+        "Code aur mohar ke 5000000 tak pairs loop ke liye bahut zyada hain. Square $\\|z - e\\|^2$ ko teen hisson mein kholo; unmein se ek matrix product hai.",
+        "Kai codes ek hi mohar chun sakte hain, aur mohar ko un sab ka gradient jodna hai. Dohraye gaye index par likhne se sirf aakhri bachta hai: aisa operation chahiye jo jodta ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har code ko loop mein har mohar se milao, pehli sabse kam doori rakho aur uska hissa har jawab mein saath saath jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari squared distances ek matrix product se nikalo, har row ka pehla sabse chhota lo, aur mohar ke gradients jodne wale scatter se ikattha karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Code 1 mohar 0 aur mohar 1 dono se barabar door hai, isliye mohar 0 jeetti hai. Code 3 mohar 1 leta hai. Dono squared distances 1 hain. Pehle code ka gradient 0.1 + 0.5 x 2 x 1 / 2 = 0.6 hai. Do mohar barabar use hui, isliye busy count 2 hai."
+            },
+            {
+              "explanation": "Teen codes mohar 0 chunte hain, aur wo teeno gradients jodti hai. Hisse 0.75 aur 0.25 hain, isliye busy count lagbhag 1.75 hai, 2 se kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek plane par aath codes dots ki tarah aur kuch mohar squares ki tarah. Ek ek karke har code apni sabse paas wali mohar dhoondhta hai, bar chart choices ginta hai, aur ant mein mohar apne codes ki taraf badhti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Vector quantisation layer mein kaunsa gradient kise milta hai?",
+        "back": "Decoder ka gradient chuni hui mohar se bina badle code ko jaata hai. Codebook loss sirf mohar ko hilata hai, unke saare codes par jodkar. Commitment loss sirf codes ko unki mohar ki taraf kheenchta hai."
+      }
+    }
+  }
+}

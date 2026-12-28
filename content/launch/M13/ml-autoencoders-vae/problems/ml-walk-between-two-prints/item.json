@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-walk-between-two-prints",
+  "version": 1,
+  "title": "The walk between two prints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "autoencoders",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "spherical-interpolation",
+      "masked-fallback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of moving between two latent codes along a line or an arc.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Autoencoders and VAE",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `k`, `d` and `m`. Then come `n` rows of `A`, `n` rows of `B`, `k` rows of `W` and one row with `c`.",
+  "output_format": "For every pair of every case, `m` lines, one for each time. A line holds the `d` pixels of the straight walk and then the `d` pixels of the arc walk, with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ k ≤ 32`\n- `1 ≤ d ≤ 40`\n- `2 ≤ m ≤ 200`\n- `the sum of n * m * d over all cases ≤ 32000`\n- `-10 ≤ every number of A, B, W, c ≤ 10, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 200
+    },
+    {
+      "name": "A",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "B",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "W",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "c",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair and at least two times.",
+    "case": "A pair with a zero code or with |cos| above 0.9995 uses the straight walk for both answers.",
+    "floating": "Pixels are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dot-without-lengths.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain dot product as the cosine, which is right only when both codes have length 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-opposite-codes.py"
+      },
+      "expect": "WA",
+      "why": "Falls back only for almost equal directions, so opposite codes are divided by a sine that is almost zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-rule-for-the-batch.py"
+      },
+      "expect": "WA",
+      "why": "Gives up the arc for all pairs as soon as one pair of the batch cannot use it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 1 3\n1.000 0.000\n0.000 1.000\n1.000\n1.000\n0.000\n",
+          "expected": "0.73105858 0.73105858\n0.73105858 0.80442968\n0.73105858 0.73105858\n",
+          "explanation": "The codes are at a right angle. Halfway, the straight code is (0.5, 0.5), so the pixel is the sigmoid of 1. The arc code is (0.7071, 0.7071), so the pixel is the sigmoid of 1.4142."
+        },
+        {
+          "input": "1\n2 2 2 3\n1.000 2.000\n3.000 0.000\n-1.000 -2.000\n0.000 1.000\n0.500 -1.000\n0.250 1.000\n0.000 0.500\n",
+          "expected": "0.73105858 0.81757448 0.73105858 0.81757448\n0.50000000 0.62245933 0.50000000 0.62245933\n0.26894142 0.37754067 0.26894142 0.37754067\n0.81757448 0.07585818 0.81757448 0.07585818\n0.70578503 0.37754067 0.77511755 0.28613839\n0.56217650 0.81757448 0.56217650 0.81757448\n",
+          "explanation": "The first pair points in opposite directions, so both walks are straight and pass through the zero code. The second pair is at a right angle and the arc is used, with lengths 3 and 1 kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2\n2.000\n0.500\n1.000\n0.000\n",
+          "note": "one pair, one code number, one pixel, only the two ends"
+        },
+        {
+          "input": "1\n3 1 2 4\n1.000\n2.000\n-3.000\n-1.000\n0.500\n-3.000\n0.700 -0.400\n0.100 0.200\n",
+          "note": "one code number: every pair is parallel or opposite"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 2 5\n10.000 10.000 10.000\n-10.000 10.000 10.000\n10.000 -10.000 10.000\n-10.000 -10.000 -10.000\n10.000 -10.000\n10.000 -10.000\n10.000 10.000\n10.000 -10.000\n",
+          "note": "largest numbers, the decoder saturates at both ends"
+        },
+        {
+          "input": "1\n4 2 1 3\n1.000 0.000\n1.000 0.000\n1.000 0.000\n1.000 0.000\n5.000 0.150\n5.000 0.170\n-5.000 0.150\n-5.000 0.170\n0.500\n2.000\n0.100\n",
+          "note": "cosines on both sides of 0.9995 and of -0.9995"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2 3\n0.000 0.000 0.000\n0.000 0.000 0.000\n1.000 2.000\n3.000 4.000\n5.000 6.000\n0.300 -0.300\n",
+          "note": "both codes are zero"
+        },
+        {
+          "input": "1\n2 2 1 4\n0.000 0.000\n2.000 1.000\n3.000 -1.000\n-1.000 2.000\n0.600\n-0.800\n0.200\n",
+          "note": "one zero code beside a pair that uses the arc"
+        },
+        {
+          "input": "1\n2 3 2 3\n0.100 0.200 0.300\n1.000 -1.000 0.500\n0.100 0.200 0.300\n1.000 -1.000 0.500\n0.500 0.100\n-0.400 0.900\n1.200 0.300\n0.000 0.100\n",
+          "note": "equal codes stay where they are"
+        },
+        {
+          "input": "1\n2 3 2 5\n0.300 -0.700 1.100\n2.000 1.000 -1.000\n-0.300 0.700 -1.100\n-4.000 -2.000 2.000\n0.500 -0.500\n0.400 0.900\n-0.200 0.600\n0.100 0.000\n",
+          "note": "exactly opposite, and opposite with another length"
+        },
+        {
+          "input": "1\n1 2 3 5\n4.000 1.000\n-3.000 2.000\n0.300 -0.200 0.500\n0.400 0.700 -0.600\n0.000 0.100 -0.100\n",
+          "note": "long codes at an obtuse angle: the plain dot product is far below -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          4,
+          3,
+          6,
+          "plain"
+        ],
+        [
+          12,
+          20,
+          5,
+          3,
+          4,
+          5,
+          "odd"
+        ],
+        [
+          13,
+          30,
+          3,
+          2,
+          3,
+          6,
+          "odd"
+        ],
+        [
+          14,
+          20,
+          4,
+          5,
+          3,
+          5,
+          "steep"
+        ],
+        [
+          15,
+          30,
+          1,
+          6,
+          4,
+          6,
+          "plain"
+        ],
+        [
+          16,
+          40,
+          5,
+          4,
+          2,
+          5,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          32,
+          4,
+          40,
+          "full"
+        ],
+        [
+          22,
+          1,
+          4,
+          32,
+          40,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          160,
+          2,
+          5,
+          40,
+          "full"
+        ],
+        [
+          32,
+          40,
+          12,
+          3,
+          4,
+          12,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The straight walk needs no angle. Build it for all pairs at once: times along one axis, code numbers along another.",
+    "The cosine of the angle is the dot product divided by both lengths. Decide for each pair, before you divide, whether its arc is usable.",
+    "Both walks have the form `p * a + q * b`. Fill `p` and `q` of shape `(n, m)` with the straight weights, then overwrite only the rows of the usable pairs. One decoder serves both walks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m k d)",
+      "space": "O(n m d)",
+      "summary": "Take one pair and one time after another, build both codes number by number and decode each pixel with its own sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m k d)",
+      "space": "O(n m d)",
+      "summary": "Give every pair and time two weights, straight by default and sine weights where the arc is usable, then mix and decode everything with matrix products."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two codes as arrows on a plane and a walk between them, straight or along an arc. At each step the decoder draws the print of the current code: on the straight walk the middle prints turn pale.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"way","kind":"choice","label":{"en":"Walk","hi-Latn":"Sair"},"values":["straight","arc"],"start":0}],"marks":[{"type":"line","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75],[0.6958,1.889],[0.3549,1.97],[0.003276,1.993],[-0.3485,1.955],[-0.6897,1.858],[-1.01,1.705],[-1.3,1.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,2,0.4]],"tone":"second"},{"type":"arrows","pairs":[[0,0,-1.3,1.5]],"tone":"third"},{"type":"dots","points":[[2,0.4]],"tone":"main"},{"type":"dots","points":[[2,0.4]],"tone":"main","big":true},{"type":"words","at":[2.1,0.05],"text":{"en":"a"},"tone":"second"},{"type":"words","at":[-1.7,1.75],"text":{"en":"b"},"tone":"third"},{"type":"dots","points":[[2,0.4],[1.725,0.4917]],"tone":"main"},{"type":"dots","points":[[1.725,0.4917]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833]],"tone":"main"},{"type":"dots","points":[[1.45,0.5833]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675]],"tone":"main"},{"type":"dots","points":[[1.175,0.675]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667]],"tone":"main"},{"type":"dots","points":[[0.9,0.7667]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583]],"tone":"main"},{"type":"dots","points":[[0.625,0.8583]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583],[0.35,0.95]],"tone":"main"},{"type":"dots","points":[[0.35,0.95]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583],[0.35,0.95],[0.075,1.042]],"tone":"main"},{"type":"dots","points":[[0.075,1.042]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583],[0.35,0.95],[0.075,1.042],[-0.2,1.133]],"tone":"main"},{"type":"dots","points":[[-0.2,1.133]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583],[0.35,0.95],[0.075,1.042],[-0.2,1.133],[-0.475,1.225]],"tone":"main"},{"type":"dots","points":[[-0.475,1.225]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583],[0.35,0.95],[0.075,1.042],[-0.2,1.133],[-0.475,1.225],[-0.75,1.317]],"tone":"main"},{"type":"dots","points":[[-0.75,1.317]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583],[0.35,0.95],[0.075,1.042],[-0.2,1.133],[-0.475,1.225],[-0.75,1.317],[-1.025,1.408]],"tone":"main"},{"type":"dots","points":[[-1.025,1.408]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583],[0.35,0.95],[0.075,1.042],[-0.2,1.133],[-0.475,1.225],[-0.75,1.317],[-1.025,1.408],[-1.3,1.5]],"tone":"main"},{"type":"dots","points":[[-1.3,1.5]],"tone":"main","big":true},{"type":"line","points":[[2,0.4],[1.725,0.4917],[1.45,0.5833],[1.175,0.675],[0.9,0.7667],[0.625,0.8583],[0.35,0.95],[0.075,1.042],[-0.2,1.133],[-0.475,1.225],[-0.75,1.317],[-1.025,1.408],[-1.3,1.5]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319]],"tone":"main"},{"type":"dots","points":[[1.908,0.7319]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042]],"tone":"main"},{"type":"dots","points":[[1.758,1.042]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32]],"tone":"main"},{"type":"dots","points":[[1.555,1.32]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559]],"tone":"main"},{"type":"dots","points":[[1.305,1.559]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75]],"tone":"main"},{"type":"dots","points":[[1.016,1.75]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75],[0.6958,1.889]],"tone":"main"},{"type":"dots","points":[[0.6958,1.889]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75],[0.6958,1.889],[0.3549,1.97]],"tone":"main"},{"type":"dots","points":[[0.3549,1.97]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75],[0.6958,1.889],[0.3549,1.97],[0.003276,1.993]],"tone":"main"},{"type":"dots","points":[[0.003276,1.993]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75],[0.6958,1.889],[0.3549,1.97],[0.003276,1.993],[-0.3485,1.955]],"tone":"main"},{"type":"dots","points":[[-0.3485,1.955]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75],[0.6958,1.889],[0.3549,1.97],[0.003276,1.993],[-0.3485,1.955],[-0.6897,1.858]],"tone":"main"},{"type":"dots","points":[[-0.6897,1.858]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75],[0.6958,1.889],[0.3549,1.97],[0.003276,1.993],[-0.3485,1.955],[-0.6897,1.858],[-1.01,1.705]],"tone":"main"},{"type":"dots","points":[[-1.01,1.705]],"tone":"main","big":true},{"type":"dots","points":[[2,0.4],[1.908,0.7319],[1.758,1.042],[1.555,1.32],[1.305,1.559],[1.016,1.75],[0.6958,1.889],[0.3549,1.97],[0.003276,1.993],[-0.3485,1.955],[-0.6897,1.858],[-1.01,1.705],[-1.3,1.5]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Time 0.00 on the straight walk: the code has length 2.04 and the darkest pixel is 0.99.","hi-Latn":"Time 0.00, seedhi sair: code ki lambai 2.04 hai aur sabse gehra pixel 0.99."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,3,4,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.1,0,0,0,0.1],[1,1,1,1,1],[0,0,0.1,0,0],[1,1,1,1,1],[0.1,0,0,0,0.1]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.00"},{"label":"Code length","value":"2.04","tone":"main"},{"label":"Darkest pixel","value":"0.99"}]},{"caption":{"en":"Time 0.08 on the straight walk: the code has length 1.79 and the darkest pixel is 0.98.","hi-Latn":"Time 0.08, seedhi sair: code ki lambai 1.79 hai aur sabse gehra pixel 0.98."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,7,8,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.1,0,0,0,0.1],[0.9,1,0.9,1,0.9],[0,0,0.1,0,0],[0.9,1,0.9,1,0.9],[0.1,0,0,0,0.1]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.08"},{"label":"Code length","value":"1.79","tone":"main"},{"label":"Darkest pixel","value":"0.98"}]},{"caption":{"en":"Time 0.17 on the straight walk: the code has length 1.56 and the darkest pixel is 0.97.","hi-Latn":"Time 0.17, seedhi sair: code ki lambai 1.56 hai aur sabse gehra pixel 0.97."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,9,10,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.2,0,0,0,0.2],[0.8,1,0.8,1,0.8],[0,0,0.2,0,0],[0.8,1,0.8,1,0.8],[0.2,0,0,0,0.2]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.17"},{"label":"Code length","value":"1.56","tone":"main"},{"label":"Darkest pixel","value":"0.97"}]},{"caption":{"en":"Time 0.25 on the straight walk: the code has length 1.36 and the darkest pixel is 0.95.","hi-Latn":"Time 0.25, seedhi sair: code ki lambai 1.36 hai aur sabse gehra pixel 0.95."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,11,12,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.2,0,0,0,0.2],[0.7,1,0.7,1,0.7],[0,0,0.2,0,0],[0.7,1,0.7,1,0.7],[0.2,0,0,0,0.2]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.25"},{"label":"Code length","value":"1.36","tone":"main"},{"label":"Darkest pixel","value":"0.95"}]},{"caption":{"en":"Time 0.33 on the straight walk: the code has length 1.18 and the darkest pixel is 0.92.","hi-Latn":"Time 0.33, seedhi sair: code ki lambai 1.18 hai aur sabse gehra pixel 0.92."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,13,14,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.3,0,0,0,0.3],[0.4,0.9,0.4,0.9,0.4],[0,0,0.3,0,0],[0.4,0.9,0.4,0.9,0.4],[0.3,0,0,0,0.3]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.33"},{"label":"Code length","value":"1.18","tone":"main"},{"label":"Darkest pixel","value":"0.92"}]},{"caption":{"en":"Time 0.42 on the straight walk: the code has length 1.06 and the darkest pixel is 0.88.","hi-Latn":"Time 0.42, seedhi sair: code ki lambai 1.06 hai aur sabse gehra pixel 0.88."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,15,16,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.4,0,0,0,0.4],[0.2,0.9,0.2,0.9,0.2],[0,0,0.4,0,0],[0.2,0.9,0.2,0.9,0.2],[0.4,0,0,0,0.4]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.42"},{"label":"Code length","value":"1.06","tone":"main"},{"label":"Darkest pixel","value":"0.88"}]},{"caption":{"en":"Time 0.50 on the straight walk: the code has length 1.01 and the darkest pixel is 0.80.","hi-Latn":"Time 0.50, seedhi sair: code ki lambai 1.01 hai aur sabse gehra pixel 0.80."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,17,18,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.5,0,0,0,0.5],[0.1,0.8,0.1,0.8,0.1],[0,0,0.5,0,0],[0.1,0.8,0.1,0.8,0.1],[0.5,0,0,0,0.5]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.50"},{"label":"Code length","value":"1.01","tone":"main"},{"label":"Darkest pixel","value":"0.80"}]},{"caption":{"en":"Time 0.58 on the straight walk: the code has length 1.04 and the darkest pixel is 0.70.","hi-Latn":"Time 0.58, seedhi sair: code ki lambai 1.04 hai aur sabse gehra pixel 0.70."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,19,20,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.6,0,0,0,0.6],[0.1,0.7,0.1,0.7,0.1],[0,0,0.6,0,0],[0.1,0.7,0.1,0.7,0.1],[0.6,0,0,0,0.6]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.58"},{"label":"Code length","value":"1.04","tone":"main"},{"label":"Darkest pixel","value":"0.70"}]},{"caption":{"en":"Time 0.67 on the straight walk: the code has length 1.15 and the darkest pixel is 0.73.","hi-Latn":"Time 0.67, seedhi sair: code ki lambai 1.15 hai aur sabse gehra pixel 0.73."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,21,22,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.7,0,0,0,0.7],[0,0.6,0,0.6,0],[0,0,0.7,0,0],[0,0.6,0,0.6,0],[0.7,0,0,0,0.7]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.67"},{"label":"Code length","value":"1.15","tone":"main"},{"label":"Darkest pixel","value":"0.73"}]},{"caption":{"en":"Time 0.75 on the straight walk: the code has length 1.31 and the darkest pixel is 0.81.","hi-Latn":"Time 0.75, seedhi sair: code ki lambai 1.31 hai aur sabse gehra pixel 0.81."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,23,24,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.8,0,0,0,0.8],[0,0.4,0,0.4,0],[0,0,0.8,0,0],[0,0.4,0,0.4,0],[0.8,0,0,0,0.8]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.75"},{"label":"Code length","value":"1.31","tone":"main"},{"label":"Darkest pixel","value":"0.81"}]},{"caption":{"en":"Time 0.83 on the straight walk: the code has length 1.52 and the darkest pixel is 0.87.","hi-Latn":"Time 0.83, seedhi sair: code ki lambai 1.52 hai aur sabse gehra pixel 0.87."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,25,26,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.9,0.1,0.1,0.1,0.9],[0,0.3,0,0.3,0],[0.1,0.1,0.9,0.1,0.1],[0,0.3,0,0.3,0],[0.9,0.1,0.1,0.1,0.9]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.83"},{"label":"Code length","value":"1.52","tone":"main"},{"label":"Darkest pixel","value":"0.87"}]},{"caption":{"en":"Time 0.92 on the straight walk: the code has length 1.74 and the darkest pixel is 0.91.","hi-Latn":"Time 0.92, seedhi sair: code ki lambai 1.74 hai aur sabse gehra pixel 0.91."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,27,28,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.9,0.1,0.1,0.1,0.9],[0,0.2,0,0.2,0],[0.1,0.1,0.9,0.1,0.1],[0,0.2,0,0.2,0],[0.9,0.1,0.1,0.1,0.9]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.92"},{"label":"Code length","value":"1.74","tone":"main"},{"label":"Darkest pixel","value":"0.91"}]},{"caption":{"en":"Time 1.00 on the straight walk: the code has length 1.98 and the darkest pixel is 0.94.","hi-Latn":"Time 1.00, seedhi sair: code ki lambai 1.98 hai aur sabse gehra pixel 0.94."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[0,1,2,29,30,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.9,0.1,0.1,0.1,0.9],[0,0.1,0,0.1,0],[0.1,0.1,0.9,0.1,0.1],[0,0.1,0,0.1,0],[0.9,0.1,0.1,0.1,0.9]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"1.00"},{"label":"Code length","value":"1.98","tone":"main"},{"label":"Darkest pixel","value":"0.94"}]}]},{"frames":[{"caption":{"en":"Time 0.00 on the arc walk: the code has length 2.04 and the darkest pixel is 0.99.","hi-Latn":"Time 0.00, arc wali sair: code ki lambai 2.04 hai aur sabse gehra pixel 0.99."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,3,4,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.1,0,0,0,0.1],[1,1,1,1,1],[0,0,0.1,0,0],[1,1,1,1,1],[0.1,0,0,0,0.1]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.00"},{"label":"Code length","value":"2.04","tone":"main"},{"label":"Darkest pixel","value":"0.99"}]},{"caption":{"en":"Time 0.08 on the arc walk: the code has length 2.04 and the darkest pixel is 1.00.","hi-Latn":"Time 0.08, arc wali sair: code ki lambai 2.04 hai aur sabse gehra pixel 1.00."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,32,33,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.2,0,0,0,0.2],[0.9,1,0.9,1,0.9],[0,0,0.2,0,0],[0.9,1,0.9,1,0.9],[0.2,0,0,0,0.2]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.08"},{"label":"Code length","value":"2.04","tone":"main"},{"label":"Darkest pixel","value":"1.00"}]},{"caption":{"en":"Time 0.17 on the arc walk: the code has length 2.04 and the darkest pixel is 1.00.","hi-Latn":"Time 0.17, arc wali sair: code ki lambai 2.04 hai aur sabse gehra pixel 1.00."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,34,35,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.4,0,0,0,0.4],[0.9,1,0.9,1,0.9],[0,0,0.4,0,0],[0.9,1,0.9,1,0.9],[0.4,0,0,0,0.4]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.17"},{"label":"Code length","value":"2.04","tone":"main"},{"label":"Darkest pixel","value":"1.00"}]},{"caption":{"en":"Time 0.25 on the arc walk: the code has length 2.04 and the darkest pixel is 1.00.","hi-Latn":"Time 0.25, arc wali sair: code ki lambai 2.04 hai aur sabse gehra pixel 1.00."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,36,37,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.6,0,0,0,0.6],[0.8,1,0.8,1,0.8],[0,0,0.6,0,0],[0.8,1,0.8,1,0.8],[0.6,0,0,0,0.6]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.25"},{"label":"Code length","value":"2.04","tone":"main"},{"label":"Darkest pixel","value":"1.00"}]},{"caption":{"en":"Time 0.33 on the arc walk: the code has length 2.03 and the darkest pixel is 1.00.","hi-Latn":"Time 0.33, arc wali sair: code ki lambai 2.03 hai aur sabse gehra pixel 1.00."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,38,39,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.8,0,0,0,0.8],[0.6,1,0.6,1,0.6],[0,0,0.8,0,0],[0.6,1,0.6,1,0.6],[0.8,0,0,0,0.8]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.33"},{"label":"Code length","value":"2.03","tone":"main"},{"label":"Darkest pixel","value":"1.00"}]},{"caption":{"en":"Time 0.42 on the arc walk: the code has length 2.02 and the darkest pixel is 1.00.","hi-Latn":"Time 0.42, arc wali sair: code ki lambai 2.02 hai aur sabse gehra pixel 1.00."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,40,41,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.9,0,0,0,0.9],[0.4,1,0.4,1,0.4],[0,0,0.9,0,0],[0.4,1,0.4,1,0.4],[0.9,0,0,0,0.9]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.42"},{"label":"Code length","value":"2.02","tone":"main"},{"label":"Darkest pixel","value":"1.00"}]},{"caption":{"en":"Time 0.50 on the arc walk: the code has length 2.01 and the darkest pixel is 0.99.","hi-Latn":"Time 0.50, arc wali sair: code ki lambai 2.01 hai aur sabse gehra pixel 0.99."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,42,43,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.9,0,0,0,0.9],[0.2,1,0.2,1,0.2],[0,0,0.9,0,0],[0.2,1,0.2,1,0.2],[0.9,0,0,0,0.9]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.50"},{"label":"Code length","value":"2.01","tone":"main"},{"label":"Darkest pixel","value":"0.99"}]},{"caption":{"en":"Time 0.58 on the arc walk: the code has length 2.00 and the darkest pixel is 0.99.","hi-Latn":"Time 0.58, arc wali sair: code ki lambai 2.00 hai aur sabse gehra pixel 0.99."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,44,45,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[1,0,0,0,1],[0.1,1,0.1,1,0.1],[0,0,1,0,0],[0.1,1,0.1,1,0.1],[1,0,0,0,1]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.58"},{"label":"Code length","value":"2.00","tone":"main"},{"label":"Darkest pixel","value":"0.99"}]},{"caption":{"en":"Time 0.67 on the arc walk: the code has length 1.99 and the darkest pixel is 0.97.","hi-Latn":"Time 0.67, arc wali sair: code ki lambai 1.99 hai aur sabse gehra pixel 0.97."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,46,47,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,1,0,1,0],[1,0,0,0,1]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.67"},{"label":"Code length","value":"1.99","tone":"main"},{"label":"Darkest pixel","value":"0.97"}]},{"caption":{"en":"Time 0.75 on the arc walk: the code has length 1.99 and the darkest pixel is 0.97.","hi-Latn":"Time 0.75, arc wali sair: code ki lambai 1.99 hai aur sabse gehra pixel 0.97."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,48,49,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[1,0,0,0,1],[0,0.9,0,0.9,0],[0,0,1,0,0],[0,0.9,0,0.9,0],[1,0,0,0,1]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.75"},{"label":"Code length","value":"1.99","tone":"main"},{"label":"Darkest pixel","value":"0.97"}]},{"caption":{"en":"Time 0.83 on the arc walk: the code has length 1.98 and the darkest pixel is 0.97.","hi-Latn":"Time 0.83, arc wali sair: code ki lambai 1.98 hai aur sabse gehra pixel 0.97."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,50,51,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[1,0,0,0,1],[0,0.7,0,0.7,0],[0,0,1,0,0],[0,0.7,0,0.7,0],[1,0,0,0,1]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.83"},{"label":"Code length","value":"1.98","tone":"main"},{"label":"Darkest pixel","value":"0.97"}]},{"caption":{"en":"Time 0.92 on the arc walk: the code has length 1.98 and the darkest pixel is 0.96.","hi-Latn":"Time 0.92, arc wali sair: code ki lambai 1.98 hai aur sabse gehra pixel 0.96."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,52,53,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[1,0.1,0.1,0.1,1],[0,0.4,0,0.4,0],[0.1,0.1,1,0.1,0.1],[0,0.4,0,0.4,0],[1,0.1,0.1,0.1,1]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"0.92"},{"label":"Code length","value":"1.98","tone":"main"},{"label":"Darkest pixel","value":"0.96"}]},{"caption":{"en":"Time 1.00 on the arc walk: the code has length 1.98 and the darkest pixel is 0.94.","hi-Latn":"Time 1.00, arc wali sair: code ki lambai 1.98 hai aur sabse gehra pixel 0.94."},"panels":[{"type":"plot","x":[-2.4,2.4],"y":[-0.4,2.8],"marks":[31,1,2,54,30,5,6],"xLabel":"code number 1","yLabel":"code number 2","equal":true},{"type":"cells","rows":[[0.9,0.1,0.1,0.1,0.9],[0,0.1,0,0.1,0],[0.1,0.1,0.9,0.1,0.1],[0,0.1,0,0.1,0],[0.9,0.1,0.1,0.1,0.9]],"heat":[0,1],"title":{"en":"The decoded print","hi-Latn":"Decode hua print"}}],"readouts":[{"label":"Time","value":"1.00"},{"label":"Code length","value":"1.98","tone":"main"},{"label":"Darkest pixel","value":"0.94"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why walk between two latent codes along an arc, and when must you not?",
+    "back": "The middle of a straight walk is shorter than its ends, so the decoder sees unusual codes. The arc divides by the sine of the angle: use the straight walk for zero codes and for almost equal or opposite directions."
+  },
+  "related": [
+    "ml-photo-squeezed-to-few",
+    "ml-noise-outside-the-knob"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do prints ke beech ki sair",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `k`, `d` aur `m` se shuru hota hai. Phir `A` ki `n` rows, `B` ki `n` rows, `W` ki `k` rows aur `c` ki ek row aati hai.",
+      "output_format": "Har case ke har pair ke liye `m` lines, har time ki ek. Line mein pehle seedhi sair ke `d` pixels aur phir arc wali sair ke `d` pixels hain, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 200`\n- `1 ≤ k ≤ 32`\n- `1 ≤ d ≤ 40`\n- `2 ≤ m ≤ 200`\n- `the sum of n * m * d over all cases ≤ 32000`\n- `-10 ≤ every number of A, B, W, c ≤ 10, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair aur kam se kam do time hamesha hote hain.",
+        "case": "Jis pair mein zero code ho ya |cos| 0.9995 se upar ho, uske dono jawab seedhi sair se bante hain.",
+        "floating": "Pixels 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Seedhi sair ko angle nahi chahiye. Use saare pairs ke liye ek saath banao: ek axis par time, doosri par code ke numbers.",
+        "Angle ka cosine dot product ko dono lambaiyon se divide karke milta hai. Har pair ke liye divide karne se pehle tay karo ki uska arc kaam aayega ya nahi.",
+        "Dono sair `p * a + q * b` ke roop mein hain. Shape `(n, m)` ke `p` aur `q` ko seedhe weights se bharo, phir sirf kaam aane wale pairs ki rows badlo. Dono sair ka decoder ek hi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek pair aur ek ek time lo, dono codes number dar number banao aur har pixel ko uske apne sum se decode karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pair aur time ko do weights do, pehle se seedhe aur jahan arc kaam aaye wahan sine wale, phir sab kuch matrix products se milao aur decode karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Codes ke beech right angle hai. Aadhe raaste par seedha code (0.5, 0.5) hai, isliye pixel 1 ka sigmoid hai. Arc wala code (0.7071, 0.7071) hai, isliye pixel 1.4142 ka sigmoid hai."
+            },
+            {
+              "explanation": "Pehla pair ulti dishaon mein hai, isliye dono sair seedhi hain aur zero code se guzarti hain. Doosra pair right angle par hai aur arc chalta hai, lambai 3 aur 1 wahi rehti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek plane par do codes teer ki tarah, aur unke beech ki sair, seedhi ya arc par. Har step par decoder current code ka print banata hai: seedhi sair mein beech ke prints pheeke pad jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Do latent codes ke beech arc par kyun chalte hain, aur kab nahi chalna chahiye?",
+        "back": "Seedhi sair ka beech apne siron se chhota hota hai, isliye decoder ko ajeeb codes milte hain. Arc angle ke sine se divide karta hai: zero codes aur lagbhag same ya ulti disha par seedhi sair lo."
+      }
+    }
+  }
+}

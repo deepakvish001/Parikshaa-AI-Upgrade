@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-prices-of-a-photo",
+  "version": 1,
+  "title": "The two prices of a photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vae",
+      "loss-functions"
+    ],
+    "patterns": [
+      "stable-log-sigmoid",
+      "closed-form-kl"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic evidence lower bound of a variational autoencoder and its beta version.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Autoencoders and VAE",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `R`, `n`, `d`, `k` and `b`. Then come `n` rows of `x`. For each run follow `n` rows of its logits, `n` rows of its means and `n` rows of its log variances. The last line of the case holds the `b` betas.",
+  "output_format": "For every case, one line with the `R` ELBOs. Then one line for each beta: the run number and its loss. Real numbers have 8 decimals; a difference up to `0.000001` is accepted (relative for large values).",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R ≤ 20`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d, k ≤ 100`\n- `1 ≤ b ≤ 50`\n- `the sum of R * n * (d + k) over all cases ≤ 60000`\n- `0 ≤ x ≤ 1, |logit| ≤ 1000, |mu| ≤ 20, -30 ≤ logvar ≤ 10, 0 ≤ beta ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "logits",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "mu",
+      "type": "float",
+      "min": -20,
+      "max": 20
+    },
+    {
+      "name": "logvar",
+      "type": "float",
+      "min": -30,
+      "max": 10
+    },
+    {
+      "name": "betas",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one run, one photo, one pixel, one code number and one beta.",
+    "ties": "Losses within 1e-9 of the smallest count as equal; the lowest run number wins.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-the-guess.py"
+      },
+      "expect": "WA",
+      "why": "Makes the guess first and clips it away from 0 and 1, so a surely wrong pixel costs about 16 instead of its real price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-pixels.py"
+      },
+      "expect": "WA",
+      "why": "Averages the picture price over the pixels while the code price is a sum, which silently changes the weight between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-the-deviation.py"
+      },
+      "expect": "WA",
+      "why": "Reads the log variance as the log of the standard deviation and squares it once too often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-elbo-for-every-beta.py"
+      },
+      "expect": "WA",
+      "why": "Picks the run with the best ELBO for every beta, though another weight can change the winner."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 2\n1.000\n0.000\n0.000\n0.000\n2.000\n2.000\n0.000\n0.000 1.000\n",
+          "expected": "-0.69314718 -2.12692801\n1 0.12692801\n0 0.69314718\n",
+          "explanation": "Run 0 guesses 0.5, so its picture price is log 2 = 0.6931, and its code is free. Run 1 pays only 0.1269 for the picture but 2 for the code. Without the code price run 1 wins; with beta 1 run 0 does."
+        },
+        {
+          "input": "1\n3 2 2 1 2\n1.000 0.000\n0.500 0.250\n1.000 -1.000\n0.000 -1.000\n0.500\n-0.500\n0.000\n-1.000\n1.000 -1.000\n0.000 -1.000\n0.500\n-0.500\n0.000\n-1.000\n40.000 -40.000\n40.000 -1.000\n0.100\n0.200\n0.000\n0.000\n0.500 4.000\n",
+          "expected": "-1.15843598 -1.15843598 -10.29413084\n0 1.04995105\n0 1.80934556\n",
+          "explanation": "Runs 0 and 1 are the same, so run 0 wins their tie. Run 2 gives the score 40 to a pixel of brightness 0.5: that pixel alone costs 20, and even a cheap code does not save the run."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n0.500\n1.000\n1.000\n-1.000\n0.500\n",
+          "note": "one of everything"
+        },
+        {
+          "input": "1\n2 1 2 1 3\n1.000 0.000\n0.500 0.500\n0.000\n0.000\n1.000 -1.000\n0.000\n0.000\n0.000 1.000 100.000\n",
+          "note": "zero code price: beta changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1 3\n1.000 0.000\n0.000 1.000\n1000.000 -1000.000\n-1000.000 1000.000\n0.500\n0.500\n0.000\n0.000\n1000.000 1000.000\n-1000.000 -1000.000\n0.000\n0.000\n0.000\n0.000\n0.000 1.000 100.000\n",
+          "note": "scores of size 1000, right and wrong"
+        },
+        {
+          "input": "1\n2 1 1 2 2\n1.000\n3.000\n20.000 -20.000\n-30.000 10.000\n2.000\n0.000 0.000\n-30.000 -30.000\n0.001 100.000\n",
+          "note": "ends of the ranges of mean and log variance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1 1 3\n0.300\n0.700\n1.200\n0.400\n0.700\n1.200\n0.400\n0.700\n1.200\n0.400\n0.000 1.000 5.000\n",
+          "note": "all runs the same: run 0 for every beta"
+        },
+        {
+          "input": "1\n2 2 1 1 1\n1.000\n0.000\n3.000\n-3.000\n5.000\n-5.000\n2.000\n2.000\n1.000\n-1.000\n0.000\n0.000\n0.000\n0.000\n0.000\n",
+          "note": "beta 0: only the picture price counts"
+        },
+        {
+          "input": "1\n1 2 3 1 2\n0.500 0.250 0.750\n0.100 0.900 0.330\n0.000 2.000 -2.000\n30.000 -30.000 5.000\n0.100\n-0.100\n0.200\n-0.200\n1.000 2.500\n",
+          "note": "grey pixels: brightness is not 0 or 1"
+        },
+        {
+          "input": "1\n3 1 2 1 4\n1.000 0.000\n6.000 -6.000\n3.000\n-2.000\n2.000 -2.000\n1.000\n-0.500\n0.000 0.000\n0.000\n0.000\n0.000 0.200 1.000 6.000\n",
+          "note": "the winner changes twice as beta grows"
+        },
+        {
+          "input": "1\n2 1 2 1 2\n1.000 0.000\n50.000 40.000\n0.000\n0.000\n0.000 0.000\n6.000\n0.000\n0.000 1.000\n",
+          "note": "a sure and wrong pixel, where a clipped guess is far too cheap"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          3,
+          4,
+          2,
+          3,
+          "plain"
+        ],
+        [
+          12,
+          20,
+          4,
+          2,
+          3,
+          3,
+          4,
+          "twins"
+        ],
+        [
+          13,
+          20,
+          3,
+          3,
+          3,
+          2,
+          3,
+          "sharp"
+        ],
+        [
+          14,
+          30,
+          4,
+          1,
+          3,
+          4,
+          4,
+          "binary"
+        ],
+        [
+          15,
+          30,
+          1,
+          4,
+          2,
+          5,
+          2,
+          "plain"
+        ],
+        [
+          16,
+          40,
+          4,
+          3,
+          5,
+          1,
+          4,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20,
+          25,
+          100,
+          20,
+          50,
+          "full"
+        ],
+        [
+          22,
+          1,
+          3,
+          2000,
+          6,
+          4,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          5,
+          4,
+          10,
+          4,
+          10,
+          "sharp"
+        ],
+        [
+          32,
+          40,
+          6,
+          4,
+          8,
+          6,
+          10,
+          "twins"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Neither price depends on beta. Which two numbers per run are enough to answer for every beta?",
+    "With a score of 1000, the guess rounds to exactly 1 and the log of what is left breaks. Write the picture price straight from the score, without making the guess first.",
+    "Both logs can be turned into `log(1 + e^u)` for some `u`. Take the part that grows out of the exponential, so that only a negative number is left inside it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b R n (d + k))",
+      "space": "O(R n (d + k))",
+      "summary": "For every beta and run, go through all photos again, pixel by pixel, taking the larger of the two exponents out by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(R n (d + k) + R b)",
+      "space": "O(R n (d + k))",
+      "summary": "Reduce each run to its mean picture price, worked out from the scores without overflow, and its mean code price; every loss is then one line in beta."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three runs of a photo model. Each has a picture price and a code price. Moving the weight beta lifts the code price, and the cheapest run changes from the sharp one to the plain one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"beta","kind":"slider","label":{"en":"Weight beta","hi-Latn":"Weight beta"},"values":["0","0.05","0.1","0.2","0.4","0.6","0.8","1","1.25","1.5","1.75","2"],"start":2}],"marks":[{"type":"line","points":[[0,0.02686],[2,11.19]],"tone":"second"},{"type":"line","points":[[0,0.5077],[2,3.243]],"tone":"third"},{"type":"line","points":[[0,2.217],[2,2.307]],"tone":"main"},{"type":"words","at":[1.7,10.52],"text":{"en":"run 0"},"tone":"second"},{"type":"words","at":[1.7,3.633],"text":{"en":"run 1"},"tone":"third"},{"type":"words","at":[1.7,0.9436],"text":{"en":"run 2"},"tone":"main"},{"type":"segments","pairs":[[0,0,0,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0.02686]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0,0.3,0.02686]],"tone":"mute"},{"type":"words","at":[0,0.6269],"text":{"en":"0.03"},"tone":"good"},{"type":"rects","boxes":[[0.7,0,1.3,0.5077]],"tone":"mute"},{"type":"words","at":[1,1.108],"text":{"en":"0.51"},"tone":"mute"},{"type":"rects","boxes":[[1.7,0,2.3,2.217]],"tone":"mute"},{"type":"words","at":[2,2.817],"text":{"en":"2.22"},"tone":"mute"},{"type":"segments","pairs":[[0.05,0,0.05,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.05,0.306]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,0.306]],"tone":"bad"},{"type":"words","at":[0,0.906],"text":{"en":"0.31"},"tone":"good"},{"type":"rects","boxes":[[0.7,0.5077,1.3,0.5761]],"tone":"bad"},{"type":"words","at":[1,1.176],"text":{"en":"0.58"},"tone":"mute"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.22]],"tone":"bad"},{"type":"words","at":[2,2.82],"text":{"en":"2.22"},"tone":"mute"},{"type":"segments","pairs":[[0.1,0,0.1,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.1,0.5851]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,0.5851]],"tone":"bad"},{"type":"words","at":[0,1.185],"text":{"en":"0.59"},"tone":"good"},{"type":"rects","boxes":[[0.7,0.5077,1.3,0.6445]],"tone":"bad"},{"type":"words","at":[1,1.244],"text":{"en":"0.64"},"tone":"mute"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.222]],"tone":"bad"},{"type":"words","at":[2,2.822],"text":{"en":"2.22"},"tone":"mute"},{"type":"segments","pairs":[[0.2,0,0.2,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.2,0.7813]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,1.143]],"tone":"bad"},{"type":"words","at":[0,1.743],"text":{"en":"1.14"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,0.7813]],"tone":"bad"},{"type":"words","at":[1,1.381],"text":{"en":"0.78"},"tone":"good"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.226]],"tone":"bad"},{"type":"words","at":[2,2.826],"text":{"en":"2.23"},"tone":"mute"},{"type":"segments","pairs":[[0.4,0,0.4,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.4,1.055]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,2.26]],"tone":"bad"},{"type":"words","at":[0,2.86],"text":{"en":"2.26"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,1.055]],"tone":"bad"},{"type":"words","at":[1,1.655],"text":{"en":"1.05"},"tone":"good"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.235]],"tone":"bad"},{"type":"words","at":[2,2.835],"text":{"en":"2.24"},"tone":"mute"},{"type":"segments","pairs":[[0.6,0,0.6,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.6,1.328]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,3.376]],"tone":"bad"},{"type":"words","at":[0,3.976],"text":{"en":"3.38"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,1.328]],"tone":"bad"},{"type":"words","at":[1,1.928],"text":{"en":"1.33"},"tone":"good"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.244]],"tone":"bad"},{"type":"words","at":[2,2.844],"text":{"en":"2.24"},"tone":"mute"},{"type":"segments","pairs":[[0.8,0,0.8,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.8,1.602]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,4.493]],"tone":"bad"},{"type":"words","at":[0,5.093],"text":{"en":"4.49"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,1.602]],"tone":"bad"},{"type":"words","at":[1,2.202],"text":{"en":"1.60"},"tone":"good"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.253]],"tone":"bad"},{"type":"words","at":[2,2.853],"text":{"en":"2.25"},"tone":"mute"},{"type":"segments","pairs":[[1,0,1,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,1.876]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,5.609]],"tone":"bad"},{"type":"words","at":[0,6.209],"text":{"en":"5.61"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,1.876]],"tone":"bad"},{"type":"words","at":[1,2.476],"text":{"en":"1.88"},"tone":"good"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.262]],"tone":"bad"},{"type":"words","at":[2,2.862],"text":{"en":"2.26"},"tone":"mute"},{"type":"segments","pairs":[[1.25,0,1.25,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.25,2.218]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,7.004]],"tone":"bad"},{"type":"words","at":[0,7.604],"text":{"en":"7.00"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,2.218]],"tone":"bad"},{"type":"words","at":[1,2.818],"text":{"en":"2.22"},"tone":"good"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.273]],"tone":"bad"},{"type":"words","at":[2,2.873],"text":{"en":"2.27"},"tone":"mute"},{"type":"segments","pairs":[[1.5,0,1.5,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.5,2.285]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,8.4]],"tone":"bad"},{"type":"words","at":[0,9],"text":{"en":"8.40"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,2.56]],"tone":"bad"},{"type":"words","at":[1,3.16],"text":{"en":"2.56"},"tone":"mute"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.285]],"tone":"bad"},{"type":"words","at":[2,2.885],"text":{"en":"2.28"},"tone":"good"},{"type":"segments","pairs":[[1.75,0,1.75,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.75,2.296]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,9.796]],"tone":"bad"},{"type":"words","at":[0,10.4],"text":{"en":"9.80"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,2.902]],"tone":"bad"},{"type":"words","at":[1,3.502],"text":{"en":"2.90"},"tone":"mute"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.296]],"tone":"bad"},{"type":"words","at":[2,2.896],"text":{"en":"2.30"},"tone":"good"},{"type":"segments","pairs":[[2,0,2,12.09]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,2.307]],"tone":"good","big":true},{"type":"rects","boxes":[[-0.3,0.02686,0.3,11.19]],"tone":"bad"},{"type":"words","at":[0,11.79],"text":{"en":"11.19"},"tone":"mute"},{"type":"rects","boxes":[[0.7,0.5077,1.3,3.243]],"tone":"bad"},{"type":"words","at":[1,3.843],"text":{"en":"3.24"},"tone":"mute"},{"type":"rects","boxes":[[1.7,2.217,2.3,2.307]],"tone":"bad"},{"type":"words","at":[2,2.907],"text":{"en":"2.31"},"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Beta 0: run 0 is the cheapest. It pays 0.03 for the picture and 0 x 5.58 for the code.","hi-Latn":"Beta 0: run 0 sabse sasta hai. Tasveer ke 0.03 aur code ke 0 x 5.58 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,6,7],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,9,10,11,12,13],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"0","tone":"good"},{"label":"Its loss","value":"0.027","tone":"good"},{"label":"ELBO of that run","value":"-5.609"}]}]},{"frames":[{"caption":{"en":"Beta 0.05: run 0 is the cheapest. It pays 0.03 for the picture and 0.05 x 5.58 for the code.","hi-Latn":"Beta 0.05: run 0 sabse sasta hai. Tasveer ke 0.03 aur code ke 0.05 x 5.58 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,14,15],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,16,17,10,18,19,12,20,21],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"0","tone":"good"},{"label":"Its loss","value":"0.306","tone":"good"},{"label":"ELBO of that run","value":"-5.609"}]}]},{"frames":[{"caption":{"en":"Beta 0.1: run 0 is the cheapest. It pays 0.03 for the picture and 0.1 x 5.58 for the code.","hi-Latn":"Beta 0.1: run 0 sabse sasta hai. Tasveer ke 0.03 aur code ke 0.1 x 5.58 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,22,23],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,24,25,10,26,27,12,28,29],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"0","tone":"good"},{"label":"Its loss","value":"0.585","tone":"good"},{"label":"ELBO of that run","value":"-5.609"}]}]},{"frames":[{"caption":{"en":"Beta 0.2: run 1 is the cheapest. It pays 0.51 for the picture and 0.2 x 1.37 for the code.","hi-Latn":"Beta 0.2: run 1 sabse sasta hai. Tasveer ke 0.51 aur code ke 0.2 x 1.37 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,30,31],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,32,33,10,34,35,12,36,37],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"1","tone":"good"},{"label":"Its loss","value":"0.781","tone":"good"},{"label":"ELBO of that run","value":"-1.876"}]}]},{"frames":[{"caption":{"en":"Beta 0.4: run 1 is the cheapest. It pays 0.51 for the picture and 0.4 x 1.37 for the code.","hi-Latn":"Beta 0.4: run 1 sabse sasta hai. Tasveer ke 0.51 aur code ke 0.4 x 1.37 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,38,39],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,40,41,10,42,43,12,44,45],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"1","tone":"good"},{"label":"Its loss","value":"1.055","tone":"good"},{"label":"ELBO of that run","value":"-1.876"}]}]},{"frames":[{"caption":{"en":"Beta 0.6: run 1 is the cheapest. It pays 0.51 for the picture and 0.6 x 1.37 for the code.","hi-Latn":"Beta 0.6: run 1 sabse sasta hai. Tasveer ke 0.51 aur code ke 0.6 x 1.37 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,46,47],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,48,49,10,50,51,12,52,53],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"1","tone":"good"},{"label":"Its loss","value":"1.328","tone":"good"},{"label":"ELBO of that run","value":"-1.876"}]}]},{"frames":[{"caption":{"en":"Beta 0.8: run 1 is the cheapest. It pays 0.51 for the picture and 0.8 x 1.37 for the code.","hi-Latn":"Beta 0.8: run 1 sabse sasta hai. Tasveer ke 0.51 aur code ke 0.8 x 1.37 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,54,55],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,56,57,10,58,59,12,60,61],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"1","tone":"good"},{"label":"Its loss","value":"1.602","tone":"good"},{"label":"ELBO of that run","value":"-1.876"}]}]},{"frames":[{"caption":{"en":"Beta 1: run 1 is the cheapest. It pays 0.51 for the picture and 1 x 1.37 for the code.","hi-Latn":"Beta 1: run 1 sabse sasta hai. Tasveer ke 0.51 aur code ke 1 x 1.37 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,62,63],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,64,65,10,66,67,12,68,69],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"1","tone":"good"},{"label":"Its loss","value":"1.876","tone":"good"},{"label":"ELBO of that run","value":"-1.876"}]}]},{"frames":[{"caption":{"en":"Beta 1.25: run 1 is the cheapest. It pays 0.51 for the picture and 1.25 x 1.37 for the code.","hi-Latn":"Beta 1.25: run 1 sabse sasta hai. Tasveer ke 0.51 aur code ke 1.25 x 1.37 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,70,71],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,72,73,10,74,75,12,76,77],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"1","tone":"good"},{"label":"Its loss","value":"2.218","tone":"good"},{"label":"ELBO of that run","value":"-1.876"}]}]},{"frames":[{"caption":{"en":"Beta 1.5: run 2 is the cheapest. It pays 2.22 for the picture and 1.5 x 0.04 for the code.","hi-Latn":"Beta 1.5: run 2 sabse sasta hai. Tasveer ke 2.22 aur code ke 1.5 x 0.04 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,78,79],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,80,81,10,82,83,12,84,85],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"2","tone":"good"},{"label":"Its loss","value":"2.285","tone":"good"},{"label":"ELBO of that run","value":"-2.262"}]}]},{"frames":[{"caption":{"en":"Beta 1.75: run 2 is the cheapest. It pays 2.22 for the picture and 1.75 x 0.04 for the code.","hi-Latn":"Beta 1.75: run 2 sabse sasta hai. Tasveer ke 2.22 aur code ke 1.75 x 0.04 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,86,87],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,88,89,10,90,91,12,92,93],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"2","tone":"good"},{"label":"Its loss","value":"2.296","tone":"good"},{"label":"ELBO of that run","value":"-2.262"}]}]},{"frames":[{"caption":{"en":"Beta 2: run 2 is the cheapest. It pays 2.22 for the picture and 2 x 0.04 for the code.","hi-Latn":"Beta 2: run 2 sabse sasta hai. Tasveer ke 2.22 aur code ke 2 x 0.04 deta hai."},"panels":[{"type":"plot","x":[0,2],"y":[0,12.09],"marks":[0,1,2,3,4,5,94,95],"xLabel":"beta","yLabel":"loss"},{"type":"plot","x":[-0.5,2.5],"y":[0,12.09],"marks":[8,96,97,10,98,99,12,100,101],"xLabel":"run","yLabel":"loss","title":{"en":"Below: picture. Above: beta x code","hi-Latn":"Neeche: tasveer. Upar: beta x code"}}],"readouts":[{"label":"Best run","value":"2","tone":"good"},{"label":"Its loss","value":"2.307","tone":"good"},{"label":"ELBO of that run","value":"-2.262"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the two terms of a VAE's loss, and how do you compute the Bernoulli one from logits safely?",
+    "back": "Reconstruction plus beta times the KL to the standard Gaussian; beta 1 gives minus the ELBO. From a logit `l`: `max(l, 0) - l * x + log1p(exp(-|l|))`, summed over pixels."
+  },
+  "related": [
+    "ml-silent-code-numbers",
+    "ml-noise-outside-the-knob"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek photo ki do keemat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `R`, `n`, `d`, `k` aur `b` se shuru hota hai. Phir `x` ki `n` rows aati hain. Har run ke liye uske logits ki `n` rows, means ki `n` rows aur log variances ki `n` rows aati hain. Case ki aakhri line mein `b` betas hain.",
+      "output_format": "Har case ke liye ek line mein `R` ELBOs. Phir har beta ke liye ek line: run ka number aur uska loss. Real numbers 8 decimals ke saath hain; `0.000001` tak ka farq chalega (badi values par relative).",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ R ≤ 20`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d, k ≤ 100`\n- `1 ≤ b ≤ 50`\n- `the sum of R * n * (d + k) over all cases ≤ 60000`\n- `0 ≤ x ≤ 1, |logit| ≤ 1000, |mu| ≤ 20, -30 ≤ logvar ≤ 10, 0 ≤ beta ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek run, ek photo, ek pixel, ek code number aur ek beta hamesha hota hai.",
+        "ties": "Sabse kam loss se 1e-9 tak door wale loss barabar hain; sabse chhota run number jeetta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Dono mein se koi keemat beta par nirbhar nahi hai. Har run ke kaunse do numbers har beta ka jawab dene ke liye kaafi hain?",
+        "Score 1000 ho to andaaza theek 1 ban jaata hai aur bache hue hisse ka log toot jaata hai. Tasveer ki keemat seedhe score se likho, pehle andaaza banaye bina.",
+        "Dono logs ko kisi `u` ke liye `log(1 + e^u)` mein badla ja sakta hai. Badhne wala hissa exponential se bahar nikalo, taaki andar sirf negative number bache."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har beta aur run ke liye saari photos dobara dekho, pixel dar pixel, aur bada exponent haath se bahar nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har run ko uski mean tasveer keemat, jo scores se bina overflow ke nikli ho, aur mean code keemat mein badlo; phir har loss beta mein ek line hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Run 0 ka andaaza 0.5 hai, isliye tasveer ki keemat log 2 = 0.6931 hai aur code muft hai. Run 1 tasveer ke sirf 0.1269 deta hai par code ke 2. Code ki keemat na ho to run 1 jeetta hai; beta 1 par run 0."
+            },
+            {
+              "explanation": "Run 0 aur 1 ek jaise hain, isliye unke tie mein run 0 jeetta hai. Run 2 brightness 0.5 wale pixel ko score 40 deta hai: akela wo pixel 20 ka padta hai, aur sasta code bhi run ko nahi bachata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Photo model ke teen runs. Har ek ki tasveer keemat aur code keemat hai. Weight beta badhane se code keemat uthti hai, aur sabse sasta run tez wale se saade wale mein badal jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "VAE ke loss ke do hisse kya hain, aur Bernoulli wala hissa logits se surakshit kaise nikalta hai?",
+        "back": "Reconstruction plus beta guna standard Gaussian se KL; beta 1 par ye minus ELBO hai. Logit `l` se: `max(l, 0) - l * x + log1p(exp(-|l|))`, pixels par sum."
+      }
+    }
+  }
+}
