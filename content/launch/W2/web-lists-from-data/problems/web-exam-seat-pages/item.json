@@ -1,0 +1,769 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-exam-seat-pages",
+  "version": 1,
+  "title": "Ten seats a page",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "arrays"
+    ],
+    "patterns": [
+      "pagination",
+      "render-from-state"
+    ],
+    "extra": [
+      "filter",
+      "off-by-one"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of showing a long list in pages with a filter is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Lists from data",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two things decide what is on the page: the chosen branch and the number of the page. Keep the number in a variable, and draw everything again from these two.",
+    "Filter first, then take the ten that belong to the page. The end of the range and the buttons follow from how many are left, not from a fixed ten.",
+    "47 students need 5 pages, 10 students need 1 and not 2. Think about which way to round. And ask yourself which page a new branch should open on."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "last-page-lost",
+      "why": "Rounds the number of pages down, so the seven students of the fifth page are never seen.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/last-page-lost/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-not-reset",
+      "why": "Choosing a branch keeps the old page number, so a short branch opens on a page that does not exist.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/page-not-reset/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "end-past-the-total",
+      "why": "Always writes the start plus ten as the end, so the last page says 41 to 50 of 47.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/end-past-the-total/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-extra-page",
+      "why": "Always adds one page to the full ones, so 10 students get a second page with nobody on it.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/empty-extra-page/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "first-page",
+      "hidden": false,
+      "title": {
+        "en": "The first ten when the page opens",
+        "hg": "Page khulte hi pehle das"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:first-child"
+          },
+          "are": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:nth-child(2)"
+          },
+          "are": [
+            "Aarav Deshmukh",
+            "Fatima Ansari",
+            "Karthik Subramanian",
+            "Simran Kaur",
+            "Debjit Ghosh",
+            "Lalrinpuii Sailo",
+            "Rahul Yadav",
+            "Ananya Hegde",
+            "Mohammed Irfan",
+            "Pooja Chauhan"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:nth-child(3)"
+          },
+          "are": [
+            "Computer",
+            "Mechanical",
+            "Computer",
+            "Electrical",
+            "Computer",
+            "Mechanical",
+            "Computer",
+            "Electrical",
+            "Civil",
+            "Computer"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 1 to 10 of 47"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "next-and-previous",
+      "hidden": false,
+      "title": {
+        "en": "Next and Previous turn the page",
+        "hg": "Next aur Previous page palatte hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:first-child"
+          },
+          "are": [
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 11 to 20 of 47"
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:first-child"
+          },
+          "are": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 1 to 10 of 47"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-page",
+      "hidden": false,
+      "title": {
+        "en": "The last page holds the last seven",
+        "hg": "Aakhri page par aakhri saat"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:first-child"
+          },
+          "are": [
+            "41",
+            "42",
+            "43",
+            "44",
+            "45",
+            "46",
+            "47"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 41 to 47 of 47"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch-from-page-one",
+      "hidden": false,
+      "title": {
+        "en": "A branch opens on its first page",
+        "hg": "Branch apne pehle page par khulti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Branch"
+          },
+          "value": "Mechanical"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 1 to 10 of 11"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:first-child"
+          },
+          "are": [
+            "2",
+            "6",
+            "11",
+            "15",
+            "20",
+            "24",
+            "29",
+            "33",
+            "38",
+            "41"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 11 to 11 of 11"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:first-child"
+          },
+          "are": [
+            "45"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-last-page",
+      "hidden": true,
+      "title": {
+        "en": "No empty page after exactly 10 or 20",
+        "hg": "Theek 10 ya 20 ke baad khaali page nahi"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Branch"
+          },
+          "value": "Electrical"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 1 to 10 of 10"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#seats tr"
+          },
+          "is": 10
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          },
+          "say": {
+            "en": "Electrical has exactly 10 students, so there is one page and `Next` should be disabled.",
+            "hg": "Electrical me theek 10 students hain, isliye ek hi page hai aur `Next` disabled hona chahiye."
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Branch"
+          },
+          "value": "Computer"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 11 to 20 of 20"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          },
+          "say": {
+            "en": "Computer has exactly 20 students, so page 2 is the last and `Next` should be disabled.",
+            "hg": "Computer me theek 20 students hain, isliye page 2 aakhri hai aur `Next` disabled hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-branch",
+      "hidden": true,
+      "title": {
+        "en": "A branch without students",
+        "hg": "Jis branch me koi student nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Branch"
+          },
+          "value": "Mining"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#seats tr"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "No student in this branch"
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Branch"
+          },
+          "value": "Civil"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 1 to 6 of 6"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:first-child"
+          },
+          "are": [
+            "9",
+            "19",
+            "28",
+            "36",
+            "43",
+            "47"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-to-all",
+      "hidden": true,
+      "title": {
+        "en": "All branches also starts from page 1",
+        "hg": "All branches bhi page 1 se shuru"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "Branch"
+          },
+          "value": "Computer"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "Branch"
+          },
+          "value": "All branches"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#range"
+          },
+          "is": "Showing 1 to 10 of 47"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats td:first-child"
+          },
+          "are": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ]
+        },
+        {
+          "expect": "disabled",
+          "on": {
+            "role": "button",
+            "name": "Previous"
+          }
+        },
+        {
+          "expect": "enabled",
+          "on": {
+            "role": "button",
+            "name": "Next"
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How many pages do `n` rows need, ten on a page?",
+    "back": "`Math.ceil(n / 10)`: 47 rows need 5, 10 rows need 1, 0 rows need 0."
+  },
+  "related": [
+    "web-parcel-room-blocks",
+    "web-ball-by-ball-more"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek page par das seats",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page par kya hai, ye do cheezein tay karti hain: chuni hui branch aur page ka number. Number ko ek variable me rakho, aur sab kuch inhi dono se dobara banao.",
+        "Pehle filter karo, phir us page ke das lo. Range ka end aur buttons is par tike hain ki kitne bache hain, pakke das par nahi.",
+        "47 students ko 5 pages chahiye, 10 students ko 1, 2 nahi. Socho ki round kis taraf karna hai. Aur khud se poochho ki nayi branch kis page par khulni chahiye."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Ek page par das rows ho to `n` rows ko kitne pages chahiye?",
+        "back": "`Math.ceil(n / 10)`: 47 rows ko 5, 10 rows ko 1, 0 rows ko 0."
+      }
+    }
+  }
+}

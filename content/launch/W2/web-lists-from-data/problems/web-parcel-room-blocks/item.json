@@ -1,0 +1,561 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-parcel-room-blocks",
+  "version": 1,
+  "title": "The hostel parcel room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dom",
+      "arrays"
+    ],
+    "patterns": [
+      "group-by",
+      "render-from-state"
+    ],
+    "extra": [
+      "totals",
+      "filter",
+      "safe-text"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of grouping a filtered list with a total for each group is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Lists from data",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Work in two steps: first find the parcels that match, then make the blocks from those parcels alone.",
+    "The names of the blocks come from the parcels you found, each name once, sorted. A block without a match then never appears by itself.",
+    "For each name, take its parcels out of the found ones and add up their weights. Round only when you write the sum, so that small errors of decimal numbers do not reach the page."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "blocks-as-they-come",
+      "why": "The blocks stand in the order of their first parcel, not from A to Z.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/blocks-as-they-come/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "raw-sum",
+      "why": "Writes the sum as it is, so the page says 0.6000000000000001 kg and 3 kg.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/raw-sum/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "totals-of-all-parcels",
+      "why": "The number and the weight count every parcel of the block, not only those shown.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/totals-of-all-parcels/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-blocks-stay",
+      "why": "Takes the block names from all parcels, so blocks without a match stay with 0 parcels.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/empty-blocks-stay/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "blocks-in-order",
+      "hidden": false,
+      "title": {
+        "en": "Four blocks, A to Z, with their number of parcels",
+        "hg": "Chaar blocks, A se Z, parcels ki ginti ke saath"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks h2"
+          },
+          "are": [
+            "Betwa, 1 parcel",
+            "Ganga, 3 parcels",
+            "Kaveri, 3 parcels",
+            "Narmada, 3 parcels"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "parcels-inside",
+      "hidden": false,
+      "title": {
+        "en": "Each block holds its parcels, in order of arrival",
+        "hg": "Har block me uske parcels, aane ke order me"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks section:nth-of-type(1) li"
+          },
+          "are": [
+            "Tenzin Dorjee 3.4 kg"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks section:nth-of-type(2) li"
+          },
+          "are": [
+            "Asha Nair 0.1 kg",
+            "Meera Joshi 0.2 kg",
+            "Asha Nair 0.3 kg"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks section:nth-of-type(3) li"
+          },
+          "are": [
+            "Rohan Das 2.0 kg",
+            "Asha Kulkarni 0.5 kg",
+            "Meera Pillai 0.1 kg"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks section:nth-of-type(4) li"
+          },
+          "are": [
+            "Imran Shaikh 1.2 kg",
+            "Harpreet Singh 0.7 kg",
+            "Joseph Kurian 1.1 kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weights",
+      "hidden": false,
+      "title": {
+        "en": "The weight of each block, one decimal",
+        "hg": "Har block ka weight, ek decimal"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks p"
+          },
+          "are": [
+            "3.4 kg",
+            "0.6 kg",
+            "2.6 kg",
+            "3.0 kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "hidden": false,
+      "title": {
+        "en": "A search leaves only the blocks with a match",
+        "hg": "Search ke baad sirf match wale blocks"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student name"
+          },
+          "text": "tenzin",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks h2"
+          },
+          "are": [
+            "Betwa, 1 parcel"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks li"
+          },
+          "are": [
+            "Tenzin Dorjee 3.4 kg"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks p"
+          },
+          "are": [
+            "3.4 kg"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "nothing-found",
+      "hidden": false,
+      "title": {
+        "en": "A clear line when nothing is found",
+        "hg": "Kuch na mile to saaf line"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student name"
+          },
+          "text": "zoya",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#blocks section"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "No parcel for \"zoya\""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Student name"
+          },
+          "text": "dorjee",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks h2"
+          },
+          "are": [
+            "Betwa, 1 parcel"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "part-of-a-block",
+      "hidden": true,
+      "title": {
+        "en": "Number and weight of what is shown",
+        "hg": "Jo dikh raha hai usi ki ginti aur weight"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student name"
+          },
+          "text": "meera",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks h2"
+          },
+          "are": [
+            "Ganga, 1 parcel",
+            "Kaveri, 1 parcel"
+          ],
+          "say": {
+            "en": "The heading should count only the parcels that are shown.",
+            "hg": "Heading me sirf dikh rahe parcels ki ginti honi chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks p"
+          },
+          "are": [
+            "0.2 kg",
+            "0.1 kg"
+          ],
+          "say": {
+            "en": "The weight should be the sum of the parcels that are shown.",
+            "hg": "Weight sirf dikh rahe parcels ka jod hona chahiye."
+          }
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Student name"
+          },
+          "text": "asha nair",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks h2"
+          },
+          "are": [
+            "Ganga, 2 parcels"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks li"
+          },
+          "are": [
+            "Asha Nair 0.1 kg",
+            "Asha Nair 0.3 kg"
+          ]
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks p"
+          },
+          "are": [
+            "0.4 kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "letters-and-spaces",
+      "hidden": true,
+      "title": {
+        "en": "Capital letters and outer spaces do not matter",
+        "hg": "Bade akshar aur bahar ke spaces se farak nahi"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student name"
+          },
+          "text": "  JOSEPH ",
+          "clear": true
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks li"
+          },
+          "are": [
+            "Joseph Kurian 1.1 kg"
+          ]
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Student name"
+          },
+          "text": "   ",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#blocks li"
+          },
+          "is": 10
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#blocks p"
+          },
+          "are": [
+            "3.4 kg",
+            "0.6 kg",
+            "2.6 kg",
+            "3.0 kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "typed-text",
+      "hidden": true,
+      "title": {
+        "en": "Typed HTML stays text",
+        "hg": "Type kiya HTML text hi rehta hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Student name"
+          },
+          "text": " <i>Asha</i> ",
+          "clear": true
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#blocks section"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "No parcel for \"<i>Asha</i>\"",
+          "say": {
+            "en": "The search text should be shown exactly as typed, tags too.",
+            "hg": "Search text waisa hi dikhna chahiye jaisa type hua, tags bhi."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "How do you get each block name once from a list of parcels?",
+    "back": "`[...new Set(parcels.map((parcel) => parcel.block))]`, and `.sort()` for A to Z."
+  },
+  "related": [
+    "web-tiffin-finder",
+    "web-exam-seat-pages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ka parcel room",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do kadam me kaam karo: pehle match karne wale parcels dhoondho, phir sirf unhi se blocks banao.",
+        "Blocks ke naam mile hue parcels se aate hain, har naam ek baar, sort karke. Tab bina match wala block apne aap kabhi nahi aata.",
+        "Har naam ke liye mile hue parcels me se uske parcels nikaalo aur unke weight jodo. Round sirf jod likhte waqt karo, taaki decimal numbers ki chhoti galtiyan page tak na pahunchein."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Parcels ki list se har block ka naam ek hi baar kaise nikaaloge?",
+        "back": "`[...new Set(parcels.map((parcel) => parcel.block))]`, aur A se Z ke liye `.sort()`."
+      }
+    }
+  }
+}
