@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview</title>
+<!-- Code Studio's preview (docs/learn/WEB-STUDIO.md, "Preview"). A learner's page is written here, in a frame with sandbox="allow-scripts":
+     an origin of its own that is nobody's. The server sends this policy as a header too, with `sandbox` and `frame-ancestors`
+     (packages/api/src/page-headers.ts); this copy holds wherever the file is hosted. -->
+<meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline' blob:; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'">
+<script>
+(function () {
+  "use strict";
+  // Opened on its own there is nobody to take a page from.
+  if (window.parent === window) return;
+  function take(event) {
+    var load = event.data;
+    if (event.source !== window.parent || typeof load !== "object" || load === null || load.kind !== "load" || typeof load.html !== "string" || !Array.isArray(load.assets)) return;
+    window.removeEventListener("message", take);
+    var made = [];
+    var fill = function (text) {
+      return made.reduce(function (t, m) { return t.split(m[0]).join(m[1]); }, text);
+    };
+    load.assets.forEach(function (a) {
+      made.push([String(a.token), URL.createObjectURL(new Blob([fill(String(a.text))], { type: String(a.type) }))]);
+    });
+    var html = fill(load.html);
+    document.open();
+    document.write(html);
+    document.close();
+  }
+  window.addEventListener("message", take);
+  window.parent.postMessage({ kind: "ready" }, "*");
+})();
+</script>
+</head>
+<body></body>
+</html>

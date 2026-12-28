@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { baseHeaders, pagePolicy, PERMISSIONS_POLICY, VIDEO_FRAME_ORIGINS } from "./page-headers.js";
+import { baseHeaders, isPreviewPage, pagePolicy, previewHeaders, PERMISSIONS_POLICY, VIDEO_FRAME_ORIGINS } from "./page-headers.js";
 
 /** Every page's headers (ROADMAP §11), with what a proctored contest asks of the browser (docs/learn/CONTEST.md §6.8). */
 
@@ -30,12 +30,35 @@ describe("video players in frames (TP1 L3)", () => {
   it("lets a practice site's pages frame the two privacy-friendly players, and no other page any", () => {
     expect(VIDEO_FRAME_ORIGINS).toEqual(["https://www.youtube-nocookie.com", "https://player.vimeo.com"]);
     const frames = (path: string) => /frame-src ([^;]+)/.exec(pagePolicy(path))?.[1];
-    expect(frames("/practice/nit-practice/lessons/two-pointers")).toBe("https://*.razorpay.com https://www.youtube-nocookie.com https://player.vimeo.com");
+    expect(frames("/practice/nit-practice/lessons/two-pointers")).toBe("https://*.razorpay.com https://www.youtube-nocookie.com https://player.vimeo.com 'self'");
     // Never YouTube's tracking player, nor any host the admin may add (that needs this list widened).
     expect(frames("/practice/nit-practice/lessons/two-pointers")).not.toContain("www.youtube.com");
     expect(frames("/console/billing")).toBe("https://*.razorpay.com");
     expect(frames("/")).toBe("'none'");
     // Nobody may frame Learn itself.
     expect(pagePolicy("/practice/nit-practice/lessons/two-pointers")).toContain("frame-ancestors 'none'");
+  });
+});
+
+describe("Code Studio's preview page", () => {
+  const csp = (env = {}) => previewHeaders(env)["content-security-policy"]!;
+  it("is an origin of nobody's, reaches no network, and may be framed by this site alone", () => {
+    expect(csp()).toMatch(/^sandbox allow-scripts; default-src 'none'; /);
+    expect(csp()).not.toContain("allow-same-origin");
+    for (const part of ["connect-src 'none'", "form-action 'none'", "frame-src 'none'", "worker-src 'none'", "base-uri 'none'", "frame-ancestors 'self'"]) expect(csp()).toContain(part);
+    expect(csp()).not.toMatch(/https?:|\*/);
+    expect(previewHeaders({})["permissions-policy"]).not.toContain("self");
+    expect(isPreviewPage("/studio-preview.html?x=1")).toBe(true);
+    expect(isPreviewPage("/practice/studio-preview.html")).toBe(false);
+  });
+
+  it("moves to a domain of its own by two settings, and refuses anything but an origin", () => {
+    const env = { STUDIO_PREVIEW_ORIGIN: "https://preview.example.in", STUDIO_SITE_ORIGIN: "https://learn.example.in/" };
+    expect(csp(env)).toMatch(/frame-ancestors 'self' https:\/\/learn\.example\.in$/);
+    const frames = /frame-src ([^;]+)/.exec(pagePolicy("/practice/demo", env))![1]!;
+    expect(frames.split(" ").at(-1)).toBe("https://preview.example.in");
+    expect(frames).not.toContain("'self'");
+    expect(pagePolicy("/", env)).toContain("frame-src 'none'");
+    for (const bad of ["preview.example.in", "https://a.in/x", "javascript:1", "https://a.in; script-src *"]) expect(() => pagePolicy("/practice/demo", { STUDIO_PREVIEW_ORIGIN: bad }), bad).toThrow(/is an origin/);
   });
 });

@@ -6,6 +6,8 @@ const src = (pkg: string) => fileURLToPath(new URL(`../${pkg}/src/index.ts`, imp
 export default defineConfig({
   resolve: {
     alias: {
+      // Before the package itself: an alias takes the first that fits.
+      "@parikshaa/core/scene": fileURLToPath(new URL("../core/src/scene.ts", import.meta.url)),
       "@parikshaa/core": src("core"),
       "@parikshaa/store": src("store"),
       "@parikshaa/viva": src("viva"),

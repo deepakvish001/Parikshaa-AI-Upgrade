@@ -30,6 +30,8 @@ export default defineConfig(({ command }) => ({
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
       // The dry-run player's own core (P25a), from source as the console reads it: no build of core needed first.
       "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
+      // Code Studio's files and checks: in Studio's own lazy chunk, never the browser barrel's.
+      "@parikshaa/core/web": fileURLToPath(new URL("../core/src/web.ts", import.meta.url)),
       // Core's marker helpers (Learn's visuals.tsx): from source while serving and testing; a build takes the built
       // module (package exports), a module apart from the browser barrel's own, which keeps the entry whole
       // (src/learn/chunks.test.ts).
@@ -46,7 +48,7 @@ export default defineConfig(({ command }) => ({
           // The visual core (visual.ts, visual-layout.ts, visuals.ts) stays the dry-run player's own, loaded only with a
           // dry run (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
           groups: [
-            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/]visual(?:s|-layout)?\.ts$/.test(id) },
+            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/](?:visual(?:s|-layout)?|web(?:-project|-probe|-checks)?)\.ts$/.test(id) },
             // Learn's shared modules every screen reads (TP1 S0c): its data hooks, words, screens, icons and launch settings in
             // one chunk the shell loads with itself (`data-*.js`), so a new import between Learn's screens does not
             // reshuffle them into the shell's chunk or pieces of their own. Nothing here imports a screen.
