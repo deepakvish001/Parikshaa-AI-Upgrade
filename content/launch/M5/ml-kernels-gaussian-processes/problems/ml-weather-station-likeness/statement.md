@@ -10,4 +10,4 @@ Here $a \cdot b$ is the dot product, $\|a - b\|^2$ is the sum of the squared dif
 
 An `rbf` value is never above 1, and later steps of the office rely on it: **no** value of your `rbf` table may be above 1, not even by the smallest rounding error. The program counts such values.
 
-The table can have 6 million values, so a Python loop over it is too slow, and an array of all `n × m × d` differences does not fit in the memory limit of 512 MB.
+The table can have 7.5 million values, so a Python loop over it is too slow, and an array of all `n × m × d` differences does not fit in the memory limit of 512 MB.

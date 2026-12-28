@@ -2,7 +2,7 @@ Ek microphone train ke naam ki awaaz ko $T$ chhote frames mein kaatta hai. Har f
 
 Ek frame path har frame ke liye ek symbol chunta hai. Use aise padha jaata hai: pehle barabar padosiyon ka har jhund ek symbol ban jaata hai, phir saare silence hata diye jaate hain. Isliye `1 1 0 1 2 2` ko `1 1 2` padha jaata hai, aur `1 1 1 2 2 0` ko `1 2`.
 
-Sahi label hamein pata hai, par ye nahi ki kaunsa frame kis awaaz ka hai. Isliye hamein label ka chance un **saare** paths par chahiye jo theek yahi label padhe jaate hain:
+Sahi label hamein pata hai, par ye nahi ki kaunsa frame kis awaaz ka hai. Isliye hamein label ka chance un **saare** paths $\pi$ par chahiye jo theek yahi label padhe jaate hain:
 
 $$\log P = \log \sum_{\pi\ \text{read as label}} \; \prod_{t=1}^{T} p_t(\pi_t)$$
 

@@ -1,4 +1,4 @@
-Ek chai company ne depots ki alag alag ginti try ki aur har run ka travel bill likh liya. Zyada depots se bill hamesha ghatta hai, par ek jagah ke baad bachat chhoti ho jaati hai. Tum ye log padh kar wo jagah batao.
+Ek chai company ne depots ki alag alag ginti try ki aur har run ka travel bill likh liya. Zyada depots se bill ghatna chahiye, par ek jagah ke baad bachat chhoti ho jaati hai. Tum ye log padh kar wo jagah batao.
 
 Run $i$ (1 se $m$ tak) mein $k_i$ depots the aur bill $B_i$ tha. $k_i$ badhte hain, par **hamesha 1 se nahi**.
 

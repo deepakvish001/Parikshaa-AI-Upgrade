@@ -12,4 +12,4 @@ $$\sum_{m=1}^{n} \text{score}_{\text{head}(m),\, m}$$
 
 **`best_tree(score)` likho.** Allowed tree ka sabse bada total aur shabdon `1` se `n` ke heads ki list return karo. Agar kai trees ka total sabse bada ho, to unmein se koi bhi chalega. `score` ko mat badalna.
 
-`n` 300 tak ho sakta hai, isliye spans aur cuts par teen nested Python loops mein risk hai. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+`n` 500 tak ho sakta hai, isliye spans aur cuts par teen nested Python loops bahut dheeme hain. Function ke aas paas ka program cases padhta hai aur result print karta hai.

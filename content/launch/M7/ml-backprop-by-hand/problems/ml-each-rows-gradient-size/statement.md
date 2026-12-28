@@ -16,6 +16,6 @@ A row whose size is above `limit` has its whole $g_i$ made shorter so that its s
 
 **Write `calm_gradient(X, Ws, bs, y, limit)`.** Return three things: the array of the `n` sizes $\|g_i\|$ **before** shortening, then two lists `dWs` and `dbs` with the added-up gradient for each layer, in the shapes of `Ws` and `bs`. Do not change the inputs.
 
-With 20,000 rows and 20,000 weights, one gradient per row would fill 3 GB; you have 1 GB.
+With 20,000 rows and 20,000 weights, one gradient per row would fill 3 GB; you have 512 MB.
 
 The program around your function reads the cases and prints the results.

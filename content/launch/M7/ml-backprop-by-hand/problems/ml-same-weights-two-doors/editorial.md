@@ -34,7 +34,7 @@ Let u = 2w, v = 5w and L = (u - v)^2 at w = 1. The difference is -3 and L is 9. 
 
 ### Brute force
 
-Loops over pairs, outputs and inputs. With 800 pairs, 40 inputs and 800 outputs that is over 25 million places, too slow in plain Python.
+Loops over pairs, outputs and inputs. With 900 pairs, 60 inputs and 800 outputs that is over 43 million places, too slow in plain Python.
 
 ### Optimal
 

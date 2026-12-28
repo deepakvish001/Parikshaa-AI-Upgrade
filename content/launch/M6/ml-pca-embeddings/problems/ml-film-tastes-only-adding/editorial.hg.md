@@ -33,7 +33,7 @@ V = 6, W = 1, H = 2, eps = 0. H ko 6 / 2 = 3 se guna karo, wo 6 ban jaata hai. A
 
 ### Brute force
 
-Members, films aur pasand par seedhe loops. 300 by 200 ki table, 8 pasand aur 60 rounds mein 100 million se zyada steps lagte hain, Python ke liye bahut dheema.
+Members, films aur pasand par seedhe loops. 500 by 400 ki table, 8 pasand aur 60 rounds mein 300 million se zyada steps lagte hain, Python ke liye bahut dheema.
 
 ### Optimal
 

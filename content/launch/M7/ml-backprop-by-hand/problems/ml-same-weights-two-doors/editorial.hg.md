@@ -34,7 +34,7 @@ Maano u = 2w, v = 5w aur L = (u - v)^2, w = 1 par. Difference -3 hai aur L 9 hai
 
 ### Brute force
 
-Pairs, outputs aur inputs par loops. 800 pairs, 40 inputs aur 800 outputs par ye 25 million se zyada jagah hain, plain Python mein bahut dheema.
+Pairs, outputs aur inputs par loops. 900 pairs, 60 inputs aur 800 outputs par ye 43 million se zyada jagah hain, plain Python mein bahut dheema.
 
 ### Optimal
 
