@@ -10,7 +10,7 @@ Once a year every gate of the dam at Bhairon Ghat is opened and shut again. An o
 
 `main.js` calls it once, at the start. From then on, when an error is caught by nobody, thrown in a timer or in a rejected promise:
 
-- the line `crash: <message>`, with the error's message, is added at the end of `crash.txt`. Lines already there stay; if there is no such file, it is made.
+- the line `crash: <message>`, with the error's message, is added at the end of `crash.txt`. Lines already there stay; a missing file is made.
 - The program ends with exit code **1** and does nothing more.
 
 **Example.** `day.txt` as given prints

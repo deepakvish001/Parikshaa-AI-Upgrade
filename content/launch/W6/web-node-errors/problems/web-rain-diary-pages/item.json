@@ -44,7 +44,7 @@
   "setup": {
     "runs": "program",
     "entry": "diary.js",
-    "start": "node diary.js",
+    "start": "node --import=./other-keeper.js diary.js",
     "packages": [],
     "allow_new": false,
     "files": [
@@ -58,6 +58,13 @@
         "path": "july/13.txt",
         "content": {
           "$file": "start/july/13.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "other-keeper.js",
+        "content": {
+          "$file": "start/other-keeper.js"
         },
         "read_only": true
       }
@@ -286,57 +293,60 @@
       ]
     },
     {
-      "id": "one-step",
+      "id": "two-keepers",
       "hidden": false,
       "title": {
-        "en": "No looking before the act",
-        "hg": "Kaam se pehle dekhna nahi"
+        "en": "Another keeper writes the same page a moment earlier",
+        "hg": "Doosra chowkidar wahi panna ek pal pehle likhta hai"
+      },
+      "env": {
+        "OTHER_KEEPER": "july/16.txt 3 mm, noted by Tara"
       },
       "steps": [
         {
-          "expect": "source",
-          "file": "diary.js",
-          "lacks": "existsSync",
+          "do": "run",
+          "args": [
+            "new",
+            "july/16.txt",
+            "9 mm, wind from the east"
+          ]
+        },
+        {
+          "expect": "file",
+          "path": "july/16.txt",
+          "is": "3 mm, noted by Tara",
           "say": {
-            "en": "The program looks first and acts afterwards. Try at once, and read the error's code.",
-            "hg": "Program pehle dekhta hai, phir kaam karta hai. Seedhe koshish karo, aur error ka code padho."
+            "en": "Another keeper wrote this page just before your program did, and their text must stay. Whatever you looked at before is old news by then: the writing itself has to refuse.",
+            "hg": "Doosre chowkidar ne ye panna tumhare program se theek pehle likha, aur uska text rehna chahiye. Pehle jo dekha tha wo tab tak purana ho chuka: likhna khud mana kare."
           }
         },
         {
-          "expect": "source",
-          "file": "diary.js",
-          "lacks": "statSync",
+          "expect": "exit",
+          "is": 3,
           "say": {
-            "en": "The program looks first and acts afterwards. Try at once, and read the error's code.",
-            "hg": "Program pehle dekhta hai, phir kaam karta hai. Seedhe koshish karo, aur error ka code padho."
+            "en": "Another keeper wrote this page just before your program did, and their text must stay. Whatever you looked at before is old news by then: the writing itself has to refuse.",
+            "hg": "Doosre chowkidar ne ye panna tumhare program se theek pehle likha, aur uska text rehna chahiye. Pehle jo dekha tha wo tab tak purana ho chuka: likhna khud mana kare."
           }
         },
         {
-          "expect": "source",
-          "file": "diary.js",
-          "lacks": "accessSync",
-          "say": {
-            "en": "The program looks first and acts afterwards. Try at once, and read the error's code.",
-            "hg": "Program pehle dekhta hai, phir kaam karta hai. Seedhe koshish karo, aur error ka code padho."
-          }
+          "expect": "output",
+          "from": "stderr",
+          "is": "already there: july/16.txt"
         },
         {
-          "expect": "source",
-          "file": "diary.js",
-          "lacks": "stat(",
-          "say": {
-            "en": "The program looks first and acts afterwards. Try at once, and read the error's code.",
-            "hg": "Program pehle dekhta hai, phir kaam karta hai. Seedhe koshish karo, aur error ka code padho."
-          }
+          "expect": "output",
+          "is": ""
         },
         {
-          "expect": "source",
-          "file": "diary.js",
-          "lacks": "access(",
-          "say": {
-            "en": "The program looks first and acts afterwards. Try at once, and read the error's code.",
-            "hg": "Program pehle dekhta hai, phir kaam karta hai. Seedhe koshish karo, aur error ka code padho."
-          }
+          "do": "run",
+          "args": [
+            "show",
+            "july/16.txt"
+          ]
+        },
+        {
+          "expect": "output",
+          "is": "3 mm, noted by Tara"
         }
       ]
     },

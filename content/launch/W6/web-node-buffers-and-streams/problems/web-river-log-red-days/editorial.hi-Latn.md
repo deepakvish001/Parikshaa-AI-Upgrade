@@ -2,7 +2,7 @@
 
 `readFile` poori file memory me rakh deta hai, aur phir `split` har line ke liye ek aur value banata hai. Chhote log me ye kabhi dikhta nahi. Saal bhar ke log me dikhta hai: Node "heap out of memory" bol kar ruk jaata hai, aur `try` use pakad nahi sakta.
 
-Par is sawaal ke liye do lines ek saath kabhi chahiye hi nahi. Chahiye **haath wali line, aur pehle jo aaya uske baare me kuch numbers**. Tab 9 MB ki file ho ya 9 GB ki, memory utni hi lagti hai.
+Par is sawaal ke liye do lines ek saath kabhi chahiye hi nahi. Chahiye **haath wali line, aur pehle jo aaya uske baare me kuch numbers**. Tab 15 MB ki file ho ya 9 GB ki, memory utni hi lagti hai.
 
 ## Ek-ek kadam
 

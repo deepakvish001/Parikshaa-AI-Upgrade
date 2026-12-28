@@ -1,18 +1,18 @@
-Dam ke ek gate par ek waqt me ek hi keeper kaam kar sakta hai. Shaam ko do keepers ek hi order padhte hain, aur dono pahiya ghuma dete hain. **`gates.js` me `workAtGate(gate, keeper, work)` theek karo** taaki aisa ho hi na sake.
+Dam ke ek gate par ek waqt me ek hi keeper hota hai, phir bhi aaj raat do ne ek hi order padha aur dono ne pahiya ghuma diya. **`gates.js` me `workAtGate(gate, keeper, work)` theek karo** taaki aisa ho hi na sake.
 
 **Gate khaali hai:** call hote hi gate us keeper ka hai. Phir
 
-1. `await write("Asha takes east")` logbook me line likhta hai (`logbook.js` me diya hai, 20 ms leta hai);
-2. `work()` call hota hai. Wo async hai, aur `workAtGate` uska jawab wapas deta hai;
+1. `await write("Asha takes east")` logbook me likhta hai (`logbook.js`, 20 ms);
+2. `work()`, ek async function, call hota hai, aur uska jawab wapas milta hai;
 3. gate phir khaali ho jaata hai.
 
-**Gate kisi ke paas hai:** `workAtGate` turant ek `Error` se fail hota hai jiska message `east is with Asha` hai. Ye keeper intezaar nahi karta, logbook me kuch nahi likhta aur koi kaam nahi karta. Gate usi ke paas rehta hai jiske paas tha, chahe kitne bhi logon ko mana kiya jaaye.
+**Gate kisi ke paas hai:** `workAtGate` turant ek `Error` se fail hota hai jiska message `east is with Asha` hai. Ye keeper na ruke, na likhe, na kaam kare. Gate usi ke paas rehta hai jiske paas tha, chahe kitnon ko mana kiya jaaye.
 
 **Kuch galat ho jaaye:** `work()` ya logbook fail ho, to caller ko wahi error milta hai, aur gate phir khaali ho jaata hai. Logbook fail ho to `work` call nahi hota.
 
-Alag gates ka ek doosre se koi lena-dena nahi: do keepers `east` aur `west` par ek saath kaam kar sakte hain.
+Alag gates ek doosre ka intezaar nahi karte: `east` aur `west` par ek saath kaam ho sakta hai.
 
-Orders ki file me ek line ke orders ek hi pal me aate hain. Agli line tab shuru hoti hai jab wo sab khatam ho jaayein. `node main.js orders.txt` ye print karta hai:
+File me ek line ke orders ek hi pal me aate hain; agli line un sabka intezaar karti hai. `node main.js orders.txt` ye print karta hai:
 
 ```
 Bhim: east is with Asha

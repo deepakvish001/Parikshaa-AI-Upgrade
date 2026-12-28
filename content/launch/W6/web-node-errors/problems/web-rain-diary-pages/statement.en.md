@@ -1,4 +1,4 @@
-At the weather post of Kalgaon every day has its own page in the rain diary: a text file in the month's folder. **Finish the program `diary.js`.** It is always called in one of two ways:
+At the weather post of Kalgaon every day has its own page in the rain diary: a text file in the month's folder. **Finish the program `diary.js`.** It is called in two ways:
 
 ```
 node diary.js new july/14.txt "12 mm, fog till noon"
@@ -15,6 +15,5 @@ Three failures are expected. Each prints **one line on standard error** and noth
 | `show`: there is no such page | `no such page: july/20.txt` | 4 |
 | `show`: it is a folder | `a folder, not a page: july` | 5 |
 
-- A page that is already there keeps its text.
-- Two keepers may write at the same moment. So the program **never looks first** (no `existsSync`, `stat` or `access`): it tries, and learns from the failure.
-- **Any other failure** goes through as Node's own error: its code can be read on standard error, none of the three lines is printed, and the exit code is 1. Examples: `new` in a folder that is not there, or a path through a page, such as `july/13.txt/noon`.
+- Another keeper may write the page just before your program does, even right after it looked. Then their text stays and yours is `already there`. The given `other-keeper.js` plays this keeper.
+- **Any other failure** goes through as Node's own error: its code can be read on standard error, none of the three lines is printed, and the exit code is 1. Examples: `new` in a missing folder, or a path through a page: `july/13.txt/noon`.
