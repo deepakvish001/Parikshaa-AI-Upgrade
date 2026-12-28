@@ -267,9 +267,9 @@ gVisor `runsc` 20260727 (systrap). Two runs or more of each; under load is four 
 | A builder kept warm between learners | Not tried: it would put their code side by side |
 
 **The 81 problems of W9 on the judge** (28 Dec 2026, evening; one CPU each, three at a time): every right answer passed 3 times of 3 and every wrong one was caught. They cost more than the two examples above. A right answer takes
-15 s as a rule and 18 s on average, one in ten 26 s or more, the longest 47 s; a wrong one 23 s on average, since a check that fails waits 3 s for what never comes. The peak is 0.7 to 0.9 GB, and 1 GB with `cache_components`.
+15 s as a rule and 17 s on average, one in ten 24 s or more, the longest 29 s; a wrong one 23 s on average, since a check that fails waits 3 s for what never comes. The peak is 0.7 to 0.9 GB, and 1 GB with `cache_components`.
 
-**The machine.** Sized by those 81, not by the examples. Waiting times are a simulation of random arrivals, two right answers to three wrong ones: 21 s on average. "Judges" are containers with one processor each. One processor is left to the system.
+**The machine.** Sized by those 81, not by the examples. Waiting times are a simulation of random arrivals, two right answers to three wrong ones: 21 s on average (five problems were made lighter after it, so it is a little on the safe side). "Judges" are containers with one processor each. One processor is left to the system.
 
 | Submissions a minute | Judges | Machine | Wait before it starts: average, worst 5% | Verdict in: usual, worst 5% |
 |---|---|---|---|---|
