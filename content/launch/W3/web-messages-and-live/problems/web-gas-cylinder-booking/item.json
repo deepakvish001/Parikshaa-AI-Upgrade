@@ -1,0 +1,652 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gas-cylinder-booking",
+  "version": 1,
+  "title": "The gas booking that speaks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "components",
+      "live-region"
+    ],
+    "patterns": [
+      "live-region"
+    ],
+    "extra": [
+      "accessibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, screen reader model, checks and editorial; the standard roles status and alert are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w3",
+      "module": "Messages that are heard",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Look at the box `What is heard` while you book. Which element does the script write to, and does a screen reader watch it?",
+    "The reader has to know the region before there is anything to say. So the regions belong in the HTML, and the script only changes their words.",
+    "Write one function for good news and one for refusals. Each empties the other region, and the counter of tries is changed in both."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        }
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "reader.js",
+        "content": {
+          "$file": "start/reader.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "index.html",
+      "content": {
+        "$file": "reference/index.html"
+      }
+    },
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "hidden-until-needed",
+      "why": "The regions are hidden until there is a message, so the screen reader did not know them and says nothing.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/hidden-until-needed/index.html"
+          }
+        },
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/hidden-until-needed/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "everything-interrupts",
+      "why": "Both regions are alerts, so good news also cuts into what is being read.",
+      "files": [
+        {
+          "path": "index.html",
+          "content": {
+            "$file": "wrong/everything-interrupts/index.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-message-stays",
+      "why": "The other region is not emptied, so an old refusal stands beside a booking that went well.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/old-message-stays/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tries-go-on",
+      "why": "The tries are never set back after a booking, so a first new mistake is called try 3.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/tries-go-on/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "there-before",
+      "hidden": false,
+      "title": {
+        "en": "Both regions are there before any message",
+        "hg": "Dono regions kisi bhi message se pehle maujood hain"
+      },
+      "steps": [
+        {
+          "expect": "count",
+          "on": {
+            "role": "status"
+          },
+          "is": 1,
+          "say": {
+            "en": "One element with role=\"status\" should be in the page when it opens.",
+            "hg": "Page khulte hi role=\"status\" wala ek element hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "alert"
+          },
+          "is": 1,
+          "say": {
+            "en": "One element with role=\"alert\" should be in the page when it opens.",
+            "hg": "Page khulte hi role=\"alert\" wala ek element hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#done"
+          },
+          "name": "role",
+          "is": "status"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "#problem"
+          },
+          "name": "role",
+          "is": "alert"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#done"
+          },
+          "say": {
+            "en": "The empty region #done should not be hidden.",
+            "hg": "Khaali region #done chhupa nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#problem"
+          },
+          "say": {
+            "en": "The empty region #problem should not be hidden.",
+            "hg": "Khaali region #problem chhupa nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "hidden": false,
+      "title": {
+        "en": "A booking is told politely",
+        "hg": "Booking ki khabar polite hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Consumer number"
+          },
+          "text": "482913",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": "Booking 1 is done for 482913"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "1 cylinder left today"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#heard li"
+          },
+          "are": [
+            "Polite: Booking 1 is done for 482913"
+          ],
+          "say": {
+            "en": "The box What is heard should show exactly these messages, in this order.",
+            "hg": "Box What is heard me bilkul yahi message isi order me hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-mistake",
+      "hidden": false,
+      "title": {
+        "en": "The same mistake is heard twice",
+        "hg": "Wahi galti do baar sunaai deti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "Try 1: the number needs 6 digits"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": ""
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "Try 2: the number needs 6 digits"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#heard li"
+          },
+          "are": [
+            "Interrupts: Try 1: the number needs 6 digits",
+            "Interrupts: Try 2: the number needs 6 digits"
+          ],
+          "say": {
+            "en": "The box What is heard should show exactly these messages, in this order.",
+            "hg": "Box What is heard me bilkul yahi message isi order me hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "problem-then-booking",
+      "hidden": false,
+      "title": {
+        "en": "A booking empties the refusal",
+        "hg": "Booking inkaar ko khaali karti hai"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Consumer number"
+          },
+          "text": "4829",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "Try 1: the number needs 6 digits"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Consumer number"
+          },
+          "text": "482913",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": "Booking 1 is done for 482913"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "tries-start-again",
+      "hidden": true,
+      "title": {
+        "en": "After a booking the tries start again",
+        "hg": "Booking ke baad tries phir se shuru"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Consumer number"
+          },
+          "text": "48291x",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "Try 2: the number needs 6 digits"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Consumer number"
+          },
+          "text": "306127",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": "Booking 1 is done for 306127"
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Consumer number"
+          },
+          "text": "3061277",
+          "clear": true
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Book a cylinder"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "Try 1: the number needs 6 digits"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": ""
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#heard li"
+          },
+          "are": [
+            "Interrupts: Try 1: the number needs 6 digits",
+            "Interrupts: Try 2: the number needs 6 digits",
+            "Polite: Booking 1 is done for 306127",
+            "Interrupts: Try 1: the number needs 6 digits"
+          ],
+          "say": {
+            "en": "The box What is heard should show exactly these messages, in this order.",
+            "hg": "Box What is heard me bilkul yahi message isi order me hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "none-left",
+      "hidden": true,
+      "title": {
+        "en": "No cylinder left, by the Enter key",
+        "hg": "Koi cylinder nahi bacha, Enter key se"
+      },
+      "steps": [
+        {
+          "do": "type",
+          "on": {
+            "label": "Consumer number"
+          },
+          "text": "750044",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": "Booking 1 is done for 750044"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": "Booking 2 is done for 750044"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left"
+          },
+          "is": "No cylinder left today"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "Try 1: no cylinder is left today"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#done"
+          },
+          "is": ""
+        },
+        {
+          "do": "type",
+          "on": {
+            "label": "Consumer number"
+          },
+          "text": "75",
+          "clear": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#problem"
+          },
+          "is": "Try 2: the number needs 6 digits"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#heard li"
+          },
+          "are": [
+            "Polite: Booking 1 is done for 750044",
+            "Polite: Booking 2 is done for 750044",
+            "Interrupts: Try 1: no cylinder is left today",
+            "Interrupts: Try 2: the number needs 6 digits"
+          ],
+          "say": {
+            "en": "The box What is heard should show exactly these messages, in this order.",
+            "hg": "Box What is heard me bilkul yahi message isi order me hone chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "When must a live region be in the page?",
+    "back": "Before the message, empty and not hidden. `role=\"status\"` waits its turn, `role=\"alert\"` interrupts."
+  },
+  "related": [
+    "web-lecture-upload-progress"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gas booking jo bolti hai",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Book karte waqt box `What is heard` ko dekho. Script kis element me likhti hai, aur kya screen reader use dekh raha hai?",
+        "Kuch kehne se pehle hi reader ko region pata hona chahiye. Isliye regions HTML me hone chahiye, aur script sirf unke shabd badalti hai.",
+        "Ek function achhi khabar ke liye likho aur ek inkaar ke liye. Har ek doosre region ko khaali karta hai, aur tries ki ginti dono me badalti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Live region page me kab hona chahiye?",
+        "back": "Message se pehle, khaali aur bina chhupe. `role=\"status\"` apni baari ka intezaar karta hai, `role=\"alert\"` beech me bolta hai."
+      }
+    }
+  }
+}
