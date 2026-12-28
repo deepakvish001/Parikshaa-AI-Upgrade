@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-when-the-writer-gets-stuck",
+  "version": 1,
+  "title": "When the writer gets stuck",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1260,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "entropy"
+    ],
+    "patterns": [
+      "entropy",
+      "run-length"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of entropy in bits and its power of two as an effective number of choices.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line of `m`, `n`, `r` and `line`. Then come `m` lines with `n` chances each.",
+  "output_format": "For every case three lines: the `m` entropies, the `m` effective numbers of choices, both with 6 decimals, and the step number or `-1`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n and the sum of m · n over all cases ≤ 60000`\n- `1 ≤ r ≤ 60000`\n- `0 ≤ chance ≤ 1, 4 decimals, each row adds up to 1`\n- `0 ≤ line ≤ 16, at most 3 decimals`\n- An entropy is either exactly equal to `line`, and then the step has only the chances `0`, `0.25`, `0.5` and `1`, or at least `0.00001` away from it.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of m times n is at most 60000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum of m times n is at most 60000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "line",
+      "type": "float",
+      "min": 0,
+      "max": 16
+    },
+    {
+      "name": "chance",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step and one word.",
+    "no_answer": "Without such a stretch, also when r is larger than m, the third answer is `-1`.",
+    "ties": "An entropy equal to the line is not under it. Of several stretches the first one counts.",
+    "floating": "Entropies and effective numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-without-a-reset.py"
+      },
+      "expect": "WA",
+      "why": "Never sets the counter back, so r low steps that are not in a row are taken for a loop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-counts-as-under.py"
+      },
+      "expect": "WA",
+      "why": "Takes a step whose entropy is exactly on the line as under it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-log-of-zero.py"
+      },
+      "expect": "WA",
+      "why": "Takes the logarithm of chance 0, and 0 times minus infinity is not a number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 4 2 0.900\n0.2500 0.2500 0.2500 0.2500\n0.5000 0.5000 0.0000 0.0000\n1.0000 0.0000 0.0000 0.0000\n0.9000 0.1000 0.0000 0.0000\n",
+          "expected": "2.000000 1.000000 0.000000 0.468996\n4.000000 2.000000 1.000000 1.384145\n2\n",
+          "explanation": "Four equal words are 2 bits, two equal words 1 bit, a sure word 0 bits. Steps 2 and 3 are the first two in a row under 0.9."
+        },
+        {
+          "input": "1\n2 2 1 0.500\n0.5000 0.5000\n0.7500 0.2500\n",
+          "expected": "1.000000 0.811278\n2.000000 1.754765\n-1\n",
+          "explanation": "No entropy is under 0.5, so even one step is not found."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.500\n1.0000\n",
+          "note": "one step, one word, the line above"
+        },
+        {
+          "input": "1\n1 1 1 0.000\n1.0000\n",
+          "note": "one step, one word, the line at 0 is not above the entropy"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 60000 16.000\n1.0000 0.0000 0.0000\n0.0000 1.0000 0.0000\n",
+          "note": "r larger than the number of steps"
+        },
+        {
+          "input": "1\n3 2 3 1.500\n0.5000 0.5000\n0.2500 0.7500\n1.0000 0.0000\n",
+          "note": "the stretch is the whole log"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 2 0.500\n1.0000 0.0000\n0.5000 0.5000\n0.0000 1.0000\n0.5000 0.5000\n1.0000 0.0000\n",
+          "note": "low steps, but never two in a row"
+        },
+        {
+          "input": "1\n5 4 2 1.000\n1.0000 0.0000 0.0000 0.0000\n0.5000 0.0000 0.5000 0.0000\n0.0000 0.0000 1.0000 0.0000\n0.9000 0.0000 0.0000 0.1000\n0.2500 0.2500 0.2500 0.2500\n",
+          "note": "an entropy exactly on the line breaks the stretch"
+        },
+        {
+          "input": "1\n7 3 2 0.600\n0.9500 0.0500 0.0000\n0.0000 0.9500 0.0500\n0.4000 0.3000 0.3000\n1.0000 0.0000 0.0000\n1.0000 0.0000 0.0000\n1.0000 0.0000 0.0000\n0.3000 0.3000 0.4000\n",
+          "note": "two stretches: the first one counts"
+        },
+        {
+          "input": "1\n4 3 2 0.400\n0.3333 0.3333 0.3334\n0.6000 0.2000 0.2000\n0.0100 0.9800 0.0100\n0.0000 0.0001 0.9999\n",
+          "note": "the stretch ends with the last step"
+        },
+        {
+          "input": "1\n4 1 4 0.001\n1.0000\n1.0000\n1.0000\n1.0000\n",
+          "note": "one word only: every entropy is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          5,
+          "halves"
+        ],
+        [
+          13,
+          40,
+          10,
+          4,
+          "halves"
+        ],
+        [
+          14,
+          30,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          5,
+          6,
+          "halves"
+        ],
+        [
+          16,
+          20,
+          20,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          6000,
+          10,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          40,
+          6,
+          "halves"
+        ],
+        [
+          32,
+          60,
+          60,
+          5,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `np.log2(0)` give, and what is 0 times that? The rule says such a word adds nothing.",
+    "Give the zeros a harmless value before you take the logarithm, for example 1, whose logarithm is 0.",
+    "Walk over the steps with one counter: it grows while the entropy is under the line and goes back to 0 otherwise. When it reaches `r`, the stretch began `r - 1` steps earlier."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m n + m r)",
+      "space": "O(m)",
+      "summary": "Add up the entropy of each step word by word, then test every possible first step by looking at all r steps after it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m n)",
+      "space": "O(m n)",
+      "summary": "Replace zeros by 1 inside the logarithm, sum each row for all entropies at once, then find the stretch with one counter that restarts at every step that is not under the line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A log of up to twelve steps. Above, the chances of four words fill in step by step as a heat map; below, the entropy of each step is drawn as a line with the limit across it. When enough steps in a row lie under the limit, the stretch is marked. You choose how many are needed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"r","kind":"choice","label":{"en":"Steps in a row","hi-Latn":"Lagataar steps"},"values":["2","4"],"start":1}],"marks":[{"type":"segments","pairs":[[-0.5,0.8,11.5,0.8]],"tone":"bad","dashed":true},{"type":"dots","points":[[0,1.846]],"tone":"main"},{"type":"dots","points":[[0,1.846]],"tone":"main","big":true},{"type":"line","points":[[0,1.846],[1,2]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2]],"tone":"main"},{"type":"dots","points":[[1,2]],"tone":"main","big":true},{"type":"line","points":[[0,1.846],[1,2],[2,0.569]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569]],"tone":"main"},{"type":"dots","points":[[2,0.569]],"tone":"bad","big":true},{"type":"rects","boxes":[[1.6,0,3.4,2.2]],"tone":"good"},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822]],"tone":"main"},{"type":"dots","points":[[3,0.4822]],"tone":"bad","big":true},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685]],"tone":"main"},{"type":"dots","points":[[4,1.685]],"tone":"main","big":true},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722]],"tone":"main"},{"type":"dots","points":[[5,1.722]],"tone":"main","big":true},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261]],"tone":"main"},{"type":"dots","points":[[6,0.6261]],"tone":"bad","big":true},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864]],"tone":"main"},{"type":"dots","points":[[7,0.2864]],"tone":"bad","big":true},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864],[8,0.1944]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864],[8,0.1944]],"tone":"main"},{"type":"dots","points":[[8,0.1944]],"tone":"bad","big":true},{"type":"rects","boxes":[[5.6,0,9.4,2.2]],"tone":"good"},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864],[8,0.1944],[9,0.1414]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864],[8,0.1944],[9,0.1414]],"tone":"main"},{"type":"dots","points":[[9,0.1414]],"tone":"bad","big":true},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864],[8,0.1944],[9,0.1414],[10,0.08079]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864],[8,0.1944],[9,0.1414],[10,0.08079]],"tone":"main"},{"type":"dots","points":[[10,0.08079]],"tone":"bad","big":true},{"type":"line","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864],[8,0.1944],[9,0.1414],[10,0.08079],[11,0.08079]],"tone":"main"},{"type":"dots","points":[[0,1.846],[1,2],[2,0.569],[3,0.4822],[4,1.685],[5,1.722],[6,0.6261],[7,0.2864],[8,0.1944],[9,0.1414],[10,0.08079],[11,0.08079]],"tone":"main"},{"type":"dots","points":[[11,0.08079]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0: entropy 1.85 bits, like 3.60 equal choices. Not under 0.8, so the count is 0.","hi-Latn":"Step 0: entropy 1.85 bits, jaise 3.60 barabar choices. 0.8 se neeche nahi, isliye ginti 0 hai."},"panels":[{"type":"cells","rows":[["0.40",null,null,null,null,null,null,null,null,null,null,null],["0.30",null,null,null,null,null,null,null,null,null,null,null],["0.20",null,null,null,null,null,null,null,null,null,null,null],["0.10",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,1,2],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"1.85","tone":"main"},{"label":"Choices","value":"3.60","tone":"second"},{"label":"In a row","value":"0","tone":"mute"}]},{"caption":{"en":"Step 1: entropy 2.00 bits, like 4.00 equal choices. Not under 0.8, so the count is 0.","hi-Latn":"Step 1: entropy 2.00 bits, jaise 4.00 barabar choices. 0.8 se neeche nahi, isliye ginti 0 hai."},"panels":[{"type":"cells","rows":[["0.40","0.25",null,null,null,null,null,null,null,null,null,null],["0.30","0.25",null,null,null,null,null,null,null,null,null,null],["0.20","0.25",null,null,null,null,null,null,null,null,null,null],["0.10","0.25",null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,3,4,5],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"2.00","tone":"main"},{"label":"Choices","value":"4.00","tone":"second"},{"label":"In a row","value":"0","tone":"mute"}]},{"caption":{"en":"Step 2: entropy 0.57 bits, like 1.48 equal choices. Under 0.8: 1 in a row, 2 needed.","hi-Latn":"Step 2: entropy 0.57 bits, jaise 1.48 barabar choices. 0.8 se neeche: lagataar 1, chahiye 2."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05",null,null,null,null,null,null,null,null,null],["0.30","0.25","0.90",null,null,null,null,null,null,null,null,null],["0.20","0.25","0.05",null,null,null,null,null,null,null,null,null],["0.10","0.25","0.00",null,null,null,null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,6,7,8],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.57","tone":"main"},{"label":"Choices","value":"1.48","tone":"second"},{"label":"In a row","value":"1","tone":"bad"}]},{"caption":{"en":"Step 3: entropy 0.48 bits, like 1.40 equal choices. The writer is stuck from step 2.","hi-Latn":"Step 3: entropy 0.48 bits, jaise 1.40 barabar choices. Likhne wala step 2 se atka hai."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92",null,null,null,null,null,null,null,null],["0.30","0.25","0.90","0.04",null,null,null,null,null,null,null,null],["0.20","0.25","0.05","0.04",null,null,null,null,null,null,null,null],["0.10","0.25","0.00","0.00",null,null,null,null,null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null,null,null,null,null],[null,null,"second","main",null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[9,0,10,11,12],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.48","tone":"main"},{"label":"Choices","value":"1.40","tone":"second"},{"label":"In a row","value":"2","tone":"bad"}]},{"caption":{"en":"Step 4: entropy 1.69 bits, like 3.22 equal choices. The writer is stuck from step 2.","hi-Latn":"Step 4: entropy 1.69 bits, jaise 3.22 barabar choices. Likhne wala step 2 se atka hai."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30",null,null,null,null,null,null,null],["0.30","0.25","0.90","0.04","0.10",null,null,null,null,null,null,null],["0.20","0.25","0.05","0.04","0.50",null,null,null,null,null,null,null],["0.10","0.25","0.00","0.00","0.10",null,null,null,null,null,null,null]],"tones":[[null,null,null,"second","main",null,null,null,null,null,null,null],[null,null,"second",null,"main",null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[9,0,13,14,15],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"1.69","tone":"main"},{"label":"Choices","value":"3.22","tone":"second"},{"label":"In a row","value":"0","tone":"mute"}]},{"caption":{"en":"Step 5: entropy 1.72 bits, like 3.30 equal choices. The writer is stuck from step 2.","hi-Latn":"Step 5: entropy 1.72 bits, jaise 3.30 barabar choices. Likhne wala step 2 se atka hai."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30","0.10",null,null,null,null,null,null],["0.30","0.25","0.90","0.04","0.10","0.40",null,null,null,null,null,null],["0.20","0.25","0.05","0.04","0.50","0.10",null,null,null,null,null,null],["0.10","0.25","0.00","0.00","0.10","0.40",null,null,null,null,null,null]],"tones":[[null,null,null,"second",null,"main",null,null,null,null,null,null],[null,null,"second",null,null,"main",null,null,null,null,null,null],[null,null,null,null,"second","main",null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[9,0,16,17,18],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"1.72","tone":"main"},{"label":"Choices","value":"3.30","tone":"second"},{"label":"In a row","value":"0","tone":"mute"}]}]},{"frames":[{"caption":{"en":"Step 0: entropy 1.85 bits, like 3.60 equal choices. Not under 0.8, so the count is 0.","hi-Latn":"Step 0: entropy 1.85 bits, jaise 3.60 barabar choices. 0.8 se neeche nahi, isliye ginti 0 hai."},"panels":[{"type":"cells","rows":[["0.40",null,null,null,null,null,null,null,null,null,null,null],["0.30",null,null,null,null,null,null,null,null,null,null,null],["0.20",null,null,null,null,null,null,null,null,null,null,null],["0.10",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,1,2],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"1.85","tone":"main"},{"label":"Choices","value":"3.60","tone":"second"},{"label":"In a row","value":"0","tone":"mute"}]},{"caption":{"en":"Step 1: entropy 2.00 bits, like 4.00 equal choices. Not under 0.8, so the count is 0.","hi-Latn":"Step 1: entropy 2.00 bits, jaise 4.00 barabar choices. 0.8 se neeche nahi, isliye ginti 0 hai."},"panels":[{"type":"cells","rows":[["0.40","0.25",null,null,null,null,null,null,null,null,null,null],["0.30","0.25",null,null,null,null,null,null,null,null,null,null],["0.20","0.25",null,null,null,null,null,null,null,null,null,null],["0.10","0.25",null,null,null,null,null,null,null,null,null,null]],"tones":[[null,"main",null,null,null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null,null,null],[null,"main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,3,4,5],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"2.00","tone":"main"},{"label":"Choices","value":"4.00","tone":"second"},{"label":"In a row","value":"0","tone":"mute"}]},{"caption":{"en":"Step 2: entropy 0.57 bits, like 1.48 equal choices. Under 0.8: 1 in a row, 4 needed.","hi-Latn":"Step 2: entropy 0.57 bits, jaise 1.48 barabar choices. 0.8 se neeche: lagataar 1, chahiye 4."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05",null,null,null,null,null,null,null,null,null],["0.30","0.25","0.90",null,null,null,null,null,null,null,null,null],["0.20","0.25","0.05",null,null,null,null,null,null,null,null,null],["0.10","0.25","0.00",null,null,null,null,null,null,null,null,null]],"tones":[[null,null,"main",null,null,null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null,null,null],[null,null,"main",null,null,null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,6,7,8],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.57","tone":"main"},{"label":"Choices","value":"1.48","tone":"second"},{"label":"In a row","value":"1","tone":"bad"}]},{"caption":{"en":"Step 3: entropy 0.48 bits, like 1.40 equal choices. Under 0.8: 2 in a row, 4 needed.","hi-Latn":"Step 3: entropy 0.48 bits, jaise 1.40 barabar choices. 0.8 se neeche: lagataar 2, chahiye 4."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92",null,null,null,null,null,null,null,null],["0.30","0.25","0.90","0.04",null,null,null,null,null,null,null,null],["0.20","0.25","0.05","0.04",null,null,null,null,null,null,null,null],["0.10","0.25","0.00","0.00",null,null,null,null,null,null,null,null]],"tones":[[null,null,null,"main",null,null,null,null,null,null,null,null],[null,null,"second","main",null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null,null,null],[null,null,null,"main",null,null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,10,11,12],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.48","tone":"main"},{"label":"Choices","value":"1.40","tone":"second"},{"label":"In a row","value":"2","tone":"bad"}]},{"caption":{"en":"Step 4: entropy 1.69 bits, like 3.22 equal choices. Not under 0.8, so the count is 0.","hi-Latn":"Step 4: entropy 1.69 bits, jaise 3.22 barabar choices. 0.8 se neeche nahi, isliye ginti 0 hai."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30",null,null,null,null,null,null,null],["0.30","0.25","0.90","0.04","0.10",null,null,null,null,null,null,null],["0.20","0.25","0.05","0.04","0.50",null,null,null,null,null,null,null],["0.10","0.25","0.00","0.00","0.10",null,null,null,null,null,null,null]],"tones":[[null,null,null,"second","main",null,null,null,null,null,null,null],[null,null,"second",null,"main",null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null,null,null],[null,null,null,null,"main",null,null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,13,14,15],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"1.69","tone":"main"},{"label":"Choices","value":"3.22","tone":"second"},{"label":"In a row","value":"0","tone":"mute"}]},{"caption":{"en":"Step 5: entropy 1.72 bits, like 3.30 equal choices. Not under 0.8, so the count is 0.","hi-Latn":"Step 5: entropy 1.72 bits, jaise 3.30 barabar choices. 0.8 se neeche nahi, isliye ginti 0 hai."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30","0.10",null,null,null,null,null,null],["0.30","0.25","0.90","0.04","0.10","0.40",null,null,null,null,null,null],["0.20","0.25","0.05","0.04","0.50","0.10",null,null,null,null,null,null],["0.10","0.25","0.00","0.00","0.10","0.40",null,null,null,null,null,null]],"tones":[[null,null,null,"second",null,"main",null,null,null,null,null,null],[null,null,"second",null,null,"main",null,null,null,null,null,null],[null,null,null,null,"second","main",null,null,null,null,null,null],[null,null,null,null,null,"main",null,null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,16,17,18],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"1.72","tone":"main"},{"label":"Choices","value":"3.30","tone":"second"},{"label":"In a row","value":"0","tone":"mute"}]},{"caption":{"en":"Step 6: entropy 0.63 bits, like 1.54 equal choices. Under 0.8: 1 in a row, 4 needed.","hi-Latn":"Step 6: entropy 0.63 bits, jaise 1.54 barabar choices. 0.8 se neeche: lagataar 1, chahiye 4."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30","0.10","0.03",null,null,null,null,null],["0.30","0.25","0.90","0.04","0.10","0.40","0.03",null,null,null,null,null],["0.20","0.25","0.05","0.04","0.50","0.10","0.90",null,null,null,null,null],["0.10","0.25","0.00","0.00","0.10","0.40","0.04",null,null,null,null,null]],"tones":[[null,null,null,"second",null,null,"main",null,null,null,null,null],[null,null,"second",null,null,null,"main",null,null,null,null,null],[null,null,null,null,"second",null,"main",null,null,null,null,null],[null,null,null,null,null,null,"main",null,null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,19,20,21],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.63","tone":"main"},{"label":"Choices","value":"1.54","tone":"second"},{"label":"In a row","value":"1","tone":"bad"}]},{"caption":{"en":"Step 7: entropy 0.29 bits, like 1.22 equal choices. Under 0.8: 2 in a row, 4 needed.","hi-Latn":"Step 7: entropy 0.29 bits, jaise 1.22 barabar choices. 0.8 se neeche: lagataar 2, chahiye 4."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30","0.10","0.03","0.95",null,null,null,null],["0.30","0.25","0.90","0.04","0.10","0.40","0.03","0.05",null,null,null,null],["0.20","0.25","0.05","0.04","0.50","0.10","0.90","0.00",null,null,null,null],["0.10","0.25","0.00","0.00","0.10","0.40","0.04","0.00",null,null,null,null]],"tones":[[null,null,null,"second",null,null,null,"main",null,null,null,null],[null,null,"second",null,null,null,null,"main",null,null,null,null],[null,null,null,null,"second",null,"second","main",null,null,null,null],[null,null,null,null,null,null,null,"main",null,null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,22,23,24],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.29","tone":"main"},{"label":"Choices","value":"1.22","tone":"second"},{"label":"In a row","value":"2","tone":"bad"}]},{"caption":{"en":"Step 8: entropy 0.19 bits, like 1.14 equal choices. Under 0.8: 3 in a row, 4 needed.","hi-Latn":"Step 8: entropy 0.19 bits, jaise 1.14 barabar choices. 0.8 se neeche: lagataar 3, chahiye 4."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30","0.10","0.03","0.95","0.00",null,null,null],["0.30","0.25","0.90","0.04","0.10","0.40","0.03","0.05","0.97",null,null,null],["0.20","0.25","0.05","0.04","0.50","0.10","0.90","0.00","0.03",null,null,null],["0.10","0.25","0.00","0.00","0.10","0.40","0.04","0.00","0.00",null,null,null]],"tones":[[null,null,null,"second",null,null,null,"second","main",null,null,null],[null,null,"second",null,null,null,null,null,"main",null,null,null],[null,null,null,null,"second",null,"second",null,"main",null,null,null],[null,null,null,null,null,null,null,null,"main",null,null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[0,25,26,27],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.19","tone":"main"},{"label":"Choices","value":"1.14","tone":"second"},{"label":"In a row","value":"3","tone":"bad"}]},{"caption":{"en":"Step 9: entropy 0.14 bits, like 1.10 equal choices. The writer is stuck from step 6.","hi-Latn":"Step 9: entropy 0.14 bits, jaise 1.10 barabar choices. Likhne wala step 6 se atka hai."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30","0.10","0.03","0.95","0.00","0.00",null,null],["0.30","0.25","0.90","0.04","0.10","0.40","0.03","0.05","0.97","0.00",null,null],["0.20","0.25","0.05","0.04","0.50","0.10","0.90","0.00","0.03","0.98",null,null],["0.10","0.25","0.00","0.00","0.10","0.40","0.04","0.00","0.00","0.02",null,null]],"tones":[[null,null,null,"second",null,null,null,"second",null,"main",null,null],[null,null,"second",null,null,null,null,null,"second","main",null,null],[null,null,null,null,"second",null,"second",null,null,"main",null,null],[null,null,null,null,null,null,null,null,null,"main",null,null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[28,0,29,30,31],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.14","tone":"main"},{"label":"Choices","value":"1.10","tone":"second"},{"label":"In a row","value":"4","tone":"bad"}]},{"caption":{"en":"Step 10: entropy 0.08 bits, like 1.06 equal choices. The writer is stuck from step 6.","hi-Latn":"Step 10: entropy 0.08 bits, jaise 1.06 barabar choices. Likhne wala step 6 se atka hai."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30","0.10","0.03","0.95","0.00","0.00","0.99",null],["0.30","0.25","0.90","0.04","0.10","0.40","0.03","0.05","0.97","0.00","0.01",null],["0.20","0.25","0.05","0.04","0.50","0.10","0.90","0.00","0.03","0.98","0.00",null],["0.10","0.25","0.00","0.00","0.10","0.40","0.04","0.00","0.00","0.02","0.00",null]],"tones":[[null,null,null,"second",null,null,null,"second",null,null,"main",null],[null,null,"second",null,null,null,null,null,"second",null,"main",null],[null,null,null,null,"second",null,"second",null,null,"second","main",null],[null,null,null,null,null,null,null,null,null,null,"main",null]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[28,0,32,33,34],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.08","tone":"main"},{"label":"Choices","value":"1.06","tone":"second"},{"label":"In a row","value":"5","tone":"bad"}]},{"caption":{"en":"Step 11: entropy 0.08 bits, like 1.06 equal choices. The writer is stuck from step 6.","hi-Latn":"Step 11: entropy 0.08 bits, jaise 1.06 barabar choices. Likhne wala step 6 se atka hai."},"panels":[{"type":"cells","rows":[["0.40","0.25","0.05","0.92","0.30","0.10","0.03","0.95","0.00","0.00","0.99","0.01"],["0.30","0.25","0.90","0.04","0.10","0.40","0.03","0.05","0.97","0.00","0.01","0.99"],["0.20","0.25","0.05","0.04","0.50","0.10","0.90","0.00","0.03","0.98","0.00","0.00"],["0.10","0.25","0.00","0.00","0.10","0.40","0.04","0.00","0.00","0.02","0.00","0.00"]],"tones":[[null,null,null,"second",null,null,null,"second",null,null,"second","main"],[null,null,"second",null,null,null,null,null,"second",null,null,"main"],[null,null,null,null,"second",null,"second",null,null,"second",null,"main"],[null,null,null,null,null,null,null,null,null,null,null,"main"]],"rowNames":["the","moon","ran","blue"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11"],"title":{"en":"Chances, one column a step","hi-Latn":"Chances, har step ek column"}},{"type":"plot","x":[-0.5,11.5],"y":[0,2.2],"marks":[28,0,35,36,37],"xLabel":"step","yLabel":"entropy, bits","title":{"en":"Entropy, dashed line is the limit","hi-Latn":"Entropy, dashed line limit hai"}}],"readouts":[{"label":"Entropy","value":"0.08","tone":"main"},{"label":"Choices","value":"1.06","tone":"second"},{"label":"In a row","value":"6","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do the entropy in bits and its power of two say about a next word choice?",
+    "back": "The entropy is 0 for a sure word and grows with doubt. Two to the entropy is the number of equal choices with the same doubt. A long stretch of very low entropy is a sign of a loop."
+  },
+  "related": [
+    "ml-boldness-knob-word-chances",
+    "ml-said-too-often-penalty",
+    "ml-stop-words-across-pieces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jab likhne wala atak jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai: `m`, `n`, `r` aur `line`. Phir `m` lines aati hain, har ek mein `n` chances.",
+      "output_format": "Har case ke liye teen lines: `m` entropies, `m` effective choices, dono 6 decimals ke saath, aur step number ya `-1`. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n and the sum of m · n over all cases ≤ 60000`\n- `1 ≤ r ≤ 60000`\n- `0 ≤ chance ≤ 1, 4 decimals, each row adds up to 1`\n- `0 ≤ line ≤ 16, at most 3 decimals`\n- Entropy ya to `line` ke bilkul barabar hai, aur tab step mein sirf `0`, `0.25`, `0.5` aur `1` chances hain, ya usse kam se kam `0.00001` door hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step aur ek word hamesha hota hai.",
+        "no_answer": "Aisa hissa na ho, r ke m se bada hone par bhi, to teesra jawab `-1` hai.",
+        "ties": "Line ke barabar entropy uske neeche nahi hai. Kai hisse hon to pehla gina jaata hai.",
+        "floating": "Entropies aur effective choices 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "`np.log2(0)` kya deta hai, aur 0 guna wo kya hai? Rule kehta hai ki aisa word kuch nahi jodta.",
+        "Logarithm lene se pehle zeros ko koi bekhatar value do, jaise 1, jiska logarithm 0 hai.",
+        "Steps par ek counter ke saath chalo: entropy line ke neeche ho to wo badhta hai, warna 0 ho jaata hai. Jab wo `r` ho, to hissa `r - 1` steps pehle shuru hua tha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ki entropy word by word jodo, phir har mumkin pehle step ke liye uske aage ke saare r steps dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Logarithm ke andar zeros ki jagah 1 rakho, har row ka sum lekar saari entropies ek saath nikalo, phir ek counter se hissa dhoondo jo line ke neeche na hone wale har step par phir se shuru hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar barabar words 2 bits hain, do barabar words 1 bit, pakka word 0 bits. Steps 2 aur 3 pehle do lagataar steps hain jo 0.9 se neeche hain."
+            },
+            {
+              "explanation": "Koi entropy 0.5 se neeche nahi hai, isliye ek step bhi nahi milta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Zyada se zyada baarah steps ka log. Upar chaar words ke chances step by step heat map mein bharte hain; neeche har step ki entropy line ki tarah banti hai aur limit uske aar paar hai. Jab lagataar kaafi steps limit ke neeche hon, to wo hissa mark hota hai. Kitne chahiye, ye tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Bits mein entropy aur uski do ki power agle word ke chunav ke baare mein kya batati hai?",
+        "back": "Pakke word ke liye entropy 0 hai aur shak ke saath badhti hai. Do ki power entropy utne barabar choices ki ginti hai jinme itna hi shak ho. Bahut kam entropy ka lamba hissa loop ka nishaan hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-said-too-often-penalty",
+  "version": 1,
+  "title": "The penalty for saying it too often",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "penalties"
+    ],
+    "patterns": [
+      "counting",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas of a repetition penalty and of frequency and presence penalties on the scores of a language model.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n`, `push`, `often` and `once`; the `n` scores; the number `m` of words said, then the `m` word numbers from 0 to `n-1`.",
+  "output_format": "For every case one line: the `n` new scores with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `0 ≤ m, and the sum of m over all cases ≤ 100000`\n- `-100 ≤ score ≤ 100, at most 3 decimals`\n- `1 ≤ push ≤ 3, 0 ≤ often, once ≤ 2, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "push",
+      "type": "float",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "often",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "once",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nothing was said, the scores come back unchanged.",
+    "ties": "A score of exactly 0 stays 0 in step 1.",
+    "floating": "Every score is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-broken-program.py"
+      },
+      "expect": "WA",
+      "why": "The program from the editor: divides negative scores too, which lifts them, and repeats the whole penalty for each time a word was said."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-sign-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Treats negative scores rightly but still applies push and once again for every repeat of a word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-repeats-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Counts every word once but still divides negative scores, so a word that was said moves up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pays-before-the-push.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the payments first and scales afterwards, so the payments are scaled too and the sign may have changed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2.00 0.50 0.25\n3.000 -1.000 2.000 -4.000\n4 0 1 0 0\n",
+          "expected": "-0.250000 -2.750000 2.000000 -4.000000\n",
+          "explanation": "Word 0 was said 3 times: 3 / 2 - 0.5 · 3 - 0.25 = -0.25. Word 1 was said once: -1 · 2 - 0.5 - 0.25 = -2.75. Words 2 and 3 were never said."
+        },
+        {
+          "input": "2\n2 1.50 0.10 0.20\n6.000 3.000\n1 1\n3 1.20 1.00 1.00\n0.500 -0.500 0.000\n0\n",
+          "expected": "6.000000 1.700000\n0.500000 -0.500000 0.000000\n",
+          "explanation": "In case 1 word 1 becomes 3 / 1.5 - 0.1 - 0.2 = 1.7. In case 2 nothing was said, so nothing changes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2.00 1.00 1.00\n5.000\n0\n",
+          "note": "one word, never said"
+        },
+        {
+          "input": "1\n1 2.00 1.00 0.50\n5.000\n1 0\n",
+          "note": "one word, said once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3.00 2.00 2.00\n100.000 -100.000 0.000\n6 0 1 2 2 1 0\n",
+          "note": "the largest numbers at both ends"
+        },
+        {
+          "input": "1\n3 1.00 0.00 0.00\n1.250 -1.250 0.000\n4 0 1 2 1\n",
+          "note": "push 1 and no payments change nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2.00 0.00 0.00\n-3.000 -3.000\n1 0\n",
+          "note": "only push, one negative word said once"
+        },
+        {
+          "input": "1\n2 2.00 0.00 0.00\n8.000 8.000\n4 1 1 1 1\n",
+          "note": "only push, one word said four times"
+        },
+        {
+          "input": "1\n3 3.00 0.25 0.50\n0.000 0.000 1.000\n3 0 0 2\n",
+          "note": "a score of exactly 0 pays but is not pushed"
+        },
+        {
+          "input": "1\n3 2.00 0.50 1.00\n0.400 0.400 -0.400\n3 0 1 0\n",
+          "note": "the payments carry a small positive score below 0"
+        },
+        {
+          "input": "1\n3 1.00 0.00 1.50\n2.000 1.000 -1.000\n5 0 0 0 2 2\n",
+          "note": "only the payment that is due once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          10,
+          "small"
+        ],
+        [
+          13,
+          40,
+          5,
+          12,
+          "neg"
+        ],
+        [
+          14,
+          40,
+          5,
+          12,
+          "pos"
+        ],
+        [
+          15,
+          50,
+          4,
+          8,
+          "small"
+        ],
+        [
+          16,
+          20,
+          15,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          8000,
+          20000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          1600,
+          "neg"
+        ],
+        [
+          32,
+          60,
+          600,
+          1600,
+          "pos"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one word with score -2 and work it out by hand with `push` 2. Then follow the program with the same word. Which of the two is lower?",
+    "Now take a word that was said three times. How often does each part of the rule run in the program, and how often should it?",
+    "Count first, then change: one count for each word, and after that every word is changed in a single go."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m)",
+      "space": "O(n)",
+      "summary": "For each word, walk through the whole list of said words to count it, then apply the two steps to its score."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n)",
+      "summary": "Count every word once with a bincount, scale positive and other scores in opposite ways, subtract the two payments and use the result only where the count is above 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Six words stand side by side at the height of their score, some above zero and some below. One word after another is said, and an arrow shows how far its score has come down from where it began. You choose how strong the push is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"push","kind":"choice","label":{"en":"Push","hi-Latn":"Push"},"values":["1","1.5","2.5"],"start":1}],"marks":[{"type":"segments","pairs":[[-0.5,0,5.5,0]],"tone":"mute"},{"type":"dots","points":[[0,4],[1,3],[2,1.5],[3,0.5],[4,-1],[5,-2]],"tone":"third","big":true},{"type":"words","at":[0,5.2],"text":{"en":"rain","hi-Latn":"rain"},"tone":"mute"},{"type":"words","at":[1,5.2],"text":{"en":"bus","hi-Latn":"bus"},"tone":"mute"},{"type":"words","at":[2,5.2],"text":{"en":"tea","hi-Latn":"tea"},"tone":"mute"},{"type":"words","at":[3,5.2],"text":{"en":"song","hi-Latn":"song"},"tone":"mute"},{"type":"words","at":[4,5.2],"text":{"en":"road","hi-Latn":"road"},"tone":"mute"},{"type":"words","at":[5,5.2],"text":{"en":"bird","hi-Latn":"bird"},"tone":"mute"},{"type":"dots","points":[[0,4]],"tone":"mute"},{"type":"arrows","pairs":[[0,4,0,3.3]],"tone":"main"},{"type":"dots","points":[[1,3],[2,1.5],[3,0.5],[4,-1],[5,-2]],"tone":"third","big":true},{"type":"words","at":[0,5.2],"text":{"en":"rain","hi-Latn":"rain"},"tone":"main"},{"type":"dots","points":[[0,4],[4,-1]],"tone":"mute"},{"type":"arrows","pairs":[[0,4,0,3.3]],"tone":"second"},{"type":"arrows","pairs":[[4,-1,4,-1.7]],"tone":"main"},{"type":"dots","points":[[1,3],[2,1.5],[3,0.5],[5,-2]],"tone":"third","big":true},{"type":"words","at":[4,5.2],"text":{"en":"road","hi-Latn":"road"},"tone":"main"},{"type":"arrows","pairs":[[4,-1,4,-1.7]],"tone":"second"},{"type":"arrows","pairs":[[0,4,0,2.9]],"tone":"main"},{"type":"dots","points":[[0,4],[1,3],[4,-1]],"tone":"mute"},{"type":"arrows","pairs":[[0,4,0,2.9],[4,-1,4,-1.7]],"tone":"second"},{"type":"arrows","pairs":[[1,3,1,2.3]],"tone":"main"},{"type":"dots","points":[[2,1.5],[3,0.5],[5,-2]],"tone":"third","big":true},{"type":"words","at":[1,5.2],"text":{"en":"bus","hi-Latn":"bus"},"tone":"main"},{"type":"dots","points":[[0,4],[1,3],[4,-1],[5,-2]],"tone":"mute"},{"type":"arrows","pairs":[[0,4,0,2.9],[1,3,1,2.3],[4,-1,4,-1.7]],"tone":"second"},{"type":"arrows","pairs":[[5,-2,5,-2.7]],"tone":"main"},{"type":"dots","points":[[2,1.5],[3,0.5]],"tone":"third","big":true},{"type":"words","at":[5,5.2],"text":{"en":"bird","hi-Latn":"bird"},"tone":"main"},{"type":"arrows","pairs":[[1,3,1,2.3],[4,-1,4,-1.7],[5,-2,5,-2.7]],"tone":"second"},{"type":"arrows","pairs":[[0,4,0,2.5]],"tone":"main"},{"type":"arrows","pairs":[[0,4,0,1.967]],"tone":"main"},{"type":"arrows","pairs":[[0,4,0,1.967]],"tone":"second"},{"type":"arrows","pairs":[[4,-1,4,-2.2]],"tone":"main"},{"type":"arrows","pairs":[[4,-1,4,-2.2]],"tone":"second"},{"type":"arrows","pairs":[[0,4,0,1.567]],"tone":"main"},{"type":"arrows","pairs":[[0,4,0,1.567],[4,-1,4,-2.2]],"tone":"second"},{"type":"arrows","pairs":[[1,3,1,1.3]],"tone":"main"},{"type":"arrows","pairs":[[0,4,0,1.567],[1,3,1,1.3],[4,-1,4,-2.2]],"tone":"second"},{"type":"arrows","pairs":[[5,-2,5,-3.7]],"tone":"main"},{"type":"arrows","pairs":[[1,3,1,1.3],[4,-1,4,-2.2],[5,-2,5,-3.7]],"tone":"second"},{"type":"arrows","pairs":[[0,4,0,1.167]],"tone":"main"},{"type":"arrows","pairs":[[0,4,0,0.9]],"tone":"main"},{"type":"arrows","pairs":[[0,4,0,0.9]],"tone":"second"},{"type":"arrows","pairs":[[4,-1,4,-3.2]],"tone":"main"},{"type":"arrows","pairs":[[4,-1,4,-3.2]],"tone":"second"},{"type":"arrows","pairs":[[0,4,0,0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,4,0,0.5],[4,-1,4,-3.2]],"tone":"second"},{"type":"arrows","pairs":[[1,3,1,0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,4,0,0.5],[1,3,1,0.5],[4,-1,4,-3.2]],"tone":"second"},{"type":"arrows","pairs":[[5,-2,5,-5.7]],"tone":"main"},{"type":"arrows","pairs":[[1,3,1,0.5],[4,-1,4,-3.2],[5,-2,5,-5.7]],"tone":"second"},{"type":"arrows","pairs":[[0,4,0,0.1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Nothing was said yet. rain has the highest score, 4.00.","hi-Latn":"Abhi kuch nahi bola gaya. rain ka score sabse zyada hai, 4.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,1,2,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"0","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"rain was said, once so far. Its score 4.00 has become 3.30. Highest now: rain with 3.30.","hi-Latn":"rain bola gaya, ab tak 1 baar. Uska score 4.00 se 3.30 ho gaya. Ab sabse upar: rain, 3.30."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,8,9,10,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"1","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"3.30","tone":"good"}]},{"caption":{"en":"road was said, once so far. Its score -1.00 has become -1.70. Highest now: rain with 3.30.","hi-Latn":"road bola gaya, ab tak 1 baar. Uska score -1.00 se -1.70 ho gaya. Ab sabse upar: rain, 3.30."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,12,13,14,15,2,3,4,5,16,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"2","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"3.30","tone":"good"}]},{"caption":{"en":"rain was said, 2 times so far. Its score 4.00 has become 2.90. Highest now: bus with 3.00.","hi-Latn":"rain bola gaya, ab tak 2 baar. Uska score 4.00 se 2.90 ho gaya. Ab sabse upar: bus, 3.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,12,17,18,15,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"3","tone":"mute"},{"label":"Highest","value":"bus","tone":"good"},{"label":"Its score","value":"3.00","tone":"good"}]},{"caption":{"en":"bus was said, once so far. Its score 3.00 has become 2.30. Highest now: rain with 2.90.","hi-Latn":"bus bola gaya, ab tak 1 baar. Uska score 3.00 se 2.30 ho gaya. Ab sabse upar: rain, 2.90."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,19,20,21,22,2,23,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"4","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"2.90","tone":"good"}]},{"caption":{"en":"bird was said, once so far. Its score -2.00 has become -2.70. Highest now: rain with 2.90.","hi-Latn":"bird bola gaya, ab tak 1 baar. Uska score -2.00 se -2.70 ho gaya. Ab sabse upar: rain, 2.90."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,24,25,26,27,2,3,4,5,6,28],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"5","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"2.90","tone":"good"}]},{"caption":{"en":"rain was said, 3 times so far. Its score 4.00 has become 2.50. Highest now: rain with 2.50.","hi-Latn":"rain bola gaya, ab tak 3 baar. Uska score 4.00 se 2.50 ho gaya. Ab sabse upar: rain, 2.50."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,24,29,30,27,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"6","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"2.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing was said yet. rain has the highest score, 4.00.","hi-Latn":"Abhi kuch nahi bola gaya. rain ka score sabse zyada hai, 4.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,1,2,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"0","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"rain was said, once so far. Its score 4.00 has become 1.97. Highest now: bus with 3.00.","hi-Latn":"rain bola gaya, ab tak 1 baar. Uska score 4.00 se 1.97 ho gaya. Ab sabse upar: bus, 3.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,8,31,10,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"1","tone":"mute"},{"label":"Highest","value":"bus","tone":"good"},{"label":"Its score","value":"3.00","tone":"good"}]},{"caption":{"en":"road was said, once so far. Its score -1.00 has become -2.20. Highest now: bus with 3.00.","hi-Latn":"road bola gaya, ab tak 1 baar. Uska score -1.00 se -2.20 ho gaya. Ab sabse upar: bus, 3.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,12,32,33,15,2,3,4,5,16,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"2","tone":"mute"},{"label":"Highest","value":"bus","tone":"good"},{"label":"Its score","value":"3.00","tone":"good"}]},{"caption":{"en":"rain was said, 2 times so far. Its score 4.00 has become 1.57. Highest now: bus with 3.00.","hi-Latn":"rain bola gaya, ab tak 2 baar. Uska score 4.00 se 1.57 ho gaya. Ab sabse upar: bus, 3.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,12,34,35,15,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"3","tone":"mute"},{"label":"Highest","value":"bus","tone":"good"},{"label":"Its score","value":"3.00","tone":"good"}]},{"caption":{"en":"bus was said, once so far. Its score 3.00 has become 1.30. Highest now: rain with 1.57.","hi-Latn":"bus bola gaya, ab tak 1 baar. Uska score 3.00 se 1.30 ho gaya. Ab sabse upar: rain, 1.57."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,19,36,37,22,2,23,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"4","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"1.57","tone":"good"}]},{"caption":{"en":"bird was said, once so far. Its score -2.00 has become -3.70. Highest now: rain with 1.57.","hi-Latn":"bird bola gaya, ab tak 1 baar. Uska score -2.00 se -3.70 ho gaya. Ab sabse upar: rain, 1.57."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,24,38,39,27,2,3,4,5,6,28],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"5","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"1.57","tone":"good"}]},{"caption":{"en":"rain was said, 3 times so far. Its score 4.00 has become 1.17. Highest now: tea with 1.50.","hi-Latn":"rain bola gaya, ab tak 3 baar. Uska score 4.00 se 1.17 ho gaya. Ab sabse upar: tea, 1.50."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,24,40,41,27,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"6","tone":"mute"},{"label":"Highest","value":"tea","tone":"good"},{"label":"Its score","value":"1.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing was said yet. rain has the highest score, 4.00.","hi-Latn":"Abhi kuch nahi bola gaya. rain ka score sabse zyada hai, 4.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,1,2,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"0","tone":"mute"},{"label":"Highest","value":"rain","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"rain was said, once so far. Its score 4.00 has become 0.90. Highest now: bus with 3.00.","hi-Latn":"rain bola gaya, ab tak 1 baar. Uska score 4.00 se 0.90 ho gaya. Ab sabse upar: bus, 3.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,8,42,10,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"1","tone":"mute"},{"label":"Highest","value":"bus","tone":"good"},{"label":"Its score","value":"3.00","tone":"good"}]},{"caption":{"en":"road was said, once so far. Its score -1.00 has become -3.20. Highest now: bus with 3.00.","hi-Latn":"road bola gaya, ab tak 1 baar. Uska score -1.00 se -3.20 ho gaya. Ab sabse upar: bus, 3.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,12,43,44,15,2,3,4,5,16,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"2","tone":"mute"},{"label":"Highest","value":"bus","tone":"good"},{"label":"Its score","value":"3.00","tone":"good"}]},{"caption":{"en":"rain was said, 2 times so far. Its score 4.00 has become 0.50. Highest now: bus with 3.00.","hi-Latn":"rain bola gaya, ab tak 2 baar. Uska score 4.00 se 0.50 ho gaya. Ab sabse upar: bus, 3.00."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,12,45,46,15,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"3","tone":"mute"},{"label":"Highest","value":"bus","tone":"good"},{"label":"Its score","value":"3.00","tone":"good"}]},{"caption":{"en":"bus was said, once so far. Its score 3.00 has become 0.50. Highest now: tea with 1.50.","hi-Latn":"bus bola gaya, ab tak 1 baar. Uska score 3.00 se 0.50 ho gaya. Ab sabse upar: tea, 1.50."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,19,47,48,22,2,23,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"4","tone":"mute"},{"label":"Highest","value":"tea","tone":"good"},{"label":"Its score","value":"1.50","tone":"good"}]},{"caption":{"en":"bird was said, once so far. Its score -2.00 has become -5.70. Highest now: tea with 1.50.","hi-Latn":"bird bola gaya, ab tak 1 baar. Uska score -2.00 se -5.70 ho gaya. Ab sabse upar: tea, 1.50."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,24,49,50,27,2,3,4,5,6,28],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"5","tone":"mute"},{"label":"Highest","value":"tea","tone":"good"},{"label":"Its score","value":"1.50","tone":"good"}]},{"caption":{"en":"rain was said, 3 times so far. Its score 4.00 has become 0.10. Highest now: tea with 1.50.","hi-Latn":"rain bola gaya, ab tak 3 baar. Uska score 4.00 se 0.10 ho gaya. Ab sabse upar: tea, 1.50."},"panels":[{"type":"plot","x":[-0.5,5.5],"y":[-7,6],"marks":[0,24,51,52,27,11,3,4,5,6,7],"xLabel":"word","yLabel":"score","title":{"en":"Arrow: from old to new score","hi-Latn":"Arrow: purane se naye score tak"}}],"readouts":[{"label":"Words said","value":"6","tone":"mute"},{"label":"Highest","value":"tea","tone":"good"},{"label":"Its score","value":"1.50","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does a repetition penalty divide positive scores but multiply negative ones?",
+    "back": "Both make the score lower. Dividing a negative score brings it nearer to 0, so the word would become more likely. The push is used once a word; only the frequency payment grows with the count."
+  },
+  "related": [
+    "ml-word-game-nudged-pick",
+    "ml-boldness-knob-word-chances",
+    "ml-when-the-writer-gets-stuck"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baar baar bolne ki penalty",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n`, `push`, `often` aur `once`; `n` scores; bole gaye words ki ginti `m`, phir `m` word numbers, 0 se `n-1` tak.",
+      "output_format": "Har case ke liye ek line: `n` naye scores 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `0 ≤ m, and the sum of m over all cases ≤ 100000`\n- `-100 ≤ score ≤ 100, at most 3 decimals`\n- `1 ≤ push ≤ 3, 0 ≤ often, once ≤ 2, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kuch na bola gaya ho to scores waise hi wapas aate hain.",
+        "ties": "Theek 0 ka score step 1 mein 0 hi rehta hai.",
+        "floating": "Har score 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Score -2 wala ek word lo aur `push` 2 ke saath haath se hisaab karo. Phir usi word ke saath program ko follow karo. Dono mein kaunsa neeche hai?",
+        "Ab teen baar bola gaya word lo. Program mein rule ka har hissa kitni baar chalta hai, aur kitni baar chalna chahiye?",
+        "Pehle gino, phir badlo: har word ki ek ginti, aur uske baad har word ek hi baar mein badalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word ke liye bole gaye words ki poori list par chal kar use gino, phir uske score par dono steps lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bincount se har word ko ek baar gino, positive aur baaki scores ko ulti tarah se scale karo, dono payments ghatao aur result sirf wahan lo jahan ginti 0 se upar hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Word 0 3 baar bola gaya: 3 / 2 - 0.5 · 3 - 0.25 = -0.25. Word 1 ek baar: -1 · 2 - 0.5 - 0.25 = -2.75. Words 2 aur 3 kabhi nahi bole gaye."
+            },
+            {
+              "explanation": "Case 1 mein word 1 ban jaata hai 3 / 1.5 - 0.1 - 0.2 = 1.7. Case 2 mein kuch nahi bola gaya, isliye kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chhe words apne score ki oonchai par paas paas khade hain, kuch zero ke upar aur kuch neeche. Ek ke baad ek word bola jaata hai, aur arrow dikhata hai ki uska score shuruaat se kitna neeche aaya. Push kitna ho, ye tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Repetition penalty positive scores ko baantti hai par negative ko guna kyun karti hai?",
+        "back": "Dono se score neeche jaata hai. Negative score ko baanto to wo 0 ke paas aata hai, yaani word zyada mumkin ho jaata. Push har word par ek baar lagta hai; sirf frequency wali payment ginti ke saath badhti hai."
+      }
+    }
+  }
+}

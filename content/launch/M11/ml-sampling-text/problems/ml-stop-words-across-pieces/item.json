@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stop-words-across-pieces",
+  "version": 1,
+  "title": "Stop words across the pieces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1340,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "tokens"
+    ],
+    "patterns": [
+      "string-search",
+      "streaming"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of stop strings in text that arrives token by token.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: the number of pieces `a` and the number of stop words `b`; the `a` pieces; the `b` stop words, both separated by spaces.",
+  "output_format": "For every case one line: the kept text between two `\"` marks and the number of pieces read. The program prints the marks for you.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ a ≤ 20000, 1 ≤ b ≤ 5`\n- `1 ≤ letters in a piece or a stop word ≤ 20`\n- `the letters of all pieces of all cases ≤ 20000`\n- `letters are a to z, 0 to 9, _ and .`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the letters of all pieces together are at most 20000"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "piece",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "stop",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If a stop word begins at the very first letter, the kept text is empty and `\"\"` is printed.",
+    "no_answer": "Without any stop word the whole text and the number of all pieces are the answer.",
+    "ties": "Two stop words that begin at the same place cut at the same place.",
+    "case": "All letters are small."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-back-one-piece.py"
+      },
+      "expect": "WA",
+      "why": "Searches only the last two pieces together, so a stop word spread over three pieces is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-in-the-list-wins.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at the first stop word of the list that is found, although another one begins earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-everything-first.py"
+      },
+      "expect": "WA",
+      "why": "Glues all pieces and cuts at the earliest beginning of all, although another stop word was complete some pieces before."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1\nwe_ wo n_t he_ma tch\nthe\n",
+          "expected": "\"we_won_\" 4\n",
+          "explanation": "`the` begins in the third piece and ends in the fourth, so four pieces are read and the text before it is kept."
+        },
+        {
+          "input": "2\n3 1\nhi_ ra vi\nbye\n2 2\nstop now\nstop top\n",
+          "expected": "\"hi_ravi\" 3\n\"\" 1\n",
+          "explanation": "In case 1 no stop word appears. In case 2 the first piece holds both; `stop` begins earlier, at the first letter, so nothing is kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\na\na\n",
+          "note": "one letter that is the stop word"
+        },
+        {
+          "input": "1\n1 1\na\nb\n",
+          "note": "one letter that is not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\nabcdefghij0123456789 klmnopqrst0123456789 x\n0123456789klmnopqrst\n",
+          "note": "the longest pieces and the longest stop word, over two pieces"
+        },
+        {
+          "input": "1\n2 1\nab ab\nababa\n",
+          "note": "the stop word is longer than the whole text"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1\nx a b c d y\nabcd\n",
+          "note": "a stop word spread over four pieces"
+        },
+        {
+          "input": "1\n4 2\nmm_ab c de f\nabcde bc\n",
+          "note": "the shorter one is complete first, the longer one begins earlier"
+        },
+        {
+          "input": "1\n3 2\nq ab cdx\ncd bcd\n",
+          "note": "both complete in the same piece, the later one listed first"
+        },
+        {
+          "input": "1\n5 1\na a a b c\naab\n",
+          "note": "a false start: the first letters repeat"
+        },
+        {
+          "input": "1\n4 2\nru n_no w. end.\nnow end.\n",
+          "note": "the stop word is complete with the last letter of the last piece"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "two"
+        ],
+        [
+          12,
+          40,
+          12,
+          "three"
+        ],
+        [
+          13,
+          40,
+          8,
+          "late"
+        ],
+        [
+          14,
+          40,
+          20,
+          "wide"
+        ],
+        [
+          15,
+          50,
+          6,
+          "two"
+        ],
+        [
+          16,
+          40,
+          15,
+          "three"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "end"
+        ],
+        [
+          22,
+          1,
+          20000,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          250,
+          "late"
+        ],
+        [
+          32,
+          60,
+          300,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Looking at each new piece alone is not enough. What do you have to remember from the pieces before it?",
+    "Keep the text so far and search in it after every piece. The search does not need the whole text: a new stop word must end inside the new piece.",
+    "Among the stop words found after this piece, compare the places where they begin. The order in the list of stop words means nothing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a · L · b · 20)",
+      "space": "O(L)",
+      "summary": "After every piece, go over all places of the text so far and compare every stop word there, letter by letter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b · 20 · L)",
+      "space": "O(L)",
+      "summary": "Keep the text and after each piece search only its last part, the new piece and as many letters before it as the longest stop word minus one; take the smallest place found."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A line of sixteen letters arrives in seven pieces. Each step adds one piece to the row of letters. When a stop word is complete, its letters are marked, the text before it is kept and reading ends. You choose the stop words.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stops","kind":"choice","label":{"en":"Stop words","hi-Latn":"Stop words"},"values":["cat","tch, the","ball, bat"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Piece 1 is \"a\". Text length now: 1, and no whole stop word in it.","hi-Latn":"Piece 1 \"a\" hai. Text ki length ab 1 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],["1",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"1","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 2 is \"_ca\". Text length now: 4, and no whole stop word in it.","hi-Latn":"Piece 2 \"_ca\" hai. Text ki length ab 4 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a","_","c","a",null,null,null,null,null,null,null,null,null,null,null,null],["1","2","2","2",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","main","main","main",null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"2","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 3 is \"t\". Now cat is complete, with 2 letters before it. Kept: \"a_\".","hi-Latn":"Piece 3 \"t\" hai. Ab cat poora hai, usse pehle 2 akshar hain. Rakha: \"a_\"."},"panels":[{"type":"cells","rows":[["a","_","c","a","t",null,null,null,null,null,null,null,null,null,null,null],["1","2","2","2","3",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["good","good","bad","bad","bad",null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"3","tone":"main"},{"label":"Letters kept","value":"2","tone":"good"},{"label":"Stop word","value":"cat","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Piece 1 is \"a\". Text length now: 1, and no whole stop word in it.","hi-Latn":"Piece 1 \"a\" hai. Text ki length ab 1 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],["1",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"1","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 2 is \"_ca\". Text length now: 4, and no whole stop word in it.","hi-Latn":"Piece 2 \"_ca\" hai. Text ki length ab 4 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a","_","c","a",null,null,null,null,null,null,null,null,null,null,null,null],["1","2","2","2",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","main","main","main",null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"2","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 3 is \"t\". Text length now: 5, and no whole stop word in it.","hi-Latn":"Piece 3 \"t\" hai. Text ki length ab 5 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a","_","c","a","t",null,null,null,null,null,null,null,null,null,null,null],["1","2","2","2","3",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"3","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 4 is \"ch\". Now tch is complete, with 4 letters before it. Kept: \"a_ca\".","hi-Latn":"Piece 4 \"ch\" hai. Ab tch poora hai, usse pehle 4 akshar hain. Rakha: \"a_ca\"."},"panels":[{"type":"cells","rows":[["a","_","c","a","t","c","h",null,null,null,null,null,null,null,null,null],["1","2","2","2","3","4","4",null,null,null,null,null,null,null,null,null]],"tones":[["good","good","good","good","bad","bad","bad",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"4","tone":"main"},{"label":"Letters kept","value":"4","tone":"good"},{"label":"Stop word","value":"tch","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Piece 1 is \"a\". Text length now: 1, and no whole stop word in it.","hi-Latn":"Piece 1 \"a\" hai. Text ki length ab 1 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],["1",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"1","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 2 is \"_ca\". Text length now: 4, and no whole stop word in it.","hi-Latn":"Piece 2 \"_ca\" hai. Text ki length ab 4 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a","_","c","a",null,null,null,null,null,null,null,null,null,null,null,null],["1","2","2","2",null,null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","main","main","main",null,null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"2","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 3 is \"t\". Text length now: 5, and no whole stop word in it.","hi-Latn":"Piece 3 \"t\" hai. Text ki length ab 5 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a","_","c","a","t",null,null,null,null,null,null,null,null,null,null,null],["1","2","2","2","3",null,null,null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"3","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 4 is \"ch\". Text length now: 7, and no whole stop word in it.","hi-Latn":"Piece 4 \"ch\" hai. Text ki length ab 7 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a","_","c","a","t","c","h",null,null,null,null,null,null,null,null,null],["1","2","2","2","3","4","4",null,null,null,null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","main","main",null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"4","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 5 is \"_the\". Text length now: 11, and no whole stop word in it.","hi-Latn":"Piece 5 \"_the\" hai. Text ki length ab 11 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a","_","c","a","t","c","h","_","t","h","e",null,null,null,null,null],["1","2","2","2","3","4","4","5","5","5","5",null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","main","main","main","main",null,null,null,null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"5","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 6 is \"_ba\". Text length now: 14, and no whole stop word in it.","hi-Latn":"Piece 6 \"_ba\" hai. Text ki length ab 14 hai aur usme koi poora stop word nahi."},"panels":[{"type":"cells","rows":[["a","_","c","a","t","c","h","_","t","h","e","_","b","a",null,null],["1","2","2","2","3","4","4","5","5","5","5","6","6","6",null,null]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","main","main","main",null,null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"6","tone":"main"},{"label":"Letters kept","value":"-","tone":"good"},{"label":"Stop word","value":"none yet","tone":"mute"}]},{"caption":{"en":"Piece 7 is \"ll\". Now ball is complete, with 12 letters before it. Kept: \"a_catch_the_\".","hi-Latn":"Piece 7 \"ll\" hai. Ab ball poora hai, usse pehle 12 akshar hain. Rakha: \"a_catch_the_\"."},"panels":[{"type":"cells","rows":[["a","_","c","a","t","c","h","_","t","h","e","_","b","a","l","l"],["1","2","2","2","3","4","4","5","5","5","5","6","6","6","7","7"]],"tones":[["good","good","good","good","good","good","good","good","good","good","good","good","bad","bad","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]],"rowNames":["letter","piece"],"title":{"en":"The text so far","hi-Latn":"Ab tak ka text"}}],"readouts":[{"label":"Pieces read","value":"7","tone":"main"},{"label":"Letters kept","value":"12","tone":"good"},{"label":"Stop word","value":"ball","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why must stop words be searched in the glued text and not in each token?",
+    "back": "A stop word can begin in one token and end in a later one. Keep the last letters, as many as the longest stop word minus one, search them with the new piece, and cut at the earliest beginning."
+  },
+  "related": [
+    "ml-when-the-writer-gets-stuck",
+    "ml-word-game-nudged-pick",
+    "ml-few-best-sentences-alive"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tukdon ke aar paar stop words",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: pieces ki ginti `a` aur stop words ki ginti `b`; `a` pieces; `b` stop words, dono spaces se alag.",
+      "output_format": "Har case ke liye ek line: do `\"` nishaanon ke beech rakha hua text aur padhe gaye pieces ki ginti. Nishaan program khud chhapta hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ a ≤ 20000, 1 ≤ b ≤ 5`\n- `1 ≤ letters in a piece or a stop word ≤ 20`\n- `the letters of all pieces of all cases ≤ 20000`\n- `letters are a to z, 0 to 9, _ and .`",
+      "statement_rules": {
+        "output_when_empty": "Agar stop word bilkul pehle akshar se shuru ho, to rakha hua text khaali hai aur `\"\"` chhapta hai.",
+        "no_answer": "Koi stop word na aaye to poora text aur saare pieces ki ginti jawab hai.",
+        "ties": "Ek hi jagah se shuru hone wale do stop words ek hi jagah kaatte hain.",
+        "case": "Saare akshar chhote hain."
+      },
+      "hints": [
+        "Har naye piece ko akele dekhna kaafi nahi hai. Pehle wale pieces se kya yaad rakhna hoga?",
+        "Ab tak ka text rakho aur har piece ke baad usme dhoondo. Poore text mein dhoondna zaroori nahi: naya stop word naye piece ke andar hi khatam hoga.",
+        "Is piece ke baad mile stop words mein unki shuru hone ki jagah dekho. Stop words ki list ka kram koi matlab nahi rakhta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har piece ke baad ab tak ke text ki saari jagahon par jao aur wahan har stop word ko akshar by akshar milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text rakho aur har piece ke baad sirf uske aakhri hisse mein dhoondo, naya piece aur usse pehle ke utne akshar jitne sabse lambe stop word se ek kam; mili hui sabse chhoti jagah lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`the` teesre piece mein shuru hota hai aur chauthe mein khatam, isliye chaar pieces padhe jaate hain aur usse pehle ka text rakha jaata hai."
+            },
+            {
+              "explanation": "Case 1 mein koi stop word nahi aata. Case 2 mein pehle piece mein dono hain; `stop` pehle shuru hota hai, pehle hi akshar par, isliye kuch nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Solah aksharon ki ek line saat pieces mein aati hai. Har step mein aksharon ki row mein ek piece judta hai. Jab koi stop word poora hota hai, uske akshar mark hote hain, usse pehle ka text rakha jaata hai aur padhna ruk jaata hai. Stop words tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Stop words ko har token mein nahi, jude hue text mein kyun dhoondte hain?",
+        "back": "Stop word ek token mein shuru hokar baad wale mein khatam ho sakta hai. Aakhri akshar rakho, sabse lambe stop word se ek kam, unhe naye piece ke saath dekho, aur sabse pehli shuruaat par kaato."
+      }
+    }
+  }
+}

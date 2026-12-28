@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-boldness-knob-word-chances",
+  "version": 1,
+  "title": "The boldness knob",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1180,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "softmax"
+    ],
+    "patterns": [
+      "softmax",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a softmax with a temperature.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `k`; the `n` scores; the `k` temperatures.",
+  "output_format": "For every case `k` lines, one for each temperature in the given order: the `n` chances with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k and the sum of n · k over all cases ≤ 40000`\n- `-1000000 ≤ score ≤ 1000000, at most 2 decimals`\n- `temperature = 0 or 0.01 ≤ temperature ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of n times k is at most 40000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum of n times k is at most 40000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "temperature",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and one temperature.",
+    "ties": "At temperature 0 the words with the highest score share the chance equally. Equal means the same number in the input.",
+    "floating": "Every chance is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-powers-overflow.py"
+      },
+      "expect": "WA",
+      "why": "Takes the power of the raw scores, which becomes infinity for large scores and 0 divided by 0 for very negative ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cold-picks-one-word.py"
+      },
+      "expect": "WA",
+      "why": "Gives the whole chance at temperature 0 to the first highest word, also when several words share the highest score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-the-scores.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the powers to the range from -500 to 500 against overflow, so different large scores become equal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3\n2.00 1.00 0.00\n1.00 2.00 0.00\n",
+          "expected": "0.665241 0.244728 0.090031\n0.506480 0.307196 0.186324\n1.000000 0.000000 0.000000\n",
+          "explanation": "At temperature 2 the chances are closer together than at 1. At temperature 0 the first word takes everything."
+        },
+        {
+          "input": "2\n2 1\n3.00 1.00\n0.50\n1 2\n-4.00\n0.00 7.00\n",
+          "expected": "0.982014 0.017986\n1.000000\n1.000000\n",
+          "explanation": "In case 1 the gap of 2 is divided by 0.5, so the second word keeps only a small chance. In case 2 the only word always has chance 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.00\n1.00\n",
+          "note": "one word, one temperature"
+        },
+        {
+          "input": "1\n1 1\n-7.50\n0.00\n",
+          "note": "one word at temperature 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\n1000000.00 -1000000.00 999999.99 1000000.00\n0.01 100.00\n",
+          "note": "the largest and the smallest scores with the smallest temperature"
+        },
+        {
+          "input": "1\n3 3\n-1000000.00 -999999.00 -999998.00\n1.00 0.00 100.00\n",
+          "note": "all scores very negative"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2\n4.00 1.00 4.00 4.00 3.00\n0.00 1.00\n",
+          "note": "three words share the highest score at temperature 0"
+        },
+        {
+          "input": "1\n4 3\n2.50 2.50 2.50 2.50\n0.00 0.01 50.00\n",
+          "note": "all scores equal"
+        },
+        {
+          "input": "1\n3 2\n800.00 801.00 799.00\n1.00 0.50\n",
+          "note": "scores near 800, where the raw powers overflow"
+        },
+        {
+          "input": "1\n3 3\n-1.00 -1.00 -2.00\n0.00 0.00 0.00\n",
+          "note": "every temperature is 0"
+        },
+        {
+          "input": "1\n2 6\n0.70 -0.70\n0.10 0.20 0.50 1.00 5.00 90.00\n",
+          "note": "more temperatures than words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          5,
+          "tie"
+        ],
+        [
+          13,
+          30,
+          5,
+          6,
+          "huge"
+        ],
+        [
+          14,
+          30,
+          6,
+          5,
+          "wide"
+        ],
+        [
+          15,
+          40,
+          4,
+          4,
+          "tie"
+        ],
+        [
+          16,
+          20,
+          12,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          4,
+          5000,
+          2,
+          "fullhuge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          10,
+          "huge"
+        ],
+        [
+          32,
+          60,
+          60,
+          10,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `exp(1000)` give on a computer? The formula is fine; the numbers inside it are too large.",
+    "Adding the same number to all scores does not change the chances. Which number makes the largest power equal to 0?",
+    "Treat the rows with temperature 0 apart: mark the places equal to the highest score and divide by how many there are."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k n^2)",
+      "space": "O(n)",
+      "summary": "Write each chance as one over a sum of powers of score differences, and work out that sum for each word on its own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k n)",
+      "space": "O(k n)",
+      "summary": "Subtract the highest score first, so that every power is at most 0, then divide by the temperature, take the powers and divide each row by its sum; rows with temperature 0 share equally."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four curves show how the chance of each word changes with the temperature. A line moves from temperature 0 to 6 and marks the four chances of that moment: one word takes all at the left, the chances come together at the right.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"step","kind":"slider","label":{"en":"Knob position","hi-Latn":"Knob ki jagah"},"values":["0","1","2","3","4","5","6","7","8","9","10","11"],"start":4}],"marks":[{"type":"line","points":[[0,1],[0.1,0.9997],[0.2,0.982],[0.3,0.9345],[0.4,0.8776],[0.5,0.8235],[0.6,0.7752],[0.7,0.7328],[0.8,0.6959],[0.9,0.6634],[1,0.6349],[1.1,0.6096],[1.2,0.587],[1.3,0.5669],[1.4,0.5488],[1.5,0.5324],[1.6,0.5176],[1.7,0.5042],[1.8,0.4919],[1.9,0.4807],[2,0.4704],[2.1,0.461],[2.2,0.4522],[2.3,0.4442],[2.4,0.4367],[2.5,0.4297],[2.6,0.4232],[2.7,0.4171],[2.8,0.4115],[2.9,0.4061],[3,0.4012],[3.1,0.3965],[3.2,0.392],[3.3,0.3879],[3.4,0.3839],[3.5,0.3802],[3.6,0.3767],[3.7,0.3733],[3.8,0.3701],[3.9,0.3671],[4,0.3642],[4.1,0.3615],[4.2,0.3588],[4.3,0.3563],[4.4,0.3539],[4.5,0.3517],[4.6,0.3495],[4.7,0.3474],[4.8,0.3453],[4.9,0.3434],[5,0.3415],[5.1,0.3398],[5.2,0.338],[5.3,0.3364],[5.4,0.3348],[5.5,0.3332],[5.6,0.3317],[5.7,0.3303],[5.8,0.3289],[5.9,0.3276],[6,0.3263]],"tone":"main"},{"type":"line","points":[[0,0],[0.1,0.0003354],[0.2,0.01799],[0.3,0.06493],[0.4,0.1188],[0.5,0.1663],[0.6,0.2043],[0.7,0.2337],[0.8,0.256],[0.9,0.2727],[1,0.2853],[1.1,0.2946],[1.2,0.3014],[1.3,0.3064],[1.4,0.3099],[1.5,0.3124],[1.6,0.314],[1.7,0.3149],[1.8,0.3154],[1.9,0.3155],[2,0.3153],[2.1,0.3149],[2.2,0.3144],[2.3,0.3137],[2.4,0.3129],[2.5,0.312],[2.6,0.3111],[2.7,0.3102],[2.8,0.3092],[2.9,0.3082],[3,0.3073],[3.1,0.3063],[3.2,0.3053],[3.3,0.3044],[3.4,0.3034],[3.5,0.3025],[3.6,0.3016],[3.7,0.3007],[3.8,0.2999],[3.9,0.299],[4,0.2982],[4.1,0.2974],[4.2,0.2966],[4.3,0.2958],[4.4,0.2951],[4.5,0.2944],[4.6,0.2937],[4.7,0.293],[4.8,0.2923],[4.9,0.2917],[5,0.291],[5.1,0.2904],[5.2,0.2898],[5.3,0.2892],[5.4,0.2887],[5.5,0.2881],[5.6,0.2876],[5.7,0.2871],[5.8,0.2865],[5.9,0.286],[6,0.2856]],"tone":"second"},{"type":"line","points":[[0,0],[0.1,2.789e-10],[0.2,0.0000164],[0.3,0.0006106],[0.4,0.003587],[0.5,0.01011],[0.6,0.01981],[0.7,0.03163],[0.8,0.04449],[0.9,0.05757],[1,0.07035],[1.1,0.08249],[1.2,0.09385],[1.3,0.1044],[1.4,0.114],[1.5,0.1228],[1.6,0.1309],[1.7,0.1382],[1.8,0.1449],[1.9,0.151],[2,0.1566],[2.1,0.1617],[2.2,0.1664],[2.3,0.1707],[2.4,0.1746],[2.5,0.1782],[2.6,0.1816],[2.7,0.1847],[2.8,0.1875],[2.9,0.1902],[3,0.1927],[3.1,0.195],[3.2,0.1971],[3.3,0.1991],[3.4,0.201],[3.5,0.2028],[3.6,0.2044],[3.7,0.206],[3.8,0.2075],[3.9,0.2088],[4,0.2101],[4.1,0.2114],[4.2,0.2125],[4.3,0.2136],[4.4,0.2147],[4.5,0.2157],[4.6,0.2166],[4.7,0.2175],[4.8,0.2184],[4.9,0.2192],[5,0.22],[5.1,0.2207],[5.2,0.2214],[5.3,0.2221],[5.4,0.2227],[5.5,0.2234],[5.6,0.224],[5.7,0.2245],[5.8,0.2251],[5.9,0.2256],[6,0.2261]],"tone":"third"},{"type":"line","points":[[0,0],[0.1,5.748e-19],[0.2,7.446e-10],[0.3,7.77e-7],[0.4,0.00002417],[0.5,0.0001852],[0.6,0.0007068],[0.7,0.001817],[0.8,0.003652],[0.9,0.006239],[1,0.00952],[1.1,0.01339],[1.2,0.01773],[1.3,0.02241],[1.4,0.02732],[1.5,0.03238],[1.6,0.0375],[1.7,0.04262],[1.8,0.04771],[1.9,0.05271],[2,0.05761],[2.1,0.06239],[2.2,0.06703],[2.3,0.07153],[2.4,0.07588],[2.5,0.08008],[2.6,0.08414],[2.7,0.08804],[2.8,0.09181],[2.9,0.09543],[3,0.09892],[3.1,0.1023],[3.2,0.1055],[3.3,0.1086],[3.4,0.1116],[3.5,0.1145],[3.6,0.1173],[3.7,0.12],[3.8,0.1226],[3.9,0.125],[4,0.1275],[4.1,0.1298],[4.2,0.132],[4.3,0.1342],[4.4,0.1363],[4.5,0.1383],[4.6,0.1402],[4.7,0.1421],[4.8,0.144],[4.9,0.1457],[5,0.1474],[5.1,0.1491],[5.2,0.1507],[5.3,0.1523],[5.4,0.1538],[5.5,0.1553],[5.6,0.1567],[5.7,0.1581],[5.8,0.1594],[5.9,0.1608],[6,0.162]],"tone":"bad"},{"type":"segments","pairs":[[0,0,0,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"dots","points":[[0,0]],"tone":"second","big":true},{"type":"dots","points":[[0,0]],"tone":"third","big":true},{"type":"dots","points":[[0,0]],"tone":"bad","big":true},{"type":"words","at":[1.8,0.58],"text":{"en":"forest","hi-Latn":"forest"},"tone":"main"},{"type":"words","at":[1.15,0.37],"text":{"en":"river","hi-Latn":"river"},"tone":"second"},{"type":"words","at":[2.7,0.23],"text":{"en":"castle","hi-Latn":"castle"},"tone":"third"},{"type":"words","at":[3.8,0.07],"text":{"en":"shoe","hi-Latn":"shoe"},"tone":"bad"},{"type":"segments","pairs":[[0.25,0,0.25,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.25,0.9607]],"tone":"main","big":true},{"type":"dots","points":[[0.25,0.03916]],"tone":"second","big":true},{"type":"dots","points":[[0.25,0.0001448]],"tone":"third","big":true},{"type":"dots","points":[[0.25,4.858e-8]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.5,0,0.5,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.5,0.8235]],"tone":"main","big":true},{"type":"dots","points":[[0.5,0.1663]],"tone":"second","big":true},{"type":"dots","points":[[0.5,0.01011]],"tone":"third","big":true},{"type":"dots","points":[[0.5,0.0001852]],"tone":"bad","big":true},{"type":"segments","pairs":[[0.75,0,0.75,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.75,0.7137]],"tone":"main","big":true},{"type":"dots","points":[[0.75,0.2456]],"tone":"second","big":true},{"type":"dots","points":[[0.75,0.03798]],"tone":"third","big":true},{"type":"dots","points":[[0.75,0.002639]],"tone":"bad","big":true},{"type":"segments","pairs":[[1,0,1,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,0.6349]],"tone":"main","big":true},{"type":"dots","points":[[1,0.2853]],"tone":"second","big":true},{"type":"dots","points":[[1,0.07035]],"tone":"third","big":true},{"type":"dots","points":[[1,0.00952]],"tone":"bad","big":true},{"type":"segments","pairs":[[1.5,0,1.5,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[1.5,0.5324]],"tone":"main","big":true},{"type":"dots","points":[[1.5,0.3124]],"tone":"second","big":true},{"type":"dots","points":[[1.5,0.1228]],"tone":"third","big":true},{"type":"dots","points":[[1.5,0.03238]],"tone":"bad","big":true},{"type":"segments","pairs":[[2,0,2,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[2,0.4704]],"tone":"main","big":true},{"type":"dots","points":[[2,0.3153]],"tone":"second","big":true},{"type":"dots","points":[[2,0.1566]],"tone":"third","big":true},{"type":"dots","points":[[2,0.05761]],"tone":"bad","big":true},{"type":"segments","pairs":[[2.5,0,2.5,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[2.5,0.4297]],"tone":"main","big":true},{"type":"dots","points":[[2.5,0.312]],"tone":"second","big":true},{"type":"dots","points":[[2.5,0.1782]],"tone":"third","big":true},{"type":"dots","points":[[2.5,0.08008]],"tone":"bad","big":true},{"type":"segments","pairs":[[3,0,3,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,0.4012]],"tone":"main","big":true},{"type":"dots","points":[[3,0.3073]],"tone":"second","big":true},{"type":"dots","points":[[3,0.1927]],"tone":"third","big":true},{"type":"dots","points":[[3,0.09892]],"tone":"bad","big":true},{"type":"segments","pairs":[[4,0,4,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[4,0.3642]],"tone":"main","big":true},{"type":"dots","points":[[4,0.2982]],"tone":"second","big":true},{"type":"dots","points":[[4,0.2101]],"tone":"third","big":true},{"type":"dots","points":[[4,0.1275]],"tone":"bad","big":true},{"type":"segments","pairs":[[5,0,5,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[5,0.3415]],"tone":"main","big":true},{"type":"dots","points":[[5,0.291]],"tone":"second","big":true},{"type":"dots","points":[[5,0.22]],"tone":"third","big":true},{"type":"dots","points":[[5,0.1474]],"tone":"bad","big":true},{"type":"segments","pairs":[[6,0,6,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,0.3263]],"tone":"main","big":true},{"type":"dots","points":[[6,0.2856]],"tone":"second","big":true},{"type":"dots","points":[[6,0.2261]],"tone":"third","big":true},{"type":"dots","points":[[6,0.162]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Temperature 0: forest has the highest score, 3.2, and takes the whole chance.","hi-Latn":"Temperature 0: forest ka score sabse zyada hai, 3.2, aur poora chance use milta hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,4,5,6,7,8,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"1.000","tone":"main"},{"label":"river","value":"0.000","tone":"second"},{"label":"castle","value":"0.000","tone":"third"},{"label":"shoe","value":"0.000","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 0.25: forest has 0.961 and shoe 0.000. The best word leads clearly.","hi-Latn":"Temperature 0.25: forest ke paas 0.961 hai aur shoe ke paas 0.000. Sabse achha word saaf aage hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,13,14,15,16,17,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.961","tone":"main"},{"label":"river","value":"0.039","tone":"second"},{"label":"castle","value":"0.000","tone":"third"},{"label":"shoe","value":"0.000","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 0.5: forest has 0.823 and shoe 0.000. The best word leads clearly.","hi-Latn":"Temperature 0.5: forest ke paas 0.823 hai aur shoe ke paas 0.000. Sabse achha word saaf aage hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,18,19,20,21,22,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.823","tone":"main"},{"label":"river","value":"0.166","tone":"second"},{"label":"castle","value":"0.010","tone":"third"},{"label":"shoe","value":"0.000","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 0.75: forest has 0.714 and shoe 0.003. The best word leads clearly.","hi-Latn":"Temperature 0.75: forest ke paas 0.714 hai aur shoe ke paas 0.003. Sabse achha word saaf aage hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,23,24,25,26,27,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.714","tone":"main"},{"label":"river","value":"0.246","tone":"second"},{"label":"castle","value":"0.038","tone":"third"},{"label":"shoe","value":"0.003","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 1: forest has 0.635 and shoe 0.010. The best word leads clearly.","hi-Latn":"Temperature 1: forest ke paas 0.635 hai aur shoe ke paas 0.010. Sabse achha word saaf aage hai."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,28,29,30,31,32,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.635","tone":"main"},{"label":"river","value":"0.285","tone":"second"},{"label":"castle","value":"0.070","tone":"third"},{"label":"shoe","value":"0.010","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 1.5: forest has 0.532 and shoe 0.032. The chances come closer together.","hi-Latn":"Temperature 1.5: forest ke paas 0.532 hai aur shoe ke paas 0.032. Chances ek doosre ke paas aa rahe hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,33,34,35,36,37,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.532","tone":"main"},{"label":"river","value":"0.312","tone":"second"},{"label":"castle","value":"0.123","tone":"third"},{"label":"shoe","value":"0.032","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 2: forest has 0.470 and shoe 0.058. The chances come closer together.","hi-Latn":"Temperature 2: forest ke paas 0.470 hai aur shoe ke paas 0.058. Chances ek doosre ke paas aa rahe hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,38,39,40,41,42,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.470","tone":"main"},{"label":"river","value":"0.315","tone":"second"},{"label":"castle","value":"0.157","tone":"third"},{"label":"shoe","value":"0.058","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 2.5: forest has 0.430 and shoe 0.080. The chances come closer together.","hi-Latn":"Temperature 2.5: forest ke paas 0.430 hai aur shoe ke paas 0.080. Chances ek doosre ke paas aa rahe hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,43,44,45,46,47,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.430","tone":"main"},{"label":"river","value":"0.312","tone":"second"},{"label":"castle","value":"0.178","tone":"third"},{"label":"shoe","value":"0.080","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 3: forest has 0.401 and shoe 0.099. The chances come closer together.","hi-Latn":"Temperature 3: forest ke paas 0.401 hai aur shoe ke paas 0.099. Chances ek doosre ke paas aa rahe hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,48,49,50,51,52,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.401","tone":"main"},{"label":"river","value":"0.307","tone":"second"},{"label":"castle","value":"0.193","tone":"third"},{"label":"shoe","value":"0.099","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 4: forest has 0.364 and shoe 0.127. The chances come closer together.","hi-Latn":"Temperature 4: forest ke paas 0.364 hai aur shoe ke paas 0.127. Chances ek doosre ke paas aa rahe hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,53,54,55,56,57,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.364","tone":"main"},{"label":"river","value":"0.298","tone":"second"},{"label":"castle","value":"0.210","tone":"third"},{"label":"shoe","value":"0.127","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 5: forest has 0.342 and shoe 0.147. The chances come closer together.","hi-Latn":"Temperature 5: forest ke paas 0.342 hai aur shoe ke paas 0.147. Chances ek doosre ke paas aa rahe hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,58,59,60,61,62,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.342","tone":"main"},{"label":"river","value":"0.291","tone":"second"},{"label":"castle","value":"0.220","tone":"third"},{"label":"shoe","value":"0.147","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Temperature 6: forest has 0.326 and shoe 0.162. The chances come closer together.","hi-Latn":"Temperature 6: forest ke paas 0.326 hai aur shoe ke paas 0.162. Chances ek doosre ke paas aa rahe hain."},"panels":[{"type":"plot","x":[0,6],"y":[0,1.02],"marks":[0,1,2,3,63,64,65,66,67,9,10,11,12],"xLabel":"temperature","yLabel":"chance","title":{"en":"Chance of each word","hi-Latn":"Har word ka chance"}}],"readouts":[{"label":"forest","value":"0.326","tone":"main"},{"label":"river","value":"0.286","tone":"second"},{"label":"castle","value":"0.226","tone":"third"},{"label":"shoe","value":"0.162","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compute a softmax with a temperature safely, and what does temperature 0 mean?",
+    "back": "Subtract the largest score first, divide by the temperature, take powers, divide by the sum. No power is above 0, so nothing overflows. Temperature 0 is the limit: only the highest words are left."
+  },
+  "related": [
+    "ml-word-game-nudged-pick",
+    "ml-shortlist-then-share-cut",
+    "ml-noisy-scores-fair-draw"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Himmat ka knob",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `k`; `n` scores; `k` temperatures.",
+      "output_format": "Har case ke liye `k` lines, diye gaye kram mein har temperature ki ek: `n` chances 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k and the sum of n · k over all cases ≤ 40000`\n- `-1000000 ≤ score ≤ 1000000, at most 2 decimals`\n- `temperature = 0 or 0.01 ≤ temperature ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word aur ek temperature hamesha hota hai.",
+        "ties": "Temperature 0 par sabse zyada score wale words chance barabar baant lete hain. Barabar matlab input mein wahi number.",
+        "floating": "Har chance 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Computer par `exp(1000)` kya deta hai? Formula theek hai; uske andar ke numbers bahut bade hain.",
+        "Saare scores mein ek hi number jodne se chances nahi badalte. Kaunsa number sabse badi power ko 0 bana deta hai?",
+        "Temperature 0 wali rows ko alag dekho: sabse zyada score ke barabar jagahon par nishaan lagao aur unki ginti se baanto."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har chance ko ek bata score ke farq ki powers ka sum likho, aur har word ke liye wo sum alag se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle sabse zyada score ghatao, taaki har power zyada se zyada 0 ho, phir temperature se baanto, powers lo aur har row ko uske sum se baanto; temperature 0 wali rows barabar baantti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Temperature 2 par chances 1 se zyada paas paas hain. Temperature 0 par pehla word sab kuch le leta hai."
+            },
+            {
+              "explanation": "Case 1 mein 2 ka farq 0.5 se bantta hai, isliye doosre word ke paas chhota sa chance bachta hai. Case 2 mein akele word ka chance hamesha 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar curves dikhate hain ki temperature ke saath har word ka chance kaise badalta hai. Ek line temperature 0 se 6 tak chalti hai aur us pal ke chaaron chances par nishaan lagati hai: baayein ek word sab le leta hai, daayein chances paas aa jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Temperature wala softmax bina gadbad ke kaise nikalte hain, aur temperature 0 ka matlab kya hai?",
+        "back": "Pehle sabse bada score ghatao, temperature se baanto, powers lo, sum se baanto. Koi power 0 se upar nahi, isliye overflow nahi hota. Temperature 0 limit hai: sirf sabse upar wale words bachte hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-word-game-nudged-pick",
+  "version": 1,
+  "title": "The nudged pick in a word game",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "greedy"
+    ],
+    "patterns": [
+      "argmax",
+      "masking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of greedy choice after a logit bias with banned tokens.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Choosing the next token",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`; the `n` scores; the number of nudges `c`, then `c` pairs of a word number and its nudge; the number of bans `b`, then `b` word numbers.",
+  "output_format": "For every case one line: the word number and its score after the nudges, the score with 6 decimals.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0 ≤ c, b ≤ 30000, each summed over all cases`\n- `-1000 ≤ score, nudge ≤ 1000, multiples of 0.25`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "nudge",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With every word banned the answer is `-1` and `0.0`.",
+    "ties": "The smallest word number among the highest scores. All numbers are multiples of 0.25, so equal scores are exactly equal.",
+    "floating": "The score is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-repeated-nudges.py"
+      },
+      "expect": "WA",
+      "why": "Fancy indexing with += keeps only one of the nudges when a word is named several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-banned-means-zero.py"
+      },
+      "expect": "WA",
+      "why": "Gives a banned word the score 0, which still wins when all the other scores are negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ban-is-a-big-minus.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts 100 for a ban, so a word with a large score or nudge is said although it is banned."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-word-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest word number among equal highest scores."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n2.00 1.50 3.00 -1.00\n1 1 1.00\n1 2\n3\n0.50 0.25 0.75\n0\n0\n",
+          "expected": "1 2.500000\n2 0.750000\n",
+          "explanation": "In case 1 word 2 is banned. Word 1 rises to 2.5 and beats word 0 with 2. In case 2 nothing changes and word 2 is highest."
+        },
+        {
+          "input": "1\n2\n5.00 7.00\n1 0 4.00\n2 1 0\n",
+          "expected": "-1 0.000000\n",
+          "explanation": "Both words are banned, so nothing can be said, although word 0 was nudged up to 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n-3.25\n0\n0\n",
+          "note": "one word, nothing changes"
+        },
+        {
+          "input": "1\n1\n4.00\n0\n1 0\n",
+          "note": "one word, banned"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000.00 -1000.00 1000.00 -1000.00\n4 0 -1000.00 1 1000.00 2 1000.00 3 -1000.00\n0\n",
+          "note": "largest and smallest scores and nudges"
+        },
+        {
+          "input": "1\n3\n1000.00 -1000.00 1000.00\n4 0 1000.00 2 1000.00 1 -1000.00 1 -1000.00\n2 2 0\n",
+          "note": "the highest possible word is banned, the lowest one is left"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n1.00 2.00 0.00\n3 2 1.00 2 1.00 2 1.00\n0\n",
+          "note": "the same word nudged three times"
+        },
+        {
+          "input": "1\n4\n-2.00 -5.00 -0.50 -3.00\n0\n1 2\n",
+          "note": "all scores negative, the best one banned"
+        },
+        {
+          "input": "1\n4\n1.00 2.50 0.50 2.50\n1 0 1.50\n0\n",
+          "note": "a tie made by a nudge: the smallest number"
+        },
+        {
+          "input": "1\n3\n0.00 1.00 2.00\n2 1 900.00 1 900.00\n2 1 1\n",
+          "note": "a word banned twice and nudged far up"
+        },
+        {
+          "input": "1\n3\n0.25 0.50 0.25\n4 0 5.00 0 -5.00 2 -1.00 2 1.50\n0\n",
+          "note": "nudges that cancel each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          6,
+          "neg"
+        ],
+        [
+          14,
+          40,
+          6,
+          "ban"
+        ],
+        [
+          15,
+          50,
+          4,
+          "tie"
+        ],
+        [
+          16,
+          30,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          3700,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          400,
+          "ban"
+        ],
+        [
+          32,
+          60,
+          400,
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the three things in order: nudges, bans, pick. What score could a banned word have so that it never wins?",
+    "A banned word needs a score below every possible score, not just zero: other words may be negative.",
+    "Check what `a[ids] += values` does when `ids` holds the same number twice. NumPy has another way that adds every one of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n (c + b))",
+      "space": "O(1)",
+      "summary": "For each word, walk through all bans and all nudges, work out its score and keep the best word so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + c + b)",
+      "space": "O(n)",
+      "summary": "Add every nudge into a copy of the scores, set the banned places to minus infinity and take the first place of the maximum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven words with their scores as bars. The nudges are added one after another, then two words are banned, and at the end the highest bar that is left is said. You choose how strong the nudge on kite is.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"push","kind":"choice","label":{"en":"Nudge on kite","hi-Latn":"Kite ka nudge"},"values":["-1","0.5","2","3.5"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The model's own scores. Without any change drum would be said.","hi-Latn":"Model ke apne scores. Bina badlaav ke drum bola jaata."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[1.5,3,-1,4,0.5,2.5,-2],"range":[-4,7],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Scores of the model","hi-Latn":"Model ke scores"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge -1.00 on kite: its score goes from 1.50 to 0.50.","hi-Latn":"kite par nudge -1.00: score 1.50 se 0.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[0.5,3,-1,4,0.5,2.5,-2],"range":[-4,7],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +1.00 on bell: its score goes from 2.50 to 3.50.","hi-Latn":"bell par nudge +1.00: score 2.50 se 3.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[0.5,3,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +1.00 on kite: its score goes from 0.50 to 1.50.","hi-Latn":"kite par nudge +1.00: score 0.50 se 1.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[1.5,3,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge -1.50 on lamp: its score goes from 3.00 to 1.50.","hi-Latn":"lamp par nudge -1.50: score 3.00 se 1.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[1.5,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"drum and seed are banned. Their bars no longer count, however high they are.","hi-Latn":"drum aur seed banned hain. Unke bars ab nahi gine jaate, chahe kitne bhi oonche hon."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[1.5,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","bad","bad","mute","mute"],"title":{"en":"Two words are banned","hi-Latn":"Do words banned hain"}}],"readouts":[{"label":"Highest allowed","value":"bell","tone":"good"},{"label":"Its score","value":"3.50","tone":"good"}]},{"caption":{"en":"Of the words left, bell is highest with 3.50, so bell is said.","hi-Latn":"Bache hue words mein bell sabse ooncha hai, 3.50, isliye bell bola jaata hai."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[1.5,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","bad","bad","good","mute"],"title":{"en":"The pick","hi-Latn":"Pick"}}],"readouts":[{"label":"Highest allowed","value":"bell","tone":"good"},{"label":"Its score","value":"3.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"The model's own scores. Without any change drum would be said.","hi-Latn":"Model ke apne scores. Bina badlaav ke drum bola jaata."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[1.5,3,-1,4,0.5,2.5,-2],"range":[-4,7],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Scores of the model","hi-Latn":"Model ke scores"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +0.50 on kite: its score goes from 1.50 to 2.00.","hi-Latn":"kite par nudge +0.50: score 1.50 se 2.00 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[2,3,-1,4,0.5,2.5,-2],"range":[-4,7],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +1.00 on bell: its score goes from 2.50 to 3.50.","hi-Latn":"bell par nudge +1.00: score 2.50 se 3.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[2,3,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +1.00 on kite: its score goes from 2.00 to 3.00.","hi-Latn":"kite par nudge +1.00: score 2.00 se 3.00 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[3,3,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge -1.50 on lamp: its score goes from 3.00 to 1.50.","hi-Latn":"lamp par nudge -1.50: score 3.00 se 1.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[3,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"drum and seed are banned. Their bars no longer count, however high they are.","hi-Latn":"drum aur seed banned hain. Unke bars ab nahi gine jaate, chahe kitne bhi oonche hon."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[3,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","bad","bad","mute","mute"],"title":{"en":"Two words are banned","hi-Latn":"Do words banned hain"}}],"readouts":[{"label":"Highest allowed","value":"bell","tone":"good"},{"label":"Its score","value":"3.50","tone":"good"}]},{"caption":{"en":"Of the words left, bell is highest with 3.50, so bell is said.","hi-Latn":"Bache hue words mein bell sabse ooncha hai, 3.50, isliye bell bola jaata hai."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[3,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","bad","bad","good","mute"],"title":{"en":"The pick","hi-Latn":"Pick"}}],"readouts":[{"label":"Highest allowed","value":"bell","tone":"good"},{"label":"Its score","value":"3.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"The model's own scores. Without any change drum would be said.","hi-Latn":"Model ke apne scores. Bina badlaav ke drum bola jaata."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[1.5,3,-1,4,0.5,2.5,-2],"range":[-4,7],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Scores of the model","hi-Latn":"Model ke scores"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +2.00 on kite: its score goes from 1.50 to 3.50.","hi-Latn":"kite par nudge +2.00: score 1.50 se 3.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[3.5,3,-1,4,0.5,2.5,-2],"range":[-4,7],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +1.00 on bell: its score goes from 2.50 to 3.50.","hi-Latn":"bell par nudge +1.00: score 2.50 se 3.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[3.5,3,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +1.00 on kite: its score goes from 3.50 to 4.50.","hi-Latn":"kite par nudge +1.00: score 3.50 se 4.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[4.5,3,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"4.50","tone":"good"}]},{"caption":{"en":"Nudge -1.50 on lamp: its score goes from 3.00 to 1.50.","hi-Latn":"lamp par nudge -1.50: score 3.00 se 1.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[4.5,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"4.50","tone":"good"}]},{"caption":{"en":"drum and seed are banned. Their bars no longer count, however high they are.","hi-Latn":"drum aur seed banned hain. Unke bars ab nahi gine jaate, chahe kitne bhi oonche hon."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[4.5,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","bad","bad","mute","mute"],"title":{"en":"Two words are banned","hi-Latn":"Do words banned hain"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"4.50","tone":"good"}]},{"caption":{"en":"Of the words left, kite is highest with 4.50, so kite is said.","hi-Latn":"Bache hue words mein kite sabse ooncha hai, 4.50, isliye kite bola jaata hai."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[4.5,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["good","mute","mute","bad","bad","mute","mute"],"title":{"en":"The pick","hi-Latn":"Pick"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"4.50","tone":"good"}]}]},{"frames":[{"caption":{"en":"The model's own scores. Without any change drum would be said.","hi-Latn":"Model ke apne scores. Bina badlaav ke drum bola jaata."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[1.5,3,-1,4,0.5,2.5,-2],"range":[-4,7],"tones":["mute","mute","mute","good","mute","mute","mute"],"title":{"en":"Scores of the model","hi-Latn":"Model ke scores"}}],"readouts":[{"label":"Highest allowed","value":"drum","tone":"good"},{"label":"Its score","value":"4.00","tone":"good"}]},{"caption":{"en":"Nudge +3.50 on kite: its score goes from 1.50 to 5.00.","hi-Latn":"kite par nudge +3.50: score 1.50 se 5.00 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[5,3,-1,4,0.5,2.5,-2],"range":[-4,7],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"5.00","tone":"good"}]},{"caption":{"en":"Nudge +1.00 on bell: its score goes from 2.50 to 3.50.","hi-Latn":"bell par nudge +1.00: score 2.50 se 3.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[5,3,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","mute","mute","main","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"5.00","tone":"good"}]},{"caption":{"en":"Nudge +1.00 on kite: its score goes from 5.00 to 6.00.","hi-Latn":"kite par nudge +1.00: score 5.00 se 6.00 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[6,3,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"6.00","tone":"good"}]},{"caption":{"en":"Nudge -1.50 on lamp: its score goes from 3.00 to 1.50.","hi-Latn":"lamp par nudge -1.50: score 3.00 se 1.50 ho gaya."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[6,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","main","mute","mute","mute","mute","mute"],"title":{"en":"Adding the nudges","hi-Latn":"Nudges jud rahe hain"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"6.00","tone":"good"}]},{"caption":{"en":"drum and seed are banned. Their bars no longer count, however high they are.","hi-Latn":"drum aur seed banned hain. Unke bars ab nahi gine jaate, chahe kitne bhi oonche hon."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[6,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["mute","mute","mute","bad","bad","mute","mute"],"title":{"en":"Two words are banned","hi-Latn":"Do words banned hain"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"6.00","tone":"good"}]},{"caption":{"en":"Of the words left, kite is highest with 6.00, so kite is said.","hi-Latn":"Bache hue words mein kite sabse ooncha hai, 6.00, isliye kite bola jaata hai."},"panels":[{"type":"bars","names":["kite","lamp","rope","drum","seed","bell","coin"],"values":[6,1.5,-1,4,0.5,3.5,-2],"range":[-4,7],"tones":["good","mute","mute","bad","bad","mute","mute"],"title":{"en":"The pick","hi-Latn":"Pick"}}],"readouts":[{"label":"Highest allowed","value":"kite","tone":"good"},{"label":"Its score","value":"6.00","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you apply a logit bias and a ban before a greedy pick?",
+    "back": "Add every nudge (repeated words too, with `np.add.at`), set banned scores to minus infinity, then take the first maximum. If the maximum is minus infinity, nothing is allowed."
+  },
+  "related": [
+    "ml-boldness-knob-word-chances",
+    "ml-said-too-often-penalty",
+    "ml-shortlist-then-share-cut"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Word game mein halke dhakke wali pick",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`; `n` scores; nudges ki ginti `c`, phir `c` jodiyan, word number aur uska nudge; bans ki ginti `b`, phir `b` word numbers.",
+      "output_format": "Har case ke liye ek line: word number aur nudges ke baad uska score, score 6 decimals ke saath.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000`\n- `the sum of n over all cases ≤ 30000`\n- `0 ≤ c, b ≤ 30000, each summed over all cases`\n- `-1000 ≤ score, nudge ≤ 1000, multiples of 0.25`",
+      "statement_rules": {
+        "output_when_empty": "Har word banned ho to jawab `-1` aur `0.0` hai.",
+        "ties": "Sabse zyada score walon mein sabse chhota word number. Saare numbers 0.25 ke multiple hain, isliye barabar scores bilkul barabar hote hain.",
+        "floating": "Score 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Teen kaam kram se karo: nudges, bans, pick. Banned word ka score kya ho ki wo kabhi na jeete?",
+        "Banned word ka score har mumkin score se neeche hona chahiye, sirf zero nahi: baaki words negative ho sakte hain.",
+        "Dekho ki `ids` mein ek hi number do baar ho to `a[ids] += values` kya karta hai. NumPy mein doosra tareeka hai jo har ek ko jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word ke liye saare bans aur saare nudges dekho, uska score nikalo aur ab tak ka sabse achha word rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Scores ki copy mein har nudge jodo, banned jagahon par minus infinity rakho aur maximum ki pehli jagah lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein word 2 banned hai. Word 1 badh kar 2.5 ho jaata hai aur 2 wale word 0 ko hara deta hai. Case 2 mein kuch nahi badalta aur word 2 sabse upar hai."
+            },
+            {
+              "explanation": "Dono words banned hain, isliye kuch nahi bola ja sakta, chahe word 0 nudge se 9 tak pahunch gaya ho."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat words aur unke scores bars mein. Nudges ek ke baad ek judte hain, phir do words banned hote hain, aur ant mein bacha hua sabse ooncha bar bola jaata hai. Kite ka nudge kitna bada ho, ye tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Greedy pick se pehle logit bias aur ban kaise lagate hain?",
+        "back": "Har nudge jodo (`np.add.at` se, dohraye words bhi), banned scores ko minus infinity karo, phir pehla maximum lo. Maximum minus infinity ho to kuch bhi allowed nahi hai."
+      }
+    }
+  }
+}
