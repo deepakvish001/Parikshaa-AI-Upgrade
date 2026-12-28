@@ -98,7 +98,9 @@ describe("the command line", () => {
     const db = await control(child, "app");
     expect(await Promise.all([db.find("orders", { _id: { $oid: "65a000000000000000000001" } }), db.find("orders", { n: 3 })])).toEqual([[{ _id: { $oid: "65a000000000000000000001" }, n: 2 }], []]);
     await expect(db.find("orders", { n: { $what: 1 } })).rejects.toThrow("unknown operator: $what");
+    const gone = new Promise((done) => child.once("close", done));
     child.kill();
+    await gone;
     await expect(db.find("orders")).rejects.toThrow("stopped");
     writeFileSync(file, "{");
     await expect(control(run("--seed", file))).rejects.toThrow(/^mongo-lite: /);
