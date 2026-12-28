@@ -24,4 +24,4 @@ Please bring 6 cans on Monday.
 **Node ki do cheezein**
 
 - `import.meta.dirname` wo folder hai jisme **yahi file** rakhi hai, text ke roop me, jaise `/home/meera/hostel/office`.
-- `join` path ke hisson ko sahi slash ke saath jodta hai: `join("/home/meera", "photos", "gate.txt")` se `/home/meera/photos/gate.txt` milta hai. Ye Node ke apne module `node:path` se aata hai, jaise `readFileSync` `node:fs` se aata hai. `node:` wala naam Node ka hissa hai; `./` wala naam aapki apni file hai.
+- `join` path ke hisson ko sahi slash ke saath jodta hai: `join("/home/meera", "photos", "gate.txt")` se `/home/meera/photos/gate.txt` milta hai. Ye Node ke apne module `node:path` se aata hai, jaise `readFileSync` `node:fs` se aata hai. `node:` wala naam Node ka hissa hai; `./` wala naam tumhari apni file hai.

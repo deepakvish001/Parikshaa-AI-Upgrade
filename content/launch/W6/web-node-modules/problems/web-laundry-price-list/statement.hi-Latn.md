@@ -26,11 +26,11 @@ export default function greet(name) {}    // default, one per file
 import greet, { blocks } from "./hello.js";
 ```
 
-Node aapki apni file tabhi dhoondh paata hai jab path `./` se shuru ho aur uske end me `.js` ho.
+Node tumhari apni file tabhi dhoondh paata hai jab path `./` se shuru ho aur uske end me `.js` ho.
 
-**Aapki files doosre bhi use karte hain**
+**Tumhari files doosre bhi use karte hain**
 
-- Agle mahine Salma aapki `prices.js` ki jagah nayi rakhti hai: export wahi, prices alag, shayad cheezein bhi alag.
+- Agle mahine Salma tumhari `prices.js` ki jagah nayi rakhti hai: export wahi, prices alag, shayad cheezein bhi alag.
 - Tenzin ke paas ek aur `desk.js` hai, jo `import billFor, { countPieces } from "./bill.js"` se shuru hoti hai.
 
-Dono ko aapki baaki files ke saath chalna chahiye. Bag ki har cheez hamesha price list me hoti hai.
+Dono ko tumhari baaki files ke saath chalna chahiye. Bag ki har cheez hamesha price list me hoti hai.

@@ -1,8 +1,8 @@
 ## Idea
 
-Node me modules JavaScript se pehle aa gaye the. Purani kism ka naam **CommonJS** hai: `require` cheez laata hai, `module.exports` cheez deta hai. Nayi kism wahi hai jo aap jaante ho, `import` aur `export`. Node har file ke liye tay karta hai ki wo kis kism ki hai, aur `package.json` me `"type": "module"` uske neeche ki har `.js` file ko "nayi" kehta hai. Yaani Raju ki files me kuch toota nahi; unhe bas doosre tareeke se padha ja raha hai.
+Node me modules JavaScript se pehle aa gaye the. Purani kism ka naam **CommonJS** hai: `require` cheez laata hai, `module.exports` cheez deta hai. Nayi kism wahi hai jo tum jaante ho, `import` aur `export`. Node har file ke liye tay karta hai ki wo kis kism ki hai, aur `package.json` me `"type": "module"` uske neeche ki har `.js` file ko "nayi" kehta hai. Yaani Raju ki files me kuch toota nahi; unhe bas doosre tareeke se padha ja raha hai.
 
-Purani kism aapko saalon tak milegi, isliye use padhna seekho. Uska zyada hissa line by line badal jaata hai.
+Purani kism tumhe saalon tak milegi, isliye use padhna seekho. Uska zyada hissa line by line badal jaata hai.
 
 ## Line by line
 

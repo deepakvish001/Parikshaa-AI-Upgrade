@@ -14,7 +14,7 @@ const path = join(import.meta.dirname, "letterhead.txt");
 
 Jo bana wo disk ki jad se shuru hota hai. Aise path ka matlab hamesha wahi file hai, koi bhi pooche aur kahin se bhi.
 
-**2. Text ki tarah padho**, `"utf8"` ke saath. File ke end me apna line end hota hai; `trim()` use hata deta hai, taaki khaali line kahan aaye ye aap tay karo.
+**2. Text ki tarah padho**, `"utf8"` ke saath. File ke end me apna line end hota hai; `trim()` use hata deta hai, taaki khaali line kahan aaye ye tum tay karo.
 
 **3. Baaki print karo.** Jo naam list me nahi hai uske liye `people[key]` `undefined` hota hai, aur tab `??` type kiya hua naam le leta hai.
 
