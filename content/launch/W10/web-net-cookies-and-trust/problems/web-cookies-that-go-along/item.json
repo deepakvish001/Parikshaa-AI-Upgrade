@@ -1,0 +1,544 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-cookies-that-go-along",
+  "version": 1,
+  "title": "Which tokens go to which office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "cookies",
+      "http",
+      "strings"
+    ],
+    "patterns": [
+      "suffix-and-prefix-matching",
+      "sort-by-two-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the rules follow RFC 6265, sections 5.1.3, 5.1.4 and 5.4.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Cookies, login and trust",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c` and `q`. Then `c` lines, one cookie each, the oldest first: `pair domain wide path secure`, where the third word is `wide` or `exact` and the last is `secure` or `any`. Then `q` lines, one request each: `scheme host path`.",
+  "output_format": "For every request one line: the `Cookie: ` line or `none`.",
+  "constraints": "- `1 ≤ c ≤ 300`, `1 ≤ q ≤ 2000`\n- hosts hold small letters, digits, `-` and dots, at most `60` characters\n- a path starts with `/` and has at most `60` characters, without spaces, `?` and `#`\n- a pair has at most `30` characters, without spaces and `;`; its value may be empty and may hold `=`\n- no two cookies have the same name, domain and path",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "pair",
+      "type": "string",
+      "min": 2,
+      "max": 30
+    },
+    {
+      "name": "domain",
+      "type": "string",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no cookie fits, the line is the word `none`.",
+    "ties": "With equally long paths, the cookie that stands earlier in the input comes first.",
+    "case": "Hosts are always in small letters; names, values and paths keep their case."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-ends-with-the-letters.js"
+      },
+      "expect": "WA",
+      "why": "Looks only whether the host ends with the domain's letters, so a different host with a longer name gets the cookie."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-begins-with-is-enough.js"
+      },
+      "expect": "WA",
+      "why": "Sends the cookie to every path that begins with the cookie's path, also to `/forms` for `/form`."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-all-cookies-are-wide.js"
+      },
+      "expect": "WA",
+      "why": "Sends every cookie to the hosts below too, though the server did not ask for that."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-newest-first.js"
+      },
+      "expect": "WA",
+      "why": "Puts the younger cookie first when two paths are equally long."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root.js"
+      },
+      "expect": "WA",
+      "why": "Always wants a `/` right after the cookie's path, so a path that already ends with `/`, such as the root, covers only itself."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\nlang=hi zila.example wide / any\nseat=7 tax.zila.example exact / any\ndraft=5 tax.zila.example exact /form any\npass=q9 zila.example exact / secure\nhttps tax.zila.example /form/new\nhttps zila.example /\nhttp zila.example /help\nhttps gaon.test /\n",
+          "expected": "Cookie: draft=5; lang=hi; seat=7\nCookie: lang=hi; pass=q9\nCookie: lang=hi\nnone\n",
+          "explanation": "The first request fits three cookies; `/form` is the longest path, and `lang` is older than `seat`. `pass` is only for `zila.example` itself, so it goes with the second request. The third is not `https`, so `pass` stays. No cookie belongs to `gaon.test`."
+        },
+        {
+          "input": "5 5\nid=1 zila.example wide /form any\nid=2 zila.example wide /form/ any\nid=3 water.zila.example wide / any\nk= zila.example exact /forms any\nt=a=b zila.example wide / secure\nhttp zila.example /form\nhttps zila.example /form/\nhttp zila.example /forms\nhttps a.water.zila.example /formal\nhttp myzila.example /form\n",
+          "expected": "Cookie: id=1\nCookie: id=2; id=1; t=a=b\nCookie: k=\nCookie: id=3; t=a=b\nnone\n",
+          "explanation": "`/form/` does not fit the path `/form`, but both fit `/form/`. Of the paths `/form` and `/forms` only the second fits `/forms`. For the fourth request both cookies have the path `/`, and here `id=3` is older than `t=a=b`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na=1 zila.example exact / any\nhttp zila.example /\n",
+          "note": "one cookie that fits"
+        },
+        {
+          "input": "1 1\na=1 zila.example exact / secure\nhttp zila.example /\n",
+          "note": "one cookie that does not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\na=1 example wide /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa any\nb=2 a.b.c.d.e.f.g.h.i.j.k.l.m.n.o.p.q.r.s.t.u.v.w.x.y.example wide / any\nhttps a.b.c.d.e.f.g.h.i.j.k.l.m.n.o.p.q.r.s.t.u.v.w.x.y.example /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nhttps b.c.d.e.f.g.h.i.j.k.l.m.n.o.p.q.r.s.t.u.v.w.x.y.example /\nhttps z.a.b.c.d.e.f.g.h.i.j.k.l.m.n.o.p.q.r.s.t.u.v.w.x.y.example /\n",
+          "note": "a long host and long paths"
+        },
+        {
+          "input": "3 1\na=1 zila.example wide / any\nb=2 zila.example wide /f any\nc=3 zila.example wide /f/g any\nhttps zila.example /f/g/h\n",
+          "note": "the longest path has the youngest cookie"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\na=1 zila.example wide / any\nb=2 zila.example exact / any\nhttp zila.example /\nhttp tax.zila.example /\nhttp myzila.example /\nhttp my-zila.example /\nhttp example /\nhttp zila.example.test /\n",
+          "note": "hosts that only look related"
+        },
+        {
+          "input": "2 4\na=1 tax.zila.example wide / any\nb=2 water.zila.example wide / any\nhttp zila.example /\nhttp tax.zila.example /\nhttp water.zila.example /\nhttp b.tax.zila.example /\n",
+          "note": "a cookie of a lower host never goes up or sideways"
+        },
+        {
+          "input": "3 7\na=1 zila.example wide /form any\nb=2 zila.example wide /form/ any\nc=3 zila.example wide /form/new any\nhttp zila.example /form\nhttp zila.example /form/\nhttp zila.example /form/new\nhttp zila.example /form/newer\nhttp zila.example /form//new\nhttp zila.example /formation\nhttp zila.example /Form/new\n",
+          "note": "where a path ends"
+        },
+        {
+          "input": "4 2\nid=old zila.example wide /ab any\nid=mid tax.zila.example wide /ab any\nid=new tax.zila.example exact / any\nid=end example wide /ab any\nhttps tax.zila.example /ab/c\nhttp tax.zila.example /\n",
+          "note": "the same name several times, equally long paths"
+        },
+        {
+          "input": "3 2\na= zila.example wide / any\nb== zila.example wide / secure\nc=d=e zila.example wide /x any\nhttps zila.example /x\nhttp zila.example /x\n",
+          "note": "values that are empty or hold an equals sign"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\na=1 zila.example exact /form secure\nb=2 tax.zila.example wide /form/ secure\nhttp zila.example /form\nhttps tax.zila.example /form\nhttps a.zila.example /form/\n",
+          "note": "nothing goes anywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          8,
+          "host"
+        ],
+        [
+          6,
+          6,
+          10,
+          "host"
+        ],
+        [
+          7,
+          8,
+          12,
+          "host"
+        ],
+        [
+          8,
+          5,
+          8,
+          "path"
+        ],
+        [
+          9,
+          6,
+          10,
+          "path"
+        ],
+        [
+          10,
+          8,
+          14,
+          "path"
+        ],
+        [
+          11,
+          5,
+          6,
+          "order"
+        ],
+        [
+          12,
+          8,
+          6,
+          "order"
+        ],
+        [
+          13,
+          12,
+          8,
+          "order"
+        ],
+        [
+          14,
+          6,
+          10,
+          "secure"
+        ],
+        [
+          15,
+          8,
+          12,
+          "secure"
+        ],
+        [
+          16,
+          10,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          12,
+          20,
+          "path"
+        ],
+        [
+          18,
+          14,
+          20,
+          "host"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          2000,
+          "path"
+        ],
+        [
+          23,
+          250,
+          2000,
+          "host"
+        ],
+        [
+          24,
+          300,
+          2000,
+          "secure"
+        ],
+        [
+          25,
+          100,
+          700,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          200,
+          "order"
+        ],
+        [
+          32,
+          300,
+          2000,
+          "host"
+        ],
+        [
+          33,
+          200,
+          1500,
+          "path"
+        ],
+        [
+          34,
+          150,
+          400,
+          "all"
+        ],
+        [
+          35,
+          60,
+          100,
+          "order"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one small function for each of the three checks and test each of them alone with the examples of the statement.",
+    "For the host, compare with `domain` itself and with one more text built from it. For the path, being a beginning is not enough: look at what comes right after it.",
+    "`host === domain || (wide && host.endsWith(\".\" + domain))`, and `path === p || (path.startsWith(p) && (p.endsWith(\"/\") || path[p.length] === \"/\"))`. JavaScript's `sort` keeps equal items in their order, so sorting by length alone is enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · c^2)",
+      "space": "O(c)",
+      "summary": "For each request check every cookie, then pick the longest path among those left again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · c log c)",
+      "space": "O(c)",
+      "summary": "Three short checks for each cookie, then one stable sort by the length of the path."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five stored cookies on the left and the server on the right. One cookie after another is checked for host, path and scheme. Those that fit get a line to the server, the others stay. A table fills with the results. Three requests can be chosen.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"request","kind":"choice","label":{"en":"Request","hi-Latn":"Request"},"values":["1","2","3"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The request goes to https://tax.zila.example/bills/may. Five cookies are stored.","hi-Latn":"Request https://tax.zila.example/bills/may par jaati hai. Paanch cookies rakhi hain."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"mute"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"mute"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"tax","tone":"second"}],"edges":[],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"0 of 5"},{"label":"Go along","value":"0","tone":"good"}]},{"caption":{"en":"lang=hi: zila.example (wide), path /. All three fit, so it goes along.","hi-Latn":"lang=hi: zila.example (wide), path /. Teeno fit hain, isliye saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"main"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"mute"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"tax","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"1 of 5"},{"label":"Go along","value":"1","tone":"good"}]},{"caption":{"en":"seat=12: tax.zila.example, path /. All three fit, so it goes along.","hi-Latn":"seat=12: tax.zila.example, path /. Teeno fit hain, isliye saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"main"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"tax","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c1","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["yes","yes","yes"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"2 of 5"},{"label":"Go along","value":"2","tone":"good"}]},{"caption":{"en":"draft=a: zila.example (wide), path /bills. All three fit, so it goes along.","hi-Latn":"draft=a: zila.example (wide), path /bills. Teeno fit hain, isliye saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"good"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"main"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"tax","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c1","to":"s","tone":"good"},{"from":"c2","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["yes","yes","yes"],["yes","yes","yes"],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"3 of 5"},{"label":"Go along","value":"3","tone":"good"}]},{"caption":{"en":"key=x7: zila.example (wide), path /, secure. All three fit, so it goes along.","hi-Latn":"key=x7: zila.example (wide), path /, secure. Teeno fit hain, isliye saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"good"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"good"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"main"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"tax","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c1","to":"s","tone":"good"},{"from":"c2","to":"s","tone":"good"},{"from":"c3","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["yes","yes","yes"],["yes","yes","yes"],["yes","yes","yes"],[null,null,null]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"4 of 5"},{"label":"Go along","value":"4","tone":"good"}]},{"caption":{"en":"hall=B: water.zila.example, path /bills. It stays: host does not fit.","hi-Latn":"hall=B: water.zila.example, path /bills. Ruk jaati hai: host fit nahi."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"good"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"good"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"good"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"main"},{"id":"s","x":0.84,"y":0.5,"text":"tax","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c1","to":"s","tone":"good"},{"from":"c2","to":"s","tone":"good"},{"from":"c3","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["yes","yes","yes"],["yes","yes","yes"],["yes","yes","yes"],["no","yes","yes"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["bad","good","good"]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"5 of 5"},{"label":"Go along","value":"4","tone":"good"}]},{"caption":{"en":"The numbers show the order. The line is Cookie: draft=a; lang=hi; seat=12; key=x7","hi-Latn":"Numbers kram dikhate hain. Line hai Cookie: draft=a; lang=hi; seat=12; key=x7"},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"good"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"good"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"good"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"bad"},{"id":"s","x":0.84,"y":0.5,"text":"tax","tone":"second"}],"edges":[{"from":"c0","to":"s","text":"2","tone":"good"},{"from":"c1","to":"s","text":"3","tone":"good"},{"from":"c2","to":"s","text":"1","tone":"good"},{"from":"c3","to":"s","text":"4","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["yes","yes","yes"],["yes","yes","yes"],["yes","yes","yes"],["no","yes","yes"]],"tones":[["good","good","good"],["good","good","good"],["good","good","good"],["good","good","good"],["bad","good","good"]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"5 of 5"},{"label":"Go along","value":"4","tone":"good"}]}]},{"frames":[{"caption":{"en":"The request goes to http://zila.example/bills. Five cookies are stored.","hi-Latn":"Request http://zila.example/bills par jaati hai. Paanch cookies rakhi hain."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"mute"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"mute"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"zila","tone":"second"}],"edges":[],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"0 of 5"},{"label":"Go along","value":"0","tone":"good"}]},{"caption":{"en":"lang=hi: zila.example (wide), path /. All three fit, so it goes along.","hi-Latn":"lang=hi: zila.example (wide), path /. Teeno fit hain, isliye saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"main"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"mute"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"zila","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"1 of 5"},{"label":"Go along","value":"1","tone":"good"}]},{"caption":{"en":"seat=12: tax.zila.example, path /. It stays: host does not fit.","hi-Latn":"seat=12: tax.zila.example, path /. Ruk jaati hai: host fit nahi."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"main"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"zila","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["bad","good","good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"2 of 5"},{"label":"Go along","value":"1","tone":"good"}]},{"caption":{"en":"draft=a: zila.example (wide), path /bills. All three fit, so it goes along.","hi-Latn":"draft=a: zila.example (wide), path /bills. Teeno fit hain, isliye saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"bad"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"main"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"zila","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c2","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],["yes","yes","yes"],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["bad","good","good"],["good","good","good"],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"3 of 5"},{"label":"Go along","value":"2","tone":"good"}]},{"caption":{"en":"key=x7: zila.example (wide), path /, secure. It stays: scheme does not fit.","hi-Latn":"key=x7: zila.example (wide), path /, secure. Ruk jaati hai: scheme fit nahi."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"bad"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"good"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"main"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"zila","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c2","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],["yes","yes","yes"],["yes","yes","no"],[null,null,null]],"tones":[["good","good","good"],["bad","good","good"],["good","good","good"],["good","good","bad"],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"4 of 5"},{"label":"Go along","value":"2","tone":"good"}]},{"caption":{"en":"hall=B: water.zila.example, path /bills. It stays: host does not fit.","hi-Latn":"hall=B: water.zila.example, path /bills. Ruk jaati hai: host fit nahi."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"bad"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"good"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"bad"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"main"},{"id":"s","x":0.84,"y":0.5,"text":"zila","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c2","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],["yes","yes","yes"],["yes","yes","no"],["no","yes","yes"]],"tones":[["good","good","good"],["bad","good","good"],["good","good","good"],["good","good","bad"],["bad","good","good"]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"5 of 5"},{"label":"Go along","value":"2","tone":"good"}]},{"caption":{"en":"The numbers show the order. The line is Cookie: draft=a; lang=hi","hi-Latn":"Numbers kram dikhate hain. Line hai Cookie: draft=a; lang=hi"},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"bad"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"good"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"bad"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"bad"},{"id":"s","x":0.84,"y":0.5,"text":"zila","tone":"second"}],"edges":[{"from":"c0","to":"s","text":"2","tone":"good"},{"from":"c2","to":"s","text":"1","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],["yes","yes","yes"],["yes","yes","no"],["no","yes","yes"]],"tones":[["good","good","good"],["bad","good","good"],["good","good","good"],["good","good","bad"],["bad","good","good"]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"5 of 5"},{"label":"Go along","value":"2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The request goes to https://water.zila.example/. Five cookies are stored.","hi-Latn":"Request https://water.zila.example/ par jaati hai. Paanch cookies rakhi hain."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"mute"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"mute"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"water","tone":"second"}],"edges":[],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"0 of 5"},{"label":"Go along","value":"0","tone":"good"}]},{"caption":{"en":"lang=hi: zila.example (wide), path /. All three fit, so it goes along.","hi-Latn":"lang=hi: zila.example (wide), path /. Teeno fit hain, isliye saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"main"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"mute"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"water","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"1 of 5"},{"label":"Go along","value":"1","tone":"good"}]},{"caption":{"en":"seat=12: tax.zila.example, path /. It stays: host does not fit.","hi-Latn":"seat=12: tax.zila.example, path /. Ruk jaati hai: host fit nahi."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"main"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"mute"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"water","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],[null,null,null],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["bad","good","good"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"2 of 5"},{"label":"Go along","value":"1","tone":"good"}]},{"caption":{"en":"draft=a: zila.example (wide), path /bills. It stays: path does not fit.","hi-Latn":"draft=a: zila.example (wide), path /bills. Ruk jaati hai: path fit nahi."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"bad"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"main"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"mute"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"water","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],["yes","no","yes"],[null,null,null],[null,null,null]],"tones":[["good","good","good"],["bad","good","good"],["good","bad","good"],[null,null,null],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"3 of 5"},{"label":"Go along","value":"1","tone":"good"}]},{"caption":{"en":"key=x7: zila.example (wide), path /, secure. All three fit, so it goes along.","hi-Latn":"key=x7: zila.example (wide), path /, secure. Teeno fit hain, isliye saath jaati hai."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"bad"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"bad"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"main"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"mute"},{"id":"s","x":0.84,"y":0.5,"text":"water","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c3","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],["yes","no","yes"],["yes","yes","yes"],[null,null,null]],"tones":[["good","good","good"],["bad","good","good"],["good","bad","good"],["good","good","good"],[null,null,null]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"4 of 5"},{"label":"Go along","value":"2","tone":"good"}]},{"caption":{"en":"hall=B: water.zila.example, path /bills. It stays: path does not fit.","hi-Latn":"hall=B: water.zila.example, path /bills. Ruk jaati hai: path fit nahi."},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"bad"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"bad"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"good"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"main"},{"id":"s","x":0.84,"y":0.5,"text":"water","tone":"second"}],"edges":[{"from":"c0","to":"s","tone":"good"},{"from":"c3","to":"s","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],["yes","no","yes"],["yes","yes","yes"],["yes","no","yes"]],"tones":[["good","good","good"],["bad","good","good"],["good","bad","good"],["good","good","good"],["good","bad","good"]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"5 of 5"},{"label":"Go along","value":"2","tone":"good"}]},{"caption":{"en":"The numbers show the order. The line is Cookie: lang=hi; key=x7","hi-Latn":"Numbers kram dikhate hain. Line hai Cookie: lang=hi; key=x7"},"panels":[{"type":"net","nodes":[{"id":"c0","x":0.2,"y":0.08,"text":"lang=hi","tone":"good"},{"id":"c1","x":0.2,"y":0.29,"text":"seat=12","tone":"bad"},{"id":"c2","x":0.2,"y":0.5,"text":"draft=a","tone":"bad"},{"id":"c3","x":0.2,"y":0.71,"text":"key=x7","tone":"good"},{"id":"c4","x":0.2,"y":0.92,"text":"hall=B","tone":"bad"},{"id":"s","x":0.84,"y":0.5,"text":"water","tone":"second"}],"edges":[{"from":"c0","to":"s","text":"1","tone":"good"},{"from":"c3","to":"s","text":"2","tone":"good"}],"title":{"en":"From the browser to the server","hi-Latn":"Browser se server tak"}},{"type":"cells","rows":[["yes","yes","yes"],["no","yes","yes"],["yes","no","yes"],["yes","yes","yes"],["yes","no","yes"]],"tones":[["good","good","good"],["bad","good","good"],["good","bad","good"],["good","good","good"],["good","bad","good"]],"rowNames":["lang","seat","draft","key","hall"],"colNames":["host","path","scheme"],"title":{"en":"Does it fit?","hi-Latn":"Kya fit hai?"}}],"readouts":[{"label":"Checked","value":"5 of 5"},{"label":"Go along","value":"2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a stored cookie go with a request?",
+    "back": "Host: the same, or below the domain at a dot if the cookie is wide. Path: the same, or covered up to a `/`. Secure ones only over https. Longer path first, then older."
+  },
+  "related": [
+    "web-cookie-jar-over-a-day",
+    "web-visitor-from-another-site",
+    "web-next-page-from-this-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa token kis office jaayega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` aur `q` hain. Phir `c` lines, har ek mein ek cookie, sabse purani pehle: `pair domain wide path secure`, jisme teesra word `wide` ya `exact` hai aur aakhri `secure` ya `any`. Phir `q` lines, har ek mein ek request: `scheme host path`.",
+      "output_format": "Har request ke liye ek line: `Cookie: ` wali line ya `none`.",
+      "constraints": "- `1 ≤ c ≤ 300`, `1 ≤ q ≤ 2000`\n- hosts mein chhote letters, digits, `-` aur dots hain, zyada se zyada `60` characters\n- path `/` se shuru hota hai aur usme zyada se zyada `60` characters hain, spaces, `?` aur `#` ke bina\n- pair mein zyada se zyada `30` characters hain, spaces aur `;` ke bina; uski value khaali ho sakti hai aur usme `=` ho sakta hai\n- kisi do cookies ka name, domain aur path teeno same nahi hain",
+      "statement_rules": {
+        "output_when_empty": "Koi cookie fit na ho to line mein sirf `none` hota hai.",
+        "ties": "Path barabar lambe hon to input mein pehle wali cookie pehle aati hai.",
+        "case": "Hosts hamesha chhote letters mein hain; names, values aur paths jaise hain waise rehte hain."
+      },
+      "hints": [
+        "Teeno checks ke liye ek ek chhota function likho aur har ek ko statement ke examples se alag test karo.",
+        "Host ke liye `domain` se compare karo, aur usse bane ek aur text se. Path ke liye sirf shuruaat milna kaafi nahi: dekho ki uske theek baad kya aata hai.",
+        "`host === domain || (wide && host.endsWith(\".\" + domain))`, aur `path === p || (path.startsWith(p) && (p.endsWith(\"/\") || path[p.length] === \"/\"))`. JavaScript ka `sort` barabar items ko unke kram mein rakhta hai, isliye sirf length se sort karna kaafi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har request par har cookie dekho, phir bachi hui cookies mein se baar baar sabse lamba path chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har cookie ke liye teen chhote checks, phir path ki length par ek stable sort."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli request par teen cookies fit hain; `/form` sabse lamba path hai, aur `lang` `seat` se purani hai. `pass` sirf khud `zila.example` ke liye hai, isliye doosri request ke saath jaati hai. Teesri `https` nahi hai, isliye `pass` ruk jaati hai. `gaon.test` ki koi cookie nahi hai."
+            },
+            {
+              "explanation": "`/form/` path `/form` par fit nahi, par `/form/` par dono fit hain. `/form` aur `/forms` mein se sirf doosra `/forms` par fit hai. Chauthi request par dono cookies ka path `/` hai, aur yahan `id=3` `t=a=b` se purani hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein paanch rakhi hui cookies aur daayein server. Ek ke baad ek cookie ka host, path aur scheme check hota hai. Jo fit hain unse server tak line banti hai, baaki ruk jaati hain. Table mein nateeje bharte hain. Teen requests chuni ja sakti hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Rakhi hui cookie request ke saath kab jaati hai?",
+        "back": "Host: wahi, ya cookie wide ho to dot par domain ke neeche. Path: wahi, ya `/` tak cover kiya hua. Secure wali sirf https par. Lamba path pehle, phir purani."
+      }
+    }
+  }
+}

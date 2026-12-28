@@ -1,0 +1,473 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-dhaba-name-inside-link",
+  "version": 1,
+  "title": "A dhaba name inside a link",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "url",
+      "strings"
+    ],
+    "patterns": [
+      "percent-encoding",
+      "text-to-bytes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; percent-encoding as in RFC 3986, sections 2.1 to 2.5.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Addresses",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of names. Each of the next `n` lines holds one name between two double quotes. Only the first and the last quote of the line are taken off; a double quote between them belongs to the name.",
+  "output_format": "For every name one line: the encoded name.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- every name has at least `1` character; all names together have at most `60000`\n- a name holds spaces and visible characters of any script; two spaces never stand side by side",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 1,
+      "max": 60000,
+      "note": "stands between double quotes; the total over all names is at most 60000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A name is never empty.",
+    "case": "Hexadecimal letters are capital; letters of the name keep their case."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-built-in-only.js"
+      },
+      "expect": "WA",
+      "why": "Trusts `encodeURIComponent`, which leaves the five signs `!'()*` as they are."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-keeps-old-percent.js"
+      },
+      "expect": "WA",
+      "why": "Leaves a percent sign with two hexadecimal digits alone, as if the name had been encoded before."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-half-an-emoji.js"
+      },
+      "expect": "WA",
+      "why": "Goes over the text by index, so an emoji is torn into two halves and each half becomes the bytes of a replacement sign."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-number-of-the-character.js"
+      },
+      "expect": "WA",
+      "why": "Writes the character's own number in hexadecimal and not its UTF-8 bytes, so it is right only for the English keyboard."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n\"Tea & Toast\"\n\"₹50_Thali\"\n",
+          "expected": "Tea%20%26%20Toast\n%E2%82%B950_Thali\n",
+          "explanation": "The spaces are byte 32, `%20`, and `&` is byte 38, `%26`. The rupee sign has three bytes; the digits `50` after it stay."
+        },
+        {
+          "input": "3\n\"मसाला\"\n\"50% off/day\"\n\"Café-No.1~\"\n",
+          "expected": "%E0%A4%AE%E0%A4%B8%E0%A4%BE%E0%A4%B2%E0%A4%BE\n50%25%20off%2Fday\nCaf%C3%A9-No.1~\n",
+          "explanation": "The first name has five characters of three bytes each. In the last one only `é` changes, into two bytes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"a\"\n",
+          "note": "one letter that stays"
+        },
+        {
+          "input": "1\n\" \"\n",
+          "note": "one space"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n\"abcdefghijklmnopqrstuvwxyz\"\n\"0123456789-._~\"\n",
+          "note": "every character that stays"
+        },
+        {
+          "input": "4\n\"~\"\n\"é\"\n\"₹\"\n\"🍛\"\n",
+          "note": "one character of one, two, three and four bytes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n\"!\"#$%&'()*+,-./\"\n\":;<=>?@[\\]^_`{|}~\"\n\"Ram's (Pure Veg) Dhaba!*\"\n",
+          "note": "all signs of an English keyboard"
+        },
+        {
+          "input": "4\n\"%41\"\n\"%20%2F\"\n\"100%\"\n\"%e2%82%b9\"\n",
+          "note": "names that look encoded"
+        },
+        {
+          "input": "3\n\"🍛🍵\"\n\"Chai🍵Point\"\n\"😀\"\n",
+          "note": "emoji alone, side by side and among letters"
+        },
+        {
+          "input": "4\n\"\"\"\n\" Dhaba \"\n\"\"Raju\"\"\n\" \" \"\n",
+          "note": "double quotes and spaces at the ends"
+        },
+        {
+          "input": "4\n\"ढाबा\"\n\"தமிழ்\"\n\"茶 & चाय\"\n\"½ प्लेट = ₹40\"\n",
+          "note": "scripts side by side"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n\"Highway-44\"\n\"A.B.C\"\n\"no_signs~here\"\n",
+          "note": "nothing changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          10,
+          "plain"
+        ],
+        [
+          4,
+          5,
+          10,
+          "signs"
+        ],
+        [
+          5,
+          5,
+          10,
+          "five"
+        ],
+        [
+          6,
+          5,
+          10,
+          "far"
+        ],
+        [
+          7,
+          5,
+          10,
+          "emoji"
+        ],
+        [
+          8,
+          5,
+          10,
+          "percent"
+        ],
+        [
+          9,
+          8,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          15,
+          "emoji"
+        ],
+        [
+          11,
+          8,
+          15,
+          "signs"
+        ],
+        [
+          12,
+          8,
+          15,
+          "percent"
+        ],
+        [
+          13,
+          8,
+          15,
+          "far"
+        ],
+        [
+          14,
+          10,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          32000,
+          "mix"
+        ],
+        [
+          22,
+          1700,
+          10,
+          "far"
+        ],
+        [
+          23,
+          2000,
+          30,
+          "plain"
+        ],
+        [
+          24,
+          1,
+          60000,
+          "signs"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          18000,
+          "emoji"
+        ],
+        [
+          32,
+          2000,
+          30,
+          "five"
+        ],
+        [
+          33,
+          2000,
+          30,
+          "percent"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two kinds of characters: those that stay and those that change. Write down the ones that stay.",
+    "Work on bytes and not on characters. In UTF-8 the characters that stay are one byte each, and the same number never appears inside a longer character.",
+    "Turn the whole text into bytes once. For each byte: if it is one of the 66 that stay, add its character; else add `%` and `byte.toString(16)` in capital letters. If you start from `encodeURIComponent`, five signs are still missing: `!'()*`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(66 * B) for a name of B bytes",
+      "space": "O(B)",
+      "summary": "For every character, search the list of the 66 characters that stay; if it is not there, write out its bytes one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B) for a name of B bytes",
+      "space": "O(B)",
+      "summary": "Turn the name into bytes once and go over them; a byte that stays gives its letter, any other gives a percent sign and two hexadecimal digits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A name of eight characters in a list. One character after another is turned into its bytes, each byte is shown as bits and as two hexadecimal digits, and the encoded form fills in next to the character.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Character 1 is T. In UTF-8 it has 1 byte: 84.","hi-Latn":"Character 1 T hai. UTF-8 mein uske 1 byte hain: 84."},"panels":[{"type":"cells","rows":[["T",null],["e",null],["a",null],["space",null],["₹",null],["9",null],["space",null],["é",null]],"tones":[["main",null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0101","0100",null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","third",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"1 of 8"},{"label":"Length in the link","value":"0","tone":"second"}]},{"caption":{"en":"T is a letter or a digit that stays, so it goes into the link as it is.","hi-Latn":"T aisa letter ya digit hai jo waisa hi rehta hai, isliye wo link mein waise hi jaata hai."},"panels":[{"type":"cells","rows":[["T","T"],["e",null],["a",null],["space",null],["₹",null],["9",null],["space",null],["é",null]],"tones":[["main","good"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0101","0100","5","4"],[null,null,null,null],[null,null,null,null]],"tones":[["main","third","main","third"],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"1 of 8"},{"label":"Length in the link","value":"1","tone":"second"}]},{"caption":{"en":"Character 2 is e. In UTF-8 it has 1 byte: 101.","hi-Latn":"Character 2 e hai. UTF-8 mein uske 1 byte hain: 101."},"panels":[{"type":"cells","rows":[["T","T"],["e",null],["a",null],["space",null],["₹",null],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["main",null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0110","0101",null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","third",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"2 of 8"},{"label":"Length in the link","value":"1","tone":"second"}]},{"caption":{"en":"e is a letter or a digit that stays, so it goes into the link as it is.","hi-Latn":"e aisa letter ya digit hai jo waisa hi rehta hai, isliye wo link mein waise hi jaata hai."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a",null],["space",null],["₹",null],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["main","good"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0110","0101","6","5"],[null,null,null,null],[null,null,null,null]],"tones":[["main","third","main","third"],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"2 of 8"},{"label":"Length in the link","value":"2","tone":"second"}]},{"caption":{"en":"Character 3 is a. In UTF-8 it has 1 byte: 97.","hi-Latn":"Character 3 a hai. UTF-8 mein uske 1 byte hain: 97."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a",null],["space",null],["₹",null],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["main",null],[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0110","0001",null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","third",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"3 of 8"},{"label":"Length in the link","value":"2","tone":"second"}]},{"caption":{"en":"a is a letter or a digit that stays, so it goes into the link as it is.","hi-Latn":"a aisa letter ya digit hai jo waisa hi rehta hai, isliye wo link mein waise hi jaata hai."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space",null],["₹",null],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["main","good"],[null,null],[null,null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0110","0001","6","1"],[null,null,null,null],[null,null,null,null]],"tones":[["main","third","main","third"],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"3 of 8"},{"label":"Length in the link","value":"3","tone":"second"}]},{"caption":{"en":"Character 4 is a space. In UTF-8 it has 1 byte: 32.","hi-Latn":"Character 4 space hai. UTF-8 mein uske 1 byte hain: 32."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space",null],["₹",null],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["main",null],[null,null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0010","0000",null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","third",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"4 of 8"},{"label":"Length in the link","value":"3","tone":"second"}]},{"caption":{"en":"Four bits make one hexadecimal digit, so each byte gives two. Out comes %20.","hi-Latn":"Chaar bits se ek hexadecimal digit banta hai, isliye har byte do deta hai. Nikla %20."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹",null],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["main","second"],[null,null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0010","0000","2","0"],[null,null,null,null],[null,null,null,null]],"tones":[["main","third","main","third"],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"4 of 8"},{"label":"Length in the link","value":"6","tone":"second"}]},{"caption":{"en":"Character 5 is ₹. In UTF-8 it has 3 bytes: 226, 130, 185.","hi-Latn":"Character 5 ₹ hai. UTF-8 mein uske 3 byte hain: 226, 130, 185."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹",null],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["mute","second"],["main",null],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["1110","0010",null,null],["1000","0010",null,null],["1011","1001",null,null]],"tones":[["main","third",null,null],["main","third",null,null],["main","third",null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"5 of 8"},{"label":"Length in the link","value":"6","tone":"second"}]},{"caption":{"en":"Four bits make one hexadecimal digit, so each byte gives two. Out comes %E2%82%B9.","hi-Latn":"Chaar bits se ek hexadecimal digit banta hai, isliye har byte do deta hai. Nikla %E2%82%B9."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹","%E2%82%B9"],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["mute","second"],["main","second"],[null,null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["1110","0010","E","2"],["1000","0010","8","2"],["1011","1001","B","9"]],"tones":[["main","third","main","third"],["main","third","main","third"],["main","third","main","third"]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"5 of 8"},{"label":"Length in the link","value":"15","tone":"second"}]},{"caption":{"en":"Character 6 is 9. In UTF-8 it has 1 byte: 57.","hi-Latn":"Character 6 9 hai. UTF-8 mein uske 1 byte hain: 57."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹","%E2%82%B9"],["9",null],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["mute","second"],["mute","second"],["main",null],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0011","1001",null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","third",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"6 of 8"},{"label":"Length in the link","value":"15","tone":"second"}]},{"caption":{"en":"9 is a letter or a digit that stays, so it goes into the link as it is.","hi-Latn":"9 aisa letter ya digit hai jo waisa hi rehta hai, isliye wo link mein waise hi jaata hai."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹","%E2%82%B9"],["9","9"],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["mute","second"],["mute","second"],["main","good"],[null,null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0011","1001","3","9"],[null,null,null,null],[null,null,null,null]],"tones":[["main","third","main","third"],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"6 of 8"},{"label":"Length in the link","value":"16","tone":"second"}]},{"caption":{"en":"Character 7 is a space. In UTF-8 it has 1 byte: 32.","hi-Latn":"Character 7 space hai. UTF-8 mein uske 1 byte hain: 32."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹","%E2%82%B9"],["9","9"],["space",null],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["mute","second"],["mute","second"],["mute","good"],["main",null],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0010","0000",null,null],[null,null,null,null],[null,null,null,null]],"tones":[["main","third",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"7 of 8"},{"label":"Length in the link","value":"16","tone":"second"}]},{"caption":{"en":"Four bits make one hexadecimal digit, so each byte gives two. Out comes %20.","hi-Latn":"Chaar bits se ek hexadecimal digit banta hai, isliye har byte do deta hai. Nikla %20."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹","%E2%82%B9"],["9","9"],["space","%20"],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["mute","second"],["mute","second"],["mute","good"],["main","second"],[null,null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["0010","0000","2","0"],[null,null,null,null],[null,null,null,null]],"tones":[["main","third","main","third"],[null,null,null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"7 of 8"},{"label":"Length in the link","value":"19","tone":"second"}]},{"caption":{"en":"Character 8 is é. In UTF-8 it has 2 bytes: 195, 169.","hi-Latn":"Character 8 é hai. UTF-8 mein uske 2 byte hain: 195, 169."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹","%E2%82%B9"],["9","9"],["space","%20"],["é",null]],"tones":[["mute","good"],["mute","good"],["mute","good"],["mute","second"],["mute","second"],["mute","good"],["mute","second"],["main",null]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["1100","0011",null,null],["1010","1001",null,null],[null,null,null,null]],"tones":[["main","third",null,null],["main","third",null,null],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"8 of 8"},{"label":"Length in the link","value":"19","tone":"second"}]},{"caption":{"en":"Four bits make one hexadecimal digit, so each byte gives two. Out comes %C3%A9.","hi-Latn":"Chaar bits se ek hexadecimal digit banta hai, isliye har byte do deta hai. Nikla %C3%A9."},"panels":[{"type":"cells","rows":[["T","T"],["e","e"],["a","a"],["space","%20"],["₹","%E2%82%B9"],["9","9"],["space","%20"],["é","%C3%A9"]],"tones":[["mute","good"],["mute","good"],["mute","good"],["mute","second"],["mute","second"],["mute","good"],["mute","second"],["main","second"]],"colNames":["in","out"],"title":{"en":"The name, one by one","hi-Latn":"Naam, ek ek character"}},{"type":"cells","rows":[["1100","0011","C","3"],["1010","1001","A","9"],[null,null,null,null]],"tones":[["main","third","main","third"],["main","third","main","third"],[null,null,null,null]],"rowNames":["byte 1","byte 2","byte 3"],"colNames":["4 bits","4 bits","hex","hex"],"title":{"en":"Its bytes","hi-Latn":"Uske bytes"}}],"readouts":[{"label":"Characters read","value":"8 of 8"},{"label":"Length in the link","value":"25","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How is a character that a link cannot carry written in it?",
+    "back": "As its UTF-8 bytes, each as `%` and two capital hexadecimal digits. Letters, digits and `-._~` stay."
+  },
+  "related": [
+    "web-shop-link-in-five-parts",
+    "web-mela-form-answers",
+    "web-same-page-two-spellings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Link ke andar dhabe ka naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, naamon ki ginti. Agli `n` lines mein se har ek mein do double quotes ke beech ek naam hai. Line ka sirf pehla aur aakhri quote hataya jaata hai; unke beech ka double quote naam ka hissa hai.",
+      "output_format": "Har naam ke liye ek line: encode kiya hua naam.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- har naam mein kam se kam `1` character hai; saare naamon mein milakar zyada se zyada `60000`\n- naam mein spaces aur kisi bhi script ke dikhne wale characters hain; do spaces kabhi saath saath nahi aate",
+      "statement_rules": {
+        "output_when_empty": "Naam kabhi khaali nahi hota.",
+        "case": "Hexadecimal letters bade hote hain; naam ke letters jaise hain waise rehte hain."
+      },
+      "hints": [
+        "Characters do tarah ke hain: jo waise rehte hain aur jo badalte hain. Jo waise rehte hain unhe likh lo.",
+        "Characters par nahi, bytes par kaam karo. UTF-8 mein jo characters waise rehte hain wo ek ek byte ke hain, aur wahi number kisi lambe character ke andar kabhi nahi aata.",
+        "Poore text ko ek baar mein bytes bana lo. Har byte ke liye: agar wo un 66 mein se hai jo waise rehte hain, to uska character jodo; warna `%` aur `byte.toString(16)` bade letters mein. Agar `encodeURIComponent` se shuru karo, to paanch signs abhi bhi baaki hain: `!'()*`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har character ko un 66 characters ki list mein dhoondho jo waise rehte hain; wahan na mile to uske bytes ek ek karke likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam ko ek baar bytes mein badlo aur un par chalo; jo byte waisa rehta hai wo apna letter deta hai, baaki percent sign aur do hexadecimal digits."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Spaces byte 32 hain, `%20`, aur `&` byte 38 hai, `%26`. Rupee sign ke teen bytes hain; uske baad ke digits `50` waise hi rehte hain."
+            },
+            {
+              "explanation": "Pehle naam mein paanch characters hain, har ek teen bytes ka. Aakhri mein sirf `é` badalta hai, do bytes mein."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath characters ka ek naam list mein. Ek ke baad ek character apne bytes mein badalta hai, har byte bits aur do hexadecimal digits mein dikhta hai, aur character ke saamne uska encoded roop bharta jaata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis character ko link waise nahi le ja sakta, wo usme kaise likha jaata hai?",
+        "back": "Uske UTF-8 bytes ki tarah, har byte `%` aur do bade hexadecimal digits mein. Letters, digits aur `-._~` waise rehte hain."
+      }
+    }
+  }
+}

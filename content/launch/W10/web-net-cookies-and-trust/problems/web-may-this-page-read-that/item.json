@@ -1,0 +1,576 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-may-this-page-read-that",
+  "version": 1,
+  "title": "The school page and the board's data",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "security",
+      "http",
+      "url"
+    ],
+    "patterns": [
+      "decision-procedure",
+      "header-lists",
+      "origin-comparison"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, hosts and tests; the rules are the ones browsers follow for requests between origins, made small.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Cookies, login and trust",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case has: a line with the page's address; a line `method url credentials` with `yes` or `no` at its end; a line with `h` and then `h` headers of the request; a line `status k` for the reply to the preflight and then its `k` headers; a line with `m` and then the `m` headers of the real answer. A header is one line `Name: value`.",
+  "output_format": "For every case one line with the result: `same origin`, `allowed`, `allowed after preflight`, `blocked: preflight` or `blocked: answer`.",
+  "constraints": "- `1 ≤ t ≤ 2000`, `0 ≤ h, k, m ≤ 8`, `100 ≤ status ≤ 599`\n- An address is `scheme://host`, maybe `:port`, maybe a path from `/` on; scheme `http` or `https`, a port from `1` to `65535` without extra zeros in front, scheme and host maybe with capital letters\n- A method and a header name are made of letters, digits and `-`\n- A name comes at most once among the headers of one message, also when case is ignored\n- A line has at most `300` characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "status",
+      "type": "int",
+      "min": 100,
+      "max": 599
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one case.",
+    "case": "Header names, scheme, host and the type in Content-Type without case; methods, `true` and the allowed origin with case."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-star-covers-the-login.js"
+      },
+      "expect": "WA",
+      "why": "Lets `*` in the header list stand for Authorization too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-star-with-credentials.js"
+      },
+      "expect": "WA",
+      "why": "Lets `*` in the two lists stand for everything also when the request carries credentials."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-checks-the-answer-only-once.js"
+      },
+      "expect": "WA",
+      "why": "Trusts the preflight and does not run the origin check on the real answer again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-origin-is-the-host.js"
+      },
+      "expect": "WA",
+      "why": "Compares only the host names, so another scheme or port counts as the same origin."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-every-content-type.js"
+      },
+      "expect": "WA",
+      "why": "Treats Content-Type as harmless whatever its value is, so JSON needs no preflight."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-method-must-be-listed.js"
+      },
+      "expect": "WA",
+      "why": "Asks for POST and GET in the list of allowed methods, though they never need permission."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nhttps://school.example/result\nGET https://school.example:443/marks yes\n0\n404 0\n0\nhttps://school.example/result\nGET https://data.board.example/marks no\n1\nAccept: application/json\n404 0\n1\nAccess-Control-Allow-Origin: *\nhttps://school.example/result\nGET https://data.board.example/marks yes\n0\n404 0\n1\nAccess-Control-Allow-Origin: *\nhttp://school.example\nDELETE https://data.board.example/marks/7 no\n0\n204 2\nAccess-Control-Allow-Origin: http://school.example\nAccess-Control-Allow-Methods: PUT, DELETE\n1\nAccess-Control-Allow-Origin: http://school.example\n",
+          "expected": "same origin\nallowed\nblocked: answer\nallowed after preflight\n",
+          "explanation": "`443` is the own port of `https`, so case 1 is one origin. Cases 2 and 3 are simple, so the 404 is never seen; with credentials `*` is not enough. `DELETE` needs a preflight, and it stands in the list."
+        },
+        {
+          "input": "3\nhttps://school.example\nPOST https://board.example/marks no\n1\ncontent-type: application/json\n200 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Headers: *\n1\nAccess-Control-Allow-Origin: https://school.example\nhttps://school.example\nPOST https://board.example/marks no\n2\nAuthorization: Bearer k7\nX-Roll: 12\n200 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Headers: *\n1\nAccess-Control-Allow-Origin: *\nhttps://School.example:8443\nPOST https://board.example/marks yes\n1\nContent-Type: Text/Plain; charset=utf-8\n500 0\n2\nAccess-Control-Allow-Origin: https://school.example:8443\nAccess-Control-Allow-Credentials: true\n",
+          "expected": "allowed after preflight\nblocked: preflight\nallowed\n",
+          "explanation": "JSON is not one of the three simple types, so case 1 asks first; `POST` itself needs no permission. In case 2 `*` covers `X-Roll` but not `Authorization`. Case 3 is simple, and the page's origin is written in small letters with its port."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nhttp://a.test\nGET http://a.test no\n0\n200 0\n0\n",
+          "note": "the same page"
+        },
+        {
+          "input": "1\nhttp://a.test\nGET http://b.test no\n0\n200 0\n0\n",
+          "note": "no permission at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nhttp://a.test\nPUT http://b.test no\n0\n199 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: *\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nPUT http://b.test no\n0\n200 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: *\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nPUT http://b.test no\n0\n299 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: *\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nPUT http://b.test no\n0\n300 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: *\n1\nAccess-Control-Allow-Origin: *\n",
+          "note": "the edges of the status, 199, 200, 299 and 300"
+        },
+        {
+          "input": "5\nhttps://a.test:80\nGET http://a.test no\n0\n200 0\n0\nhttp://A.test:80/x\nGET http://a.test/y no\n0\n200 0\n0\nhttps://a.test:80\nGET http://b.test no\n0\n200 0\n1\nAccess-Control-Allow-Origin: https://a.test:80\nhttps://a.test:443\nGET http://b.test no\n0\n200 0\n1\nAccess-Control-Allow-Origin: https://a.test:443\nhttps://a.test:443\nGET http://b.test no\n0\n200 0\n1\nAccess-Control-Allow-Origin: https://a.test\n",
+          "note": "ports: written, own, crossed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nhttp://a.test\npatch http://b.test no\n0\n200 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: PATCH\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nPATCH http://b.test no\n0\n200 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: GET,PATCH\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nget http://b.test no\n0\n200 1\nAccess-Control-Allow-Origin: *\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nget http://b.test no\n0\n200 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: get\n1\nAccess-Control-Allow-Origin: *\n",
+          "note": "methods are compared with case"
+        },
+        {
+          "input": "4\nhttp://a.test\nPUT http://b.test yes\n0\n200 3\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\nAccess-Control-Allow-Methods: *\n2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\nhttp://a.test\nGET http://b.test yes\n1\nX-Roll: 1\n200 3\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\nAccess-Control-Allow-Headers: *\n2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\nhttp://a.test\nPUT http://b.test yes\n1\nX-Roll: 1\n200 4\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\nAccess-Control-Allow-Methods: *, PUT\nAccess-Control-Allow-Headers: x-roll, *\n2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\nhttp://a.test\nGET http://b.test yes\n0\n200 0\n2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Credentials: true\n",
+          "note": "a star with credentials in each place"
+        },
+        {
+          "input": "4\nhttp://a.test\nGET http://b.test yes\n0\n200 0\n2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: True\nhttp://a.test\nGET http://b.test yes\n0\n200 0\n1\nAccess-Control-Allow-Origin: http://a.test\nhttp://a.test\nPUT http://b.test yes\n0\n200 2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Methods: PUT\n2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\nhttp://a.test\nGET http://b.test no\n0\n200 0\n2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: false\n",
+          "note": "credentials must be exactly true, in both replies"
+        },
+        {
+          "input": "3\nhttp://a.test\nGET http://b.test no\n1\nAUTHORIZATION: Basic eA==\n204 2\naccess-control-allow-origin: *\naccess-control-allow-headers: *, authorization\n1\nACCESS-CONTROL-ALLOW-ORIGIN: *\nhttp://a.test\nGET http://b.test no\n1\nAuthorization: Basic eA==\n204 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Headers: *, X-Authorization\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nGET http://b.test yes\n1\nauthorization: Basic eA==\n204 3\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\nAccess-Control-Allow-Headers: X-A , Authorization\n2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Credentials: true\n",
+          "note": "Authorization with a star and written out"
+        },
+        {
+          "input": "5\nhttp://a.test\nPOST http://b.test no\n1\nContent-Type: application/json; a=text/plain\n200 1\nAccess-Control-Allow-Origin: *\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nPOST http://b.test no\n1\nContent-Type: MULTIPART/Form-Data ; boundary=x\n500 0\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nPOST http://b.test no\n1\nContent-Type: application/json\n200 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Headers: content-type\n1\nAccess-Control-Allow-Origin: *\nhttp://a.test\nGET http://b.test no\n0\n200 0\n1\nAccess-Control-Allow-Origin: http://a.test/\nhttp://a.test\nPUT http://b.test no\n0\n200 2\nAccess-Control-Allow-Origin: http://a.test\nAccess-Control-Allow-Methods: PUT\n0\n",
+          "note": "types that only look simple, and an origin with a slash"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nhttps://a.test\nGET https://a.test no\n0\n200 0\n0\nhttps://a.test\nGET https://b.test no\n0\n200 0\n1\nAccess-Control-Allow-Origin: *\nhttps://a.test\nDELETE https://b.test no\n0\n200 2\nAccess-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: DELETE\n1\nAccess-Control-Allow-Origin: *\nhttps://a.test\nDELETE https://b.test no\n0\n200 1\nAccess-Control-Allow-Origin: *\n1\nAccess-Control-Allow-Origin: *\nhttps://a.test\nGET https://b.test no\n0\n200 0\n0\n",
+          "note": "all five results"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          14,
+          "mix"
+        ],
+        [
+          14,
+          16,
+          "mix"
+        ],
+        [
+          15,
+          18,
+          "mix"
+        ],
+        [
+          16,
+          14,
+          "star"
+        ],
+        [
+          17,
+          16,
+          "star"
+        ],
+        [
+          18,
+          18,
+          "star"
+        ],
+        [
+          19,
+          20,
+          "star"
+        ],
+        [
+          20,
+          14,
+          "login"
+        ],
+        [
+          21,
+          16,
+          "login"
+        ],
+        [
+          22,
+          18,
+          "login"
+        ],
+        [
+          23,
+          20,
+          "login"
+        ],
+        [
+          24,
+          14,
+          "type"
+        ],
+        [
+          25,
+          16,
+          "type"
+        ],
+        [
+          26,
+          18,
+          "type"
+        ],
+        [
+          27,
+          20,
+          "type"
+        ],
+        [
+          28,
+          14,
+          "port"
+        ],
+        [
+          29,
+          16,
+          "port"
+        ],
+        [
+          30,
+          18,
+          "port"
+        ],
+        [
+          31,
+          20,
+          "port"
+        ],
+        [
+          32,
+          30,
+          "mix"
+        ],
+        [
+          33,
+          24,
+          "star"
+        ],
+        [
+          34,
+          24,
+          "login"
+        ],
+        [
+          35,
+          24,
+          "port"
+        ],
+        [
+          36,
+          24,
+          "type"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          "mix"
+        ],
+        [
+          42,
+          2000,
+          "star"
+        ],
+        [
+          43,
+          2000,
+          "login"
+        ],
+        [
+          44,
+          2000,
+          "type"
+        ],
+        [
+          45,
+          2000,
+          "port"
+        ],
+        [
+          46,
+          1800,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          400,
+          "star"
+        ],
+        [
+          52,
+          400,
+          "login"
+        ],
+        [
+          53,
+          400,
+          "type"
+        ],
+        [
+          54,
+          400,
+          "port"
+        ],
+        [
+          55,
+          600,
+          "star"
+        ],
+        [
+          56,
+          600,
+          "login"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write small functions first: the origin of an address, whether a header is harmless, the origin check of a reply. The check is used twice.",
+    "Collect the names of the headers that are not harmless. If this list is empty and the method is one of the three, there is no preflight.",
+    "Work out once what `*` may do: `const star = !request.credentials`. Then a name is fine if the list holds it, or if `star` is true, the list holds `*` and the name is not `authorization`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s) for a case of s characters",
+      "space": "O(s)",
+      "summary": "Go through the rules in the order of the statement and search the lists again for every header."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) for a case of s characters",
+      "space": "O(s)",
+      "summary": "One function for the origin, one for the origin check, one test for lists with `*`; the decision then reads like the statement."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The page, the browser and the board's server stand one below the other. Step by step a question or a reply moves along the line between two of them, and a small table compares what is asked with what the server allows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"what","kind":"choice","label":{"en":"The page wants","hi-Latn":"Page kya chahta hai"},"values":["GET","DELETE","PUT"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The page asks the browser to send GET to the board's server.","hi-Latn":"Page browser se kehta hai: board ke server ko GET bhejo."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b","tone":"main"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school",null,null]],"tones":[["main",null,null]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"GET","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"Now the browser sends the real request, GET.","hi-Latn":"Ab browser asli request bhejta hai, GET."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s","tone":"main"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school",null,null]],"tones":[["main",null,null]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"GET","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The server answers and names the page it allows.","hi-Latn":"Server answer deta hai aur batata hai ki kaunsa page allowed hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"s","to":"b","tone":"second"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school",null]],"tones":[["main","second",null]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"answer","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The browser compares: this page is school, allowed is school.","hi-Latn":"Browser milata hai: ye page school hai, allowed school hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"]],"tones":[["main","second","good"]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"-","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"They agree, so the browser hands the answer to the page.","hi-Latn":"Dono same hain, isliye browser answer page ko de deta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"good"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"b","to":"p","tone":"good"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"]],"tones":[["main","second","good"]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"answer","tone":"main"},{"label":"The page gets","value":"the answer","tone":"good"}]}]},{"frames":[{"caption":{"en":"The page asks the browser to send DELETE to the board's server.","hi-Latn":"Page browser se kehta hai: board ke server ko DELETE bhejo."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b","tone":"main"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school",null,null],["DELETE",null,null],["-",null,null]],"tones":[["main",null,null],["main",null,null],["main",null,null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"DELETE","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The browser does not send DELETE yet. It asks first: may the page school do this?","hi-Latn":"Browser abhi DELETE nahi bhejta. Pehle poochta hai: kya page school ye kar sakta hai?"},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s","tone":"main"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school",null,null],["DELETE",null,null],["-",null,null]],"tones":[["main",null,null],["main",null,null],["main",null,null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"may I?","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The server replies with what it allows.","hi-Latn":"Server reply mein batata hai ki wo kya allow karta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"s","to":"b","tone":"second"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school",null],["DELETE","PUT DELETE",null],["-","-",null]],"tones":[["main","second",null],["main","second",null],["main","second",null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"rules","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The origin: asked school, allowed school. Fine.","hi-Latn":"origin: maanga school, allowed school. Theek hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"],["DELETE","PUT DELETE",null],["-","-",null]],"tones":[["main","second","good"],["main","second",null],["main","second",null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"-","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The method: asked DELETE, allowed PUT DELETE. Fine.","hi-Latn":"method: maanga DELETE, allowed PUT DELETE. Theek hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"],["DELETE","PUT DELETE","ok"],["-","-",null]],"tones":[["main","second","good"],["main","second","good"],["main","second",null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"-","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The page adds no header of its own, so there is nothing to compare.","hi-Latn":"Page apna koi header nahi jodta, isliye milane ko kuch nahi hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"],["DELETE","PUT DELETE","ok"],["-","-","ok"]],"tones":[["main","second","good"],["main","second","good"],["main","second","good"]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"-","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"Now the browser sends the real request, DELETE.","hi-Latn":"Ab browser asli request bhejta hai, DELETE."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s","tone":"main"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school",null,null]],"tones":[["main",null,null]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"DELETE","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The server answers and names the page it allows.","hi-Latn":"Server answer deta hai aur batata hai ki kaunsa page allowed hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"s","to":"b","tone":"second"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school",null]],"tones":[["main","second",null]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"answer","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The browser compares: this page is school, allowed is school.","hi-Latn":"Browser milata hai: ye page school hai, allowed school hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"]],"tones":[["main","second","good"]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"-","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"They agree, so the browser hands the answer to the page.","hi-Latn":"Dono same hain, isliye browser answer page ko de deta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"good"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"b","to":"p","tone":"good"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"]],"tones":[["main","second","good"]],"rowNames":["origin"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"answer","tone":"main"},{"label":"The page gets","value":"the answer","tone":"good"}]}]},{"frames":[{"caption":{"en":"The page asks the browser to send PUT to the board's server, with a header x-roll of its own.","hi-Latn":"Page browser se kehta hai: board ke server ko PUT bhejo, apne header x-roll ke saath."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b","tone":"main"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school",null,null],["PUT",null,null],["x-roll",null,null]],"tones":[["main",null,null],["main",null,null],["main",null,null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"PUT","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The browser does not send PUT yet. It asks first: may the page school do this?","hi-Latn":"Browser abhi PUT nahi bhejta. Pehle poochta hai: kya page school ye kar sakta hai?"},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s","tone":"main"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school",null,null],["PUT",null,null],["x-roll",null,null]],"tones":[["main",null,null],["main",null,null],["main",null,null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"may I?","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The server replies with what it allows.","hi-Latn":"Server reply mein batata hai ki wo kya allow karta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"s","to":"b","tone":"second"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school",null],["PUT","PUT DELETE",null],["x-roll","x-class",null]],"tones":[["main","second",null],["main","second",null],["main","second",null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"rules","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The origin: asked school, allowed school. Fine.","hi-Latn":"origin: maanga school, allowed school. Theek hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"],["PUT","PUT DELETE",null],["x-roll","x-class",null]],"tones":[["main","second","good"],["main","second",null],["main","second",null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"-","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The method: asked PUT, allowed PUT DELETE. Fine.","hi-Latn":"method: maanga PUT, allowed PUT DELETE. Theek hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"],["PUT","PUT DELETE","ok"],["x-roll","x-class",null]],"tones":[["main","second","good"],["main","second","good"],["main","second",null]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"-","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"The header: asked x-roll, allowed x-class. Not allowed.","hi-Latn":"header: maanga x-roll, allowed x-class. Ijaazat nahi."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"mute"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"p","to":"b"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"],["PUT","PUT DELETE","ok"],["x-roll","x-class","no"]],"tones":[["main","second","good"],["main","second","good"],["main","second","bad"]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"-","tone":"main"},{"label":"The page gets","value":"nothing yet","tone":"mute"}]},{"caption":{"en":"One line failed: PUT is never sent. The page gets an error.","hi-Latn":"Ek line fail hui: PUT kabhi nahi bheja jaata. Page ko error milta hai."},"panels":[{"type":"net","nodes":[{"id":"p","x":0.5,"y":0.1,"text":"Page","tone":"bad"},{"id":"b","x":0.5,"y":0.5,"text":"Browser","tone":"main"},{"id":"s","x":0.5,"y":0.9,"text":"Board","tone":"second"}],"edges":[{"from":"b","to":"p","tone":"bad"},{"from":"b","to":"s"}],"title":{"en":"Who talks to whom","hi-Latn":"Kaun kisse baat karta hai"}},{"type":"cells","rows":[["school","school","ok"],["PUT","PUT DELETE","ok"],["x-roll","x-class","no"]],"tones":[["main","second","good"],["main","second","good"],["main","second","bad"]],"rowNames":["origin","method","header"],"colNames":["asked","allowed","result"],"title":{"en":"What the browser compares","hi-Latn":"Browser kya milata hai"}}],"readouts":[{"label":"On the way","value":"error","tone":"main"},{"label":"The page gets","value":"an error","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When may a page's script read an answer from another origin?",
+    "back": "When the answer's `Access-Control-Allow-Origin` is the page's origin, or `*` without credentials. Other methods, other headers and JSON bodies need a preflight first. With credentials, `true` is needed too and `*` is only a star."
+  },
+  "related": [
+    "web-visitor-from-another-site",
+    "web-which-door-of-the-server",
+    "web-labels-on-the-envelope"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School ka page aur board ka data",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Har case mein: page ke address ki line; ek line `method url credentials`, jiske ant mein `yes` ya `no` hai; ek line mein `h` aur phir request ke `h` headers; preflight ke reply ke liye line `status k` aur phir uske `k` headers; ek line mein `m` aur phir asli answer ke `m` headers. Header ek line hai, `Name: value`.",
+      "output_format": "Har case ke liye result ki ek line: `same origin`, `allowed`, `allowed after preflight`, `blocked: preflight` ya `blocked: answer`.",
+      "constraints": "- `1 ≤ t ≤ 2000`, `0 ≤ h, k, m ≤ 8`, `100 ≤ status ≤ 599`\n- Address `scheme://host` hai, shayad `:port`, shayad `/` se shuru path; scheme `http` ya `https`, port `1` se `65535` tak, aage extra zero ke bina, scheme aur host mein shayad capital letters\n- Method aur header ka naam letters, digits aur `-` se bane hain\n- Ek message ke headers mein ek naam zyada se zyada ek baar aata hai, capital-small ka farq chhod kar bhi\n- Ek line mein zyada se zyada `300` characters hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hamesha hota hai.",
+        "case": "Header ke naam, scheme, host aur Content-Type ka type bina farq ke; methods, `true` aur allowed origin farq ke saath."
+      },
+      "hints": [
+        "Pehle chhote functions likho: address ka origin, header harmless hai ya nahi, reply ka origin check. Ye check do baar kaam aata hai.",
+        "Jo headers harmless nahi hain unke naam ikatthe karo. Ye list khaali ho aur method teen mein se ek ho, to preflight nahi hota.",
+        "Ek baar tay karo ki `*` kya kar sakta hai: `const star = !request.credentials`. Phir naam theek hai agar list mein hai, ya agar `star` true hai, list mein `*` hai aur naam `authorization` nahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rules ko statement ke kram mein dekho aur har header ke liye lists dobara dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Origin ke liye ek function, origin check ke liye ek, `*` wali lists ke liye ek test; phir faisla statement ki tarah padha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`443` `https` ka apna port hai, isliye case 1 ek hi origin hai. Case 2 aur 3 simple hain, isliye 404 kabhi dikhta hi nahi; credentials ke saath `*` kaafi nahi. `DELETE` ko preflight chahiye, aur wo list mein hai."
+            },
+            {
+              "explanation": "JSON teen simple types mein nahi hai, isliye case 1 pehle poochta hai; `POST` ko khud ijaazat nahi chahiye. Case 2 mein `*` `X-Roll` ko cover karta hai par `Authorization` ko nahi. Case 3 simple hai, aur page ka origin small letters mein port ke saath likha jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Page, browser aur board ka server ek ke neeche ek hain. Har step mein ek sawaal ya reply do ke beech ki line par chalta hai, aur ek chhoti table dikhati hai ki kya maanga gaya aur server kya allow karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Page ka script doosre origin ka answer kab padh sakta hai?",
+        "back": "Jab answer ka `Access-Control-Allow-Origin` page ka origin ho, ya bina credentials ke `*`. Doosre methods, doosre headers aur JSON body ko pehle preflight chahiye. Credentials ke saath `true` bhi chahiye aur `*` sirf ek star hai."
+      }
+    }
+  }
+}

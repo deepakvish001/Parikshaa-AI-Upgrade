@@ -1,0 +1,560 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-water-tap-for-requests",
+  "version": 1,
+  "title": "The colony's water tap",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "http",
+      "simulation"
+    ],
+    "patterns": [
+      "token-bucket",
+      "integer-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the common way of limiting requests with a bucket that refills, answered with the status 429 of RFC 6585.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Fast pages",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `b r s q`. Then `q` lines follow, each `time client cost`.",
+  "output_format": "One line for each request, over all cases: what `ask` returns.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ b, r ≤ 1000000`\n- `1 ≤ s ≤ 86400`\n- `1 ≤ q`, and the sum of `q` over all cases is at most `25000`\n- `0 ≤ time ≤ 1000000000`\n- `1 ≤ cost ≤ 2000000`\n- a client is `1` to `12` small letters or digits",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 86400
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000,
+      "note": "the sum over all cases is at most 25000"
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 1,
+      "max": 2000000
+    },
+    {
+      "name": "client",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "ties": "A bucket that holds exactly the cost is enough. Requests in the same second are answered in the given order.",
+    "no_answer": "A cost over b gives never."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-decimal-tokens.js"
+      },
+      "expect": "WA",
+      "why": "Adds r / s tokens a second as decimal numbers, so ten tenths of a token are a little less than one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-whole-tokens-only.js"
+      },
+      "expect": "WA",
+      "why": "Lets only whole tokens run in and moves the time on, so the part of a token since then is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-bucket-without-a-brim.js"
+      },
+      "expect": "WA",
+      "why": "Forgets that a full bucket stays full, so a quiet client saves up endless tokens."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-refused-requests-pay-too.js"
+      },
+      "expect": "WA",
+      "why": "Empties the bucket on a refused request as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-walks-every-second.js"
+      },
+      "expect": "TLE",
+      "why": "Lets the water in second by second, also over years without a request."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 3 6\n0 asha 4\n1 asha 2\n2 asha 2\n2 ravi 5\n3 ravi 6\n3 asha 3\n",
+          "expected": "ok\n429 1\nok\nok\nnever\n429 3\n",
+          "explanation": "Asha has 1 token left, and 2/3 come in each second. At second 1 she has 5/3, too few for 2; one second later 7/3 is enough. At second 3 she has exactly 1, and 2 more take 3 seconds. Ravi has a bucket of his own."
+        },
+        {
+          "input": "2\n3 1 10 4\n5 a 3\n14 a 1\n15 a 1\n1000 a 3\n1 4 1 3\n0 x 1\n0 x 1\n1 x 1\n",
+          "expected": "ok\n429 1\nok\nok\nok\n429 1\nok\n",
+          "explanation": "In case 1 the bucket is empty at second 5 and has 9/10 at second 14; at second 15 exactly 1. Long after that it is full again with 3, not more. In case 2 a quarter of a second would do, and the smallest whole number is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n0 a 1\n",
+          "note": "one request that fits exactly"
+        },
+        {
+          "input": "1\n1 1 1 1\n0 a 2\n",
+          "note": "one request that never fits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 1000000 86400 4\n0 zzzzzzzzzzzz 1000000\n1 zzzzzzzzzzzz 1000000\n1000000000 zzzzzzzzzzzz 1000000\n1000000000 zzzzzzzzzzzz 2000000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n1000000 1 86400 4\n0 a 1000000\n0 a 1000000\n86399 a 1\n86400 a 1\n",
+          "note": "the slowest tap: years to wait"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 10 12\n0 a 1\n1 a 1\n2 a 1\n3 a 1\n4 a 1\n5 a 1\n6 a 1\n7 a 1\n8 a 1\n9 a 1\n10 a 1\n11 a 1\n",
+          "note": "ten refused requests, a tenth of a token each second"
+        },
+        {
+          "input": "1\n2 1 5 6\n0 constructor 2\n0 tostring 2\n1 constructor 1\n1 valueof 2\n5 tostring 1\n5 constructor 1\n",
+          "note": "client names that are also words of the language"
+        },
+        {
+          "input": "1\n4 3 2 5\n0 k 1\n100 k 4\n100 k 1\n101 k 1\n200 k 5\n",
+          "note": "a full bucket stays full"
+        },
+        {
+          "input": "1\n5 1 7 6\n0 m 3\n1 m 5\n1 m 6\n1 m 2\n2 m 1\n8 m 1\n",
+          "note": "a refused and an impossible request take nothing"
+        },
+        {
+          "input": "1\n3 1 1 7\n9 a 1\n9 a 1\n9 b 2\n9 a 1\n9 a 1\n9 b 1\n9 b 1\n",
+          "note": "many requests in one second"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 1 86400 2\n1000000000 a 1000000\n1000000000 a 1000000\n",
+          "note": "the longest wait of all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          15,
+          10,
+          30,
+          "tenth"
+        ],
+        [
+          16,
+          10,
+          30,
+          "tenth"
+        ],
+        [
+          17,
+          5,
+          60,
+          "tenth"
+        ],
+        [
+          18,
+          20,
+          20,
+          "tenth"
+        ],
+        [
+          19,
+          5,
+          20,
+          "big"
+        ],
+        [
+          20,
+          5,
+          20,
+          "big"
+        ],
+        [
+          21,
+          5,
+          30,
+          "slow"
+        ],
+        [
+          22,
+          3,
+          12,
+          "quiet"
+        ],
+        [
+          23,
+          10,
+          15,
+          "crowd"
+        ],
+        [
+          24,
+          1,
+          40,
+          "mix"
+        ],
+        [
+          25,
+          1,
+          40,
+          "tenth"
+        ],
+        [
+          26,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          27,
+          30,
+          10,
+          "crowd"
+        ],
+        [
+          28,
+          8,
+          25,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          25000,
+          "mix"
+        ],
+        [
+          32,
+          5,
+          5000,
+          "big"
+        ],
+        [
+          33,
+          1,
+          25000,
+          "crowd"
+        ],
+        [
+          34,
+          10,
+          2500,
+          "tenth"
+        ],
+        [
+          35,
+          200,
+          120,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          25000,
+          "quiet"
+        ],
+        [
+          42,
+          1,
+          25000,
+          "slow"
+        ],
+        [
+          43,
+          1,
+          25000,
+          "tenth"
+        ],
+        [
+          44,
+          50,
+          500,
+          "tenth"
+        ],
+        [
+          45,
+          2,
+          12000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You do not have to do anything while no request comes. What two things must you remember of a bucket to know its level later?",
+    "Thirds and tenths of a token go wrong in ordinary decimal numbers. Can you measure the water in a smaller unit, so that every second brings a whole number of it?",
+    "Cut each token into `s` equal parts. Then the bucket holds `b * s` parts, a request takes `cost * s`, and `r` parts come in each second. The wait is the missing parts divided by `r`, rounded up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * T) for T seconds in all",
+      "space": "O(clients)",
+      "summary": "Walk through every second between two requests and add the water of that second to the bucket."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(clients)",
+      "summary": "Keep the level in parts of a token, s parts each, and the time it was measured; at a request add r parts for each second gone by, cut at the brim, then compare and divide whole numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The water level of one client's bucket over 24 seconds. It climbs evenly, stays flat at the brim and falls at each request that is allowed. A refused request shows how long the water still needs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rate","kind":"choice","label":{"en":"Tokens every 4 s","hi-Latn":"Har 4 s mein tokens"},"values":["1","2","3"],"start":1}],"marks":[{"type":"segments","pairs":[[0,6,36,6]],"tone":"mute","dashed":true},{"type":"area","points":[[0,6],[1,6]],"tone":"second"},{"type":"line","points":[[0,6],[1,6]],"tone":"second"},{"type":"segments","pairs":[[1,6,1,1]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,1.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,1.5]],"tone":"second"},{"type":"segments","pairs":[[3,1.5,3,2]],"tone":"bad"},{"type":"segments","pairs":[[3,2,5,2]],"tone":"third","dashed":true},{"type":"segments","pairs":[[3,1.5,5,2]],"tone":"third","dashed":true},{"type":"dots","points":[[3,1.5]],"tone":"bad","shape":"cross","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25]],"tone":"second"},{"type":"segments","pairs":[[6,2.25,6,3]],"tone":"bad"},{"type":"segments","pairs":[[6,3,9,3]],"tone":"third","dashed":true},{"type":"segments","pairs":[[6,2.25,9,3]],"tone":"third","dashed":true},{"type":"dots","points":[[3,1.5],[6,2.25]],"tone":"bad","shape":"cross","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25]],"tone":"second"},{"type":"segments","pairs":[[10,3.25,10,1.25]],"tone":"main"},{"type":"dots","points":[[10,1.25]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25],[10,1.25],[11,1.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25],[10,1.25],[11,1.5]],"tone":"second"},{"type":"segments","pairs":[[11,1.5,11,4]],"tone":"bad"},{"type":"segments","pairs":[[11,4,21,4]],"tone":"third","dashed":true},{"type":"segments","pairs":[[11,1.5,21,4]],"tone":"third","dashed":true},{"type":"dots","points":[[3,1.5],[6,2.25],[11,1.5]],"tone":"bad","shape":"cross","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25],[10,1.25],[11,1.5],[19,3.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25],[10,1.25],[11,1.5],[19,3.5]],"tone":"second"},{"type":"segments","pairs":[[19,3.5,19,6]],"tone":"bad"},{"type":"segments","pairs":[[19,6,29,6]],"tone":"third","dashed":true},{"type":"segments","pairs":[[19,3.5,29,6]],"tone":"third","dashed":true},{"type":"dots","points":[[3,1.5],[6,2.25],[11,1.5],[19,3.5]],"tone":"bad","shape":"cross","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25],[10,1.25],[11,1.5],[19,3.5],[21,4]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25],[10,1.25],[11,1.5],[19,3.5],[21,4]],"tone":"second"},{"type":"segments","pairs":[[21,4,21,3]],"tone":"main"},{"type":"dots","points":[[21,3]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25],[10,1.25],[11,1.5],[19,3.5],[21,4],[21,3],[23,3.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,1.5],[6,2.25],[10,3.25],[10,1.25],[11,1.5],[19,3.5],[21,4],[21,3],[23,3.5]],"tone":"second"},{"type":"segments","pairs":[[23,3.5,23,0.5]],"tone":"main"},{"type":"dots","points":[[23,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2]],"tone":"second"},{"type":"segments","pairs":[[3,2,3,0]],"tone":"main"},{"type":"dots","points":[[3,0]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5]],"tone":"second"},{"type":"segments","pairs":[[6,1.5,6,3]],"tone":"bad"},{"type":"segments","pairs":[[6,1.5,9,3]],"tone":"third","dashed":true},{"type":"dots","points":[[6,1.5]],"tone":"bad","shape":"cross","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5]],"tone":"second"},{"type":"segments","pairs":[[10,3.5,10,1.5]],"tone":"main"},{"type":"dots","points":[[10,1.5]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5],[10,1.5],[11,2]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5],[10,1.5],[11,2]],"tone":"second"},{"type":"segments","pairs":[[11,2,11,4]],"tone":"bad"},{"type":"segments","pairs":[[11,4,15,4]],"tone":"third","dashed":true},{"type":"segments","pairs":[[11,2,15,4]],"tone":"third","dashed":true},{"type":"dots","points":[[6,1.5],[11,2]],"tone":"bad","shape":"cross","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5],[10,1.5],[11,2],[19,6]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5],[10,1.5],[11,2],[19,6]],"tone":"second"},{"type":"segments","pairs":[[19,6,19,0]],"tone":"main"},{"type":"dots","points":[[19,0]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5],[10,1.5],[11,2],[19,6],[19,0],[21,1]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5],[10,1.5],[11,2],[19,6],[19,0],[21,1]],"tone":"second"},{"type":"segments","pairs":[[21,1,21,0]],"tone":"main"},{"type":"dots","points":[[21,0]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5],[10,1.5],[11,2],[19,6],[19,0],[21,1],[21,0],[23,1]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2],[3,0],[6,1.5],[10,3.5],[10,1.5],[11,2],[19,6],[19,0],[21,1],[21,0],[23,1]],"tone":"second"},{"type":"segments","pairs":[[23,1,23,3]],"tone":"bad"},{"type":"segments","pairs":[[23,3,27,3]],"tone":"third","dashed":true},{"type":"segments","pairs":[[23,1,27,3]],"tone":"third","dashed":true},{"type":"dots","points":[[6,1.5],[11,2],[23,1]],"tone":"bad","shape":"cross","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2.5]],"tone":"second"},{"type":"segments","pairs":[[3,2.5,3,0.5]],"tone":"main"},{"type":"dots","points":[[3,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75]],"tone":"second"},{"type":"segments","pairs":[[6,2.75,6,3]],"tone":"bad"},{"type":"segments","pairs":[[6,3,7,3]],"tone":"third","dashed":true},{"type":"segments","pairs":[[6,2.75,7,3.5]],"tone":"third","dashed":true},{"type":"dots","points":[[6,2.75]],"tone":"bad","shape":"cross","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75]],"tone":"second"},{"type":"segments","pairs":[[10,5.75,10,3.75]],"tone":"main"},{"type":"dots","points":[[10,3.75]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75],[10,3.75],[11,4.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75],[10,3.75],[11,4.5]],"tone":"second"},{"type":"segments","pairs":[[11,4.5,11,0.5]],"tone":"main"},{"type":"dots","points":[[11,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75],[10,3.75],[11,4.5],[11,0.5],[18.33,6],[19,6]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75],[10,3.75],[11,4.5],[11,0.5],[18.33,6],[19,6]],"tone":"second"},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75],[10,3.75],[11,4.5],[11,0.5],[18.33,6],[19,6],[19,0],[21,1.5]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75],[10,3.75],[11,4.5],[11,0.5],[18.33,6],[19,6],[19,0],[21,1.5]],"tone":"second"},{"type":"segments","pairs":[[21,1.5,21,0.5]],"tone":"main"},{"type":"dots","points":[[21,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75],[10,3.75],[11,4.5],[11,0.5],[18.33,6],[19,6],[19,0],[21,1.5],[21,0.5],[23,2]],"tone":"second"},{"type":"line","points":[[0,6],[1,6],[1,1],[3,2.5],[3,0.5],[6,2.75],[10,5.75],[10,3.75],[11,4.5],[11,0.5],[18.33,6],[19,6],[19,0],[21,1.5],[21,0.5],[23,2]],"tone":"second"},{"type":"segments","pairs":[[23,2,23,3]],"tone":"bad"},{"type":"segments","pairs":[[23,3,25,3]],"tone":"third","dashed":true},{"type":"segments","pairs":[[23,2,25,3.5]],"tone":"third","dashed":true},{"type":"dots","points":[[6,2.75],[23,2]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Second 1: a request for 5. The bucket holds 6, so it is allowed. Left: 1.","hi-Latn":"Second 1: 5 ki request. Balti mein 6 hai, isliye allowed. Bacha: 1."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,1,2,3,4],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"6"},{"label":"Cost","value":"5"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 3: a request for 2, but only 1.5 are there. After 2 more s there is enough.","hi-Latn":"Second 3: 2 ki request, par sirf 1.5 hai. 2 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,5,6,7,8,9,10],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"1.5"},{"label":"Cost","value":"2"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"2","tone":"third"}]},{"caption":{"en":"Second 6: a request for 3, but only 2.25 are there. After 3 more s there is enough.","hi-Latn":"Second 6: 3 ki request, par sirf 2.25 hai. 3 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,11,12,13,14,15,16],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"2.25"},{"label":"Cost","value":"3"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"3","tone":"third"}]},{"caption":{"en":"Second 10: a request for 2. The bucket holds 3.25, so it is allowed. Left: 1.25.","hi-Latn":"Second 10: 2 ki request. Balti mein 3.25 hai, isliye allowed. Bacha: 1.25."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,17,18,19,20,16],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"3.25"},{"label":"Cost","value":"2"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 11: a request for 4, but only 1.5 are there. After 10 more s there is enough.","hi-Latn":"Second 11: 4 ki request, par sirf 1.5 hai. 10 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,21,22,23,24,25,26],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"1.5"},{"label":"Cost","value":"4"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"10","tone":"third"}]},{"caption":{"en":"Second 19: a request for 6, but only 3.5 are there. After 10 more s there is enough.","hi-Latn":"Second 19: 6 ki request, par sirf 3.5 hai. 10 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,27,28,29,30,31,32],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"3.5"},{"label":"Cost","value":"6"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"10","tone":"third"}]},{"caption":{"en":"Second 21: a request for 1. The bucket holds 4, so it is allowed. Left: 3.","hi-Latn":"Second 21: 1 ki request. Balti mein 4 hai, isliye allowed. Bacha: 3."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,33,34,35,36,32],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"4"},{"label":"Cost","value":"1"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 23: a request for 3. The bucket holds 3.5, so it is allowed. Left: 0.5.","hi-Latn":"Second 23: 3 ki request. Balti mein 3.5 hai, isliye allowed. Bacha: 0.5."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,37,38,39,40,32],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"3.5"},{"label":"Cost","value":"3"},{"label":"Answer","value":"ok","tone":"good"}]}]},{"frames":[{"caption":{"en":"Second 1: a request for 5. The bucket holds 6, so it is allowed. Left: 1.","hi-Latn":"Second 1: 5 ki request. Balti mein 6 hai, isliye allowed. Bacha: 1."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,1,2,3,4],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"6"},{"label":"Cost","value":"5"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 3: a request for 2. The bucket holds 2, so it is allowed. Left: 0.","hi-Latn":"Second 3: 2 ki request. Balti mein 2 hai, isliye allowed. Bacha: 0."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,41,42,43,44],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"2"},{"label":"Cost","value":"2"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 6: a request for 3, but only 1.5 are there. After 3 more s there is enough.","hi-Latn":"Second 6: 3 ki request, par sirf 1.5 hai. 3 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,45,46,47,14,48,49],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"1.5"},{"label":"Cost","value":"3"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"3","tone":"third"}]},{"caption":{"en":"Second 10: a request for 2. The bucket holds 3.5, so it is allowed. Left: 1.5.","hi-Latn":"Second 10: 2 ki request. Balti mein 3.5 hai, isliye allowed. Bacha: 1.5."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,50,51,52,53,49],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"3.5"},{"label":"Cost","value":"2"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 11: a request for 4, but only 2 are there. After 4 more s there is enough.","hi-Latn":"Second 11: 4 ki request, par sirf 2 hai. 4 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,54,55,56,57,58,59],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"2"},{"label":"Cost","value":"4"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"4","tone":"third"}]},{"caption":{"en":"Second 19: a request for 6. The bucket holds 6, so it is allowed. Left: 0.","hi-Latn":"Second 19: 6 ki request. Balti mein 6 hai, isliye allowed. Bacha: 0."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,60,61,62,63,59],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"6"},{"label":"Cost","value":"6"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 21: a request for 1. The bucket holds 1, so it is allowed. Left: 0.","hi-Latn":"Second 21: 1 ki request. Balti mein 1 hai, isliye allowed. Bacha: 0."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,64,65,66,67,59],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"1"},{"label":"Cost","value":"1"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 23: a request for 3, but only 1 are there. After 4 more s there is enough.","hi-Latn":"Second 23: 3 ki request, par sirf 1 hai. 4 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,68,69,70,71,72,73],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"1"},{"label":"Cost","value":"3"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"4","tone":"third"}]}]},{"frames":[{"caption":{"en":"Second 1: a request for 5. The bucket holds 6, so it is allowed. Left: 1.","hi-Latn":"Second 1: 5 ki request. Balti mein 6 hai, isliye allowed. Bacha: 1."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,1,2,3,4],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"6"},{"label":"Cost","value":"5"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 3: a request for 2. The bucket holds 2.5, so it is allowed. Left: 0.5.","hi-Latn":"Second 3: 2 ki request. Balti mein 2.5 hai, isliye allowed. Bacha: 0.5."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,74,75,76,77],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"2.5"},{"label":"Cost","value":"2"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 6: a request for 3, but only 2.75 are there. After 1 more s there is enough.","hi-Latn":"Second 6: 3 ki request, par sirf 2.75 hai. 1 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,78,79,80,81,82,83],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"2.75"},{"label":"Cost","value":"3"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"1","tone":"third"}]},{"caption":{"en":"Second 10: a request for 2. The bucket holds 5.75, so it is allowed. Left: 3.75.","hi-Latn":"Second 10: 2 ki request. Balti mein 5.75 hai, isliye allowed. Bacha: 3.75."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,84,85,86,87,83],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"5.75"},{"label":"Cost","value":"2"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 11: a request for 4. The bucket holds 4.5, so it is allowed. Left: 0.5.","hi-Latn":"Second 11: 4 ki request. Balti mein 4.5 hai, isliye allowed. Bacha: 0.5."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,88,89,90,91,83],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"4.5"},{"label":"Cost","value":"4"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 19: a request for 6. The bucket holds 6, so it is allowed. Left: 0.","hi-Latn":"Second 19: 6 ki request. Balti mein 6 hai, isliye allowed. Bacha: 0."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,92,93,62,63,83],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"6"},{"label":"Cost","value":"6"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 21: a request for 1. The bucket holds 1.5, so it is allowed. Left: 0.5.","hi-Latn":"Second 21: 1 ki request. Balti mein 1.5 hai, isliye allowed. Bacha: 0.5."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,94,95,96,97,83],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"1.5"},{"label":"Cost","value":"1"},{"label":"Answer","value":"ok","tone":"good"}]},{"caption":{"en":"Second 23: a request for 3, but only 2 are there. After 2 more s there is enough.","hi-Latn":"Second 23: 3 ki request, par sirf 2 hai. 2 s aur ruko to kaafi hoga."},"panels":[{"type":"plot","x":[0,36],"y":[0,7],"marks":[0,98,99,100,101,102,103],"xLabel":"time in seconds","yLabel":"tokens in the bucket"}],"readouts":[{"label":"Tokens","value":"2"},{"label":"Cost","value":"3"},{"label":"Answer","value":"429","tone":"bad"},{"label":"Retry-After","value":"2","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a server limit a client's requests without storing them all?",
+    "back": "One bucket per client: its level and when it was measured. At a request let in what has run since then, never above the brim, and take the cost out if it is there. Use a unit in which every number is whole."
+  },
+  "related": [
+    "web-knock-again-a-little-later",
+    "web-nearest-shop-with-the-film",
+    "web-library-card-for-an-hour"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Colony ka paani ka nal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Case ek line `b r s q` se shuru hota hai. Phir `q` lines hain, har ek `time client cost`.",
+      "output_format": "Saare cases ki har request ke liye ek line: jo `ask` return karta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ b, r ≤ 1000000`\n- `1 ≤ s ≤ 86400`\n- `1 ≤ q`, aur saare cases ke `q` ka sum zyada se zyada `25000` hai\n- `0 ≤ time ≤ 1000000000`\n- `1 ≤ cost ≤ 2000000`\n- client `1` se `12` small letters ya digits hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "ties": "Balti mein theek cost jitne tokens hon to kaafi hai. Ek hi second ki requests diye gaye order mein dekhi jaati hain.",
+        "no_answer": "Cost b se zyada ho to never."
+      },
+      "hints": [
+        "Jab koi request nahi aati, tab kuch karna nahi hai. Balti ka level baad mein jaanne ke liye uski kaunsi do baatein yaad rakhni hain?",
+        "Token ka teesra ya daswan hissa aam decimal numbers mein galat ho jaata hai. Kya paani ko aisi chhoti unit mein naap sakte ho ki har second uski poori ginti aaye?",
+        "Har token ko `s` barabar hisson mein kaato. Tab balti mein `b * s` hisse aate hain, request `cost * s` leti hai, aur har second `r` hisse aate hain. Wait hai kam padte hisse divide `r`, upar round karke."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do requests ke beech ke har second par jao aur us second ka paani balti mein daalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Level ko token ke hisson mein rakho, har token ke s hisse, aur wo time jab use naapa tha; request par har beete second ke r hisse jodo, bhari balti par kaato, phir poore numbers ko compare aur divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ke paas 1 token bachta hai, aur har second 2/3 aata hai. Second 1 par uske paas 5/3 hai, 2 ke liye kam; ek second baad 7/3 kaafi hai. Second 3 par theek 1 hai, aur 2 aur aane mein 3 seconds lagte hain. Ravi ki apni balti hai."
+            },
+            {
+              "explanation": "Case 1 mein balti second 5 par khaali hai aur second 14 par 9/10 hai; second 15 par theek 1. Bahut baad mein wo phir 3 se bhari hai, zyada nahi. Case 2 mein chauthai second kaafi hota, aur sabse chhota poora number 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek client ki balti ka paani 24 seconds mein. Level barabar raftaar se chadhta hai, bhari balti par seedha rehta hai aur har allowed request par girta hai. Refuse hui request dikhati hai ki paani ko aur kitna time chahiye."
+        }
+      ],
+      "revision_card": {
+        "front": "Server client ki requests ko bina sab store kiye kaise limit karta hai?",
+        "back": "Har client ki ek balti: uska level aur kab naapa tha. Request par tab se aaya paani jodo, bhari balti se upar nahi, aur cost ho to nikaal lo. Aisi unit lo jisme har number poora ho."
+      }
+    }
+  }
+}

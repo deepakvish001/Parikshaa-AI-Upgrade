@@ -1,0 +1,612 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "web-who-signed-this-shop",
+  "version": 1,
+  "title": "The shop's licence",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "security",
+      "simulation"
+    ],
+    "patterns": [
+      "breadth-first-search",
+      "shortest-path",
+      "wildcard-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, names and tests; the rules are a small part of those browsers use to check a certificate chain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w10",
+      "module": "Cookies, login and trust",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case has: a line `host now`; a line for the licence, `from to signer` and then its host names; a line with `n`; then `n` lines `name signer from to maySign limit`; a line with the names of the trusted offices.",
+  "output_format": "For every case one line with the text your function returns.",
+  "constraints": "- `1 ≤ t ≤ 3000`, `0 ≤ n`, and all `n` together are at most `15000`\n- `0 ≤ from, to, now ≤ 100000`, `from ≤ to`, `0 ≤ limit ≤ 15000`\n- A licence has `1` to `20` host names, a case has `1` to `20` trusted offices\n- Office names have letters, digits and `-` and are compared with case\n- A host has at least one dot, letters, digits, `-` and `.`; names on a licence may also hold `*`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 15000,
+      "note": "the sum over all cases"
+    },
+    {
+      "name": "now",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 15000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty pile only a licence signed by a trusted office can be ok.",
+    "ties": "Only the length is printed, so equally short chains give the same answer.",
+    "no_answer": "The first reason in the given order is printed.",
+    "case": "Host names without case, office names with it."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-follows-one-paper.js"
+      },
+      "expect": "WA",
+      "why": "Takes only the first usable paper of each office, so a chain through another paper is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-star-covers-many-parts.js"
+      },
+      "expect": "WA",
+      "why": "Lets the star stand for several parts of the host name."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-limit-one-too-small.js"
+      },
+      "expect": "WA",
+      "why": "Counts the paper itself against its own limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-limit.js"
+      },
+      "expect": "WA",
+      "why": "Never looks at the limit of an office paper."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-deep-first-with-marks.js"
+      },
+      "expect": "WA",
+      "why": "Goes deep first and never visits an office again, so it may reach it by a long way first and then break a limit or miss the shortest chain."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-tries-every-chain.js"
+      },
+      "expect": "TLE",
+      "why": "Tries every chain without remembering offices, and their number doubles with each step up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nchai.bazaar.example 50\n1 90 Town *.bazaar.example\n3\nTown North 1 40 yes -\nTown South 20 90 yes -\nSouth Root 1 60 yes 1\nRoot\na.chai.bazaar.example 50\n1 90 Root *.bazaar.example chai.bazaar.example\n0\nRoot\nchai.bazaar.example 91\n1 90 Root Chai.Bazaar.example\n0\nRoot\n",
+          "expected": "ok 3\nwrong name\nwrong date\n",
+          "explanation": "Case 1: `Town` can only use the paper signed by `South`, the other one is too old. `South` has one paper below it, which its limit `1` allows. Licence, `Town` and `South` make 3. In case 2 the star covers one part only."
+        },
+        {
+          "input": "3\nsari.test 5\n5 5 Root sari.test\n1\nRoot Zila 1 9 yes -\nZila Root\nsari.test 5\n1 9 Gram sari.test\n2\nGram Zila 1 9 yes 0\nZila Root 1 9 yes 0\nRoot\nsari.test 5\n1 9 Gram sari.test\n3\nGram Zila 1 9 no -\nGram Gram 1 9 yes -\nZila Root 1 9 yes -\nRoot\n",
+          "expected": "ok 1\nno trusted chain\nno trusted chain\n",
+          "explanation": "In case 1 the signer itself is trusted: the licence alone is the chain. In case 2 `Zila` has the paper of `Gram` below it, but its limit is `0`. In case 3 the only paper that leads up says `no`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsari.test 1\n0 2 Zila sari.test\n0\nRoot\n",
+          "note": "an empty pile and a stranger"
+        },
+        {
+          "input": "1\nsari.test 0\n0 0 Root sari.test\n0\nRoot\n",
+          "note": "an empty pile and a trusted signer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nsari.test 10\n10 20 Zila sari.test\n1\nZila Root 0 10 yes 0\nRoot\nsari.test 20\n10 20 Zila sari.test\n1\nZila Root 20 30 yes 0\nRoot\nsari.test 9\n10 20 Zila sari.test\n1\nZila Root 0 10 yes 0\nRoot\nsari.test 11\n10 20 Zila sari.test\n1\nZila Root 0 10 yes 0\nRoot\n",
+          "note": "first day, last day, one before, one after"
+        },
+        {
+          "input": "3\nsari.test 5\n1 9 A sari.test\n3\nA B 1 9 yes 0\nB C 1 9 yes 1\nC Root 1 9 yes 2\nRoot\nsari.test 5\n1 9 A sari.test\n3\nA B 1 9 yes 0\nB C 1 9 yes 1\nC Root 1 9 yes 1\nRoot\nsari.test 5\n1 9 A sari.test\n3\nA B 1 9 yes 0\nB C 1 9 yes 0\nC Root 1 9 yes 2\nRoot\n",
+          "note": "limits exactly kept and broken by one, three papers high"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nchai.bazaar.example 1\n0 9 Root *.example\n0\nRoot\nchai.bazaar.example 1\n0 9 Root *\n0\nRoot\nchai.bazaar.example 1\n0 9 Root c*.bazaar.example\n0\nRoot\nchai.bazaar.example 1\n0 9 Root chai.*.example\n0\nRoot\nchai.bazaar.example 1\n0 9 Root *.*.example\n0\nRoot\nchai.bazaar.example 1\n0 9 Root *.CHAI.bazaar.example *.BAZAAR.example\n0\nRoot\nbazaar.example 1\n0 9 Root *.bazaar.example\n0\nRoot\nbazaar.example 1\n0 9 Root *bazaar.example\n0\nRoot\n",
+          "note": "the star in every place"
+        },
+        {
+          "input": "2\nsari.test 5\n1 9 A sari.test\n6\nA B 1 9 yes -\nB C 1 9 yes -\nC M 1 9 yes -\nA M 1 9 yes 0\nM Root 1 9 yes 1\nA C 1 9 yes -\nRoot\nsari.test 5\n1 9 A sari.test\n6\nM Root 1 9 yes 1\nA M 1 9 yes 0\nA C 1 9 yes -\nC M 1 9 yes -\nB C 1 9 yes -\nA B 1 9 yes -\nRoot\n",
+          "note": "a long way and a short way to the same office"
+        },
+        {
+          "input": "2\nsari.test 5\n1 9 A sari.test\n3\nA B 1 9 yes -\nB C 1 9 yes -\nC A 1 9 yes -\nRoot\nsari.test 5\n1 9 A sari.test\n5\nA B 1 9 yes -\nB C 1 9 yes -\nC A 1 9 yes -\nA A 1 9 yes -\nC Root 1 9 yes 2\nRoot\n",
+          "note": "a ring of offices, with and without a way out"
+        },
+        {
+          "input": "4\nsari.test 50\n1 9 Zila other.test\n0\nRoot\nsari.test 50\n1 9 Zila sari.test\n0\nRoot\nsari.test 5\n1 9 Zila sari.test\n0\nRoot\nsari.test 50\n1 9 Root other.test\n0\nRoot\n",
+          "note": "which reason comes first"
+        },
+        {
+          "input": "4\nsari.test 5\n1 9 zila sari.test\n1\nZila Root 1 9 yes -\nRoot\nsari.test 5\n1 9 A sari.test\n3\nA B 1 9 yes -\nB Root 1 9 yes -\nA Top 1 9 yes -\nRoot Top\nsari.test 5\n1 9 A sari.test\n2\nA Root 1 4 yes -\nA Root 5 9 yes -\nRoot\nsari.test 5\n1 9 A sari.test\n2\nA Root 1 9 no -\nA Root 1 9 yes 0\nRoot\n",
+          "note": "office names with case, two trusted offices, an old and a new paper"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsari.test 5\n1 9 A sari.test\n9\nI Root 1 9 yes 8\nH I 1 9 yes 7\nG H 1 9 yes 6\nF G 1 9 yes 5\nE F 1 9 yes 4\nD E 1 9 yes 3\nC D 1 9 yes 2\nB C 1 9 yes 1\nA B 1 9 yes 0\nRoot\n",
+          "note": "the longest answer of a small pile"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          14,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          16,
+          9,
+          "mix"
+        ],
+        [
+          14,
+          18,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          14,
+          "mix"
+        ],
+        [
+          16,
+          14,
+          6,
+          "limits"
+        ],
+        [
+          17,
+          16,
+          9,
+          "limits"
+        ],
+        [
+          18,
+          18,
+          12,
+          "limits"
+        ],
+        [
+          19,
+          20,
+          14,
+          "limits"
+        ],
+        [
+          20,
+          14,
+          6,
+          "dates"
+        ],
+        [
+          21,
+          16,
+          9,
+          "dates"
+        ],
+        [
+          22,
+          18,
+          12,
+          "dates"
+        ],
+        [
+          23,
+          16,
+          4,
+          "names"
+        ],
+        [
+          24,
+          20,
+          4,
+          "names"
+        ],
+        [
+          25,
+          24,
+          6,
+          "names"
+        ],
+        [
+          26,
+          12,
+          10,
+          "trap"
+        ],
+        [
+          27,
+          14,
+          12,
+          "trap"
+        ],
+        [
+          28,
+          16,
+          16,
+          "trap"
+        ],
+        [
+          29,
+          12,
+          8,
+          "line"
+        ],
+        [
+          30,
+          14,
+          10,
+          "line"
+        ],
+        [
+          31,
+          16,
+          12,
+          "line"
+        ],
+        [
+          32,
+          8,
+          16,
+          "ladder"
+        ],
+        [
+          33,
+          20,
+          13,
+          "trap"
+        ],
+        [
+          34,
+          24,
+          10,
+          "limits"
+        ],
+        [
+          35,
+          24,
+          8,
+          "dates"
+        ],
+        [
+          36,
+          24,
+          11,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          15000,
+          "mix"
+        ],
+        [
+          42,
+          1,
+          15000,
+          "line"
+        ],
+        [
+          43,
+          3000,
+          9,
+          "mix"
+        ],
+        [
+          44,
+          3000,
+          9,
+          "limits"
+        ],
+        [
+          45,
+          1000,
+          28,
+          "dates"
+        ],
+        [
+          46,
+          3000,
+          9,
+          "names"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1,
+          160,
+          "ladder"
+        ],
+        [
+          52,
+          20,
+          700,
+          "ladder"
+        ],
+        [
+          53,
+          1,
+          15000,
+          "ladder"
+        ],
+        [
+          54,
+          800,
+          16,
+          "trap"
+        ],
+        [
+          55,
+          400,
+          14,
+          "trap"
+        ],
+        [
+          56,
+          10,
+          1500,
+          "line"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do the name and the date first; they need only the licence. Then draw the offices as points and each paper as an arrow from an office to the one that signed it.",
+    "An office can be reached in several ways, with more or fewer papers below it. Which of these ways is never worse than the others?",
+    "Go in rounds: first the signer of the licence, then all offices that signed one of its usable papers, and so on. In round `d` a paper has exactly `d` papers below it. Each office is needed only in the first round that reaches it, because fewer papers below never breaks a limit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in the number of offices",
+      "space": "O(n)",
+      "summary": "From the licence try every paper of the signer, then every paper of the next signer, never the same office twice, and keep the shortest complete chain."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Search in rounds from the licence's signer, papers grouped by office; the first round that holds a trusted office gives the length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A shop at the bottom, offices above it and the trusted office at the top. Step by step a chain climbs from paper to paper; a paper that is out of date turns red and the climb tries another way. The day can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"day","kind":"choice","label":{"en":"Today is day","hi-Latn":"Aaj ka din"},"values":["10","50","70"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Day 10. The visitor knows only the office Trusted. Who stands behind the shop?","hi-Latn":"Day 10. Visitor sirf office Trusted ko jaanta hai. Dukaan ke peeche kaun hai?"},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"mute"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"mute"},{"from":"Town","to":"North","tone":"mute"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 10","tone":"second"},{"label":"Papers in the chain","value":"0","tone":"main"}]},{"caption":{"en":"Shop has a paper signed by Town, valid on day 10. Go on up.","hi-Latn":"Shop ke paas Town ka sign kiya paper hai, day 10 par valid. Upar chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"mute"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 10","tone":"second"},{"label":"Papers in the chain","value":"1","tone":"main"}]},{"caption":{"en":"Town has a paper signed by North, valid on day 10. Go on up.","hi-Latn":"Town ke paas North ka sign kiya paper hai, day 10 par valid. Upar chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"main"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"main"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 10","tone":"second"},{"label":"Papers in the chain","value":"2","tone":"main"}]},{"caption":{"en":"North has a paper signed by Trusted, valid on day 10. Go on up.","hi-Latn":"North ke paas Trusted ka sign kiya paper hai, day 10 par valid. Upar chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"main"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"main"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"main"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["main","main"],[null,null],["main","main"],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 10","tone":"second"},{"label":"Papers in the chain","value":"3","tone":"main"}]},{"caption":{"en":"The chain is complete: 3 papers lead from the shop to Trusted.","hi-Latn":"Chain poori hai: 3 papers dukaan se Trusted tak le jaate hain."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"good"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"good"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"good"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"good"}],"edges":[{"from":"Shop","to":"Town","tone":"good"},{"from":"Town","to":"North","tone":"good"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"good"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["good","good"],["good","good"],[null,null],["good","good"],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 10","tone":"second"},{"label":"Papers in the chain","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 50. The visitor knows only the office Trusted. Who stands behind the shop?","hi-Latn":"Day 50. Visitor sirf office Trusted ko jaanta hai. Dukaan ke peeche kaun hai?"},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"mute"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"mute"},{"from":"Town","to":"North","tone":"mute"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 50","tone":"second"},{"label":"Papers in the chain","value":"0","tone":"main"}]},{"caption":{"en":"Shop has a paper signed by Town, valid on day 50. Go on up.","hi-Latn":"Shop ke paas Town ka sign kiya paper hai, day 50 par valid. Upar chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"mute"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 50","tone":"second"},{"label":"Papers in the chain","value":"1","tone":"main"}]},{"caption":{"en":"The paper of Town signed by North holds for days 1 to 40. Today is 50: not usable.","hi-Latn":"Town ka North wala paper day 1 se 40 tak hai. Aaj 50 hai: kaam ka nahi."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["bad","bad"],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 50","tone":"second"},{"label":"Papers in the chain","value":"1","tone":"main"}]},{"caption":{"en":"Town has a paper signed by South, valid on day 50. Go on up.","hi-Latn":"Town ke paas South ka sign kiya paper hai, day 50 par valid. Upar chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"main"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"main"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["bad","bad"],["main","main"],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 50","tone":"second"},{"label":"Papers in the chain","value":"2","tone":"main"}]},{"caption":{"en":"South has a paper signed by Trusted, valid on day 50. Go on up.","hi-Latn":"South ke paas Trusted ka sign kiya paper hai, day 50 par valid. Upar chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"main"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"main"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"main"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["bad","bad"],["main","main"],[null,null],["main","main"]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 50","tone":"second"},{"label":"Papers in the chain","value":"3","tone":"main"}]},{"caption":{"en":"The chain is complete: 3 papers lead from the shop to Trusted.","hi-Latn":"Chain poori hai: 3 papers dukaan se Trusted tak le jaate hain."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"good"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"good"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"good"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"good"}],"edges":[{"from":"Shop","to":"Town","tone":"good"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"good"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"good"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["good","good"],["bad","bad"],["good","good"],[null,null],["good","good"]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 50","tone":"second"},{"label":"Papers in the chain","value":"3","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 70. The visitor knows only the office Trusted. Who stands behind the shop?","hi-Latn":"Day 70. Visitor sirf office Trusted ko jaanta hai. Dukaan ke peeche kaun hai?"},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"mute"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"mute"},{"from":"Town","to":"North","tone":"mute"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 70","tone":"second"},{"label":"Papers in the chain","value":"0","tone":"main"}]},{"caption":{"en":"Shop has a paper signed by Town, valid on day 70. Go on up.","hi-Latn":"Shop ke paas Town ka sign kiya paper hai, day 70 par valid. Upar chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"mute"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 70","tone":"second"},{"label":"Papers in the chain","value":"1","tone":"main"}]},{"caption":{"en":"The paper of Town signed by North holds for days 1 to 40. Today is 70: not usable.","hi-Latn":"Town ka North wala paper day 1 se 40 tak hai. Aaj 70 hai: kaam ka nahi."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["bad","bad"],[null,null],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 70","tone":"second"},{"label":"Papers in the chain","value":"1","tone":"main"}]},{"caption":{"en":"Town has a paper signed by South, valid on day 70. Go on up.","hi-Latn":"Town ke paas South ka sign kiya paper hai, day 70 par valid. Upar chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"main"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"main"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"mute"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["bad","bad"],["main","main"],[null,null],[null,null]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 70","tone":"second"},{"label":"Papers in the chain","value":"2","tone":"main"}]},{"caption":{"en":"The paper of South signed by Trusted holds for days 1 to 60. Today is 70: not usable.","hi-Latn":"South ka Trusted wala paper day 1 se 60 tak hai. Aaj 70 hai: kaam ka nahi."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"main"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"main"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"bad"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["bad","bad"],["main","main"],[null,null],["bad","bad"]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 70","tone":"second"},{"label":"Papers in the chain","value":"2","tone":"main"}]},{"caption":{"en":"No way up from South. Go back to Town.","hi-Latn":"South se upar koi raasta nahi. Town par wapas chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"main"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"main"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"bad"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["main","main"],["bad","bad"],["mute","mute"],[null,null],["bad","bad"]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 70","tone":"second"},{"label":"Papers in the chain","value":"1","tone":"main"}]},{"caption":{"en":"No way up from Town. Go back to Shop.","hi-Latn":"Town se upar koi raasta nahi. Shop par wapas chalo."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"mute"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"mute"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"bad"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["mute","mute"],["bad","bad"],["mute","mute"],[null,null],["bad","bad"]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 70","tone":"second"},{"label":"Papers in the chain","value":"0","tone":"main"}]},{"caption":{"en":"Every way ends before Trusted. The visitor should not believe this shop today.","hi-Latn":"Har raasta Trusted se pehle khatam hota hai. Visitor ko aaj is dukaan par bharosa nahi karna chahiye."},"panels":[{"type":"net","nodes":[{"id":"Shop","x":0.5,"y":0.9,"text":"Shop","tone":"main"},{"id":"Town","x":0.5,"y":0.63,"text":"Town","tone":"mute"},{"id":"North","x":0.2,"y":0.36,"text":"North","tone":"mute"},{"id":"South","x":0.8,"y":0.36,"text":"South","tone":"mute"},{"id":"Trusted","x":0.5,"y":0.1,"text":"Trusted","tone":"second"}],"edges":[{"from":"Shop","to":"Town","tone":"mute"},{"from":"Town","to":"North","tone":"bad"},{"from":"Town","to":"South","tone":"mute"},{"from":"North","to":"Trusted","tone":"mute"},{"from":"South","to":"Trusted","tone":"bad"}],"title":{"en":"Who signed whom","hi-Latn":"Kisne kise sign kiya"}},{"type":"cells","rows":[["Town","1 - 90"],["North","1 - 40"],["South","20 - 90"],["Trusted","1 - 90"],["Trusted","1 - 60"]],"tones":[["mute","mute"],["bad","bad"],["mute","mute"],[null,null],["bad","bad"]],"rowNames":["Shop","Town","Town","North","South"],"colNames":["signed by","valid days"],"title":{"en":"The papers","hi-Latn":"Kaagaz"}}],"readouts":[{"label":"Today","value":"day 70","tone":"second"},{"label":"Papers in the chain","value":"0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a browser decide to trust a server's certificate?",
+    "back": "The name fits the host, today is inside its dates, and a chain of valid certificates that may sign leads to a root it already trusts. There can be several ways up, so it must not stop at the first dead end."
+  },
+  "related": [
+    "web-may-this-page-read-that",
+    "web-gate-pass-in-the-header",
+    "web-visitor-from-another-site"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ka licence",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Har case mein: ek line `host now`; licence ki ek line, `from to signer` aur phir uske host ke naam; ek line mein `n`; phir `n` lines `name signer from to maySign limit`; ek line mein trusted offices ke naam.",
+      "output_format": "Har case ke liye ek line, wo text jo aapka function return karta hai.",
+      "constraints": "- `1 ≤ t ≤ 3000`, `0 ≤ n`, aur saare `n` milkar zyada se zyada `15000`\n- `0 ≤ from, to, now ≤ 100000`, `from ≤ to`, `0 ≤ limit ≤ 15000`\n- Licence par `1` se `20` host ke naam hain, ek case mein `1` se `20` trusted offices\n- Office ke naam mein letters, digits aur `-` hain aur capital-small ka farq gina jaata hai\n- Host mein kam se kam ek dot hai, letters, digits, `-` aur `.`; licence ke naamon mein `*` bhi ho sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Dher khaali ho to sirf trusted office ka sign wala licence ok ho sakta hai.",
+        "ties": "Sirf lambai print hoti hai, isliye barabar chhoti chains ka jawab ek hi hai.",
+        "no_answer": "Diye kram mein pehla kaaran print hota hai.",
+        "case": "Host ke naam bina farq ke, office ke naam farq ke saath."
+      },
+      "hints": [
+        "Pehle naam aur date dekho; unke liye sirf licence chahiye. Phir offices ko points banao aur har paper ko ek arrow, office se uske sign karne wale tak.",
+        "Ek office tak kai raaste ho sakte hain, neeche zyada ya kam papers ke saath. Kaunsa raasta baaki se kabhi bura nahi hota?",
+        "Rounds mein chalo: pehle licence ka signer, phir wo sab offices jinhone uske kaam ke kisi paper par sign kiya, aur aage bhi. Round `d` mein paper ke neeche theek `d` papers hain. Har office sirf us pehle round mein chahiye jisme wo mile, kyunki neeche kam papers se koi limit nahi tootti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Licence se signer ka har paper aazmao, phir agle signer ka har paper, ek office do baar nahi, aur sabse chhoti poori chain rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Licence ke signer se rounds mein search karo, papers office ke hisaab se group kiye hue; jis pehle round mein trusted office aaye wahi lambai deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: `Town` sirf `South` ka sign kiya paper le sakta hai, doosra purana hai. `South` ke neeche ek paper hai, jo limit `1` mein chalta hai. Licence, `Town` aur `South` milkar 3 hain. Case 2 mein star sirf ek part ki jagah hai."
+            },
+            {
+              "explanation": "Case 1 mein signer khud trusted hai: akela licence hi chain hai. Case 2 mein `Zila` ke neeche `Gram` ka paper hai, par uski limit `0` hai. Case 3 mein upar le jaane wala akela paper `no` kehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Neeche ek dukaan, uske upar offices aur sabse upar trusted office. Step by step chain ek paper se agle paper par chadhti hai; jo paper purana ho wo laal ho jaata hai aur doosra raasta dekha jaata hai. Din badla ja sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Browser server ke certificate par bharosa kaise tay karta hai?",
+        "back": "Naam host par fit ho, aaj uski dates ke andar ho, aur sign kar sakne wale valid certificates ki chain ek aise root tak jaaye jis par use pehle se bharosa hai. Upar ke kai raaste ho sakte hain, isliye pehle dead end par rukna nahi hai."
+      }
+    }
+  }
+}
