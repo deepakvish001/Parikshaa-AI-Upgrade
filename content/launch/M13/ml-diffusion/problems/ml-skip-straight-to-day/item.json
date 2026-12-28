@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-skip-straight-to-day",
+  "version": 1,
+  "title": "Skip straight to the day you want",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "broadcasting"
+    ],
+    "patterns": [
+      "closed-form-jump",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own broken program, numbers and tests; the classic closed-form jump of the forward diffusion process.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Diffusion",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `N`, `C`, `H`, `W` and `T`; a line with the `T` shares; a line with the `N` days; `N` lines with the photos; `N` lines with the noise. A photo or a noise is one line of `C * H * W` numbers, channel by channel, row by row.",
+  "output_format": "For every photo of every case one line: its `C * H * W` numbers in the same order, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, C, H, W ≤ 64`\n- `1 ≤ T ≤ 1000`\n- `the sum of N * C * H * W over all cases ≤ 20000`\n- `0 ≤ share ≤ 1`\n- `-10 ≤ photo and noise values ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 64,
+      "note": "the sum of N * C * H * W is at most 20000"
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "share",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo with one pixel.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-noise-without-root.py"
+      },
+      "expect": "WA",
+      "why": "Repairs only the shape and leaves the noise weight without its square root, so the noise stays too weak."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weights-meet-the-columns.py"
+      },
+      "expect": "FAIL",
+      "why": "Repairs only the root; the weights of the photos still line up with the columns of each photo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-day-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Makes the shapes fit by using the first photo's day for the whole batch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 3 2\n0.81 0.36\n2 1\n1 2 -1\n0.5 0 1\n1 -1 0\n2 1 -1\n",
+          "expected": "1.400000 0.400000 -0.600000\n1.321780 0.435890 0.464110\n",
+          "explanation": "Photo 1 is on day 2: the weights are 0.6 and 0.8, so its first number is 0.6 + 0.8 = 1.4. Photo 2 is on day 1, with weights 0.9 and 0.435890."
+        },
+        {
+          "input": "1\n1 2 1 2 1\n0.64\n1\n1 0 -1 2\n0 1 1 1\n",
+          "expected": "0.800000 0.600000 -0.200000 2.200000\n",
+          "explanation": "One photo with two channels. The weights are 0.8 and 0.6 for all four numbers; the last one is 1.6 + 0.6 = 2.2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n0.25\n1\n2\n-2\n",
+          "note": "one pixel"
+        },
+        {
+          "input": "1\n2 1 1 1 2\n0.75 0.25\n1 2\n1\n1\n1\n1\n",
+          "note": "two photos of one pixel on different days"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2 2\n1 0\n2 1\n5 -5\n5 -5\n1 2\n1 2\n",
+          "note": "nothing spoiled and everything spoiled"
+        },
+        {
+          "input": "1\n1 1 2 2 1\n0.5\n1\n10 -10 10 -10\n10 10 -10 -10\n",
+          "note": "the largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 2 3 3\n0.9 0.5 0.1\n3 1 2\n1 1 1 1 1 1\n2 2 2 2 2 2\n3 3 3 3 3 3\n1 1 1 1 1 1\n1 1 1 1 1 1\n1 1 1 1 1 1\n",
+          "note": "as many photos as columns, days all different"
+        },
+        {
+          "input": "1\n2 1 2 3 2\n0.8 0.3\n1 2\n1 2 3 4 5 6\n6 5 4 3 2 1\n1 0 -1 1 0 -1\n2 2 2 -2 -2 -2\n",
+          "note": "as many photos as rows"
+        },
+        {
+          "input": "1\n2 2 1 1 2\n0.7 0.2\n2 1\n1 -1\n3 4\n2 1\n-1 1\n",
+          "note": "as many photos as channels"
+        },
+        {
+          "input": "1\n2 2 2 2 3\n0.95 0.6 0.05\n3 1\n1 2 3 4 5 6 7 8\n8 7 6 5 4 3 2 1\n1 1 1 1 -1 -1 -1 -1\n1 -1 1 -1 1 -1 1 -1\n",
+          "note": "all four sizes the same"
+        },
+        {
+          "input": "1\n3 1 1 2 4\n0.9 0.7 0.4 0.1\n3 3 3\n1 2\n3 4\n5 6\n1 1\n2 2\n3 3\n",
+          "note": "all photos on the same day"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          4,
+          "columns"
+        ],
+        [
+          14,
+          20,
+          4,
+          "channels"
+        ],
+        [
+          15,
+          30,
+          4,
+          "single"
+        ],
+        [
+          16,
+          30,
+          3,
+          "columns"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          0,
+          "full"
+        ],
+        [
+          22,
+          7,
+          0,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          4,
+          "columns"
+        ],
+        [
+          32,
+          12,
+          6,
+          "columns"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one photo and one day. Compare the line that mixes photo and noise with the formula, term by term.",
+    "Now two photos with different days. Print the shape of the two weights and the shape of the photos. When NumPy lines the shapes up from the right, which axis do the weights meet?",
+    "Each photo needs one weight for all its pixels, so the weights must have the shape `(N, 1, 1, 1)`. And both weights are square roots."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N C H W)",
+      "space": "O(N C H W)",
+      "summary": "Go photo by photo and number by number, with that photo's own day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N C H W)",
+      "space": "O(N C H W)",
+      "summary": "Look up one share per photo, reshape to (N, 1, 1, 1) so that each photo is multiplied by its own number, and take the square root of both weights."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small photo of a kite, 7 by 7 pixels, next to the two weights of the formula. Move from day 0 to day 12: the photo's weight falls, the noise's weight climbs, and the kite sinks into the noise.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"noise","kind":"choice","label":{"en":"Which noise","hi-Latn":"Kaunsa noise"},"values":["noise A","noise B"],"start":0}],"marks":[{"type":"line","points":[[0,1],[1,0.9849],[2,0.9484],[3,0.892],[4,0.8184],[5,0.7316],[6,0.6362],[7,0.5375],[8,0.4402],[9,0.3489],[10,0.267],[11,0.1967],[12,0.1391]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.1732],[2,0.3171],[3,0.4521],[4,0.5747],[5,0.6818],[6,0.7715],[7,0.8433],[8,0.8979],[9,0.9371],[10,0.9637],[11,0.9805],[12,0.9903]],"tone":"bad","dashed":true},{"type":"segments","pairs":[[0,0,0,1.1]],"tone":"mute"},{"type":"dots","points":[[0,1]],"tone":"main","big":true},{"type":"dots","points":[[0,0]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[1,0,1,1.1]],"tone":"mute"},{"type":"dots","points":[[1,0.9849]],"tone":"main","big":true},{"type":"dots","points":[[1,0.1732]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[2,0,2,1.1]],"tone":"mute"},{"type":"dots","points":[[2,0.9484]],"tone":"main","big":true},{"type":"dots","points":[[2,0.3171]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[3,0,3,1.1]],"tone":"mute"},{"type":"dots","points":[[3,0.892]],"tone":"main","big":true},{"type":"dots","points":[[3,0.4521]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[4,0,4,1.1]],"tone":"mute"},{"type":"dots","points":[[4,0.8184]],"tone":"main","big":true},{"type":"dots","points":[[4,0.5747]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[5,0,5,1.1]],"tone":"mute"},{"type":"dots","points":[[5,0.7316]],"tone":"main","big":true},{"type":"dots","points":[[5,0.6818]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[6,0,6,1.1]],"tone":"mute"},{"type":"dots","points":[[6,0.6362]],"tone":"main","big":true},{"type":"dots","points":[[6,0.7715]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[7,0,7,1.1]],"tone":"mute"},{"type":"dots","points":[[7,0.5375]],"tone":"main","big":true},{"type":"dots","points":[[7,0.8433]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[8,0,8,1.1]],"tone":"mute"},{"type":"dots","points":[[8,0.4402]],"tone":"main","big":true},{"type":"dots","points":[[8,0.8979]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[9,0,9,1.1]],"tone":"mute"},{"type":"dots","points":[[9,0.3489]],"tone":"main","big":true},{"type":"dots","points":[[9,0.9371]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[10,0,10,1.1]],"tone":"mute"},{"type":"dots","points":[[10,0.267]],"tone":"main","big":true},{"type":"dots","points":[[10,0.9637]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[11,0,11,1.1]],"tone":"mute"},{"type":"dots","points":[[11,0.1967]],"tone":"main","big":true},{"type":"dots","points":[[11,0.9805]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[12,0,12,1.1]],"tone":"mute"},{"type":"dots","points":[[12,0.1391]],"tone":"main","big":true},{"type":"dots","points":[[12,0.9903]],"tone":"bad","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Day 0 in one jump: 1.00 of the photo plus 0.00 of the noise.","hi-Latn":"Day 0 ek hi chhalaang mein: photo ka 1.00 aur noise ka 0.00."},"panels":[{"type":"cells","rows":[[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,1,-1,-1,-1],[-1,-1,1,1,1,-1,-1],[-1,1,1,1,1,1,-1],[-1,-1,1,1,1,-1,-1],[-1,-1,-1,1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 0","hi-Latn":"Day 0 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,2,3,4],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"1.00","tone":"main"},{"label":"Noise weight","value":"0.00","tone":"bad"},{"label":"Share left","value":"1.00"}]},{"caption":{"en":"Day 1 in one jump: 0.98 of the photo plus 0.17 of the noise.","hi-Latn":"Day 1 ek hi chhalaang mein: photo ka 0.98 aur noise ka 0.17."},"panels":[{"type":"cells","rows":[[-0.6,-1.4,-0.9,-1.1,-1.1,-1,-1.3],[-1,-1.1,-0.4,1,-1,-1,-1.1],[-1.2,-1.1,1.1,0.9,1.2,-1,-1],[-0.7,1.1,0.9,1,1.1,1.3,-1],[-1,-0.8,0.8,0.9,1.1,-0.9,-1],[-0.9,-1.5,-0.8,0.8,-1.3,-0.9,-0.9],[-1.1,-1.2,-1,-1,-0.7,-0.9,-1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 1","hi-Latn":"Day 1 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,5,6,7],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.98","tone":"main"},{"label":"Noise weight","value":"0.17","tone":"bad"},{"label":"Share left","value":"0.97"}]},{"caption":{"en":"Day 2 in one jump: 0.95 of the photo plus 0.32 of the noise.","hi-Latn":"Day 2 ek hi chhalaang mein: photo ka 0.95 aur noise ka 0.32."},"panels":[{"type":"cells","rows":[[-0.3,-1.8,-0.8,-1.1,-1.1,-1,-1.6],[-1,-1.2,0.1,1,-1.1,-1,-1.2],[-1.3,-1.1,1.1,0.9,1.3,-1,-0.9],[-0.5,1.1,0.8,0.9,1.1,1.6,-1],[-1,-0.6,0.7,0.9,1.2,-0.8,-0.9],[-0.7,-1.8,-0.6,0.6,-1.5,-0.9,-0.7],[-1.1,-1.3,-0.9,-1,-0.5,-0.7,-0.9]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 2","hi-Latn":"Day 2 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,8,9,10],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.95","tone":"main"},{"label":"Noise weight","value":"0.32","tone":"bad"},{"label":"Share left","value":"0.90"}]},{"caption":{"en":"Day 3 in one jump: 0.89 of the photo plus 0.45 of the noise.","hi-Latn":"Day 3 ek hi chhalaang mein: photo ka 0.89 aur noise ka 0.45."},"panels":[{"type":"cells","rows":[[0,-2,-0.7,-1.1,-1.1,-1,-1.8],[-1,-1.3,0.6,1,-1.1,-1,-1.2],[-1.4,-1.1,1.1,0.8,1.3,-1,-0.9],[-0.2,1.1,0.7,0.8,1.1,1.8,-1],[-1,-0.4,0.5,0.8,1.3,-0.6,-0.9],[-0.6,-2.2,-0.4,0.5,-1.6,-0.8,-0.6],[-1.1,-1.4,-0.9,-0.9,-0.3,-0.6,-0.8]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 3","hi-Latn":"Day 3 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,11,12,13],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.89","tone":"main"},{"label":"Noise weight","value":"0.45","tone":"bad"},{"label":"Share left","value":"0.80"}]},{"caption":{"en":"Day 4 in one jump: 0.82 of the photo plus 0.57 of the noise.","hi-Latn":"Day 4 ek hi chhalaang mein: photo ka 0.82 aur noise ka 0.57."},"panels":[{"type":"cells","rows":[[0.4,-2.3,-0.6,-1.1,-1.1,-0.9,-2],[-1,-1.3,1.1,0.9,-1,-1,-1.2],[-1.4,-1,1.1,0.7,1.4,-0.9,-0.8],[0.1,1.1,0.5,0.7,1.1,1.9,-1],[-1,-0.2,0.3,0.7,1.3,-0.5,-0.8],[-0.4,-2.4,-0.2,0.3,-1.8,-0.7,-0.4],[-1.1,-1.4,-0.8,-0.8,0,-0.4,-0.7]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 4","hi-Latn":"Day 4 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,14,15,16],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.82","tone":"main"},{"label":"Noise weight","value":"0.57","tone":"bad"},{"label":"Share left","value":"0.67"}]},{"caption":{"en":"Day 5 in one jump: 0.73 of the photo plus 0.68 of the noise.","hi-Latn":"Day 5 ek hi chhalaang mein: photo ka 0.73 aur noise ka 0.68."},"panels":[{"type":"cells","rows":[[0.7,-2.5,-0.4,-1.1,-1,-0.9,-2.1],[-0.9,-1.3,1.5,0.9,-1,-0.9,-1.2],[-1.5,-1,1.1,0.6,1.4,-0.9,-0.7],[0.3,1.1,0.4,0.6,1.1,2.1,-0.9],[-0.9,0,0.1,0.5,1.3,-0.3,-0.7],[-0.3,-2.7,0,0.1,-1.9,-0.5,-0.3],[-1,-1.5,-0.7,-0.8,0.2,-0.2,-0.6]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 5","hi-Latn":"Day 5 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,17,18,19],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.73","tone":"main"},{"label":"Noise weight","value":"0.68","tone":"bad"},{"label":"Share left","value":"0.54"}]},{"caption":{"en":"Day 6 in one jump: 0.64 of the photo plus 0.77 of the noise.","hi-Latn":"Day 6 ek hi chhalaang mein: photo ka 0.64 aur noise ka 0.77."},"panels":[{"type":"cells","rows":[[0.9,-2.6,-0.3,-1.1,-1,-0.8,-2.2],[-0.8,-1.3,1.9,0.8,-0.9,-0.9,-1.2],[-1.5,-0.9,1,0.5,1.4,-0.8,-0.6],[0.6,1.1,0.2,0.5,1.1,2.1,-0.8],[-0.8,0.1,0,0.4,1.3,-0.2,-0.6],[-0.1,-2.8,0.2,-0.1,-1.9,-0.4,-0.1],[-1,-1.5,-0.6,-0.7,0.4,-0.1,-0.5]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 6","hi-Latn":"Day 6 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,20,21,22],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.64","tone":"main"},{"label":"Noise weight","value":"0.77","tone":"bad"},{"label":"Share left","value":"0.40"}]},{"caption":{"en":"Day 7 in one jump: 0.54 of the photo plus 0.84 of the noise.","hi-Latn":"Day 7 ek hi chhalaang mein: photo ka 0.54 aur noise ka 0.84."},"panels":[{"type":"cells","rows":[[1.2,-2.7,-0.2,-1,-0.9,-0.7,-2.2],[-0.7,-1.3,2.3,0.7,-0.8,-0.8,-1.1],[-1.4,-0.9,0.9,0.3,1.3,-0.7,-0.5],[0.8,1,0.1,0.4,1,2.2,-0.8],[-0.7,0.3,-0.2,0.3,1.3,0,-0.5],[0,-2.9,0.3,-0.3,-1.9,-0.3,0.1],[-0.9,-1.4,-0.5,-0.6,0.6,0.1,-0.4]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 7","hi-Latn":"Day 7 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,23,24,25],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.54","tone":"main"},{"label":"Noise weight","value":"0.84","tone":"bad"},{"label":"Share left","value":"0.29"}]},{"caption":{"en":"Day 8 in one jump: 0.44 of the photo plus 0.90 of the noise.","hi-Latn":"Day 8 ek hi chhalaang mein: photo ka 0.44 aur noise ka 0.90."},"panels":[{"type":"cells","rows":[[1.4,-2.7,-0.1,-1,-0.8,-0.6,-2.3],[-0.6,-1.2,2.5,0.6,-0.8,-0.7,-1],[-1.4,-0.8,0.9,0.2,1.3,-0.6,-0.4],[0.9,0.9,0,0.3,0.9,2.2,-0.7],[-0.7,0.5,-0.4,0.2,1.2,0.1,-0.4],[0.2,-3,0.5,-0.4,-1.9,-0.2,0.2],[-0.8,-1.4,-0.4,-0.5,0.8,0.2,-0.3]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 8","hi-Latn":"Day 8 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,26,27,28],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.44","tone":"main"},{"label":"Noise weight","value":"0.90","tone":"bad"},{"label":"Share left","value":"0.19"}]},{"caption":{"en":"Day 9 in one jump: 0.35 of the photo plus 0.94 of the noise.","hi-Latn":"Day 9 ek hi chhalaang mein: photo ka 0.35 aur noise ka 0.94."},"panels":[{"type":"cells","rows":[[1.6,-2.7,0,-0.9,-0.8,-0.6,-2.2],[-0.6,-1.2,2.8,0.6,-0.7,-0.6,-1],[-1.3,-0.7,0.8,0.1,1.2,-0.5,-0.3],[1.1,0.9,-0.1,0.2,0.9,2.2,-0.6],[-0.6,0.6,-0.5,0.1,1.2,0.2,-0.3],[0.3,-3,0.6,-0.6,-1.9,-0.1,0.3],[-0.8,-1.4,-0.3,-0.4,1,0.4,-0.2]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 9","hi-Latn":"Day 9 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,29,30,31],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.35","tone":"main"},{"label":"Noise weight","value":"0.94","tone":"bad"},{"label":"Share left","value":"0.12"}]},{"caption":{"en":"Day 10 in one jump: 0.27 of the photo plus 0.96 of the noise.","hi-Latn":"Day 10 ek hi chhalaang mein: photo ka 0.27 aur noise ka 0.96."},"panels":[{"type":"cells","rows":[[1.7,-2.7,0.1,-0.8,-0.7,-0.5,-2.2],[-0.5,-1.1,2.9,0.5,-0.6,-0.5,-0.9],[-1.3,-0.6,0.7,0,1.2,-0.5,-0.2],[1.2,0.8,-0.2,0.1,0.8,2.1,-0.5],[-0.5,0.7,-0.6,0,1.1,0.3,-0.2],[0.4,-3,0.7,-0.7,-1.9,0,0.4],[-0.7,-1.3,-0.2,-0.3,1.1,0.5,-0.1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 10","hi-Latn":"Day 10 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,32,33,34],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.27","tone":"main"},{"label":"Noise weight","value":"0.96","tone":"bad"},{"label":"Share left","value":"0.07"}]},{"caption":{"en":"Day 11 in one jump: 0.20 of the photo plus 0.98 of the noise.","hi-Latn":"Day 11 ek hi chhalaang mein: photo ka 0.20 aur noise ka 0.98."},"panels":[{"type":"cells","rows":[[1.8,-2.7,0.2,-0.8,-0.6,-0.4,-2.2],[-0.4,-1,3.1,0.4,-0.5,-0.5,-0.9],[-1.2,-0.6,0.7,0,1.1,-0.4,-0.2],[1.3,0.7,-0.3,0,0.7,2.1,-0.5],[-0.4,0.8,-0.7,-0.1,1.1,0.4,-0.1],[0.5,-3,0.8,-0.7,-1.8,0.1,0.5],[-0.6,-1.3,-0.2,-0.2,1.2,0.5,0]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 11","hi-Latn":"Day 11 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,35,36,37],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.20","tone":"main"},{"label":"Noise weight","value":"0.98","tone":"bad"},{"label":"Share left","value":"0.04"}]},{"caption":{"en":"Day 12 in one jump: 0.14 of the photo plus 0.99 of the noise.","hi-Latn":"Day 12 ek hi chhalaang mein: photo ka 0.14 aur noise ka 0.99."},"panels":[{"type":"cells","rows":[[1.9,-2.7,0.3,-0.7,-0.6,-0.4,-2.1],[-0.4,-1,3.2,0.4,-0.5,-0.4,-0.8],[-1.2,-0.5,0.6,-0.1,1.1,-0.3,-0.1],[1.4,0.7,-0.4,0,0.7,2.1,-0.4],[-0.4,0.9,-0.7,-0.1,1,0.4,0],[0.5,-2.9,0.9,-0.8,-1.8,0.1,0.6],[-0.6,-1.2,-0.1,-0.2,1.3,0.6,0.1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 12","hi-Latn":"Day 12 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,38,39,40],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.14","tone":"main"},{"label":"Noise weight","value":"0.99","tone":"bad"},{"label":"Share left","value":"0.02"}]}]},{"frames":[{"caption":{"en":"Day 0 in one jump: 1.00 of the photo plus 0.00 of the noise.","hi-Latn":"Day 0 ek hi chhalaang mein: photo ka 1.00 aur noise ka 0.00."},"panels":[{"type":"cells","rows":[[-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,1,-1,-1,-1],[-1,-1,1,1,1,-1,-1],[-1,1,1,1,1,1,-1],[-1,-1,1,1,1,-1,-1],[-1,-1,-1,1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 0","hi-Latn":"Day 0 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,2,3,4],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"1.00","tone":"main"},{"label":"Noise weight","value":"0.00","tone":"bad"},{"label":"Share left","value":"1.00"}]},{"caption":{"en":"Day 1 in one jump: 0.98 of the photo plus 0.17 of the noise.","hi-Latn":"Day 1 ek hi chhalaang mein: photo ka 0.98 aur noise ka 0.17."},"panels":[{"type":"cells","rows":[[-0.8,-1,-1.1,-0.9,-0.9,-1,-1.1],[-0.9,-1.4,-0.9,1.1,-1.3,-1,-1.2],[-0.9,-1.3,0.8,1.1,1.2,-1.4,-1.1],[-0.9,0.9,1.3,0.8,1,0.8,-0.7],[-1,-1,0.7,1.3,1.1,-0.9,-0.8],[-0.9,-1.1,-1.1,0.8,-0.7,-1.2,-1.1],[-1,-0.9,-0.9,-1.2,-1.3,-1,-0.8]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 1","hi-Latn":"Day 1 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,5,6,7],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.98","tone":"main"},{"label":"Noise weight","value":"0.17","tone":"bad"},{"label":"Share left","value":"0.97"}]},{"caption":{"en":"Day 2 in one jump: 0.95 of the photo plus 0.32 of the noise.","hi-Latn":"Day 2 ek hi chhalaang mein: photo ka 0.95 aur noise ka 0.32."},"panels":[{"type":"cells","rows":[[-0.6,-1,-1.2,-0.8,-0.8,-1,-1.2],[-0.9,-1.7,-0.7,1.1,-1.5,-0.9,-1.3],[-0.7,-1.6,0.7,1.2,1.3,-1.6,-1.1],[-0.8,0.8,1.5,0.6,1.1,0.6,-0.5],[-1,-1.1,0.4,1.5,1.2,-0.7,-0.6],[-0.8,-1.2,-1.2,0.7,-0.5,-1.4,-1.1],[-1.1,-0.9,-0.8,-1.3,-1.5,-0.9,-0.6]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 2","hi-Latn":"Day 2 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,8,9,10],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.95","tone":"main"},{"label":"Noise weight","value":"0.32","tone":"bad"},{"label":"Share left","value":"0.90"}]},{"caption":{"en":"Day 3 in one jump: 0.89 of the photo plus 0.45 of the noise.","hi-Latn":"Day 3 ek hi chhalaang mein: photo ka 0.89 aur noise ka 0.45."},"panels":[{"type":"cells","rows":[[-0.4,-1,-1.3,-0.6,-0.6,-1,-1.2],[-0.8,-2,-0.6,1.1,-1.6,-0.9,-1.3],[-0.5,-1.8,0.5,1.2,1.4,-1.9,-1.1],[-0.7,0.6,1.6,0.4,1.1,0.4,-0.3],[-0.9,-1.1,0.1,1.7,1.2,-0.6,-0.4],[-0.7,-1.2,-1.3,0.5,-0.3,-1.6,-1.2],[-1,-0.8,-0.6,-1.5,-1.7,-0.9,-0.3]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 3","hi-Latn":"Day 3 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,11,12,13],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.89","tone":"main"},{"label":"Noise weight","value":"0.45","tone":"bad"},{"label":"Share left","value":"0.80"}]},{"caption":{"en":"Day 4 in one jump: 0.82 of the photo plus 0.57 of the noise.","hi-Latn":"Day 4 ek hi chhalaang mein: photo ka 0.82 aur noise ka 0.57."},"panels":[{"type":"cells","rows":[[-0.2,-0.9,-1.4,-0.5,-0.5,-0.9,-1.3],[-0.7,-2.3,-0.4,1.1,-1.8,-0.8,-1.4],[-0.4,-2,0.3,1.2,1.5,-2.1,-1.1],[-0.6,0.5,1.7,0.1,1,0.2,0],[-0.8,-1,-0.2,1.8,1.3,-0.4,-0.2],[-0.6,-1.2,-1.3,0.4,0,-1.7,-1.2],[-1,-0.7,-0.5,-1.5,-1.8,-0.8,-0.1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 4","hi-Latn":"Day 4 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,14,15,16],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.82","tone":"main"},{"label":"Noise weight","value":"0.57","tone":"bad"},{"label":"Share left","value":"0.67"}]},{"caption":{"en":"Day 5 in one jump: 0.73 of the photo plus 0.68 of the noise.","hi-Latn":"Day 5 ek hi chhalaang mein: photo ka 0.73 aur noise ka 0.68."},"panels":[{"type":"cells","rows":[[0,-0.9,-1.4,-0.3,-0.3,-0.9,-1.3],[-0.6,-2.4,-0.3,1.1,-1.8,-0.7,-1.4],[-0.2,-2.1,0.1,1.2,1.5,-2.2,-1.1],[-0.5,0.3,1.8,-0.1,1,0,0.2],[-0.7,-1,-0.4,1.9,1.2,-0.2,0],[-0.5,-1.2,-1.3,0.2,0.2,-1.7,-1.1],[-1,-0.6,-0.3,-1.6,-1.9,-0.7,0.1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 5","hi-Latn":"Day 5 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,17,18,19],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.73","tone":"main"},{"label":"Noise weight","value":"0.68","tone":"bad"},{"label":"Share left","value":"0.54"}]},{"caption":{"en":"Day 6 in one jump: 0.64 of the photo plus 0.77 of the noise.","hi-Latn":"Day 6 ek hi chhalaang mein: photo ka 0.64 aur noise ka 0.77."},"panels":[{"type":"cells","rows":[[0.2,-0.8,-1.4,-0.2,-0.2,-0.8,-1.2],[-0.5,-2.6,-0.1,1,-1.9,-0.6,-1.4],[-0.1,-2.2,-0.1,1.2,1.5,-2.3,-1],[-0.4,0.2,1.9,-0.3,0.9,-0.2,0.4],[-0.7,-0.9,-0.7,1.9,1.2,-0.1,0.2],[-0.4,-1.1,-1.3,0,0.4,-1.8,-1.1],[-0.9,-0.5,-0.2,-1.6,-2,-0.6,0.3]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 6","hi-Latn":"Day 6 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,20,21,22],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.64","tone":"main"},{"label":"Noise weight","value":"0.77","tone":"bad"},{"label":"Share left","value":"0.40"}]},{"caption":{"en":"Day 7 in one jump: 0.54 of the photo plus 0.84 of the noise.","hi-Latn":"Day 7 ek hi chhalaang mein: photo ka 0.54 aur noise ka 0.84."},"panels":[{"type":"cells","rows":[[0.4,-0.7,-1.3,0,0,-0.7,-1.2],[-0.3,-2.6,0,1,-1.9,-0.5,-1.4],[0.1,-2.3,-0.2,1.1,1.5,-2.4,-1],[-0.3,0,1.9,-0.5,0.8,-0.3,0.6],[-0.6,-0.9,-0.9,2,1.2,0.1,0.4],[-0.2,-1.1,-1.2,-0.1,0.6,-1.8,-1],[-0.8,-0.3,-0.1,-1.6,-2,-0.5,0.5]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 7","hi-Latn":"Day 7 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,23,24,25],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.54","tone":"main"},{"label":"Noise weight","value":"0.84","tone":"bad"},{"label":"Share left","value":"0.29"}]},{"caption":{"en":"Day 8 in one jump: 0.44 of the photo plus 0.90 of the noise.","hi-Latn":"Day 8 ek hi chhalaang mein: photo ka 0.44 aur noise ka 0.90."},"panels":[{"type":"cells","rows":[[0.6,-0.6,-1.3,0.1,0.1,-0.6,-1.1],[-0.2,-2.7,0.2,0.9,-1.9,-0.4,-1.3],[0.2,-2.3,-0.4,1.1,1.5,-2.4,-0.9],[-0.1,-0.1,1.9,-0.6,0.8,-0.5,0.8],[-0.5,-0.8,-1.1,2,1.1,0.2,0.6],[-0.1,-1,-1.2,-0.3,0.8,-1.8,-1],[-0.7,-0.2,0.1,-1.6,-2,-0.4,0.6]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 8","hi-Latn":"Day 8 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,26,27,28],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.44","tone":"main"},{"label":"Noise weight","value":"0.90","tone":"bad"},{"label":"Share left","value":"0.19"}]},{"caption":{"en":"Day 9 in one jump: 0.35 of the photo plus 0.94 of the noise.","hi-Latn":"Day 9 ek hi chhalaang mein: photo ka 0.35 aur noise ka 0.94."},"panels":[{"type":"cells","rows":[[0.7,-0.5,-1.2,0.2,0.2,-0.6,-1.1],[-0.1,-2.7,0.3,0.8,-1.9,-0.3,-1.3],[0.4,-2.3,-0.5,1,1.4,-2.4,-0.8],[0,-0.2,1.8,-0.8,0.7,-0.6,1],[-0.4,-0.7,-1.3,1.9,1.1,0.4,0.7],[0,-0.9,-1.1,-0.4,0.9,-1.7,-0.9],[-0.6,-0.1,0.2,-1.5,-2,-0.4,0.8]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 9","hi-Latn":"Day 9 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,29,30,31],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.35","tone":"main"},{"label":"Noise weight","value":"0.94","tone":"bad"},{"label":"Share left","value":"0.12"}]},{"caption":{"en":"Day 10 in one jump: 0.27 of the photo plus 0.96 of the noise.","hi-Latn":"Day 10 ek hi chhalaang mein: photo ka 0.27 aur noise ka 0.96."},"panels":[{"type":"cells","rows":[[0.8,-0.5,-1.2,0.3,0.3,-0.5,-1],[0,-2.7,0.4,0.7,-1.8,-0.2,-1.2],[0.5,-2.2,-0.6,1,1.4,-2.3,-0.7],[0,-0.3,1.8,-0.9,0.6,-0.7,1.1],[-0.3,-0.6,-1.4,1.9,1,0.5,0.8],[0.1,-0.9,-1,-0.5,1.1,-1.7,-0.8],[-0.6,-0.1,0.3,-1.5,-1.9,-0.3,0.9]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 10","hi-Latn":"Day 10 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,32,33,34],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.27","tone":"main"},{"label":"Noise weight","value":"0.96","tone":"bad"},{"label":"Share left","value":"0.07"}]},{"caption":{"en":"Day 11 in one jump: 0.20 of the photo plus 0.98 of the noise.","hi-Latn":"Day 11 ek hi chhalaang mein: photo ka 0.20 aur noise ka 0.98."},"panels":[{"type":"cells","rows":[[0.9,-0.4,-1.1,0.4,0.4,-0.4,-1],[0,-2.6,0.5,0.7,-1.8,-0.1,-1.1],[0.5,-2.2,-0.7,0.9,1.3,-2.3,-0.7],[0.1,-0.4,1.8,-1,0.5,-0.8,1.2],[-0.2,-0.6,-1.5,1.8,0.9,0.5,0.9],[0.1,-0.8,-1,-0.6,1.1,-1.6,-0.8],[-0.5,0,0.4,-1.4,-1.9,-0.2,1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 11","hi-Latn":"Day 11 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,35,36,37],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.20","tone":"main"},{"label":"Noise weight","value":"0.98","tone":"bad"},{"label":"Share left","value":"0.04"}]},{"caption":{"en":"Day 12 in one jump: 0.14 of the photo plus 0.99 of the noise.","hi-Latn":"Day 12 ek hi chhalaang mein: photo ka 0.14 aur noise ka 0.99."},"panels":[{"type":"cells","rows":[[1,-0.3,-1.1,0.4,0.4,-0.4,-0.9],[0.1,-2.6,0.5,0.6,-1.8,-0.1,-1.1],[0.6,-2.2,-0.8,0.8,1.3,-2.3,-0.6],[0.2,-0.5,1.7,-1,0.5,-0.9,1.3],[-0.2,-0.5,-1.6,1.8,0.9,0.6,1],[0.2,-0.8,-0.9,-0.7,1.2,-1.6,-0.7],[-0.5,0.1,0.4,-1.4,-1.9,-0.1,1.1]],"heat":[-2.5,2.5],"title":{"en":"The photo on day 12","hi-Latn":"Day 12 par photo"}},{"type":"plot","x":[0,12.5],"y":[0,1.1],"marks":[0,1,38,39,40],"xLabel":"day","yLabel":"weight","title":{"en":"Solid: photo, dashed: noise","hi-Latn":"Solid: photo, dashed: noise"}}],"readouts":[{"label":"Photo weight","value":"0.14","tone":"main"},{"label":"Noise weight","value":"0.99","tone":"bad"},{"label":"Share left","value":"0.02"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you noise a batch when each picture has its own step t?",
+    "back": "Look up one alpha-bar per picture and reshape it to (N, 1, 1, 1). Weight the picture by its square root and the noise by the square root of 1 minus it."
+  },
+  "related": [
+    "ml-ink-added-each-day",
+    "ml-three-names-one-answer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seedha us din par pahuncho jo chahiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `N`, `C`, `H`, `W` aur `T`; ek line mein `T` shares; ek line mein `N` days; `N` lines mein photos; `N` lines mein noise. Ek photo ya ek noise `C * H * W` numbers ki ek line hai, channel ke baad channel, row ke baad row.",
+      "output_format": "Har case ki har photo ke liye ek line: uske `C * H * W` numbers usi kram mein, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N, C, H, W ≤ 64`\n- `1 ≤ T ≤ 1000`\n- `the sum of N * C * H * W over all cases ≤ 20000`\n- `0 ≤ share ≤ 1`\n- `-10 ≤ photo and noise values ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo, ek pixel ke saath, hamesha hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek photo aur ek din lo. Photo aur noise milane wali line ko formula se ek ek term karke milao.",
+        "Ab alag dinon wali do photos lo. Dono weights ki shape aur photos ki shape print karo. NumPy shapes ko daayein se milata hai, to weights kis axis se milte hain?",
+        "Har photo ko apne saare pixels ke liye ek weight chahiye, isliye weights ki shape `(N, 1, 1, 1)` honi chahiye. Aur dono weights square root hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Photo ke baad photo aur number ke baad number chalo, us photo ke apne din ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har photo ka ek share nikaalo, use (N, 1, 1, 1) shape do taaki har photo apne number se multiply ho, aur dono weights ka square root lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photo 1 day 2 par hai: weights 0.6 aur 0.8 hain, isliye uska pehla number 0.6 + 0.8 = 1.4 hai. Photo 2 day 1 par hai, weights 0.9 aur 0.435890 ke saath."
+            },
+            {
+              "explanation": "Do channels wali ek photo. Chaaron numbers ke liye weights 0.8 aur 0.6 hain; aakhri number 1.6 + 0.6 = 2.2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek patang ki chhoti photo, 7 by 7 pixels, aur saath mein formula ke do weights. Day 0 se day 12 tak chalo: photo ka weight girta hai, noise ka weight badhta hai, aur patang noise mein doob jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab har picture ka apna step t ho, to batch mein noise kaise milate ho?",
+        "back": "Har picture ka ek alpha-bar nikaalo aur use (N, 1, 1, 1) shape do. Picture ko uske square root se weight do, aur noise ko (1 minus alpha-bar) ke square root se."
+      }
+    }
+  }
+}

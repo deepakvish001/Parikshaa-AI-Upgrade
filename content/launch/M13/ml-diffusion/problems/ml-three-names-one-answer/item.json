@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-three-names-one-answer",
+  "version": 1,
+  "title": "Three names for one answer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "prediction-targets"
+    ],
+    "patterns": [
+      "change-of-variables",
+      "safe-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbers, rule for the ends and tests; the classic noise, clean-picture and velocity targets of diffusion models.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Diffusion",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `N` and `D`. Then each photo has three lines: `kind` and `share`; the `D` numbers of `given`; the `D` numbers of `x`.",
+  "output_format": "For every photo three lines of `D` numbers: its noise, its clean photo, its velocity, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 2000`\n- `1 ≤ D ≤ 2000`\n- `the sum of N * D over all cases ≤ 20000`\n- `0 ≤ share ≤ 1`\n- `no share is between 0.0000001 and 0.0001, or between 0.9999 and 0.9999999`\n- `-10 ≤ given and x ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of N * D is at most 20000"
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "share",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo with one number.",
+    "no_answer": "What cannot be known at an end is taken as 0, as the statement says.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-floor-under-the-fraction.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a tiny floor under the fraction and forgets the rule, so at share 0 a small difference becomes a huge clean photo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-velocity-with-the-other-sign.py"
+      },
+      "expect": "WA",
+      "why": "Solves the clean photo from the velocity with a plus, although the formula takes the clean photo away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-used-without-root.py"
+      },
+      "expect": "WA",
+      "why": "Uses the share itself as the photo's weight and 1 minus the share as the noise's weight, without the square roots."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-end-is-safe.py"
+      },
+      "expect": "WA",
+      "why": "Guards the clean photo at share 0 but divides by zero for the noise at share 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n0 0.36\n1 -1\n2 -0.8\n1 0.64\n1 3\n0.8 3\n",
+          "expected": "1.000000 -1.000000\n2.000000 0.000000\n-1.000000 -0.600000\n0.000000 1.000000\n1.000000 3.000000\n-0.600000 -1.000000\n",
+          "explanation": "Photo 1 gives the noise; a is 0.6 and b is 0.8. Its clean photo starts with (2 - 0.8) / 0.6 = 2 and its velocity with 0.6 - 1.6 = -1. Photo 2 gives the clean photo; its noise starts with (0.8 - 0.8) / 0.6 = 0."
+        },
+        {
+          "input": "1\n2 2\n0 0\n0.5 2\n0.75 2\n2 0\n-3 1\n0.5 2\n",
+          "expected": "0.500000 2.000000\n0.000000 0.000000\n0.000000 0.000000\n0.500000 2.000000\n3.000000 -1.000000\n-3.000000 1.000000\n",
+          "explanation": "Both shares are 0. From the noise the clean photo cannot be known, so it is 0, and the velocity is 0 * noise - 1 * 0 = 0. From the velocity it can: the clean photo is 3 and -1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0 0.25\n1\n2\n",
+          "note": "one number, noise given"
+        },
+        {
+          "input": "1\n1 1\n2 0.5\n1\n1\n",
+          "note": "one number, velocity given"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1\n0 0\n1\n1.5\n1 0\n1\n1.5\n2 0\n1\n1.5\n0 1\n1\n1.5\n1 1\n1\n1.5\n2 1\n1\n1.5\n",
+          "note": "both ends, all three kinds"
+        },
+        {
+          "input": "1\n2 2\n0 0.0001\n10 -10\n-10 10\n1 0.9999\n10 -10\n-10 10\n",
+          "note": "the largest values at the lowest share that still divides"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n0 0.00000001\n1 2\n1.2 2.5\n1 0.99999999\n1 2\n1.2 2.5\n",
+          "note": "just inside the rule at both ends"
+        },
+        {
+          "input": "1\n3 3\n0 0.1\n1 2 3\n3 2 1\n1 0.5\n1 2 3\n3 2 1\n2 0.9\n1 2 3\n3 2 1\n",
+          "note": "as many photos as numbers, every share different"
+        },
+        {
+          "input": "1\n2 3\n0 0.3\n0 0 0\n0 0 0\n2 0.7\n0 0 0\n0 0 0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "1\n1 6\n2 0.2\n1 -1 2 -2 0.5 0\n0 1 -1 2 -2 0.5\n",
+          "note": "one photo with many numbers"
+        },
+        {
+          "input": "1\n4 1\n2 0.8\n1\n2\n1 0.8\n1\n2\n0 0.8\n1\n2\n2 0.2\n1\n2\n",
+          "note": "many photos of one number, kinds in turn"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          3,
+          "ends"
+        ],
+        [
+          14,
+          20,
+          4,
+          "square"
+        ],
+        [
+          15,
+          30,
+          3,
+          "low"
+        ],
+        [
+          16,
+          25,
+          5,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          0,
+          "full"
+        ],
+        [
+          22,
+          25,
+          0,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          "ends"
+        ],
+        [
+          32,
+          60,
+          12,
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the noise as given. Solve the first formula for the clean photo. When does this division break?",
+    "With the velocity given there are two equations, for `x` and for `v`, and two unknowns. Work out $a \\cdot x - b \\cdot v$ and remember that $a \\cdot a + b \\cdot b = 1$.",
+    "From the velocity no division is needed at all. For the other two kinds put a safe number under the fraction where the rule applies, and pick 0 there afterwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N D)",
+      "space": "O(D)",
+      "summary": "Take one number at a time, look at its kind and solve the two equations for that number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N D)",
+      "space": "O(N D)",
+      "summary": "Work out the noise and the clean photo for whole rows with masks, dividing only where it is safe; from the velocity both come without any division, because the squares of a and b add up to 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "One pixel as a point: its clean value to the right, its noise upwards. Two arrows at a right angle turn as the share falls from 1 to 0; the point's lengths along them are x and the velocity, shown as bars.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"pixel","kind":"choice","label":{"en":"The pixel","hi-Latn":"Pixel"},"values":["bright, calm","dark, noisy"],"start":0}],"marks":[{"type":"segments","pairs":[[-2.2,0,2.2,0],[0,-2.2,0,2.2]],"tone":"mute"},{"type":"segments","pairs":[[1.6,0.5,1.6,0],[1.6,0.5,0,0.5]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.6,0]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0,0.5]],"tone":"second"},{"type":"dots","points":[[1.6,0.5]],"tone":"good","big":true},{"type":"segments","pairs":[[1.6,0.5,1.637,0.2156],[1.6,0.5,-0.03745,0.2844]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.637,0.2156]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.03745,0.2844]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,1.618,0.4335],[1.6,0.5,-0.01782,0.06651]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.618,0.4335]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.01782,0.06651]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,1.542,0.6389],[1.6,0.5,0.05754,-0.1389]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.542,0.6389]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.05754,-0.1389]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,1.417,0.8178],[1.6,0.5,0.1835,-0.3178]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.417,0.8178]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.1835,-0.3178]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,1.249,0.958],[1.6,0.5,0.3515,-0.458]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.249,0.958]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.3515,-0.458]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,1.05,1.05],[1.6,0.5,0.55,-0.55]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,1.05,1.05]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.55,-0.55]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,0.8344,1.087],[1.6,0.5,0.7656,-0.5874]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.8344,1.087]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.7656,-0.5874]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,0.6165,1.068],[1.6,0.5,0.9835,-0.5678]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.6165,1.068]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0.9835,-0.5678]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,0.4111,0.9925],[1.6,0.5,1.189,-0.4925]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.4111,0.9925]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.189,-0.4925]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,0.2322,0.8665],[1.6,0.5,1.368,-0.3665]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.2322,0.8665]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.368,-0.3665]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,0.09196,0.6985],[1.6,0.5,1.508,-0.1985]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.09196,0.6985]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.508,-0.1985]],"tone":"second"},{"type":"segments","pairs":[[1.6,0.5,3.062e-17,0.5],[1.6,0.5,1.6,-9.797e-17]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,3.062e-17,0.5]],"tone":"main"},{"type":"arrows","pairs":[[0,0,1.6,-9.797e-17]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,-0.9,0],[-0.9,1.4,0,1.4]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.9,0]],"tone":"main"},{"type":"arrows","pairs":[[0,0,0,1.4]],"tone":"second"},{"type":"dots","points":[[-0.9,1.4]],"tone":"good","big":true},{"type":"segments","pairs":[[-0.9,1.4,-0.7035,-0.09262],[-0.9,1.4,-0.1965,1.493]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.7035,-0.09262]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.1965,1.493]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,-0.4897,-0.1312],[-0.9,1.4,-0.4103,1.531]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.4897,-0.1312]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.4103,1.531]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,-0.2732,-0.1132],[-0.9,1.4,-0.6268,1.513]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.2732,-0.1132]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.6268,1.513]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,-0.06878,-0.03971],[-0.9,1.4,-0.8312,1.44]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,-0.06878,-0.03971]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.8312,1.44]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,0.1097,0.08416],[-0.9,1.4,-1.01,1.316]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.1097,0.08416]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.01,1.316]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,0.25,0.25],[-0.9,1.4,-1.15,1.15]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.25,0.25]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.15,1.15]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,0.3426,0.4465],[-0.9,1.4,-1.243,0.9535]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.3426,0.4465]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.243,0.9535]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,0.3812,0.6603],[-0.9,1.4,-1.281,0.7397]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.3812,0.6603]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.281,0.7397]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,0.3632,0.8768],[-0.9,1.4,-1.263,0.5232]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.3632,0.8768]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.263,0.5232]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,0.2897,1.081],[-0.9,1.4,-1.19,0.3188]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.2897,1.081]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.19,0.3188]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,0.1658,1.26],[-0.9,1.4,-1.066,0.1403]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,0.1658,1.26]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.066,0.1403]],"tone":"second"},{"type":"segments","pairs":[[-0.9,1.4,8.573e-17,1.4],[-0.9,1.4,-0.9,5.511e-17]],"tone":"mute","dashed":true},{"type":"arrows","pairs":[[0,0,8.573e-17,1.4]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-0.9,5.511e-17]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Share 1.00: x is 1.60 and the velocity 0.50. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 1.00: x 1.60 hai aur velocity 0.50. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,1,2,3,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.6,0.5],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"1.00"},{"label":"x","value":"1.60","tone":"main"},{"label":"Velocity","value":"0.50","tone":"second"}]},{"caption":{"en":"Share 0.98: x is 1.65 and the velocity 0.29. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.98: x 1.65 hai aur velocity 0.29. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,5,6,7,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.65,0.29],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.98"},{"label":"x","value":"1.65","tone":"main"},{"label":"Velocity","value":"0.29","tone":"second"}]},{"caption":{"en":"Share 0.93: x is 1.67 and the velocity 0.07. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.93: x 1.67 hai aur velocity 0.07. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,8,9,10,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.67,0.07],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.93"},{"label":"x","value":"1.67","tone":"main"},{"label":"Velocity","value":"0.07","tone":"second"}]},{"caption":{"en":"Share 0.85: x is 1.67 and the velocity -0.15. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.85: x 1.67 hai aur velocity -0.15. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,11,12,13,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.67,-0.15],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.85"},{"label":"x","value":"1.67","tone":"main"},{"label":"Velocity","value":"-0.15","tone":"second"}]},{"caption":{"en":"Share 0.75: x is 1.64 and the velocity -0.37. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.75: x 1.64 hai aur velocity -0.37. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,14,15,16,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.64,-0.37],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.75"},{"label":"x","value":"1.64","tone":"main"},{"label":"Velocity","value":"-0.37","tone":"second"}]},{"caption":{"en":"Share 0.63: x is 1.57 and the velocity -0.58. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.63: x 1.57 hai aur velocity -0.58. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,17,18,19,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.57,-0.58],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.63"},{"label":"x","value":"1.57","tone":"main"},{"label":"Velocity","value":"-0.58","tone":"second"}]},{"caption":{"en":"Share 0.50: x is 1.48 and the velocity -0.78. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.50: x 1.48 hai aur velocity -0.78. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,20,21,22,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.48,-0.78],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.50"},{"label":"x","value":"1.48","tone":"main"},{"label":"Velocity","value":"-0.78","tone":"second"}]},{"caption":{"en":"Share 0.37: x is 1.37 and the velocity -0.96. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.37: x 1.37 hai aur velocity -0.96. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,23,24,25,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.37,-0.96],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.37"},{"label":"x","value":"1.37","tone":"main"},{"label":"Velocity","value":"-0.96","tone":"second"}]},{"caption":{"en":"Share 0.25: x is 1.23 and the velocity -1.14. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.25: x 1.23 hai aur velocity -1.14. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,26,27,28,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.23,-1.14],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.25"},{"label":"x","value":"1.23","tone":"main"},{"label":"Velocity","value":"-1.14","tone":"second"}]},{"caption":{"en":"Share 0.15: x is 1.07 and the velocity -1.29. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.15: x 1.07 hai aur velocity -1.29. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,29,30,31,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,1.07,-1.29],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.15"},{"label":"x","value":"1.07","tone":"main"},{"label":"Velocity","value":"-1.29","tone":"second"}]},{"caption":{"en":"Share 0.07: x is 0.90 and the velocity -1.42. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.07: x 0.90 hai aur velocity -1.42. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,32,33,34,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,0.9,-1.42],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.07"},{"label":"x","value":"0.90","tone":"main"},{"label":"Velocity","value":"-1.42","tone":"second"}]},{"caption":{"en":"Share 0.02: x is 0.70 and the velocity -1.52. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.02: x 0.70 hai aur velocity -1.52. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,35,36,37,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,0.7,-1.52],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.02"},{"label":"x","value":"0.70","tone":"main"},{"label":"Velocity","value":"-1.52","tone":"second"}]},{"caption":{"en":"Share 0.00: x is 0.50 and the velocity -1.60. The clean value 1.6 and noise 0.5 stay the same.","hi-Latn":"Share 0.00: x 0.50 hai aur velocity -1.60. Saaf value 1.6 aur noise 0.5 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,38,39,40,4],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[1.6,0.5,0.5,-1.6],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.00"},{"label":"x","value":"0.50","tone":"main"},{"label":"Velocity","value":"-1.60","tone":"second"}]}]},{"frames":[{"caption":{"en":"Share 1.00: x is -0.90 and the velocity 1.40. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 1.00: x -0.90 hai aur velocity 1.40. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,41,42,43,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,-0.9,1.4],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"1.00"},{"label":"x","value":"-0.90","tone":"main"},{"label":"Velocity","value":"1.40","tone":"second"}]},{"caption":{"en":"Share 0.98: x is -0.71 and the velocity 1.51. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.98: x -0.71 hai aur velocity 1.51. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,45,46,47,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,-0.71,1.51],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.98"},{"label":"x","value":"-0.71","tone":"main"},{"label":"Velocity","value":"1.51","tone":"second"}]},{"caption":{"en":"Share 0.93: x is -0.51 and the velocity 1.59. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.93: x -0.51 hai aur velocity 1.59. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,48,49,50,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,-0.51,1.59],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.93"},{"label":"x","value":"-0.51","tone":"main"},{"label":"Velocity","value":"1.59","tone":"second"}]},{"caption":{"en":"Share 0.85: x is -0.30 and the velocity 1.64. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.85: x -0.30 hai aur velocity 1.64. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,51,52,53,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,-0.3,1.64],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.85"},{"label":"x","value":"-0.30","tone":"main"},{"label":"Velocity","value":"1.64","tone":"second"}]},{"caption":{"en":"Share 0.75: x is -0.08 and the velocity 1.66. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.75: x -0.08 hai aur velocity 1.66. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,54,55,56,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,-0.08,1.66],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.75"},{"label":"x","value":"-0.08","tone":"main"},{"label":"Velocity","value":"1.66","tone":"second"}]},{"caption":{"en":"Share 0.63: x is 0.14 and the velocity 1.66. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.63: x 0.14 hai aur velocity 1.66. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,57,58,59,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,0.14,1.66],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.63"},{"label":"x","value":"0.14","tone":"main"},{"label":"Velocity","value":"1.66","tone":"second"}]},{"caption":{"en":"Share 0.50: x is 0.35 and the velocity 1.63. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.50: x 0.35 hai aur velocity 1.63. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,60,61,62,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,0.35,1.63],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.50"},{"label":"x","value":"0.35","tone":"main"},{"label":"Velocity","value":"1.63","tone":"second"}]},{"caption":{"en":"Share 0.37: x is 0.56 and the velocity 1.57. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.37: x 0.56 hai aur velocity 1.57. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,63,64,65,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,0.56,1.57],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.37"},{"label":"x","value":"0.56","tone":"main"},{"label":"Velocity","value":"1.57","tone":"second"}]},{"caption":{"en":"Share 0.25: x is 0.76 and the velocity 1.48. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.25: x 0.76 hai aur velocity 1.48. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,66,67,68,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,0.76,1.48],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.25"},{"label":"x","value":"0.76","tone":"main"},{"label":"Velocity","value":"1.48","tone":"second"}]},{"caption":{"en":"Share 0.15: x is 0.95 and the velocity 1.37. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.15: x 0.95 hai aur velocity 1.37. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,69,70,71,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,0.95,1.37],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.15"},{"label":"x","value":"0.95","tone":"main"},{"label":"Velocity","value":"1.37","tone":"second"}]},{"caption":{"en":"Share 0.07: x is 1.12 and the velocity 1.23. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.07: x 1.12 hai aur velocity 1.23. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,72,73,74,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,1.12,1.23],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.07"},{"label":"x","value":"1.12","tone":"main"},{"label":"Velocity","value":"1.23","tone":"second"}]},{"caption":{"en":"Share 0.02: x is 1.27 and the velocity 1.08. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.02: x 1.27 hai aur velocity 1.08. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,75,76,77,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,1.27,1.08],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.02"},{"label":"x","value":"1.27","tone":"main"},{"label":"Velocity","value":"1.08","tone":"second"}]},{"caption":{"en":"Share 0.00: x is 1.40 and the velocity 0.90. The clean value -0.9 and noise 1.4 stay the same.","hi-Latn":"Share 0.00: x 1.40 hai aur velocity 0.90. Saaf value -0.9 aur noise 1.4 wahi rehte hain."},"panels":[{"type":"plot","x":[-2.2,2.2],"y":[-2.2,2.2],"marks":[0,78,79,80,44],"xLabel":"clean","yLabel":"noise","equal":true,"title":{"en":"The point never moves","hi-Latn":"Point kabhi nahi hilta"}},{"type":"bars","names":["clean","noise","x","velocity"],"values":[-0.9,1.4,1.4,0.9],"range":[-2,2],"tones":["good","good","main","second"]}],"readouts":[{"label":"Share","value":"0.00"},{"label":"x","value":"1.40","tone":"main"},{"label":"Velocity","value":"0.90","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do noise, clean picture and velocity predictions turn into each other?",
+    "back": "With x = a c + b e and v = a e - b c: c = a x - b v and e = b x + a v, with no division. From the noise you divide by a, which breaks when almost nothing of the picture is left."
+  },
+  "related": [
+    "ml-skip-straight-to-day",
+    "ml-yesterday-from-today-and-start"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi jawab ke teen naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `N` aur `D` ki line se shuru hota hai. Phir har photo ki teen lines hain: `kind` aur `share`; `given` ke `D` numbers; `x` ke `D` numbers.",
+      "output_format": "Har photo ke liye `D` numbers ki teen lines: uska noise, uski saaf photo, uski velocity, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 2000`\n- `1 ≤ D ≤ 2000`\n- `the sum of N * D over all cases ≤ 20000`\n- `0 ≤ share ≤ 1`\n- `no share is between 0.0000001 and 0.0001, or between 0.9999 and 0.9999999`\n- `-10 ≤ given and x ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo, ek number ke saath, hamesha hoti hai.",
+        "no_answer": "Sire par jo pata nahi chal sakta use 0 maana jaata hai, jaisa statement kehta hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Maano noise diya hai. Pehle formula se saaf photo nikaalo. Ye division kab tootta hai?",
+        "Velocity di ho to do equations hain, `x` ki aur `v` ki, aur do unknown. $a \\cdot x - b \\cdot v$ nikaalo aur yaad rakho ki $a \\cdot a + b \\cdot b = 1$.",
+        "Velocity se nikaalne mein koi division chahiye hi nahi. Baaki do kinds mein jahan rule lagta hai wahan fraction ke neeche ek safe number rakho, aur baad mein wahan 0 chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek number lo, uska kind dekho aur usi number ke liye dono equations solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Masks se poori rows ka noise aur saaf photo nikaalo aur sirf wahan divide karo jahan safe ho; velocity se dono bina division ke milte hain, kyunki a aur b ke squares ka jod 1 hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photo 1 mein noise diya hai; a 0.6 hai aur b 0.8. Uski saaf photo (2 - 0.8) / 0.6 = 2 se shuru hoti hai aur velocity 0.6 - 1.6 = -1 se. Photo 2 mein saaf photo di hai; uska noise (0.8 - 0.8) / 0.6 = 0 se shuru hota hai."
+            },
+            {
+              "explanation": "Dono shares 0 hain. Noise se saaf photo pata nahi chal sakti, isliye wo 0 hai, aur velocity 0 * noise - 1 * 0 = 0 hai. Velocity se pata chal sakti hai: saaf photo 3 aur -1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek pixel ek point hai: saaf value daayein taraf, noise upar ki taraf. Share 1 se 0 tak girta hai to right angle par bane do arrows ghoomte hain; unke saath point ki lambai x aur velocity hai, jo bars mein dikhti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Noise, saaf picture aur velocity ke predictions ek doosre mein kaise badalte hain?",
+        "back": "x = a c + b e aur v = a e - b c ho to c = a x - b v aur e = b x + a v, bina division ke. Noise se nikaalne mein a se divide hota hai, jo tootta hai jab picture lagbhag khatam ho."
+      }
+    }
+  }
+}

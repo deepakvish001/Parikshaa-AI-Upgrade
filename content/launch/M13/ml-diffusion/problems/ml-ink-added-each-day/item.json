@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ink-added-each-day",
+  "version": 1,
+  "title": "Ink added to the water each day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "noise-schedule"
+    ],
+    "patterns": [
+      "running-product",
+      "linear-schedule"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic linear noise schedule of diffusion models.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Diffusion",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line: `T`, `first`, `last` and `line`.",
+  "output_format": "For every case two lines: the day, then the `T` shares with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 20000`\n- `the sum of T over all cases ≤ 20000`\n- `0 ≤ first ≤ last ≤ 0.999`\n- `0 < line < 1`\n- `no share is closer than 0.000000001 to line`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "first",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "last",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "line",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day.",
+    "no_answer": "The day is 0 when no share is less than the line.",
+    "floating": "Shares are compared with a tolerance of 0.000001; the line is never that close to a share that rounding could change the day."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-losses.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the sum of the betas from 1, as if each day took its part from the first picture and not from what is left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-end-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Makes T equal steps that stop before the last value, so every beta after the first is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-one-when-none.py"
+      },
+      "expect": "WA",
+      "why": "Uses argmax without asking whether any share is under the line, so it answers day 1 when there is no such day."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 0.1 0.4 0.5\n",
+          "expected": "4\n0.900000 0.720000 0.504000 0.302400\n",
+          "explanation": "The betas are 0.1, 0.2, 0.3, 0.4, so 0.9, 0.8, 0.7, 0.6 stay. After day 3 the share is 0.504, still not less than 0.5; day 4 brings it to 0.3024."
+        },
+        {
+          "input": "2\n1 0.3 0.9 0.2\n2 0.5 0.5 0.6\n",
+          "expected": "0\n0.700000\n1\n0.500000 0.250000\n",
+          "explanation": "With one day only `first` counts: 0.7 is left, which is not under 0.2, so the day is 0. In case 2 half is left after day 1, already under 0.6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0 0.5\n",
+          "note": "one day that adds nothing"
+        },
+        {
+          "input": "1\n1 0.999 0.999 0.5\n",
+          "note": "one day that takes nearly all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 0.999 0.999 0.000002\n",
+          "note": "the largest betas"
+        },
+        {
+          "input": "1\n50 0 0 0.999999\n",
+          "note": "no ink at all for many days"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 0.05 0.25 0.5\n",
+          "note": "only the last day goes under"
+        },
+        {
+          "input": "2\n6 0.01 0.02 0.3\n3 0 0.1 0.8\n",
+          "note": "never under the line"
+        },
+        {
+          "input": "2\n4 0.6 0.7 0.5\n3 0.2 0.8 0.81\n",
+          "note": "the first day is already under"
+        },
+        {
+          "input": "2\n2 0.1 0.9 0.5\n2 0 0.999 0.01\n",
+          "note": "two days, both ends"
+        },
+        {
+          "input": "1\n8 0.1 0.8 0.0005\n",
+          "note": "the sum of the betas passes 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          8,
+          "flat"
+        ],
+        [
+          14,
+          30,
+          12,
+          "none"
+        ],
+        [
+          15,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          300,
+          "none"
+        ],
+        [
+          32,
+          60,
+          300,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do a tiny case on paper first: three days that take away 0.1, 0.2 and 0.3. What stays after each day?",
+    "Make the `T` values of beta, turn them into the parts that stay, and keep one running product from day 1 on.",
+    "NumPy has a function for equal steps between two ends and another for a running product. For the day, look at which shares are below the line, and treat \"none of them\" on its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T^2)",
+      "space": "O(T)",
+      "summary": "For each day multiply all the staying parts from day 1 again, then look for the first share under the line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T)",
+      "space": "O(T)",
+      "summary": "Each share is the share of the day before times one more staying part, so one running product gives them all; the first index under the line is the day."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bars show how much ink each of 10 days adds. Next to them a curve shows the share of the picture that is left, with a dashed line at 0.3. Press Play to go day by day, or change the ink of the last day.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"last","kind":"choice","label":{"en":"Ink of the last day","hi-Latn":"Aakhri din ki syaahi"},"values":["0.1","0.25","0.5"],"start":1}],"marks":[{"type":"segments","pairs":[[0,0.3,10.5,0.3]],"tone":"bad","dashed":true},{"type":"line","points":[[0,1],[1,0.98]],"tone":"main"},{"type":"dots","points":[[1,0.98]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517]],"tone":"main"},{"type":"dots","points":[[2,0.9517]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517],[3,0.9157]],"tone":"main"},{"type":"dots","points":[[3,0.9157]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517],[3,0.9157],[4,0.873]],"tone":"main"},{"type":"dots","points":[[4,0.873]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517],[3,0.9157],[4,0.873],[5,0.8245]],"tone":"main"},{"type":"dots","points":[[5,0.8245]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517],[3,0.9157],[4,0.873],[5,0.8245],[6,0.7714]],"tone":"main"},{"type":"dots","points":[[6,0.7714]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517],[3,0.9157],[4,0.873],[5,0.8245],[6,0.7714],[7,0.7148]],"tone":"main"},{"type":"dots","points":[[7,0.7148]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517],[3,0.9157],[4,0.873],[5,0.8245],[6,0.7714],[7,0.7148],[8,0.656]],"tone":"main"},{"type":"dots","points":[[8,0.656]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517],[3,0.9157],[4,0.873],[5,0.8245],[6,0.7714],[7,0.7148],[8,0.656],[9,0.5963]],"tone":"main"},{"type":"dots","points":[[9,0.5963]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9517],[3,0.9157],[4,0.873],[5,0.8245],[6,0.7714],[7,0.7148],[8,0.656],[9,0.5963],[10,0.5366]],"tone":"main"},{"type":"dots","points":[[10,0.5366]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354]],"tone":"main"},{"type":"dots","points":[[2,0.9354]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354],[3,0.8688]],"tone":"main"},{"type":"dots","points":[[3,0.8688]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354],[3,0.8688],[4,0.7849]],"tone":"main"},{"type":"dots","points":[[4,0.7849]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354],[3,0.8688],[4,0.7849],[5,0.6889]],"tone":"main"},{"type":"dots","points":[[5,0.6889]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354],[3,0.8688],[4,0.7849],[5,0.6889],[6,0.5871]],"tone":"main"},{"type":"dots","points":[[6,0.5871]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354],[3,0.8688],[4,0.7849],[5,0.6889],[6,0.5871],[7,0.4854]],"tone":"main"},{"type":"dots","points":[[7,0.4854]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354],[3,0.8688],[4,0.7849],[5,0.6889],[6,0.5871],[7,0.4854],[8,0.3888]],"tone":"main"},{"type":"dots","points":[[8,0.3888]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354],[3,0.8688],[4,0.7849],[5,0.6889],[6,0.5871],[7,0.4854],[8,0.3888],[9,0.3016]],"tone":"main"},{"type":"dots","points":[[9,0.3016]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9354],[3,0.8688],[4,0.7849],[5,0.6889],[6,0.5871],[7,0.4854],[8,0.3888],[9,0.3016],[10,0.2262]],"tone":"main"},{"type":"dots","points":[[10,0.2262]],"tone":"bad","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081]],"tone":"main"},{"type":"dots","points":[[2,0.9081]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081],[3,0.7931]],"tone":"main"},{"type":"dots","points":[[3,0.7931]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081],[3,0.7931],[4,0.6503]],"tone":"main"},{"type":"dots","points":[[4,0.6503]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081],[3,0.7931],[4,0.6503],[5,0.4986]],"tone":"main"},{"type":"dots","points":[[5,0.4986]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081],[3,0.7931],[4,0.6503],[5,0.4986],[6,0.3557]],"tone":"main"},{"type":"dots","points":[[6,0.3557]],"tone":"good","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081],[3,0.7931],[4,0.6503],[5,0.4986],[6,0.3557],[7,0.2347]],"tone":"main"},{"type":"dots","points":[[7,0.2347]],"tone":"bad","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081],[3,0.7931],[4,0.6503],[5,0.4986],[6,0.3557],[7,0.2347],[8,0.1424]],"tone":"main"},{"type":"dots","points":[[8,0.1424]],"tone":"bad","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081],[3,0.7931],[4,0.6503],[5,0.4986],[6,0.3557],[7,0.2347],[8,0.1424],[9,0.0788]],"tone":"main"},{"type":"dots","points":[[9,0.0788]],"tone":"bad","big":true},{"type":"line","points":[[0,1],[1,0.98],[2,0.9081],[3,0.7931],[4,0.6503],[5,0.4986],[6,0.3557],[7,0.2347],[8,0.1424],[9,0.0788],[10,0.0394]],"tone":"main"},{"type":"dots","points":[[10,0.0394]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Day 1 takes 0.020 of what was there: 1.000 becomes 0.980, above the line at 0.3.","hi-Latn":"Day 1 bache hue ka 0.020 hissa leta hai: 1.000 se 0.980, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,1,2],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.020","tone":"main"},{"label":"Share left","value":"0.980","tone":"good"}]},{"caption":{"en":"Day 2 takes 0.029 of what was there: 0.980 becomes 0.952, above the line at 0.3.","hi-Latn":"Day 2 bache hue ka 0.029 hissa leta hai: 0.980 se 0.952, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,3,4],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.029","tone":"main"},{"label":"Share left","value":"0.952","tone":"good"}]},{"caption":{"en":"Day 3 takes 0.038 of what was there: 0.952 becomes 0.916, above the line at 0.3.","hi-Latn":"Day 3 bache hue ka 0.038 hissa leta hai: 0.952 se 0.916, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,5,6],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.038","tone":"main"},{"label":"Share left","value":"0.916","tone":"good"}]},{"caption":{"en":"Day 4 takes 0.047 of what was there: 0.916 becomes 0.873, above the line at 0.3.","hi-Latn":"Day 4 bache hue ka 0.047 hissa leta hai: 0.916 se 0.873, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,7,8],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.047","tone":"main"},{"label":"Share left","value":"0.873","tone":"good"}]},{"caption":{"en":"Day 5 takes 0.056 of what was there: 0.873 becomes 0.825, above the line at 0.3.","hi-Latn":"Day 5 bache hue ka 0.056 hissa leta hai: 0.873 se 0.825, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,9,10],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.056","tone":"main"},{"label":"Share left","value":"0.825","tone":"good"}]},{"caption":{"en":"Day 6 takes 0.064 of what was there: 0.825 becomes 0.771, above the line at 0.3.","hi-Latn":"Day 6 bache hue ka 0.064 hissa leta hai: 0.825 se 0.771, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,11,12],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.064","tone":"main"},{"label":"Share left","value":"0.771","tone":"good"}]},{"caption":{"en":"Day 7 takes 0.073 of what was there: 0.771 becomes 0.715, above the line at 0.3.","hi-Latn":"Day 7 bache hue ka 0.073 hissa leta hai: 0.771 se 0.715, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,13,14],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.073","tone":"main"},{"label":"Share left","value":"0.715","tone":"good"}]},{"caption":{"en":"Day 8 takes 0.082 of what was there: 0.715 becomes 0.656, above the line at 0.3.","hi-Latn":"Day 8 bache hue ka 0.082 hissa leta hai: 0.715 se 0.656, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,15,16],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.082","tone":"main"},{"label":"Share left","value":"0.656","tone":"good"}]},{"caption":{"en":"Day 9 takes 0.091 of what was there: 0.656 becomes 0.596, above the line at 0.3.","hi-Latn":"Day 9 bache hue ka 0.091 hissa leta hai: 0.656 se 0.596, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","second","main","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,17,18],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.091","tone":"main"},{"label":"Share left","value":"0.596","tone":"good"}]},{"caption":{"en":"Day 10 takes 0.100 of what was there: 0.596 becomes 0.537, above the line at 0.3.","hi-Latn":"Day 10 bache hue ka 0.100 hissa leta hai: 0.596 se 0.537, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.02889,0.03778,0.04667,0.05556,0.06444,0.07333,0.08222,0.09111,0.1],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","second","second","main"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,19,20],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.100","tone":"main"},{"label":"Share left","value":"0.537","tone":"good"}]}]},{"frames":[{"caption":{"en":"Day 1 takes 0.020 of what was there: 1.000 becomes 0.980, above the line at 0.3.","hi-Latn":"Day 1 bache hue ka 0.020 hissa leta hai: 1.000 se 0.980, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,1,2],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.020","tone":"main"},{"label":"Share left","value":"0.980","tone":"good"}]},{"caption":{"en":"Day 2 takes 0.046 of what was there: 0.980 becomes 0.935, above the line at 0.3.","hi-Latn":"Day 2 bache hue ka 0.046 hissa leta hai: 0.980 se 0.935, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,21,22],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.046","tone":"main"},{"label":"Share left","value":"0.935","tone":"good"}]},{"caption":{"en":"Day 3 takes 0.071 of what was there: 0.935 becomes 0.869, above the line at 0.3.","hi-Latn":"Day 3 bache hue ka 0.071 hissa leta hai: 0.935 se 0.869, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,23,24],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.071","tone":"main"},{"label":"Share left","value":"0.869","tone":"good"}]},{"caption":{"en":"Day 4 takes 0.097 of what was there: 0.869 becomes 0.785, above the line at 0.3.","hi-Latn":"Day 4 bache hue ka 0.097 hissa leta hai: 0.869 se 0.785, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,25,26],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.097","tone":"main"},{"label":"Share left","value":"0.785","tone":"good"}]},{"caption":{"en":"Day 5 takes 0.122 of what was there: 0.785 becomes 0.689, above the line at 0.3.","hi-Latn":"Day 5 bache hue ka 0.122 hissa leta hai: 0.785 se 0.689, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,27,28],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.122","tone":"main"},{"label":"Share left","value":"0.689","tone":"good"}]},{"caption":{"en":"Day 6 takes 0.148 of what was there: 0.689 becomes 0.587, above the line at 0.3.","hi-Latn":"Day 6 bache hue ka 0.148 hissa leta hai: 0.689 se 0.587, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,29,30],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.148","tone":"main"},{"label":"Share left","value":"0.587","tone":"good"}]},{"caption":{"en":"Day 7 takes 0.173 of what was there: 0.587 becomes 0.485, above the line at 0.3.","hi-Latn":"Day 7 bache hue ka 0.173 hissa leta hai: 0.587 se 0.485, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,31,32],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.173","tone":"main"},{"label":"Share left","value":"0.485","tone":"good"}]},{"caption":{"en":"Day 8 takes 0.199 of what was there: 0.485 becomes 0.389, above the line at 0.3.","hi-Latn":"Day 8 bache hue ka 0.199 hissa leta hai: 0.485 se 0.389, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,33,34],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.199","tone":"main"},{"label":"Share left","value":"0.389","tone":"good"}]},{"caption":{"en":"Day 9 takes 0.224 of what was there: 0.389 becomes 0.302, above the line at 0.3.","hi-Latn":"Day 9 bache hue ka 0.224 hissa leta hai: 0.389 se 0.302, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","second","main","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,35,36],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.224","tone":"main"},{"label":"Share left","value":"0.302","tone":"good"}]},{"caption":{"en":"Day 10 takes 0.250 of what was there: 0.302 becomes 0.226, under the line at 0.3.","hi-Latn":"Day 10 bache hue ka 0.250 hissa leta hai: 0.302 se 0.226, 0.3 wali line ke neeche."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.04556,0.07111,0.09667,0.1222,0.1478,0.1733,0.1989,0.2244,0.25],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","second","second","main"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,37,38],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.250","tone":"main"},{"label":"Share left","value":"0.226","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Day 1 takes 0.020 of what was there: 1.000 becomes 0.980, above the line at 0.3.","hi-Latn":"Day 1 bache hue ka 0.020 hissa leta hai: 1.000 se 0.980, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,1,2],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.020","tone":"main"},{"label":"Share left","value":"0.980","tone":"good"}]},{"caption":{"en":"Day 2 takes 0.073 of what was there: 0.980 becomes 0.908, above the line at 0.3.","hi-Latn":"Day 2 bache hue ka 0.073 hissa leta hai: 0.980 se 0.908, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,39,40],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.073","tone":"main"},{"label":"Share left","value":"0.908","tone":"good"}]},{"caption":{"en":"Day 3 takes 0.127 of what was there: 0.908 becomes 0.793, above the line at 0.3.","hi-Latn":"Day 3 bache hue ka 0.127 hissa leta hai: 0.908 se 0.793, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,41,42],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.127","tone":"main"},{"label":"Share left","value":"0.793","tone":"good"}]},{"caption":{"en":"Day 4 takes 0.180 of what was there: 0.793 becomes 0.650, above the line at 0.3.","hi-Latn":"Day 4 bache hue ka 0.180 hissa leta hai: 0.793 se 0.650, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,43,44],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.180","tone":"main"},{"label":"Share left","value":"0.650","tone":"good"}]},{"caption":{"en":"Day 5 takes 0.233 of what was there: 0.650 becomes 0.499, above the line at 0.3.","hi-Latn":"Day 5 bache hue ka 0.233 hissa leta hai: 0.650 se 0.499, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,45,46],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.233","tone":"main"},{"label":"Share left","value":"0.499","tone":"good"}]},{"caption":{"en":"Day 6 takes 0.287 of what was there: 0.499 becomes 0.356, above the line at 0.3.","hi-Latn":"Day 6 bache hue ka 0.287 hissa leta hai: 0.499 se 0.356, 0.3 wali line ke upar."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,47,48],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.287","tone":"main"},{"label":"Share left","value":"0.356","tone":"good"}]},{"caption":{"en":"Day 7 takes 0.340 of what was there: 0.356 becomes 0.235, under the line at 0.3.","hi-Latn":"Day 7 bache hue ka 0.340 hissa leta hai: 0.356 se 0.235, 0.3 wali line ke neeche."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,49,50],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.340","tone":"main"},{"label":"Share left","value":"0.235","tone":"bad"}]},{"caption":{"en":"Day 8 takes 0.393 of what was there: 0.235 becomes 0.142, under the line at 0.3.","hi-Latn":"Day 8 bache hue ka 0.393 hissa leta hai: 0.235 se 0.142, 0.3 wali line ke neeche."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,51,52],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.393","tone":"main"},{"label":"Share left","value":"0.142","tone":"bad"}]},{"caption":{"en":"Day 9 takes 0.447 of what was there: 0.142 becomes 0.079, under the line at 0.3.","hi-Latn":"Day 9 bache hue ka 0.447 hissa leta hai: 0.142 se 0.079, 0.3 wali line ke neeche."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","second","main","mute"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,53,54],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.447","tone":"main"},{"label":"Share left","value":"0.079","tone":"bad"}]},{"caption":{"en":"Day 10 takes 0.500 of what was there: 0.079 becomes 0.039, under the line at 0.3.","hi-Latn":"Day 10 bache hue ka 0.500 hissa leta hai: 0.079 se 0.039, 0.3 wali line ke neeche."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10"],"values":[0.02,0.07333,0.1267,0.18,0.2333,0.2867,0.34,0.3933,0.4467,0.5],"range":[0,0.5],"tones":["second","second","second","second","second","second","second","second","second","main"],"title":{"en":"Ink added on each day (beta)","hi-Latn":"Har din judi syaahi (beta)"}},{"type":"plot","x":[0,10.5],"y":[0,1.1],"marks":[0,55,56],"xLabel":"day","yLabel":"share left"}],"readouts":[{"label":"beta","value":"0.500","tone":"main"},{"label":"Share left","value":"0.039","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does alpha-bar at step t mean, and how do you get it from the betas?",
+    "back": "It is the share of the clean picture's energy left after t steps: the running product of 1 - beta. Losses are multiplied, never added."
+  },
+  "related": [
+    "ml-skip-straight-to-day",
+    "ml-which-noise-levels-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har din paani mein thodi aur syaahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai: `T`, `first`, `last` aur `line`.",
+      "output_format": "Har case ke liye do lines: din ka number, phir `T` shares 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ T ≤ 20000`\n- `the sum of T over all cases ≤ 20000`\n- `0 ≤ first ≤ last ≤ 0.999`\n- `0 < line < 1`\n- `no share is closer than 0.000000001 to line`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hamesha hota hai.",
+        "no_answer": "Jab koi share line se kam na ho, to din 0 hai.",
+        "floating": "Shares 0.000001 ki chhoot ke saath dekhe jaate hain; line kisi share ke itni paas nahi hoti ki rounding se din badal jaaye."
+      },
+      "hints": [
+        "Pehle kaagaz par chhota case karo: teen din jo 0.1, 0.2 aur 0.3 le jaate hain. Har din ke baad kya bachta hai?",
+        "Beta ki `T` values banao, unhe bachne wale hisson mein badlo, aur day 1 se ek running product rakho.",
+        "NumPy mein do siron ke beech barabar steps ka ek function hai aur running product ka doosra. Din ke liye dekho kaunse shares line se neeche hain, aur \"koi nahi\" ko alag se sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har din ke liye day 1 se saare bache hisse dobara multiply karo, phir line se neeche ka pehla share dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har share pichhle din ke share ka ek aur bache hisse se product hai, isliye ek running product sab de deta hai; line se neeche ka pehla index hi din hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Betas 0.1, 0.2, 0.3, 0.4 hain, isliye 0.9, 0.8, 0.7, 0.6 bachta hai. Day 3 ke baad share 0.504 hai, abhi 0.5 se kam nahi; day 4 use 0.3024 par le aata hai."
+            },
+            {
+              "explanation": "Ek hi din ho to sirf `first` ginta hai: 0.7 bachta hai, jo 0.2 se kam nahi, isliye din 0 hai. Case 2 mein day 1 ke baad aadha bachta hai, jo 0.6 se kam hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Bars dikhate hain ki 10 dinon mein har din kitni syaahi judti hai. Saath mein ek curve tasveer ka bacha hua share dikhata hai, 0.3 par dashed line ke saath. Play dabao aur din ba din chalo, ya aakhri din ki syaahi badlo."
+        }
+      ],
+      "revision_card": {
+        "front": "Step t par alpha-bar ka matlab kya hai, aur wo betas se kaise milta hai?",
+        "back": "Wo t steps ke baad saaf tasveer ki bachi hui energy ka share hai: 1 - beta ka running product. Nuksaan multiply hote hain, jode nahi jaate."
+      }
+    }
+  }
+}
