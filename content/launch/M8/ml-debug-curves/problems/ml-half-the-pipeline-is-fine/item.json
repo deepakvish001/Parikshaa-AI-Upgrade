@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-half-the-pipeline-is-fine",
+  "version": 1,
+  "title": "Which stage broke the spelling data",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1920,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "data-pipeline"
+    ],
+    "patterns": [
+      "binary-search",
+      "limited-questions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of bisecting a history in which some versions cannot be tested.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and `f`, the stage where the outputs first differ; then `s` and the `s` stages that cannot be compared, in rising order. `f` may be one of them. Only `ask` reads these hidden numbers; your function gets `n` and `ask`.",
+  "output_format": "For every case one line: `good` and `bad`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ f ≤ n ≤ 1000000`, and the sum of `n` over all cases is at most `1000000`\n- `0 ≤ s ≤ n - 1`, and the sum of `s` over all cases is at most `2000`\n- the stages that cannot be compared are different and from `1` to `n - 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "the sum over all cases is at most 1000000"
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "stage",
+      "type": "int",
+      "min": 1,
+      "max": 999999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With n = 1 the answer is 0 1 without any question.",
+    "no_answer": "There is always an answer, since stage 0 is the same and stage n differs."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "Treats a stage that cannot be compared as if it were the same, so it throws away the earlier half that holds the fault."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skip-means-different.py"
+      },
+      "expect": "WA",
+      "why": "Treats a stage that cannot be compared as different, so it throws away the later half and may even name that stage."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-what-it-asked.py"
+      },
+      "expect": "WA",
+      "why": "Steps to the next stage after a skip but does not remember it, so a wide block of such stages is asked again after every answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-at-a-skip.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first stage that cannot be compared, though stages near it could still narrow the answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-after-another.py"
+      },
+      "expect": "WA",
+      "why": "Asks the stages one after another from the front, which is right but runs out of questions on a long pipeline."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n8 3\n1 4\n5 2\n2 2 3\n",
+          "expected": "2 3\n1 4\n",
+          "explanation": "In case 1 stage 4 cannot be compared; stage 2 is the same and stage 3 differs. In case 2 the fault came in at stage 2, but stages 2 and 3 cannot be compared, so 1 and 4 are the nearest that can. The program as found says 4 5 and 3 4."
+        },
+        {
+          "input": "2\n6 6\n0\n1 1\n0\n",
+          "expected": "5 6\n0 1\n",
+          "explanation": "Every stage can be compared here. In case 1 only the last stage differs. In case 2 there is one stage and nothing to ask."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n",
+          "note": "one stage"
+        },
+        {
+          "input": "2\n2 1\n1 1\n2 2\n1 1\n",
+          "note": "two stages, the first cannot be compared"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 1\n1 500000\n",
+          "note": "the longest pipeline, the fault at its first stage"
+        },
+        {
+          "input": "1\n1000000 1000000\n1 999999\n",
+          "note": "the longest pipeline, the fault at its last stage"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n7 1\n6 1 2 3 4 5 6\n7 4\n6 1 2 3 4 5 6\n7 7\n6 1 2 3 4 5 6\n",
+          "note": "nothing but the ends can be compared"
+        },
+        {
+          "input": "4\n9 1\n7 2 3 4 5 6 7 8\n9 5\n7 2 3 4 5 6 7 8\n9 8\n7 1 2 3 4 5 6 7\n9 9\n7 1 2 3 4 5 6 7\n",
+          "note": "the only stage that can be compared is the first or the last inside"
+        },
+        {
+          "input": "3\n12 5\n6 1 3 5 7 9 11\n12 6\n5 2 4 6 8 10\n12 12\n6 1 3 5 7 9 11\n",
+          "note": "every second stage is closed"
+        },
+        {
+          "input": "4\n16 1\n0\n16 16\n0\n17 17\n0\n17 9\n0\n",
+          "note": "all stages can be compared, powers of two and one more"
+        },
+        {
+          "input": "4\n20 7\n6 8 9 10 11 12 13\n20 8\n6 8 9 10 11 12 13\n20 14\n6 8 9 10 11 12 13\n20 15\n6 8 9 10 11 12 13\n",
+          "note": "a block in the middle, the fault just before it and just after it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          8,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          30,
+          12,
+          "around"
+        ],
+        [
+          14,
+          60,
+          25,
+          0,
+          "open"
+        ],
+        [
+          15,
+          60,
+          40,
+          20,
+          "ends"
+        ],
+        [
+          16,
+          60,
+          60,
+          30,
+          "around"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000000,
+          2000,
+          "full"
+        ],
+        [
+          22,
+          50,
+          20000,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          300,
+          100,
+          "block"
+        ],
+        [
+          32,
+          40,
+          25000,
+          50,
+          "block"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Play sample 1 by hand and write down each question, its answer, and what the program believes after it. Where does it start to believe something nobody told it?",
+    "What does the word `\"skip\"` tell you about the stages before it, and about those after it?",
+    "It says nothing about either side, so neither end may move. Remember that stage, ask another one between the ends that you have not asked yet, best the middle one of those, and stop when none is left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Read the hidden numbers directly and walk over every stage once: the last comparable one before the fault and the first comparable one from it on."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n + s) questions, O((log n + s) s) steps",
+      "space": "O(s)",
+      "summary": "Keep the two ends and the skipped stages between them; always ask the middle one of the stages not asked yet, so an answer halves them and a skip removes one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Fourteen stages in a row, unknown at first. Question after question a cell shows same, different or skip, until only the place of the fault is left. The last frame compares it with the stage the tool as found blames.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"fault","kind":"slider","label":{"en":"First stage that differs","hi-Latn":"Pehli alag stage"},"values":["4","6","8","10","13"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Stage 0 is the same, stage 14 is different. Everything between is unknown.","hi-Latn":"Stage 0 same hai, stage 14 different. Beech ka sab anjaan hai."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","?","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"0"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 1, stage 7: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 1, stage 7: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"main",null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"1"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 2, stage 8: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 2, stage 8: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","skip","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"third","main",null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"2"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 3, stage 6: different. The fault came in after 0 and not after 6.","hi-Latn":"Sawaal 3, stage 6: different. Galti 0 ke baad aayi aur 6 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","diff","skip","skip","?","?","?","?","?","diff"],["good","","","","","","bad","","","","","","","",""]],"tones":[["good",null,null,null,null,null,"main","third","third","mute","mute","mute","mute","mute","bad"],["good",null,null,null,null,null,"bad",null,null,null,null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"3"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"6","tone":"bad"}]},{"caption":{"en":"Question 4, stage 3: same. The fault came in after 3 and not after 6.","hi-Latn":"Sawaal 4, stage 3: same. Galti 3 ke baad aayi aur 6 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","same","?","?","diff","skip","skip","?","?","?","?","?","diff"],["","","","good","","","bad","","","","","","","",""]],"tones":[["good","mute","mute","main",null,null,"bad","third","third","mute","mute","mute","mute","mute","bad"],[null,null,null,"good",null,null,"bad",null,null,null,null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"4"},{"label":"Good","value":"3","tone":"good"},{"label":"Bad","value":"6","tone":"bad"}]},{"caption":{"en":"Question 5, stage 5: cannot be compared. The fault came in after 3 and not after 6.","hi-Latn":"Sawaal 5, stage 5: compare nahi ho sakti. Galti 3 ke baad aayi aur 6 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","same","?","skip","diff","skip","skip","?","?","?","?","?","diff"],["","","","good","","","bad","","","","","","","",""]],"tones":[["good","mute","mute","good",null,"main","bad","third","third","mute","mute","mute","mute","mute","bad"],[null,null,null,"good",null,null,"bad",null,null,null,null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"5"},{"label":"Good","value":"3","tone":"good"},{"label":"Bad","value":"6","tone":"bad"}]},{"caption":{"en":"Question 6, stage 4: different. The fault came in after 3 and not after 4.","hi-Latn":"Sawaal 6, stage 4: different. Galti 3 ke baad aayi aur 4 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","same","diff","skip","diff","skip","skip","?","?","?","?","?","diff"],["","","","good","bad","","","","","","","","","",""]],"tones":[["good","mute","mute","good","main","third","bad","third","third","mute","mute","mute","mute","mute","bad"],[null,null,null,"good","bad",null,null,null,null,null,null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"6"},{"label":"Good","value":"3","tone":"good"},{"label":"Bad","value":"4","tone":"bad"}]},{"caption":{"en":"Done: 3 and 4. The tool as found says 8 and 9, which is wrong.","hi-Latn":"Ho gaya: 3 aur 4. Mila hua tool 8 aur 9 kehta hai, jo galat hai."},"panels":[{"type":"cells","rows":[["same","?","?","same","diff","skip","diff","skip","skip","?","?","?","?","?","diff"],["","","","good","bad","","","","","","","","","",""],["","","","","","","","","good","bad","","","","",""]],"tones":[["good","mute","mute","good","bad","third","bad","third","third","mute","mute","mute","mute","mute","bad"],[null,null,null,"good","bad",null,null,null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"bad","bad",null,null,null,null,null]],"rowNames":["answer","ends","as found"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"6"},{"label":"Good","value":"3","tone":"good"},{"label":"Bad","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Stage 0 is the same, stage 14 is different. Everything between is unknown.","hi-Latn":"Stage 0 same hai, stage 14 different. Beech ka sab anjaan hai."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","?","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"0"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 1, stage 7: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 1, stage 7: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"main",null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"1"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 2, stage 8: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 2, stage 8: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","skip","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"third","main",null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"2"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 3, stage 6: different. The fault came in after 0 and not after 6.","hi-Latn":"Sawaal 3, stage 6: different. Galti 0 ke baad aayi aur 6 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","diff","skip","skip","?","?","?","?","?","diff"],["good","","","","","","bad","","","","","","","",""]],"tones":[["good",null,null,null,null,null,"main","third","third","mute","mute","mute","mute","mute","bad"],["good",null,null,null,null,null,"bad",null,null,null,null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"3"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"6","tone":"bad"}]},{"caption":{"en":"Question 4, stage 3: same. The fault came in after 3 and not after 6.","hi-Latn":"Sawaal 4, stage 3: same. Galti 3 ke baad aayi aur 6 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","same","?","?","diff","skip","skip","?","?","?","?","?","diff"],["","","","good","","","bad","","","","","","","",""]],"tones":[["good","mute","mute","main",null,null,"bad","third","third","mute","mute","mute","mute","mute","bad"],[null,null,null,"good",null,null,"bad",null,null,null,null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"4"},{"label":"Good","value":"3","tone":"good"},{"label":"Bad","value":"6","tone":"bad"}]},{"caption":{"en":"Question 5, stage 5: cannot be compared. The fault came in after 3 and not after 6.","hi-Latn":"Sawaal 5, stage 5: compare nahi ho sakti. Galti 3 ke baad aayi aur 6 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","same","?","skip","diff","skip","skip","?","?","?","?","?","diff"],["","","","good","","","bad","","","","","","","",""]],"tones":[["good","mute","mute","good",null,"main","bad","third","third","mute","mute","mute","mute","mute","bad"],[null,null,null,"good",null,null,"bad",null,null,null,null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"5"},{"label":"Good","value":"3","tone":"good"},{"label":"Bad","value":"6","tone":"bad"}]},{"caption":{"en":"Question 6, stage 4: same. The fault came in after 4 and not after 6.","hi-Latn":"Sawaal 6, stage 4: same. Galti 4 ke baad aayi aur 6 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","same","same","skip","diff","skip","skip","?","?","?","?","?","diff"],["","","","","good","","bad","","","","","","","",""]],"tones":[["good","mute","mute","good","main","third","bad","third","third","mute","mute","mute","mute","mute","bad"],[null,null,null,null,"good",null,"bad",null,null,null,null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"6"},{"label":"Good","value":"4","tone":"good"},{"label":"Bad","value":"6","tone":"bad"}]},{"caption":{"en":"Done: 4 and 6. The tool as found says 8 and 9, which is wrong.","hi-Latn":"Ho gaya: 4 aur 6. Mila hua tool 8 aur 9 kehta hai, jo galat hai."},"panels":[{"type":"cells","rows":[["same","?","?","same","same","skip","diff","skip","skip","?","?","?","?","?","diff"],["","","","","good","","bad","","","","","","","",""],["","","","","","","","","good","bad","","","","",""]],"tones":[["good","mute","mute","good","good","third","bad","third","third","mute","mute","mute","mute","mute","bad"],[null,null,null,null,"good",null,"bad",null,null,null,null,null,null,null,null],[null,null,null,null,null,null,null,null,"bad","bad",null,null,null,null,null]],"rowNames":["answer","ends","as found"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"6"},{"label":"Good","value":"4","tone":"good"},{"label":"Bad","value":"6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Stage 0 is the same, stage 14 is different. Everything between is unknown.","hi-Latn":"Stage 0 same hai, stage 14 different. Beech ka sab anjaan hai."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","?","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"0"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 1, stage 7: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 1, stage 7: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"main",null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"1"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 2, stage 8: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 2, stage 8: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","skip","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"third","main",null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"2"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 3, stage 6: same. The fault came in after 6 and not after 14.","hi-Latn":"Sawaal 3, stage 6: same. Galti 6 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","?","?","?","diff"],["","","","","","","good","","","","","","","","bad"]],"tones":[["good","mute","mute","mute","mute","mute","main","third","third",null,null,null,null,null,"bad"],[null,null,null,null,null,null,"good",null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"3"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 4, stage 11: cannot be compared. The fault came in after 6 and not after 14.","hi-Latn":"Sawaal 4, stage 11: compare nahi ho sakti. Galti 6 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","skip","?","?","diff"],["","","","","","","good","","","","","","","","bad"]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third",null,null,"main",null,null,"bad"],[null,null,null,null,null,null,"good",null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"4"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 5, stage 12: different. The fault came in after 6 and not after 12.","hi-Latn":"Sawaal 5, stage 12: different. Galti 6 ke baad aayi aur 12 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","skip","diff","?","diff"],["","","","","","","good","","","","","","bad","",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third",null,null,"third","main","mute","bad"],[null,null,null,null,null,null,"good",null,null,null,null,null,"bad",null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"5"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"12","tone":"bad"}]},{"caption":{"en":"Question 6, stage 10: different. The fault came in after 6 and not after 10.","hi-Latn":"Sawaal 6, stage 10: different. Galti 6 ke baad aayi aur 10 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","diff","skip","diff","?","diff"],["","","","","","","good","","","","bad","","","",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third",null,"main","third","bad","mute","bad"],[null,null,null,null,null,null,"good",null,null,null,"bad",null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"6"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"10","tone":"bad"}]},{"caption":{"en":"Question 7, stage 9: different. The fault came in after 6 and not after 9.","hi-Latn":"Sawaal 7, stage 9: different. Galti 6 ke baad aayi aur 9 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","diff","diff","skip","diff","?","diff"],["","","","","","","good","","","bad","","","","",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third","main","bad","third","bad","mute","bad"],[null,null,null,null,null,null,"good",null,null,"bad",null,null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"7"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"9","tone":"bad"}]},{"caption":{"en":"Done: 6 and 9. The tool as found says 8 and 9, which is wrong.","hi-Latn":"Ho gaya: 6 aur 9. Mila hua tool 8 aur 9 kehta hai, jo galat hai."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","diff","diff","skip","diff","?","diff"],["","","","","","","good","","","bad","","","","",""],["","","","","","","","","good","bad","","","","",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third","bad","bad","third","bad","mute","bad"],[null,null,null,null,null,null,"good",null,null,"bad",null,null,null,null,null],[null,null,null,null,null,null,null,null,"bad","bad",null,null,null,null,null]],"rowNames":["answer","ends","as found"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"7"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"9","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Stage 0 is the same, stage 14 is different. Everything between is unknown.","hi-Latn":"Stage 0 same hai, stage 14 different. Beech ka sab anjaan hai."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","?","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"0"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 1, stage 7: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 1, stage 7: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"main",null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"1"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 2, stage 8: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 2, stage 8: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","skip","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"third","main",null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"2"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 3, stage 6: same. The fault came in after 6 and not after 14.","hi-Latn":"Sawaal 3, stage 6: same. Galti 6 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","?","?","?","diff"],["","","","","","","good","","","","","","","","bad"]],"tones":[["good","mute","mute","mute","mute","mute","main","third","third",null,null,null,null,null,"bad"],[null,null,null,null,null,null,"good",null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"3"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 4, stage 11: cannot be compared. The fault came in after 6 and not after 14.","hi-Latn":"Sawaal 4, stage 11: compare nahi ho sakti. Galti 6 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","skip","?","?","diff"],["","","","","","","good","","","","","","","","bad"]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third",null,null,"main",null,null,"bad"],[null,null,null,null,null,null,"good",null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"4"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 5, stage 12: different. The fault came in after 6 and not after 12.","hi-Latn":"Sawaal 5, stage 12: different. Galti 6 ke baad aayi aur 12 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","skip","diff","?","diff"],["","","","","","","good","","","","","","bad","",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third",null,null,"third","main","mute","bad"],[null,null,null,null,null,null,"good",null,null,null,null,null,"bad",null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"5"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"12","tone":"bad"}]},{"caption":{"en":"Question 6, stage 10: different. The fault came in after 6 and not after 10.","hi-Latn":"Sawaal 6, stage 10: different. Galti 6 ke baad aayi aur 10 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","diff","skip","diff","?","diff"],["","","","","","","good","","","","bad","","","",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third",null,"main","third","bad","mute","bad"],[null,null,null,null,null,null,"good",null,null,null,"bad",null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"6"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"10","tone":"bad"}]},{"caption":{"en":"Question 7, stage 9: same. The fault came in after 9 and not after 10.","hi-Latn":"Sawaal 7, stage 9: same. Galti 9 ke baad aayi aur 10 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","same","diff","skip","diff","?","diff"],["","","","","","","","","","good","bad","","","",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third","main","bad","third","bad","mute","bad"],[null,null,null,null,null,null,null,null,null,"good","bad",null,null,null,null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"7"},{"label":"Good","value":"9","tone":"good"},{"label":"Bad","value":"10","tone":"bad"}]},{"caption":{"en":"Done: 9 and 10. The tool as found says 9 and 10, which is right this time.","hi-Latn":"Ho gaya: 9 aur 10. Mila hua tool 9 aur 10 kehta hai, jo is baar sahi hai."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","same","diff","skip","diff","?","diff"],["","","","","","","","","","good","bad","","","",""],["","","","","","","","","","good","bad","","","",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third","good","bad","third","bad","mute","bad"],[null,null,null,null,null,null,null,null,null,"good","bad",null,null,null,null],[null,null,null,null,null,null,null,null,null,"good","good",null,null,null,null]],"rowNames":["answer","ends","as found"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"7"},{"label":"Good","value":"9","tone":"good"},{"label":"Bad","value":"10","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Stage 0 is the same, stage 14 is different. Everything between is unknown.","hi-Latn":"Stage 0 same hai, stage 14 different. Beech ka sab anjaan hai."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","?","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"0"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 1, stage 7: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 1, stage 7: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","?","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"main",null,null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"1"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 2, stage 8: cannot be compared. The fault came in after 0 and not after 14.","hi-Latn":"Sawaal 2, stage 8: compare nahi ho sakti. Galti 0 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","?","skip","skip","?","?","?","?","?","diff"],["good","","","","","","","","","","","","","","bad"]],"tones":[["good",null,null,null,null,null,null,"third","main",null,null,null,null,null,"bad"],["good",null,null,null,null,null,null,null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"2"},{"label":"Good","value":"0","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 3, stage 6: same. The fault came in after 6 and not after 14.","hi-Latn":"Sawaal 3, stage 6: same. Galti 6 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","?","?","?","diff"],["","","","","","","good","","","","","","","","bad"]],"tones":[["good","mute","mute","mute","mute","mute","main","third","third",null,null,null,null,null,"bad"],[null,null,null,null,null,null,"good",null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"3"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 4, stage 11: cannot be compared. The fault came in after 6 and not after 14.","hi-Latn":"Sawaal 4, stage 11: compare nahi ho sakti. Galti 6 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","skip","?","?","diff"],["","","","","","","good","","","","","","","","bad"]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third",null,null,"main",null,null,"bad"],[null,null,null,null,null,null,"good",null,null,null,null,null,null,null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"4"},{"label":"Good","value":"6","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 5, stage 12: same. The fault came in after 12 and not after 14.","hi-Latn":"Sawaal 5, stage 12: same. Galti 12 ke baad aayi aur 14 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","skip","same","?","diff"],["","","","","","","","","","","","","good","","bad"]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third","mute","mute","third","main",null,"bad"],[null,null,null,null,null,null,null,null,null,null,null,null,"good",null,"bad"]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"5"},{"label":"Good","value":"12","tone":"good"},{"label":"Bad","value":"14","tone":"bad"}]},{"caption":{"en":"Question 6, stage 13: different. The fault came in after 12 and not after 13.","hi-Latn":"Sawaal 6, stage 13: different. Galti 12 ke baad aayi aur 13 ke baad nahi."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","skip","same","diff","diff"],["","","","","","","","","","","","","good","bad",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third","mute","mute","third","good","main","bad"],[null,null,null,null,null,null,null,null,null,null,null,null,"good","bad",null]],"rowNames":["answer","ends"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"6"},{"label":"Good","value":"12","tone":"good"},{"label":"Bad","value":"13","tone":"bad"}]},{"caption":{"en":"Done: 12 and 13. The tool as found says 12 and 13, which is right this time.","hi-Latn":"Ho gaya: 12 aur 13. Mila hua tool 12 aur 13 kehta hai, jo is baar sahi hai."},"panels":[{"type":"cells","rows":[["same","?","?","?","?","?","same","skip","skip","?","?","skip","same","diff","diff"],["","","","","","","","","","","","","good","bad",""],["","","","","","","","","","","","","good","bad",""]],"tones":[["good","mute","mute","mute","mute","mute","good","third","third","mute","mute","third","good","bad","bad"],[null,null,null,null,null,null,null,null,null,null,null,null,"good","bad",null],[null,null,null,null,null,null,null,null,null,null,null,null,"good","good",null]],"rowNames":["answer","ends","as found"],"colNames":["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14"]}],"readouts":[{"label":"Questions","value":"6"},{"label":"Good","value":"12","tone":"good"},{"label":"Bad","value":"13","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "You bisect a pipeline and the middle stage cannot be tested. What now?",
+    "back": "That answer tells nothing about either half, so move neither end. Remember the stage, ask the middle one of those not asked yet, and report a range when only untestable stages are left."
+  },
+  "related": [
+    "ml-which-run-was-which",
+    "ml-same-spot-every-epoch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Spelling data kis stage ne bigaada",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur `f`, wo stage jahan outputs pehli baar alag hote hain; phir `s` aur wo `s` stages jo compare nahi ho sakti, badhte kram mein. `f` bhi unmein se ek ho sakti hai. In chhupe numbers ko sirf `ask` padhta hai; tumhare function ko `n` aur `ask` milte hain.",
+      "output_format": "Har case ke liye ek line: `good` aur `bad`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ f ≤ n ≤ 1000000`, aur sab cases mein `n` ka sum zyada se zyada `1000000`\n- `0 ≤ s ≤ n - 1`, aur sab cases mein `s` ka sum zyada se zyada `2000`\n- jo stages compare nahi ho sakti wo sab alag hain, `1` se `n - 1` tak",
+      "statement_rules": {
+        "output_when_empty": "n = 1 par jawab bina kisi sawaal ke 0 1 hai.",
+        "no_answer": "Jawab hamesha hota hai, kyunki stage 0 same hai aur stage n alag."
+      },
+      "hints": [
+        "Sample 1 haath se khelo aur har sawaal, uska jawab, aur uske baad program kya maanta hai, likho. Kahan wo aisi baat maan leta hai jo kisi ne batayi hi nahi?",
+        "`\"skip\"` shabd us stage se pehle ki stages ke baare mein kya batata hai, aur baad ki stages ke baare mein kya?",
+        "Wo dono taraf ke baare mein kuch nahi batata, isliye koi sira nahi khisak sakta. Us stage ko yaad rakho, siron ke beech ki koi aur stage poochho jo ab tak nahi poochhi, sabse achha unmein beech wali, aur jab koi na bache to ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chhupe numbers seedhe padho aur har stage par ek baar chalo: galti se pehle ki aakhri compare hone wali stage aur wahan se aage ki pehli."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono sire aur unke beech ki skip hui stages yaad rakho; hamesha ab tak na poochhi stages mein se beech wali poochho, taaki jawab unhe aadha kare aur skip ek hataye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein stage 4 compare nahi ho sakti; stage 2 same hai aur stage 3 alag. Case 2 mein galti stage 2 par aayi, par stages 2 aur 3 compare nahi ho sakti, isliye 1 aur 4 sabse paas wali hain. Mila hua program 4 5 aur 3 4 kehta hai."
+            },
+            {
+              "explanation": "Yahan har stage compare ho sakti hai. Case 1 mein sirf aakhri stage alag hai. Case 2 mein ek hi stage hai aur poochhne ko kuch nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek line mein chaudah stages, shuru mein anjaan. Sawaal ke baad sawaal ek cell same, different ya skip dikhata hai, jab tak sirf galti ki jagah bachti hai. Aakhri frame ise us stage se milata hai jise mila hua tool doshi batata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Pipeline ko bisect karte hue beech ki stage test hi nahi ho sakti. Ab kya?",
+        "back": "Ye jawab kisi bhi aadhe ke baare mein kuch nahi batata, isliye koi sira mat khiskao. Stage yaad rakho, bina poochhi stages mein se beech wali poochho, aur jab sirf test na hone wali bachein to range batao."
+      }
+    }
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-gradient-that-came-back-wide",
+  "version": 1,
+  "title": "The gradient that came back wide",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "backpropagation"
+    ],
+    "patterns": [
+      "broadcasting",
+      "reverse-mode"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the backward step of a broadcast operation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: shapes",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has 7 lines. For `a`, `b` and `c` in turn: a line with the number of axes `k` and then the `k` sizes, and a line with its entries row by row. The last line holds the entries of `G`, row by row, in the shape of `y`.",
+  "output_format": "For every case three lines, for `a`, `b` and `c`: the number of axes of the gradient, its sizes, and then its entries row by row with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k ≤ 4`\n- `1 ≤ every size ≤ 30000`\n- `the three shapes fit together by the rule above`\n- `the entries of y, added over all cases, ≤ 30000`\n- `-10 ≤ every entry of a, b, c and G ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "entry",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No array is empty; the shape () holds one number.",
+    "floating": "Every entry is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-the-copies.py"
+      },
+      "expect": "WA",
+      "why": "Takes the mean along the stretched axes, but every use of an entry moves the loss, so the slopes add up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-copy-only.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the slope of the first use of each entry and forgets all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-missing-axes.py"
+      },
+      "expect": "WA",
+      "why": "Adds up along the axes the small shape does not have and leaves its axes of size 1 stretched."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-axes-of-size-one.py"
+      },
+      "expect": "WA",
+      "why": "Adds up along the axes of size 1 and then lets a reshape deal with the missing ones by keeping the first piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the wide array into pieces of the small shape and adds the pieces, which is right only when the stretched axes all lie on the left."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n1 2\n1 3\n1 2 3\n0\n5\n1 0 2 0 3 1\n",
+          "expected": "2 2 1 7.00000000 9.00000000\n1 3 1.00000000 6.00000000 4.00000000\n0 7.00000000\n",
+          "explanation": "The first entry of `a` is used in the whole first row, so its slope is 1·1 + 0·2 + 2·3 = 7; the second gets 0 + 6 + 3 = 9. The broken program prints 13 and 3: the same total, 16. For `b` and `c` it is right."
+        },
+        {
+          "input": "1\n1 1\n2\n2 1 2\n3 4\n2 2 1\n0 0\n1 2 5 6\n",
+          "expected": "1 1 50.00000000\n2 1 2 12.00000000 16.00000000\n2 2 1 3.00000000 11.00000000\n",
+          "explanation": "`y` has shape (2, 2). The one entry of `a` meets all four cells: 1·3 + 2·4 + 5·3 + 6·4 = 50. `b` gets 2·(1 + 5) = 12 and 2·(2 + 6) = 16, `c` the row totals 3 and 11, where the broken program prints 6 and 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n3\n0\n4\n0\n5\n2\n",
+          "note": "three single numbers"
+        },
+        {
+          "input": "1\n2 2 1\n1 1\n2 2 2\n1 2 3 4\n2 1 1\n0\n1 2 4 8\n",
+          "note": "one column beside a table of two rows"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1 2 1\n10 -10 10 10\n4 1 2 1 2\n10 10 -10 10\n4 2 1 1 1\n1 2\n10 9 8 7 6 5 4 3 2 1 -1 -2 -3 -4 -5 -10\n",
+          "note": "four axes, the largest values, sizes 1 in the middle"
+        },
+        {
+          "input": "1\n3 1 1 1\n2\n1 1\n3\n0\n4\n5\n",
+          "note": "y has size 1 although it has axes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1\n1 2 3\n1 2\n4 5\n0\n6\n1 2 3 4 5 6\n",
+          "note": "the shape of y belongs to none of the three"
+        },
+        {
+          "input": "1\n2 3 1\n1 2 3\n2 1 3\n1 2 3\n2 3 1\n0 0 0\n1 2 3 4 5 6 7 8 9\n",
+          "note": "a square table: rows and columns have one size"
+        },
+        {
+          "input": "1\n3 2 1 2\n1 2 3 4\n2 3 2\n1 0 2 1 0 3\n3 2 1 1\n1 1\n1 2 3 4 5 6 7 8 9 10 -1 -2\n",
+          "note": "a stretched axis between two that are not"
+        },
+        {
+          "input": "2\n1 2\n1 2\n2 3 2\n1 2 3 4 5 6\n1 2\n0 0\n1 2 3 4 5 6\n2 3 1\n1 2 1\n2 3 2\n1 2 3 4 5 6\n1 2\n0 0\n1 2 3 4 5 6\n",
+          "note": "only axes on the left are missing, then the same with one on the right"
+        },
+        {
+          "input": "1\n2 2 3\n0 0 0 0 0 0\n2 2 1\n7 8\n1 1\n9\n1 2 3 4 5 7\n",
+          "note": "nothing is stretched for a, everything for c, and a slope of 0 for b"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "ones"
+        ],
+        [
+          13,
+          30,
+          3,
+          "cube"
+        ],
+        [
+          14,
+          30,
+          3,
+          "left"
+        ],
+        [
+          15,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          2,
+          "ones"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          "rows"
+        ],
+        [
+          22,
+          1,
+          30000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          4,
+          "cube"
+        ],
+        [
+          32,
+          60,
+          4,
+          "left"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a 2 by 3 table of six different numbers. Which of them belong to the first entry of an array of shape `(2, 1)`, and which to the first entry of one of shape `(3)`?",
+    "The total is right, so nothing is lost: the numbers only land at the wrong entry. Follow the order in which the six numbers lie in memory when they are cut into pieces of the new shape.",
+    "Two kinds of axes were stretched: those the small shape does not have, on the left, and those where it has size 1. Add up along exactly these axes; the others stay as they are."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size of y)",
+      "space": "O(size of y)",
+      "summary": "Visit every entry of y, find by the rule which entry of a, b and c it used, and add its share to that entry's slope."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size of y)",
+      "space": "O(size of y)",
+      "summary": "Add up along every axis the small shape lacks and every axis where it has size 1, keeping the axes, and then drop the missing ones with a reshape."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of slopes G with 3 rows and 4 columns beside bars for the entries of a small offset. Choose the offset's shape and step through its entries: the cells that used the entry light up, and found and meant bars are compared.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"shape","kind":"choice","label":{"en":"Shape of the offset","hi-Latn":"Offset ki shape"},"values":["(4)","(1, 4)","(3, 1)","(1, 1)","(3, 4)"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Entry 1 is used in 3 cells. Nudge it by 0.1 and the loss moves by 0.3; the found slope promises 0.3.","hi-Latn":"Entry 1 3 cells mein use hoti hai. Ise 0.1 hilao to loss 0.3 hilta hai; mili hui slope 0.3 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[["main",null,null,null],["main",null,null,null],["main",null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 1","hi-Latn":"G: entry 1 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3","found 4","meant 4"],"values":[3,3,3,3,4,4,2,2],"range":[0,12],"tones":["good","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"3","tone":"good"},{"label":"Meant","value":"3","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 2 is used in 3 cells. Nudge it by 0.1 and the loss moves by 0.3; the found slope promises 0.3.","hi-Latn":"Entry 2 3 cells mein use hoti hai. Ise 0.1 hilao to loss 0.3 hilta hai; mili hui slope 0.3 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,"main",null,null],[null,"main",null,null],[null,"main",null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 2","hi-Latn":"G: entry 2 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3","found 4","meant 4"],"values":[3,3,3,3,4,4,2,2],"range":[0,12],"tones":["mute","mute","good","good","mute","mute","mute","mute"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"3","tone":"good"},{"label":"Meant","value":"3","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 3 is used in 3 cells. Nudge it by 0.1 and the loss moves by 0.4; the found slope promises 0.4.","hi-Latn":"Entry 3 3 cells mein use hoti hai. Ise 0.1 hilao to loss 0.4 hilta hai; mili hui slope 0.4 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,"main",null],[null,null,"main",null],[null,null,"main",null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 3","hi-Latn":"G: entry 3 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3","found 4","meant 4"],"values":[3,3,3,3,4,4,2,2],"range":[0,12],"tones":["mute","mute","mute","mute","good","good","mute","mute"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"4","tone":"good"},{"label":"Meant","value":"4","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 4 is used in 3 cells. Nudge it by 0.1 and the loss moves by 0.2; the found slope promises 0.2.","hi-Latn":"Entry 4 3 cells mein use hoti hai. Ise 0.1 hilao to loss 0.2 hilta hai; mili hui slope 0.2 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 4","hi-Latn":"G: entry 4 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3","found 4","meant 4"],"values":[3,3,3,3,4,4,2,2],"range":[0,12],"tones":["mute","mute","mute","mute","mute","mute","good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"2","tone":"good"},{"label":"Meant","value":"2","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]}]},{"frames":[{"caption":{"en":"Entry 1 is used in 3 cells. Nudge it by 0.1 and the loss moves by 0.3; the found slope promises 0.3.","hi-Latn":"Entry 1 3 cells mein use hoti hai. Ise 0.1 hilao to loss 0.3 hilta hai; mili hui slope 0.3 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[["main",null,null,null],["main",null,null,null],["main",null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 1","hi-Latn":"G: entry 1 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3","found 4","meant 4"],"values":[3,3,3,3,4,4,2,2],"range":[0,12],"tones":["good","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"3","tone":"good"},{"label":"Meant","value":"3","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 2 is used in 3 cells. Nudge it by 0.1 and the loss moves by 0.3; the found slope promises 0.3.","hi-Latn":"Entry 2 3 cells mein use hoti hai. Ise 0.1 hilao to loss 0.3 hilta hai; mili hui slope 0.3 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,"main",null,null],[null,"main",null,null],[null,"main",null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 2","hi-Latn":"G: entry 2 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3","found 4","meant 4"],"values":[3,3,3,3,4,4,2,2],"range":[0,12],"tones":["mute","mute","good","good","mute","mute","mute","mute"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"3","tone":"good"},{"label":"Meant","value":"3","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 3 is used in 3 cells. Nudge it by 0.1 and the loss moves by 0.4; the found slope promises 0.4.","hi-Latn":"Entry 3 3 cells mein use hoti hai. Ise 0.1 hilao to loss 0.4 hilta hai; mili hui slope 0.4 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,"main",null],[null,null,"main",null],[null,null,"main",null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 3","hi-Latn":"G: entry 3 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3","found 4","meant 4"],"values":[3,3,3,3,4,4,2,2],"range":[0,12],"tones":["mute","mute","mute","mute","good","good","mute","mute"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"4","tone":"good"},{"label":"Meant","value":"4","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 4 is used in 3 cells. Nudge it by 0.1 and the loss moves by 0.2; the found slope promises 0.2.","hi-Latn":"Entry 4 3 cells mein use hoti hai. Ise 0.1 hilao to loss 0.2 hilta hai; mili hui slope 0.2 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,"main"],[null,null,null,"main"],[null,null,null,"main"]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 4","hi-Latn":"G: entry 4 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3","found 4","meant 4"],"values":[3,3,3,3,4,4,2,2],"range":[0,12],"tones":["mute","mute","mute","mute","mute","mute","good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"2","tone":"good"},{"label":"Meant","value":"2","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]}]},{"frames":[{"caption":{"en":"Entry 1 is used in 4 cells. Nudge it by 0.1 and the loss moves by 0.4; the found slope promises 0.5.","hi-Latn":"Entry 1 4 cells mein use hoti hai. Ise 0.1 hilao to loss 0.4 hilta hai; mili hui slope 0.5 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[["main","main","main","main"],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 1","hi-Latn":"G: entry 1 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3"],"values":[5,4,3,4,4,4],"range":[0,12],"tones":["bad","good","mute","mute","mute","mute"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"5","tone":"bad"},{"label":"Meant","value":"4","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 2 is used in 4 cells. Nudge it by 0.1 and the loss moves by 0.4; the found slope promises 0.3.","hi-Latn":"Entry 2 4 cells mein use hoti hai. Ise 0.1 hilao to loss 0.4 hilta hai; mili hui slope 0.3 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],["main","main","main","main"],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 2","hi-Latn":"G: entry 2 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3"],"values":[5,4,3,4,4,4],"range":[0,12],"tones":["mute","mute","bad","good","mute","mute"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"3","tone":"bad"},{"label":"Meant","value":"4","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 3 is used in 4 cells. Nudge it by 0.1 and the loss moves by 0.4; the found slope promises 0.4.","hi-Latn":"Entry 3 4 cells mein use hoti hai. Ise 0.1 hilao to loss 0.4 hilta hai; mili hui slope 0.4 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],[null,null,null,null],["main","main","main","main"]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 3","hi-Latn":"G: entry 3 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1","found 2","meant 2","found 3","meant 3"],"values":[5,4,3,4,4,4],"range":[0,12],"tones":["mute","mute","mute","mute","good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"4","tone":"good"},{"label":"Meant","value":"4","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]}]},{"frames":[{"caption":{"en":"Entry 1 is used in 12 cells. Nudge it by 0.1 and the loss moves by 1.2; the found slope promises 1.2.","hi-Latn":"Entry 1 12 cells mein use hoti hai. Ise 0.1 hilao to loss 1.2 hilta hai; mili hui slope 1.2 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[["main","main","main","main"],["main","main","main","main"],["main","main","main","main"]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 1","hi-Latn":"G: entry 1 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1"],"values":[12,12],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"12","tone":"good"},{"label":"Meant","value":"12","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]}]},{"frames":[{"caption":{"en":"Entry 1 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.1; the found slope promises 0.1.","hi-Latn":"Entry 1 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.1 hilta hai; mili hui slope 0.1 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 1","hi-Latn":"G: entry 1 use karne wale cells"}},{"type":"bars","names":["found 1","meant 1"],"values":[1,1],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"1","tone":"good"},{"label":"Meant","value":"1","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 2 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.2; the found slope promises 0.2.","hi-Latn":"Entry 2 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.2 hilta hai; mili hui slope 0.2 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,"main",null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 2","hi-Latn":"G: entry 2 use karne wale cells"}},{"type":"bars","names":["found 2","meant 2"],"values":[2,2],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"2","tone":"good"},{"label":"Meant","value":"2","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 3 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.0; the found slope promises 0.0.","hi-Latn":"Entry 3 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.0 hilta hai; mili hui slope 0.0 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 3","hi-Latn":"G: entry 3 use karne wale cells"}},{"type":"bars","names":["found 3","meant 3"],"values":[0,0],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"0","tone":"good"},{"label":"Meant","value":"0","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 4 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.1; the found slope promises 0.1.","hi-Latn":"Entry 4 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.1 hilta hai; mili hui slope 0.1 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,"main"],[null,null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 4","hi-Latn":"G: entry 4 use karne wale cells"}},{"type":"bars","names":["found 4","meant 4"],"values":[1,1],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"1","tone":"good"},{"label":"Meant","value":"1","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 5 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.0; the found slope promises 0.0.","hi-Latn":"Entry 5 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.0 hilta hai; mili hui slope 0.0 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 5","hi-Latn":"G: entry 5 use karne wale cells"}},{"type":"bars","names":["found 5","meant 5"],"values":[0,0],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"0","tone":"good"},{"label":"Meant","value":"0","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 6 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.1; the found slope promises 0.1.","hi-Latn":"Entry 6 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.1 hilta hai; mili hui slope 0.1 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],[null,"main",null,null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 6","hi-Latn":"G: entry 6 use karne wale cells"}},{"type":"bars","names":["found 6","meant 6"],"values":[1,1],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"1","tone":"good"},{"label":"Meant","value":"1","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 7 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.3; the found slope promises 0.3.","hi-Latn":"Entry 7 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.3 hilta hai; mili hui slope 0.3 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 7","hi-Latn":"G: entry 7 use karne wale cells"}},{"type":"bars","names":["found 7","meant 7"],"values":[3,3],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"3","tone":"good"},{"label":"Meant","value":"3","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 8 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.0; the found slope promises 0.0.","hi-Latn":"Entry 8 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.0 hilta hai; mili hui slope 0.0 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],[null,null,null,"main"],[null,null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 8","hi-Latn":"G: entry 8 use karne wale cells"}},{"type":"bars","names":["found 8","meant 8"],"values":[0,0],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"0","tone":"good"},{"label":"Meant","value":"0","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 9 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.2; the found slope promises 0.2.","hi-Latn":"Entry 9 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.2 hilta hai; mili hui slope 0.2 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],[null,null,null,null],["main",null,null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 9","hi-Latn":"G: entry 9 use karne wale cells"}},{"type":"bars","names":["found 9","meant 9"],"values":[2,2],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"2","tone":"good"},{"label":"Meant","value":"2","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 10 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.0; the found slope promises 0.0.","hi-Latn":"Entry 10 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.0 hilta hai; mili hui slope 0.0 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 10","hi-Latn":"G: entry 10 use karne wale cells"}},{"type":"bars","names":["found 10","meant 10"],"values":[0,0],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"0","tone":"good"},{"label":"Meant","value":"0","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 11 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.1; the found slope promises 0.1.","hi-Latn":"Entry 11 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.1 hilta hai; mili hui slope 0.1 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,"main",null]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 11","hi-Latn":"G: entry 11 use karne wale cells"}},{"type":"bars","names":["found 11","meant 11"],"values":[1,1],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"1","tone":"good"},{"label":"Meant","value":"1","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]},{"caption":{"en":"Entry 12 is used in 1 cells. Nudge it by 0.1 and the loss moves by 0.1; the found slope promises 0.1.","hi-Latn":"Entry 12 1 cells mein use hoti hai. Ise 0.1 hilao to loss 0.1 hilta hai; mili hui slope 0.1 kehti hai."},"panels":[{"type":"cells","rows":[["1","2","0","1"],["0","1","3","0"],["2","0","1","1"]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,"main"]],"rowNames":["row 1","row 2","row 3"],"colNames":["1","2","3","4"],"title":{"en":"G: cells that use entry 12","hi-Latn":"G: entry 12 use karne wale cells"}},{"type":"bars","names":["found 12","meant 12"],"values":[1,1],"range":[0,12],"tones":["good","good"],"title":{"en":"Slope of each entry","hi-Latn":"Har entry ki slope"}}],"readouts":[{"label":"Found","value":"1","tone":"good"},{"label":"Meant","value":"1","tone":"good"},{"label":"Total found","value":"12"},{"label":"Total meant","value":"12"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A small array was broadcast in the forward step. How does its gradient get back to its shape?",
+    "back": "Add up along the axes it did not have and along those where it had size 1. Each use of an entry adds its slope. A reshape alone moves slopes to wrong entries."
+  },
+  "related": [
+    "ml-square-batch-hides-it",
+    "ml-two-slips-one-attention",
+    "ml-loss-of-a-perfect-model"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gradient jo chauda hokar lauta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein 7 lines hain. `a`, `b` aur `c` ke liye baari-baari: ek line mein axes ki ginti `k` aur phir `k` sizes, aur ek line mein uski entries row ke hisaab se. Aakhri line mein `G` ki entries hain, row ke hisaab se, `y` ki shape mein.",
+      "output_format": "Har case ke liye teen lines, `a`, `b` aur `c` ke liye: gradient ki axes ki ginti, uske sizes, aur phir uski entries row ke hisaab se 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k ≤ 4`\n- `1 ≤ every size ≤ 30000`\n- `the three shapes fit together by the rule above`\n- `the entries of y, added over all cases, ≤ 30000`\n- `-10 ≤ every entry of a, b, c and G ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Koi array khaali nahi hota; shape () mein ek number hota hai.",
+        "floating": "Har entry 0.000001 ki chhoot ke saath dekhi jaati hai."
+      },
+      "hints": [
+        "Chhe alag numbers ki 2 by 3 table likho. Unmein se kaunse `(2, 1)` shape wale array ki pehli entry ke hain, aur kaunse `(3)` shape wale ki pehli entry ke?",
+        "Total sahi hai, isliye kuch khoya nahi: numbers bas galat entry par girte hain. Dekho ki chhe numbers memory mein kis order mein pade hain jab unhe nayi shape ke tukdon mein kaata jaata hai.",
+        "Do tarah ki axes phaili thi: jo chhoti shape mein hain hi nahi, baayein taraf, aur jahan uska size 1 hai. Theek inhi axes par jodo; baaki waisi hi rehti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "y ki har entry par jao, rule se dekho usne a, b aur c ki kaunsi entry use ki, aur uska hissa usi entry ki slope mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har us axis par jodo jo chhoti shape mein nahi hai aur har us axis par jahan uska size 1 hai, axes rakhte hue, aur phir kami wali axes ko reshape se hata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a` ki pehli entry poori pehli row mein use hoti hai, isliye uski slope 1·1 + 0·2 + 2·3 = 7 hai; doosri ko 0 + 6 + 3 = 9 milta hai. Toota program 13 aur 3 print karta hai: total wahi, 16. `b` aur `c` ke liye wo sahi hai."
+            },
+            {
+              "explanation": "`y` ki shape (2, 2) hai. `a` ki ek hi entry chaaron cells se milti hai: 1·3 + 2·4 + 5·3 + 6·4 = 50. `b` ko 2·(1 + 5) = 12 aur 2·(2 + 6) = 16 milta hai, `c` ko row totals 3 aur 11, jahan toota program 6 aur 8 print karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Slopes G ki 3 rows aur 4 columns wali table, saath mein ek chhote offset ki entries ke bars. Offset ki shape chuno aur entries par chalo: jin cells ne wo entry use ki wo roshan hote hain, aur found aur meant bars compare hote hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Forward step mein ek chhota array broadcast hua. Uska gradient apni shape mein wapas kaise aata hai?",
+        "back": "Un axes par jodo jo usme thi hi nahi aur un par jahan uska size 1 tha. Entry ka har use apni slope jodta hai. Sirf reshape slopes ko galat entries par le jaata hai."
+      }
+    }
+  }
+}

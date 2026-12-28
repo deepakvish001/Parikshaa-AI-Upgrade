@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-stop-before-the-turn",
+  "version": 1,
+  "title": "The bus model that studied too long",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "early-stopping",
+      "overfitting"
+    ],
+    "patterns": [
+      "early-stopping",
+      "running-best"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of early stopping with patience and a smallest useful gain.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` (epochs), `patience` and `gain`; then the `n` training losses; then the `n` validation losses.",
+  "output_format": "For every case one line: the kept epoch, the stop epoch and the gap with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, 1 ≤ patience ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `0 ≤ loss ≤ 1000, 0 ≤ gain ≤ 10`\n- `every loss and gain is a multiple of 1/64, so no comparison suffers from rounding`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "patience",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "gain",
+      "type": "float",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "train",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "val",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one epoch; with one epoch the answer keeps and stops at epoch 1.",
+    "ties": "An epoch that is lower by exactly gain, or equal when gain is 0, is not better.",
+    "floating": "The gap is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: each epoch is compared with the one just before it, so any small dip after a climb counts as progress."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bar-creeps-down.py"
+      },
+      "expect": "WA",
+      "why": "Compares with the lowest loss seen so far, also from epochs that were not better, so many small gains never add up to a real one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-never-starts-again.py"
+      },
+      "expect": "WA",
+      "why": "Counts all epochs that were not better since the start of the run and not those in a row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-of-the-last-weights.py"
+      },
+      "expect": "WA",
+      "why": "Measures the gap where the run stopped, on the weights that should have been thrown away."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n8 2 0\n4 3 2 1.5 1 0.75 0.5 0.25\n4 3 2.5 3.5 3 3.25 3 3.5\n",
+          "expected": "3 5 0.50000000\n",
+          "explanation": "Epoch 3 has the loss 2.5. Epochs 4 and 5 (3.5 and 3) do not go below it, so the run stops at 5, and the gap at epoch 3 is 2.5 - 2 = 0.5. The program as found keeps epoch 7 and stops at 8."
+        },
+        {
+          "input": "2\n6 3 0.5\n2 2 2 2 1 1\n3 2.75 2.5 2.25 2 1.75\n1 4 0\n1\n1.5\n",
+          "expected": "4 6 0.25000000\n1 1 0.50000000\n",
+          "explanation": "In case 1 the loss must go below 3 - 0.5 = 2.5, and epoch 4 does; after it 1.75 is not below 1.75, and the log ends at 6. The program as found stops at 4 and keeps epoch 1. Case 2 has a single epoch."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n2\n3\n",
+          "note": "one epoch"
+        },
+        {
+          "input": "1\n2 1 0\n2 1\n3 4\n",
+          "note": "two epochs, the second is worse"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 40000 0\n5 4 3 2 1\n5 6 5.5 6 5.75\n",
+          "note": "patience longer than the log"
+        },
+        {
+          "input": "1\n4 2 10\n1000 1000 1000 1000\n1000 990 989.984375 0\n",
+          "note": "largest losses and gain, lower by exactly the gain"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 0\n6 5 4 3 2 1\n6 5 5 4 3 2\n",
+          "note": "patience 1: the first epoch that is not better ends the run"
+        },
+        {
+          "input": "1\n6 3 0\n1 1 1 1 1 1\n2 2 2 2 2 2\n",
+          "note": "equal losses all the way"
+        },
+        {
+          "input": "1\n7 3 0\n3 3 3 3 3 3 3\n5 6 6 4 6 6 6\n",
+          "note": "the better epoch comes on the last chance"
+        },
+        {
+          "input": "1\n9 3 0\n5 4 3 2 2 2 1 1 1\n5 3 4 3.5 4.5 4 5 4.5 6\n",
+          "note": "small dips that never beat the best"
+        },
+        {
+          "input": "1\n4 2 0.25\n5 4 3 2\n4 3 2.875 2.75\n",
+          "note": "training loss above the validation loss: the gap is below zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          20,
+          "wobble"
+        ],
+        [
+          12,
+          40,
+          12,
+          "few"
+        ],
+        [
+          13,
+          40,
+          20,
+          "slow"
+        ],
+        [
+          14,
+          40,
+          25,
+          "smooth"
+        ],
+        [
+          15,
+          40,
+          40,
+          "wobble"
+        ],
+        [
+          16,
+          60,
+          6,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40000,
+          "slow_full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          600,
+          "wobble"
+        ],
+        [
+          32,
+          60,
+          600,
+          "slow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the validation losses 5, 2, 4, 3 with `gain` 0 and write down which epochs the rules call better. Then ask the program the same.",
+    "For every epoch, write next to it the number it is compared with. When is that number allowed to change?",
+    "The value to beat belongs to the kept epoch. It moves only together with the kept epoch."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "From the kept epoch look ahead at the next patience epochs; jump to the first better one, or stop at the end of that window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "One pass that remembers the loss of the kept epoch and counts how many epochs in a row have failed to beat it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Training and validation loss of a run, epoch by epoch. A square marks the kept epoch and a dashed line the loss that has to be beaten. Choices set the patience and switch between the program as found and the rules.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"patience","kind":"choice","label":{"en":"Patience","hi-Latn":"Patience"},"values":["1","2","3"],"start":1},{"id":"who","kind":"choice","label":{"en":"Program","hi-Latn":"Program"},"values":["as found","as meant"],"start":0}],"marks":[{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9],[6,3.7],[7,4.3],[8,4],[9,4.7],[10,4.4],[11,5.1],[12,4.9]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,5]],"tone":"second"},{"type":"dots","points":[[1,5.4]],"tone":"main"},{"type":"dots","points":[[1,5.4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[2,4.1]],"tone":"second"},{"type":"dots","points":[[2,4.6]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6]],"tone":"main"},{"type":"segments","pairs":[[0.5,5.4,2,5.4]],"tone":"third","dashed":true},{"type":"dots","points":[[2,4.6]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[3,3.4]],"tone":"second"},{"type":"dots","points":[[3,4]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4]],"tone":"main"},{"type":"segments","pairs":[[0.5,4.6,3,4.6]],"tone":"third","dashed":true},{"type":"dots","points":[[3,4]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[4,2.8]],"tone":"second"},{"type":"dots","points":[[4,3.5]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5]],"tone":"main"},{"type":"segments","pairs":[[0.5,4,4,4]],"tone":"third","dashed":true},{"type":"dots","points":[[4,3.5]],"tone":"good","shape":"square","big":true},{"type":"dots","points":[[5,2.3]],"tone":"second"},{"type":"dots","points":[[5,3.9]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8],[5,2.3]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9]],"tone":"main"},{"type":"segments","pairs":[[0.5,3.5,5,3.5]],"tone":"third","dashed":true},{"type":"dots","points":[[6,1.9]],"tone":"second"},{"type":"dots","points":[[6,3.7]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8],[5,2.3],[6,1.9]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9],[6,3.7]],"tone":"main"},{"type":"segments","pairs":[[0.5,3.9,6,3.9]],"tone":"third","dashed":true},{"type":"dots","points":[[6,3.7]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[7,1.6]],"tone":"second"},{"type":"dots","points":[[7,4.3]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8],[5,2.3],[6,1.9],[7,1.6]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9],[6,3.7],[7,4.3]],"tone":"main"},{"type":"segments","pairs":[[0.5,3.7,7,3.7]],"tone":"third","dashed":true},{"type":"dots","points":[[8,1.3]],"tone":"second"},{"type":"dots","points":[[8,4]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8],[5,2.3],[6,1.9],[7,1.6],[8,1.3]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9],[6,3.7],[7,4.3],[8,4]],"tone":"main"},{"type":"segments","pairs":[[0.5,4.3,8,4.3]],"tone":"third","dashed":true},{"type":"dots","points":[[8,4]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[9,1.1]],"tone":"second"},{"type":"dots","points":[[9,4.7]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8],[5,2.3],[6,1.9],[7,1.6],[8,1.3],[9,1.1]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9],[6,3.7],[7,4.3],[8,4],[9,4.7]],"tone":"main"},{"type":"segments","pairs":[[0.5,4,9,4]],"tone":"third","dashed":true},{"type":"dots","points":[[10,0.9]],"tone":"second"},{"type":"dots","points":[[10,4.4]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8],[5,2.3],[6,1.9],[7,1.6],[8,1.3],[9,1.1],[10,0.9]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9],[6,3.7],[7,4.3],[8,4],[9,4.7],[10,4.4]],"tone":"main"},{"type":"segments","pairs":[[0.5,4.7,10,4.7]],"tone":"third","dashed":true},{"type":"dots","points":[[10,4.4]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[11,0.7]],"tone":"second"},{"type":"dots","points":[[11,5.1]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8],[5,2.3],[6,1.9],[7,1.6],[8,1.3],[9,1.1],[10,0.9],[11,0.7]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9],[6,3.7],[7,4.3],[8,4],[9,4.7],[10,4.4],[11,5.1]],"tone":"main"},{"type":"segments","pairs":[[0.5,4.4,11,4.4]],"tone":"third","dashed":true},{"type":"dots","points":[[12,0.6]],"tone":"second"},{"type":"dots","points":[[12,4.9]],"tone":"main"},{"type":"line","points":[[1,5],[2,4.1],[3,3.4],[4,2.8],[5,2.3],[6,1.9],[7,1.6],[8,1.3],[9,1.1],[10,0.9],[11,0.7],[12,0.6]],"tone":"second"},{"type":"line","points":[[1,5.4],[2,4.6],[3,4],[4,3.5],[5,3.9],[6,3.7],[7,4.3],[8,4],[9,4.7],[10,4.4],[11,5.1],[12,4.9]],"tone":"main"},{"type":"segments","pairs":[[0.5,5.1,12,5.1]],"tone":"third","dashed":true},{"type":"dots","points":[[12,4.9]],"tone":"bad","shape":"square","big":true},{"type":"segments","pairs":[[0.5,3.5,6,3.5]],"tone":"third","dashed":true},{"type":"segments","pairs":[[0.5,3.5,7,3.5]],"tone":"third","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"Epoch 1 is kept: loss 5.4.","hi-Latn":"Epoch 1 rakha gaya: loss 5.4."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"1","tone":"good"},{"label":"Its loss","value":"5.4","tone":"main"},{"label":"Lowest so far","value":"5.4","tone":"third"}]},{"caption":{"en":"Epoch 2: 4.6 beats 5.4, so epoch 2 is kept.","hi-Latn":"Epoch 2: 4.6 ne 5.4 ko haraya, isliye epoch 2 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,4,5,6,7,8,9],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"2","tone":"good"},{"label":"Its loss","value":"4.6","tone":"main"},{"label":"Lowest so far","value":"4.6","tone":"third"}]},{"caption":{"en":"Epoch 3: 4.0 beats 4.6, so epoch 3 is kept.","hi-Latn":"Epoch 3: 4.0 ne 4.6 ko haraya, isliye epoch 3 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,10,11,12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"3","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"4.0","tone":"third"}]},{"caption":{"en":"Epoch 4: 3.5 beats 4.0, so epoch 4 is kept.","hi-Latn":"Epoch 4: 3.5 ne 4.0 ko haraya, isliye epoch 4 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,16,17,18,19,20,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 5: 3.9 does not beat 3.5. Waited 1 of 1. The run stops.","hi-Latn":"Epoch 5: 3.9 ne 3.5 ko nahi haraya. Intezaar 1 / 1. Run rukta hai."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,22,23,24,25,26,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Epoch 1 is kept: loss 5.4.","hi-Latn":"Epoch 1 rakha gaya: loss 5.4."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"1","tone":"good"},{"label":"Its loss","value":"5.4","tone":"main"},{"label":"Lowest so far","value":"5.4","tone":"third"}]},{"caption":{"en":"Epoch 2: 4.6 beats 5.4, so epoch 2 is kept.","hi-Latn":"Epoch 2: 4.6 ne 5.4 ko haraya, isliye epoch 2 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,4,5,6,7,8,9],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"2","tone":"good"},{"label":"Its loss","value":"4.6","tone":"main"},{"label":"Lowest so far","value":"4.6","tone":"third"}]},{"caption":{"en":"Epoch 3: 4.0 beats 4.6, so epoch 3 is kept.","hi-Latn":"Epoch 3: 4.0 ne 4.6 ko haraya, isliye epoch 3 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,10,11,12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"3","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"4.0","tone":"third"}]},{"caption":{"en":"Epoch 4: 3.5 beats 4.0, so epoch 4 is kept.","hi-Latn":"Epoch 4: 3.5 ne 4.0 ko haraya, isliye epoch 4 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,16,17,18,19,20,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 5: 3.9 does not beat 3.5. Waited 1 of 1. The run stops.","hi-Latn":"Epoch 5: 3.9 ne 3.5 ko nahi haraya. Intezaar 1 / 1. Run rukta hai."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,22,23,24,25,26,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Epoch 1 is kept: loss 5.4.","hi-Latn":"Epoch 1 rakha gaya: loss 5.4."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"1","tone":"good"},{"label":"Its loss","value":"5.4","tone":"main"},{"label":"Lowest so far","value":"5.4","tone":"third"}]},{"caption":{"en":"Epoch 2: 4.6 beats 5.4, so epoch 2 is kept.","hi-Latn":"Epoch 2: 4.6 ne 5.4 ko haraya, isliye epoch 2 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,4,5,6,7,8,9],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"2","tone":"good"},{"label":"Its loss","value":"4.6","tone":"main"},{"label":"Lowest so far","value":"4.6","tone":"third"}]},{"caption":{"en":"Epoch 3: 4.0 beats 4.6, so epoch 3 is kept.","hi-Latn":"Epoch 3: 4.0 ne 4.6 ko haraya, isliye epoch 3 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,10,11,12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"3","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"4.0","tone":"third"}]},{"caption":{"en":"Epoch 4: 3.5 beats 4.0, so epoch 4 is kept.","hi-Latn":"Epoch 4: 3.5 ne 4.0 ko haraya, isliye epoch 4 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,16,17,18,19,20,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 5: 3.9 does not beat 3.5. Waited 1 of 2.","hi-Latn":"Epoch 5: 3.9 ne 3.5 ko nahi haraya. Intezaar 1 / 2."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,22,23,24,25,26,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 6: 3.7 beats 3.9, so epoch 6 is kept.","hi-Latn":"Epoch 6: 3.7 ne 3.9 ko haraya, isliye epoch 6 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,27,28,29,30,31,32],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"6","tone":"good"},{"label":"Its loss","value":"3.7","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 7: 4.3 does not beat 3.7. Waited 1 of 2.","hi-Latn":"Epoch 7: 4.3 ne 3.7 ko nahi haraya. Intezaar 1 / 2."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,33,34,35,36,37,32],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"6","tone":"good"},{"label":"Its loss","value":"3.7","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 8: 4.0 beats 4.3, so epoch 8 is kept.","hi-Latn":"Epoch 8: 4.0 ne 4.3 ko haraya, isliye epoch 8 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,38,39,40,41,42,43],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"8","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 9: 4.7 does not beat 4.0. Waited 1 of 2.","hi-Latn":"Epoch 9: 4.7 ne 4.0 ko nahi haraya. Intezaar 1 / 2."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,44,45,46,47,48,43],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"8","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 10: 4.4 beats 4.7, so epoch 10 is kept.","hi-Latn":"Epoch 10: 4.4 ne 4.7 ko haraya, isliye epoch 10 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,49,50,51,52,53,54],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"10","tone":"good"},{"label":"Its loss","value":"4.4","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 11: 5.1 does not beat 4.4. Waited 1 of 2.","hi-Latn":"Epoch 11: 5.1 ne 4.4 ko nahi haraya. Intezaar 1 / 2."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,55,56,57,58,59,54],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"10","tone":"good"},{"label":"Its loss","value":"4.4","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 12: 4.9 beats 5.1, so epoch 12 is kept.","hi-Latn":"Epoch 12: 4.9 ne 5.1 ko haraya, isliye epoch 12 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,60,61,62,63,64,65],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"12","tone":"good"},{"label":"Its loss","value":"4.9","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Epoch 1 is kept: loss 5.4.","hi-Latn":"Epoch 1 rakha gaya: loss 5.4."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"1","tone":"good"},{"label":"Its loss","value":"5.4","tone":"main"},{"label":"Lowest so far","value":"5.4","tone":"third"}]},{"caption":{"en":"Epoch 2: 4.6 beats 5.4, so epoch 2 is kept.","hi-Latn":"Epoch 2: 4.6 ne 5.4 ko haraya, isliye epoch 2 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,4,5,6,7,8,9],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"2","tone":"good"},{"label":"Its loss","value":"4.6","tone":"main"},{"label":"Lowest so far","value":"4.6","tone":"third"}]},{"caption":{"en":"Epoch 3: 4.0 beats 4.6, so epoch 3 is kept.","hi-Latn":"Epoch 3: 4.0 ne 4.6 ko haraya, isliye epoch 3 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,10,11,12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"3","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"4.0","tone":"third"}]},{"caption":{"en":"Epoch 4: 3.5 beats 4.0, so epoch 4 is kept.","hi-Latn":"Epoch 4: 3.5 ne 4.0 ko haraya, isliye epoch 4 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,16,17,18,19,20,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 5: 3.9 does not beat 3.5. Waited 1 of 2.","hi-Latn":"Epoch 5: 3.9 ne 3.5 ko nahi haraya. Intezaar 1 / 2."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,22,23,24,25,26,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 6: 3.7 does not beat 3.5. Waited 2 of 2. The run stops.","hi-Latn":"Epoch 6: 3.7 ne 3.5 ko nahi haraya. Intezaar 2 / 2. Run rukta hai."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,27,28,29,30,66,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Epoch 1 is kept: loss 5.4.","hi-Latn":"Epoch 1 rakha gaya: loss 5.4."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"1","tone":"good"},{"label":"Its loss","value":"5.4","tone":"main"},{"label":"Lowest so far","value":"5.4","tone":"third"}]},{"caption":{"en":"Epoch 2: 4.6 beats 5.4, so epoch 2 is kept.","hi-Latn":"Epoch 2: 4.6 ne 5.4 ko haraya, isliye epoch 2 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,4,5,6,7,8,9],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"2","tone":"good"},{"label":"Its loss","value":"4.6","tone":"main"},{"label":"Lowest so far","value":"4.6","tone":"third"}]},{"caption":{"en":"Epoch 3: 4.0 beats 4.6, so epoch 3 is kept.","hi-Latn":"Epoch 3: 4.0 ne 4.6 ko haraya, isliye epoch 3 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,10,11,12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"3","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"4.0","tone":"third"}]},{"caption":{"en":"Epoch 4: 3.5 beats 4.0, so epoch 4 is kept.","hi-Latn":"Epoch 4: 3.5 ne 4.0 ko haraya, isliye epoch 4 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,16,17,18,19,20,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 5: 3.9 does not beat 3.5. Waited 1 of 3.","hi-Latn":"Epoch 5: 3.9 ne 3.5 ko nahi haraya. Intezaar 1 / 3."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,22,23,24,25,26,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 6: 3.7 beats 3.9, so epoch 6 is kept.","hi-Latn":"Epoch 6: 3.7 ne 3.9 ko haraya, isliye epoch 6 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,27,28,29,30,31,32],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"6","tone":"good"},{"label":"Its loss","value":"3.7","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 7: 4.3 does not beat 3.7. Waited 1 of 3.","hi-Latn":"Epoch 7: 4.3 ne 3.7 ko nahi haraya. Intezaar 1 / 3."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,33,34,35,36,37,32],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"6","tone":"good"},{"label":"Its loss","value":"3.7","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 8: 4.0 beats 4.3, so epoch 8 is kept.","hi-Latn":"Epoch 8: 4.0 ne 4.3 ko haraya, isliye epoch 8 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,38,39,40,41,42,43],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"8","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 9: 4.7 does not beat 4.0. Waited 1 of 3.","hi-Latn":"Epoch 9: 4.7 ne 4.0 ko nahi haraya. Intezaar 1 / 3."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,44,45,46,47,48,43],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"8","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 10: 4.4 beats 4.7, so epoch 10 is kept.","hi-Latn":"Epoch 10: 4.4 ne 4.7 ko haraya, isliye epoch 10 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,49,50,51,52,53,54],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"10","tone":"good"},{"label":"Its loss","value":"4.4","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 11: 5.1 does not beat 4.4. Waited 1 of 3.","hi-Latn":"Epoch 11: 5.1 ne 4.4 ko nahi haraya. Intezaar 1 / 3."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,55,56,57,58,59,54],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"10","tone":"good"},{"label":"Its loss","value":"4.4","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 12: 4.9 beats 5.1, so epoch 12 is kept.","hi-Latn":"Epoch 12: 4.9 ne 5.1 ko haraya, isliye epoch 12 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,60,61,62,63,64,65],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"12","tone":"good"},{"label":"Its loss","value":"4.9","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]}]},{"frames":[{"caption":{"en":"Epoch 1 is kept: loss 5.4.","hi-Latn":"Epoch 1 rakha gaya: loss 5.4."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,1,2,3],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"1","tone":"good"},{"label":"Its loss","value":"5.4","tone":"main"},{"label":"Lowest so far","value":"5.4","tone":"third"}]},{"caption":{"en":"Epoch 2: 4.6 beats 5.4, so epoch 2 is kept.","hi-Latn":"Epoch 2: 4.6 ne 5.4 ko haraya, isliye epoch 2 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,4,5,6,7,8,9],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"2","tone":"good"},{"label":"Its loss","value":"4.6","tone":"main"},{"label":"Lowest so far","value":"4.6","tone":"third"}]},{"caption":{"en":"Epoch 3: 4.0 beats 4.6, so epoch 3 is kept.","hi-Latn":"Epoch 3: 4.0 ne 4.6 ko haraya, isliye epoch 3 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,10,11,12,13,14,15],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"3","tone":"good"},{"label":"Its loss","value":"4.0","tone":"main"},{"label":"Lowest so far","value":"4.0","tone":"third"}]},{"caption":{"en":"Epoch 4: 3.5 beats 4.0, so epoch 4 is kept.","hi-Latn":"Epoch 4: 3.5 ne 4.0 ko haraya, isliye epoch 4 rakha gaya."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,16,17,18,19,20,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 5: 3.9 does not beat 3.5. Waited 1 of 3.","hi-Latn":"Epoch 5: 3.9 ne 3.5 ko nahi haraya. Intezaar 1 / 3."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,22,23,24,25,26,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 6: 3.7 does not beat 3.5. Waited 2 of 3.","hi-Latn":"Epoch 6: 3.7 ne 3.5 ko nahi haraya. Intezaar 2 / 3."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,27,28,29,30,66,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]},{"caption":{"en":"Epoch 7: 4.3 does not beat 3.5. Waited 3 of 3. The run stops.","hi-Latn":"Epoch 7: 4.3 ne 3.5 ko nahi haraya. Intezaar 3 / 3. Run rukta hai."},"panels":[{"type":"plot","x":[0.5,12.5],"y":[0,6],"marks":[0,33,34,35,36,67,21],"xLabel":"epoch","yLabel":"loss","title":{"en":"Validation above, training below","hi-Latn":"Upar validation, neeche training"}}],"readouts":[{"label":"Kept epoch","value":"4","tone":"good"},{"label":"Its loss","value":"3.5","tone":"main"},{"label":"Lowest so far","value":"3.5","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In early stopping, which loss must a new epoch beat?",
+    "back": "The validation loss of the kept epoch, by more than the smallest useful gain. That bar moves only when a new epoch is kept. Return the kept weights, not the last ones."
+  },
+  "related": [
+    "ml-name-the-sick-curve",
+    "ml-average-the-late-runs",
+    "ml-always-one-batch-late"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus model jo zaroorat se zyada padh gaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` (epochs), `patience` aur `gain`; phir `n` training losses; phir `n` validation losses.",
+      "output_format": "Har case ke liye ek line: kept epoch, stop epoch aur gap 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, 1 ≤ patience ≤ 40000`\n- `the sum of n over all cases ≤ 40000`\n- `0 ≤ loss ≤ 1000, 0 ≤ gain ≤ 10`\n- `every loss and gain is a multiple of 1/64, so no comparison suffers from rounding`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek epoch hamesha hota hai; ek hi epoch ho to kept aur stop dono 1 hain.",
+        "ties": "Jo epoch theek gain jitna neeche ho, ya gain 0 par barabar ho, wo better nahi hai.",
+        "floating": "Gap 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Validation losses 5, 2, 4, 3 lo, `gain` 0, aur likho ki niyam kin epochs ko better kehte hain. Phir program se wahi poochho.",
+        "Har epoch ke saath wo number likho jisse uski tulna hoti hai. Wo number kab badal sakta hai?",
+        "Jise harana hai wo value kept epoch ki hai. Wo sirf kept epoch ke saath hi badalti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kept epoch se agle patience epochs dekho; jo pehla better mile us par jao, warna us window ke ant par ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi pass, jo kept epoch ka loss yaad rakhta hai aur ginta hai ki lagataar kitne epochs use hara nahi paaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Epoch 3 ka loss 2.5 hai. Epochs 4 aur 5 (3.5 aur 3) uske neeche nahi jaate, isliye run 5 par rukta hai, aur epoch 3 par gap 2.5 - 2 = 0.5 hai. Mila hua program epoch 7 rakhta hai aur 8 par rukta hai."
+            },
+            {
+              "explanation": "Case 1 mein loss ko 3 - 0.5 = 2.5 ke neeche jaana hai, aur epoch 4 jaata hai; uske baad 1.75, 1.75 ke neeche nahi hai, aur log 6 par khatam hota hai. Mila hua program 4 par rukta hai aur epoch 1 rakhta hai. Case 2 mein ek hi epoch hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek run ka training aur validation loss, epoch by epoch. Square kept epoch dikhata hai aur dashed line wo loss jise harana hai. Choices se patience aur mila hua program ya niyam chunte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Early stopping mein naye epoch ko kaunsa loss harana hota hai?",
+        "back": "Kept epoch ka validation loss, aur wo bhi gain se zyada farq se. Ye bar tabhi hilta hai jab naya epoch rakha jaaye. Kept weights lautao, aakhri nahi."
+      }
+    }
+  }
+}

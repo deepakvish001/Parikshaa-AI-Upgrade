@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-read-the-rate-from-the-log",
+  "version": 1,
+  "title": "Which rate did this run really use?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "debugging",
+      "optimizers",
+      "training-logs"
+    ],
+    "patterns": [
+      "least-squares",
+      "momentum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of fitting an unknown update rule to a log by least squares.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m8",
+      "module": "Find the bug: reading runs",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `T` and `m`. Then come `T + 1` lines with the `m` weights, from $w_0$ to $w_T$, and `T` lines with the `m` gradients, from $g_0$ to $g_{T-1}$.",
+  "output_format": "For every case one line: `lr` and `mu`, both with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ T ≤ 2000, 1 ≤ m ≤ 500`\n- the sum of `T · m` over all cases is at most `40000`\n- `|w|, |g| ≤ 100`, at most 8 decimals\n- `g_0` is not all zeros and `w_1` differs from `w_0`, so exactly one pair is the best",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 2,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum of T * m over all cases is at most 40000"
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "g",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two steps and one weight.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-as-found.py"
+      },
+      "expect": "WA",
+      "why": "The program as it was found: each move stands beside the gradient of the step before, and the first step is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-step-thrown-away.py"
+      },
+      "expect": "WA",
+      "why": "Puts every move beside its own gradient but still leaves the first step out, so the shortest logs have too few equations."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-still-one-gradient-late.py"
+      },
+      "expect": "WA",
+      "why": "Brings the first step back but keeps the gradient of the step before for all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-momentum-at-all.py"
+      },
+      "expect": "WA",
+      "why": "Fits only the rate, as if every run were plain gradient descent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-after-the-other.py"
+      },
+      "expect": "WA",
+      "why": "Reads the rate from the first step alone and then fits the momentum to the rest, so the rounding of one step spoils both."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1\n1\n0.8\n0.3\n0.25\n2\n4\n-2\n",
+          "expected": "0.10000000 0.50000000\n",
+          "explanation": "The moves are -0.2, -0.5 and -0.05. The first step says 0.1 · 2 = 0.2. The second is 0.5 · 0.2 + 0.1 · 4 = 0.5 and the third 0.5 · 0.5 - 0.1 · 2 = 0.05, both downwards. So 0.1 and 0.5 fit without any miss. The program as found answers 1.2 and -9.5."
+        },
+        {
+          "input": "1\n2 2\n0 0\n-0.2 0\n-0.3 -0.4\n1 0\n0 1\n",
+          "expected": "0.30000000 0.50000000\n",
+          "explanation": "No pair fits. The first step asks for the rate 0.2, the second weight's step for 0.4: 0.3 has the smallest squares. Only the first weight moved before, by -0.2, and it now moves -0.1 with a gradient of 0, so the momentum is 0.5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n0\n-1\n-2.5\n2\n2\n",
+          "note": "two steps of one weight"
+        },
+        {
+          "input": "1\n2 1\n1\n0\n-0.9\n1\n0\n",
+          "note": "the second gradient is zero: only the momentum moves the weight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n100 -100\n90 -90\n-100 80\n100 -100\n100 100\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1\n3 1\n0\n1\n3\n7\n1\n0.5\n-1\n",
+          "note": "a pair outside the usual range: the rate is below zero and the momentum above 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n0\n-0.2\n-0.5\n-0.85\n-1.225\n2\n2\n2\n2\n",
+          "note": "the same gradient in every step"
+        },
+        {
+          "input": "1\n3 2\n1 1\n0.9 1.2\n0.6 1.1\n0.8 1\n1 -2\n3 1\n-2 1\n",
+          "note": "plain gradient descent, momentum 0"
+        },
+        {
+          "input": "1\n3 2\n5 1\n5 0.5\n5 0.4\n5 0.9\n0 1\n0 -0.4\n0 -1\n",
+          "note": "one weight never has a gradient and never moves"
+        },
+        {
+          "input": "1\n4 1\n0\n-0.3\n-0.1\n-0.35\n-0.05\n3\n-3\n3\n-3\n",
+          "note": "a gradient that changes its sign in every step"
+        },
+        {
+          "input": "1\n4 2\n1 1\n0.9 1.1\n0.5 1.3\n0.2 1.6\n0 2\n1.4 -0.6\n2.8 -1.5\n1.1 -2\n0.4 -2.2\n",
+          "note": "coarse rounding: the first step alone misleads"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          3,
+          "plain"
+        ],
+        [
+          13,
+          60,
+          2,
+          1,
+          "short"
+        ],
+        [
+          14,
+          40,
+          6,
+          3,
+          "steady"
+        ],
+        [
+          15,
+          40,
+          5,
+          4,
+          "wide"
+        ],
+        [
+          16,
+          40,
+          12,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          20,
+          "full"
+        ],
+        [
+          22,
+          1,
+          80,
+          500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          2,
+          1,
+          "short"
+        ],
+        [
+          32,
+          40,
+          30,
+          10,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take a log with one weight and three steps. Write one line of the rule for every step and check which rows of the log stand in it.",
+    "Each step gives one equation per weight with the same two unknowns. Compare your list of equations with the rows the program feeds to the solver: how many are there, and does each move stand beside its own gradient?",
+    "The move $d_t$ belongs to $g_t$, not to the gradient of the step before. The first step is an equation too, with an old move of zero."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · m)",
+      "space": "O(T · m)",
+      "summary": "Add up the five sums of the two normal equations one number at a time and solve them by hand with the determinant."
+    },
+    {
+      "name": "optimal",
+      "time": "O(T · m)",
+      "space": "O(T · m)",
+      "summary": "Stack one equation per step and weight, each move beside its own gradient and the move before it, with zero before the first, and solve all of them by least squares."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two weights move over a map in six steps. In each step a guessed momentum and rate foretell the next place, beside the place the log really shows. A slider changes the guessed momentum, and bars show the misses.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mu","kind":"slider","label":{"en":"Guessed momentum","hi-Latn":"Guess wala momentum"},"values":["0","0.3","0.6","0.9"],"start":0}],"marks":[{"type":"dots","points":[[-2,1.6]],"tone":"mute"},{"type":"dots","points":[[-2,1.6],[-1.832,1.139],[-1.577,0.5346],[-1.292,0.01792],[-1.012,-0.2973],[-0.7594,-0.4008],[-0.5439,-0.3474]],"tone":"mute"},{"type":"arrows","pairs":[[-2,1.6,-1.832,1.139]],"tone":"main"},{"type":"arrows","pairs":[[-2,1.6,-1.832,1.139]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.832,1.139]],"tone":"good","shape":"square","big":true},{"type":"line","points":[[-2,1.6],[-1.832,1.139]],"tone":"mute"},{"type":"arrows","pairs":[[-1.832,1.139,-1.577,0.5346]],"tone":"main"},{"type":"arrows","pairs":[[-1.832,1.139,-1.678,0.8111]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.678,0.8111]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-2,1.6],[-1.832,1.139],[-1.577,0.5346]],"tone":"mute"},{"type":"arrows","pairs":[[-1.577,0.5346,-1.292,0.01792]],"tone":"main"},{"type":"arrows","pairs":[[-1.577,0.5346,-1.445,0.3807]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.445,0.3807]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-2,1.6],[-1.832,1.139],[-1.577,0.5346],[-1.292,0.01792]],"tone":"mute"},{"type":"arrows","pairs":[[-1.292,0.01792,-1.012,-0.2973]],"tone":"main"},{"type":"arrows","pairs":[[-1.292,0.01792,-1.183,0.01276]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.183,0.01276]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-2,1.6],[-1.832,1.139],[-1.577,0.5346],[-1.292,0.01792],[-1.012,-0.2973]],"tone":"mute"},{"type":"arrows","pairs":[[-1.012,-0.2973,-0.7594,-0.4008]],"tone":"main"},{"type":"arrows","pairs":[[-1.012,-0.2973,-0.9273,-0.2117]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.9273,-0.2117]],"tone":"bad","shape":"square","big":true},{"type":"line","points":[[-2,1.6],[-1.832,1.139],[-1.577,0.5346],[-1.292,0.01792],[-1.012,-0.2973],[-0.7594,-0.4008]],"tone":"mute"},{"type":"arrows","pairs":[[-0.7594,-0.4008,-0.5439,-0.3474]],"tone":"main"},{"type":"arrows","pairs":[[-0.7594,-0.4008,-0.6956,-0.2853]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.6956,-0.2853]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-1.832,1.139,-1.628,0.6729]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.628,0.6729]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-1.577,0.5346,-1.368,0.1993]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.368,0.1993]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-1.292,0.01792,-1.098,-0.1423]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.098,-0.1423]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-1.012,-0.2973,-0.8433,-0.3062]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.8433,-0.3062]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-0.7594,-0.4008,-0.6198,-0.3164]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.6198,-0.3164]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-1.832,1.139,-1.577,0.5346]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.577,0.5346]],"tone":"good","shape":"square","big":true},{"type":"arrows","pairs":[[-1.577,0.5346,-1.292,0.01792]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.292,0.01792]],"tone":"good","shape":"square","big":true},{"type":"arrows","pairs":[[-1.292,0.01792,-1.012,-0.2973]],"tone":"good","dashed":true},{"type":"dots","points":[[-1.012,-0.2973]],"tone":"good","shape":"square","big":true},{"type":"arrows","pairs":[[-1.012,-0.2973,-0.7594,-0.4008]],"tone":"good","dashed":true},{"type":"dots","points":[[-0.7594,-0.4008]],"tone":"good","shape":"square","big":true},{"type":"arrows","pairs":[[-0.7594,-0.4008,-0.5439,-0.3474]],"tone":"good","dashed":true},{"type":"dots","points":[[-0.5439,-0.3474]],"tone":"good","shape":"square","big":true},{"type":"arrows","pairs":[[-1.832,1.139,-1.527,0.3964]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.527,0.3964]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-1.577,0.5346,-1.216,-0.1635]],"tone":"bad","dashed":true},{"type":"dots","points":[[-1.216,-0.1635]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-1.292,0.01792,-0.9267,-0.4523]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.9267,-0.4523]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-1.012,-0.2973,-0.6755,-0.4953]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.6755,-0.4953]],"tone":"bad","shape":"square","big":true},{"type":"arrows","pairs":[[-0.7594,-0.4008,-0.4681,-0.3785]],"tone":"bad","dashed":true},{"type":"dots","points":[[-0.4681,-0.3785]],"tone":"bad","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"Step 0 with momentum 0.0: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 0, momentum 0.0: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[0,1,2,3,4],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,0.5],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]},{"caption":{"en":"Step 1 with momentum 0.0: the guess lands 0.29 away from the logged place.","hi-Latn":"Step 1, momentum 0.0: guess log ki jagah se 0.29 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[5,1,6,7,8],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.2943,0,0,0,0],"range":[0,0.5],"tones":["good","bad","mute","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.294","tone":"bad"}]},{"caption":{"en":"Step 2 with momentum 0.0: the guess lands 0.39 away from the logged place.","hi-Latn":"Step 2, momentum 0.0: guess log ki jagah se 0.39 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[9,1,10,11,12],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.2943,0.3936,0,0,0],"range":[0,0.5],"tones":["good","bad","bad","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.394","tone":"bad"}]},{"caption":{"en":"Step 3 with momentum 0.0: the guess lands 0.35 away from the logged place.","hi-Latn":"Step 3, momentum 0.0: guess log ki jagah se 0.35 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[13,1,14,15,16],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.2943,0.3936,0.3541,0,0],"range":[0,0.5],"tones":["good","bad","bad","bad","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.354","tone":"bad"}]},{"caption":{"en":"Step 4 with momentum 0.0: the guess lands 0.25 away from the logged place.","hi-Latn":"Step 4, momentum 0.0: guess log ki jagah se 0.25 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[17,1,18,19,20],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.2943,0.3936,0.3541,0.2528,0],"range":[0,0.5],"tones":["good","bad","bad","bad","bad","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.253","tone":"bad"}]},{"caption":{"en":"Step 5 with momentum 0.0: the guess lands 0.16 away from the logged place.","hi-Latn":"Step 5, momentum 0.0: guess log ki jagah se 0.16 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[21,1,22,23,24],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.2943,0.3936,0.3541,0.2528,0.1639],"range":[0,0.5],"tones":["good","bad","bad","bad","bad","bad"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.164","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0 with momentum 0.3: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 0, momentum 0.3: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[0,1,2,3,4],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,0.5],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]},{"caption":{"en":"Step 1 with momentum 0.3: the guess lands 0.15 away from the logged place.","hi-Latn":"Step 1, momentum 0.3: guess log ki jagah se 0.15 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[5,1,6,25,26],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0,0,0,0],"range":[0,0.5],"tones":["good","bad","mute","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.147","tone":"bad"}]},{"caption":{"en":"Step 2 with momentum 0.3: the guess lands 0.20 away from the logged place.","hi-Latn":"Step 2, momentum 0.3: guess log ki jagah se 0.20 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[9,1,10,27,28],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0.1968,0,0,0],"range":[0,0.5],"tones":["good","bad","bad","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.197","tone":"bad"}]},{"caption":{"en":"Step 3 with momentum 0.3: the guess lands 0.18 away from the logged place.","hi-Latn":"Step 3, momentum 0.3: guess log ki jagah se 0.18 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[13,1,14,29,30],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0.1968,0.1771,0,0],"range":[0,0.5],"tones":["good","bad","bad","bad","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.177","tone":"bad"}]},{"caption":{"en":"Step 4 with momentum 0.3: the guess lands 0.13 away from the logged place.","hi-Latn":"Step 4, momentum 0.3: guess log ki jagah se 0.13 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[17,1,18,31,32],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0.1968,0.1771,0.1264,0],"range":[0,0.5],"tones":["good","bad","bad","bad","bad","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.126","tone":"bad"}]},{"caption":{"en":"Step 5 with momentum 0.3: the guess lands 0.08 away from the logged place.","hi-Latn":"Step 5, momentum 0.3: guess log ki jagah se 0.08 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[21,1,22,33,34],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0.1968,0.1771,0.1264,0.08197],"range":[0,0.5],"tones":["good","bad","bad","bad","bad","bad"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.082","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Step 0 with momentum 0.6: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 0, momentum 0.6: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[0,1,2,3,4],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,0.5],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]},{"caption":{"en":"Step 1 with momentum 0.6: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 1, momentum 0.6: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[5,1,6,35,36],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,2.22e-16,0,0,0,0],"range":[0,0.5],"tones":["good","good","mute","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]},{"caption":{"en":"Step 2 with momentum 0.6: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 2, momentum 0.6: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[9,1,10,37,38],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,2.22e-16,5.551e-17,0,0,0],"range":[0,0.5],"tones":["good","good","good","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]},{"caption":{"en":"Step 3 with momentum 0.6: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 3, momentum 0.6: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[13,1,14,39,40],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,2.22e-16,5.551e-17,2.289e-16,0,0],"range":[0,0.5],"tones":["good","good","good","good","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]},{"caption":{"en":"Step 4 with momentum 0.6: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 4, momentum 0.6: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[17,1,18,41,42],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,2.22e-16,5.551e-17,2.289e-16,0,0],"range":[0,0.5],"tones":["good","good","good","good","good","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]},{"caption":{"en":"Step 5 with momentum 0.6: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 5, momentum 0.6: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[21,1,22,43,44],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,2.22e-16,5.551e-17,2.289e-16,0,0],"range":[0,0.5],"tones":["good","good","good","good","good","good"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]}]},{"frames":[{"caption":{"en":"Step 0 with momentum 0.9: the guess lands 0.00 away from the logged place.","hi-Latn":"Step 0, momentum 0.9: guess log ki jagah se 0.00 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[0,1,2,3,4],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0,0,0,0,0],"range":[0,0.5],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.000","tone":"good"}]},{"caption":{"en":"Step 1 with momentum 0.9: the guess lands 0.15 away from the logged place.","hi-Latn":"Step 1, momentum 0.9: guess log ki jagah se 0.15 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[5,1,6,45,46],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0,0,0,0],"range":[0,0.5],"tones":["good","bad","mute","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.147","tone":"bad"}]},{"caption":{"en":"Step 2 with momentum 0.9: the guess lands 0.20 away from the logged place.","hi-Latn":"Step 2, momentum 0.9: guess log ki jagah se 0.20 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[9,1,10,47,48],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0.1968,0,0,0],"range":[0,0.5],"tones":["good","bad","bad","mute","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.197","tone":"bad"}]},{"caption":{"en":"Step 3 with momentum 0.9: the guess lands 0.18 away from the logged place.","hi-Latn":"Step 3, momentum 0.9: guess log ki jagah se 0.18 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[13,1,14,49,50],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0.1968,0.1771,0,0],"range":[0,0.5],"tones":["good","bad","bad","bad","mute","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.177","tone":"bad"}]},{"caption":{"en":"Step 4 with momentum 0.9: the guess lands 0.13 away from the logged place.","hi-Latn":"Step 4, momentum 0.9: guess log ki jagah se 0.13 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[17,1,18,51,52],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0.1968,0.1771,0.1264,0],"range":[0,0.5],"tones":["good","bad","bad","bad","bad","mute"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.126","tone":"bad"}]},{"caption":{"en":"Step 5 with momentum 0.9: the guess lands 0.08 away from the logged place.","hi-Latn":"Step 5, momentum 0.9: guess log ki jagah se 0.08 door girta hai."},"panels":[{"type":"plot","x":[-2.3,1.3],"y":[-1.5,1.9],"marks":[21,1,22,53,54],"xLabel":"weight 1","yLabel":"weight 2","title":{"en":"Solid: the log. Dashed: the guess","hi-Latn":"Seedhi: log. Tooti: guess"}},{"type":"bars","names":["0","1","2","3","4","5"],"values":[0,0.1471,0.1968,0.1771,0.1264,0.08197],"range":[0,0.5],"tones":["good","bad","bad","bad","bad","bad"],"title":{"en":"Miss of each step","hi-Latn":"Har step ka miss"}}],"readouts":[{"label":"Miss","value":"0.082","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A log holds weights and gradients. How do you read the learning rate and the momentum from it?",
+    "back": "Each move is momentum times the move before, minus rate times its own gradient. Stack all steps, with zero before the first, and solve by least squares."
+  },
+  "related": [
+    "ml-frozen-yet-it-moves",
+    "ml-always-one-batch-late"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is run ne sach mein kaunsa rate use kiya?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `T` aur `m` hain. Phir `T + 1` lines mein `m` weights hain, $w_0$ se $w_T$ tak, aur `T` lines mein `m` gradients, $g_0$ se $g_{T-1}$ tak.",
+      "output_format": "Har case ke liye ek line: `lr` aur `mu`, dono 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ T ≤ 2000, 1 ≤ m ≤ 500`\n- saare cases mein `T · m` ka sum zyada se zyada `40000`\n- `|w|, |g| ≤ 100`, zyada se zyada 8 decimals\n- `g_0` poora zero nahi hai aur `w_1`, `w_0` se alag hai, isliye theek ek pair sabse achha hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do steps aur ek weight hamesha hote hain.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek weight aur teen steps wala log lo. Har step ke liye rule ki ek line likho aur dekho ki usmein log ki kaunsi rows aati hain.",
+        "Har step har weight ke liye ek equation deta hai, aur dono unknown wahi rehte hain. Apni equations ko un rows se milao jo program solver ko deta hai: kitni hain, aur kya har move apne hi gradient ke saath khadi hai?",
+        "Move $d_t$ ka gradient $g_t$ hai, pichhle step wala nahi. Pehla step bhi ek equation hai, jisme purani move zero hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do normal equations ke paanch sums ek ek number jod kar banao aur determinant se haath se hal karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step aur weight ki ek equation rakho, har move ke saath uska apna gradient aur usse pehle ki move, pehli se pehle zero, aur sabko least squares se hal karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Moves -0.2, -0.5 aur -0.05 hain. Pehla step kehta hai 0.1 · 2 = 0.2. Doosra 0.5 · 0.2 + 0.1 · 4 = 0.5 hai aur teesra 0.5 · 0.5 - 0.1 · 2 = 0.05, dono neeche ki taraf. Isliye 0.1 aur 0.5 bina kisi miss ke fit hote hain. Mila hua program 1.2 aur -9.5 bolta hai."
+            },
+            {
+              "explanation": "Koi pair poora fit nahi hota. Pehla step rate 0.2 maangta hai, doosre weight ka step 0.4: 0.3 ke squares sabse kam hain. Pehle sirf pehla weight chala tha, -0.2, aur ab wo gradient 0 ke saath -0.1 chalta hai, isliye momentum 0.5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do weights ek map par chhe steps chalte hain. Har step mein guess kiya hua momentum aur rate agli jagah batate hain, aur saath mein log ki asli jagah dikhti hai. Slider guess wala momentum badalta hai, aur bars misses dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Log mein weights aur gradients hain. Unse learning rate aur momentum kaise padhoge?",
+        "back": "Har move hai momentum guna pichhli move, minus rate guna uska apna gradient. Saare steps rakho, pehle se pehle zero, aur least squares se hal karo."
+      }
+    }
+  }
+}
