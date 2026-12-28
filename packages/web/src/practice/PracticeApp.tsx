@@ -11,6 +11,7 @@ import { CodeAnswer } from "../components/CodeAnswer.tsx";
 import { LANGUAGE_NAMES, memory } from "../components/code-meta.ts";
 import { ProblemStatement } from "../components/ProblemStatement.tsx";
 import { DisplayMenu, useReadingPreferences } from "../components/Tools.tsx";
+import { usePageTheme } from "../look.ts";
 import { PreferencesProvider, usePreferences, type MessageKey } from "../i18n.tsx";
 import {
   asSubmitOutcome,
@@ -230,6 +231,7 @@ function Shell({ site, baseUrl, learn }: { readonly site: string; readonly baseU
   const queryClient = useQueryClient();
   const [arrived] = useState(() => arrival(site));
   const reading = useReadingPreferences();
+  usePageTheme(false);
   const [token, setToken] = useState<string | null>(() => loadToken(site));
   const client = useMemo(() => new PracticeClient(site, token, baseUrl), [site, token, baseUrl]);
   // Answers kept while offline go when the network is back (and on opening).

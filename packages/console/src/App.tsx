@@ -32,7 +32,7 @@ import {
   Video,
   type LucideIcon,
 } from "lucide-react";
-import { Avatar, Wordmark } from "@parikshaa/brand/react";
+import { Avatar, BrandName } from "@parikshaa/brand/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Exam, Question } from "@parikshaa/core/browser";
 import { ConsoleClient, ConsoleError, type WhoAmI } from "./api.ts";
@@ -80,6 +80,13 @@ const PracticePanel = lazy(() => import("./components/Practice.tsx").then((m) =>
 const IntegrationsPanel = lazy(() => import("./components/Integrations.tsx").then((m) => ({ default: m.IntegrationsPanel })));
 const Gallery = lazy(() => import("./components/Gallery.tsx").then((m) => ({ default: m.Gallery })));
 const ContestsPanel = lazy(() => import("./components/Contests.tsx").then((m) => ({ default: m.ContestsPanel })));
+
+/** Each page's own colour in the sidebar (DESIGN-SYSTEM §0, `.ln-tone`), as Learn's screens have theirs. */
+const NAV_TONE: Readonly<Record<string, string>> = {
+  Exams: "orange", "Question bank": "violet", "Parikshaa Library": "teal", Insights: "green", Placement: "gold", Interviews: "pink", "AI interviews": "navy", Classes: "sky",
+  Content: "blue", Learners: "green", Commerce: "gold", Community: "pink", Contests: "red", "Practice contests": "orange", AI: "violet", Analytics: "teal", "Site settings": "slate",
+  Staff: "green", "API keys": "gold", Spend: "orange", "Audit log": "slate", Integrations: "teal", Privacy: "navy", Billing: "pink", "Sign-in": "violet", Companies: "sky", Account: "slate",
+};
 
 type View =
   | { readonly name: "home" }
@@ -551,7 +558,7 @@ function Console({
     <button
       key={label}
       type="button"
-      className={`nav-item${isSection(target) ? " active" : ""}`}
+      className={`nav-item ln-tone ln-t-${NAV_TONE[label] ?? "blue"}${isSection(target) ? " active" : ""}`}
       aria-current={isSection(target) ? "page" : undefined}
       data-tour={target.name}
       data-tip={label}
@@ -578,7 +585,7 @@ function Console({
     return (
       <main className="content enrol">
         <header className="page-head">
-          <Wordmark size={28} product="Console" />
+          <BrandName product="Console" />
           <h1>Set up two-step sign-in</h1>
           <p className="notice">{me.data.organisation.name} requires owners to use it before continuing.</p>
         </header>
@@ -598,7 +605,7 @@ function Console({
       <aside className="sidebar" id="console-sidebar">
         <div className="sidebar-inner">
           <div className="sidebar-brand">
-            <Wordmark size={30} product="Console" />
+            <BrandName product="Console" />
             {/* Folds the sidebar on a wide window; in the phone's open drawer, closes it. */}
             <button
               type="button"

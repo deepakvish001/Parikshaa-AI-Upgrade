@@ -9,7 +9,7 @@ export const PERIODS = [30, 60, 90] as const;
 const nth = (rule: (i: number) => string) => Array.from({ length: TABS }, (_, i) => rule(i + 1)).join(",");
 
 /**
- * Learn's look, v7 (DESIGN-SYSTEM §0; brand learn-look.css, tokens.css and learn.css): public-html.test.ts holds every
+ * Learn's look, v7 (DESIGN-SYSTEM §0; brand look.css, learn-look.css, tokens.css and learn.css): public-html.test.ts holds every
  * colour to them. Dark until the reader chose light in Learn or with the button here (web public/theme.js). `--card` is a
  * card's ground. `.t` gives a card its section's colour, as `.ln-tone` does in Learn.
  */

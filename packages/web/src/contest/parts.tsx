@@ -17,8 +17,8 @@ import {
   Wrench,
 } from "lucide-react";
 import { ErrorState, Skeleton, type SkeletonShape } from "@parikshaa/brand/kit";
-import { LogoMark } from "@parikshaa/brand/react";
 import { ApiError } from "../api.ts";
+import { Name } from "../learn/logo.tsx";
 import type { ContestState, ProctoringPreset, SignalKey } from "./client.ts";
 import { referenceOf, useContest, useMe } from "./context.tsx";
 
@@ -96,7 +96,7 @@ export function Frame({ children, wide = false }: { readonly children: ReactNode
       </a>
       <header className="ct-top">
         <a className="ct-home" href={href("")} aria-label="Parikshaa Learn home">
-          <LogoMark size={26} />
+          <Name />
         </a>
         <nav aria-label="Contest pages" className="ct-top-nav">
           <a href={href("contest")} onClick={follow("contest")}>

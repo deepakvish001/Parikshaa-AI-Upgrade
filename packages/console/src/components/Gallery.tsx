@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CircleDot, ClipboardList, Copy, Pencil, Plus, SquareCheckBig, Trash2, Users } from "lucide-react";
-import { LogoMark, Wordmark } from "@parikshaa/brand/react";
+import { BrandName, LogoMark } from "@parikshaa/brand/react";
 import { Dialog, Drawer, TabPanel, Tabs, Tooltip, useToast } from "@parikshaa/brand/ui";
 import { Banner, DropZone, EmptyState, FigureStrip, OutcomeBadge, PhaseBadge, RowMenu, SkeletonRows, StatBar, StateBadge } from "./kit.tsx";
 
@@ -60,9 +60,9 @@ export function Gallery() {
         <h2 className="card-title">The mark</h2>
         <div className="row" style={{ alignItems: "center", gap: "2rem" }}>
           <LogoMark size={56} />
-          <Wordmark size={32} />
-          <span className="gallery-chrome">
-            <Wordmark size={28} product="Console" />
+          <BrandName />
+          <span>
+            <BrandName product="Console" />
           </span>
         </div>
       </section>
