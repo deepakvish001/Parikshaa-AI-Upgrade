@@ -179,6 +179,41 @@ describe("a ticket lab", () => {
     expect((sent(url)[0] as { do: string }).do).toBe("save");
     expect(await screen.findByText("Got 49")).toBeInTheDocument();
   });
+
+  it("runs on the first press after typing, and keeps what is typed while the code is being saved", async () => {
+    lab({ state: "open", reach: "fix" });
+    let source = AI_LAB.files[0]!.source;
+    let saved = () => {};
+    const files = () => [{ ...AI_LAB.files[0]!, source, changed: true }, ...AI_LAB.files.slice(1)];
+    api.routes[`POST ${url}`] = async () => {
+      const ask = sent(url).at(-1) as { do: string; source: string };
+      if (ask.do === "save") {
+        await new Promise<void>((done) => (saved = done));
+        source = ask.source;
+      }
+      return { body: { ...AI_LAB, state: "open", reach: "fix", files: files(), results: ask.do === "run" ? [{ ticket: "T-101", title: "costs ₹48.30", ok: false, said: "Got 49" }] : AI_LAB.results } };
+    };
+    at("ai-track/labs/canteen");
+    renderLearn();
+    const editor = await screen.findByRole("textbox", { name: "bill.js" });
+    const run = screen.getByRole("button", { name: "Run tests" });
+    const user = userEvent.setup();
+    await user.click(editor);
+    await user.keyboard("x");
+    // The save begins as the button goes down; the click comes only as it is let go.
+    await user.pointer({ keys: "[MouseLeft>]", target: run });
+    await waitFor(() => expect(sent(url)).toHaveLength(1));
+    expect(run).toBeEnabled();
+    await user.click(editor);
+    await user.keyboard("y");
+    saved();
+    await waitFor(() => expect(source).toContain("x"));
+    expect(editor).toHaveTextContent(/y/);
+    await user.click(run);
+    await waitFor(() => (saved(), expect(sent(url).at(-1)).toEqual({ do: "run" })));
+    expect(source).toMatch(/xy|yx/);
+    expect(await screen.findByText("Got 49")).toBeInTheDocument();
+  });
 });
 
 describe("the last 30 days", () => {

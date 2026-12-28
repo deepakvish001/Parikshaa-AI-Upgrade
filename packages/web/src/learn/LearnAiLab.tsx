@@ -199,7 +199,7 @@ function Plan({ lab, step, busy, go }: Shared) {
 
 // --- the fix -------------------------------------------------------------------------------------------------------------
 
-function Fix({ lab, step, busy, go }: Shared) {
+function Fix({ lab, step, busy: sending, go }: Shared) {
   const { theme } = useLearn();
   const [CodeEditor] = useState(editorChunk);
   const [file, setFile] = useState(lab.files[0]!.name);
@@ -209,19 +209,29 @@ function Fix({ lab, step, busy, go }: Shared) {
   const source = (name: string) => edits[name] ?? lab.files.find((f) => f.name === name)!.source;
   const [drawn, setDrawn] = useState(0);
   const saving = useRef<Promise<unknown>>(Promise.resolve());
+  // What was asked for and waits for its save. The save on leaving the editor locks nothing: it begins as the learner
+  // presses a button, and a button locked under the finger never gets its click.
+  const [asked, setAsked] = useState<LabAsk["do"] | null>(null);
+  const busy = asked ?? (sending === "save" ? null : sending);
   /** Each edit to the server before anything that reads the code; one that is refused stops what was to follow. */
   const save = async (): Promise<boolean> => {
     await saving.current;
     let ok = true;
     for (const [name, text] of Object.entries(edits)) if (text !== lab.files.find((f) => f.name === name)?.source) ok = (await step({ do: "save", file: name, source: text })) !== null && ok;
-    if (ok) setEdits({});
+    // What was typed while this was on its way is not saved yet.
+    if (ok) setEdits((was) => Object.fromEntries(Object.entries(was).filter(([name, text]) => text !== edits[name])));
     return ok;
   };
   const after = async (ask: LabAsk) => {
-    if (!(await save())) return null;
-    const next = await step(ask);
-    if (next !== null && (ask.do === "decide" || ask.do === "restore")) setDrawn((n) => n + 1);
-    return next;
+    setAsked(ask.do);
+    try {
+      if (!(await save())) return null;
+      const next = await step(ask);
+      if (next !== null && (ask.do === "decide" || ask.do === "restore")) setDrawn((n) => n + 1);
+      return next;
+    } finally {
+      setAsked(null);
+    }
   };
   const dirty = Object.keys(edits).some((name) => edits[name] !== lab.files.find((f) => f.name === name)?.source);
   const ran = lab.results.some((t) => t.ok !== null);
