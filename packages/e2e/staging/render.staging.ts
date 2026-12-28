@@ -7,7 +7,8 @@ import { readRepo, renderPages, renderShare, type RenderPage } from "./sample.js
  * T2, pages in the browser (STAGING-FINISH §9): a seeded sample of lessons,
  * DSA problems (their page, where the editorial is) and hands-on exercises
  * from every stage, signed out, at 1440 px dark, 390 px dark and 320 px dark,
- * and one lesson a stage on paper with Hinglish asked for. On each:
+ * and one lesson a stage on paper with Hinglish asked for. On each, and on each
+ * part of a lesson:
  *
  *   200, no console or page error, no 4xx/5xx; no raw `|…|` table line, every
  *   table a <table>; every picture loaded (lazy ones too); a player wherever
@@ -106,19 +107,66 @@ async function wider(page: Page): Promise<{ by: number; culprits: string[] }> {
   return measure();
 }
 
+interface Seen {
+  readonly rawPipes: readonly string[];
+  readonly tables: number;
+  readonly images: number;
+  readonly brokenImages: readonly string[];
+  readonly players: number;
+  readonly fallbacks: readonly string[];
+  readonly unplayed: readonly string[];
+  readonly content: number;
+}
+
+/** What is on the page now: its tables, its pictures once each has loaded or failed, and its dry runs once each was scrolled to. */
+async function look(page: Page): Promise<Seen> {
+  // A picture below the fold (loading="lazy", as Paper.tsx draws them) loads only when scrolled to: asked for now, so
+  // "did not load" means it failed, not that nobody scrolled.
+  await page.evaluate(() => {
+    for (const img of document.images) if (img.loading === "lazy") img.loading = "eager";
+  });
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 10_000 }).catch(() => undefined);
+  // Each dry run's place fetches its player only near the screen (3C): scroll to each, then wait for none loading.
+  for (const place of await page.locator(`[${PLACE_STATE}="idle"]`).elementHandles()) {
+    await place.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => undefined);
+    await page.waitForFunction(([el, attr]) => !el.isConnected || (el as Element).getAttribute(attr) !== "idle", [place, PLACE_STATE] as const, { timeout: 5_000 }).catch(() => undefined);
+  }
+  await page.waitForFunction((attr) => document.querySelectorAll(`[${attr}="loading"]`).length === 0, PLACE_STATE, { timeout: 20_000 }).catch(() => undefined);
+
+  return page.evaluate(
+    ([player, fallback, state]) => {
+      const text = (e: Element) => (e.textContent ?? "").trim();
+      return {
+        rawPipes: [...document.querySelectorAll("p, li")].map(text).filter((t) => /^\|.*\|$/.test(t)).slice(0, 5),
+        tables: document.querySelectorAll("table").length,
+        images: document.images.length,
+        brokenImages: [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.currentSrc || i.src),
+        players: document.querySelectorAll(player).length,
+        fallbacks: [...document.querySelectorAll(fallback)].map((f) => (f.getAttribute("aria-label") ?? text(f)).slice(0, 80)),
+        // A place still idle (never fetched), loading (never came), offline or failed: no player for that dry run.
+        unplayed: [...document.querySelectorAll(`[${state}]`)].map((f) => `${f.getAttribute("data-visual") ?? "?"}: ${f.getAttribute(state) ?? "?"}`),
+        content: document.querySelectorAll("[data-content]").length,
+      };
+    },
+    [PLAYER, PLAYER_FALLBACK, PLACE_STATE] as const,
+  );
+}
+
 function check(target: RenderPage, variant: Variant): void {
   test(`${target.stage} ${target.kind} ${target.slug} @ ${variant.name}`, async ({ page }, info) => {
     await page.setViewportSize({ width: variant.width, height: variant.height });
     await page.addInitScript(
-      ([theme, hinglish]) => {
+      ([theme, hinglish, local]) => {
         try {
+          // Staging's build opens Learn by itself; one made on this machine asks for it (web/src/learn/flag.ts).
+          if (local) localStorage.setItem("parikshaa.flag.learn_v2", "1");
           localStorage.setItem("parikshaa.learn.theme", theme);
           if (hinglish) localStorage.setItem("parikshaa.learn.text", "hi-Latn");
         } catch {
           // Storage refused: the page's own default then.
         }
       },
-      [variant.theme, variant.hinglish] as const,
+      [variant.theme, variant.hinglish, ["localhost", "127.0.0.1"].includes(new URL(BASE).hostname)] as const,
     );
     const errors: string[] = [];
     const bad: string[] = [];
@@ -141,36 +189,26 @@ function check(target: RenderPage, variant: Variant): void {
     await expect(page.locator("h1").first()).toBeAttached({ timeout: 20_000 });
     const loadMs = Date.now() - start;
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
-    // A picture below the fold (loading="lazy", as Paper.tsx draws them) loads only when scrolled to: asked for now, so
-    // "did not load" means it failed, not that nobody scrolled.
-    await page.evaluate(() => {
-      for (const img of document.images) if (img.loading === "lazy") img.loading = "eager";
-    });
-    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 10_000 }).catch(() => undefined);
-    // Each dry run's place fetches its player only near the screen (3C): scroll to each, then wait for none loading.
-    for (const place of await page.locator(`[${PLACE_STATE}="idle"]`).elementHandles()) {
-      await place.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => undefined);
-      await page.waitForFunction(([el, attr]) => !el.isConnected || (el as Element).getAttribute(attr) !== "idle", [place, PLACE_STATE] as const, { timeout: 5_000 }).catch(() => undefined);
+    // A lesson is read a part at a time (LearnLesson.tsx `partsOf`): each of its parts is looked at, as the reader turns them.
+    const parts: Seen[] = [];
+    const axe: string[] = [];
+    let overflow: { by: number; culprits: string[] } = { by: 0, culprits: [] };
+    let shot: Buffer | undefined;
+    for (;;) {
+      parts.push(await look(page));
+      const wide = await wider(page);
+      if (wide.by > overflow.by) overflow = wide;
+      shot ??= await page.screenshot({ type: "jpeg", quality: 60 });
+      axe.push(...(await seriousOrCritical(page)).map((v) => (parts.length === 1 ? v : `part ${parts.length}: ${v}`)));
+      const next = page.getByRole("button", { name: "Next part" });
+      if (target.kind !== "lesson" || (await next.count()) === 0) break;
+      const shown = page.url();
+      await next.evaluate((el: HTMLElement) => el.click());
+      await expect(page, "the next part opens").not.toHaveURL(shown);
     }
-    await page.waitForFunction((attr) => document.querySelectorAll(`[${attr}="loading"]`).length === 0, PLACE_STATE, { timeout: 20_000 }).catch(() => undefined);
-
-    const seen = await page.evaluate(
-      ([player, fallback, state]) => {
-        const text = (e: Element) => (e.textContent ?? "").trim();
-        return {
-          rawPipes: [...document.querySelectorAll("p, li")].map(text).filter((t) => /^\|.*\|$/.test(t)).slice(0, 5),
-          tables: document.querySelectorAll("table").length,
-          images: document.images.length,
-          brokenImages: [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.currentSrc || i.src),
-          players: document.querySelectorAll(player).length,
-          fallbacks: [...document.querySelectorAll(fallback)].map((f) => (f.getAttribute("aria-label") ?? text(f)).slice(0, 80)),
-          // A place still idle (never fetched), loading (never came), offline or failed: no player for that dry run.
-          unplayed: [...document.querySelectorAll(`[${state}]`)].map((f) => `${f.getAttribute("data-visual") ?? "?"}: ${f.getAttribute(state) ?? "?"}`),
-          content: document.querySelectorAll("[data-content]").length,
-        };
-      },
-      [PLAYER, PLAYER_FALLBACK, PLACE_STATE] as const,
-    );
+    const all = <K extends keyof Seen>(k: K) => parts.flatMap((p) => p[k] as readonly string[]);
+    const sum = (k: "tables" | "images" | "players" | "content") => parts.reduce((n, p) => n + p[k], 0);
+    const seen: Seen = { rawPipes: all("rawPipes"), tables: sum("tables"), images: sum("images"), brokenImages: all("brokenImages"), players: sum("players"), fallbacks: all("fallbacks"), unplayed: all("unplayed"), content: sum("content") };
     // The visuals the page's API serves (the page asks with embeds=1; the list is the same without): a lesson's, or a
     // problem's while its editorial is open (never here, signed out). One player for each, none left unplayed.
     const served =
@@ -191,7 +229,6 @@ function check(target: RenderPage, variant: Variant): void {
       else if (served !== dryRuns) playerFaults.push(`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s)`);
     }
     if (served > 0 && seen.players !== served) playerFaults.push(`the API serves ${served} visual(s), the page shows ${seen.players} player(s) (${PLAYER})`);
-    const overflow = await wider(page);
     metric("page.loadMs", loadMs, info);
     metric("page.tables", seen.tables, info);
     metric("page.images", seen.images, info);
@@ -199,10 +236,8 @@ function check(target: RenderPage, variant: Variant): void {
     // How many pages mark their content (lane 1C): the English-UI check counts only words outside it.
     metric("page.contentMarked", seen.content > 0 ? 1 : 0, info);
 
-    const shot = await page.screenshot({ type: "jpeg", quality: 60 });
     await info.attach(`${target.slug}-${variant.name}.jpg`, { body: shot, contentType: "image/jpeg" });
 
-    const axe = await seriousOrCritical(page);
     const hinglish = await chromeHinglish(page, repo.titles);
 
     // Every Sahayak button opens "Coming soon in paid plan" (lane 1C), and asks the AI nothing.
