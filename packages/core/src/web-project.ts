@@ -99,7 +99,8 @@ export const encodeWebFiles = (files: WebFiles): string => JSON.stringify({ file
 export function decodeWebFiles(source: string, runs?: WebRuns): WebFiles | null {
   try {
     const parsed: unknown = JSON.parse(source);
-    if (!isRecord(parsed) || webFilesProblems(parsed["files"], runs).length > 0) return null;
+    // A Next.js project is never taken for a page or a program, whose file names some of its own are.
+    if (!isRecord(parsed) || (isRecord(parsed["run"]) && parsed["run"]["runs"] === "next" && runs !== "next") || webFilesProblems(parsed["files"], runs).length > 0) return null;
     return { ...(parsed["files"] as Record<string, string>) };
   } catch {
     return null;

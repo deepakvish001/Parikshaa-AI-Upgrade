@@ -115,11 +115,11 @@ The steps of a server problem ([SERVER-PROBLEM.md](SERVER-PROBLEM.md) has each i
 
 ```
 npm ci && npm run build
-node packages/webjudge/dist/check-cli.js docs/content/examples/next/web-next-study-rooms
+node packages/webjudge/dist/check-cli.js --unsafe-local docs/content/examples/next/web-next-study-rooms
 ```
 
 The first run installs Next.js beside the repository's own packages (400 MB, `packages/webjudge/next-kit`, from its own lock file). After that a problem with four wrong solutions takes about
-a minute. `--verbose` names what the starter fails. Then the schema and the rules:
+a minute. `--verbose` names what the starter fails, `--only id,id` does these checks alone. Then the schema and the rules:
 
 ```
 node scripts/content-validate.mjs --no-run <item folder>/item.json

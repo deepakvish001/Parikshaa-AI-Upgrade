@@ -6,6 +6,7 @@ import { chromiumPath } from "./browser.js";
 import { webJudge } from "./judge.js";
 import { nextInstalled } from "./next.js";
 import { nextJudge } from "./next-judge.js";
+import { localStage } from "./server/stage.js";
 
 /**
  * Start the web judge, by the code runner's own rules (packages/runner/src/main.ts): `RUNNER_ISOLATION` says where it
@@ -43,12 +44,13 @@ if (isolation === "gvisor") {
   if (!result.ok) fail(explainSelfTest(result, slots[0]!, workRoot));
 }
 
-const page = webJudge(chromiumPath());
+const chromium = chromiumPath();
+const own = webJudge(() => chromium, isolation === "unsafe-none" ? localStage : undefined);
 // Next.js on a developer's machine alone, for our own content: its judge for learners is a container of its own.
-const next = isolation === "unsafe-none" && nextInstalled() ? nextJudge(chromiumPath()) : null;
-const judge: typeof page = (request, options) => {
-  if (!isNextSource(request.source)) return page(request, options);
-  if (next === null) throw new Error("This judge does not take Next.js projects (packages/webjudge/next-kit)");
+const next = isolation === "unsafe-none" && nextInstalled() ? nextJudge(chromium) : null;
+const judge: typeof own = (request, options) => {
+  if (!isNextSource(request.source)) return own(request, options);
+  if (next === null) throw new Error("This judge does not take Next.js projects");
   return next(request, options);
 };
 // One page judged before anything is served: a judge whose browser cannot start would answer /health and fail every learner.
@@ -59,9 +61,9 @@ const check: WebCheck = {
     { expect: "text", on: { css: "p" }, is: "went" },
   ],
 };
-const tryPage = '<!doctype html><button onclick="document.querySelector(\'p\').textContent=\'went\'">Go</button><p></p>';
+const page = '<!doctype html><button onclick="document.querySelector(\'p\').textContent=\'went\'">Go</button><p></p>';
 const began = Date.now();
-const tried = await judge({ language: "web", source: encodeWebFiles({ "index.html": tryPage }), tests: [{ id: "self", input: JSON.stringify(check), expected: "" }] }, { workRoot, slot: slots[0] ?? null }).catch((error: unknown) =>
+const tried = await judge({ language: "web", source: encodeWebFiles({ "index.html": page }), tests: [{ id: "self", input: JSON.stringify(check), expected: "" }] }, { workRoot, slot: slots[0] ?? null }).catch((error: unknown) =>
   fail(`The browser self-test failed: ${error instanceof Error ? error.message : String(error)}`),
 );
 if (!tried.compiled || tried.tests[0]?.status !== "passed") fail(`The browser self-test failed: ${JSON.stringify(tried)}`);
