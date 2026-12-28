@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { decodeWebFiles, encodeWebFiles, startFiles, webFilesProblems, type WebFiles, type WebSetup } from "@parikshaa/core/web";
+import { decodeWebFiles, encodeWebFiles, startFiles, webFilesProblems, type WebFiles, type WebRuns, type WebSetup } from "@parikshaa/core/web";
 import type { WebDraft } from "../../practice/client.ts";
 
 /**
@@ -17,10 +17,11 @@ export interface DeviceDraft {
   readonly ahead: boolean;
 }
 
-export function readDevice(key: string): DeviceDraft | null {
+/** `runs`: how the project runs, which says what files it may have. */
+export function readDevice(key: string, runs?: WebRuns): DeviceDraft | null {
   try {
     const kept = JSON.parse(localStorage.getItem(key) ?? "null") as { source?: unknown; at?: unknown; ahead?: unknown } | null;
-    const files = typeof kept?.source === "string" ? decodeWebFiles(kept.source) : null;
+    const files = typeof kept?.source === "string" ? decodeWebFiles(kept.source, runs) : null;
     return files === null || typeof kept?.at !== "number" ? null : { files, at: kept.at, ahead: kept.ahead !== false };
   } catch {
     return null;
@@ -36,9 +37,9 @@ export function writeDevice(key: string, draft: DeviceDraft | null): void {
 }
 
 /** The account's files when they are the ones to open: saved later than this device's last change. */
-export function newerFromAccount(device: DeviceDraft | null, account: WebDraft): WebFiles | null {
+export function newerFromAccount(device: DeviceDraft | null, account: WebDraft, runs?: WebRuns): WebFiles | null {
   if (account.source === null || account.updatedAt === null) return null;
-  const files = decodeWebFiles(account.source);
+  const files = decodeWebFiles(account.source, runs);
   if (files === null) return null;
   return device === null || Date.parse(account.updatedAt) > device.at ? files : null;
 }
@@ -61,8 +62,9 @@ export interface WebDraftCalls {
 
 /** `calls`: null when signed out (or in a stage test, whose drafts are the attempt's own): this device only. */
 export function useWebFiles(key: string, setup: WebSetup, calls: WebDraftCalls | null, onAccount: () => void) {
-  const [files, setFiles] = useState<WebFiles>(() => withOwnFiles(setup, readDevice(key)?.files ?? startFiles(setup)));
-  const [saved, setSaved] = useState<Saved>(() => (readDevice(key) === null ? "none" : readDevice(key)!.ahead ? "device" : "account"));
+  const { runs } = setup;
+  const [files, setFiles] = useState<WebFiles>(() => withOwnFiles(setup, readDevice(key, runs)?.files ?? startFiles(setup)));
+  const [saved, setSaved] = useState<Saved>(() => (readDevice(key, runs) === null ? "none" : readDevice(key, runs)!.ahead ? "device" : "account"));
   const now = useRef({ files, calls, onAccount });
   now.current = { files, calls, onAccount };
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -73,12 +75,12 @@ export function useWebFiles(key: string, setup: WebSetup, calls: WebDraftCalls |
     async (leaving = false) => {
       clearTimeout(timer.current);
       const { calls: to } = now.current;
-      const kept = readDevice(key);
-      if (to === null || kept === null || !kept.ahead || webFilesProblems(kept.files).length > 0) return;
+      const kept = readDevice(key, runs);
+      if (to === null || kept === null || !kept.ahead || webFilesProblems(kept.files, runs).length > 0) return;
       setSaved("saving");
       try {
         const { updatedAt } = await to.save(encodeWebFiles(kept.files), leaving);
-        const after = readDevice(key);
+        const after = readDevice(key, runs);
         // Changed while it was on its way: still ahead, and saved again by its own timer.
         if (after !== null && after.at === kept.at) writeDevice(key, { ...after, at: Math.max(after.at, Date.parse(updatedAt) || 0), ahead: false });
         setSaved(after !== null && after.at === kept.at ? "account" : "device");
@@ -87,7 +89,7 @@ export function useWebFiles(key: string, setup: WebSetup, calls: WebDraftCalls |
         setSaved("device");
       }
     },
-    [key],
+    [key, runs],
   );
 
   const change = useCallback(
@@ -110,8 +112,8 @@ export function useWebFiles(key: string, setup: WebSetup, calls: WebDraftCalls |
     now.current.calls!.load().then(
       (account) => {
         if (gone || touched.current) return;
-        const device = readDevice(key);
-        const newer = newerFromAccount(device, account);
+        const device = readDevice(key, runs);
+        const newer = newerFromAccount(device, account, runs);
         if (newer !== null) {
           const same = encodeWebFiles(withOwnFiles(setup, newer)) === encodeWebFiles(now.current.files);
           writeDevice(key, { files: newer, at: Date.parse(account.updatedAt!), ahead: false });
@@ -125,7 +127,7 @@ export function useWebFiles(key: string, setup: WebSetup, calls: WebDraftCalls |
     return () => {
       gone = true;
     };
-  }, [key, setup, signedIn, sync]);
+  }, [key, runs, setup, signedIn, sync]);
 
   useEffect(() => {
     const leave = () => {
