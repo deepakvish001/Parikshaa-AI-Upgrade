@@ -69,6 +69,8 @@ given the code. First two lines `alt_en:` and `alt_hg:` (what it shows and what 
 - Tones have meanings, the same through the scene: `MAIN` the thing being computed, `SECOND` and `THIRD` what it is compared with, `GOOD` right or best, `BAD`
   wrong or loss, `MUTE` the background. Never colour alone: the caption or a label says it too.
 - Short numbers in cells (`"%.2f" % v`), at most 12 rows and 16 columns, labels that do not overlap, axes with names. Rows of a photo go down: `plot(..., y_down=True)` puts row 0 at the top.
+- Axis names, readouts' names and a control's words in English are enough: the build puts their Hinglish from [tools/scene-words.json](tools/scene-words.json).
+  `node scripts/scene-words.mjs <folder>` lists names it does not have: add them there (`"ml-slug: name"` when the word means another thing in one problem).
 - Never gives away the answer's code or the trick a hint is meant to give.
 
 ## Before a problem is done
