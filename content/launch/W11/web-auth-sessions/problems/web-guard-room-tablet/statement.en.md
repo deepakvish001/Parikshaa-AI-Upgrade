@@ -1,4 +1,4 @@
-A tablet lies in the guard room of a housing society. One morning Dorji went home and forgot to log out. Hours later a visitor picked it up and read who is inside. Only the cookie has an end, and a copied one does not obey it.
+A tablet lies in the guard room of a housing society. One morning Dorji went home without logging out. Hours later a visitor read on it who is inside. Only the cookie has an end, and a copied one does not obey it.
 
 **Change `session.js` so that the server itself ends every session.** Whichever limit comes first ends it:
 

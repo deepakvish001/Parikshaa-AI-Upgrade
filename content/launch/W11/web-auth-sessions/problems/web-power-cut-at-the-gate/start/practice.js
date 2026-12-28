@@ -12,3 +12,10 @@ practice.get("/copied-file", (req, res) => {
   const opened = texts.filter((text) => find(text)).length;
   res.json({ rows: rows.length, fields: [...new Set(rows.flatMap(Object.keys))].sort(), opened });
 });
+
+// In how many of 100 places do two texts hold the same letter?
+practice.post("/compare", (req, res) => {
+  const { one, other } = req.body;
+  const same = [...one].filter((letter, place) => letter === other[place]).length;
+  res.json({ alike: Math.round((100 * same) / one.length) });
+});

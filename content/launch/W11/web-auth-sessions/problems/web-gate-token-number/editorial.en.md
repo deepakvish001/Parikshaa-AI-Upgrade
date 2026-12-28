@@ -19,7 +19,7 @@ That is 32 bytes, written as 43 characters that are safe in a cookie. There are 
 ## What a thief tries
 
 - **The next number.** Zeros in front make `2` longer, not harder to guess.
-- **The hash of the next number.** `sha256("2")` looks random, but anybody can work it out. What goes in must be unknown; mixing it up afterwards does not help.
+- **The hash of the next number.** `sha256("2")` looks random, but anybody can work it out. A fixed word in front does not help for long: whoever has seen the code knows it, and after a restart the count begins again and gives the same ids. What goes in must be unknown.
 - **Their own text.** Base64 is only another way of writing. If the cookie holds `{"flat":"A-201"}` in base64, the thief reads it, writes `A-202` and is the neighbour.
 - **The next `Math.random`.** It is not made for secrets. From a few of its numbers the next ones can be worked out.
 

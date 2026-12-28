@@ -23,4 +23,11 @@ app.get("/me", (req, res) => {
   res.json({ name: owner.name, flat: owner.flat, idLength: id.length });
 });
 
+// For practice only: in how many of 100 places do two ids hold the same letter? A real server never has this.
+app.post("/practice/compare", (req, res) => {
+  const { one, other } = req.body;
+  const same = [...one].filter((letter, place) => letter === other[place]).length;
+  res.json({ alike: Math.round((100 * same) / one.length) });
+});
+
 app.listen(process.env.PORT, () => console.log("The gate is open"));

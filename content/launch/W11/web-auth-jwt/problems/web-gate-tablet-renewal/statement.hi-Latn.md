@@ -1,4 +1,4 @@
-Society ke gate ka tablet dikhata hai ki andar kaun hai. Uska pass das minute me khatam hota hai, isliye ek long token agla pass laata hai. Ek purana tablet repair ke liye gaya, to kisi ne uska token copy kar liya aur hafton tak list padhta raha. **`families.js` ko phir se likho, taaki copy kiya hua token khud pakda jaaye.**
+Society ke gate ka tablet dikhata hai ki andar kaun hai. Uska pass das minute me khatam hota hai, isliye ek long token agla pass laata hai. Repair ke dauraan kisi ne token copy kar liya aur hafton tak list padhta raha. **`families.js` ko phir se likho, taaki copy kiya hua token khud pakda jaaye.**
 
 Ek login ke saare tokens, jo ek ke badle ek milte gaye, ek **family** hain.
 
@@ -14,6 +14,6 @@ Ek login ke saare tokens, jo ek ke badle ek milte gaye, ek **family** hain.
 - `renew` aur `end` ek hi pal me: family khatam.
 - Sab kuch `store.js` me rakho, jo restart ke baad bhi rehta hai: token ka SHA-256, token ka koi tukda kabhi nahi.
 
-`server.js` taiyaar hai. `POST /login` aur `POST /renew` ka jawab `{"pass": "…"}` hai, token cookie me, ya `401`. `POST /renew/logout` ke baad bhi pehle diya hua pass apne end tak `GET /visitors` kholta hai.
+`POST /login` aur `POST /renew` ka jawab `{"pass": "…"}` hai, token cookie me, ya `401`. `POST /renew/logout` ke baad bhi pehle diya hua pass apne end tak `GET /visitors` kholta hai.
 
 Packages: `express`, `cookie-parser`, `jsonwebtoken`. Server `process.env.PORT` par sunta hai.

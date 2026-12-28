@@ -16,3 +16,10 @@ practice.get("/store", (req, res) => {
   const long = req.cookies.renewal ?? "";
   res.json({ empty: JSON.parse(text).length === 0, holdsIt: long !== "" && text.includes(long.slice(-20)) });
 });
+
+// In how many of 100 places do two texts hold the same letter?
+practice.post("/compare", (req, res) => {
+  const { one, other } = req.body;
+  const same = [...one].filter((letter, place) => letter === other[place]).length;
+  res.json({ alike: Math.round((100 * same) / one.length) });
+});

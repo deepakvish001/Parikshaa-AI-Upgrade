@@ -1,4 +1,4 @@
-Ek housing society ke guard room me ek tablet rakha hai. Ek subah Dorji ghar chale gaye aur logout karna bhool gaye. Kuch ghante baad ek visitor ne tablet uthaya aur padh liya ki andar kaun hai. End sirf cookie ka hai, aur copy ki hui cookie use nahi maanti.
+Ek housing society ke guard room me ek tablet rakha hai. Ek subah Dorji bina logout kiye ghar chale gaye. Baad me ek visitor ne usme padh liya ki andar kaun hai. End sirf cookie ka hai, aur copy ki hui cookie use nahi maanti.
 
 **`session.js` ko aise badlo ki har session ko server khud khatam kare.** Jo limit pehle aaye, wahi use khatam karti hai:
 
@@ -15,6 +15,6 @@ Ek housing society ke guard room me ek tablet rakha hai. Ek subah Dorji ghar cha
 
 `POST /login` `startSession` ko bulata hai, aur `GET /inside` `findSession` ko. Zinda session ko `200` aur `{"guard": "Dorji", "inside": ["Plumber for B-302", "Milk van"]}` milta hai, baaki sabko `401`.
 
-Time `clock.js` ka `now()` hai. `POST /practice/clock` ko `{"minutes": 29}` bhejo to time aage badhta hai. Saath me `"times": 24` bhi ho to wo yahi 24 baar karta hai, aur har baar ke baad aapka session use karta hai.
+Time `clock.js` ka `now()` hai. `POST /practice/clock` ko `{"minutes": 29}` bhejo to time aage badhta hai. `"times": 24` bhi ho to wo yahi 24 baar karta hai, aur har baar aapka session use karta hai.
 
 Packages: `express` aur `cookie-parser`. Server `process.env.PORT` par sunta hai.

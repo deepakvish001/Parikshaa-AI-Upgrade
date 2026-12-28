@@ -1,13 +1,14 @@
-Society ke gate par aap apne flat ka password ek baar batate ho aur number wala ek token milta hai. Uske baad token hi kaafi hai. Par number 1, 2, 3 hain, isliye jo apne token par `2` likh le, use padosi maan liya jaata hai.
+Society ke gate par aap apna password ek baar batate ho aur number wala ek token milta hai. Uske baad token hi kaafi hai. Par number 1, 2, 3 hain, isliye jo `2` likh le, use padosi maan liya jaata hai.
 
-Website bhi yahi karti hai: login ke baad wo ek chhota text bhejta hai, yaani **cookie**, aur browser use har request ke saath wapas bhejta hai. Yahan cookie `sid` me token ka number hai, jise **session id** kehte hain. **`sessions.js` ko aise badlo ki koi id na guess kar sake, na apni taraf se bana sake.**
+Website bhi yahi karti hai: login ke baad wo ek chhota text bhejti hai, yaani **cookie**, aur browser use har request ke saath wapas bhejta hai. Cookie `sid` me yahi number hai, jise **session id** kehte hain. **`sessions.js` ko aise badlo ki koi id na guess kar sake, na khud bana sake.**
 
-- `startSession(flat)` har login par ek nayi id deta hai, jo text hai. Flat do baar login kare to dono ids chalti hain.
+- `startSession(flat)` har login par ek nayi id deta hai, jo text hai. Ek flat ke do login dono chalte hain.
 - `findSession(id)` us id ka flat deta hai, ya `undefined` agar server ne wo id kabhi di hi nahi.
-- Id `node:crypto` ke kam se kam 16 random bytes se banti hai, aur kam se kam 22 characters lambi hoti hai. `Math.random` use nahi hota.
-- Id apne owner ke baare me kuch nahi batati. Flat sirf server jaanta hai, apni memory me.
+- Id `node:crypto` ke kam se kam 16 random bytes se banti hai, `Math.random` se nahi, aur 22 ya zyada characters ki hoti hai.
+- Koi do ids ek jaisi nahi dikhti, restart ke aar-paar bhi nahi. `POST /practice/compare` ginta hai ki 100 me se kitni jagah wahi letter hai: 50 se kam sahi hai.
+- Id apne owner ke baare me kuch nahi batati.
 
-`server.js` me ye diya hua hai, jahan `idLength` aapki id ki lambai hai:
+`server.js` diya hua hai:
 
 | Request | Jawab |
 |---|---|
@@ -15,4 +16,4 @@ Website bhi yahi karti hai: login ke baad wo ek chhota text bhejta hai, yaani **
 | `GET /me`, cookie ke saath | `200` aur `{"name": "Suresh", "flat": "A-201", "idLength": 43}` |
 | `GET /me`, bina cookie ke ya anjaan id ke saath | `401` |
 
-Server `express` aur `cookie-parser` use karta hai, aur `process.env.PORT` par sunta hai.
+Packages: `express`, `cookie-parser`. Server `process.env.PORT` par sunta hai.

@@ -1,4 +1,4 @@
-A society's gate tablet shows who is inside. Its pass ends after ten minutes, so a long token fetches the next one. An old tablet went for repair, somebody copied its token and read the list for weeks. **Rewrite `families.js`, so that a copied token gives itself away.**
+A society's gate tablet shows who is inside. Its pass ends after ten minutes; a long token fetches the next. During a repair somebody copied the token and read the list for weeks. **Rewrite `families.js`, so that a copied token gives itself away.**
 
 The tokens of one login, each swapped for the next, are a **family**.
 
@@ -14,6 +14,6 @@ The tokens of one login, each swapped for the next, are a **family**.
 - `renew` and `end` at the same moment: the family ends.
 - Keep everything in `store.js`, which outlives a restart: a token's SHA-256, never a piece of it.
 
-`server.js` is ready. `POST /login` and `POST /renew` answer `{"pass": "…"}`, with the token in a cookie, or `401`. After `POST /renew/logout` a pass already given still opens `GET /visitors` until its end.
+`POST /login` and `POST /renew` answer `{"pass": "…"}`, with the token in a cookie, or `401`. After `POST /renew/logout` a pass already given still opens `GET /visitors` until its end.
 
 Packages: `express`, `cookie-parser`, `jsonwebtoken`. The server listens on `process.env.PORT`.

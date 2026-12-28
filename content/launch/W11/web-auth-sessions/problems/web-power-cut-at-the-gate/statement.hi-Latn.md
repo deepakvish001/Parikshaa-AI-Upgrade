@@ -1,4 +1,4 @@
-Society ke gate ka computer har power cut ke baad restart hota hai, aur tab sabko phir se login karna padta hai: sessions sirf memory me rehte hain. Pehli marammat me ids ek file me likh di gayi. Jo computer theek karne aaya tha usne wo file copy kar li, aur kisi ke bhi naam se andar ja sakta tha.
+Har power cut ke baad gate ka computer restart hota hai, aur sabko phir login karna padta hai: sessions sirf memory me rehte hain. Pehli marammat me ids ek file me likh di gayi. Jo computer theek karne aaya tha usne wo file copy kar li, aur kisi ke bhi naam se andar ja sakta tha.
 
 **`sessions.js` ko aise likho ki sessions restart ke baad bhi rahein, aur file ki copy se kuch na khule.**
 

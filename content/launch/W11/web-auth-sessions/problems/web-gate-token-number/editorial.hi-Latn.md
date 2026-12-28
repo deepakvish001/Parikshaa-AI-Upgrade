@@ -19,7 +19,7 @@ Ye 32 bytes hain, jo 43 aise characters me likhe jaate hain jo cookie me safe ha
 ## Chor kya try karta hai
 
 - **Agla number.** Aage zeros lagane se `2` lamba hota hai, guess karna mushkil nahi hota.
-- **Agle number ka hash.** `sha256("2")` random dikhta hai, par use koi bhi nikaal sakta hai. Jo andar jaata hai wahi anjaan hona chahiye; baad me use ghumaane se kuch nahi hota.
+- **Agle number ka hash.** `sha256("2")` random dikhta hai, par use koi bhi nikaal sakta hai. Aage ek fixed word jodne se bhi zyada der kaam nahi chalta: jisne code dekha hai wo use jaanta hai, aur restart ke baad ginti phir se shuru hokar wahi ids deti hai. Jo andar jaata hai wahi anjaan hona chahiye.
 - **Apna likha text.** Base64 sirf likhne ka doosra tareeka hai. Agar cookie me `{"flat":"A-201"}` base64 me hai, to chor use padhta hai, `A-202` likhta hai aur padosi ban jaata hai.
 - **Agla `Math.random`.** Wo secrets ke liye nahi bana hai. Uske kuch numbers se agle numbers nikaale ja sakte hain.
 

@@ -1,6 +1,6 @@
-People of a housing society sign in with their Town ID, so the society keeps no passwords. Last week Meenal opened a neighbour's link and was, without noticing, signed in as the neighbour. The car number they then typed went into the wrong account. **Repair the two routes in `signin.js`.**
+People of a housing society sign in with their Town ID, so the society keeps no passwords. Last week Meenal opened a neighbour's link and was, unnoticed, signed in as the neighbour. The car number typed then went into the wrong account. **Repair the two routes in `signin.js`.**
 
-1. `GET /signin` answers `302` to `town.page` with the query `response_type=code`, `client_id`, `redirect_uri` and `state`: a random text, new each time.
+1. `GET /signin` answers `302` to `town.page` with the query `response_type=code`, `client_id`, `redirect_uri` and `state`: a random text of 22 or more characters, new each time.
 2. Town ID asks the person, then sends the browser to `GET /signin/back` with a `code` and the same `state`.
 3. You swap the code for the person with `swapCode`, call `startSession(req, res, person)` and answer `302` to `/me`.
 
@@ -12,10 +12,10 @@ People of a housing society sign in with their Town ID, so the society keeps no 
 | Right `state`, but `swapCode` throws | `400` |
 
 - Every error is JSON with a text in `error` and signs nobody in or out.
-- Only a right `state` may lead to `swapCode`.
+- Only a right `state` leads to `swapCode`.
 - Your cookies have `HttpOnly`, `Secure` and `SameSite=Lax`.
 - `town.clientSecret` goes to `swapCode` alone, never into an address or an answer.
 
-`settings.js` holds `town`; `town.js` plays Town ID here. `POST /practice/neighbour` gives such a link.
+`settings.js` holds `town`; `town.js` plays Town ID here. `POST /practice/neighbour` gives a link.
 
 Packages: `express`, `cookie-parser`. The server listens on `process.env.PORT`.

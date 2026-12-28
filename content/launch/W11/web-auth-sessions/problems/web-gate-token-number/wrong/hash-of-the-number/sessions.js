@@ -7,7 +7,7 @@ let last = 0;
 /** Starts a session for this flat and gives back its id. The id goes into the cookie. */
 export function startSession(flat) {
   last += 1;
-  const id = createHash("sha256").update(String(last)).digest("hex");
+  const id = createHash("sha256").update(`the society gate ${last}`).digest("hex");
   sessions.set(id, flat);
   return id;
 }

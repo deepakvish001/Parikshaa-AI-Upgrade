@@ -1,4 +1,4 @@
-Society ka password register chhe saal purana hai. Aaj ke computers uske hash ke liye bahut tez guess karte hain. Mazboot hash sirf password se ban sakta hai, aur server use tabhi dekhta hai jab koi owner login karta hai. **`login.js` me `login` ko poora karo, taaki sahi login kamzor hash ki jagah mazboot hash rakh de.** Jawab waise hi rehne do.
+Society ka password register chhe saal purana hai. Aaj ke computers uske hash bahut tez guess karte hain. Mazboot hash sirf password se banta hai, jo server ko sirf login par dikhta hai. **`login.js` me `login` ko poora karo, taaki sahi login kamzor hash ki jagah mazboot hash rakh de.** Jawab waise hi rehne do.
 
 Record ka `hash` inme se ek text hai:
 
@@ -15,4 +15,4 @@ Record ka `hash` inme se ek text hai:
 
 `hash.js` deta hai `COST` (`process.env` se), `makeHash` aur `matches`, jo dono tarah ke hash jaanta hai. `store.js` deta hai `await replaceHash(flat, oldHash, newHash)`. Disk full ho to wo throw karta hai (environment me `DISK=full` yahi dikhata hai).
 
-Ye try karo: `{"flat": "A-012", "password": "a parrot in the lift shaft"}`: `200` aur `{"flat": "A-012", "name": "Savitri"}`. Practice ke liye `GET /practice/saves` ginta hai ki start se kitne badlaav hue: `{"saves": 1}`. Server `express` use karta hai aur `process.env.PORT` par sunta hai.
+Try karo: `{"flat": "A-012", "password": "a parrot in the lift shaft"}`: `200` aur `{"flat": "A-012", "name": "Savitri"}`. Practice ke liye `GET /practice/saves` ginta hai ki start se kitne badlaav hue: `{"saves": 1}`. Server `express` use karta hai aur `process.env.PORT` par sunta hai.

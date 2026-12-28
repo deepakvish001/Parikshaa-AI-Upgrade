@@ -15,6 +15,13 @@ practice.get("/swaps", (req, res) => {
   res.json({ swaps: countSwaps() });
 });
 
+// Two addresses from GET /signin: how long is the shorter state, and in how many of 100 places are the two the same?
+practice.post("/compare", (req, res) => {
+  const [one, other] = [req.body.one, req.body.other].map((address) => new URL(address, "http://town.example").searchParams.get("state") ?? "");
+  const same = [...one].filter((letter, place) => letter === other[place]).length;
+  res.json({ length: Math.min(one.length, other.length), alike: Math.round((100 * same) / (one.length || 1)) });
+});
+
 // Bijoy, in a browser of their own, begins to sign in and stops one step before the end.
 // The address that they did not open is the link they send around.
 practice.post("/neighbour", async (req, res) => {

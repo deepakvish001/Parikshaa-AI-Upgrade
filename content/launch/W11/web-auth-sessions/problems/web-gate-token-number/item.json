@@ -110,7 +110,7 @@
     },
     {
       "id": "hash-of-the-number",
-      "why": "Gives the SHA-256 of 1, 2, 3. It looks random, but anybody can work it out.",
+      "why": "Gives the SHA-256 of a fixed word and 1, 2, 3. It looks random, but whoever knows the code can work it out, and after a restart the same ids come again.",
       "files": [
         {
           "path": "sessions.js",
@@ -434,7 +434,24 @@
             "password": "eleven crows on the tank"
           },
           "save": {
-            "mary": "header:set-cookie"
+            "mary": "header:set-cookie",
+            "first": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-201",
+            "password": "warm rotis in the tin"
+          },
+          "save": {
+            "second": "cookie:sid"
           }
         },
         {
@@ -456,6 +473,88 @@
         },
         {
           "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-202",
+            "password": "eleven crows on the tank"
+          },
+          "save": {
+            "fourth": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{first}}",
+            "other": "{{second}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "Two ids hold the same letters in half of their places or more. Whoever has one can work out the other: is there a number inside that counts up?",
+            "hg": "Do ids me aadhi ya usse zyada jagahon par wahi letters hain. Jiske paas ek hai wo doosri nikaal sakta hai: kya andar koi number ginti kar raha hai?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{first}}",
+            "other": "{{fourth}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "Two ids hold the same letters in half of their places or more. Whoever has one can work out the other: is there a number inside that counts up?",
+            "hg": "Do ids me aadhi ya usse zyada jagahon par wahi letters hain. Jiske paas ek hai wo doosri nikaal sakta hai: kya andar koi number ginti kar raha hai?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{second}}",
+            "other": "{{fourth}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "Two ids hold the same letters in half of their places or more. Whoever has one can work out the other: is there a number inside that counts up?",
+            "hg": "Do ids me aadhi ya usse zyada jagahon par wahi letters hain. Jiske paas ek hai wo doosri nikaal sakta hai: kya andar koi number ginti kar raha hai?"
+          }
+        },
+        {
+          "do": "request",
           "path": "/me",
           "headers": {
             "cookie": "sid=0000000000000000000001"
@@ -473,52 +572,7 @@
           "do": "request",
           "path": "/me",
           "headers": {
-            "cookie": "sid=000000000000000000000001"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 401,
-          "say": {
-            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
-            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
-          }
-        },
-        {
-          "do": "request",
-          "path": "/me",
-          "headers": {
             "cookie": "sid=00000000000000000000000000000001"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 401,
-          "say": {
-            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
-            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
-          }
-        },
-        {
-          "do": "request",
-          "path": "/me",
-          "headers": {
-            "cookie": "sid=000000000000000000000000000000000001"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 401,
-          "say": {
-            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
-            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
-          }
-        },
-        {
-          "do": "request",
-          "path": "/me",
-          "headers": {
-            "cookie": "sid=0000000000000000000000000000000000000001"
           }
         },
         {
@@ -593,52 +647,7 @@
           "do": "request",
           "path": "/me",
           "headers": {
-            "cookie": "sid=000000000000000000000002"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 401,
-          "say": {
-            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
-            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
-          }
-        },
-        {
-          "do": "request",
-          "path": "/me",
-          "headers": {
             "cookie": "sid=00000000000000000000000000000002"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 401,
-          "say": {
-            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
-            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
-          }
-        },
-        {
-          "do": "request",
-          "path": "/me",
-          "headers": {
-            "cookie": "sid=000000000000000000000000000000000002"
-          }
-        },
-        {
-          "expect": "status",
-          "is": 401,
-          "say": {
-            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
-            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
-          }
-        },
-        {
-          "do": "request",
-          "path": "/me",
-          "headers": {
-            "cookie": "sid=0000000000000000000000000000000000000002"
           }
         },
         {
@@ -709,6 +718,168 @@
           "expect": "json",
           "at": "$.flat",
           "is": "A-202"
+        }
+      ]
+    },
+    {
+      "id": "before-and-after",
+      "hidden": true,
+      "title": {
+        "en": "Ids from before and after a restart",
+        "hg": "Restart se pehle aur baad ki ids"
+      },
+      "files": {
+        "owners.json": "[{\"flat\":\"C-407\",\"name\":\"Ayesha\",\"hash\":\"224074edcd175dee20e04e7cb6ecec5f:599c8ea736d19e8c3436130f87589055d771295b9573e48d5bdc7f6b72133eae\"},{\"flat\":\"C-408\",\"name\":\"Biren\",\"hash\":\"ee89a812ba5f63e643bd1a6578af7616:25ca058f2073c92892c58f8d938dbf32b4314904aa6450f67ef71d7900b47f57\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-407",
+            "password": "a broom behind the door"
+          },
+          "save": {
+            "a": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-408",
+            "password": "muddy shoes on the mat"
+          },
+          "save": {
+            "b": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-407",
+            "password": "a broom behind the door"
+          },
+          "save": {
+            "c": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-408",
+            "password": "muddy shoes on the mat"
+          },
+          "save": {
+            "d": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{a}}",
+            "other": "{{c}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "After the restart an id came again that was given out before it, or one very like it. Something in the id is not random: it begins again with the server.",
+            "hg": "Restart ke baad wahi id phir se aayi jo pehle di ja chuki thi, ya bilkul milti-julti. Id me kuch random nahi hai: wo server ke saath phir se shuru hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{b}}",
+            "other": "{{d}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "After the restart an id came again that was given out before it, or one very like it. Something in the id is not random: it begins again with the server.",
+            "hg": "Restart ke baad wahi id phir se aayi jo pehle di ja chuki thi, ya bilkul milti-julti. Id me kuch random nahi hai: wo server ke saath phir se shuru hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{a}}",
+            "other": "{{d}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "After the restart an id came again that was given out before it, or one very like it. Something in the id is not random: it begins again with the server.",
+            "hg": "Restart ke baad wahi id phir se aayi jo pehle di ja chuki thi, ya bilkul milti-julti. Id me kuch random nahi hai: wo server ke saath phir se shuru hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid={{d}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Biren"
         }
       ]
     },
