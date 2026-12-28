@@ -1,0 +1,938 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-donor-page-mix-up",
+  "version": 1,
+  "title": "Good morning, Mr Kulkarni",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "cache-key",
+      "private-answers"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Who may see it",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Restart the app and do the clerk's morning yourself: one donor signs in, then another. Then restart it and change the order.",
+    "The first to ask gets a right answer, and the next one gets the same answer. Which part of the app remembers answers, and by what does it tell two questions apart?",
+    "Some answers are the same for everybody, others belong to one person, and only the first kind should be kept for all. For that kind, two questions are the same only when the whole address is, with what stands after the question mark."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "open.js",
+        "content": {
+          "$file": "start/open.js"
+        }
+      },
+      {
+        "path": "me.js",
+        "content": {
+          "$file": "start/me.js"
+        }
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        }
+      },
+      {
+        "path": "cache.js",
+        "content": {
+          "$file": "start/cache.js"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "ledger.js",
+        "content": {
+          "$file": "start/ledger.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/ledger.json",
+        "content": {
+          "$file": "start/data/ledger.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "me.js",
+      "content": {
+        "$file": "reference/me.js"
+      }
+    },
+    {
+      "path": "cache.js",
+      "content": {
+        "$file": "reference/cache.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "person-but-no-month",
+      "why": "Tells people apart but not months, so June is still answered with May's events.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/person-but-no-month/server.js"
+          }
+        },
+        {
+          "path": "cache.js",
+          "content": {
+            "$file": "wrong/person-but-no-month/cache.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-kept",
+      "why": "Keeps nothing at all: every answer is right, and the slow ledger is read for each visitor again.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/nothing-kept/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "still-public",
+      "why": "Keeps each person's answers apart on the server, but goes on telling everything on the way that they are for all.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/still-public/server.js"
+          }
+        },
+        {
+          "path": "me.js",
+          "content": {
+            "$file": "wrong/still-public/me.js"
+          }
+        },
+        {
+          "path": "cache.js",
+          "content": {
+            "$file": "wrong/still-public/cache.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "certificate-forgotten",
+      "why": "Spares only the page of the report; the tax certificate is still kept for all.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/certificate-forgotten/server.js"
+          }
+        },
+        {
+          "path": "cache.js",
+          "content": {
+            "$file": "wrong/certificate-forgotten/cache.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-wrong-morning",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Mrs Deshpande after Mr Kulkarni",
+        "hg": "Mr Kulkarni ke baad Mrs Deshpande"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041001",
+            "pin": "2714"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/donations"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Mr Kulkarni"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 26100
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041002",
+            "pin": "6085"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/donations"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Mrs Deshpande",
+          "say": {
+            "en": "The signed-in donor was given another person's page.",
+            "hg": "Sign in kiye hue donor ko kisi aur ka page mila."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.pan",
+          "is": "AAAPD0002A"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 4000
+        }
+      ]
+    },
+    {
+      "id": "may-and-june",
+      "hidden": false,
+      "title": {
+        "en": "June after May",
+        "hg": "May ke baad June"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-05"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "date": "2026-05-17",
+              "title": "Mango prasad for the whole lane"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-06"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "date": "2026-06-14",
+              "title": "Notebooks for the school at Umbraj"
+            }
+          ],
+          "say": {
+            "en": "June was asked for, and another month came.",
+            "hg": "June maanga tha, doosra mahina aaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-new-gift",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "A new gift shows at once",
+        "hg": "Naya daan turant dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[2].day",
+          "is": "Sunday"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041002",
+            "pin": "6085"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/donations"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 4000
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/gifts",
+          "json": {
+            "phone": "9822041002",
+            "date": "2026-10-06",
+            "amount": 1100,
+            "purpose": "Rice"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041000",
+            "pin": "8820"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/gifts",
+          "json": {
+            "phone": "9822041002",
+            "date": "2026-10-06",
+            "amount": 1100,
+            "purpose": "Rice"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041002",
+            "pin": "6085"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/donations"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 5100,
+          "say": {
+            "en": "The answer is an old one: the ledger has a new entry since.",
+            "hg": "Jawab purana hai: ledger me ab nayi entry aa chuki hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.gifts",
+          "has": {
+            "date": "2026-10-06",
+            "amount": 1100,
+            "purpose": "Rice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nobody-signed-in",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Signed out means signed out",
+        "hg": "Sign out matlab sign out"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/me/donations"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041001",
+            "pin": "2714"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/donations"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signout"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/api/me/donations"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "Nobody is signed in, and still somebody's page came.",
+            "hg": "Koi sign in nahi hai, phir bhi kisi ka page aa gaya."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-old-ledger",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "The old ledger is spared",
+        "hg": "Purane ledger ko aaram"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-05"
+        },
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-07"
+        },
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-05"
+        },
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-07"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].date",
+          "is": "2026-07-29"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041001",
+            "pin": "2714"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/ops/readings"
+        },
+        {
+          "expect": "json",
+          "at": "$.menu",
+          "max": 1,
+          "say": {
+            "en": "The ledger's menu were read more often than needed: at most 1 here.",
+            "hg": "Ledger ka menu zaroorat se zyada baar padha gaya: yahan zyada se zyada 1."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "max": 2,
+          "say": {
+            "en": "The ledger's events were read more often than needed: at most 2 here.",
+            "hg": "Ledger ka events zaroorat se zyada baar padha gaya: yahan zyada se zyada 2."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041000",
+            "pin": "8820"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/events",
+          "json": {
+            "date": "2026-05-31",
+            "title": "Umbrellas for the vendors"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-05"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].date",
+          "is": [
+            "2026-05-17",
+            "2026-05-31"
+          ],
+          "say": {
+            "en": "The answer is an old one: the ledger has a new entry since.",
+            "hg": "Jawab purana hai: ledger me ab nayi entry aa chuki hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-05"
+        },
+        {
+          "do": "request",
+          "path": "/ops/readings"
+        },
+        {
+          "expect": "json",
+          "at": "$.events",
+          "max": 3,
+          "say": {
+            "en": "The ledger's events were read more often than needed: at most 3 here.",
+            "hg": "Ledger ka events zaroorat se zyada baar padha gaya: yahan zyada se zyada 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-certificates",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Each donor's own certificate",
+        "hg": "Har donor ka apna certificate"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041001",
+            "pin": "2714"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/certificate/2025-26"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Mr Kulkarni",
+            "pan": "AAAPK0001A",
+            "year": "2025-26",
+            "total": 21000
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041002",
+            "pin": "6085"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/certificate/2025-26"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "name": "Mrs Deshpande",
+            "pan": "AAAPD0002A",
+            "year": "2025-26",
+            "total": 1500
+          },
+          "say": {
+            "en": "The signed-in donor was given another person's page.",
+            "hg": "Sign in kiye hue donor ko kisi aur ka page mila."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "no-store"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041003",
+            "pin": "3391"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/certificate/2025-26"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "The signed-in donor was given another person's page.",
+            "hg": "Sign in kiye hue donor ko kisi aur ka page mila."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/me/donations"
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 0
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "no-store"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041000",
+            "pin": "8820"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/gifts",
+          "json": {
+            "phone": "9822041003",
+            "date": "2026-03-30",
+            "amount": 700,
+            "purpose": "Dal"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/signin",
+          "json": {
+            "phone": "9822041003",
+            "pin": "3391"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/me/certificate/2025-26"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.total",
+          "is": 700
+        }
+      ]
+    },
+    {
+      "id": "a-busy-minute",
+      "hidden": true,
+      "env": {
+        "LEDGER_BUSY": "1"
+      },
+      "title": {
+        "en": "After a busy ledger, a right answer",
+        "hg": "Ledger busy tha, phir sahi jawab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "do": "request",
+          "path": "/api/events"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/events?month=2026-08"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/api/menu"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/ops/readings"
+        },
+        {
+          "expect": "json",
+          "at": "$.menu",
+          "max": 2,
+          "say": {
+            "en": "The ledger's menu were read more often than needed: at most 2 here.",
+            "hg": "Ledger ka menu zaroorat se zyada baar padha gaya: yahan zyada se zyada 2."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-homestay-shared-tablet",
+    "web-neighbours-gas-bill"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Good morning, Mr Kulkarni",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "App ko restart karo aur clerk ki subah khud jiyo: pehle ek donor sign in kare, phir doosra. Phir restart karke kram badal do.",
+        "Pehle poochne wale ko sahi jawab milta hai, aur agle ko wahi jawab. App ka kaun sa hissa jawab yaad rakhta hai, aur do sawaalon me fark kis cheez se karta hai?",
+        "Kuch jawab sabke liye ek jaise hain, kuch ek hi insaan ke hain, aur sabke liye sirf pehli tarah wale rakhne chahiye. Unme bhi do sawaal tabhi ek hain jab poora address ek ho, question mark ke baad wala hissa bhi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

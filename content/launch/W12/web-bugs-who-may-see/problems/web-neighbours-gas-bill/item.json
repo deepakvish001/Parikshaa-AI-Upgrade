@@ -1,0 +1,707 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-neighbours-gas-bill",
+  "version": 1,
+  "title": "The neighbour's gas bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "ownership-check"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Who may see it",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Sign in as Farida and do what she did, with the Network tab open. Which request brings the neighbour's name, and what do the others bring?",
+    "The list of bills is right and one bill is not. Compare how the server makes each of the two answers.",
+    "Being signed in only says who is asking. Wherever a bill is looked up by its number, also ask if it belongs to that person or if the person is from the office, and otherwise answer as if there were no bill. More than one route does such a lookup."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        }
+      },
+      {
+        "path": "bills.js",
+        "content": {
+          "$file": "start/bills.js"
+        }
+      },
+      {
+        "path": "receipt.js",
+        "content": {
+          "$file": "start/receipt.js"
+        }
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/bills.json",
+        "content": {
+          "$file": "start/data/bills.json"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/people.json",
+        "content": {
+          "$file": "start/data/people.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "bills.js",
+      "content": {
+        "$file": "reference/bills.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "bill-not-receipt",
+      "why": "Repairs the bill that the report speaks of and leaves its receipt open to anyone signed in.",
+      "files": [
+        {
+          "path": "bills.js",
+          "content": {
+            "$file": "wrong/bill-not-receipt/bills.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-forbidden",
+      "why": "Answers 403 for a stranger's bill, which tells that the number exists; the rules ask for the same 404 as for no bill.",
+      "files": [
+        {
+          "path": "bills.js",
+          "content": {
+            "$file": "wrong/says-forbidden/bills.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "office-locked-out",
+      "why": "Lets only the consumer of the bill see it, so the office cannot open any bill.",
+      "files": [
+        {
+          "path": "bills.js",
+          "content": {
+            "$file": "wrong/office-locked-out/bills.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-name",
+      "why": "Compares the names on the bill and the sign-in, so two consumers with one name read each other's bills.",
+      "files": [
+        {
+          "path": "bills.js",
+          "content": {
+            "$file": "wrong/same-name/bills.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-wrong-number",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Farida types 7013: there is no such bill",
+        "hg": "Farida 7013 likhti hai: aisa koi bill nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "40218",
+            "pin": "6241"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7013"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Tiwari"
+        }
+      ]
+    },
+    {
+      "id": "her-own-bills",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Her own list, bill and receipt",
+        "hg": "Uski apni list, bill aur receipt"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "40218",
+            "pin": "6241"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bills"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            7096,
+            7031,
+            6948
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7031"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "has": {
+            "id": 7031,
+            "consumer": "40218",
+            "name": "Farida Khan",
+            "month": "October 2026",
+            "amount": 1712
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7031/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Receipt for bill 7031"
+        },
+        {
+          "expect": "body",
+          "has": "Rs 1,712"
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7096/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        }
+      ]
+    },
+    {
+      "id": "nobody-and-nothing",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "No sign-in, a wrong pin, a number that does not exist",
+        "hg": "Bina sign in, galat pin, aur aisa number jo hai hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/bills"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7031"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7031/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "40218",
+            "pin": "3907"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "40281",
+            "pin": "3907"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/9999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/9999/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7013"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "other-papers",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Everything else that belongs to the neighbour",
+        "hg": "Padosi ka baaki sab kuch"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "40218",
+            "pin": "6241"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7013/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "Farida is signed in, and the neighbour's receipt did not answer as if there were no such bill.",
+            "hg": "Farida signed in hai, aur padosi ki receipt ne aisa jawab nahi diya jaise bill hai hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          },
+          "say": {
+            "en": "Farida is signed in, and the neighbour's receipt did not answer as if there were no such bill.",
+            "hg": "Farida signed in hai, aur padosi ki receipt ne aisa jawab nahi diya jaise bill hai hi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7092/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 404,
+          "say": {
+            "en": "The neighbour has not paid bill 7092. Its receipt should answer Farida as if there were no such bill.",
+            "hg": "Padosi ne bill 7092 nahi bhara. Uski receipt Farida ko aisa jawab de jaise bill hai hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          },
+          "say": {
+            "en": "The neighbour has not paid bill 7092. Its receipt should answer Farida as if there were no such bill.",
+            "hg": "Padosi ne bill 7092 nahi bhara. Uski receipt Farida ko aisa jawab de jaise bill hai hi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/6975"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-office",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "The office sees every bill",
+        "hg": "Office har bill dekhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "90001",
+            "pin": "8080"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bills"
+        },
+        {
+          "expect": "json",
+          "count": 6
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7013"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Mahesh Tiwari"
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7031/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Farida Khan"
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/7092/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 409
+        }
+      ]
+    },
+    {
+      "id": "another-street",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Other consumers, other bills",
+        "hg": "Doosre consumers, doosre bills"
+      },
+      "files": {
+        "data/people.json": "[\n  {\n    \"number\": \"51160\",\n    \"name\": \"Sunita Patel\",\n    \"role\": \"consumer\",\n    \"pin\": \"3907\"\n  },\n  {\n    \"number\": \"51106\",\n    \"name\": \"Sunita Patel\",\n    \"role\": \"consumer\",\n    \"pin\": \"6241\"\n  }\n]",
+        "data/bills.json": "[\n  {\n    \"id\": 812,\n    \"consumer\": \"51160\",\n    \"name\": \"Sunita Patel\",\n    \"address\": \"3 Dhobiya Tanki, Rewa\",\n    \"month\": \"October 2026\",\n    \"cylinders\": 1,\n    \"amount\": 856,\n    \"paid\": true\n  },\n  {\n    \"id\": 821,\n    \"consumer\": \"51106\",\n    \"name\": \"Sunita Patel\",\n    \"address\": \"27 Amahiya, Rewa\",\n    \"month\": \"October 2026\",\n    \"cylinders\": 4,\n    \"amount\": 3424,\n    \"paid\": true\n  }\n]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "51106",
+            "pin": "6241"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bills"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].id",
+          "is": [
+            821
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/821"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.amount",
+          "is": 3424
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/812"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/812/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-out"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/821"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/sign-in",
+          "json": {
+            "number": "51160",
+            "pin": "3907"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/812/receipt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Dhobiya Tanki"
+        },
+        {
+          "do": "request",
+          "path": "/api/bills/821"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such bill"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-cylinder-never-arrived",
+    "web-donor-page-mix-up"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Padosi ka gas bill",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Farida ban kar sign in karo aur wahi karo jo usne kiya, Network tab khula rakh kar. Padosi ka naam kaun si request laati hai, aur baaki kya laati hain?",
+        "Bills ki list sahi hai aur akela bill nahi. Dekho ki server ye dono jawab kaise banata hai.",
+        "Sign in hona sirf itna batata hai ki kaun poochh raha hai. Jahan bhi bill apne number se dhoondha jaata hai, wahan ye bhi poochho ki wo us insaan ka hai ya insaan office ka hai, aur nahi to aisa jawab do jaise bill hai hi nahi. Aisa lookup ek se zyada route karte hain."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

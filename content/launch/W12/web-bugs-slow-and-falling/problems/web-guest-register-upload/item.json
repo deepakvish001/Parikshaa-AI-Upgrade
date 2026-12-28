@@ -1,0 +1,775 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-guest-register-upload",
+  "version": 1,
+  "title": "The month's register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "files",
+      "debugging"
+    ],
+    "patterns": [
+      "streaming-upload",
+      "group-by-key"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Slow, stuck and falling over",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two troubles, two numbers. Let the slow office send 200 guests and read what it says. Then open 'Seen twice' for October, nine guests, and look at /ops before and after.",
+    "Where is the register between the moment its first line arrives and the moment the route begins? And in the list: for the ninth guest, how many others are looked at again who were all looked at for the eighth?",
+    "The request itself can be read piece by piece. Write each piece to the draft at once, and rename the draft only at the end. A piece may end in the middle of a line or of a letter, so carry the rest over when you count. For the list, go through the guests once. Put each under a key made of the digits and the tidied name."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/registers.js",
+        "content": {
+          "$file": "start/routes/registers.js"
+        }
+      },
+      {
+        "path": "shelf.js",
+        "content": {
+          "$file": "start/shelf.js"
+        }
+      },
+      {
+        "path": "count.js",
+        "content": {
+          "$file": "start/count.js"
+        }
+      },
+      {
+        "path": "twice.js",
+        "content": {
+          "$file": "start/twice.js"
+        }
+      },
+      {
+        "path": "book.js",
+        "content": {
+          "$file": "start/book.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sender.js",
+        "content": {
+          "$file": "start/sender.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "registers/2026-10.txt",
+        "content": {
+          "$file": "start/registers/2026-10.txt"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "count.js",
+      "content": {
+        "$file": "reference/count.js"
+      }
+    },
+    {
+      "path": "routes/registers.js",
+      "content": {
+        "$file": "reference/routes/registers.js"
+      }
+    },
+    {
+      "path": "shelf.js",
+      "content": {
+        "$file": "reference/shelf.js"
+      }
+    },
+    {
+      "path": "twice.js",
+      "content": {
+        "$file": "reference/twice.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "torn-pieces",
+      "why": "Turns each piece into text by itself, so a letter or a line that is cut between two pieces is spoiled.",
+      "files": [
+        {
+          "path": "count.js",
+          "content": {
+            "$file": "wrong/torn-pieces/count.js"
+          }
+        },
+        {
+          "path": "routes/registers.js",
+          "content": {
+            "$file": "wrong/torn-pieces/routes/registers.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "over-the-old-one",
+      "why": "Writes the pieces straight over the month's old register, which is lost when the new one breaks off.",
+      "files": [
+        {
+          "path": "shelf.js",
+          "content": {
+            "$file": "wrong/over-the-old-one/shelf.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rests-between",
+      "why": "Lets the others in between two guests, but still compares every guest with all the others.",
+      "files": [
+        {
+          "path": "routes/registers.js",
+          "content": {
+            "$file": "wrong/rests-between/routes/registers.js"
+          }
+        },
+        {
+          "path": "twice.js",
+          "content": {
+            "$file": "wrong/rests-between/twice.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "name-as-written",
+      "why": "Goes through the guests once, but takes the name as it was written, so MARY  KURIAN is another guest than Mary Kurian.",
+      "files": [
+        {
+          "path": "twice.js",
+          "content": {
+            "$file": "wrong/name-as-written/twice.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-slow-office",
+      "hidden": false,
+      "title": {
+        "en": "An office sends 200 guests on a slow line",
+        "hg": "Ek office dheemi line par 200 guests bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/send",
+          "json": {
+            "guests": 200
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.gaveUpAfter",
+          "absent": true,
+          "say": {
+            "en": "The office sent the first part of its register, and nothing new came into registers/. It never sent the rest.",
+            "hg": "Office ne register ka pehla hissa bheja, aur registers/ me kuch naya nahi aaya. Baaki usne bheja hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.answer",
+          "is": {
+            "month": "2026-11",
+            "guests": 200,
+            "abroad": 57
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.same",
+          "is": true,
+          "say": {
+            "en": "The register that GET gives back is not letter for letter the one that was sent.",
+            "hg": "GET jo register wapas deta hai wo akshar-akshar wahi nahi hai jo bheja gaya tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/registers"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "2026-10",
+            "2026-11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seen-twice-september",
+      "hidden": false,
+      "title": {
+        "en": "Seen twice in a register of 120 guests",
+        "hg": "120 guests ke register me Seen twice"
+      },
+      "files": {
+        "registers/2026-09.txt": "2026-09-02|Tea Gate House|Joy Varghese|3001|India\n2026-09-03|Misty Bend|Sana Qureshi|3002|India\n2026-09-04|Blue Hill Stay|Tomás Vega|3003|Spain\n2026-09-05|Tea Gate House|Ravi Shenoy|3004|India\n2026-09-06|Misty Bend|Meera Pillai|3005|India\n2026-09-07|Blue Hill Stay|Joy Varghese|3006|India\n2026-09-08|Tea Gate House|Sana Qureshi|3007|India\n2026-09-09|Misty Bend|Tomás Vega|3008|Spain\n2026-09-10|Blue Hill Stay|Ravi Shenoy|3009|India\n2026-09-11|Tea Gate House|Meera Pillai|3010|India\n2026-09-12|Misty Bend|Joy Varghese|3011|India\n2026-09-13|Blue Hill Stay|Sana Qureshi|3012|India\n2026-09-14|Tea Gate House|Tomás Vega|3013|Spain\n2026-09-15|Misty Bend|Ravi Shenoy|3014|India\n2026-09-16|Blue Hill Stay|Meera Pillai|3015|India\n2026-09-17|Tea Gate House|Joy Varghese|3016|India\n2026-09-18|Misty Bend|Sana Qureshi|3017|India\n2026-09-19|Blue Hill Stay|Tomás Vega|3018|Spain\n2026-09-20|Tea Gate House|Ravi Shenoy|3019|India\n2026-09-21|Misty Bend|Meera Pillai|3020|India\n2026-09-22|Blue Hill Stay|Joy Varghese|3021|India\n2026-09-23|Tea Gate House|Sana Qureshi|3022|India\n2026-09-24|Misty Bend|Tomás Vega|3023|Spain\n2026-09-25|Blue Hill Stay|Ravi Shenoy|3024|India\n2026-09-26|Tea Gate House|Meera Pillai|3025|India\n2026-09-27|Misty Bend|Joy Varghese|3026|India\n2026-09-28|Blue Hill Stay|Sana Qureshi|3027|India\n2026-09-29|Tea Gate House|Tomás Vega|3028|Spain\n2026-09-30|Misty Bend|Ravi Shenoy|3029|India\n2026-09-01|Blue Hill Stay|Meera Pillai|3030|India\n2026-09-02|Tea Gate House|Joy Varghese|3031|India\n2026-09-03|Misty Bend|Sana Qureshi|3032|India\n2026-09-04|Blue Hill Stay|Tomás Vega|3033|Spain\n2026-09-05|Tea Gate House|Ravi Shenoy|3034|India\n2026-09-06|Misty Bend|Meera Pillai|3035|India\n2026-09-07|Blue Hill Stay|Joy Varghese|3036|India\n2026-09-08|Tea Gate House|Sana Qureshi|3037|India\n2026-09-09|Misty Bend|Tomás Vega|3038|Spain\n2026-09-10|Blue Hill Stay|Ravi Shenoy|3039|India\n2026-09-02|Tea Gate House|Joy Varghese|3001|India\n2026-09-12|Misty Bend|Joy Varghese|3041|India\n2026-09-13|Blue Hill Stay|Sana Qureshi|3042|India\n2026-09-14|Tea Gate House|Tomás Vega|3043|Spain\n2026-09-15|Misty Bend|Ravi Shenoy|3044|India\n2026-09-16|Blue Hill Stay|Meera Pillai|3045|India\n2026-09-17|Tea Gate House|Joy Varghese|3046|India\n2026-09-18|Misty Bend|Sana Qureshi|3047|India\n2026-09-19|Blue Hill Stay|Tomás Vega|3048|Spain\n2026-09-20|Tea Gate House|Ravi Shenoy|3049|India\n2026-09-21|Misty Bend|Meera Pillai|3050|India\n2026-09-22|Blue Hill Stay|Joy Varghese|3051|India\n2026-09-23|Tea Gate House|Sana Qureshi|3052|India\n2026-09-24|Misty Bend|Tomás Vega|3053|Spain\n2026-09-25|Blue Hill Stay|Ravi Shenoy|3054|India\n2026-09-26|Tea Gate House|Meera Pillai|3055|India\n2026-09-27|Misty Bend|Joy Varghese|3056|India\n2026-09-28|Blue Hill Stay|Sana Qureshi|3057|India\n2026-09-29|Tea Gate House|Tomás Vega|3058|Spain\n2026-09-30|Misty Bend|Ravi Shenoy|3059|India\n2026-09-01|Blue Hill Stay|Meera Pillai|3060|India\n2026-09-02|Tea Gate House|Joy Varghese|3061|India\n2026-09-03|Misty Bend|Sana Qureshi|3062|India\n2026-09-04|Blue Hill Stay|Tomás Vega|3063|Spain\n2026-09-05|Tea Gate House|Ravi Shenoy|3064|India\n2026-09-06|Misty Bend|Meera Pillai|3065|India\n2026-09-07|Blue Hill Stay|Joy Varghese|3066|India\n2026-09-08|Tea Gate House|Sana Qureshi|3067|India\n2026-09-09|Misty Bend|Tomás Vega|3068|Spain\n2026-09-10|Blue Hill Stay|Ravi Shenoy|3069|India\n2026-09-11|Tea Gate House|Meera Pillai|3070|India\n2026-09-12|Misty Bend|Joy Varghese|3071|India\n2026-09-13|Blue Hill Stay|Sana Qureshi|3072|India\n2026-09-14|Tea Gate House|Tomás Vega|3073|Spain\n2026-09-15|Misty Bend|Ravi Shenoy|3074|India\n2026-09-16|Blue Hill Stay|Meera Pillai|3075|India\n2026-09-17|Tea Gate House|Joy Varghese|3076|India\n2026-09-18|Misty Bend|Sana Qureshi|3077|India\n2026-09-19|Blue Hill Stay|Tomás Vega|3078|Spain\n2026-09-20|Tea Gate House|Ravi Shenoy|3079|India\n2026-09-03|Misty Bend|Sana Qureshi|3002|India\n2026-09-22|Blue Hill Stay|Joy Varghese|3081|India\n2026-09-23|Tea Gate House|Sana Qureshi|3082|India\n2026-09-24|Misty Bend|Tomás Vega|3083|Spain\n2026-09-25|Blue Hill Stay|Ravi Shenoy|3084|India\n2026-09-26|Tea Gate House|Meera Pillai|3085|India\n2026-09-27|Misty Bend|Joy Varghese|3086|India\n2026-09-28|Blue Hill Stay|Sana Qureshi|3087|India\n2026-09-29|Tea Gate House|Tomás Vega|3088|Spain\n2026-09-30|Misty Bend|Ravi Shenoy|3089|India\n2026-09-01|Blue Hill Stay|Meera Pillai|3090|India\n2026-09-02|Tea Gate House|Joy Varghese|3091|India\n2026-09-03|Misty Bend|Sana Qureshi|3092|India\n2026-09-04|Blue Hill Stay|Tomás Vega|3093|Spain\n2026-09-05|Tea Gate House|Ravi Shenoy|3094|India\n2026-09-06|Misty Bend|Meera Pillai|3095|India\n2026-09-07|Blue Hill Stay|Joy Varghese|3096|India\n2026-09-08|Tea Gate House|Sana Qureshi|3097|India\n2026-09-09|Misty Bend|Tomás Vega|3098|Spain\n2026-09-10|Blue Hill Stay|Ravi Shenoy|3099|India\n2026-09-11|Tea Gate House|Meera Pillai|3100|India\n2026-09-12|Misty Bend|Joy Varghese|3101|India\n2026-09-13|Blue Hill Stay|Sana Qureshi|3102|India\n2026-09-14|Tea Gate House|Tomás Vega|3103|Spain\n2026-09-15|Misty Bend|Ravi Shenoy|3104|India\n2026-09-16|Blue Hill Stay|Meera Pillai|3105|India\n2026-09-17|Tea Gate House|Joy Varghese|3106|India\n2026-09-18|Misty Bend|Sana Qureshi|3107|India\n2026-09-19|Blue Hill Stay|Tomás Vega|3108|Spain\n2026-09-20|Tea Gate House|Ravi Shenoy|3109|India\n2026-09-21|Misty Bend|Meera Pillai|3110|India\n2026-09-22|Blue Hill Stay|Joy Varghese|3111|India\n2026-09-23|Tea Gate House|Sana Qureshi|3112|India\n2026-09-24|Misty Bend|Tomás Vega|3113|Spain\n2026-09-25|Blue Hill Stay|Ravi Shenoy|3114|India\n2026-09-26|Tea Gate House|Meera Pillai|3115|India\n2026-09-27|Misty Bend|Joy Varghese|3116|India\n2026-09-28|Blue Hill Stay|Sana Qureshi|3117|India\n2026-09-29|Tea Gate House|Tomás Vega|3118|Spain\n2026-09-30|Misty Bend|Ravi Shenoy|3119|India\n2026-09-04|Blue Hill Stay|Tomás Vega|3003|Spain\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/registers/2026-09/twice"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Joy Varghese",
+              "lines": [
+                1,
+                40
+              ]
+            },
+            {
+              "name": "Sana Qureshi",
+              "lines": [
+                2,
+                80
+              ]
+            },
+            {
+              "name": "Tomás Vega",
+              "lines": [
+                3,
+                120
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/ops"
+        },
+        {
+          "expect": "json",
+          "at": "$.looks",
+          "max": 1200,
+          "say": {
+            "en": "This list of 120 guests should need at most 1200 looks, and the book counted more.",
+            "hg": "120 guests ki is list ke liye zyada se zyada 1200 looks chahiye, aur book ne zyada gine."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-small-register",
+      "hidden": false,
+      "title": {
+        "en": "A small register, and October's list",
+        "hg": "Ek chhota register, aur October ki list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/registers/2026-12",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          },
+          "body": "2026-12-01|Tea Gate House|Meera Pillai|3344|India\n2026-12-03|Misty Bend|Élodie Roux|5012|France\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "month": "2026-12",
+            "guests": 2,
+            "abroad": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/registers/2026-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "is": "2026-12-01|Tea Gate House|Meera Pillai|3344|India\n2026-12-03|Misty Bend|Élodie Roux|5012|France\n"
+        },
+        {
+          "do": "request",
+          "path": "/api/registers"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "2026-10",
+            "2026-12"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/api/registers/2026-12/twice"
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/api/registers/2026-10/twice"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Anil Kapoor",
+              "lines": [
+                1,
+                5,
+                9
+              ]
+            },
+            {
+              "name": "Zoë Brandt",
+              "lines": [
+                3,
+                7
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cut-anywhere",
+      "hidden": true,
+      "title": {
+        "en": "The line cuts the register at any place",
+        "hg": "Line register ko kahin bhi kaat deti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/send",
+          "json": {
+            "guests": 130,
+            "bytes": 997
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.gaveUpAfter",
+          "absent": true,
+          "say": {
+            "en": "The office sent the first part of its register, and nothing new came into registers/. It never sent the rest.",
+            "hg": "Office ne register ka pehla hissa bheja, aur registers/ me kuch naya nahi aaya. Baaki usne bheja hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.answer",
+          "is": {
+            "month": "2026-11",
+            "guests": 130,
+            "abroad": 37
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.same",
+          "is": true,
+          "say": {
+            "en": "The register that GET gives back is not letter for letter the one that was sent.",
+            "hg": "GET jo register wapas deta hai wo akshar-akshar wahi nahi hai jo bheja gaya tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/send",
+          "json": {
+            "guests": 60,
+            "bytes": 251
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.gaveUpAfter",
+          "absent": true,
+          "say": {
+            "en": "The office sent the first part of its register, and nothing new came into registers/. It never sent the rest.",
+            "hg": "Office ne register ka pehla hissa bheja, aur registers/ me kuch naya nahi aaya. Baaki usne bheja hi nahi."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.answer",
+          "is": {
+            "month": "2026-11",
+            "guests": 60,
+            "abroad": 17
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.same",
+          "is": true,
+          "say": {
+            "en": "The register that GET gives back is not letter for letter the one that was sent.",
+            "hg": "GET jo register wapas deta hai wo akshar-akshar wahi nahi hai jo bheja gaya tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "breaks-off",
+      "hidden": true,
+      "title": {
+        "en": "A new register breaks off in the middle",
+        "hg": "Naya register beech me toot jaata hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/send",
+          "json": {
+            "month": "2026-10",
+            "guests": 200,
+            "hangUpAfter": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/api/registers/2026-10/twice"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Anil Kapoor",
+              "lines": [
+                1,
+                5,
+                9
+              ]
+            },
+            {
+              "name": "Zoë Brandt",
+              "lines": [
+                3,
+                7
+              ]
+            }
+          ],
+          "say": {
+            "en": "The new register for October broke off, so the old one should still be there, whole.",
+            "hg": "October ka naya register beech me toot gaya, isliye purana poora wahi hona chahiye tha."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/registers"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "2026-10"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/registers/2026-10",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          },
+          "body": "2026-12-01|Tea Gate House|Meera Pillai|3344|India\n2026-12-03|Misty Bend|Élodie Roux|5012|France\n"
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/api/registers/2026-10"
+        },
+        {
+          "expect": "body",
+          "is": "2026-12-01|Tea Gate House|Meera Pillai|3344|India\n2026-12-03|Misty Bend|Élodie Roux|5012|France\n"
+        }
+      ]
+    },
+    {
+      "id": "the-same-guest",
+      "hidden": true,
+      "title": {
+        "en": "The same guest, written in another way",
+        "hg": "Wahi guest, doosri tarah likha hua"
+      },
+      "files": {
+        "registers/2026-08.txt": "2026-08-01|Misty Bend|Joy Varghese|2210|India\n2026-08-01|Misty Bend|Mary Kurian|9054|India\n2026-08-02|Tea Gate House|OMAR  FAROOQ|6641|Kenya\n\n2026-08-05|Tea Gate House|MARY  KURIAN|9054|India\n2026-08-06|Misty Bend|Joy Varghese|2211|India\n2026-08-07|Cardamom Rest|Omar Farooq |6641|Kenya\n2026-08-09|Cardamom Rest|Jaya Varghese|2210|India\n2026-08-11|Blue Hill Stay|mary kurian|9054|India\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/registers/2026-08/twice"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "name": "Mary Kurian",
+              "lines": [
+                2,
+                5,
+                9
+              ]
+            },
+            {
+              "name": "OMAR  FAROOQ",
+              "lines": [
+                3,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/ops"
+        },
+        {
+          "expect": "json",
+          "at": "$.looks",
+          "max": 80,
+          "say": {
+            "en": "This list of 8 guests should need at most 80 looks, and the book counted more.",
+            "hg": "8 guests ki is list ke liye zyada se zyada 80 looks chahiye, aur book ne zyada gine."
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused",
+      "hidden": true,
+      "title": {
+        "en": "Too long, empty, or for no month",
+        "hg": "Zyada lamba, khaali, ya kisi mahine ka nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/ops/send",
+          "json": {
+            "claim": 60000000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.status",
+          "is": 413
+        },
+        {
+          "expect": "json",
+          "at": "$.answer.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/registers/2026-11",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          },
+          "body": ""
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/registers/2026-13",
+          "headers": {
+            "content-type": "text/plain; charset=utf-8"
+          },
+          "body": "2026-12-01|Tea Gate House|Meera Pillai|3344|India\n2026-12-03|Misty Bend|Élodie Roux|5012|France\n"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/registers/2026-11"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/registers/2026-11/twice"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "do": "request",
+          "path": "/api/registers"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "2026-10"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-kitchen-order-sheet",
+    "web-token-board-messages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mahine ka register",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do pareshaniyan, do number. Dheeme office se 200 guests bhejwao aur padho wo kya kehta hai. Phir October ka 'Seen twice' kholo, nau guests, aur pehle aur baad me /ops dekho.",
+        "Register ki pehli line aane aur route shuru hone ke beech register kahan rehta hai? Aur list me: nauve guest ke liye un kitnon ko phir se dekha jaata hai jo aathve ke liye bhi dekhe gaye the?",
+        "Request ko khud tukda-tukda padha ja sakta hai. Har tukda turant draft me likho, aur rename sirf ant me karo. Tukda line ke ya akshar ke beech me khatam ho sakta hai, isliye ginte waqt bacha hua hissa aage le jao. List ke liye guests par ek hi baar chalo. Har ek ko digits aur saaf kiye naam se bani key ke neeche rakho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

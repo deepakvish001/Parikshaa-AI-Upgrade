@@ -1,0 +1,793 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-homestay-agent-list",
+  "version": 1,
+  "title": "The agent's list of guests",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "every-path-answers",
+      "throw-in-a-callback"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, app, data, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Slow, stuck and falling over",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Make the list short: send one good row, then one row for a room that is not there, then one with the date written the other way. Note which of the three never comes back, and which stops the server.",
+    "Follow one row to its end on each of its ways. When does the program decide that the list is done, and does every way lead there? For the other report, read the last lines of the log.",
+    "A refused row has to be counted as done too. And an error thrown inside a function that is called later has left the request behind, so no one there can catch it: look at the date before it is used for reckoning."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "lists.js",
+        "content": {
+          "$file": "start/lists.js"
+        }
+      },
+      {
+        "path": "days.js",
+        "content": {
+          "$file": "start/days.js"
+        }
+      },
+      {
+        "path": "bookings.js",
+        "content": {
+          "$file": "start/bookings.js"
+        }
+      },
+      {
+        "path": "public/app.js",
+        "content": {
+          "$file": "start/public/app.js"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "rooms.js",
+        "content": {
+          "$file": "start/rooms.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data/bookings.json",
+        "content": {
+          "$file": "start/data/bookings.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    },
+    {
+      "path": "lists.js",
+      "content": {
+        "$file": "reference/lists.js"
+      }
+    },
+    {
+      "path": "days.js",
+      "content": {
+        "$file": "reference/days.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "empty-list-waits",
+      "why": "Counts every refused row, but a list with no rows has nothing to count, so its answer never comes.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-list-waits/server.js"
+          }
+        },
+        {
+          "path": "lists.js",
+          "content": {
+            "$file": "wrong/empty-list-waits/lists.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "try-around-the-loop",
+      "why": "Puts try and catch around the loop, but the error comes later, when the loop is long over.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/try-around-the-loop/server.js"
+          }
+        },
+        {
+          "path": "lists.js",
+          "content": {
+            "$file": "wrong/try-around-the-loop/lists.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-or-nothing",
+      "why": "Refuses the whole list for one bad date, so the good guests of that list are lost.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/all-or-nothing/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-date-goes",
+      "why": "Takes every date the program can read, so 30 February becomes a booking that ends in March.",
+      "files": [
+        {
+          "path": "days.js",
+          "content": {
+            "$file": "wrong/any-date-goes/days.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-wheel-turns",
+      "hidden": false,
+      "title": {
+        "en": "A list with a room we do not have",
+        "hg": "List jisme ek aisa room jo hamare paas nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "agent": "Kumaon Trails",
+            "rows": [
+              {
+                "guest": "Ritu Bhandari",
+                "room": "Burans",
+                "from": "2026-10-31",
+                "nights": 2
+              },
+              {
+                "guest": "Alok Sah",
+                "room": "Rhododendron",
+                "from": "2026-11-02",
+                "nights": 1
+              },
+              {
+                "guest": "Zoya Mirza",
+                "room": "Attic",
+                "from": "2026-11-05",
+                "nights": 3
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 2,
+            "refused": [
+              {
+                "row": 2,
+                "why": "No such room"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].guest",
+          "has": [
+            "Ritu Bhandari",
+            "Zoya Mirza"
+          ]
+        },
+        {
+          "expect": "json",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "the-site-went-away",
+      "hidden": false,
+      "title": {
+        "en": "A list with the date written the other way",
+        "hg": "List jisme date ulti likhi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "agent": "Himal Holidays",
+            "rows": [
+              {
+                "guest": "Gurpreet Gill",
+                "room": "Deodar",
+                "from": "2026-11-07",
+                "nights": 2
+              },
+              {
+                "guest": "Neha Tamta",
+                "room": "Attic",
+                "from": "31/10/2026",
+                "nights": 2
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "refused": [
+              {
+                "row": 2,
+                "why": "The date is not right"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "expect": "json",
+          "at": "$[*].guest",
+          "lacks": "Neha Tamta"
+        }
+      ]
+    },
+    {
+      "id": "a-good-list",
+      "hidden": false,
+      "title": {
+        "en": "A good list goes into the book",
+        "hg": "Sahi list book me jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "agent": "Kumaon Trails",
+            "rows": [
+              {
+                "guest": "Ritu Bhandari",
+                "room": "Burans",
+                "from": "2026-10-31",
+                "nights": 2
+              },
+              {
+                "guest": "Alok Sah",
+                "room": "Deodar",
+                "from": "2026-12-30",
+                "nights": 3
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 2,
+            "refused": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "count": 4
+        },
+        {
+          "expect": "json",
+          "has": [
+            {
+              "guest": "Ritu Bhandari",
+              "room": "Burans",
+              "from": "2026-10-31",
+              "until": "2026-11-02",
+              "price": 5200,
+              "agent": "Kumaon Trails"
+            },
+            {
+              "guest": "Alok Sah",
+              "room": "Deodar",
+              "from": "2026-12-30",
+              "until": "2027-01-02",
+              "price": 9600,
+              "agent": "Kumaon Trails"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "names-and-nights",
+      "hidden": false,
+      "title": {
+        "en": "Rows without a name or with odd nights",
+        "hg": "Bina naam ya galat nights wali rows"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "agent": "Kumaon Trails",
+            "rows": [
+              {
+                "guest": "  ",
+                "room": "Attic",
+                "from": "2026-11-01",
+                "nights": 1
+              },
+              {
+                "guest": "Alok Sah",
+                "room": "Attic",
+                "from": "2026-11-01",
+                "nights": 0
+              },
+              {
+                "guest": "Zoya Mirza",
+                "room": "Attic",
+                "from": "2026-11-01",
+                "nights": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "refused": [
+              {
+                "row": 1,
+                "why": "No guest name"
+              },
+              {
+                "row": 2,
+                "why": "The nights are not right"
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "agent": "Kumaon Trails"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "rows": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "nothing-in-the-list",
+      "hidden": true,
+      "title": {
+        "en": "A list with no guests in it",
+        "hg": "List jisme ek bhi guest nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "agent": "Himal Holidays",
+            "rows": []
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "refused": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "a-bad-day",
+      "hidden": true,
+      "title": {
+        "en": "Many bad rows in one list, then a good list",
+        "hg": "Ek list me kai galat rows, phir ek sahi list"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "agent": "Himal Holidays",
+            "rows": [
+              {
+                "guest": "Kiran Negi",
+                "room": "Attic",
+                "nights": 1
+              },
+              {
+                "guest": "Hema Rawat",
+                "room": "Tent",
+                "from": "2026-11-03",
+                "nights": 1
+              },
+              {
+                "guest": "Dev Kapoor",
+                "room": "Burans",
+                "from": "2026-11-04",
+                "nights": 1
+              },
+              {
+                "guest": "Lata Arya",
+                "room": "Deodar",
+                "from": "2027-02-30",
+                "nights": 1
+              },
+              {
+                "guest": "",
+                "room": "Attic",
+                "from": "2026-11-04",
+                "nights": 1
+              },
+              {
+                "guest": "Omar Khan",
+                "room": "Deodar",
+                "from": "next Friday",
+                "nights": 2
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "refused": [
+              {
+                "row": 1,
+                "why": "The date is not right"
+              },
+              {
+                "row": 2,
+                "why": "No such room"
+              },
+              {
+                "row": 4,
+                "why": "The date is not right"
+              },
+              {
+                "row": 5,
+                "why": "No guest name"
+              },
+              {
+                "row": 6,
+                "why": "The date is not right"
+              }
+            ]
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/lists",
+          "json": {
+            "agent": "Himal Holidays",
+            "rows": [
+              {
+                "guest": "Lata Arya",
+                "room": "Attic",
+                "from": "2027-02-28",
+                "nights": 1
+              },
+              {
+                "guest": "Omar Khan",
+                "room": "Attic",
+                "from": "2028-02-29",
+                "nights": 1
+              }
+            ]
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 2,
+            "refused": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "has": [
+            {
+              "guest": "Lata Arya",
+              "until": "2027-03-01"
+            },
+            {
+              "guest": "Omar Khan",
+              "until": "2028-03-01"
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "two-agents-at-once",
+      "hidden": true,
+      "title": {
+        "en": "Two agents' lists at the same moment",
+        "hg": "Do agents ki list ek hi pal me"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/api/lists",
+              "json": {
+                "agent": "Kumaon Trails",
+                "rows": [
+                  {
+                    "guest": "Ritu Bhandari",
+                    "room": "Loft",
+                    "from": "2026-10-31",
+                    "nights": 2
+                  }
+                ]
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/api/lists",
+              "json": {
+                "agent": "Himal Holidays",
+                "rows": [
+                  {
+                    "guest": "Dev Kapoor",
+                    "room": "Attic",
+                    "from": "2026-11-01",
+                    "nights": 1
+                  },
+                  {
+                    "guest": "Neha Tamta",
+                    "room": "Attic",
+                    "from": "01-11-2026",
+                    "nights": 1
+                  },
+                  {
+                    "guest": "Kiran Negi",
+                    "room": "Burans",
+                    "from": "2026-11-09",
+                    "nights": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 0,
+            "refused": [
+              {
+                "row": 1,
+                "why": "No such room"
+              }
+            ]
+          },
+          "of": 0
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 2,
+            "refused": [
+              {
+                "row": 2,
+                "why": "The date is not right"
+              }
+            ]
+          },
+          "of": 1
+        },
+        {
+          "do": "request",
+          "path": "/api/bookings"
+        },
+        {
+          "expect": "json",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-gas-counter-by-noon",
+    "web-token-board-messages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agent ki guests wali list",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "List chhoti karo: ek sahi row bhejo, phir ek row aise room ki jo hai hi nahi, phir ek jisme date ulti likhi ho. Dekho ki teeno me se kaun kabhi wapas nahi aati, aur kaun server rok deti hai.",
+        "Ek row ke har raaste par ant tak chalo. Program kab maanta hai ki list poori hui, aur kya har raasta wahan pahunchta hai? Doosri shikayat ke liye log ki aakhri lines padho.",
+        "Mana ki hui row bhi poori hui gini jaani chahiye. Aur jo function baad me bulaya jaata hai, uske andar ka error request ko peeche chhod chuka hota hai, wahan use koi pakad nahi sakta: hisaab me lagane se pehle date ko dekho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
