@@ -25,12 +25,12 @@ export async function GET(request: Request) {
   let first = "";
   let later = "";
   try {
-    const early = await Promise.race([asked, after(2000)]);
+    const early = await Promise.race([asked, after(3500)]);
     if (early !== null) {
       const reader = early.body!.getReader();
       const text = new TextDecoder();
       let next = reader.read();
-      for (let part = await Promise.race([next, after(1000)]); part !== null && !part.done; part = await Promise.race([next, after(250)])) {
+      for (let part = await Promise.race([next, after(1000)]); part !== null && !part.done; part = await Promise.race([next, after(500)])) {
         first += text.decode(part.value, { stream: true });
         next = reader.read();
       }
