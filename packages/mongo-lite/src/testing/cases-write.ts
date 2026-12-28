@@ -29,6 +29,10 @@ export function writes(c: Cases): void {
   c.updateWith("people", { scores: { $elemMatch: { s: "sci", v: { $gt: 60 } } } }, { $inc: { "scores.$.v": 1 } }, {}, true);
   c.updateWith("people", { tags: "b" }, { $set: { "tags.$": "B" } }, {}, true);
   c.updateWith("people", { tags: { $in: ["c", "b"] } }, { $set: { "tags.$": "X" } }, {}, true);
+  c.updateWith("people", { "scores.v": { $gte: 65, $lt: 80 } }, { $set: { "scores.$.v": 0 } }, {}, true);
+  c.updateWith("people", { "scores.s": "sci", "scores.v": { $gt: 75 } }, { $set: { "scores.$.v": 0 } }, {}, true);
+  c.updateWith("people", { "scores.0.s": "math" }, { $set: { "scores.$.v": 0 } }, {});
+  c.updateWith("people", { tags: { $all: ["b"] }, "scores.v": { $gt: 0 } }, { $set: { "tags.$": "X" } }, {}, true);
   c.updateWith("people", { tags: { $ne: "a" } }, { $set: { "tags.$": "X" } }, {});
   c.updateWith("people", { _id: 1 }, { $set: { "scores.$[x].v": 0 } }, { arrayFilters: [{ "x.v": { $lt: 70 } }] });
   c.updateWith("people", { _id: 4 }, { $inc: { "scores.$[x].v": 5 } }, { arrayFilters: [{ "x.v": { $gte: 90 }, "x.s": "math" }] });
