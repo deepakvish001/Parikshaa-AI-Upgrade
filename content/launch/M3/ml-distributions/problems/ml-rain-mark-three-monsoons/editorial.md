@@ -37,7 +37,7 @@ Means 20 and 60, sds 10, q = 0.5. At 40 the chance is 0.25 · 0.977 + 0.75 · 0.
 
 ### Brute force
 
-One chance at a time in plain Python means 20,000 · 45 · 3 calls with loop work around each.
+One chance at a time in plain Python means 40,000 · 45 · 3 calls with loop work around each.
 
 ### Optimal
 

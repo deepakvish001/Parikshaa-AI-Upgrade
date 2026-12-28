@@ -37,7 +37,7 @@ Means 20 aur 60, sds 10, q = 0.5. 40 par chance 0.25 · 0.977 + 0.75 · 0.023 = 
 
 ### Brute force
 
-Plain Python mein ek ek chance lene par 20,000 · 45 · 3 calls lagti hain, har ek ke aas paas loop ka kaam.
+Plain Python mein ek ek chance lene par 40,000 · 45 · 3 calls lagti hain, har ek ke aas paas loop ka kaam.
 
 ### Optimal
 

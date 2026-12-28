@@ -10,4 +10,4 @@ Chance $q$ ke liye office ko **rain mark** chahiye: wo $x$ jiske liye $F(x) = q$
 
 **`rain_marks(weights, means, sds, chances)` likho.** Pehle teen barabar lambai ke 1-D arrays hain, `weights` mein poore numbers hain. `chances` bahut saare $q$ ka 1-D float array hai, kisi bhi kram mein, shayad repeat ke saath. Unke rain marks ka array usi kram mein return karo. Model 0 se neeche ka mark bhi de sakta hai; use waisa hi return karo. Inputs ko mat badalna.
 
-Starter mein ek taiyaar function `bell_cdf(z)` hai, jo kisi bhi shape ke array ke har number ka $\Phi$ deta hai. Ek million numbers par use lagbhag 0.1 second lagta hai, isliye saare chances par ek saath kaam karo.
+Starter mein ek taiyaar function `bell_cdf(z)` hai, jo kisi bhi shape ke array ke har number ka $\Phi$ deta hai. Ek million numbers par use lagbhag 0.1 second lagta hai, par har call ka apna thoda kharch bhi hai. 40000 tak chances ho sakte hain, isliye un sab par ek saath kaam karo.

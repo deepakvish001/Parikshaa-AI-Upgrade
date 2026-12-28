@@ -9,6 +9,6 @@ $$\text{gap} = \max_{s = 0, 1, \dots, n \cdot m} \left| F(s) - \Phi\left(\frac{s
 
 Here $M$ is the mean of $S$, $D$ is the standard deviation of $S$ (the square root of its variance), and $\Phi(z)$ is the chance that a value from the bell with mean 0 and sd 1 is at most $z$.
 
-**Write `bell_gap(counts, n)`.** `counts` is a 1-D array of whole numbers. Return $M$, $D$ and the gap. If every ball gives the same runs, then $D = 0$: return the gap `0.0` in that case. Do not change the input.
+**Write `bell_gap(counts, n)`.** `counts` is a 1-D array of whole numbers. Return $M$, $D$ and the gap. If every ball gives the same runs, then $D = 0$: return the gap `0.0` in that case. Do not change the input. `n` can be 2000, and then there can be about 16000 different totals, so the function must also be fast.
 
 The starter has a ready function `bell_cdf(z)`, which gives $\Phi$ for every number of an array.
