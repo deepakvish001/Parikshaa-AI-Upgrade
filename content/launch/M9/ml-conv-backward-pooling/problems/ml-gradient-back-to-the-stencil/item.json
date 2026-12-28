@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-gradient-back-to-the-stencil",
+  "version": 1,
+  "title": "What the X-ray stencil learns from its mistakes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "convolution",
+      "backpropagation"
+    ],
+    "patterns": [
+      "conv-backward",
+      "gradient-accumulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the backward pass of a convolution layer with stride and padding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `N C H W` and the line `O kh kw s p`. Then come, one row of the last axis per line and in the order of the axes, all as whole numbers: `x` in `N · C · H` lines, `w` in `O · C · kh` lines, `g` in `N · O · Ho` lines.",
+  "output_format": "For every case the rows of `dw`, then one line with `db`, then the rows of `dx`, each number with 3 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `the sum of N · C · H · W over all cases ≤ 30000`\n- `the sum of O · C · kh · kw over all cases ≤ 8000`\n- `the sum of N · O · Ho · Wo over all cases ≤ 80000`\n- `1 ≤ kh, kw, s ≤ 15, 0 ≤ p ≤ 7`\n- `kh ≤ H + 2 · p, kw ≤ W + 2 · p`\n- `-99 ≤ x, w, g ≤ 99, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum of N * C * H * W over all cases is at most 30000"
+    },
+    {
+      "name": "O",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 7
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": -99,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The kernel always fits at least once into the padded picture.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-kernel-turned-around.py"
+      },
+      "expect": "WA",
+      "why": "Turns the kernel by 180 degrees on the way back to the pixels, although each output already says which place it read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unread-rows-at-the-front.py"
+      },
+      "expect": "WA",
+      "why": "Builds the gradient only for the part that was read and pushes it to the far end, so the unread rows come first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-over-the-batch.py"
+      },
+      "expect": "WA",
+      "why": "Divides the gradients of the kernel and the bias by the number of pictures, although the loss is already one number for the batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-padding-not-removed.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the picture out of the padded one from its corner, so every gradient sits p places too far."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overlaps-overwritten.py"
+      },
+      "expect": "WA",
+      "why": "Assigns each share instead of adding it, so a pixel read by several kernel places keeps only the last one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 3 4\n1 2 2 2 0\n1 0 2 1\n3 1 0 5\n9 9 9 9\n1 2\n3 4\n10 -1\n",
+          "expected": "8.000 -1.000\n30.000 5.000\n9.000\n10.000 20.000 -1.000 -2.000\n30.000 40.000 -3.000 -4.000\n0.000 0.000 0.000 0.000\n",
+          "explanation": "The stencil stands at two places. Its top left number read 1 and 2, so its gradient is 10 · 1 - 1 · 2 = 8. The last row of 9s is never read and gets 0."
+        },
+        {
+          "input": "1\n1 1 1 2\n2 3 2 1 1\n2 5\n9 9\n1 3\n9 9\n0 0\n2 -1\n7 7\n1 2 3\n0 4 1\n",
+          "expected": "0.000 0.000\n19.000 12.000\n0.000 0.000\n0.000 0.000\n13.000 20.000\n0.000 0.000\n6.000 5.000\n13.000 7.000\n",
+          "explanation": "Only the middle row of each kernel meets the picture; the other rows read padding and get 0. The pixel 2 gets 1 · 3 + 2 · 1 = 5 from the first stencil and 0 · (-1) + 4 · 2 = 8 from the second."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1 1 1 1 0\n3\n-4\n5\n",
+          "note": "one pixel, one number"
+        },
+        {
+          "input": "1\n1 1 2 3\n1 2 3 1 0\n1 2 3\n4 5 6\n7 8 9\n-1 -2 -3\n2\n",
+          "note": "one place, a kernel as large as the picture"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n1 15 15 15 7\n99\n-9 -6 -3 0 3 6 9 -7 -4 -1 2 5 8 -8 -5\n-4 -1 2 5 8 -8 -5 -2 1 4 7 -9 -6 -3 0\n1 4 7 -9 -6 -3 0 3 6 9 -7 -4 -1 2 5\n6 9 -7 -4 -1 2 5 8 -8 -5 -2 1 4 7 -9\n-8 -5 -2 1 4 7 -9 -6 -3 0 3 6 9 -7 -4\n-3 0 3 6 9 -7 -4 -1 2 5 8 -8 -5 -2 1\n2 5 8 -8 -5 -2 1 4 7 -9 -6 -3 0 3 6\n7 -9 -6 -3 0 3 6 9 -7 -4 -1 2 5 8 -8\n-7 -4 -1 2 5 8 -8 -5 -2 1 4 7 -9 -6 -3\n-2 1 4 7 -9 -6 -3 0 3 6 9 -7 -4 -1 2\n3 6 9 -7 -4 -1 2 5 8 -8 -5 -2 1 4 7\n8 -8 -5 -2 1 4 7 -9 -6 -3 0 3 6 9 -7\n-6 -3 0 3 6 9 -7 -4 -1 2 5 8 -8 -5 -2\n-1 2 5 8 -8 -5 -2 1 4 7 -9 -6 -3 0 3\n4 7 -9 -6 -3 0 3 6 9 -7 -4 -1 2 5 8\n-99\n",
+          "note": "the largest padding around one pixel"
+        },
+        {
+          "input": "1\n1 1 2 17\n1 1 2 15 0\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17\n9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 -9 -8\n5 -7\n10 99\n",
+          "note": "the largest step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 2\n1 2 2 1 0\n1 2\n3 4\n5 6\n7 8\n1 -1\n2 -2\n10\n-3\n",
+          "note": "two pictures: sums over the batch, not means"
+        },
+        {
+          "input": "1\n1 1 5 4\n1 1 2 3 0\n1 2 3 4\n5 6 7 8\n9 10 11 12\n13 14 15 16\n17 18 19 20\n2 -3\n4\n6\n",
+          "note": "steps longer than the kernel leave gaps"
+        },
+        {
+          "input": "1\n1 3 2 2\n2 1 2 1 0\n1 2\n3 4\n5 6\n7 8\n9 10\n11 12\n1 2\n3 4\n5 6\n-1 -2\n-3 -4\n-5 -6\n1\n2\n3\n-4\n",
+          "note": "different numbers of input and output channels"
+        },
+        {
+          "input": "1\n1 1 3 3\n1 2 2 2 1\n1 2 3\n4 5 6\n7 8 9\n1 2\n3 4\n1 -1\n5 2\n",
+          "note": "leftover rows that lie in the padding only"
+        },
+        {
+          "input": "1\n1 1 3 6\n1 3 3 2 0\n1 2 3 4 5 6\n6 5 4 3 2 1\n1 3 5 7 9 11\n1 2 3\n4 5 6\n7 8 9\n3 -2\n",
+          "note": "a leftover column and overlapping places"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          "rest"
+        ],
+        [
+          13,
+          20,
+          5,
+          "border"
+        ],
+        [
+          14,
+          20,
+          6,
+          "bare"
+        ],
+        [
+          15,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          8,
+          "rest"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          100,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          9,
+          "rest"
+        ],
+        [
+          32,
+          60,
+          7,
+          "border"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one output number only. It is a plain weighted sum: by how much does it change when one kernel number, or one pixel it reads, grows by 1?",
+    "The same kernel number is used at every place and in every picture, and the same pixel is read by several places. Each use adds one product to the gradient.",
+    "Fix one place `(a, b)` of the kernel. The pixels it touches form a regular grid with step `s` in the padded picture, of exactly the size of `g`. Sum over the kernel's few places instead of the many outputs, and remove the padding last."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N · O · Ho · Wo · C · kh · kw)",
+      "space": "O(N · C · H · W + O · C · kh · kw)",
+      "summary": "For each output number go through all the products that made it; each product adds one term to the kernel's gradient and one to the pixel's gradient, unless the pixel lies in the padding."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N · O · Ho · Wo · C · kh · kw)",
+      "space": "O(N · C · (H + 2p) · (W + 2p) + N · O · Ho · Wo)",
+      "summary": "For each place (a, b) of the kernel take the grid of padded pixels it touches; multiplying it with g gives the kernel's gradient there, and multiplying g with the kernel's numbers there gives what to add to the same pixels."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The loss as a curve over one number of a 2 by 2 stencil, with a line that has the slope found by the backward pass. The slider moves this number. Beside it is the gradient of every pixel; the last column is never read and stays 0.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"which","kind":"choice","label":{"en":"Stencil number","hi-Latn":"Stencil ka number"},"values":["top left","bottom right"],"start":0},{"id":"value","kind":"slider","label":{"en":"Its value","hi-Latn":"Uski value"},"values":["-2","-1.5","-1","-0.5","0","0.5","1","1.5","2","2.5","3","3.5","4"],"start":2}],"marks":[{"type":"line","points":[[-2,49.12],[-1.85,44.8],[-1.7,40.68],[-1.55,36.76],[-1.4,33.05],[-1.25,29.53],[-1.1,26.22],[-0.95,23.11],[-0.8,20.2],[-0.65,17.5],[-0.5,15],[-0.35,12.7],[-0.2,10.6],[-0.05,8.711],[0.1,7.02],[0.25,5.531],[0.4,4.245],[0.55,3.161],[0.7,2.28],[0.85,1.601],[1,1.125],[1.15,0.8513],[1.3,0.78],[1.45,0.9113],[1.6,1.245],[1.75,1.781],[1.9,2.52],[2.05,3.461],[2.2,4.605],[2.35,5.951],[2.5,7.5],[2.65,9.251],[2.8,11.2],[2.95,13.36],[3.1,15.72],[3.25,18.28],[3.4,21.05],[3.55,24.01],[3.7,27.18],[3.85,30.55],[4,34.12]],"tone":"second"},{"type":"line","points":[[-2.8,72.72],[-1.2,25.52]],"tone":"main"},{"type":"dots","points":[[-2,49.12]],"tone":"main","big":true},{"type":"line","points":[[-2.3,55.5],[-0.7,15.5]],"tone":"main"},{"type":"dots","points":[[-1.5,35.5]],"tone":"main","big":true},{"type":"line","points":[[-1.8,40.53],[-0.2,7.725]],"tone":"main"},{"type":"dots","points":[[-1,24.12]],"tone":"main","big":true},{"type":"line","points":[[-1.3,27.8],[0.3,2.2]],"tone":"main"},{"type":"dots","points":[[-0.5,15]],"tone":"main","big":true},{"type":"line","points":[[-0.8,17.33],[0.8,-1.075]],"tone":"main"},{"type":"dots","points":[[0,8.125]],"tone":"main","big":true},{"type":"line","points":[[-0.3,9.1],[1.3,-2.1]],"tone":"main"},{"type":"dots","points":[[0.5,3.5]],"tone":"main","big":true},{"type":"line","points":[[0.2,3.125],[1.8,-0.875]],"tone":"main"},{"type":"dots","points":[[1,1.125]],"tone":"main","big":true},{"type":"line","points":[[0.7,-0.6],[2.3,2.6]],"tone":"main"},{"type":"dots","points":[[1.5,1]],"tone":"main","big":true},{"type":"line","points":[[1.2,-2.075],[2.8,8.325]],"tone":"main"},{"type":"dots","points":[[2,3.125]],"tone":"main","big":true},{"type":"line","points":[[1.7,-1.3],[3.3,16.3]],"tone":"main"},{"type":"dots","points":[[2.5,7.5]],"tone":"main","big":true},{"type":"line","points":[[2.2,1.725],[3.8,26.52]],"tone":"main"},{"type":"dots","points":[[3,14.12]],"tone":"main","big":true},{"type":"line","points":[[2.7,7],[4.3,39]],"tone":"main"},{"type":"dots","points":[[3.5,23]],"tone":"main","big":true},{"type":"line","points":[[3.2,14.53],[4.8,53.72]],"tone":"main"},{"type":"dots","points":[[4,34.12]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"At -2.0 the loss is 49.12 and the slope -29.50: the loss falls, so the number should grow.","hi-Latn":"-2.0 par loss 49.12 hai aur slope -29.50: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,1,2],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["7.00","3.50","12.00","6.00","0.00"],["-3.50","-1.75","-6.00","-3.00","0.00"],["14.00","7.00","2.00","1.00","0.00"],["-7.00","-3.50","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"49.12","tone":"second"},{"label":"Slope","value":"-29.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At -1.5 the loss is 35.50 and the slope -25.00: the loss falls, so the number should grow.","hi-Latn":"-1.5 par loss 35.50 hai aur slope -25.00: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,3,4],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["4.50","3.00","7.50","5.00","0.00"],["-3.00","-1.50","-5.00","-2.50","0.00"],["9.00","6.00","1.50","1.00","0.00"],["-6.00","-3.00","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"35.50","tone":"second"},{"label":"Slope","value":"-25.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At -1.0 the loss is 24.12 and the slope -20.50: the loss falls, so the number should grow.","hi-Latn":"-1.0 par loss 24.12 hai aur slope -20.50: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,5,6],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["2.50","2.50","4.00","4.00","0.00"],["-2.50","-1.25","-4.00","-2.00","0.00"],["5.00","5.00","1.00","1.00","0.00"],["-5.00","-2.50","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"24.12","tone":"second"},{"label":"Slope","value":"-20.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At -0.5 the loss is 15.00 and the slope -16.00: the loss falls, so the number should grow.","hi-Latn":"-0.5 par loss 15.00 hai aur slope -16.00: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,7,8],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["1.00","2.00","1.50","3.00","0.00"],["-2.00","-1.00","-3.00","-1.50","0.00"],["2.00","4.00","0.50","1.00","0.00"],["-4.00","-2.00","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"15.00","tone":"second"},{"label":"Slope","value":"-16.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 0.0 the loss is 8.12 and the slope -11.50: the loss falls, so the number should grow.","hi-Latn":"0.0 par loss 8.12 hai aur slope -11.50: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,9,10],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["0.00","1.50","0.00","2.00","0.00"],["-1.50","-0.75","-2.00","-1.00","0.00"],["0.00","3.00","0.00","1.00","0.00"],["-3.00","-1.50","-1.00","-0.50","0.00"]],"tones":[["good","main","good","main","mute"],["main","main","main","main","mute"],["good","main","good","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"8.12","tone":"second"},{"label":"Slope","value":"-11.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 0.5 the loss is 3.50 and the slope -7.00: the loss falls, so the number should grow.","hi-Latn":"0.5 par loss 3.50 hai aur slope -7.00: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,11,12],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-0.50","1.00","-0.50","1.00","0.00"],["-1.00","-0.50","-1.00","-0.50","0.00"],["-1.00","2.00","-0.50","1.00","0.00"],["-2.00","-1.00","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"3.50","tone":"second"},{"label":"Slope","value":"-7.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 1.0 the loss is 1.12 and the slope -2.50: the loss falls, so the number should grow.","hi-Latn":"1.0 par loss 1.12 hai aur slope -2.50: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,13,14],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-0.50","0.50","0.00","0.00","0.00"],["-0.50","-0.25","0.00","0.00","0.00"],["-1.00","1.00","-1.00","1.00","0.00"],["-1.00","-0.50","-1.00","-0.50","0.00"]],"tones":[["main","main","good","good","mute"],["main","main","good","good","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"1.12","tone":"second"},{"label":"Slope","value":"-2.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 1.5 the loss is 1.00 and the slope 2.00: the loss climbs, so the number should shrink.","hi-Latn":"1.5 par loss 1.00 hai aur slope 2.00: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,15,16],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["0.00","0.00","1.50","-1.00","0.00"],["0.00","0.00","1.00","0.50","0.00"],["0.00","0.00","-1.50","1.00","0.00"],["0.00","0.00","-1.00","-0.50","0.00"]],"tones":[["good","good","main","main","mute"],["good","good","main","main","mute"],["good","good","main","main","mute"],["good","good","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"1.00","tone":"second"},{"label":"Slope","value":"2.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 2.0 the loss is 3.12 and the slope 6.50: the loss climbs, so the number should shrink.","hi-Latn":"2.0 par loss 3.12 hai aur slope 6.50: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,17,18],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["1.00","-0.50","4.00","-2.00","0.00"],["0.50","0.25","2.00","1.00","0.00"],["2.00","-1.00","-2.00","1.00","0.00"],["1.00","0.50","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"3.12","tone":"second"},{"label":"Slope","value":"6.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 2.5 the loss is 7.50 and the slope 11.00: the loss climbs, so the number should shrink.","hi-Latn":"2.5 par loss 7.50 hai aur slope 11.00: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,19,20],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["2.50","-1.00","7.50","-3.00","0.00"],["1.00","0.50","3.00","1.50","0.00"],["5.00","-2.00","-2.50","1.00","0.00"],["2.00","1.00","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"7.50","tone":"second"},{"label":"Slope","value":"11.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 3.0 the loss is 14.12 and the slope 15.50: the loss climbs, so the number should shrink.","hi-Latn":"3.0 par loss 14.12 hai aur slope 15.50: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,21,22],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["4.50","-1.50","12.00","-4.00","0.00"],["1.50","0.75","4.00","2.00","0.00"],["9.00","-3.00","-3.00","1.00","0.00"],["3.00","1.50","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"14.12","tone":"second"},{"label":"Slope","value":"15.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 3.5 the loss is 23.00 and the slope 20.00: the loss climbs, so the number should shrink.","hi-Latn":"3.5 par loss 23.00 hai aur slope 20.00: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,23,24],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["7.00","-2.00","17.50","-5.00","0.00"],["2.00","1.00","5.00","2.50","0.00"],["14.00","-4.00","-3.50","1.00","0.00"],["4.00","2.00","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"23.00","tone":"second"},{"label":"Slope","value":"20.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 4.0 the loss is 34.12 and the slope 24.50: the loss climbs, so the number should shrink.","hi-Latn":"4.0 par loss 34.12 hai aur slope 24.50: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,25,26],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["10.00","-2.50","24.00","-6.00","0.00"],["2.50","1.25","6.00","3.00","0.00"],["20.00","-5.00","-4.00","1.00","0.00"],["5.00","2.50","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"34.12","tone":"second"},{"label":"Slope","value":"24.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At -2.0 the loss is 49.12 and the slope -29.50: the loss falls, so the number should grow.","hi-Latn":"-2.0 par loss 49.12 hai aur slope -29.50: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,1,2],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-1.75","3.50","-3.00","6.00","0.00"],["-3.50","7.00","-6.00","12.00","0.00"],["-3.50","7.00","-0.50","1.00","0.00"],["-7.00","14.00","-1.00","2.00","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"49.12","tone":"second"},{"label":"Slope","value":"-29.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At -1.5 the loss is 35.50 and the slope -25.00: the loss falls, so the number should grow.","hi-Latn":"-1.5 par loss 35.50 hai aur slope -25.00: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,3,4],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-1.50","3.00","-2.50","5.00","0.00"],["-3.00","4.50","-5.00","7.50","0.00"],["-3.00","6.00","-0.50","1.00","0.00"],["-6.00","9.00","-1.00","1.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"35.50","tone":"second"},{"label":"Slope","value":"-25.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At -1.0 the loss is 24.12 and the slope -20.50: the loss falls, so the number should grow.","hi-Latn":"-1.0 par loss 24.12 hai aur slope -20.50: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,5,6],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-1.25","2.50","-2.00","4.00","0.00"],["-2.50","2.50","-4.00","4.00","0.00"],["-2.50","5.00","-0.50","1.00","0.00"],["-5.00","5.00","-1.00","1.00","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"24.12","tone":"second"},{"label":"Slope","value":"-20.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At -0.5 the loss is 15.00 and the slope -16.00: the loss falls, so the number should grow.","hi-Latn":"-0.5 par loss 15.00 hai aur slope -16.00: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,7,8],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-1.00","2.00","-1.50","3.00","0.00"],["-2.00","1.00","-3.00","1.50","0.00"],["-2.00","4.00","-0.50","1.00","0.00"],["-4.00","2.00","-1.00","0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"15.00","tone":"second"},{"label":"Slope","value":"-16.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 0.0 the loss is 8.12 and the slope -11.50: the loss falls, so the number should grow.","hi-Latn":"0.0 par loss 8.12 hai aur slope -11.50: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,9,10],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-0.75","1.50","-1.00","2.00","0.00"],["-1.50","0.00","-2.00","0.00","0.00"],["-1.50","3.00","-0.50","1.00","0.00"],["-3.00","0.00","-1.00","0.00","0.00"]],"tones":[["main","main","main","main","mute"],["main","good","main","good","mute"],["main","main","main","main","mute"],["main","good","main","good","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"8.12","tone":"second"},{"label":"Slope","value":"-11.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 0.5 the loss is 3.50 and the slope -7.00: the loss falls, so the number should grow.","hi-Latn":"0.5 par loss 3.50 hai aur slope -7.00: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,11,12],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-0.50","1.00","-0.50","1.00","0.00"],["-1.00","-0.50","-1.00","-0.50","0.00"],["-1.00","2.00","-0.50","1.00","0.00"],["-2.00","-1.00","-1.00","-0.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"3.50","tone":"second"},{"label":"Slope","value":"-7.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 1.0 the loss is 1.12 and the slope -2.50: the loss falls, so the number should grow.","hi-Latn":"1.0 par loss 1.12 hai aur slope -2.50: loss girta hai, yaani number badhna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,13,14],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["-0.25","0.50","0.00","0.00","0.00"],["-0.50","-0.50","0.00","0.00","0.00"],["-0.50","1.00","-0.50","1.00","0.00"],["-1.00","-1.00","-1.00","-1.00","0.00"]],"tones":[["main","main","good","good","mute"],["main","main","good","good","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"1.12","tone":"second"},{"label":"Slope","value":"-2.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 1.5 the loss is 1.00 and the slope 2.00: the loss climbs, so the number should shrink.","hi-Latn":"1.5 par loss 1.00 hai aur slope 2.00: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,15,16],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["0.00","0.00","0.50","-1.00","0.00"],["0.00","0.00","1.00","1.50","0.00"],["0.00","0.00","-0.50","1.00","0.00"],["0.00","0.00","-1.00","-1.50","0.00"]],"tones":[["good","good","main","main","mute"],["good","good","main","main","mute"],["good","good","main","main","mute"],["good","good","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"1.00","tone":"second"},{"label":"Slope","value":"2.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 2.0 the loss is 3.12 and the slope 6.50: the loss climbs, so the number should shrink.","hi-Latn":"2.0 par loss 3.12 hai aur slope 6.50: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,17,18],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["0.25","-0.50","1.00","-2.00","0.00"],["0.50","1.00","2.00","4.00","0.00"],["0.50","-1.00","-0.50","1.00","0.00"],["1.00","2.00","-1.00","-2.00","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"3.12","tone":"second"},{"label":"Slope","value":"6.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 2.5 the loss is 7.50 and the slope 11.00: the loss climbs, so the number should shrink.","hi-Latn":"2.5 par loss 7.50 hai aur slope 11.00: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,19,20],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["0.50","-1.00","1.50","-3.00","0.00"],["1.00","2.50","3.00","7.50","0.00"],["1.00","-2.00","-0.50","1.00","0.00"],["2.00","5.00","-1.00","-2.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"7.50","tone":"second"},{"label":"Slope","value":"11.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 3.0 the loss is 14.12 and the slope 15.50: the loss climbs, so the number should shrink.","hi-Latn":"3.0 par loss 14.12 hai aur slope 15.50: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,21,22],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["0.75","-1.50","2.00","-4.00","0.00"],["1.50","4.50","4.00","12.00","0.00"],["1.50","-3.00","-0.50","1.00","0.00"],["3.00","9.00","-1.00","-3.00","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"14.12","tone":"second"},{"label":"Slope","value":"15.50","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 3.5 the loss is 23.00 and the slope 20.00: the loss climbs, so the number should shrink.","hi-Latn":"3.5 par loss 23.00 hai aur slope 20.00: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,23,24],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["1.00","-2.00","2.50","-5.00","0.00"],["2.00","7.00","5.00","17.50","0.00"],["2.00","-4.00","-0.50","1.00","0.00"],["4.00","14.00","-1.00","-3.50","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"23.00","tone":"second"},{"label":"Slope","value":"20.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 4.0 the loss is 34.12 and the slope 24.50: the loss climbs, so the number should shrink.","hi-Latn":"4.0 par loss 34.12 hai aur slope 24.50: loss chadhta hai, yaani number ghatna chahiye."},"panels":[{"type":"plot","x":[-3,5],"y":[-6,57.58],"marks":[0,25,26],"xLabel":"stencil number","yLabel":"loss","title":{"en":"Loss and its slope","hi-Latn":"Loss aur uski slope"}},{"type":"cells","rows":[["1.25","-2.50","3.00","-6.00","0.00"],["2.50","10.00","6.00","24.00","0.00"],["2.50","-5.00","-0.50","1.00","0.00"],["5.00","20.00","-1.00","-4.00","0.00"]],"tones":[["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"],["main","main","main","main","mute"]],"title":{"en":"Gradient of each pixel","hi-Latn":"Har pixel ka gradient"}}],"readouts":[{"label":"Loss","value":"34.12","tone":"second"},{"label":"Slope","value":"24.50","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do the kernel and the input of a convolution get their gradients from g?",
+    "back": "Each product w · x inside one output y gives g · x to the kernel number and g · w to the pixel. Sum over all uses. Pixels that no place reads get 0, and the padding is cut off."
+  },
+  "related": [
+    "ml-blame-shared-by-average",
+    "ml-stamp-out-a-bigger-photo",
+    "ml-put-the-peaks-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "X-ray ki stencil apni galtiyon se kya seekhti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `N C H W` line aur `O kh kw s p` line se shuru hota hai. Phir, har line mein aakhri axis ki ek row aur axes ke order mein, sab whole numbers: `x` `N · C · H` lines mein, `w` `O · C · kh` lines mein, `g` `N · O · Ho` lines mein.",
+      "output_format": "Har case ke liye `dw` ki rows, phir `db` ki ek line, phir `dx` ki rows, har number 3 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `the sum of N · C · H · W over all cases ≤ 30000`\n- `the sum of O · C · kh · kw over all cases ≤ 8000`\n- `the sum of N · O · Ho · Wo over all cases ≤ 80000`\n- `1 ≤ kh, kw, s ≤ 15, 0 ≤ p ≤ 7`\n- `kh ≤ H + 2 · p, kw ≤ W + 2 · p`\n- `-99 ≤ x, w, g ≤ 99, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kernel padding wali picture mein kam se kam ek baar hamesha aata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sirf ek output number ko dekho. Wo ek seedha weighted sum hai: kernel ka ek number, ya uska padha ek pixel, 1 badhe to wo kitna badalta hai?",
+        "Kernel ka wahi number har jagah aur har picture mein kaam aata hai, aur wahi pixel kai jagahon se padha jaata hai. Har istemal gradient mein ek product jodta hai.",
+        "Kernel ki ek jagah `(a, b)` tay karo. Jin pixels ko wo chhooti hai, wo padding wali picture mein `s` kadam ka barabar grid banate hain, theek `g` ke size ka. Bahut saare outputs ki jagah kernel ki thodi si jagahon par sum lo, aur padding sabse ant mein hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har output number ke liye un sab products par jao jinse wo bana; har product kernel ke gradient mein ek term aur pixel ke gradient mein ek term jodta hai, agar pixel padding mein nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kernel ki har jagah (a, b) ke liye padding wale un pixels ka grid lo jinhe wo chhooti hai; use g se multiply karo to wahan ka kernel gradient milta hai, aur g ko wahan ke kernel numbers se multiply karo to wo milta hai jo unhi pixels mein jodna hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stencil do jagah khadi hoti hai. Uske upar baayein number ne 1 aur 2 padhe, isliye uska gradient 10 · 1 - 1 · 2 = 8 hai. 9 wali aakhri row kabhi nahi padhi jaati aur use 0 milta hai."
+            },
+            {
+              "explanation": "Har kernel ki sirf beech ki row picture se milti hai; baaki rows padding padhti hain aur 0 paati hain. Pixel 2 ko pehli stencil se 1 · 3 + 2 · 1 = 5 aur doosri se 0 · (-1) + 4 · 2 = 8 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "2 by 2 stencil ke ek number par loss ka curve, aur ek line jiski slope backward pass se mili hai. Slider is number ko badalta hai. Bagal mein har pixel ka gradient hai; aakhri column kabhi nahi padha jaata aur 0 rehta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Convolution ke kernel aur input ko g se apne gradients kaise milte hain?",
+        "back": "Ek output y ke andar ka har product w · x kernel number ko g · x aur pixel ko g · w deta hai. Saare istemal ka sum lo. Jo pixel kahin se nahi padha jaata use 0 milta hai, aur padding kaat di jaati hai."
+      }
+    }
+  }
+}

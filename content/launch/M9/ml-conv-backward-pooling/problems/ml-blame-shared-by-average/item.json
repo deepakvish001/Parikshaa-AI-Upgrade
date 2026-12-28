@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-blame-shared-by-average",
+  "version": 1,
+  "title": "Every damp patch pays its share",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "pooling",
+      "backpropagation"
+    ],
+    "patterns": [
+      "average-pooling",
+      "gradient-routing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of average pooling with padding and its backward pass.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m9",
+      "module": "Convolution backward and pooling",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with the line `C H W` and the line `kh kw sh sw ph pw`. Then come `C · H` lines of `W` whole numbers: `x`, channel by channel, row by row. Then come `C · Ho` lines of `Wo` whole numbers: `g`, in the same order.",
+  "output_format": "For every case first the rows of `out`, then the rows of `dx`, channel by channel, each number with 6 decimals. A difference up to `0.00001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `the sum of C · H · W over all cases ≤ 25000`\n- `the sum of C · Ho · Wo over all cases ≤ 25000`\n- `1 ≤ kh, kw, sh, sw ≤ 40`\n- `0 ≤ ph < kh, 0 ≤ pw < kw`\n- `kh ≤ H + 2 · ph, kw ≤ W + 2 · pw`\n- `-999 ≤ x, g ≤ 999, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 25000,
+      "note": "the sum of C * H * W over all cases is at most 25000"
+    },
+    {
+      "name": "kh",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "kw",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "sh",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "sw",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "ph",
+      "type": "int",
+      "min": 0,
+      "max": 39
+    },
+    {
+      "name": "pw",
+      "type": "int",
+      "min": 0,
+      "max": 39
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": -999,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every window holds at least one real square, so no division by zero can happen.",
+    "floating": "Numbers are compared with a tolerance of 0.00001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-full-window.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the full window size, so the empty border pulls the averages and the shares down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shares-by-full-window.py"
+      },
+      "expect": "WA",
+      "why": "Averages over the real squares but forgets the same count on the way back and shares by the full window size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-border-kept-on-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the map out of the bordered one from its corner, so every share lands too far down and right."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 3\n2 3 1 2 1 1\n6 2 4\n8 10 12\n2 4\n8 -4\n6 10\n",
+          "expected": "4.000000 3.000000\n6.500000 7.000000\n9.000000 11.000000\n3.000000 4.000000 1.000000\n5.000000 9.000000 4.000000\n",
+          "explanation": "The first window sees only 6 and 2 of the map, so its average is 8 / 2 = 4 and its number 2 is shared as 1 and 1. The middle windows see four real squares and share by 4."
+        },
+        {
+          "input": "1\n2 1 4\n1 3 1 2 0 0\n3 6 9 99\n1 1 4 -50\n9\n-3\n",
+          "expected": "6.000000\n2.000000\n3.000000 3.000000 3.000000 0.000000\n-1.000000 -1.000000 -1.000000 0.000000\n",
+          "explanation": "Without a border one window fits, and the last column is never seen. It gets 0; the other three share 9 and -3 equally."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 1 1 1 0 0\n-8\n5\n",
+          "note": "one square, one window"
+        },
+        {
+          "input": "1\n1 1 1\n3 3 1 1 1 1\n7\n9\n",
+          "note": "one square under a wide border"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n40 40 40 40 39 39\n999\n-999\n",
+          "note": "the largest window with the largest border on one square"
+        },
+        {
+          "input": "1\n1 2 45\n2 5 40 40 0 0\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45\n9 9 9 9 9 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 -5 -5 -5 -6\n100 -999\n",
+          "note": "the largest step skips almost all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2\n2 1 1 1 1 0\n4 8\n-2 6\n10 1\n3 5\n2 -4\n7 1\n6 6\n",
+          "note": "a border on the rows only"
+        },
+        {
+          "input": "1\n1 2 3\n1 2 1 1 0 1\n4 8 1\n-2 6 3\n3 5 7 9\n2 -4 1 6\n",
+          "note": "a border on the columns only"
+        },
+        {
+          "input": "1\n2 2 3\n1 1 1 1 0 0\n1 2 3\n4 5 6\n-7 8 -9\n10 -11 12\n1 0 2\n0 3 0\n4 0 5\n0 6 0\n",
+          "note": "a window of one square changes nothing"
+        },
+        {
+          "input": "1\n1 4 5\n3 3 3 3 1 1\n9 8 7 6 5\n4 3 2 1 0\n1 1 2 2 3\n50 60 70 80 90\n12 -6\n36 18\n",
+          "note": "rows are left over although there is a border"
+        },
+        {
+          "input": "1\n1 2 2\n2 2 1 1 1 1\n-1 -2\n-3 -4\n1 2 3\n4 -8 5\n6 7 9\n",
+          "note": "an average below zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          "corner"
+        ],
+        [
+          13,
+          30,
+          7,
+          "bare"
+        ],
+        [
+          14,
+          30,
+          7,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          9,
+          "corner"
+        ],
+        [
+          16,
+          40,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          200,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          16,
+          "corner"
+        ],
+        [
+          32,
+          60,
+          16,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.00001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one window with 4 real squares. If one of them grows by 1, by how much does the average grow?",
+    "So a window first divides its number of `g` by its own count of real squares and then gives that same share to each of them. Corner windows have a smaller count, so their shares are larger.",
+    "Work on a map with the border still on: both the count and the collected shares are easy there. Cut the border off only at the very end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C · Ho · Wo · kh · kw)",
+      "space": "O(C · H · W)",
+      "summary": "For every window list the real squares it covers, average them, and add the window's number divided by the length of the list to each of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(C · Ho · Wo · kh · kw)",
+      "space": "O(C · (H + 2ph) · (W + 2pw))",
+      "summary": "Put the border on the map and on a map of ones, add up all windows at once for each place inside the window, and divide; on the way back add g divided by the count at the same places and cut the border off."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A field of 4 by 5 squares with a window of 3 by 3 moving over it. Bars show how large a share each window gives to one square when it has 12 to share. With an empty border, windows at the corners cover fewer real squares and give more to each.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"border","kind":"choice","label":{"en":"Empty border","hi-Latn":"Khaali border"},"values":["0","1"],"start":1}],"marks":[{"type":"rects","boxes":[[3,3,4,4],[4,3,5,4],[3,2,4,3],[4,2,5,3],[3,1,4,2],[4,1,5,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[0,1,1,2],[1,1,2,2],[2,1,3,2]],"tone":"good","labels":["1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33"]},{"type":"segments","pairs":[[0,4,3,4],[0,1,3,1],[0,4,0,1],[3,4,3,1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[4,3,5,4],[0,2,1,3],[4,2,5,3],[0,1,1,2],[4,1,5,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[1,3,2,4],[2,3,3,4],[3,3,4,4],[1,2,2,3],[2,2,3,3],[3,2,4,3],[1,1,2,2],[2,1,3,2],[3,1,4,2]],"tone":"good","labels":["1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33"]},{"type":"segments","pairs":[[1,4,4,4],[1,1,4,1],[1,4,1,1],[4,4,4,1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[0,2,1,3],[1,2,2,3],[0,1,1,2],[1,1,2,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[2,3,3,4],[3,3,4,4],[4,3,5,4],[2,2,3,3],[3,2,4,3],[4,2,5,3],[2,1,3,2],[3,1,4,2],[4,1,5,2]],"tone":"good","labels":["1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33"]},{"type":"segments","pairs":[[2,4,5,4],[2,1,5,1],[2,4,2,1],[5,4,5,1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[3,2,4,3],[4,2,5,3],[3,1,4,2],[4,1,5,2],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[0,2,1,3],[1,2,2,3],[2,2,3,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[0,0,1,1],[1,0,2,1],[2,0,3,1]],"tone":"good","labels":["1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33"]},{"type":"segments","pairs":[[0,3,3,3],[0,0,3,0],[0,3,0,0],[3,3,3,0]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[0,2,1,3],[4,2,5,3],[0,1,1,2],[4,1,5,2],[0,0,1,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[1,2,2,3],[2,2,3,3],[3,2,4,3],[1,1,2,2],[2,1,3,2],[3,1,4,2],[1,0,2,1],[2,0,3,1],[3,0,4,1]],"tone":"good","labels":["1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33"]},{"type":"segments","pairs":[[1,3,4,3],[1,0,4,0],[1,3,1,0],[4,3,4,0]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[0,2,1,3],[1,2,2,3],[0,1,1,2],[1,1,2,2],[0,0,1,1],[1,0,2,1]],"tone":"mute"},{"type":"rects","boxes":[[2,2,3,3],[3,2,4,3],[4,2,5,3],[2,1,3,2],[3,1,4,2],[4,1,5,2],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"good","labels":["1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33","1.33"]},{"type":"segments","pairs":[[2,3,5,3],[2,0,5,0],[2,3,2,0],[5,3,5,0]],"tone":"main"},{"type":"rects","boxes":[[2,3,3,4],[3,3,4,4],[4,3,5,4],[2,2,3,3],[3,2,4,3],[4,2,5,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[3,1,4,2],[4,1,5,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[0,2,1,3],[1,2,2,3]],"tone":"good","labels":["3.00","3.00","3.00","3.00"]},{"type":"segments","pairs":[[-1,5,2,5],[-1,2,2,2],[-1,5,-1,2],[2,5,2,2]],"tone":"main"},{"type":"rects","boxes":[[3,3,4,4],[4,3,5,4],[3,2,4,3],[4,2,5,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[3,1,4,2],[4,1,5,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[0,2,1,3],[1,2,2,3],[2,2,3,3]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[0,5,3,5],[0,2,3,2],[0,5,0,2],[3,5,3,2]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[4,3,5,4],[0,2,1,3],[4,2,5,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[3,1,4,2],[4,1,5,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[1,3,2,4],[2,3,3,4],[3,3,4,4],[1,2,2,3],[2,2,3,3],[3,2,4,3]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[1,5,4,5],[1,2,4,2],[1,5,1,2],[4,5,4,2]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[0,2,1,3],[1,2,2,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[3,1,4,2],[4,1,5,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[2,3,3,4],[3,3,4,4],[4,3,5,4],[2,2,3,3],[3,2,4,3],[4,2,5,3]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[2,5,5,5],[2,2,5,2],[2,5,2,2],[5,5,5,2]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[3,1,4,2],[4,1,5,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[3,3,4,4],[4,3,5,4],[3,2,4,3],[4,2,5,3]],"tone":"good","labels":["3.00","3.00","3.00","3.00"]},{"type":"segments","pairs":[[3,5,6,5],[3,2,6,2],[3,5,3,2],[6,5,6,2]],"tone":"main"},{"type":"rects","boxes":[[2,3,3,4],[3,3,4,4],[4,3,5,4],[2,2,3,3],[3,2,4,3],[4,2,5,3],[2,1,3,2],[3,1,4,2],[4,1,5,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[0,2,1,3],[1,2,2,3],[0,1,1,2],[1,1,2,2]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[-1,4,2,4],[-1,1,2,1],[-1,4,-1,1],[2,4,2,1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[0,0,1,1],[1,0,2,1],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[3,3,4,4],[4,3,5,4],[3,2,4,3],[4,2,5,3],[3,1,4,2],[4,1,5,2]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[3,4,6,4],[3,1,6,1],[3,4,3,1],[6,4,6,1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[2,2,3,3],[3,2,4,3],[4,2,5,3],[2,1,3,2],[3,1,4,2],[4,1,5,2],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[0,2,1,3],[1,2,2,3],[0,1,1,2],[1,1,2,2],[0,0,1,1],[1,0,2,1]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[-1,3,2,3],[-1,0,2,0],[-1,3,-1,0],[2,3,2,0]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[0,0,1,1],[1,0,2,1],[2,0,3,1]],"tone":"mute"},{"type":"rects","boxes":[[3,2,4,3],[4,2,5,3],[3,1,4,2],[4,1,5,2],[3,0,4,1],[4,0,5,1]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[3,3,6,3],[3,0,6,0],[3,3,3,0],[6,3,6,0]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[3,2,4,3],[4,2,5,3],[2,1,3,2],[3,1,4,2],[4,1,5,2],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[0,1,1,2],[1,1,2,2],[0,0,1,1],[1,0,2,1]],"tone":"good","labels":["3.00","3.00","3.00","3.00"]},{"type":"segments","pairs":[[-1,2,2,2],[-1,-1,2,-1],[-1,2,-1,-1],[2,2,2,-1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[3,2,4,3],[4,2,5,3],[3,1,4,2],[4,1,5,2],[3,0,4,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[0,1,1,2],[1,1,2,2],[2,1,3,2],[0,0,1,1],[1,0,2,1],[2,0,3,1]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[0,2,3,2],[0,-1,3,-1],[0,2,0,-1],[3,2,3,-1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[3,2,4,3],[4,2,5,3],[0,1,1,2],[4,1,5,2],[0,0,1,1],[4,0,5,1]],"tone":"mute"},{"type":"rects","boxes":[[1,1,2,2],[2,1,3,2],[3,1,4,2],[1,0,2,1],[2,0,3,1],[3,0,4,1]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[1,2,4,2],[1,-1,4,-1],[1,2,1,-1],[4,2,4,-1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[3,2,4,3],[4,2,5,3],[0,1,1,2],[1,1,2,2],[0,0,1,1],[1,0,2,1]],"tone":"mute"},{"type":"rects","boxes":[[2,1,3,2],[3,1,4,2],[4,1,5,2],[2,0,3,1],[3,0,4,1],[4,0,5,1]],"tone":"good","labels":["2.00","2.00","2.00","2.00","2.00","2.00"]},{"type":"segments","pairs":[[2,2,5,2],[2,-1,5,-1],[2,2,2,-1],[5,2,5,-1]],"tone":"main"},{"type":"rects","boxes":[[0,3,1,4],[1,3,2,4],[2,3,3,4],[3,3,4,4],[4,3,5,4],[0,2,1,3],[1,2,2,3],[2,2,3,3],[3,2,4,3],[4,2,5,3],[0,1,1,2],[1,1,2,2],[2,1,3,2],[0,0,1,1],[1,0,2,1],[2,0,3,1]],"tone":"mute"},{"type":"rects","boxes":[[3,1,4,2],[4,1,5,2],[3,0,4,1],[4,0,5,1]],"tone":"good","labels":["3.00","3.00","3.00","3.00"]},{"type":"segments","pairs":[[3,2,6,2],[3,-1,6,-1],[3,2,3,-1],[6,2,6,-1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Window 1 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 1 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[0,1,2],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.333,0,0,0,0,0],"range":[0,4],"tones":["main","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 2 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 2 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[3,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.333,1.333,0,0,0,0],"range":[0,4],"tones":["second","main","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 3 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 3 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[6,7,8],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.333,1.333,1.333,0,0,0],"range":[0,4],"tones":["second","second","main","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 4 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 4 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[9,10,11],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.333,1.333,1.333,1.333,0,0],"range":[0,4],"tones":["second","second","second","main","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 5 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 5 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[12,13,14],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.333,1.333,1.333,1.333,1.333,0],"range":[0,4],"tones":["second","second","second","second","main","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 6 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 6 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[15,16,17],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6"],"values":[1.333,1.333,1.333,1.333,1.333,1.333],"range":[0,4],"tones":["second","second","second","second","second","main"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]}]},{"frames":[{"caption":{"en":"Window 1 covers 4 real and 5 empty squares. It shares 12 as 12 / 4 = 3.00 each.","hi-Latn":"Window 1 mein 4 asli aur 5 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 4 = 3.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[18,19,20],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"4","tone":"good"},{"label":"Share","value":"3.00","tone":"main"}]},{"caption":{"en":"Window 2 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 2 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[21,22,23],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 3 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 3 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[24,25,26],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 4 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 4 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[27,28,29],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 5 covers 4 real and 5 empty squares. It shares 12 as 12 / 4 = 3.00 each.","hi-Latn":"Window 5 mein 4 asli aur 5 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 4 = 3.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[30,31,32],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"4","tone":"good"},{"label":"Share","value":"3.00","tone":"main"}]},{"caption":{"en":"Window 6 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 6 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[33,34,35],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 7 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 7 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[0,1,2],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,0,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 8 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 8 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[3,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 9 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 9 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[6,7,8],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,0,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 10 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 10 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[36,37,38],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,0,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 11 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 11 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[39,40,41],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,0,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 12 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 12 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[9,10,11],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,0,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 13 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 13 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[12,13,14],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,1.333,0,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 14 covers 9 real and 0 empty squares. It shares 12 as 12 / 9 = 1.33 each.","hi-Latn":"Window 14 mein 9 asli aur 0 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 9 = 1.33 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[15,16,17],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,1.333,1.333,0,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"9","tone":"good"},{"label":"Share","value":"1.33","tone":"main"}]},{"caption":{"en":"Window 15 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 15 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[42,43,44],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,1.333,1.333,2,0,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 16 covers 4 real and 5 empty squares. It shares 12 as 12 / 4 = 3.00 each.","hi-Latn":"Window 16 mein 4 asli aur 5 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 4 = 3.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[45,46,47],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,1.333,1.333,2,3,0,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"4","tone":"good"},{"label":"Share","value":"3.00","tone":"main"}]},{"caption":{"en":"Window 17 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 17 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[48,49,50],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,1.333,1.333,2,3,2,0,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 18 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 18 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[51,52,53],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,1.333,1.333,2,3,2,2,0,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 19 covers 6 real and 3 empty squares. It shares 12 as 12 / 6 = 2.00 each.","hi-Latn":"Window 19 mein 6 asli aur 3 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 6 = 2.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[54,55,56],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,1.333,1.333,2,3,2,2,2,0],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","main","mute"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"6","tone":"good"},{"label":"Share","value":"2.00","tone":"main"}]},{"caption":{"en":"Window 20 covers 4 real and 5 empty squares. It shares 12 as 12 / 4 = 3.00 each.","hi-Latn":"Window 20 mein 4 asli aur 5 khaali hisse hain. Wo 12 ko aise baantti hai: 12 / 4 = 3.00 har ek ko."},"panels":[{"type":"plot","x":[-1.2,6.2],"y":[-1.2,5.2],"marks":[57,58,59],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Field and window","hi-Latn":"Khet aur window"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"],"values":[3,2,2,2,3,2,1.333,1.333,1.333,2,2,1.333,1.333,1.333,2,3,2,2,2,3],"range":[0,4],"tones":["second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","second","main"],"title":{"en":"Share for one square, by window","hi-Latn":"Ek hisse ka share, window ke hisaab se"}}],"readouts":[{"label":"Real squares","value":"4","tone":"good"},{"label":"Share","value":"3.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does average pooling with padding send a gradient back?",
+    "back": "Each window divides its number by its count of real pixels and adds that share to each of them. Windows at the border have a smaller count, so larger shares."
+  },
+  "related": [
+    "ml-blame-the-brightest-tile",
+    "ml-any-photo-to-fixed-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har geela hissa apna share deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `C H W` line aur `kh kw sh sw ph pw` line se shuru hota hai. Phir `C · H` lines, har ek mein `W` whole numbers: `x`, channel by channel, row by row. Phir `C · Ho` lines, har ek mein `Wo` whole numbers: `g`, usi order mein.",
+      "output_format": "Har case ke liye pehle `out` ki rows, phir `dx` ki rows, channel by channel, har number 6 decimals ke saath. `0.00001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `the sum of C · H · W over all cases ≤ 25000`\n- `the sum of C · Ho · Wo over all cases ≤ 25000`\n- `1 ≤ kh, kw, sh, sw ≤ 40`\n- `0 ≤ ph < kh, 0 ≤ pw < kw`\n- `kh ≤ H + 2 · ph, kw ≤ W + 2 · pw`\n- `-999 ≤ x, g ≤ 999, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Har window mein kam se kam ek asli hissa hota hai, isliye zero se division nahi ho sakta.",
+        "floating": "Numbers 0.00001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek window lo jisme 4 asli hisse hain. Unmein se ek 1 badh jaye to average kitna badhega?",
+        "Isliye window pehle apne `g` ke number ko apne asli hisson ki ginti se divide karti hai, phir wahi share har ek ko deti hai. Kone wali windows ki ginti chhoti hai, isliye unke share bade hain.",
+        "Border lage hue map par kaam karo: ginti aur jama share dono wahan aasaan hain. Border ko bilkul ant mein kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har window ke liye uske asli hisson ki list banao, unka average lo, aur window ka number list ki lambai se divide karke har ek mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map par aur ones ke map par border lagao, window ke andar ki har jagah ke liye saari windows ek saath jodo aur divide karo; wapasi mein g ko ginti se divide karke unhi jagahon par jodo aur border kaat do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli window ko map ke sirf 6 aur 2 dikhte hain, isliye average 8 / 2 = 4 hai aur uska number 2, 1 aur 1 mein bant jaata hai. Beech ki windows ko chaar asli hisse dikhte hain aur wo 4 se baantti hain."
+            },
+            {
+              "explanation": "Border ke bina ek hi window aati hai, aur aakhri column kabhi nahi dikhta. Use 0 milta hai; baaki teen 9 aur -3 ko barabar baantte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "4 by 5 hisson ka khet jis par 3 by 3 ki window chalti hai. Bars dikhate hain ki 12 baantne par har window ek hisse ko kitna deti hai. Khaali border ho to kone wali windows mein kam asli hisse hote hain aur har ek ko zyada milta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Padding wali average pooling gradient ko wapas kaise bhejti hai?",
+        "back": "Har window apne number ko apne asli pixels ki ginti se divide karti hai aur wo share har ek mein jodti hai. Border ki windows ki ginti chhoti hai, isliye share bade."
+      }
+    }
+  }
+}
