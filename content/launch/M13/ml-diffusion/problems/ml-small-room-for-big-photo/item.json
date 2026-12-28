@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-small-room-for-big-photo",
+  "version": 1,
+  "title": "A small room for a big photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "diffusion",
+      "latent-size",
+      "attention"
+    ],
+    "patterns": [
+      "ceiling-division",
+      "memory-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rounding rules, numbers and tests; the classic size count of a diffusion model that works on compressed photos.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m13",
+      "module": "Diffusion",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line of eight numbers: `N`, `f`, `z`, `p`, `L`, `heads`, `size` and `room`. Then one line with the `L` values of `blocks`, then `N` lines with `H` and `W`.",
+  "output_format": "For every photo one line: `h`, `w`, `saved` with 6 decimals, the `L` token counts, `memory` and `fits`. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 6000`\n- `the sum of N over all cases ≤ 6000`\n- `1 ≤ H, W ≤ 8192`\n- `1 ≤ f, z, p ≤ 64`\n- `1 ≤ L ≤ 6`\n- `0 ≤ blocks[i] ≤ 4`\n- `1 ≤ heads ≤ 16`\n- `size is 1, 2 or 4`\n- `1 ≤ room ≤ 10^12`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 6000,
+      "note": "the sum over all cases is at most 6000"
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 8192
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 8192
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "room",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo and one attention layer.",
+    "no_answer": "When not even one photo fits, fits is 0.",
+    "floating": "saved is compared with a tolerance of 0.000001; the other numbers are whole."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-by-rounding-down.py"
+      },
+      "expect": "WA",
+      "why": "Halves the sides with plain floor division, so an odd side loses its last row and a side of 1 becomes 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-cut-squares.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the cut squares at the border instead of counting each as a whole token."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-memory-in-32-bits.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the token counts in 32-bit numbers, and their squares overflow for big photos."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 8 4 2 2 2 2 100000\n0 1\n100 60\n512 512\n",
+          "expected": "13 8 43.269231 28 8 256 390\n64 64 48.000000 1024 256 262144 0\n",
+          "explanation": "100 rows need 13 small rows and 60 columns need 8. Level 1 is 7 by 4, cut into 4 by 2 squares: 8 tokens, so 2 heads of 64 numbers of 2 bytes, 256 bytes. The big photo needs more than the whole room."
+        },
+        {
+          "input": "1\n1 1 3 1 3 1 1 1000\n1 2 1\n5 3\n",
+          "expected": "5 3 1.000000 15 6 2 301 3\n",
+          "explanation": "Nothing is squeezed, so saved is 1. The levels are 5 by 3, 3 by 2 and 2 by 1, with 15, 6 and 2 tokens. Memory is 225 + 2 times 36 + 4 = 301, and 3 copies fit in 1000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 1 1\n1\n1 1\n",
+          "note": "one pixel, everything 1"
+        },
+        {
+          "input": "1\n1 64 64 64 3 1 1 5\n0 0 1\n1 1\n",
+          "note": "one pixel far smaller than the squeeze and the square"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 64 1 6 16 4 1000000000000\n4 4 4 4 4 4\n8192 8192\n",
+          "note": "the largest photo without any squeeze: memory near 10^18"
+        },
+        {
+          "input": "1\n2 64 4 64 6 16 4 1000000000000\n1 0 0 0 0 4\n8192 1\n1 8192\n",
+          "note": "the longest thin photos"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 8 4 1 2 4 2 1000000\n1 1\n63 65\n64 64\n65 63\n",
+          "note": "sides one short of, at and one past a multiple of f"
+        },
+        {
+          "input": "1\n2 1 4 1 6 1 1 5000\n1 1 1 1 1 1\n31 17\n33 9\n",
+          "note": "odd sides at every halving"
+        },
+        {
+          "input": "1\n2 8 4 1 4 8 2 100000000\n0 0 0 3\n1000 700\n512 768\n",
+          "note": "attention only on the deepest level"
+        },
+        {
+          "input": "1\n2 4 8 5 4 2 4 3000\n1 2 3 4\n50 90\n17 40\n",
+          "note": "the square is larger than the block on deep levels"
+        },
+        {
+          "input": "2\n1 2 1 1 1 1 1 48\n1\n4 4\n1 2 1 1 1 1 1 47\n1\n4 4\n",
+          "note": "the room is exactly a whole number of photos, then one byte less"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          6,
+          "near"
+        ],
+        [
+          14,
+          40,
+          4,
+          "near"
+        ],
+        [
+          15,
+          30,
+          5,
+          "big"
+        ],
+        [
+          16,
+          60,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          6000,
+          "full"
+        ],
+        [
+          22,
+          20,
+          300,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          100,
+          "near"
+        ],
+        [
+          32,
+          40,
+          100,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Rounding up happens three times: at the encoder, at each halving and at the cut into squares. Python's `//` rounds down; how can it round up?",
+    "For whole numbers, `(a + b - 1) // b` is `a / b` rounded up. Go level by level, with both sides of all photos in one array.",
+    "The tokens of one level are the product of its two side counts. Square them, multiply by layers, heads and bytes, and add over the levels in 64-bit whole numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N · L)",
+      "space": "O(N · L)",
+      "summary": "Take one photo at a time and count the squares along each side by division and remainder."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N · L)",
+      "space": "O(N · L)",
+      "summary": "Keep the sides of all photos in one array, halve it level by level with ceiling division, and add up layers times heads times tokens squared times bytes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left a square photo and, inside its corner, the small block the encoder makes of it, drawn to the same scale. On the right the attention memory climbs as the photo grows. Choose how many rows the encoder joins into one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"f","kind":"choice","label":{"en":"Rows joined into one","hi-Latn":"Kitni rows ek banti hain"},"values":["4","8","16"],"start":1}],"marks":[{"type":"rects","boxes":[[0,0,256,256]],"tone":"mute"},{"type":"rects","boxes":[[0,0,64,64]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838],[448,11.23],[544,12.35],[640,13.29],[736,14.09],[832,14.8],[928,15.43],[1024,16]],"tone":"mute","dashed":true},{"type":"dots","points":[[256,8]],"tone":"bad"},{"type":"dots","points":[[256,8]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,352,352]],"tone":"mute"},{"type":"rects","boxes":[[0,0,88,88]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838]],"tone":"bad"},{"type":"dots","points":[[352,9.838]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,448,448]],"tone":"mute"},{"type":"rects","boxes":[[0,0,112,112]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838],[448,11.23]],"tone":"bad"},{"type":"dots","points":[[448,11.23]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,544,544]],"tone":"mute"},{"type":"rects","boxes":[[0,0,136,136]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838],[448,11.23],[544,12.35]],"tone":"bad"},{"type":"dots","points":[[544,12.35]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,640,640]],"tone":"mute"},{"type":"rects","boxes":[[0,0,160,160]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838],[448,11.23],[544,12.35],[640,13.29]],"tone":"bad"},{"type":"dots","points":[[640,13.29]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,736,736]],"tone":"mute"},{"type":"rects","boxes":[[0,0,184,184]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838],[448,11.23],[544,12.35],[640,13.29],[736,14.09]],"tone":"bad"},{"type":"dots","points":[[736,14.09]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,832,832]],"tone":"mute"},{"type":"rects","boxes":[[0,0,208,208]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838],[448,11.23],[544,12.35],[640,13.29],[736,14.09],[832,14.8]],"tone":"bad"},{"type":"dots","points":[[832,14.8]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,928,928]],"tone":"mute"},{"type":"rects","boxes":[[0,0,232,232]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838],[448,11.23],[544,12.35],[640,13.29],[736,14.09],[832,14.8],[928,15.43]],"tone":"bad"},{"type":"dots","points":[[928,15.43]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,1024,1024]],"tone":"mute"},{"type":"rects","boxes":[[0,0,256,256]],"tone":"main"},{"type":"line","points":[[256,8],[352,9.838],[448,11.23],[544,12.35],[640,13.29],[736,14.09],[832,14.8],[928,15.43],[1024,16]],"tone":"bad"},{"type":"dots","points":[[1024,16]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,32,32]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838],[448,7.229],[544,8.35],[640,9.288],[736,10.09],[832,10.8],[928,11.43],[1024,12]],"tone":"mute","dashed":true},{"type":"dots","points":[[256,4]],"tone":"bad"},{"type":"dots","points":[[256,4]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,44,44]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838]],"tone":"bad"},{"type":"dots","points":[[352,5.838]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,56,56]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838],[448,7.229]],"tone":"bad"},{"type":"dots","points":[[448,7.229]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,68,68]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838],[448,7.229],[544,8.35]],"tone":"bad"},{"type":"dots","points":[[544,8.35]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,80,80]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838],[448,7.229],[544,8.35],[640,9.288]],"tone":"bad"},{"type":"dots","points":[[640,9.288]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,92,92]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838],[448,7.229],[544,8.35],[640,9.288],[736,10.09]],"tone":"bad"},{"type":"dots","points":[[736,10.09]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,104,104]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838],[448,7.229],[544,8.35],[640,9.288],[736,10.09],[832,10.8]],"tone":"bad"},{"type":"dots","points":[[832,10.8]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,116,116]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838],[448,7.229],[544,8.35],[640,9.288],[736,10.09],[832,10.8],[928,11.43]],"tone":"bad"},{"type":"dots","points":[[928,11.43]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,128,128]],"tone":"main"},{"type":"line","points":[[256,4],[352,5.838],[448,7.229],[544,8.35],[640,9.288],[736,10.09],[832,10.8],[928,11.43],[1024,12]],"tone":"bad"},{"type":"dots","points":[[1024,12]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,16,16]],"tone":"main"},{"type":"line","points":[[256,0],[352,1.838],[448,3.229],[544,4.35],[640,5.288],[736,6.094],[832,6.802],[928,7.432],[1024,8]],"tone":"mute","dashed":true},{"type":"dots","points":[[256,0]],"tone":"bad"},{"type":"dots","points":[[256,0]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,22,22]],"tone":"main"},{"type":"line","points":[[256,0],[352,1.838]],"tone":"bad"},{"type":"dots","points":[[352,1.838]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,28,28]],"tone":"main"},{"type":"line","points":[[256,0],[352,1.838],[448,3.229]],"tone":"bad"},{"type":"dots","points":[[448,3.229]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,34,34]],"tone":"main"},{"type":"line","points":[[256,0],[352,1.838],[448,3.229],[544,4.35]],"tone":"bad"},{"type":"dots","points":[[544,4.35]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,40,40]],"tone":"main"},{"type":"line","points":[[256,0],[352,1.838],[448,3.229],[544,4.35],[640,5.288]],"tone":"bad"},{"type":"dots","points":[[640,5.288]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,46,46]],"tone":"main"},{"type":"line","points":[[256,0],[352,1.838],[448,3.229],[544,4.35],[640,5.288],[736,6.094]],"tone":"bad"},{"type":"dots","points":[[736,6.094]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,52,52]],"tone":"main"},{"type":"line","points":[[256,0],[352,1.838],[448,3.229],[544,4.35],[640,5.288],[736,6.094],[832,6.802]],"tone":"bad"},{"type":"dots","points":[[832,6.802]],"tone":"bad","big":true},{"type":"rects","boxes":[[0,0,58,58]],"tone":"main"},{"type":"line","points":[[256,0],[352,1.838],[448,3.229],[544,4.35],[640,5.288],[736,6.094],[832,6.802],[928,7.432]],"tone":"bad"},{"type":"dots","points":[[928,7.432]],"tone":"bad","big":true},{"type":"line","points":[[256,0],[352,1.838],[448,3.229],[544,4.35],[640,5.288],[736,6.094],[832,6.802],[928,7.432],[1024,8]],"tone":"bad"},{"type":"dots","points":[[1024,8]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Side 256 gives a block of 64 by 64: 4096 tokens and 256 MiB, 1.0 times the memory of side 256.","hi-Latn":"Side 256 se 64 by 64 ka block: 4096 tokens aur 256 MiB, side 256 ki memory ka 1.0 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[0,1],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,3,4],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"64","tone":"main"},{"label":"Tokens","value":"4096"},{"label":"Memory","value":"256 MiB","tone":"bad"}]},{"caption":{"en":"Side 352 gives a block of 88 by 88: 7744 tokens and 915 MiB, 3.6 times the memory of side 256.","hi-Latn":"Side 352 se 88 by 88 ka block: 7744 tokens aur 915 MiB, side 256 ki memory ka 3.6 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[5,6],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,7,8],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"88","tone":"main"},{"label":"Tokens","value":"7744"},{"label":"Memory","value":"915 MiB","tone":"bad"}]},{"caption":{"en":"Side 448 gives a block of 112 by 112: 12544 tokens and 2 GiB, 9.4 times the memory of side 256.","hi-Latn":"Side 448 se 112 by 112 ka block: 12544 tokens aur 2 GiB, side 256 ki memory ka 9.4 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[9,10],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,11,12],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"112","tone":"main"},{"label":"Tokens","value":"12544"},{"label":"Memory","value":"2 GiB","tone":"bad"}]},{"caption":{"en":"Side 544 gives a block of 136 by 136: 18496 tokens and 5 GiB, 20.4 times the memory of side 256.","hi-Latn":"Side 544 se 136 by 136 ka block: 18496 tokens aur 5 GiB, side 256 ki memory ka 20.4 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[13,14],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,15,16],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"136","tone":"main"},{"label":"Tokens","value":"18496"},{"label":"Memory","value":"5 GiB","tone":"bad"}]},{"caption":{"en":"Side 640 gives a block of 160 by 160: 25600 tokens and 10 GiB, 39.1 times the memory of side 256.","hi-Latn":"Side 640 se 160 by 160 ka block: 25600 tokens aur 10 GiB, side 256 ki memory ka 39.1 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[17,18],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,19,20],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"160","tone":"main"},{"label":"Tokens","value":"25600"},{"label":"Memory","value":"10 GiB","tone":"bad"}]},{"caption":{"en":"Side 736 gives a block of 184 by 184: 33856 tokens and 17 GiB, 68.3 times the memory of side 256.","hi-Latn":"Side 736 se 184 by 184 ka block: 33856 tokens aur 17 GiB, side 256 ki memory ka 68.3 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[21,22],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,23,24],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"184","tone":"main"},{"label":"Tokens","value":"33856"},{"label":"Memory","value":"17 GiB","tone":"bad"}]},{"caption":{"en":"Side 832 gives a block of 208 by 208: 43264 tokens and 28 GiB, 111.6 times the memory of side 256.","hi-Latn":"Side 832 se 208 by 208 ka block: 43264 tokens aur 28 GiB, side 256 ki memory ka 111.6 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[25,26],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,27,28],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"208","tone":"main"},{"label":"Tokens","value":"43264"},{"label":"Memory","value":"28 GiB","tone":"bad"}]},{"caption":{"en":"Side 928 gives a block of 232 by 232: 53824 tokens and 43 GiB, 172.7 times the memory of side 256.","hi-Latn":"Side 928 se 232 by 232 ka block: 53824 tokens aur 43 GiB, side 256 ki memory ka 172.7 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[29,30],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,31,32],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"232","tone":"main"},{"label":"Tokens","value":"53824"},{"label":"Memory","value":"43 GiB","tone":"bad"}]},{"caption":{"en":"Side 1024 gives a block of 256 by 256: 65536 tokens and 64 GiB, 256.0 times the memory of side 256.","hi-Latn":"Side 1024 se 256 by 256 ka block: 65536 tokens aur 64 GiB, side 256 ki memory ka 256.0 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[33,34],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[2,35,36],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"256","tone":"main"},{"label":"Tokens","value":"65536"},{"label":"Memory","value":"64 GiB","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Side 256 gives a block of 32 by 32: 1024 tokens and 16 MiB, 1.0 times the memory of side 256.","hi-Latn":"Side 256 se 32 by 32 ka block: 1024 tokens aur 16 MiB, side 256 ki memory ka 1.0 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[0,37],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,39,40],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"32","tone":"main"},{"label":"Tokens","value":"1024"},{"label":"Memory","value":"16 MiB","tone":"bad"}]},{"caption":{"en":"Side 352 gives a block of 44 by 44: 1936 tokens and 57 MiB, 3.6 times the memory of side 256.","hi-Latn":"Side 352 se 44 by 44 ka block: 1936 tokens aur 57 MiB, side 256 ki memory ka 3.6 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[5,41],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,42,43],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"44","tone":"main"},{"label":"Tokens","value":"1936"},{"label":"Memory","value":"57 MiB","tone":"bad"}]},{"caption":{"en":"Side 448 gives a block of 56 by 56: 3136 tokens and 150 MiB, 9.4 times the memory of side 256.","hi-Latn":"Side 448 se 56 by 56 ka block: 3136 tokens aur 150 MiB, side 256 ki memory ka 9.4 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[9,44],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,45,46],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"56","tone":"main"},{"label":"Tokens","value":"3136"},{"label":"Memory","value":"150 MiB","tone":"bad"}]},{"caption":{"en":"Side 544 gives a block of 68 by 68: 4624 tokens and 326 MiB, 20.4 times the memory of side 256.","hi-Latn":"Side 544 se 68 by 68 ka block: 4624 tokens aur 326 MiB, side 256 ki memory ka 20.4 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[13,47],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,48,49],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"68","tone":"main"},{"label":"Tokens","value":"4624"},{"label":"Memory","value":"326 MiB","tone":"bad"}]},{"caption":{"en":"Side 640 gives a block of 80 by 80: 6400 tokens and 625 MiB, 39.1 times the memory of side 256.","hi-Latn":"Side 640 se 80 by 80 ka block: 6400 tokens aur 625 MiB, side 256 ki memory ka 39.1 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[17,50],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,51,52],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"80","tone":"main"},{"label":"Tokens","value":"6400"},{"label":"Memory","value":"625 MiB","tone":"bad"}]},{"caption":{"en":"Side 736 gives a block of 92 by 92: 8464 tokens and 1 GiB, 68.3 times the memory of side 256.","hi-Latn":"Side 736 se 92 by 92 ka block: 8464 tokens aur 1 GiB, side 256 ki memory ka 68.3 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[21,53],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,54,55],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"92","tone":"main"},{"label":"Tokens","value":"8464"},{"label":"Memory","value":"1 GiB","tone":"bad"}]},{"caption":{"en":"Side 832 gives a block of 104 by 104: 10816 tokens and 2 GiB, 111.6 times the memory of side 256.","hi-Latn":"Side 832 se 104 by 104 ka block: 10816 tokens aur 2 GiB, side 256 ki memory ka 111.6 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[25,56],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,57,58],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"104","tone":"main"},{"label":"Tokens","value":"10816"},{"label":"Memory","value":"2 GiB","tone":"bad"}]},{"caption":{"en":"Side 928 gives a block of 116 by 116: 13456 tokens and 3 GiB, 172.7 times the memory of side 256.","hi-Latn":"Side 928 se 116 by 116 ka block: 13456 tokens aur 3 GiB, side 256 ki memory ka 172.7 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[29,59],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,60,61],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"116","tone":"main"},{"label":"Tokens","value":"13456"},{"label":"Memory","value":"3 GiB","tone":"bad"}]},{"caption":{"en":"Side 1024 gives a block of 128 by 128: 16384 tokens and 4 GiB, 256.0 times the memory of side 256.","hi-Latn":"Side 1024 se 128 by 128 ka block: 16384 tokens aur 4 GiB, side 256 ki memory ka 256.0 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[33,62],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[38,63,64],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"128","tone":"main"},{"label":"Tokens","value":"16384"},{"label":"Memory","value":"4 GiB","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Side 256 gives a block of 16 by 16: 256 tokens and 1.0 MiB, 1.0 times the memory of side 256.","hi-Latn":"Side 256 se 16 by 16 ka block: 256 tokens aur 1.0 MiB, side 256 ki memory ka 1.0 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[0,65],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,67,68],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"16","tone":"main"},{"label":"Tokens","value":"256"},{"label":"Memory","value":"1.0 MiB","tone":"bad"}]},{"caption":{"en":"Side 352 gives a block of 22 by 22: 484 tokens and 3.6 MiB, 3.6 times the memory of side 256.","hi-Latn":"Side 352 se 22 by 22 ka block: 484 tokens aur 3.6 MiB, side 256 ki memory ka 3.6 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[5,69],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,70,71],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"22","tone":"main"},{"label":"Tokens","value":"484"},{"label":"Memory","value":"3.6 MiB","tone":"bad"}]},{"caption":{"en":"Side 448 gives a block of 28 by 28: 784 tokens and 9.4 MiB, 9.4 times the memory of side 256.","hi-Latn":"Side 448 se 28 by 28 ka block: 784 tokens aur 9.4 MiB, side 256 ki memory ka 9.4 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[9,72],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,73,74],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"28","tone":"main"},{"label":"Tokens","value":"784"},{"label":"Memory","value":"9.4 MiB","tone":"bad"}]},{"caption":{"en":"Side 544 gives a block of 34 by 34: 1156 tokens and 20 MiB, 20.4 times the memory of side 256.","hi-Latn":"Side 544 se 34 by 34 ka block: 1156 tokens aur 20 MiB, side 256 ki memory ka 20.4 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[13,75],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,76,77],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"34","tone":"main"},{"label":"Tokens","value":"1156"},{"label":"Memory","value":"20 MiB","tone":"bad"}]},{"caption":{"en":"Side 640 gives a block of 40 by 40: 1600 tokens and 39 MiB, 39.1 times the memory of side 256.","hi-Latn":"Side 640 se 40 by 40 ka block: 1600 tokens aur 39 MiB, side 256 ki memory ka 39.1 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[17,78],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,79,80],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"40","tone":"main"},{"label":"Tokens","value":"1600"},{"label":"Memory","value":"39 MiB","tone":"bad"}]},{"caption":{"en":"Side 736 gives a block of 46 by 46: 2116 tokens and 68 MiB, 68.3 times the memory of side 256.","hi-Latn":"Side 736 se 46 by 46 ka block: 2116 tokens aur 68 MiB, side 256 ki memory ka 68.3 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[21,81],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,82,83],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"46","tone":"main"},{"label":"Tokens","value":"2116"},{"label":"Memory","value":"68 MiB","tone":"bad"}]},{"caption":{"en":"Side 832 gives a block of 52 by 52: 2704 tokens and 112 MiB, 111.6 times the memory of side 256.","hi-Latn":"Side 832 se 52 by 52 ka block: 2704 tokens aur 112 MiB, side 256 ki memory ka 111.6 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[25,84],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,85,86],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"52","tone":"main"},{"label":"Tokens","value":"2704"},{"label":"Memory","value":"112 MiB","tone":"bad"}]},{"caption":{"en":"Side 928 gives a block of 58 by 58: 3364 tokens and 173 MiB, 172.7 times the memory of side 256.","hi-Latn":"Side 928 se 58 by 58 ka block: 3364 tokens aur 173 MiB, side 256 ki memory ka 172.7 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[29,87],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,88,89],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"58","tone":"main"},{"label":"Tokens","value":"3364"},{"label":"Memory","value":"173 MiB","tone":"bad"}]},{"caption":{"en":"Side 1024 gives a block of 64 by 64: 4096 tokens and 256 MiB, 256.0 times the memory of side 256.","hi-Latn":"Side 1024 se 64 by 64 ka block: 4096 tokens aur 256 MiB, side 256 ki memory ka 256.0 guna."},"panels":[{"type":"plot","x":[0,1100],"y":[0,1100],"marks":[33,1],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Photo and its small block","hi-Latn":"Photo aur uska chhota block"}},{"type":"plot","x":[200,1080],"y":[-1,17],"marks":[66,90,91],"xLabel":"side of the photo","yLabel":"log2 of MiB","title":{"en":"Attention memory, one layer","hi-Latn":"Attention memory, ek layer"}}],"readouts":[{"label":"Block side","value":"64","tone":"main"},{"label":"Tokens","value":"4096"},{"label":"Memory","value":"256 MiB","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A photo's side doubles. What happens to the tokens and to the attention memory?",
+    "back": "The tokens become 4 times as many and the tokens-by-tokens tables 16 times as big. That is why diffusion models work on a small block: a squeeze by f cuts the memory by f to the power 4."
+  },
+  "related": [
+    "ml-clock-for-the-network",
+    "ml-few-steps-same-photo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badi photo ke liye chhota kamra",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme aath numbers hain: `N`, `f`, `z`, `p`, `L`, `heads`, `size` aur `room`. Phir ek line mein `blocks` ki `L` values, phir `N` lines mein `H` aur `W`.",
+      "output_format": "Har photo ke liye ek line: `h`, `w`, `saved` 6 decimals ke saath, `L` token counts, `memory` aur `fits`. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ N ≤ 6000`\n- `the sum of N over all cases ≤ 6000`\n- `1 ≤ H, W ≤ 8192`\n- `1 ≤ f, z, p ≤ 64`\n- `1 ≤ L ≤ 6`\n- `0 ≤ blocks[i] ≤ 4`\n- `1 ≤ heads ≤ 16`\n- `size is 1, 2 or 4`\n- `1 ≤ room ≤ 10^12`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo aur ek attention layer hamesha hoti hai.",
+        "no_answer": "Jab ek photo bhi na aaye, fits 0 hai.",
+        "floating": "saved 0.000001 ki chhoot ke saath dekha jaata hai; baaki numbers whole hain."
+      },
+      "hints": [
+        "Upar round teen jagah hota hai: encoder par, har baar aadha karne par aur squares kaatne par. Python ka `//` neeche round karta hai; use upar kaise round karayein?",
+        "Whole numbers mein `(a + b - 1) // b` hi `a / b` upar round kiya hua hai. Level by level chalo, saari photos ki dono sides ek hi array mein rakh kar.",
+        "Ek level ke tokens uski dono side counts ka product hain. Unka square lo, layers, heads aur bytes se guna karo, aur levels par 64-bit whole numbers mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek photo lo aur har side ke squares ko division aur remainder se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari photos ki sides ek array mein rakho, ceiling division se level by level aadha karo, aur layers guna heads guna tokens ka square guna bytes jodte jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "100 rows ko 13 chhoti rows chahiye aur 60 columns ko 8. Level 1 par 7 by 4 hai, jo 4 by 2 squares mein katta hai: 8 tokens, yaani 2 heads, 64 numbers, 2 bytes, 256 bytes. Badi photo ko poore room se zyada chahiye."
+            },
+            {
+              "explanation": "Kuch nahi dabta, isliye saved 1 hai. Levels 5 by 3, 3 by 2 aur 2 by 1 hain, 15, 6 aur 2 tokens ke saath. Memory 225 + 2 guna 36 + 4 = 301 hai, aur 1000 mein 3 copies aati hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein ek square photo hai aur uske kone mein wo chhota block jo encoder banata hai, ek hi scale par. Daayein photo badhne ke saath attention memory chadhti hai. Chuno ki encoder kitni rows ko ek banata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Photo ki side dugni ho jaaye to tokens aur attention memory ka kya hota hai?",
+        "back": "Tokens 4 guna ho jaate hain aur tokens by tokens wali tables 16 guna. Isiliye diffusion models chhote block par kaam karte hain: f se dabane par memory f ki power 4 se ghatti hai."
+      }
+    }
+  }
+}
