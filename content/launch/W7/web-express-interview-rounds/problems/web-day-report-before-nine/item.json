@@ -1,0 +1,1107 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-day-report-before-nine",
+  "version": 1,
+  "title": "The depot report before nine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "n-plus-one",
+      "refactoring"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, report, data, checks and editorial; the common idea of asking for many ids in one call is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Interview rounds",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Write down each call the old loop makes, and what it needs before it can be made. Which of them could wait until you know all the ids?",
+    "Read in this order: the trips, then their sales and conductors, then the stops. After that everything is in memory, and the report is only sorting and adding.",
+    "Give every trip an empty list first and share the sales out by trip id. Find names by id, never by place in the list. Then go through the old code line by line and see that each rule for null, equal and rounded is still there."
+  ],
+  "revision_card": {
+    "front": "Why does `Promise.all` around one call for each row not cure a slow report?",
+    "back": "The store still gets one call for each row, only all at once. Collect the ids and ask once for all of them, then join the parts in memory by id."
+  },
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "report.js",
+        "content": {
+          "$file": "start/report.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "data.json",
+        "content": {
+          "$file": "start/data.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "report.js",
+      "content": {
+        "$file": "reference/report.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "all-at-once",
+      "why": "Sends the old single calls side by side with Promise.all: quicker to wait for, but the store gets as many calls as before.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/all-at-once/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "names-kept",
+      "why": "Keeps the names of conductors and stops for the next report, so a corrected name is never seen.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/names-kept/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rounds-the-sum",
+      "why": "Takes 1.5% of the whole sum in place of rounding each sale, so the bonus differs by a few paise.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/rounds-the-sum/report.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-row-a-name",
+      "why": "Adds up by name and not by id, so two conductors with one name become one row.",
+      "files": [
+        {
+          "path": "report.js",
+          "content": {
+            "$file": "wrong/one-row-a-name/report.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "same-report",
+      "hidden": false,
+      "title": {
+        "en": "The reports of 13 and 12 November are unchanged",
+        "hg": "13 aur 12 November ki reports waisi hi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/report?day=2026-11-13"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-11-13",
+            "tickets": 4,
+            "collected": 8000,
+            "trips": [
+              {
+                "trip": "T9",
+                "route": "31",
+                "conductor": "Vaishali Raut",
+                "tickets": 4,
+                "collected": 8000,
+                "topStop": "Medical Square"
+              }
+            ],
+            "conductors": [
+              {
+                "name": "Vaishali Raut",
+                "trips": 1,
+                "collected": 8000,
+                "bonus": 120
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/report?day=2026-11-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "is": [
+            {
+              "trip": "T1",
+              "route": "14",
+              "conductor": "Meera Joshi",
+              "tickets": 5,
+              "collected": 10000,
+              "topStop": "Sitabuldi"
+            },
+            {
+              "trip": "T2",
+              "route": "14",
+              "conductor": "Imran Sheikh",
+              "tickets": 5,
+              "collected": 12000,
+              "topStop": "Dighori Naka"
+            },
+            {
+              "trip": "T3",
+              "route": "31",
+              "conductor": "Meera Joshi",
+              "tickets": 3,
+              "collected": 4600,
+              "topStop": "Medical Square"
+            },
+            {
+              "trip": "T4",
+              "route": "52",
+              "conductor": null,
+              "tickets": 3,
+              "collected": 5000,
+              "topStop": "Dighori Naka"
+            },
+            {
+              "trip": "T5",
+              "route": "52",
+              "conductor": "Imran Sheikh",
+              "tickets": 0,
+              "collected": 0,
+              "topStop": null
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.conductors",
+          "is": [
+            {
+              "name": "Meera Joshi",
+              "trips": 2,
+              "collected": 14600,
+              "bonus": 219
+            },
+            {
+              "name": "Imran Sheikh",
+              "trips": 2,
+              "collected": 12000,
+              "bonus": 180
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-11-12",
+            "tickets": 16,
+            "collected": 31600,
+            "trips": [
+              {
+                "trip": "T1",
+                "route": "14",
+                "conductor": "Meera Joshi",
+                "tickets": 5,
+                "collected": 10000,
+                "topStop": "Sitabuldi"
+              },
+              {
+                "trip": "T2",
+                "route": "14",
+                "conductor": "Imran Sheikh",
+                "tickets": 5,
+                "collected": 12000,
+                "topStop": "Dighori Naka"
+              },
+              {
+                "trip": "T3",
+                "route": "31",
+                "conductor": "Meera Joshi",
+                "tickets": 3,
+                "collected": 4600,
+                "topStop": "Medical Square"
+              },
+              {
+                "trip": "T4",
+                "route": "52",
+                "conductor": null,
+                "tickets": 3,
+                "collected": 5000,
+                "topStop": "Dighori Naka"
+              },
+              {
+                "trip": "T5",
+                "route": "52",
+                "conductor": "Imran Sheikh",
+                "tickets": 0,
+                "collected": 0,
+                "topStop": null
+              }
+            ],
+            "conductors": [
+              {
+                "name": "Meera Joshi",
+                "trips": 2,
+                "collected": 14600,
+                "bonus": 219
+              },
+              {
+                "name": "Imran Sheikh",
+                "trips": 2,
+                "collected": 12000,
+                "bonus": 180
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "few-calls",
+      "hidden": false,
+      "title": {
+        "en": "At most 4 calls for one report",
+        "hg": "Ek report me zyada se zyada 4 call"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/report?day=2026-11-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.collected",
+          "is": 31600
+        },
+        {
+          "do": "request",
+          "path": "/calls"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "min": 1,
+          "max": 4,
+          "say": {
+            "en": "One report made more than 4 calls to the store, or none at all.",
+            "hg": "Ek report ne store ko 4 se zyada call kiye, ya ek bhi nahi."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "report.js",
+          "lacks": "data.json",
+          "say": {
+            "en": "Read through the functions of store.js, not from data.json.",
+            "hg": "store.js ke functions se padho, data.json se nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sale-in-between",
+      "hidden": false,
+      "title": {
+        "en": "A sale between two reports is seen",
+        "hg": "Do reports ke beech ki sale dikhti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/report?day=2026-11-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/sales",
+          "json": {
+            "tripId": "T5",
+            "stopId": "S3",
+            "tickets": 6,
+            "paise": 15000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/report?day=2026-11-12"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips[-1]",
+          "is": {
+            "trip": "T5",
+            "route": "52",
+            "conductor": "Imran Sheikh",
+            "tickets": 6,
+            "collected": 15000,
+            "topStop": "Medical Square"
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-11-12",
+            "tickets": 22,
+            "collected": 46600,
+            "trips": [
+              {
+                "trip": "T1",
+                "route": "14",
+                "conductor": "Meera Joshi",
+                "tickets": 5,
+                "collected": 10000,
+                "topStop": "Sitabuldi"
+              },
+              {
+                "trip": "T2",
+                "route": "14",
+                "conductor": "Imran Sheikh",
+                "tickets": 5,
+                "collected": 12000,
+                "topStop": "Dighori Naka"
+              },
+              {
+                "trip": "T3",
+                "route": "31",
+                "conductor": "Meera Joshi",
+                "tickets": 3,
+                "collected": 4600,
+                "topStop": "Medical Square"
+              },
+              {
+                "trip": "T4",
+                "route": "52",
+                "conductor": null,
+                "tickets": 3,
+                "collected": 5000,
+                "topStop": "Dighori Naka"
+              },
+              {
+                "trip": "T5",
+                "route": "52",
+                "conductor": "Imran Sheikh",
+                "tickets": 6,
+                "collected": 15000,
+                "topStop": "Medical Square"
+              }
+            ],
+            "conductors": [
+              {
+                "name": "Imran Sheikh",
+                "trips": 2,
+                "collected": 27000,
+                "bonus": 405
+              },
+              {
+                "name": "Meera Joshi",
+                "trips": 2,
+                "collected": 14600,
+                "bonus": 219
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-depot-day",
+      "hidden": true,
+      "title": {
+        "en": "Another day: odd rupees, equal stops, a trip that sold nothing",
+        "hg": "Doosra din: visham rupaye, barabar stops, bina sale ka trip"
+      },
+      "files": {
+        "data.json": "{\n  \"trips\": [\n    {\"id\": \"M7\", \"day\": \"2026-12-03\", \"route\": \"9\", \"leaves\": \"05:50\", \"conductorId\": \"C40\"},\n    {\"id\": \"M8\", \"day\": \"2026-12-03\", \"route\": \"9\", \"leaves\": \"06:20\", \"conductorId\": null},\n    {\"id\": \"M2\", \"day\": \"2026-12-03\", \"route\": \"77\", \"leaves\": \"06:45\", \"conductorId\": \"C12\"},\n    {\"id\": \"M5\", \"day\": \"2026-12-03\", \"route\": \"77\", \"leaves\": \"07:30\", \"conductorId\": \"C40\"},\n    {\"id\": \"M1\", \"day\": \"2026-12-03\", \"route\": \"9\", \"leaves\": \"08:00\", \"conductorId\": \"C12\"}\n  ],\n  \"sales\": [\n    {\"tripId\": \"M2\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"M7\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"M7\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"M2\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"M8\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 700},\n    {\"tripId\": \"M7\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"M2\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"M5\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 2500},\n    {\"tripId\": \"M2\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"M8\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 700},\n    {\"tripId\": \"M5\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 2500}\n  ],\n  \"conductors\": [\n    {\"id\": \"C12\", \"name\": \"Farida Ansari\"}\n  ],\n  \"stops\": [\n    {\"id\": \"S1\", \"name\": \"Sitabuldi\"},\n    {\"id\": \"S2\", \"name\": \"Wardha Road\"},\n    {\"id\": \"S3\", \"name\": \"Medical Square\"},\n    {\"id\": \"S4\", \"name\": \"Dighori Naka\"}\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/report?day=2026-12-03"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "is": [
+            {
+              "trip": "M7",
+              "route": "9",
+              "conductor": "C40",
+              "tickets": 4,
+              "collected": 6000,
+              "topStop": "Dighori Naka"
+            },
+            {
+              "trip": "M8",
+              "route": "9",
+              "conductor": null,
+              "tickets": 2,
+              "collected": 1400,
+              "topStop": "Wardha Road"
+            },
+            {
+              "trip": "M2",
+              "route": "77",
+              "conductor": "Farida Ansari",
+              "tickets": 8,
+              "collected": 12000,
+              "topStop": "Medical Square"
+            },
+            {
+              "trip": "M5",
+              "route": "77",
+              "conductor": "C40",
+              "tickets": 2,
+              "collected": 5000,
+              "topStop": "Sitabuldi"
+            },
+            {
+              "trip": "M1",
+              "route": "9",
+              "conductor": "Farida Ansari",
+              "tickets": 0,
+              "collected": 0,
+              "topStop": null
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.conductors",
+          "is": [
+            {
+              "name": "Farida Ansari",
+              "trips": 2,
+              "collected": 12000,
+              "bonus": 182
+            },
+            {
+              "name": "C40",
+              "trips": 2,
+              "collected": 11000,
+              "bonus": 167
+            }
+          ],
+          "say": {
+            "en": "A row of conductors is not as before. Look at how the old code adds up the bonus, and at the conductor the store does not know.",
+            "hg": "Conductors ki koi row pehle jaisi nahi hai. Dekho ki purana code bonus kaise jodta hai, aur jis conductor ko store nahi jaanta uska kya hota hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2026-12-03",
+            "tickets": 16,
+            "collected": 24400,
+            "trips": [
+              {
+                "trip": "M7",
+                "route": "9",
+                "conductor": "C40",
+                "tickets": 4,
+                "collected": 6000,
+                "topStop": "Dighori Naka"
+              },
+              {
+                "trip": "M8",
+                "route": "9",
+                "conductor": null,
+                "tickets": 2,
+                "collected": 1400,
+                "topStop": "Wardha Road"
+              },
+              {
+                "trip": "M2",
+                "route": "77",
+                "conductor": "Farida Ansari",
+                "tickets": 8,
+                "collected": 12000,
+                "topStop": "Medical Square"
+              },
+              {
+                "trip": "M5",
+                "route": "77",
+                "conductor": "C40",
+                "tickets": 2,
+                "collected": 5000,
+                "topStop": "Sitabuldi"
+              },
+              {
+                "trip": "M1",
+                "route": "9",
+                "conductor": "Farida Ansari",
+                "tickets": 0,
+                "collected": 0,
+                "topStop": null
+              }
+            ],
+            "conductors": [
+              {
+                "name": "Farida Ansari",
+                "trips": 2,
+                "collected": 12000,
+                "bonus": 182
+              },
+              {
+                "name": "C40",
+                "trips": 2,
+                "collected": 11000,
+                "bonus": 167
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "equal-sums",
+      "hidden": true,
+      "title": {
+        "en": "One row for each conductor, equal ones in the old order",
+        "hg": "Har conductor ki ek row, barabar wale purane order me"
+      },
+      "files": {
+        "data.json": "{\n  \"trips\": [\n    {\"id\": \"K3\", \"day\": \"2027-01-20\", \"route\": \"4\", \"leaves\": \"06:00\", \"conductorId\": \"C8\"},\n    {\"id\": \"K1\", \"day\": \"2027-01-20\", \"route\": \"4\", \"leaves\": \"06:30\", \"conductorId\": \"C5\"},\n    {\"id\": \"K2\", \"day\": \"2027-01-20\", \"route\": \"20\", \"leaves\": \"07:00\", \"conductorId\": \"C6\"},\n    {\"id\": \"K4\", \"day\": \"2027-01-20\", \"route\": \"20\", \"leaves\": \"07:20\", \"conductorId\": \"C5\"},\n    {\"id\": \"K5\", \"day\": \"2027-01-20\", \"route\": \"4\", \"leaves\": \"08:10\", \"conductorId\": \"C2\"}\n  ],\n  \"sales\": [\n    {\"tripId\": \"K1\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 2000},\n    {\"tripId\": \"K2\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 5000},\n    {\"tripId\": \"K3\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 5000},\n    {\"tripId\": \"K4\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 3000},\n    {\"tripId\": \"K5\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 9000}\n  ],\n  \"conductors\": [\n    {\"id\": \"C2\", \"name\": \"Rekha Borkar\"},\n    {\"id\": \"C5\", \"name\": \"Sunil Patil\"},\n    {\"id\": \"C6\", \"name\": \"Ashok Wankhede\"},\n    {\"id\": \"C8\", \"name\": \"Sunil Patil\"}\n  ],\n  \"stops\": [\n    {\"id\": \"S1\", \"name\": \"Sitabuldi\"},\n    {\"id\": \"S2\", \"name\": \"Wardha Road\"},\n    {\"id\": \"S3\", \"name\": \"Medical Square\"},\n    {\"id\": \"S4\", \"name\": \"Dighori Naka\"}\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/report?day=2027-01-20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "is": [
+            {
+              "trip": "K3",
+              "route": "4",
+              "conductor": "Sunil Patil",
+              "tickets": 2,
+              "collected": 5000,
+              "topStop": "Medical Square"
+            },
+            {
+              "trip": "K1",
+              "route": "4",
+              "conductor": "Sunil Patil",
+              "tickets": 1,
+              "collected": 2000,
+              "topStop": "Wardha Road"
+            },
+            {
+              "trip": "K2",
+              "route": "20",
+              "conductor": "Ashok Wankhede",
+              "tickets": 2,
+              "collected": 5000,
+              "topStop": "Sitabuldi"
+            },
+            {
+              "trip": "K4",
+              "route": "20",
+              "conductor": "Sunil Patil",
+              "tickets": 1,
+              "collected": 3000,
+              "topStop": "Dighori Naka"
+            },
+            {
+              "trip": "K5",
+              "route": "4",
+              "conductor": "Rekha Borkar",
+              "tickets": 3,
+              "collected": 9000,
+              "topStop": "Wardha Road"
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.conductors",
+          "is": [
+            {
+              "name": "Rekha Borkar",
+              "trips": 1,
+              "collected": 9000,
+              "bonus": 135
+            },
+            {
+              "name": "Sunil Patil",
+              "trips": 1,
+              "collected": 5000,
+              "bonus": 75
+            },
+            {
+              "name": "Sunil Patil",
+              "trips": 2,
+              "collected": 5000,
+              "bonus": 75
+            },
+            {
+              "name": "Ashok Wankhede",
+              "trips": 1,
+              "collected": 5000,
+              "bonus": 75
+            }
+          ],
+          "say": {
+            "en": "A row of conductors is not as before. There is one row for each id, and equal sums stay in the order of the trips.",
+            "hg": "Conductors ki koi row pehle jaisi nahi hai. Har id ki ek row hoti hai, aur barabar rakam wale trips ke order me rehte hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "name-corrected",
+      "hidden": true,
+      "title": {
+        "en": "A corrected name is in the next report",
+        "hg": "Theek kiya gaya naam agli report me hai"
+      },
+      "files": {
+        "data.json": "{\n  \"trips\": [\n    {\"id\": \"K3\", \"day\": \"2027-01-20\", \"route\": \"4\", \"leaves\": \"06:00\", \"conductorId\": \"C8\"},\n    {\"id\": \"K1\", \"day\": \"2027-01-20\", \"route\": \"4\", \"leaves\": \"06:30\", \"conductorId\": \"C5\"},\n    {\"id\": \"K2\", \"day\": \"2027-01-20\", \"route\": \"20\", \"leaves\": \"07:00\", \"conductorId\": \"C6\"},\n    {\"id\": \"K4\", \"day\": \"2027-01-20\", \"route\": \"20\", \"leaves\": \"07:20\", \"conductorId\": \"C5\"},\n    {\"id\": \"K5\", \"day\": \"2027-01-20\", \"route\": \"4\", \"leaves\": \"08:10\", \"conductorId\": \"C2\"}\n  ],\n  \"sales\": [\n    {\"tripId\": \"K1\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 2000},\n    {\"tripId\": \"K2\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 5000},\n    {\"tripId\": \"K3\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 5000},\n    {\"tripId\": \"K4\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 3000},\n    {\"tripId\": \"K5\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 9000}\n  ],\n  \"conductors\": [\n    {\"id\": \"C2\", \"name\": \"Rekha Borkar\"},\n    {\"id\": \"C5\", \"name\": \"Sunil Patil\"},\n    {\"id\": \"C6\", \"name\": \"Ashok Wankhede\"},\n    {\"id\": \"C8\", \"name\": \"Sunil Patil\"}\n  ],\n  \"stops\": [\n    {\"id\": \"S1\", \"name\": \"Sitabuldi\"},\n    {\"id\": \"S2\", \"name\": \"Wardha Road\"},\n    {\"id\": \"S3\", \"name\": \"Medical Square\"},\n    {\"id\": \"S4\", \"name\": \"Dighori Naka\"}\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/report?day=2027-01-20"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.trips[2].conductor",
+          "is": "Ashok Wankhede"
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/conductors/C6",
+          "json": {
+            "name": "Ashok Wankhade"
+          }
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/conductors/C2",
+          "json": {
+            "name": "Vaishali Raut"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/report?day=2027-01-20"
+        },
+        {
+          "expect": "json",
+          "at": "$.trips[*].conductor",
+          "is": [
+            "Sunil Patil",
+            "Sunil Patil",
+            "Ashok Wankhade",
+            "Sunil Patil",
+            "Vaishali Raut"
+          ],
+          "say": {
+            "en": "A name was corrected, but the next report shows the old one.",
+            "hg": "Naam theek ho gaya, par agli report purana naam dikhati hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2027-01-20",
+            "tickets": 9,
+            "collected": 24000,
+            "trips": [
+              {
+                "trip": "K3",
+                "route": "4",
+                "conductor": "Sunil Patil",
+                "tickets": 2,
+                "collected": 5000,
+                "topStop": "Medical Square"
+              },
+              {
+                "trip": "K1",
+                "route": "4",
+                "conductor": "Sunil Patil",
+                "tickets": 1,
+                "collected": 2000,
+                "topStop": "Wardha Road"
+              },
+              {
+                "trip": "K2",
+                "route": "20",
+                "conductor": "Ashok Wankhade",
+                "tickets": 2,
+                "collected": 5000,
+                "topStop": "Sitabuldi"
+              },
+              {
+                "trip": "K4",
+                "route": "20",
+                "conductor": "Sunil Patil",
+                "tickets": 1,
+                "collected": 3000,
+                "topStop": "Dighori Naka"
+              },
+              {
+                "trip": "K5",
+                "route": "4",
+                "conductor": "Vaishali Raut",
+                "tickets": 3,
+                "collected": 9000,
+                "topStop": "Wardha Road"
+              }
+            ],
+            "conductors": [
+              {
+                "name": "Vaishali Raut",
+                "trips": 1,
+                "collected": 9000,
+                "bonus": 135
+              },
+              {
+                "name": "Sunil Patil",
+                "trips": 1,
+                "collected": 5000,
+                "bonus": 75
+              },
+              {
+                "name": "Sunil Patil",
+                "trips": 2,
+                "collected": 5000,
+                "bonus": 75
+              },
+              {
+                "name": "Ashok Wankhade",
+                "trips": 1,
+                "collected": 5000,
+                "bonus": 75
+              }
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/calls"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "min": 1,
+          "max": 4,
+          "say": {
+            "en": "One report made more than 4 calls to the store, or none at all.",
+            "hg": "Ek report ne store ko 4 se zyada call kiye, ya ek bhi nahi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sixty-trips",
+      "hidden": true,
+      "title": {
+        "en": "60 trips in at most 4 calls, and a day without trips",
+        "hg": "60 trips, zyada se zyada 4 call, aur bina trip ka din"
+      },
+      "files": {
+        "data.json": "{\n  \"trips\": [\n    {\"id\": \"B0\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"05:00\", \"conductorId\": \"C1\"},\n    {\"id\": \"B1\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"05:10\", \"conductorId\": \"C2\"},\n    {\"id\": \"B2\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"05:20\", \"conductorId\": \"C3\"},\n    {\"id\": \"B3\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"05:30\", \"conductorId\": \"C4\"},\n    {\"id\": \"B4\", \"day\": \"2027-02-08\", \"route\": \"14\", \"leaves\": \"05:40\", \"conductorId\": \"C5\"},\n    {\"id\": \"B5\", \"day\": \"2027-02-08\", \"route\": \"15\", \"leaves\": \"05:50\", \"conductorId\": \"C6\"},\n    {\"id\": \"B6\", \"day\": \"2027-02-08\", \"route\": \"16\", \"leaves\": \"06:00\", \"conductorId\": \"C7\"},\n    {\"id\": \"B7\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"06:10\", \"conductorId\": \"C8\"},\n    {\"id\": \"B8\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"06:20\", \"conductorId\": \"C9\"},\n    {\"id\": \"B9\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"06:30\", \"conductorId\": \"C1\"},\n    {\"id\": \"B10\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"06:40\", \"conductorId\": \"C2\"},\n    {\"id\": \"B11\", \"day\": \"2027-02-08\", \"route\": \"14\", \"leaves\": \"06:50\", \"conductorId\": \"C3\"},\n    {\"id\": \"B12\", \"day\": \"2027-02-08\", \"route\": \"15\", \"leaves\": \"07:00\", \"conductorId\": \"C4\"},\n    {\"id\": \"B13\", \"day\": \"2027-02-08\", \"route\": \"16\", \"leaves\": \"07:10\", \"conductorId\": \"C5\"},\n    {\"id\": \"B14\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"07:20\", \"conductorId\": \"C6\"},\n    {\"id\": \"B15\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"07:30\", \"conductorId\": \"C7\"},\n    {\"id\": \"B16\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"07:40\", \"conductorId\": \"C8\"},\n    {\"id\": \"B17\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"07:50\", \"conductorId\": \"C9\"},\n    {\"id\": \"B18\", \"day\": \"2027-02-08\", \"route\": \"14\", \"leaves\": \"08:00\", \"conductorId\": \"C1\"},\n    {\"id\": \"B19\", \"day\": \"2027-02-08\", \"route\": \"15\", \"leaves\": \"08:10\", \"conductorId\": \"C2\"},\n    {\"id\": \"B20\", \"day\": \"2027-02-08\", \"route\": \"16\", \"leaves\": \"08:20\", \"conductorId\": \"C3\"},\n    {\"id\": \"B21\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"08:30\", \"conductorId\": \"C4\"},\n    {\"id\": \"B22\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"08:40\", \"conductorId\": \"C5\"},\n    {\"id\": \"B23\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"08:50\", \"conductorId\": \"C6\"},\n    {\"id\": \"B24\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"09:00\", \"conductorId\": \"C7\"},\n    {\"id\": \"B25\", \"day\": \"2027-02-08\", \"route\": \"14\", \"leaves\": \"09:10\", \"conductorId\": \"C8\"},\n    {\"id\": \"B26\", \"day\": \"2027-02-08\", \"route\": \"15\", \"leaves\": \"09:20\", \"conductorId\": \"C9\"},\n    {\"id\": \"B27\", \"day\": \"2027-02-08\", \"route\": \"16\", \"leaves\": \"09:30\", \"conductorId\": \"C1\"},\n    {\"id\": \"B28\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"09:40\", \"conductorId\": \"C2\"},\n    {\"id\": \"B29\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"09:50\", \"conductorId\": \"C3\"},\n    {\"id\": \"B30\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"10:00\", \"conductorId\": \"C4\"},\n    {\"id\": \"B31\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"10:10\", \"conductorId\": \"C5\"},\n    {\"id\": \"B32\", \"day\": \"2027-02-08\", \"route\": \"14\", \"leaves\": \"10:20\", \"conductorId\": \"C6\"},\n    {\"id\": \"B33\", \"day\": \"2027-02-08\", \"route\": \"15\", \"leaves\": \"10:30\", \"conductorId\": \"C7\"},\n    {\"id\": \"B34\", \"day\": \"2027-02-08\", \"route\": \"16\", \"leaves\": \"10:40\", \"conductorId\": \"C8\"},\n    {\"id\": \"B35\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"10:50\", \"conductorId\": \"C9\"},\n    {\"id\": \"B36\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"11:00\", \"conductorId\": \"C1\"},\n    {\"id\": \"B37\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"11:10\", \"conductorId\": \"C2\"},\n    {\"id\": \"B38\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"11:20\", \"conductorId\": \"C3\"},\n    {\"id\": \"B39\", \"day\": \"2027-02-08\", \"route\": \"14\", \"leaves\": \"11:30\", \"conductorId\": \"C4\"},\n    {\"id\": \"B40\", \"day\": \"2027-02-08\", \"route\": \"15\", \"leaves\": \"11:40\", \"conductorId\": \"C5\"},\n    {\"id\": \"B41\", \"day\": \"2027-02-08\", \"route\": \"16\", \"leaves\": \"11:50\", \"conductorId\": \"C6\"},\n    {\"id\": \"B42\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"12:00\", \"conductorId\": \"C7\"},\n    {\"id\": \"B43\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"12:10\", \"conductorId\": \"C8\"},\n    {\"id\": \"B44\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"12:20\", \"conductorId\": \"C9\"},\n    {\"id\": \"B45\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"12:30\", \"conductorId\": \"C1\"},\n    {\"id\": \"B46\", \"day\": \"2027-02-08\", \"route\": \"14\", \"leaves\": \"12:40\", \"conductorId\": \"C2\"},\n    {\"id\": \"B47\", \"day\": \"2027-02-08\", \"route\": \"15\", \"leaves\": \"12:50\", \"conductorId\": \"C3\"},\n    {\"id\": \"B48\", \"day\": \"2027-02-08\", \"route\": \"16\", \"leaves\": \"13:00\", \"conductorId\": \"C4\"},\n    {\"id\": \"B49\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"13:10\", \"conductorId\": \"C5\"},\n    {\"id\": \"B50\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"13:20\", \"conductorId\": \"C6\"},\n    {\"id\": \"B51\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"13:30\", \"conductorId\": \"C7\"},\n    {\"id\": \"B52\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"13:40\", \"conductorId\": \"C8\"},\n    {\"id\": \"B53\", \"day\": \"2027-02-08\", \"route\": \"14\", \"leaves\": \"13:50\", \"conductorId\": \"C9\"},\n    {\"id\": \"B54\", \"day\": \"2027-02-08\", \"route\": \"15\", \"leaves\": \"14:00\", \"conductorId\": \"C1\"},\n    {\"id\": \"B55\", \"day\": \"2027-02-08\", \"route\": \"16\", \"leaves\": \"14:10\", \"conductorId\": \"C2\"},\n    {\"id\": \"B56\", \"day\": \"2027-02-08\", \"route\": \"10\", \"leaves\": \"14:20\", \"conductorId\": \"C3\"},\n    {\"id\": \"B57\", \"day\": \"2027-02-08\", \"route\": \"11\", \"leaves\": \"14:30\", \"conductorId\": \"C4\"},\n    {\"id\": \"B58\", \"day\": \"2027-02-08\", \"route\": \"12\", \"leaves\": \"14:40\", \"conductorId\": \"C5\"},\n    {\"id\": \"B59\", \"day\": \"2027-02-08\", \"route\": \"13\", \"leaves\": \"14:50\", \"conductorId\": \"C6\"}\n  ],\n  \"sales\": [\n    {\"tripId\": \"B0\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B7\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B14\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B21\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B28\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B35\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B42\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B49\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B56\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B3\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B10\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B17\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B24\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B31\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B38\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B45\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B52\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B59\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B6\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B13\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B20\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B27\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B34\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B41\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B48\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B55\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B2\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B9\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B16\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B23\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B30\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B37\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B44\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B51\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B58\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B5\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B12\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B19\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B26\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B33\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B40\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B47\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B54\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B1\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B8\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B15\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B22\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B29\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B36\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B43\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B50\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B57\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B4\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B11\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B18\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B25\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B32\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B39\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B46\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B53\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B0\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B7\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B14\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B21\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B28\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B35\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B42\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B49\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B56\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B3\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B10\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B17\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B24\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B31\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B38\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B45\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B52\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B59\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B6\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B13\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B20\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B27\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B34\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B41\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B48\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B55\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B2\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B9\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B16\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B23\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B30\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B37\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B44\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B51\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B58\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B5\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B12\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B19\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B26\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B33\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B40\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B47\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B54\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B1\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B8\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B15\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B22\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B29\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B36\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B43\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B50\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B57\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B4\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B11\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B18\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B25\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B32\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B39\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B46\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B53\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B0\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B7\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B14\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B21\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B28\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B35\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B42\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B49\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B56\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B3\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B10\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B17\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B24\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B31\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B38\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B45\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B52\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B59\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B6\", \"stopId\": \"S3\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B13\", \"stopId\": \"S4\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B20\", \"stopId\": \"S1\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B27\", \"stopId\": \"S2\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B34\", \"stopId\": \"S3\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B41\", \"stopId\": \"S4\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B48\", \"stopId\": \"S1\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B55\", \"stopId\": \"S2\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B2\", \"stopId\": \"S3\", \"tickets\": 3, \"paise\": 4500},\n    {\"tripId\": \"B9\", \"stopId\": \"S4\", \"tickets\": 1, \"paise\": 1500},\n    {\"tripId\": \"B16\", \"stopId\": \"S1\", \"tickets\": 2, \"paise\": 3000},\n    {\"tripId\": \"B23\", \"stopId\": \"S2\", \"tickets\": 3, \"paise\": 4500}\n  ],\n  \"conductors\": [\n    {\"id\": \"C9\", \"name\": \"Irfan Shah\"},\n    {\"id\": \"C8\", \"name\": \"Hema Uikey\"},\n    {\"id\": \"C7\", \"name\": \"Ganesh Kale\"},\n    {\"id\": \"C6\", \"name\": \"Farida Ansari\"},\n    {\"id\": \"C5\", \"name\": \"Ezaz Pathan\"},\n    {\"id\": \"C4\", \"name\": \"Deepa Nair\"},\n    {\"id\": \"C3\", \"name\": \"Chetan Dange\"},\n    {\"id\": \"C2\", \"name\": \"Bilal Khan\"},\n    {\"id\": \"C1\", \"name\": \"Asha Meshram\"}\n  ],\n  \"stops\": [\n    {\"id\": \"S1\", \"name\": \"Sitabuldi\"},\n    {\"id\": \"S2\", \"name\": \"Wardha Road\"},\n    {\"id\": \"S3\", \"name\": \"Medical Square\"},\n    {\"id\": \"S4\", \"name\": \"Dighori Naka\"}\n  ]\n}\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/report?day=2027-02-08"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.trips",
+          "count": 60
+        },
+        {
+          "expect": "json",
+          "at": "$.trips[*].topStop",
+          "is": [
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road",
+            "Sitabuldi",
+            "Dighori Naka",
+            "Medical Square",
+            "Wardha Road"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.conductors",
+          "is": [
+            {
+              "name": "Chetan Dange",
+              "trips": 7,
+              "collected": 81000,
+              "bonus": 1224
+            },
+            {
+              "name": "Farida Ansari",
+              "trips": 7,
+              "collected": 81000,
+              "bonus": 1224
+            },
+            {
+              "name": "Irfan Shah",
+              "trips": 6,
+              "collected": 63000,
+              "bonus": 952
+            },
+            {
+              "name": "Bilal Khan",
+              "trips": 7,
+              "collected": 51000,
+              "bonus": 765
+            },
+            {
+              "name": "Ezaz Pathan",
+              "trips": 7,
+              "collected": 51000,
+              "bonus": 765
+            },
+            {
+              "name": "Hema Uikey",
+              "trips": 6,
+              "collected": 48000,
+              "bonus": 720
+            },
+            {
+              "name": "Asha Meshram",
+              "trips": 7,
+              "collected": 27000,
+              "bonus": 414
+            },
+            {
+              "name": "Deepa Nair",
+              "trips": 7,
+              "collected": 25500,
+              "bonus": 391
+            },
+            {
+              "name": "Ganesh Kale",
+              "trips": 6,
+              "collected": 22500,
+              "bonus": 345
+            }
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.collected",
+          "is": 450000
+        },
+        {
+          "do": "request",
+          "path": "/calls"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "min": 1,
+          "max": 4,
+          "say": {
+            "en": "One report made more than 4 calls to the store, or none at all.",
+            "hg": "Ek report ne store ko 4 se zyada call kiye, ya ek bhi nahi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/report?day=2027-02-09"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "day": "2027-02-09",
+            "tickets": 0,
+            "collected": 0,
+            "trips": [],
+            "conductors": []
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-next-buses-rush-hour",
+    "web-trip-page-two-offices",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nau baje se pehle depot ki report",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Purana loop jo-jo call karta hai wo likho, aur ye bhi ki har call se pehle kya pata hona chahiye. Kaunse call tab tak ruk sakte hain jab tak saari ids pata na chal jaayein?",
+        "Is order me padho: trips, phir unki sales aur conductors, phir stops. Uske baad sab kuch memory me hai, aur report bas chhaantna aur jodna hai.",
+        "Pehle har trip ko ek khaali list do, phir trip id se sales baanto. Naam id se dhoondho, list me jagah se kabhi nahi. Phir purana code line dar line dekho ki null, barabari aur rounding ka har niyam ab bhi hai."
+      ],
+      "revision_card": {
+        "front": "Har row ke ek call par `Promise.all` lagane se slow report theek kyun nahi hoti?",
+        "back": "Store ko ab bhi har row ka ek call milta hai, bas sab ek saath. Ids jama karo, sabke liye ek baar poocho, phir hisse memory me id se jodo."
+      },
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
