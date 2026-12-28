@@ -13,4 +13,4 @@ $$o_a = \sum_{j=0}^{n-1} w_j v_j, \qquad w_j = \frac{\exp(q \cdot k_j / \sqrt{h}
 1. `out`: an array of shape `(H, h)`, row `a` being $o_a$. There is no mixing matrix after it.
 2. `kept`: how many numbers this layer must keep for **one** token, keys and values together.
 
-Scores can be larger than 1000, and the answer must still be a proper number. `n` can be 20000, so a Python loop over the tokens is too slow. Do not change the inputs. The program around your function reads the cases and prints the results.
+Scores can be larger than 1000, and the answer must still be a proper number. `n` can be 20000, so let NumPy work on all tokens at once. Do not change the inputs. The program around your function reads the cases and prints the results.

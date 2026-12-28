@@ -13,4 +13,4 @@ $$o_a = \sum_{j=0}^{n-1} w_j v_j, \qquad w_j = \frac{\exp(q \cdot k_j / \sqrt{h}
 1. `out`: `(H, h)` shape ka array, jiski row `a` hi $o_a$ hai. Iske baad koi mixing matrix nahi hai.
 2. `kept`: is layer ko **ek** token ke liye kitne numbers rakhne padte hain, keys aur values milakar.
 
-Scores 1000 se bade ho sakte hain, tab bhi jawab sahi number hona chahiye. `n` 20000 tak ho sakta hai, isliye tokens par Python loop bahut dheema hai. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.
+Scores 1000 se bade ho sakte hain, tab bhi jawab sahi number hona chahiye. `n` 20000 tak ho sakta hai, isliye NumPy se saare tokens par ek saath kaam karao. Inputs ko mat badalna. Function ke aas paas ka program cases padhta hai aur result print karta hai.

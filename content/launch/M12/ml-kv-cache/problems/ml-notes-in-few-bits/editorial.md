@@ -34,7 +34,7 @@ Row 1, 2, 5, 7 has range 6 and three steps of 2, so the levels are 1, 3, 5, 7. T
 
 ### Brute force
 
-Loop over all pairs of tokens and all numbers of a row. With 2000 tokens that is 2 million pairs, twice, with 20 numbers each: far too slow in plain Python.
+Loop over all pairs of tokens and all numbers of a row. With 2000 tokens that is 2 million pairs, twice, with 20 numbers each: slow in plain Python.
 
 ### Optimal
 

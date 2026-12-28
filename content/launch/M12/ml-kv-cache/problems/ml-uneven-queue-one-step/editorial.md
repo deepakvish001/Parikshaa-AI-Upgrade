@@ -37,7 +37,7 @@ Say both run. The new keys go to slot 1 of row 1 and slot 3 of row 2. The length
 
 ### Brute force
 
-Take each chat alone and add up over slots, heads and numbers. With 200 chats, 100 steps and hundreds of slots that is tens of millions of products: too slow in plain Python.
+Take each chat alone and add up over slots, heads and numbers. With 200 chats, 100 steps and hundreds of slots that is tens of millions of products: very slow in plain Python.
 
 ### Optimal
 

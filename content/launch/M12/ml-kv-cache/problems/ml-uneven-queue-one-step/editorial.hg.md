@@ -37,7 +37,7 @@ Maan lo dono chal rahi hain. Nayi keys row 1 ke slot 1 aur row 2 ke slot 3 mein 
 
 ### Brute force
 
-Har chat ko akele lo aur slots, heads aur numbers par jodo. 200 chats, 100 steps aur sainkdon slots par ye croreon products hain: plain Python mein bahut dheema.
+Har chat ko akele lo aur slots, heads aur numbers par jodo. 200 chats, 100 steps aur sainkdon slots par ye croreon products hain: plain Python mein kaafi dheema.
 
 ### Optimal
 

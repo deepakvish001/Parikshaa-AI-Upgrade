@@ -5,9 +5,7 @@ In one step every active chat gets one new token, a vector of length `d`. For an
 1. Compute the row vectors $q = x_r W_q$, $k = x_r W_k$, $v = x_r W_v$.
 2. Write $k$ and $v$ into slot `lens[r]` of row $r$ of `K` and `V`, then raise `lens[r]` by 1.
 3. Cut $q$, every key and every value into `h` heads: head 0 takes the first $d/h$ numbers, head 1 the next $d/h$, and so on. For head $c$, over the real slots $j$ of **this row** (the new one included):
-
-$$o^{(c)} = \sum_{j} a_j v_j^{(c)}, \quad a_j = \frac{\exp(q^{(c)} \cdot k_j^{(c)} / \sqrt{d/h})}{\sum_{l} \exp(q^{(c)} \cdot k_l^{(c)} / \sqrt{d/h})}$$
-
+   $$o^{(c)} = \sum_{j} a_j v_j^{(c)}, \quad a_j = \frac{\exp(q^{(c)} \cdot k_j^{(c)} / \sqrt{d/h})}{\sum_{l} \exp(q^{(c)} \cdot k_l^{(c)} / \sqrt{d/h})}$$
 4. Join the `h` head outputs in order to one vector $o$ of length $d$. The output of the row is $o W_o$.
 
 A row that is **not active** has stopped: its output is all zeros, and its part of `K`, `V` and `lens` stays as it is.

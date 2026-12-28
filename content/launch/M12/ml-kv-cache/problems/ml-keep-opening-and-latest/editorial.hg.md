@@ -43,7 +43,7 @@ Weights barabar hain to har output ek mean hai. Tokens 1 se 3 aa jaate hain, phi
 
 ### Brute force
 
-Ek list rakho, place `s` ka item hatao aur loops se jodo. 5000 tokens aur 2500 ki memory par ye 10 million se zyada scores hain, har ek `d` ka loop: plain Python mein bahut dheema.
+Ek list rakho, place `s` ka item hatao aur loops se jodo. 5000 tokens aur 3500 ki memory par ye 10 million se zyada scores hain, har ek `d` ka loop: plain Python mein bahut dheema.
 
 ### Optimal
 

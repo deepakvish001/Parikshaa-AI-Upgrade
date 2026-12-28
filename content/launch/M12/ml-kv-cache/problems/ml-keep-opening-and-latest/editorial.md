@@ -43,7 +43,7 @@ Take `s = 2`, `w = 2`. After token 4 the memory is 1, 2, 3, 4. Token 5 takes the
 
 ### Brute force
 
-Keep a list, remove the item at place `s` and add up with loops. With 5000 tokens and a memory of 2500 that is over 10 million scores, each a loop over `d`: too slow in plain Python.
+Keep a list, remove the item at place `s` and add up with loops. With 5000 tokens and a memory of 3500 that is over 10 million scores, each a loop over `d`: too slow in plain Python.
 
 ### Optimal
 
