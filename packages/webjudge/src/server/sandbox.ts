@@ -25,10 +25,12 @@ const DATABASE_PORT = 27017;
 /** Outside the project's folder, and the database's uid alone may read it. */
 const SEED = "/tmp/seed.json";
 const DIR = "/tmp/project";
-/** What the disk holds, in all; what one file may; what the program and all it starts may use of memory. */
+/** What the disk holds, in all; what one file may; what the program and all it starts may make their own of memory (`memoryOf`). */
 const DISK_MB = 64;
 const FILE_BYTES = 16 * 1024 * 1024;
-export const MEMORY_MB = 256;
+export const MEMORY_MB = 192;
+/** Of that, the heap of one Node process. */
+const HEAP_MB = 128;
 const PROCESS = { files: 256, processes: 64, fileBytes: FILE_BYTES, cpuSeconds: 10 } as const;
 /** How often a program's memory is looked at. */
 const WATCH_MS = 100;
@@ -179,8 +181,47 @@ function processesOf(uid: number): { readonly pid: number; readonly pages: numbe
   }
   return out;
 }
-/** What a uid's processes hold of memory together, in MB. */
-export const memoryOf = (uid: number): number => (processesOf(uid).reduce((n, p) => n + p.pages, 0) * 4096) / 1024 / 1024;
+/**
+ * What of a process's memory is its own, in pages: all but the files of the image it has mapped to read, Node's own program
+ * above all (some 110 MB, one copy for every process, which gVisor counts to each). What it can write, what stands under
+ * `/tmp` and what it shares without a file is counted.
+ */
+function ownPages(pid: number): number {
+  let kb = 0;
+  let counts = true;
+  for (const line of readFileSync(`/proc/${pid}/smaps`, "latin1").split("\n")) {
+    const head = /^[0-9a-f]+-[0-9a-f]+ (\S{4}) \S+ \S+ \d+ *(.*)$/.exec(line);
+    if (head !== null) counts = head[1]!.includes("w") || !head[2]!.startsWith("/") || /^\/(?:tmp|dev|proc)\/| \(deleted\)$/.test(head[2]!);
+    else if (counts && line.startsWith("Rss:")) kb += Number.parseInt(line.slice(4), 10);
+  }
+  return kb / 4;
+}
+const MB = 4096 / 1024 / 1024;
+/** What a uid's processes have made their own of memory, in MB. */
+export const memoryOf = (uid: number): number =>
+  processesOf(uid).reduce((n, { pid, pages }) => {
+    try {
+      return n + ownPages(pid);
+    } catch {
+      // It ended meanwhile, or cannot be read: then all it holds is its own.
+      return n + pages;
+    }
+  }, 0) * MB;
+/**
+ * Whether they are over a limit, asked many times a second: the exact count is dear, so it is taken again only when what they
+ * hold in all has grown enough since the last one to pass the limit.
+ */
+function overMemory(uid: number, limitMb: number): () => boolean {
+  let last = { held: 0, own: 0 };
+  return () => {
+    const held = processesOf(uid).reduce((n, p) => n + p.pages, 0) * MB;
+    // From the least since then: what an ended process gave back must not hide what another takes.
+    last.held = Math.min(last.held, held);
+    if (last.own + held - last.held <= limitMb) return false;
+    last = { held, own: memoryOf(uid) };
+    return last.own > limitMb;
+  };
+}
 
 const signal = (pid: number, name: NodeJS.Signals) => {
   try {
@@ -345,14 +386,15 @@ export async function sandboxStage({ slot }: SandboxOptions, room?: Room): Promi
     },
     spawn(argv, env) {
       const [node, ...rest] = argv;
-      const command = as(slot, [node!, `--max-old-space-size=${room?.heapMb ?? MEMORY_MB / 2}`, ...rest], own, FIRST);
+      const command = as(slot, [node!, `--max-old-space-size=${room?.heapMb ?? HEAP_MB}`, ...rest], own, FIRST);
       const child = spawn(command[0]!, command.slice(1), { cwd: "/", env: { ...env }, ...APART });
       programs.add(child);
       child.once("close", () => programs.delete(child));
       let over: "memory" | null = null;
       const kill = () => endWhole(child);
+      const isOver = overMemory(slot.uid, memoryMb);
       const watch = setInterval(() => {
-        if (memoryOf(slot.uid) <= memoryMb) return;
+        if (!isOver()) return;
         over = "memory";
         kill();
       }, WATCH_MS);

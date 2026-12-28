@@ -3,6 +3,7 @@ import { StopTracker, type RunRequest, type RunResult, type SandboxOptions, type
 import { BrowserGone, CdpTimeout, PageHung } from "../cdp.js";
 import type { OpenPage } from "../page.js";
 import { askSite, CRASHED, HUNG, SiteBrowser } from "../site.js";
+import { MEMORY_MB } from "./sandbox.js";
 import { TEXT_BYTES, type Database, type Program, type Stage } from "./stage.js";
 
 /**
@@ -84,7 +85,7 @@ async function judgeCheck(check: ServerCheck, files: WebFiles, run: ServerRun, s
   const log = new Written();
   /** What stopped a program that did not end of itself, for its own log. */
   let note = "";
-  const why = (p: Program): string => (p.over() === "memory" ? "\n[stopped: over 256 MB of memory]\n" : (p.child.signalCode ?? BY_SIGNAL[p.child.exitCode ?? 0]) === "SIGXCPU" ? "\n[stopped: over 10 seconds of processor time]\n" : "");
+  const why = (p: Program): string => (p.over() === "memory" ? `\n[stopped: over ${MEMORY_MB} MB of memory]\n` : (p.child.signalCode ?? BY_SIGNAL[p.child.exitCode ?? 0]) === "SIGXCPU" ? "\n[stopped: over 10 seconds of processor time]\n" : "");
   /** Once a check's time is up nothing more of it happens: what it still waits for never comes. */
   let over = false;
   const never = () => new Promise<never>(() => undefined);

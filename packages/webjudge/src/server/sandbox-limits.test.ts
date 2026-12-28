@@ -17,12 +17,25 @@ describe.runIf(gvisor)("a server's limits under gVisor", { timeout: 60_000 }, ()
   it("is ended when it fills the memory, alone or with children", async () => {
     const [one] = await run(server("", "const a = []; for (;;) { a.push(Buffer.alloc(8e6, 1)); await new Promise((r) => setTimeout(r, 5)); }"), [OK]);
     expect(one!.status).toBe("wrong_answer");
-    expect(one!.log).toContain("over 256 MB of memory");
+    expect(one!.log).toContain("over 192 MB of memory");
     const kin = `for (let i = 0; i < 6; i++) spawn(process.execPath, ["-e", "const a = Buffer.alloc(6e7, 1); setInterval(() => a[0]++, 1000)"], { stdio: "ignore" });`;
     const [many] = await run(server(kin, "await new Promise((r) => setTimeout(r, 4000)); res.end('ok')"), [OK]);
     expect(many!.status).toBe("wrong_answer");
-    expect(many!.log).toContain("over 256 MB of memory");
+    expect(many!.log).toContain("over 192 MB of memory");
+    // Memory shared without a file is its own too, and hides from a count of private pages.
+    const shared = `spawn("python3", ["-c", "import mmap,time\\nm=mmap.mmap(-1,400<<20)\\nfor i in range(0,400<<20,4096): m[i]=1\\ntime.sleep(9)"], { stdio: "ignore" });`;
+    const [hid] = await run(server(shared, "await new Promise((r) => setTimeout(r, 4000)); res.end('ok')"), [OK]);
+    expect(hid!.log).toContain("over 192 MB of memory");
     expect(await stillWell()).toBe(true);
+  });
+
+  it("may start two more Node processes, or four threads", async () => {
+    const me = `import { isMainThread, Worker } from "node:worker_threads"; import cluster from "node:cluster"; import { fork } from "node:child_process"; import { fileURLToPath } from "node:url"; import http from "node:http"; const me = fileURLToPath(import.meta.url); const serve = () => http.createServer((q, r) => r.end("ok")).listen(process.env.PORT); const idle = () => setInterval(() => {}, 1000);`;
+    const steps: ServerStep[] = [{ do: "wait", ms: 1000 }, ...OK, { expect: "running" }];
+    for (const body of ["if (cluster.isPrimary) { cluster.fork(); cluster.fork(); } else serve();", "if (process.argv[2]) idle(); else { fork(me, ['c']); fork(me, ['c']); serve(); }", "if (!isMainThread) idle(); else { for (let i = 0; i < 4; i++) new Worker(me); serve(); }"]) {
+      const [t] = await run({ "server.js": `${me}\n${body}\n` }, [steps]);
+      expect([body, t!.message, t!.log]).toEqual([body, "", ""]);
+    }
   });
 
   it("fills its own disk alone", async () => {
