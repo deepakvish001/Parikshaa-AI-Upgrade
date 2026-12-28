@@ -1,0 +1,801 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-round-import",
+  "version": 1,
+  "title": "The milk round file",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "typescript",
+      "dom"
+    ],
+    "patterns": [
+      "type-guard",
+      "filter-with-a-guard",
+      "any-from-array-isarray"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; only the public ideas of `unknown` and of functions that check a value are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w4",
+      "module": "Data that comes from outside",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The error says that `file` is `unknown`. Before you may use it as a list, ask whether it is one, and return the reason if it is not.",
+    "Write a function that takes one row of any shape and says whether it is a house. `filter` can use that function, and then gives you a list of real houses.",
+    "`Array.isArray` turns `unknown` into a list of `any`, and TypeScript goes quiet again. Give the rows the type `unknown[]` before you filter. The count left out is the difference of the two lengths."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "files.ts",
+        "content": {
+          "$file": "start/files.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "round.ts",
+        "content": {
+          "$file": "start/round.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.ts",
+        "content": {
+          "$file": "start/main.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "read.ts",
+        "content": {
+          "$file": "start/read.ts"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "read.ts",
+      "content": {
+        "$file": "reference/read.ts"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "list-of-any",
+      "why": "Leaves the rows as the `any[]` that `Array.isArray` gives and asks only whether litres are there: the types say nothing, and the text `\"2\"` is added to the sum.",
+      "files": [
+        {
+          "path": "read.ts",
+          "content": {
+            "$file": "wrong/list-of-any/read.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-means-broken",
+      "why": "Tests whether each value looks filled, so id 0, 0 litres and an empty note throw good houses out.",
+      "files": [
+        {
+          "path": "read.ts",
+          "content": {
+            "$file": "wrong/empty-means-broken/read.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-bad-row-refuses-all",
+      "why": "Refuses the whole file for one broken row, so on such a day no house gets its milk.",
+      "files": [
+        {
+          "path": "read.ts",
+          "content": {
+            "$file": "wrong/one-bad-row-refuses-all/read.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "says-they-are-houses",
+      "why": "Silences the types with `as` once `null` is gone: rows of any other shape are printed with `undefined` in them.",
+      "files": [
+        {
+          "path": "read.ts",
+          "content": {
+            "$file": "wrong/says-they-are-houses/read.ts"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "monday",
+      "hidden": false,
+      "title": {
+        "en": "A clean file gives the whole round",
+        "hg": "Saaf file poora round deti hai"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#houses li"
+          },
+          "are": [
+            "11. Asha Patil 1.5 L ring twice",
+            "12. Imran Khan 1 L leave at the gate",
+            "14. Meena Joshi 2.5 L two bags"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": "Houses: 3, litres: 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": "Rows left out: 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "tuesday",
+      "hidden": false,
+      "title": {
+        "en": "Broken rows are left out and counted",
+        "hg": "Tooti rows chhod kar gini jaati hain"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "tuesday"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#houses li"
+          },
+          "are": [
+            "11. Asha Patil 1.5 L ring twice",
+            "14. Meena Joshi 1 L two bags"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": "Houses: 2, litres: 2.5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": "Rows left out: 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "wednesday",
+      "hidden": false,
+      "title": {
+        "en": "A file without a list says so",
+        "hg": "Bina list ki file ye batati hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "wednesday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This file holds no list."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#houses li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "zero-and-empty",
+      "hidden": true,
+      "title": {
+        "en": "0 and an empty note are fine",
+        "hg": "0 aur khaali note theek hain"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "thursday"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#houses li"
+          },
+          "are": [
+            "0. Tea stall at the gate 6 L",
+            "11. Asha Patil 0 L away till Friday",
+            "12. Imran Khan 1 L"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": "Houses: 3, litres: 7"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": "Rows left out: 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "many-broken-rows",
+      "hidden": true,
+      "title": {
+        "en": "Rows broken in seven ways",
+        "hg": "Saat tarah se tooti rows"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "friday"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#houses li"
+          },
+          "are": [
+            "18. Farida Shaikh 20 L for the wedding"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": "Houses: 1, litres: 20"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": "Rows left out: 7"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "empty-list",
+      "hidden": true,
+      "title": {
+        "en": "An empty list is still a list",
+        "hg": "Khaali list bhi list hai"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "saturday"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#houses li"
+          },
+          "are": []
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": "Houses: 0, litres: 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": "Rows left out: 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "sunday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This file holds no list."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#houses li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": ""
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "title": {
+        "en": "One file after another",
+        "hg": "Ek ke baad doosri file"
+      },
+      "steps": [
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "wednesday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This file holds no list."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#houses li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": ""
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "tuesday"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#houses li"
+          },
+          "are": [
+            "11. Asha Patil 1.5 L ring twice",
+            "14. Meena Joshi 1 L two bags"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": "Houses: 2, litres: 2.5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": "Rows left out: 2"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "sunday"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": "This file holds no list."
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#houses li"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": ""
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": ""
+        },
+        {
+          "do": "select",
+          "on": {
+            "label": "File for"
+          },
+          "value": "monday"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#houses li"
+          },
+          "are": [
+            "11. Asha Patil 1.5 L ring twice",
+            "12. Imran Khan 1 L leave at the gate",
+            "14. Meena Joshi 2.5 L two bags"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#sum"
+          },
+          "is": "Houses: 3, litres: 5"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-out"
+          },
+          "is": "Rows left out: 0"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#reason"
+          },
+          "is": ""
+        }
+      ]
+    },
+    {
+      "id": "types-kept",
+      "hidden": true,
+      "title": {
+        "en": "Nothing silences the types",
+        "hg": "Types ko kuch chup nahi karata"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": ": any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "<any",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "any[]",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "any>",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": " as ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "@ts-",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "!.",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "!)",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "!;",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": ")!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "]!,",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": ")! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "]! ",
+          "say": {
+            "en": "Leave out `any`, `as`, `@ts-` comments and the `!` after a value in read.ts: look at the value instead.",
+            "hg": "read.ts me `any`, `as`, `@ts-` comment aur value ke baad `!` mat lagao: value ko dekho."
+          }
+        },
+        {
+          "expect": "source",
+          "file": "read.ts",
+          "lacks": "JSON.parse",
+          "say": {
+            "en": "`openFile` has parsed the file already: leave `JSON.parse` out of read.ts.",
+            "hg": "`openFile` file ko pehle hi parse kar chuka hai: read.ts me `JSON.parse` mat likho."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What does `Array.isArray` make of an `unknown`, and why care?",
+    "back": "It makes `any[]`, so the rows are unchecked again. Put them in an `unknown[]` and pass `filter` a function that returns `row is House`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Doodh ke round ki file",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Error kehta hai ki `file` `unknown` hai. Use list ki tarah istemal karne se pehle poochho ki kya wo list hai, aur na ho to wajah return karo.",
+        "Ek function likho jo kisi bhi shape ki ek row leta hai aur batata hai ki wo house hai ya nahi. `filter` us function ko le sakta hai, aur phir asli houses ki list deta hai.",
+        "`Array.isArray` `unknown` ko `any` ki list bana deta hai, aur TypeScript phir chup ho jaata hai. Filter se pehle rows ko `unknown[]` type do. Kitni rows chhooti, ye dono lengths ka antar hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`Array.isArray` `unknown` ko kya banata hai, aur isse kya farak padta hai?",
+        "back": "Wo `any[]` banata hai, isliye rows phir bina jaanch ki ho jaati hain. Unhe `unknown[]` me rakho aur `filter` ko aisa function do jo `row is House` return karta hai."
+      }
+    }
+  }
+}
