@@ -23,7 +23,7 @@ def main():
                 top = max(seen)
                 power = [math.exp(s - top) for s in seen]
                 total = sum(power)
-                print(" ".join("%.6f" % (sum(p * words[j][c] for j, p in enumerate(power)) / total) for c in range(d)))
+                print(" ".join("%.8f" % (sum(p * words[j][c] for j, p in enumerate(power)) / total) for c in range(d)))
 
 
 main()

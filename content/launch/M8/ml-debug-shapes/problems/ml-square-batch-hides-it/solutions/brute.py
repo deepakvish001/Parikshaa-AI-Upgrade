@@ -25,7 +25,7 @@ def main():
                     c = cosine(rows[a], rows[b])
                     if c > best:
                         pick, best = b, c
-            print(pick, "%.6f" % best)
+            print(pick, "%.8f" % best)
 
 
 main()

@@ -24,7 +24,7 @@ def main():
         at += n * d
         pick, cosine = closest_recipe(X)
         for p, c in zip(pick, cosine):
-            out.append("%d %.6f" % (p, c))
+            out.append("%d %.8f" % (p, c))
     print("\n".join(out))
 
 

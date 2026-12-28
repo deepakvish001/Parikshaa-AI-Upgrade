@@ -26,7 +26,7 @@ def main():
         out = np.asarray(attend(scores, real, values))
         for sentence in out:
             for word in sentence:
-                print(" ".join("%.6f" % v for v in word))
+                print(" ".join("%.8f" % v for v in word))
 
 
 main()

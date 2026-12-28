@@ -27,7 +27,7 @@ def main():
         at += y.size
         for wide, small in ((G * b, a), (G * a, b), (G, c)):
             grad = np.asarray(fit_back(wide, small.shape))
-            print(grad.ndim, *grad.shape, *["%.6f" % v for v in grad.ravel()])
+            print(grad.ndim, *grad.shape, *["%.8f" % v for v in grad.ravel()])
 
 
 main()

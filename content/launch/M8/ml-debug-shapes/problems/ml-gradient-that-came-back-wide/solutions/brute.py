@@ -37,7 +37,7 @@ def main():
             slopes[1][used[1]] += g * a
             slopes[2][used[2]] += g
         for shape, slope in zip(shapes, slopes):
-            print(len(shape), *shape, *["%.6f" % v for v in slope])
+            print(len(shape), *shape, *["%.8f" % v for v in slope])
 
 
 main()

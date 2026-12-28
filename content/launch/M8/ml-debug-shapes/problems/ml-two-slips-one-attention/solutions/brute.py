@@ -35,7 +35,7 @@ def main():
                     row.append(sum(p * v[j][c] for j, p in enumerate(power)) / total)
             joined.append(row)
         for row in times(joined, wo):
-            print(" ".join("%.6f" % a for a in row))
+            print(" ".join("%.8f" % a for a in row))
 
 
 main()

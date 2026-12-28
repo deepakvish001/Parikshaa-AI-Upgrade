@@ -31,7 +31,7 @@ def main():
         at += 4 * D * D
         out = np.asarray(attend(x, ws[0], ws[1], ws[2], ws[3], heads))
         for row in out:
-            print(" ".join("%.6f" % a for a in row))
+            print(" ".join("%.8f" % a for a in row))
 
 
 main()

@@ -24,7 +24,7 @@ def main():
         print(*out.shape)
         for photo in out:
             for plane in photo:
-                print(" ".join("%.6f" % v for v in plane.ravel()))
+                print(" ".join("%.8f" % v for v in plane.ravel()))
 
 
 main()

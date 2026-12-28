@@ -18,7 +18,7 @@ def main():
                 plane = []
                 for i in range(h * w):
                     v = int(data[start + 3 * i + place[colour]])
-                    plane.append("%.6f" % ((v / 255 - mean[colour]) / std[colour]))
+                    plane.append("%.8f" % ((v / 255 - mean[colour]) / std[colour]))
                 print(" ".join(plane))
         at += b * h * w * 3
 
