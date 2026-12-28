@@ -4,7 +4,9 @@ export default {
   turbopack: { root: "/" },
   outputFileTracingRoot: "/",
   // `cache_components` of the problem's setup.
+  // The two go together in a new project, by Next.js's own word.
   cacheComponents: process.env.KIT_CACHE_COMPONENTS === "1",
+  partialPrefetching: process.env.KIT_CACHE_COMPONENTS === "1",
   poweredByHeader: false,
   // Pictures are the project's own small files: nothing resizes them.
   images: { unoptimized: true },
