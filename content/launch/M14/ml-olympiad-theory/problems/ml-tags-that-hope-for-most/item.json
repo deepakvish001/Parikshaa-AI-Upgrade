@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tags-that-hope-for-most",
+  "version": 1,
+  "title": "Which tags should the radio station send?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2540,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "optimal-decisions"
+    ],
+    "patterns": [
+      "exchange-argument",
+      "probability-dp",
+      "decision-theory"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is choosing the label set with the largest expected F-measure (D. Lewis, 1995; N. Ye and others, 2012), here for any beta.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n` and $\\beta$; then the `n` chances.",
+  "output_format": "For every case two lines: the largest expected score with 9 decimals; then `n` numbers, 1 for a tag that is sent and 0 for one that is not. The score may be off by `0.000001`, and so may the expected score of your set.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`, the sum of `n` over all cases is at most `1000`\n- `0 ≤ p ≤ 1`, at most `4` decimals\n- `0.1 ≤ beta ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": 0,
+      "max": 10,
+      "note": "at least 0.1"
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Sending no tag is allowed; its expected score is the chance that no tag is right.",
+    "multiple_answers": "Any set whose expected score is within 0.000001 of the largest one.",
+    "floating": "The printed score is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-is-the-line.py"
+      },
+      "expect": "WA",
+      "why": "Sends every tag with a chance of at least one half; that is best for counting mistakes, not for this score."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ratio-of-the-means.py"
+      },
+      "expect": "WA",
+      "why": "Puts the expected counts into the formula; the mean of a ratio is not the ratio of the means."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-sends-something.py"
+      },
+      "expect": "WA",
+      "why": "Never thinks of sending no tag, which is best when all tags are unlikely."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-beta-not-squared.py"
+      },
+      "expect": "WA",
+      "why": "Uses beta where the formula has its square; nobody notices while beta is 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1\n0.5000 0.4000\n2 1\n0.2000 0.1000\n",
+          "expected": "0.533333333\n1 1\n0.720000000\n0 0\n",
+          "explanation": "Case 1: sending both gives 1 when both are right (chance 0.2) and 2/3 when just one is (0.5): 0.5333. The likelier tag alone gives 0.3 + 0.2 * 2/3 = 0.4333. In case 2 no tag is right with chance 0.8 * 0.9 = 0.72, and no other set hopes for that much."
+        },
+        {
+          "input": "2\n3 2\n0.3000 0.9000 0.2500\n3 0.5\n0.3000 0.9000 0.2500\n",
+          "expected": "0.767662338\n1 1 1\n0.820714286\n0 1 0\n",
+          "explanation": "The same three tags. With beta 2 a missed tag hurts much, so all three are sent, although two of them are probably wrong. With beta 0.5 a wrong tag hurts more, and only the 0.9 tag goes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.0000\n",
+          "note": "one tag that is never right"
+        },
+        {
+          "input": "1\n1 0.5\n1.0000\n",
+          "note": "one tag that is always right"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 0.1\n0.9000 0.6000 0.3000 0.1000\n4 10\n0.9000 0.6000 0.3000 0.1000\n",
+          "note": "beta at both ends of its range"
+        },
+        {
+          "input": "2\n6 1\n0.3000 0.3000 0.3000 0.3000 0.3000 0.3000\n6 1\n0.5000 0.5000 0.5000 0.5000 0.5000 0.5000\n",
+          "note": "all equal chances: only the size matters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.5000\n",
+          "note": "a tag of 0.5 alone: sending it or not is equally good"
+        },
+        {
+          "input": "1\n8 1\n0.1500 0.1500 0.1500 0.1500 0.1500 0.1500 0.1500 0.1500\n",
+          "note": "all tags unlikely, but one of them is surely there about once: send some"
+        },
+        {
+          "input": "1\n7 1\n1.0000 0.2000 0.2000 1.0000 0.2000 0.2000 0.2000\n",
+          "note": "two sure tags and many weak ones"
+        },
+        {
+          "input": "1\n5 2\n0.0000 0.4000 0.0000 0.3500 0.0000\n",
+          "note": "impossible tags in between"
+        },
+        {
+          "input": "1\n5 0.5\n0.1000 0.2000 0.3000 0.4000 0.9500\n",
+          "note": "the likeliest tag stands last"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          "steps"
+        ],
+        [
+          12,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          5,
+          "rare"
+        ],
+        [
+          14,
+          40,
+          5,
+          "mild"
+        ],
+        [
+          15,
+          40,
+          5,
+          "steps"
+        ],
+        [
+          16,
+          30,
+          5,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          500,
+          "full"
+        ],
+        [
+          22,
+          5,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          16,
+          "mild"
+        ],
+        [
+          32,
+          60,
+          16,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the size of the set first. If two sets differ only in one tag, which of the two has the larger expected score, and in which outcomes do they differ at all?",
+    "For each size `k` the best set is the `k` likeliest tags, so only `n + 1` sets are left. The score of one of them depends on two counts alone: right tags inside and right tags outside.",
+    "Build the chances of \"a right among the first k\" for all `k` by adding tags one at a time from the front, and \"b right among the rest\" from the back. Then sum the score over `a` and `b`. Do not forget the empty set, which has a rule of its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(4^n n)",
+      "space": "O(n)",
+      "summary": "Try each of the 2^n sets against each of the 2^n outcomes and add up score times chance."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^3) simple array steps",
+      "space": "O(n^2)",
+      "summary": "Sort the chances downwards; for each size k combine the count of right tags among the first k with the count among the rest, and keep the size with the largest sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight tags as bars, sorted by their chance. Tags join the sent set one after another from the likeliest on, and a curve shows the expected score of each set size. The top of the curve moves when beta changes.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"beta","kind":"choice","label":{"en":"Beta","hi-Latn":"Beta"},"values":["0.5","1","2"],"start":1}],"marks":[{"type":"dots","points":[[0,0.01491]],"tone":"second"},{"type":"dots","points":[[0,0.01491]],"tone":"good","big":true},{"type":"dots","points":[[0,0.01491],[1,0.605]],"tone":"second"},{"type":"dots","points":[[1,0.605]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.605]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.605],[2,0.6255]],"tone":"second"},{"type":"dots","points":[[2,0.6255]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.605],[2,0.6255]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624],[5,0.5289]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624],[5,0.5289]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624],[5,0.5289],[6,0.4836]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624],[5,0.5289],[6,0.4836]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624],[5,0.5289],[6,0.4836],[7,0.4373]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624],[5,0.5289],[6,0.4836],[7,0.4373]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624],[5,0.5289],[6,0.4836],[7,0.4373],[8,0.3932]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.605],[2,0.6255],[3,0.5947],[4,0.5624],[5,0.5289],[6,0.4836],[7,0.4373],[8,0.3932]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.4522]],"tone":"second"},{"type":"dots","points":[[1,0.4522]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.4522]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.4522],[2,0.5688]],"tone":"second"},{"type":"dots","points":[[2,0.5688]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.4522],[2,0.5688]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036]],"tone":"second"},{"type":"dots","points":[[3,0.6036]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136]],"tone":"second"},{"type":"dots","points":[[4,0.6136]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136],[5,0.6076]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136],[5,0.6076]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136],[5,0.6076],[6,0.5776]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136],[5,0.6076],[6,0.5776]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136],[5,0.6076],[6,0.5776],[7,0.5388]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136],[5,0.6076],[6,0.5776],[7,0.5388]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136],[5,0.6076],[6,0.5776],[7,0.5388],[8,0.4968]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.4522],[2,0.5688],[3,0.6036],[4,0.6136],[5,0.6076],[6,0.5776],[7,0.5388],[8,0.4968]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.3695]],"tone":"second"},{"type":"dots","points":[[1,0.3695]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.3695]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.3695],[2,0.5368]],"tone":"second"},{"type":"dots","points":[[2,0.5368]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.3695],[2,0.5368]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313]],"tone":"second"},{"type":"dots","points":[[3,0.6313]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946]],"tone":"second"},{"type":"dots","points":[[4,0.6946]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946],[5,0.7332]],"tone":"second"},{"type":"dots","points":[[5,0.7332]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946],[5,0.7332]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946],[5,0.7332],[6,0.7356]],"tone":"second"},{"type":"dots","points":[[6,0.7356]],"tone":"good","big":true},{"type":"line","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946],[5,0.7332],[6,0.7356]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946],[5,0.7332],[6,0.7356],[7,0.7185]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946],[5,0.7332],[6,0.7356],[7,0.7185]],"tone":"second"},{"type":"dots","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946],[5,0.7332],[6,0.7356],[7,0.7185],[8,0.6898]],"tone":"second"},{"type":"line","points":[[0,0.01491],[1,0.3695],[2,0.5368],[3,0.6313],[4,0.6946],[5,0.7332],[6,0.7356],[7,0.7185],[8,0.6898]],"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Nothing sent: the score is 1 only when no tag is right, chance 0.015.","hi-Latn":"Kuch nahi bheja: score 1 tabhi jab koi tag sahi na ho, chance 0.015."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[0,1],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"0","tone":"main"},{"label":"expected score","value":"0.015","tone":"second"},{"label":"best so far","value":"0.015","tone":"good"}]},{"caption":{"en":"Tag 1 with chance 0.82 joins: the hoped score rises to 0.605. Best so far: 1 tags.","hi-Latn":"Chance 0.82 wala tag 1 juda: expected score 0.605 tak badha. Ab tak best: 1 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[4,2,3],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"1","tone":"main"},{"label":"expected score","value":"0.605","tone":"second"},{"label":"best so far","value":"0.605","tone":"good"}]},{"caption":{"en":"Tag 2 with chance 0.55 joins: the hoped score rises to 0.625. Best so far: 2 tags.","hi-Latn":"Chance 0.55 wala tag 2 juda: expected score 0.625 tak badha. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[7,5,6],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"2","tone":"main"},{"label":"expected score","value":"0.625","tone":"second"},{"label":"best so far","value":"0.625","tone":"good"}]},{"caption":{"en":"Tag 3 with chance 0.42 joins: the hoped score falls to 0.595. Best so far: 2 tags.","hi-Latn":"Chance 0.42 wala tag 3 juda: expected score 0.595 tak gira. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[9,8,6],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"3","tone":"main"},{"label":"expected score","value":"0.595","tone":"second"},{"label":"best so far","value":"0.625","tone":"good"}]},{"caption":{"en":"Tag 4 with chance 0.36 joins: the hoped score falls to 0.562. Best so far: 2 tags.","hi-Latn":"Chance 0.36 wala tag 4 juda: expected score 0.562 tak gira. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[11,10,6],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"4","tone":"main"},{"label":"expected score","value":"0.562","tone":"second"},{"label":"best so far","value":"0.625","tone":"good"}]},{"caption":{"en":"Tag 5 with chance 0.30 joins: the hoped score falls to 0.529. Best so far: 2 tags.","hi-Latn":"Chance 0.30 wala tag 5 juda: expected score 0.529 tak gira. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[13,12,6],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"5","tone":"main"},{"label":"expected score","value":"0.529","tone":"second"},{"label":"best so far","value":"0.625","tone":"good"}]},{"caption":{"en":"Tag 6 with chance 0.18 joins: the hoped score falls to 0.484. Best so far: 2 tags.","hi-Latn":"Chance 0.18 wala tag 6 juda: expected score 0.484 tak gira. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[15,14,6],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"6","tone":"main"},{"label":"expected score","value":"0.484","tone":"second"},{"label":"best so far","value":"0.625","tone":"good"}]},{"caption":{"en":"Tag 7 with chance 0.10 joins: the hoped score falls to 0.437. Best so far: 2 tags.","hi-Latn":"Chance 0.10 wala tag 7 juda: expected score 0.437 tak gira. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","main","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[17,16,6],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"7","tone":"main"},{"label":"expected score","value":"0.437","tone":"second"},{"label":"best so far","value":"0.625","tone":"good"}]},{"caption":{"en":"Tag 8 with chance 0.04 joins: the hoped score falls to 0.393. Best so far: 2 tags.","hi-Latn":"Chance 0.04 wala tag 8 juda: expected score 0.393 tak gira. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[19,18,6],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"8","tone":"main"},{"label":"expected score","value":"0.393","tone":"second"},{"label":"best so far","value":"0.625","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing sent: the score is 1 only when no tag is right, chance 0.015.","hi-Latn":"Kuch nahi bheja: score 1 tabhi jab koi tag sahi na ho, chance 0.015."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[0,1],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"0","tone":"main"},{"label":"expected score","value":"0.015","tone":"second"},{"label":"best so far","value":"0.015","tone":"good"}]},{"caption":{"en":"Tag 1 with chance 0.82 joins: the hoped score rises to 0.452. Best so far: 1 tags.","hi-Latn":"Chance 0.82 wala tag 1 juda: expected score 0.452 tak badha. Ab tak best: 1 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[22,20,21],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"1","tone":"main"},{"label":"expected score","value":"0.452","tone":"second"},{"label":"best so far","value":"0.452","tone":"good"}]},{"caption":{"en":"Tag 2 with chance 0.55 joins: the hoped score rises to 0.569. Best so far: 2 tags.","hi-Latn":"Chance 0.55 wala tag 2 juda: expected score 0.569 tak badha. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[25,23,24],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"2","tone":"main"},{"label":"expected score","value":"0.569","tone":"second"},{"label":"best so far","value":"0.569","tone":"good"}]},{"caption":{"en":"Tag 3 with chance 0.42 joins: the hoped score rises to 0.604. Best so far: 3 tags.","hi-Latn":"Chance 0.42 wala tag 3 juda: expected score 0.604 tak badha. Ab tak best: 3 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[28,26,27],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"3","tone":"main"},{"label":"expected score","value":"0.604","tone":"second"},{"label":"best so far","value":"0.604","tone":"good"}]},{"caption":{"en":"Tag 4 with chance 0.36 joins: the hoped score rises to 0.614. Best so far: 4 tags.","hi-Latn":"Chance 0.36 wala tag 4 juda: expected score 0.614 tak badha. Ab tak best: 4 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[31,29,30],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"4","tone":"main"},{"label":"expected score","value":"0.614","tone":"second"},{"label":"best so far","value":"0.614","tone":"good"}]},{"caption":{"en":"Tag 5 with chance 0.30 joins: the hoped score falls to 0.608. Best so far: 4 tags.","hi-Latn":"Chance 0.30 wala tag 5 juda: expected score 0.608 tak gira. Ab tak best: 4 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[33,32,30],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"5","tone":"main"},{"label":"expected score","value":"0.608","tone":"second"},{"label":"best so far","value":"0.614","tone":"good"}]},{"caption":{"en":"Tag 6 with chance 0.18 joins: the hoped score falls to 0.578. Best so far: 4 tags.","hi-Latn":"Chance 0.18 wala tag 6 juda: expected score 0.578 tak gira. Ab tak best: 4 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[35,34,30],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"6","tone":"main"},{"label":"expected score","value":"0.578","tone":"second"},{"label":"best so far","value":"0.614","tone":"good"}]},{"caption":{"en":"Tag 7 with chance 0.10 joins: the hoped score falls to 0.539. Best so far: 4 tags.","hi-Latn":"Chance 0.10 wala tag 7 juda: expected score 0.539 tak gira. Ab tak best: 4 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","main","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[37,36,30],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"7","tone":"main"},{"label":"expected score","value":"0.539","tone":"second"},{"label":"best so far","value":"0.614","tone":"good"}]},{"caption":{"en":"Tag 8 with chance 0.04 joins: the hoped score falls to 0.497. Best so far: 4 tags.","hi-Latn":"Chance 0.04 wala tag 8 juda: expected score 0.497 tak gira. Ab tak best: 4 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[39,38,30],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"8","tone":"main"},{"label":"expected score","value":"0.497","tone":"second"},{"label":"best so far","value":"0.614","tone":"good"}]}]},{"frames":[{"caption":{"en":"Nothing sent: the score is 1 only when no tag is right, chance 0.015.","hi-Latn":"Kuch nahi bheja: score 1 tabhi jab koi tag sahi na ho, chance 0.015."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[0,1],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"0","tone":"main"},{"label":"expected score","value":"0.015","tone":"second"},{"label":"best so far","value":"0.015","tone":"good"}]},{"caption":{"en":"Tag 1 with chance 0.82 joins: the hoped score rises to 0.370. Best so far: 1 tags.","hi-Latn":"Chance 0.82 wala tag 1 juda: expected score 0.370 tak badha. Ab tak best: 1 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[42,40,41],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"1","tone":"main"},{"label":"expected score","value":"0.370","tone":"second"},{"label":"best so far","value":"0.370","tone":"good"}]},{"caption":{"en":"Tag 2 with chance 0.55 joins: the hoped score rises to 0.537. Best so far: 2 tags.","hi-Latn":"Chance 0.55 wala tag 2 juda: expected score 0.537 tak badha. Ab tak best: 2 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[45,43,44],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"2","tone":"main"},{"label":"expected score","value":"0.537","tone":"second"},{"label":"best so far","value":"0.537","tone":"good"}]},{"caption":{"en":"Tag 3 with chance 0.42 joins: the hoped score rises to 0.631. Best so far: 3 tags.","hi-Latn":"Chance 0.42 wala tag 3 juda: expected score 0.631 tak badha. Ab tak best: 3 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[48,46,47],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"3","tone":"main"},{"label":"expected score","value":"0.631","tone":"second"},{"label":"best so far","value":"0.631","tone":"good"}]},{"caption":{"en":"Tag 4 with chance 0.36 joins: the hoped score rises to 0.695. Best so far: 4 tags.","hi-Latn":"Chance 0.36 wala tag 4 juda: expected score 0.695 tak badha. Ab tak best: 4 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","mute","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[51,49,50],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"4","tone":"main"},{"label":"expected score","value":"0.695","tone":"second"},{"label":"best so far","value":"0.695","tone":"good"}]},{"caption":{"en":"Tag 5 with chance 0.30 joins: the hoped score rises to 0.733. Best so far: 5 tags.","hi-Latn":"Chance 0.30 wala tag 5 juda: expected score 0.733 tak badha. Ab tak best: 5 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","mute","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[54,52,53],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"5","tone":"main"},{"label":"expected score","value":"0.733","tone":"second"},{"label":"best so far","value":"0.733","tone":"good"}]},{"caption":{"en":"Tag 6 with chance 0.18 joins: the hoped score rises to 0.736. Best so far: 6 tags.","hi-Latn":"Chance 0.18 wala tag 6 juda: expected score 0.736 tak badha. Ab tak best: 6 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","mute","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[57,55,56],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"6","tone":"main"},{"label":"expected score","value":"0.736","tone":"second"},{"label":"best so far","value":"0.736","tone":"good"}]},{"caption":{"en":"Tag 7 with chance 0.10 joins: the hoped score falls to 0.718. Best so far: 6 tags.","hi-Latn":"Chance 0.10 wala tag 7 juda: expected score 0.718 tak gira. Ab tak best: 6 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","main","mute"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[59,58,56],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"7","tone":"main"},{"label":"expected score","value":"0.718","tone":"second"},{"label":"best so far","value":"0.736","tone":"good"}]},{"caption":{"en":"Tag 8 with chance 0.04 joins: the hoped score falls to 0.690. Best so far: 6 tags.","hi-Latn":"Chance 0.04 wala tag 8 juda: expected score 0.690 tak gira. Ab tak best: 6 tags."},"panels":[{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0.82,0.55,0.42,0.36,0.3,0.18,0.1,0.04],"range":[0,1],"tones":["main","main","main","main","main","main","main","main"],"title":{"en":"Chance of each tag","hi-Latn":"Har tag ka chance"}},{"type":"plot","x":[0,8],"y":[0,1],"marks":[61,60,56],"xLabel":"tags sent","yLabel":"expected score","title":{"en":"Score by size of the set","hi-Latn":"Set ke size par score"}}],"readouts":[{"label":"sent","value":"8","tone":"main"},{"label":"expected score","value":"0.690","tone":"second"},{"label":"best so far","value":"0.736","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Tags are right independently with known chances. Which set has the largest expected F score?",
+    "back": "For a fixed size, the likeliest tags. So sort, and for each size sum the score over (right inside, right outside), two independent counts. Compare all sizes, the empty set too."
+  },
+  "related": [
+    "ml-tied-scores-any-order",
+    "ml-warn-now-or-ask-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Radio station kaunse tags bheje?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n` aur $\\beta$; phir `n` chances.",
+      "output_format": "Har case ke liye do lines: sabse bada expected score, 9 decimals ke saath; phir `n` numbers, bheje gaye tag ke liye 1 aur baaki ke liye 0. Score mein `0.000001` tak ka farq chalega, aur tumhare set ke expected score mein bhi.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`, sab cases milakar `n` ka jod zyada se zyada `1000`\n- `0 ≤ p ≤ 1`, zyada se zyada `4` decimals\n- `0.1 ≤ beta ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Koi tag na bhejna allowed hai; uska expected score is baat ka chance hai ki koi tag sahi nahi.",
+        "multiple_answers": "Koi bhi set jiska expected score sabse bade se 0.000001 ke andar ho.",
+        "floating": "Print kiya hua score 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle set ka size fix karo. Do sets mein sirf ek tag ka farq ho to kiska expected score bada hai, aur kin outcomes mein wo alag hote bhi hain?",
+        "Har size `k` ke liye best set `k` sabse likely tags hain, isliye sirf `n + 1` sets bachte hain. Unmein se ek ka score sirf do ginti par tika hai: andar ke sahi tags aur bahar ke sahi tags.",
+        "\"Pehle k mein a sahi\" ke chances har `k` ke liye aage se ek ek tag jodkar banao, aur \"baaki mein b sahi\" peeche se. Phir `a` aur `b` par score ka sum lo. Khaali set ko mat bhoolna, uska apna rule hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "2^n sets mein se har ek ko 2^n outcomes mein se har ek ke saamne rakho aur score guna chance jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chances ko ghatte kram mein lagao; har size k ke liye pehle k mein sahi tags ki ginti ko baaki ki ginti ke saath milao, aur sabse bade sum wala size rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: dono bhejne par 1 milta hai jab dono sahi hon (chance 0.2) aur 2/3 jab theek ek sahi ho (0.5): 0.5333. Sirf zyada likely tag 0.3 + 0.2 * 2/3 = 0.4333 deta hai. Case 2 mein koi tag sahi na hone ka chance 0.8 * 0.9 = 0.72 hai, aur koi doosra set itna nahi deta."
+            },
+            {
+              "explanation": "Wahi teen tags. Beta 2 par chhoota tag bahut dukhta hai, isliye teeno jaate hain, jabki unmein se do shayad galat hain. Beta 0.5 par galat tag zyada dukhta hai, aur sirf 0.9 wala tag jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath tags bars ki tarah, chance ke hisaab se sajaye hue. Tags sabse likely se shuru hokar ek ek karke bheje jaane wale set mein aate hain, aur ek curve har set size ka expected score dikhata hai. Beta badalne par curve ki choti khisakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Tags jaane hue chances se independently sahi hain. Kaunse set ka expected F score sabse bada hai?",
+        "back": "Fixed size par sabse likely tags. Isliye sort karo, aur har size ke liye (andar sahi, bahar sahi), do independent ginti, par score ka sum lo. Saare sizes compare karo, khaali set bhi."
+      }
+    }
+  }
+}
