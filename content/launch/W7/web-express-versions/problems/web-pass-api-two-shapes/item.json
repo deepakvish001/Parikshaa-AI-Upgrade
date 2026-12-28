@@ -1,0 +1,642 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-pass-api-two-shapes",
+  "version": 1,
+  "title": "The pass API for old and new phones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "api-versions",
+      "one-service-two-shapes"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of two API versions on one service is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Versions and change",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Neither version should hold passes. Write down for each field of /v1 where its value comes from in a pass of passes.js, and the other way round.",
+    "Give each version one function that makes its shape, and use it in every answer about a pass. A pass on its way in needs the same translation backwards.",
+    "A broken body fails before any router is reached. An error function can stand on the app with a path in front of it, one for each version."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "passes.js",
+        "content": {
+          "$file": "start/passes.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "v1-keeps-its-own",
+      "why": "Leaves /v1 with its own list, so a pass made in one version is not there in the other.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/v1-keeps-its-own/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-zone-only",
+      "why": "Shows the first of two zones in /v1, which says something untrue.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/first-zone-only/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rupees-as-paise",
+      "why": "Hands the rupees of /v1 on as paise and reads them back the same way, so only /v2 shows the fault.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/rupees-as-paise/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "broken-body-in-one-shape",
+      "why": "Tells a broken body in the shape of /v2 to the old app too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/broken-body-in-one-shape/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "old-version-as-before",
+      "hidden": false,
+      "title": {
+        "en": "/v1 answers as before",
+        "hg": "/v1 pehle jaisa jawab deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v1/passes",
+          "json": {
+            "name": "Asha Kale",
+            "zone": "A",
+            "price": 450
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Asha Kale",
+            "zone": "A",
+            "price": 450,
+            "active": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/v1/passes/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Asha Kale",
+            "zone": "A",
+            "price": 450,
+            "active": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "new-version",
+      "hidden": false,
+      "title": {
+        "en": "/v2 has its own shape",
+        "hg": "/v2 ka apna shape hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v2/passes",
+          "json": {
+            "holder": "Asha Kale",
+            "zones": [
+              "A"
+            ],
+            "pricePaise": 45000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "holder": "Asha Kale",
+            "zones": [
+              "A"
+            ],
+            "pricePaise": 45000,
+            "status": "active"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/v2/passes/1"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "holder": "Asha Kale",
+            "zones": [
+              "A"
+            ],
+            "pricePaise": 45000,
+            "status": "active"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seen-in-both",
+      "hidden": false,
+      "title": {
+        "en": "A pass made in one version is seen in the other",
+        "hg": "Ek version me bana pass doosre me dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v1/passes",
+          "json": {
+            "name": "Asha Kale",
+            "zone": "A",
+            "price": 450
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v2/passes",
+          "json": {
+            "holder": "Imran Shaikh",
+            "zones": [
+              "C"
+            ],
+            "pricePaise": 60000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/v2/passes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "holder": "Asha Kale",
+              "zones": [
+                "A"
+              ],
+              "pricePaise": 45000,
+              "status": "active"
+            },
+            {
+              "id": 2,
+              "holder": "Imran Shaikh",
+              "zones": [
+                "C"
+              ],
+              "pricePaise": 60000,
+              "status": "active"
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/v1/passes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Asha Kale",
+              "zone": "A",
+              "price": 450,
+              "active": true
+            },
+            {
+              "id": 2,
+              "name": "Imran Shaikh",
+              "zone": "C",
+              "price": 600,
+              "active": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-such-pass",
+      "hidden": false,
+      "title": {
+        "en": "No such pass, told in each version's shape",
+        "hg": "Aisa pass nahi hai, har version ke apne shape me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/v1/passes/7"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such pass"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/v2/passes/7"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "not_found",
+              "message": "No such pass"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "more-than-v1-can-say",
+      "hidden": true,
+      "title": {
+        "en": "Two zones and a paused pass, seen in /v1",
+        "hg": "Do zone aur ruka hua pass, /v1 me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v2/passes",
+          "json": {
+            "holder": "Kavita Jadhav",
+            "zones": [
+              "B",
+              "C"
+            ],
+            "pricePaise": 82500
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v2/passes",
+          "json": {
+            "holder": "Rohan More",
+            "zones": [
+              "B"
+            ],
+            "pricePaise": 38000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v2/passes/2/pause"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 2,
+            "holder": "Rohan More",
+            "zones": [
+              "B"
+            ],
+            "pricePaise": 38000,
+            "status": "paused"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/v1/passes"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "id": 1,
+              "name": "Kavita Jadhav",
+              "zone": "MANY",
+              "price": 825,
+              "active": true
+            },
+            {
+              "id": 2,
+              "name": "Rohan More",
+              "zone": "B",
+              "price": 380,
+              "active": false
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/v1/passes/1"
+        },
+        {
+          "expect": "json",
+          "at": "$.zone",
+          "is": "MANY"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v2/passes/9/pause"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "not_found",
+              "message": "No such pass"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad-passes",
+      "hidden": true,
+      "title": {
+        "en": "A pass that is not complete",
+        "hg": "Adhoora pass"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v1/passes",
+          "json": {
+            "name": "Sunil Pawar",
+            "price": 450
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "A pass needs a name, a zone and a price"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v2/passes",
+          "json": {
+            "holder": "Sunil Pawar",
+            "zones": [],
+            "pricePaise": 45000
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "bad_pass",
+              "message": "A pass needs a name, a zone and a price"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/v2/passes"
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "broken-body",
+      "hidden": true,
+      "title": {
+        "en": "A body that is not JSON",
+        "hg": "Body jo JSON nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v1/passes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"name\": \"Asha"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The body is not JSON"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/v2/passes",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"holder\": \"Asha"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": {
+              "code": "bad_json",
+              "message": "The body is not JSON"
+            }
+          }
+        },
+        {
+          "do": "request",
+          "path": "/v1/passes"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "/v1 and /v2 run side by side. What is shared, and what does each version have of its own?",
+    "back": "Shared: one service with the data and the rules. Own: the translation in and out, one function for each shape, and the shape of the errors, those of a broken body too."
+  },
+  "related": [
+    "web-old-bus-app-addresses",
+    "web-fare-gets-new-name",
+    "web-timetable-by-api-date"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane aur naye phone, ek hi pass API",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Koi bhi version pass apne paas na rakhe. /v1 ke har field ke aage likho ki passes.js ke pass me uski value kahan se aati hai, aur ulta bhi.",
+        "Har version ko apna shape banane wala ek function do, aur pass ke har jawab me wahi use karo. Andar aate pass ke liye yahi translation ulta chahiye.",
+        "Tooti body kisi bhi router tak pahunchne se pehle fail ho jaati hai. Error function app par bhi lag sakta hai, aage path ke saath, har version ke liye ek."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "/v1 aur /v2 saath-saath chalte hain. Kya saanjha hai, aur har version ka apna kya hai?",
+        "back": "Saanjha: ek service, jisme data aur niyam hain. Apna: andar aur bahar ka translation, har shape ka ek function, aur errors ka shape, tooti body ke error ka bhi."
+      }
+    }
+  }
+}

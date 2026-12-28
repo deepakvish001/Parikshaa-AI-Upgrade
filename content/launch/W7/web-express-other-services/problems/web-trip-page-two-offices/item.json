@@ -1,0 +1,485 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-trip-page-two-offices",
+  "version": 1,
+  "title": "The trip page and its two offices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "partial-answer",
+      "at-the-same-time"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, two offices, API, files, checks and editorial; the common idea of a page made from two services, one of which may be down, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Talking to other services",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The two offices are not worth the same. Decide for each what the page is without it.",
+    "Start both calls before you wait for either. Then you need a way of waiting that does not give up when one of them fails.",
+    "Wait for the two with `Promise.allSettled`. Look at the seats result first: 404 or 502 ends it. A rejected news result gives `null` and a name in `missing`. Only the news call gets a time limit."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "NEWS_MS": "200"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "offices.js",
+        "content": {
+          "$file": "start/offices.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "trips.json",
+        "content": {
+          "$file": "start/trips.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "all-or-nothing",
+      "why": "Uses `Promise.all`, so a failing news office takes the whole page down.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/all-or-nothing/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-after-the-other",
+      "why": "Asks the news office only when the seats office has answered.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/one-after-the-other/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-list",
+      "why": "Turns a failure of the news office into an empty list, so nobody can tell it from a day without news.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/empty-list/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "news-error-unheld",
+      "why": "Starts both calls and awaits the seats first: news that breaks meanwhile is an unhandled rejection, and the server ends.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/news-error-unheld/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "whole-page",
+      "hidden": false,
+      "title": {
+        "en": "The whole page, with news and without",
+        "hg": "Poora page, khabar ke saath aur bina"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/A1-0630"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "trip": "A1-0630",
+            "seats": {
+              "total": 40,
+              "free": 7
+            },
+            "news": [
+              "Wardha Road: one lane closed"
+            ],
+            "missing": []
+          }
+        },
+        {
+          "do": "request",
+          "path": "/trips/A1-0715"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "trip": "A1-0715",
+            "seats": {
+              "total": 40,
+              "free": 0
+            },
+            "news": [],
+            "missing": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-moment",
+      "hidden": false,
+      "title": {
+        "en": "Both offices are asked at the same moment",
+        "hg": "Dono office se ek hi pal me poocha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/A1-0630"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "log",
+          "has": "offices at work: 2",
+          "say": {
+            "en": "The second office was asked only after the first had answered. Ask both, then wait for both.",
+            "hg": "Doosre office se tab poocha gaya jab pehla jawab de chuka tha. Dono se poocho, phir dono ka intezaar karo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "news-fails",
+      "hidden": false,
+      "title": {
+        "en": "The news office fails",
+        "hg": "News office fail hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/A1-0800"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "trip": "A1-0800",
+            "seats": {
+              "total": 40,
+              "free": 22
+            },
+            "news": null,
+            "missing": [
+              "news"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "seats-fail",
+      "hidden": false,
+      "title": {
+        "en": "The seats office fails, and a trip that is not there",
+        "hg": "Seats office fail, aur aisi trip jo hai nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/A1-0845"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The seats office does not answer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/trips/A9-9999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such trip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "news-is-late",
+      "hidden": true,
+      "title": {
+        "en": "The news comes too late",
+        "hg": "Khabar bahut der se aati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/A2-1000"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "trip": "A2-1000",
+            "seats": {
+              "total": 36,
+              "free": 12
+            },
+            "news": null,
+            "missing": [
+              "news"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "news-line-breaks",
+      "hidden": true,
+      "title": {
+        "en": "The news line breaks at once",
+        "hg": "News ki line turant toot jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/A2-1045"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The news office broke the line while the seats office was still at work. The page must come all the same, and the server must go on.",
+            "hg": "News office ne line tod di jab seats office abhi kaam par tha. Page phir bhi aana chahiye, aur server chalta rehna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "trip": "A2-1045",
+            "seats": {
+              "total": 36,
+              "free": 3
+            },
+            "news": null,
+            "missing": [
+              "news"
+            ]
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/trips/A1-0630"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "other-trips",
+      "hidden": true,
+      "title": {
+        "en": "Other trips, and both offices down",
+        "hg": "Doosri trips, aur dono office band"
+      },
+      "files": {
+        "trips.json": "{\"B7-1910\": {\"seats\": {\"says\": {\"total\": 32, \"free\": 1}}, \"news\": {\"does\": \"is being painted\"}}, \"B7-2000\": {\"seats\": {\"does\": \"breaks the line\"}, \"news\": {\"does\": \"fails\"}}, \"B7-2030\": {\"seats\": {\"does\": \"is being painted\"}, \"news\": {\"says\": []}}, \"B7-2100\": {\"seats\": {\"says\": {\"total\": 32, \"free\": 30}}, \"news\": {\"says\": [\"Airport gate 2 is shut\", \"Fog near Butibori\"]}}}"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/trips/B7-1910"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "trip": "B7-1910",
+            "seats": {
+              "total": 32,
+              "free": 1
+            },
+            "news": null,
+            "missing": [
+              "news"
+            ]
+          }
+        },
+        {
+          "do": "request",
+          "path": "/trips/B7-2000"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The seats office does not answer"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/trips/B7-2030"
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "The seats office does not answer"
+          }
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "path": "/trips/B7-2100"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "trip": "B7-2100",
+            "seats": {
+              "total": 32,
+              "free": 30
+            },
+            "news": [
+              "Airport gate 2 is shut",
+              "Fog near Butibori"
+            ],
+            "missing": []
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-where-is-bus-now",
+    "web-sms-that-did-not-go"
+  ],
+  "revision_card": {
+    "front": "A page is made from two services and one of them is down. What do you answer?",
+    "back": "If the page is useless without it: 502. If not: 200 with what there is, and the name of what is missing. Ask both at once with `Promise.allSettled`."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Trip page aur uske do office",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Dono office barabar ke nahi hain. Har ek ke liye tay karo ki uske bina page kya hai.",
+        "Kisi ka bhi intezaar karne se pehle dono calls shuru karo. Phir intezaar ka aisa tareeka chahiye jo ek ke fail hone par haar na maane.",
+        "Dono ka intezaar `Promise.allSettled` se karo. Pehle seats ka result dekho: 404 ya 502 par baat khatam. Reject hua news result `null` deta hai aur `missing` me ek naam. Time limit sirf news wali call par lagti hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Page do services se banta hai aur ek band hai. Jawab kya doge?",
+        "back": "Uske bina page bekaar hai to 502. Warna 200, jo hai uske saath, aur jo gayab hai uska naam. Dono se ek saath `Promise.allSettled` se poocho."
+      }
+    }
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-fare-chart-and-my-balance",
+  "version": 1,
+  "title": "The fare chart and my balance",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "http-caching"
+    ],
+    "patterns": [
+      "cache-control"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own city bus site, rules, files, checks and editorial; the directives are those of the HTTP standard.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Caching headers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "One header, `Cache-Control`, carries every rule of the table. The routes are alike; only its value changes.",
+    "For the files, `express.static` takes a function that is called for each file before it is sent. It gets the response and the path of the file.",
+    "Look at the file's name alone: a dot, six characters from 0 to 9 and a to f, a dot. For the errors, send every 404 from one function, and choose the header only once you know that the thing is there."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "data.js",
+        "content": {
+          "$file": "start/data.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/app.4f2a91.js",
+        "content": {
+          "$file": "start/public/app.4f2a91.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/style.b04d7e.css",
+        "content": {
+          "$file": "start/public/style.b04d7e.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "public/notice.txt",
+        "content": {
+          "$file": "start/public/notice.txt"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "a-year-for-all-files",
+      "why": "Gives every file but the page a year, so an old notice stays on phones.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/a-year-for-all-files/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "public-pass",
+      "why": "Marks a passenger's balance as public, so a shared cache may keep it.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/public-pass/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-cache-for-the-bus",
+      "why": "Takes `no-cache` to mean that nothing is kept; it means keep, but ask first.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/no-cache-for-the-bus/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "header-too-early",
+      "why": "Sets the header before it knows whether the pass exists, so the 404 carries it too.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/header-too-early/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "fare-chart",
+      "hidden": false,
+      "title": {
+        "en": "The fare chart: anyone, for an hour",
+        "hg": "Fare chart: koi bhi, ek ghanta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/fares"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[0]",
+          "is": {
+            "upToKm": 4,
+            "fare": 10
+          }
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "public"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "max-age=3600"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "lacks": "private"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "lacks": "no-"
+        }
+      ]
+    },
+    {
+      "id": "my-balance",
+      "hidden": false,
+      "title": {
+        "en": "My balance: my phone alone, for a minute",
+        "hg": "Mera balance: sirf mera phone, ek minute"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/passes/NG-2041"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "holder": "Asha Patil",
+            "balance": 340
+          }
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "private",
+          "say": {
+            "en": "The office's shared cache may keep this answer, with a passenger's balance in it.",
+            "hg": "Office ka shared cache ye jawab rakh sakta hai, aur isme ek passenger ka balance hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "max-age=60"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "lacks": "public"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "lacks": "no-"
+        }
+      ]
+    },
+    {
+      "id": "where-is-the-bus",
+      "hidden": false,
+      "title": {
+        "en": "The live place is kept by nobody",
+        "hg": "Live jagah koi nahi rakhta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/buses/14/place"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.stop",
+          "is": "Sitabuldi"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-store"
+        }
+      ]
+    },
+    {
+      "id": "page-and-script",
+      "hidden": false,
+      "title": {
+        "en": "The page is asked about, its script is kept a year",
+        "hg": "Page ke baare me poochha jaata hai, script saal bhar rehti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/html"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-cache"
+        },
+        {
+          "do": "request",
+          "path": "/app.4f2a91.js"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "public"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "max-age=31536000"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "immutable"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "lacks": "no-"
+        }
+      ]
+    },
+    {
+      "id": "wrong-address",
+      "hidden": false,
+      "title": {
+        "en": "No such address: 404, kept by nobody",
+        "hg": "Aisa address nahi: 404, koi nahi rakhta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/fare"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not found"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-store"
+        }
+      ]
+    },
+    {
+      "id": "next-release",
+      "hidden": true,
+      "title": {
+        "en": "Other files, with and without a hash",
+        "hg": "Doosri files, hash ke saath aur bina hash ke"
+      },
+      "files": {
+        "public/style.77c0ae.css": "body { margin: 1rem; }\n",
+        "public/notice.txt": "Bus 14 runs till 23:30 in Ganesh week.\n",
+        "public/print.min.css": "nav { display: none; }\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/style.77c0ae.css"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "public"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "max-age=31536000"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "immutable"
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "lacks": "no-"
+        },
+        {
+          "do": "request",
+          "path": "/notice.txt"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-cache",
+          "say": {
+            "en": "`/notice.txt` has no hash in its name. Its contents can change under the same name, so phones must ask first.",
+            "hg": "`/notice.txt` ke naam me hash nahi hai. Contents isi naam ke neeche badal sakte hain, isliye phone ko pehle poochhna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/print.min.css"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-cache"
+        }
+      ]
+    },
+    {
+      "id": "nothing-there",
+      "hidden": true,
+      "title": {
+        "en": "Every 404 is kept by nobody",
+        "hg": "Har 404 ko koi nahi rakhta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/passes/NG-9999"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not found"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-store",
+          "say": {
+            "en": "The 404 for an unknown pass may be kept. A pass bought a moment later would still look missing.",
+            "hg": "Unknown pass ka 404 rakha ja sakta hai. Ek pal baad kharida pass bhi gayab dikhega."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/buses/77/place"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-store"
+        },
+        {
+          "do": "request",
+          "path": "/app.000000.js"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "is": "no-store"
+        },
+        {
+          "do": "request",
+          "path": "/passes/NG-3377"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "cache-control",
+          "has": "private"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "What is the difference between `no-cache` and `no-store`?",
+    "back": "`no-cache`: a copy may be kept, but the server is asked before each use. `no-store`: no copy is kept at all."
+  },
+  "related": [
+    "web-route-map-asked-again",
+    "web-next-buses-rush-hour"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fare chart aur mera balance",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Table ka har rule ek hi header me jaata hai: `Cache-Control`. Routes ek jaise hain, sirf uski value badalti hai.",
+        "Files ke liye `express.static` ek function leta hai jo har file bhejne se pehle chalta hai. Use response aur file ka path milta hai.",
+        "Sirf file ka naam dekho: dot, 0 se 9 aur a se f me se chhah characters, phir dot. Errors ke liye har 404 ek hi function se bhejo, aur header tabhi chuno jab pata ho ki cheez hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "`no-cache` aur `no-store` me kya farak hai?",
+        "back": "`no-cache`: copy rakh sakte ho, par har use se pehle server se poochhna hai. `no-store`: copy rakhni hi nahi hai."
+      }
+    }
+  }
+}

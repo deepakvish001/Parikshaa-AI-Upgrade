@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-old-bus-app-addresses",
+  "version": 1,
+  "title": "Old addresses of the city bus app",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "rest-api"
+    ],
+    "patterns": [
+      "moved-address",
+      "removed-route"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, addresses, files, checks and editorial; the meaning of 308, 410 and 404 comes from the HTTP standard.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Versions and change",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Each of the three rows is one small rule. Think about which of them has to come last in the file.",
+    "A rule for everything under a path, with any method, does not need a route for each address. Express has one call for that.",
+    "Do not build the new address from its parts. Inside a function mounted on the old path, the request still holds the rest of the address as raw text, query included."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes.js",
+        "content": {
+          "$file": "start/routes.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "server.js",
+      "content": {
+        "$file": "reference/server.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "moved-with-301",
+      "why": "Answers 301, after which a client may turn the POST of a complaint into a GET.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/moved-with-301/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "query-left-behind",
+      "why": "Builds Location from req.path, which has no query.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/query-left-behind/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "decoded-number",
+      "why": "Builds Location from req.params, which Express has decoded, so C%2F12 becomes C/12, another address.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/decoded-number/server.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gone-for-get-only",
+      "why": "Uses app.get for the service that has ended, so other methods and the addresses under it get 404.",
+      "files": [
+        {
+          "path": "server.js",
+          "content": {
+            "$file": "wrong/gone-for-get-only/server.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "old-route-address",
+      "hidden": false,
+      "title": {
+        "en": "An old address sends the phone on",
+        "hg": "Purana address phone ko aage bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/bus/12A"
+        },
+        {
+          "expect": "status",
+          "is": 308
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/routes/12A"
+        },
+        {
+          "do": "request",
+          "path": "/routes/12A"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": "12A",
+            "from": "Central Bus Stand",
+            "to": "Pathardi Phata"
+          }
+        }
+      ]
+    },
+    {
+      "id": "complaint-goes-on",
+      "hidden": false,
+      "title": {
+        "en": "A complaint sent to the old address arrives",
+        "hg": "Purane address par bheji shikayat pahunchti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bus/12A/complaints?lang=mr",
+          "json": {
+            "text": "The 8:10 bus did not stop"
+          },
+          "save": {
+            "where": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 308
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/routes/12A/complaints?lang=mr"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "{{where}}",
+          "json": {
+            "text": "The 8:10 bus did not stop"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "route": "12A",
+            "text": "The 8:10 bus did not stop"
+          }
+        }
+      ]
+    },
+    {
+      "id": "service-ended",
+      "hidden": false,
+      "title": {
+        "en": "Lost parcels has ended",
+        "hg": "Lost parcels band ho chuka hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/lost-parcels"
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Lost parcels has ended",
+            "ask": "Counter 4, Central Bus Stand"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-was",
+      "hidden": false,
+      "title": {
+        "en": "An address that never was",
+        "hg": "Address jo kabhi tha hi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/metro"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such address"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/routes/99"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such route"
+          }
+        }
+      ]
+    },
+    {
+      "id": "letters-stay",
+      "hidden": true,
+      "title": {
+        "en": "Spaces and other letters stay as they were sent",
+        "hg": "Space aur doosre letters waise hi rehte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/bus/Ring%20Road?stop=Dwarka%20Circle&stop=CBS"
+        },
+        {
+          "expect": "status",
+          "is": 308
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/routes/Ring%20Road?stop=Dwarka%20Circle&stop=CBS"
+        },
+        {
+          "do": "request",
+          "path": "/bus/C%2F12",
+          "save": {
+            "where": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 308
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/routes/C%2F12"
+        },
+        {
+          "do": "request",
+          "path": "{{where}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.to",
+          "is": "Panchavati"
+        }
+      ]
+    },
+    {
+      "id": "ended-for-all-methods",
+      "hidden": true,
+      "title": {
+        "en": "Lost parcels has ended for every method and every address under it",
+        "hg": "Lost parcels har method aur uske neeche ke har address ke liye band hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lost-parcels",
+          "json": {
+            "what": "Tiffin box"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Lost parcels has ended",
+            "ask": "Counter 4, Central Bus Stand"
+          }
+        },
+        {
+          "do": "request",
+          "method": "DELETE",
+          "path": "/lost-parcels/31"
+        },
+        {
+          "expect": "status",
+          "is": 410
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Lost parcels has ended",
+            "ask": "Counter 4, Central Bus Stand"
+          }
+        }
+      ]
+    },
+    {
+      "id": "only-near-the-old-name",
+      "hidden": true,
+      "title": {
+        "en": "An address that only looks like an old one",
+        "hg": "Address jo sirf purane jaisa dikhta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/bus-stops/12A"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "absent": true
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such address"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/lost-parcels-form",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such address"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bus/99"
+        },
+        {
+          "expect": "status",
+          "is": 308
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/routes/99"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "An API address has moved for good, and clients also POST to it. Which status, and why not 301?",
+    "back": "308 with the new address in Location. After 301 a client may turn the POST into a GET; after 308 method and body must stay. For something taken away on purpose: 410."
+  },
+  "related": [
+    "web-pass-api-two-shapes",
+    "web-fare-gets-new-name",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "City bus app ke purane address",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teeno rows ek-ek chhota niyam hain. Socho ki file me kaun sa sabse aakhir me aana chahiye.",
+        "Ek path ke neeche ke sab address aur sab methods ke liye alag-alag route nahi chahiye. Express me iske liye ek hi call hai.",
+        "Naye address ko tukdon se mat jodo. Purane path par lage function ke andar request ke paas address ka baaki hissa kachche text me hota hai, query ke saath."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "API ka address hamesha ke liye badal gaya, aur clients us par POST bhi karte hain. Kaun sa status, aur 301 kyun nahi?",
+        "back": "308, aur naya address Location me. 301 ke baad client POST ko GET bana sakta hai; 308 ke baad method aur body wahi rehne chahiye. Jo jaan-boojh kar hataya gaya uske liye: 410."
+      }
+    }
+  }
+}

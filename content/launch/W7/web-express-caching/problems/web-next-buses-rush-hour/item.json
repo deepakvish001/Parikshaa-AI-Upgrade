@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-buses-rush-hour",
+  "version": 1,
+  "title": "One answer for the whole bus stop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "express",
+      "caching"
+    ],
+    "patterns": [
+      "cache-with-an-age",
+      "single-flight"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, depot, files, checks and editorial; the common ideas of a cache with an age and of one call shared by all who wait are used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Caching headers",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The first person finds nothing kept. What could they leave behind at once, long before the depot has answered, so that the second person need not ask?",
+    "Keep the promise of the call, not only its result. Write down when the answer came, and take a call that failed out again.",
+    "Think of an answer that arrives after `forgetBus` has cleaned up. If the late answer itself writes into the cache, it brings the old times back. Let it fill only its own entry, which is no longer in the cache."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {},
+    "allow_new": false,
+    "files": [
+      {
+        "path": "board.js",
+        "content": {
+          "$file": "start/board.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "depot.js",
+        "content": {
+          "$file": "start/depot.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "clock.js",
+        "content": {
+          "$file": "start/clock.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "board.js",
+      "content": {
+        "$file": "reference/board.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "everybody-asks",
+      "why": "Keeps answers, but not the call on its way: all who come while the cache is empty go to the depot.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/everybody-asks/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-answer-comes-back",
+      "why": "Stores the answer when it arrives, so one that was on its way during a delay is kept for 20 seconds.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/old-answer-comes-back/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure-is-kept",
+      "why": "Keeps the promise also when it was rejected, so one failure is answered for 20 seconds.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/failure-is-kept/board.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-stops-forgotten",
+      "why": "Throws away every stop's answer at each delay, so the depot is asked again for stops that the bus never sees.",
+      "files": [
+        {
+          "path": "board.js",
+          "content": {
+            "$file": "wrong/all-stops-forgotten/board.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "twenty-seconds",
+      "hidden": false,
+      "title": {
+        "en": "19 seconds: the same answer. 20: a new call",
+        "hg": "19 seconds: wahi jawab. 20: nayi call"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/guindy/next"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "45B",
+              "minutes": 4
+            },
+            {
+              "bus": "5E",
+              "minutes": 9
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 19
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stops/guindy/next"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "45B",
+              "minutes": 4
+            },
+            {
+              "bus": "5E",
+              "minutes": 9
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/depot"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "is": 1,
+          "say": {
+            "en": "After 19 seconds the depot was asked again for the same stop.",
+            "hg": "19 seconds baad usi stop ke liye depot se dobara poochha gaya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 1
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stops/guindy/next"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "45B",
+              "minutes": 4
+            },
+            {
+              "bus": "5E",
+              "minutes": 9
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/depot"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "is": 2,
+          "say": {
+            "en": "20 seconds after the answer came, the depot should have been asked a second time, and only then.",
+            "hg": "Jawab aane ke 20 seconds baad depot se doosri baar poochhna tha, aur tabhi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "many-at-once",
+      "hidden": false,
+      "title": {
+        "en": "Eight people at the same moment, one call",
+        "hg": "Ek hi pal me aath log, ek call"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/stops/guindy/next"
+            },
+            {
+              "path": "/stops/guindy/next"
+            },
+            {
+              "path": "/stops/guindy/next"
+            },
+            {
+              "path": "/stops/guindy/next"
+            },
+            {
+              "path": "/stops/guindy/next"
+            },
+            {
+              "path": "/stops/guindy/next"
+            },
+            {
+              "path": "/stops/guindy/next"
+            },
+            {
+              "path": "/stops/guindy/next"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "45B",
+              "minutes": 4
+            },
+            {
+              "bus": "5E",
+              "minutes": 9
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/depot"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "is": 1,
+          "say": {
+            "en": "Eight people asked for one stop at the same moment, and the depot got more than one call.",
+            "hg": "Aath logon ne ek hi pal me ek stop ke baare me poochha, aur depot ko ek se zyada calls gayi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-delay-is-seen",
+      "hidden": false,
+      "title": {
+        "en": "After a delay every stop of the bus shows it",
+        "hg": "Deri ke baad bus ke har stop par wo dikhti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/guindy/next"
+        },
+        {
+          "do": "request",
+          "path": "/stops/adyar/next"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "21G",
+              "minutes": 6
+            },
+            {
+              "bus": "5E",
+              "minutes": 9
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/buses/5E/delay",
+          "json": {
+            "minutes": 12
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/stops/guindy/next"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "45B",
+              "minutes": 4
+            },
+            {
+              "bus": "5E",
+              "minutes": 21
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/stops/adyar/next"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "21G",
+              "minutes": 6
+            },
+            {
+              "bus": "5E",
+              "minutes": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a-closed-depot",
+      "hidden": false,
+      "title": {
+        "en": "A failure: 502 for all who waited, and not kept",
+        "hg": "Failure: intezaar wale sabko 502, aur wo rakha nahi jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/depot",
+          "json": {
+            "open": false
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "path": "/stops/saidapet/next"
+            },
+            {
+              "path": "/stops/saidapet/next"
+            },
+            {
+              "path": "/stops/saidapet/next"
+            },
+            {
+              "path": "/stops/saidapet/next"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 502
+        },
+        {
+          "do": "request",
+          "method": "PUT",
+          "path": "/depot",
+          "json": {
+            "open": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stops/saidapet/next"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "The depot is open again, but the failure was kept.",
+            "hg": "Depot phir khul gaya hai, par failure rakha hua hai."
+          }
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "45B",
+              "minutes": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "on-its-way",
+      "hidden": true,
+      "title": {
+        "en": "A delay while the depot is at work",
+        "hg": "Depot kaam kar raha hai aur tabhi deri"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/delay-on-the-way",
+          "json": {
+            "stop": "guindy",
+            "bus": "45B",
+            "minutes": 7
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.rightAfter",
+          "is": [
+            {
+              "bus": "5E",
+              "minutes": 9
+            },
+            {
+              "bus": "45B",
+              "minutes": 11
+            }
+          ],
+          "say": {
+            "en": "Someone asked right after the delay and got the answer that had been on its way since before it.",
+            "hg": "Kisi ne deri ke turant baad poochha, aur use wo jawab mila jo deri se pehle ka raaste me tha."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.later",
+          "is": [
+            {
+              "bus": "5E",
+              "minutes": 9
+            },
+            {
+              "bus": "45B",
+              "minutes": 11
+            }
+          ],
+          "say": {
+            "en": "The answer from before the delay arrived late and was kept. People see it for 20 seconds.",
+            "hg": "Deri se pehle ka jawab der se pahuncha aur rakh liya gaya. Log use 20 seconds tak dekhte hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "others-stay",
+      "hidden": true,
+      "title": {
+        "en": "Stops that the bus does not pass stay kept",
+        "hg": "Jahan se bus nahi jaati un stops ke jawab rakhe rehte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/stops/mylapore/next"
+        },
+        {
+          "do": "request",
+          "path": "/stops/saidapet/next"
+        },
+        {
+          "do": "request",
+          "path": "/stops/adyar/next"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 12
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/buses/45B/delay",
+          "json": {
+            "minutes": 5
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stops/saidapet/next"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "45B",
+              "minutes": 9
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/stops/mylapore/next"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "bus": "21G",
+              "minutes": 6
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/stops/adyar/next"
+        },
+        {
+          "do": "request",
+          "path": "/depot"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "is": 4,
+          "say": {
+            "en": "Bus 45B passes only saidapet among these stops. Only that one should have been asked again.",
+            "hg": "In stops me se bus 45B sirf saidapet se jaati hai. Dobara sirf uske liye poochhna tha."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/clock",
+          "json": {
+            "seconds": 8
+          }
+        },
+        {
+          "do": "request",
+          "path": "/stops/mylapore/next"
+        },
+        {
+          "do": "request",
+          "path": "/stops/saidapet/next"
+        },
+        {
+          "do": "request",
+          "path": "/depot"
+        },
+        {
+          "expect": "json",
+          "at": "$.calls",
+          "is": 5
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-route-map-asked-again",
+    "web-two-clerks-one-route"
+  ],
+  "revision_card": {
+    "front": "Many ask at once, and a change can come while the answer is on its way. What does the cache hold?",
+    "back": "The promise, put in before any `await`. A failure is taken out, a change deletes the entry, and a late answer never writes itself back."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Poore bus stop ke liye ek hi jawab",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pehle insaan ko kuch rakha hua nahi milta. Wo turant, depot ke jawab se bahut pehle, kya chhod sakta hai taaki doosre ko poochhna na pade?",
+        "Sirf result nahi, call ka promise rakho. Likh lo ki jawab kab aaya, aur jo call fail hui use wapas hata do.",
+        "Us jawab ke baare me socho jo `forgetBus` ki safaai ke baad pahunchta hai. Agar der se aaya jawab khud cache me likhe, to purane times laut aate hain. Wo sirf apni entry bhare, jo ab cache me hai hi nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Bahut log ek saath poochhte hain, aur jawab raaste me ho tabhi badlaav aa sakta hai. Cache me kya rakhoge?",
+        "back": "Promise, kisi bhi `await` se pehle rakha hua. Failure hata do, badlaav entry ko hataata hai, aur der se aaya jawab khud ko wapas nahi likhta."
+      }
+    }
+  }
+}

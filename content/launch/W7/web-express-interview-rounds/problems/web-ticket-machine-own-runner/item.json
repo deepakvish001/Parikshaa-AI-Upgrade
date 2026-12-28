@@ -1,0 +1,738 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-ticket-machine-own-runner",
+  "version": 1,
+  "title": "A ticket machine without packages",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "node-http",
+      "express"
+    ],
+    "patterns": [
+      "middleware",
+      "error-handling"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, rules, files, checks and editorial; the common idea of middleware with next(), as Express has it, is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w7",
+      "module": "Interview rounds",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Keep everything that is added in one list, in its order. For one request you then need two more things: where you are in the list, and whether you carry an error.",
+    "Let one function run the list from a given place: find the next step that fits, call it, and give it a new `next` made for this step alone. What should that `next` remember?",
+    "Each `next` remembers its place, the whole address from before the cut, and whether it has been used. Await each function inside a try, and send what you catch the same way as `next(error)`. At the end of the list call the `next` the runner was given, and answer yourself only if there is none."
+  ],
+  "revision_card": {
+    "front": "In a middleware runner, why does each function get a `next` of its own?",
+    "back": "So that it knows its place in the list and can work only once. With one shared counter a second call moves the whole request on again."
+  },
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "runner.js",
+        "content": {
+          "$file": "start/runner.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "runner.js",
+      "content": {
+        "$file": "reference/runner.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "next-runs-on",
+      "why": "All functions share one counter, so a second `next` starts the function after the next one in place of throwing.",
+      "files": [
+        {
+          "path": "runner.js",
+          "content": {
+            "$file": "wrong/next-runs-on/runner.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-promise",
+      "why": "Has try and catch but no await, so a rejected promise is caught by nobody and stops the server.",
+      "files": [
+        {
+          "path": "runner.js",
+          "content": {
+            "$file": "wrong/lost-promise/runner.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "path-stays-cut",
+      "why": "Cuts `req.url` for the inner runner and never puts it back, so the functions after it see only the rest.",
+      "files": [
+        {
+          "path": "runner.js",
+          "content": {
+            "$file": "wrong/path-stays-cut/runner.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "starts-with",
+      "why": "Compares with `startsWith(path)` alone, so `/passes` goes to the functions for `/pass`.",
+      "files": [
+        {
+          "path": "runner.js",
+          "content": {
+            "$file": "wrong/starts-with/runner.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "machine-sells",
+      "hidden": false,
+      "title": {
+        "en": "The machine shows fares and sells a ticket",
+        "hg": "Machine kiraya dikhati hai aur ticket bechti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/fares"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "x-machine",
+          "is": "Vyttila-3"
+        },
+        {
+          "expect": "json",
+          "at": "$.Aluva",
+          "is": 40
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets",
+          "json": {
+            "to": "Aluva"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "no": 1,
+            "to": "Aluva",
+            "rupees": 40
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets",
+          "json": {
+            "to": "Goa"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "No such stop"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "no": 1,
+              "to": "Aluva",
+              "rupees": 40
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody-answers",
+      "hidden": false,
+      "title": {
+        "en": "404 when nobody answers, and `?` does not count",
+        "hg": "Koi jawab na de to 404, aur `?` nahi gina jaata"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/fares",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not found"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/9"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not found"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "x-machine",
+          "is": "Vyttila-3"
+        },
+        {
+          "do": "request",
+          "path": "/fares?lang=en"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.Fort",
+          "is": 25
+        }
+      ]
+    },
+    {
+      "id": "no-paper",
+      "hidden": false,
+      "title": {
+        "en": "Errors reach the function for errors, or become 500",
+        "hg": "Error uske function tak jaata hai, warna 500"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets",
+          "json": {
+            "to": "Kaloor"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets",
+          "json": {
+            "to": "Fort"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/tickets",
+          "json": {
+            "to": "Aluva"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 503
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Put in a new paper roll"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tickets/lamp"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "Lamp"
+        },
+        {
+          "do": "request",
+          "path": "/tickets"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "cut-and-whole",
+      "hidden": true,
+      "title": {
+        "en": "The path is cut inside and whole again after",
+        "hg": "Path andar kata hua, baad me phir poora"
+      },
+      "files": {
+        "server.js": "import http from \"node:http\";\nimport { createRunner } from \"./runner.js\";\n\nconst send = (res, status, data) => {\n  res.writeHead(status, { \"content-type\": \"application/json\" });\n  res.end(JSON.stringify(data));\n};\n\nconst app = createRunner();\nconst passes = createRunner();\nconst day = createRunner();\nconst note = (req, res, next) => {\n  req.notes.push(req.url);\n  next();\n};\n\napp.use((req, res, next) => {\n  req.notes = [];\n  next();\n});\nday.use(note);\nday.post(\"/7\", (req, res) => send(res, 200, { notes: req.notes, url: req.url }));\npasses.use(\"/day\", day);\npasses.use(note);\napp.use(\"/pass\", note, note);\napp.use(\"/pass\", passes);\napp.use((req, res) => send(res, 200, { notes: req.notes, url: req.url }));\n\nhttp.createServer(app).listen(process.env.PORT);\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/passes?x=1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "notes": [],
+            "url": "/passes?x=1"
+          },
+          "say": {
+            "en": "`use(\"/pass\", ...)` ran for `/passes`.",
+            "hg": "`use(\"/pass\", ...)` `/passes` par bhi chal gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pass?day=2"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "notes": [
+              "/?day=2",
+              "/?day=2",
+              "/?day=2"
+            ],
+            "url": "/pass?day=2"
+          },
+          "say": {
+            "en": "`req.url` is not right somewhere: cut under `use(path, ...)`, whole for the functions after it.",
+            "hg": "`req.url` kahin sahi nahi hai: `use(path, ...)` ke andar kata hua, uske baad wale functions ke liye poora."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/pass/day/7?a=1",
+          "json": {}
+        },
+        {
+          "expect": "json",
+          "is": {
+            "notes": [
+              "/day/7?a=1",
+              "/day/7?a=1",
+              "/7?a=1"
+            ],
+            "url": "/7?a=1"
+          },
+          "say": {
+            "en": "`req.url` is not right somewhere: cut under `use(path, ...)`, whole for the functions after it.",
+            "hg": "`req.url` kahin sahi nahi hai: `use(path, ...)` ke andar kata hua, uske baad wale functions ke liye poora."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/pass/day/7?a=1"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "notes": [
+              "/day/7?a=1",
+              "/day/7?a=1",
+              "/7?a=1",
+              "/day/7?a=1"
+            ],
+            "url": "/pass/day/7?a=1"
+          },
+          "say": {
+            "en": "`req.url` is not right somewhere: cut under `use(path, ...)`, whole for the functions after it.",
+            "hg": "`req.url` kahin sahi nahi hai: `use(path, ...)` ke andar kata hua, uske baad wale functions ke liye poora."
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-twice",
+      "hidden": true,
+      "title": {
+        "en": "A second `next` throws and runs nothing",
+        "hg": "Doosra `next` throw karta hai, kuch nahi chalata"
+      },
+      "files": {
+        "server.js": "import http from \"node:http\";\nimport { setTimeout as pause } from \"node:timers/promises\";\nimport { createRunner } from \"./runner.js\";\n\nconst send = (res, status, data) => {\n  res.writeHead(status, { \"content-type\": \"application/json\" });\n  res.end(JSON.stringify(data));\n};\n\nconst app = createRunner();\nconst tally = { stamps: 0, printed: 0, refused: 0 };\nconst twice = (second) => (req, res, next) => {\n  next();\n  try {\n    next(second);\n  } catch (error) {\n    if (error instanceof Error) tally.refused += 1;\n  }\n};\nconst stamp = async (req, res, next) => {\n  tally.stamps += 1;\n  await pause(20);\n  next();\n};\nconst print = (req, res) => {\n  tally.printed += 1;\n  send(res, 200, { printed: true });\n};\n\napp.get(\"/coupon\", twice(), stamp, print);\napp.get(\"/refund\", twice(new Error(\"Refund\")), stamp, print);\napp.get(\"/tally\", (req, res) => send(res, 200, tally));\n\nhttp.createServer(app).listen(process.env.PORT);\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/coupon"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/coupon"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "printed": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tally"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stamps": 2,
+            "printed": 2,
+            "refused": 2
+          },
+          "say": {
+            "en": "In 2 requests a function called `next` twice. Each time the second call must throw an `Error`, and the functions after it must run once.",
+            "hg": "2 requests me ek function ne `next` do baar call kiya. Har baar doosra call `Error` throw kare, aur baad ke functions ek hi baar chalein."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/refund"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "printed": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/tally"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "stamps": 3,
+            "printed": 3,
+            "refused": 3
+          },
+          "say": {
+            "en": "The second call was `next(error)`. It too must throw an `Error` and run nothing.",
+            "hg": "Doosra call `next(error)` tha. Wo bhi `Error` throw kare aur kuch na chalaye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-the-answer",
+      "hidden": true,
+      "title": {
+        "en": "After the answer nothing runs and nothing stops",
+        "hg": "Jawab ke baad kuch nahi chalta, server bhi nahi rukta"
+      },
+      "files": {
+        "server.js": "import http from \"node:http\";\nimport { setTimeout as pause } from \"node:timers/promises\";\nimport { createRunner } from \"./runner.js\";\n\nconst send = (res, status, data) => {\n  res.writeHead(status, { \"content-type\": \"application/json\" });\n  res.end(JSON.stringify(data));\n};\n\nconst app = createRunner();\nlet after = 0;\n\napp.get(\"/late\", async (req, res, next) => {\n  next();\n  await pause(20);\n  throw new Error(\"The printer is slow\");\n}, (req, res) => send(res, 200, { ok: \"late\" }));\napp.get(\"/thanks\", (req, res, next) => {\n  send(res, 200, { ok: \"thanks\" });\n  next();\n});\napp.get(\"/sorry\", (req, res, next) => {\n  send(res, 200, { ok: \"sorry\" });\n  next(new Error(\"Too late\"));\n});\napp.get(\"/broken\", async (req, res) => {\n  send(res, 200, { ok: \"broken\" });\n  await pause(20);\n  throw new Error(\"The lamp went out\");\n});\napp.get(\"/after\", async (req, res) => {\n  await pause(60);\n  send(res, 200, { after });\n});\napp.use(() => {\n  after += 1;\n});\napp.use((error, req, res, next) => {\n  after += 1;\n  next(error);\n});\n\nhttp.createServer(app).listen(process.env.PORT);\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/thanks"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ok": "thanks"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/sorry"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ok": "sorry"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/broken"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ok": "broken"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/late"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "ok": "late"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/after"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "after": 0
+          },
+          "say": {
+            "en": "A function ran though the answer had ended.",
+            "hg": "Jawab poora ho chuka tha, phir bhi ek function chala."
+          }
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    },
+    {
+      "id": "the-way-of-an-error",
+      "hidden": true,
+      "title": {
+        "en": "An error finds its way, also out of an inner runner",
+        "hg": "Error apna raasta paata hai, andar wale runner se bhi"
+      },
+      "files": {
+        "server.js": "import http from \"node:http\";\nimport { setTimeout as pause } from \"node:timers/promises\";\nimport { createRunner } from \"./runner.js\";\n\nconst send = (res, status, data) => {\n  res.writeHead(status, { \"content-type\": \"application/json\" });\n  res.end(JSON.stringify(data));\n};\n\nconst app = createRunner();\nconst inner = createRunner();\nconst note = (word) => (req, res, next) => {\n  req.trail.push(word);\n  next();\n};\nconst noteError = (word) => (error, req, res, next) => {\n  req.trail.push(`${word} ${error.message} ${req.url}`);\n  next(error);\n};\n\napp.use((req, res, next) => {\n  req.trail = [];\n  next();\n});\napp.use(noteError(\"too early\"));\napp.get(\"/given\", (req, res, next) => next(new Error(\"mild\")), note(\"wrong\"));\napp.get(\"/thrown\", () => {\n  throw new Error(\"mild\");\n});\ninner.use(note(\"inner\"));\ninner.post(\"/rejected\", async () => {\n  await pause(5);\n  throw new Error(\"mild\");\n}, note(\"wrong\"));\ninner.get(\"/hard\", async () => {\n  throw new Error(\"Coin box code 5120\");\n});\ninner.use(noteError(\"inner\"));\napp.use(\"/box\", inner);\napp.use(note(\"normal\"));\napp.use(\"/box\", noteError(\"box\"));\napp.use(noteError(\"outer\"));\napp.use((error, req, res, next) => {\n  if (error.message === \"mild\") next();\n  else next(error);\n});\napp.use((req, res, next) => {\n  if (req.url === \"/box/nothing\") next();\n  else send(res, 200, req.trail);\n});\n\nhttp.createServer(app).listen(process.env.PORT);\n"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/quiet"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "normal"
+          ],
+          "say": {
+            "en": "Not the right functions ran, or not in the right order. With an error only those with four parameters run, without one only the others.",
+            "hg": "Sahi functions nahi chale, ya sahi order me nahi. Error ho to sirf char parameters wale chalte hain, na ho to sirf baaki."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/given"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "outer mild /given"
+          ],
+          "say": {
+            "en": "Not the right functions ran, or not in the right order. With an error only those with four parameters run, without one only the others.",
+            "hg": "Sahi functions nahi chale, ya sahi order me nahi. Error ho to sirf char parameters wale chalte hain, na ho to sirf baaki."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/thrown"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "outer mild /thrown"
+          ],
+          "say": {
+            "en": "Not the right functions ran, or not in the right order. With an error only those with four parameters run, without one only the others.",
+            "hg": "Sahi functions nahi chale, ya sahi order me nahi. Error ho to sirf char parameters wale chalte hain, na ho to sirf baaki."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/box/rejected",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            "inner",
+            "inner mild /rejected",
+            "box mild /rejected",
+            "outer mild /box/rejected"
+          ],
+          "say": {
+            "en": "Not the right functions ran, or not in the right order. With an error only those with four parameters run, without one only the others.",
+            "hg": "Sahi functions nahi chale, ya sahi order me nahi. Error ho to sirf char parameters wale chalte hain, na ho to sirf baaki."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/box/nothing"
+        },
+        {
+          "expect": "status",
+          "is": 404
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Not found"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/box/hard"
+        },
+        {
+          "expect": "status",
+          "is": 500
+        },
+        {
+          "expect": "json",
+          "is": {
+            "error": "Something went wrong"
+          }
+        },
+        {
+          "expect": "body",
+          "lacks": "5120"
+        },
+        {
+          "expect": "running"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-depot-api-monday-complaints",
+    "web-last-seat-night-bus",
+    "web-lost-and-found-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina package wali ticket machine",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jo bhi joda jaaye, sab ek hi list me rakho, apne order me. Ek request ke liye phir do cheezein aur chahiye: list me aap kahan ho, aur kya saath me koi error hai.",
+        "Ek function banao jo list ko di gayi jagah se chalaye: agla fit hone wala step dhoondho, use call karo, aur use ek naya `next` do jo sirf usi step ke liye bana hai. Us `next` ko kya yaad rakhna chahiye?",
+        "Har `next` apni jagah, kaatne se pehle ka poora address, aur ye yaad rakhta hai ki wo use ho chuka hai ya nahi. Har function ko try ke andar await karo, aur jo pakda jaaye use `next(error)` ki tarah hi aage bhejo. List ke ant me wahi `next` call karo jo runner ko mila tha, aur khud jawab tabhi do jab wo na mila ho."
+      ],
+      "revision_card": {
+        "front": "Middleware runner me har function ko apna `next` kyun milta hai?",
+        "back": "Taaki wo list me apni jagah jaane aur ek hi baar kaam kare. Ek saajha counter ho to doosra call poori request ko phir aage badha deta hai."
+      },
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
