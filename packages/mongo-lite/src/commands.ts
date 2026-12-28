@@ -1,6 +1,6 @@
 import { type Collated, readCollation } from "./collation.js";
 import { MongoError, notHere } from "./errors.js";
-import { bind, compile, type Env, type Scope } from "./expr.js";
+import { bind, compile, type Env, type Scope, userName } from "./expr.js";
 import { type Match, parse, type Seen } from "./match.js";
 import { parseProjection } from "./project.js";
 import { type Context, matchOptions, pipeline, readSort, sortDocs, type Stage } from "./stages.js";
@@ -81,8 +81,8 @@ export class Engine {
       body = failure(e);
     }
     const at = new Timestamp({ t: Math.floor(Date.now() / 1000), i: (++this.tick % 1e6) + 1 });
-    body["operationTime"] = at;
     body["$clusterTime"] = { clusterTime: at, signature: { hash: new Uint8Array(20), keyId: 0 } };
+    body["operationTime"] = at;
     return body;
   }
 
@@ -97,17 +97,25 @@ export class Engine {
   private name(c: Call): string {
     const [key, v] = Object.entries(c.cmd).find(([k]) => k !== "$db")!;
     if (typeof v !== "string") throw bad(2, `collection name has invalid type ${typeName(v)}`);
-    if (v === "" || v.startsWith("$") || v.includes("\0")) throw bad(73, `Invalid namespace specified '${c.db}.${v}'`);
+    if (v === "") throw bad(73, `Invalid namespace specified: ${c.db}`);
+    if (v.startsWith("$") || v.includes("\0")) throw bad(73, `Invalid collection name specified '${c.db}.${v}'`);
     void key;
     return v;
   }
 
   private context(c: Call, collation: Val, lets: Val): Context {
     const collated = readCollation(collation);
-    let scope: Scope = { names: new Set(), collated, now: this.now() };
+    let scope: Scope = { names: new Set(), collated, now: this.now(), failures: [] };
     let vars: Env["vars"];
     if (lets !== undefined) {
-      if (!isDoc(lets)) throw bad(14, `BSON field 'let' is the wrong type '${typeName(lets)}', expected type 'object'`);
+      if (!isDoc(lets)) throw bad(14, `BSON field '${Object.keys(c.cmd).find((k) => k !== "$db")}.let' is the wrong type '${typeName(lets)}', expected type 'object'`);
+      for (const k of Object.keys(lets)) {
+        try {
+          userName(k);
+        } catch (e) {
+          throw bad(9, `Invalid 'let' parameter :: caused by :: ${(e as Error).message}`);
+        }
+      }
       for (const k of Object.keys(lets)) vars = bind({ root: {}, vars }, k, compile(lets[k], scope)({ root: {}, vars: undefined })).vars;
       scope = { ...scope, names: new Set(Object.keys(lets)) };
     }
@@ -119,6 +127,12 @@ export class Engine {
       read: (name) => [...(this.collection(c, name)?.docs.values() ?? [])],
       write: (stage, spec, docs, ctx) => this.writeOut(c, stage, spec, docs, ctx),
     };
+  }
+
+  /** Ends what is only read so far: an error in a part that no document changes is told before any is looked at. */
+  private settle(ctx: Context): void {
+    const e = ctx.scope.failures?.[0];
+    if (e) throw e;
   }
 
   private filter(q: Val, ctx: Context): Match {
@@ -180,11 +194,12 @@ export class Engine {
       });
       const name = this.name(c);
       const { filter, sort, projection, skip, limit, batchSize } = c.cmd;
-      for (const [k, v] of Object.entries({ filter, sort, projection })) {
+      if (filter !== undefined && !isDoc(filter)) throw bad(14, "Expected field filter to be of type object");
+      for (const [k, v] of Object.entries({ sort, projection })) {
         if (v !== undefined && !isDoc(v)) throw bad(14, `BSON field 'find.${k}' is the wrong type '${typeName(v)}', expected type 'object'`);
       }
       for (const [k, v] of Object.entries({ skip, limit, batchSize })) {
-        if (v !== undefined && Number(v) < 0) throw bad(51024, `BSON field '${k}' value must be >= 0, actual value '${v}'`);
+        if (v !== undefined && Number(v) < 0) throw bad(2, `BSON field '${k}' value must be >= 0, actual value '${v}'`);
       }
       const ctx = this.context(c, c.cmd["collation"], c.cmd["let"]);
       const coll = this.collection(c, name);
@@ -193,20 +208,24 @@ export class Engine {
       const project = projection && Object.keys(projection).length ? parseProjection(projection, options) : undefined;
       const m = this.filter(filter, ctx);
       this.checkHint(coll, c.cmd["hint"]);
-      let docs = this.find(coll, filter ?? {}, ctx);
-      if (by === "forward") void 0;
-      else if (by === "backward") docs.reverse();
-      else if (by) docs = sortDocs(docs, by, ctx.collated);
-      const from = Number(skip ?? 0);
-      const most = Number(limit ?? 0);
-      if (from || most) docs = docs.slice(from, most ? from + most : undefined);
-      if (project) {
-        docs = docs.map((d) => {
-          const seen: Seen = {};
-          m(d, seen);
-          return project(d, seen, { root: d, vars: ctx.vars });
-        });
-      }
+      this.settle(ctx);
+      let docs: Doc[] = [];
+      during(`Executor error during find command: ${c.db}.${name}`, () => {
+        docs = this.find(coll, filter ?? {}, ctx);
+        if (by === "forward") void 0;
+        else if (by === "backward") docs.reverse();
+        else if (by) docs = sortDocs(docs, by, ctx.collated);
+        const from = Number(skip ?? 0);
+        const most = Number(limit ?? 0);
+        if (from || most) docs = docs.slice(from, most ? from + most : undefined);
+        if (project) {
+          docs = docs.map((d) => {
+            const seen: Seen = {};
+            m(d, seen);
+            return project(d, seen, { root: d, vars: ctx.vars });
+          });
+        }
+      });
       return this.firstBatch(`${c.db}.${name}`, docs, batchSize === undefined ? 101 : Number(batchSize), c.cmd["singleBatch"] === true);
     },
 
@@ -260,11 +279,13 @@ export class Engine {
       const name = whole ? "$cmd.aggregate" : this.name(c);
       const first = isDoc(stages[0]) ? Object.keys(stages[0])[0] : undefined;
       if (whole && first !== "$documents") throw bad(73, `{aggregate: 1} is not valid for '${first ?? "an empty pipeline"}'; a collection is required.`);
+      if (!whole && first === "$documents") throw bad(73, "'$documents' can only be run with database or cluster-level aggregation {aggregate: 1}");
       const ctx = this.context(c, c.cmd["collation"], c.cmd["let"]);
       const run: Stage = pipeline(stages, ctx);
       const coll = whole ? undefined : this.collection(c, name);
       this.checkHint(coll, c.cmd["hint"]);
-      const docs = run([...(coll?.docs.values() ?? [])], ctx.vars);
+      this.settle(ctx);
+      const docs = during(`Executor error during aggregate command on namespace: ${c.db}.${name}`, () => run([...(coll?.docs.values() ?? [])], ctx.vars));
       const size = c.cmd["cursor"]["batchSize"];
       return this.firstBatch(`${c.db}.${name}`, docs, size === undefined ? 101 : Number(size));
     },
@@ -457,7 +478,7 @@ export class Engine {
 
   /** Runs each statement of a write; a failed one is told beside the others, and ends an ordered write. */
   private async statements(c: Call, all: Doc[], one: (d: Doc, out: Doc, i: number) => Promise<void>, start: Doc = {}): Promise<Doc> {
-    if (!all.length) throw bad(72, "Write batch sizes must be between 1 and 100000. Got 0 operations.");
+    if (!all.length) throw bad(16, "Write batch sizes must be between 1 and 100000. Got 0 operations.");
     const out: Doc = { n: 0, ...start };
     const errors: Doc[] = [];
     for (const [i, d] of all.entries()) {
@@ -486,7 +507,7 @@ export class Engine {
 
   private updater(u: Val, ctx: Context, spec: Doc): Update {
     if (Array.isArray(u)) {
-      if (spec["arrayFilters"] !== undefined) throw bad(9, "arrayFilters may not be specified for pipeline-syle updates");
+      if (spec["arrayFilters"] !== undefined) throw bad(9, "arrayFilters may not be specified for pipeline-style updates");
       const vars = own(spec, "c");
       let inner = ctx;
       let bound = ctx.vars;
@@ -529,43 +550,46 @@ export class Engine {
     const change = this.updater(spec["u"], ctx, spec);
     const m = this.filter(spec["q"], ctx);
     if (spec["sort"] !== undefined && spec["multi"]) throw bad(9, "Cannot specify sort with multi=true");
+    this.settle(ctx);
     let coll = this.collection(c, name);
     this.checkHint(coll, spec["hint"]);
     let found = this.find(coll, spec["q"], ctx);
     if (spec["sort"] !== undefined && Object.keys(spec["sort"]).length) found = sortDocs(found, readSort(spec["sort"]), ctx.collated);
     if (!spec["multi"]) found = found.slice(0, 1);
-    if (!found.length) {
-      if (!spec["upsert"]) return { matched: 0, modified: 0 };
-      const operators = Array.isArray(spec["u"]) || Object.keys(spec["u"])[0]?.startsWith("$") === true;
-      const start = operators ? fromFilter(spec["q"]) : idOnly(fromFilter(spec["q"]));
-      let made = finish(() => change(start, {}, true), start);
-      if (start["_id"] !== undefined && !same(own(made, "_id"), start["_id"])) throw immutable(start["_id"], made["_id"], operators);
-      made = withId(made);
-      coll = this.writable(c, name);
-      coll.admit(made, spec["bypass"]);
-      coll.insert(made);
-      return { matched: 0, modified: 0, upserted: made["_id"], after: made };
-    }
-    coll!.free(found);
-    let modified = 0;
-    let before: Doc | undefined;
-    let after: Doc | undefined;
-    for (const d of found) {
-      const seen: Seen = {};
-      m(d, seen);
-      let next = finish(() => change(d, seen, false), d);
-      if (!same(own(next, "_id"), d["_id"]) || typeName(own(next, "_id")) !== typeName(d["_id"])) {
-        throw immutable(d["_id"], own(next, "_id"), !Array.isArray(spec["u"]) && Object.keys(spec["u"])[0]?.startsWith("$") === true);
+    return during(`Plan executor error during ${c.cmd["update"] !== undefined && c.cmd["updates"] ? "update" : "findAndModify"}`, () => {
+      if (!found.length) {
+        if (!spec["upsert"]) return { matched: 0, modified: 0 };
+        const operators = Array.isArray(spec["u"]) || Object.keys(spec["u"])[0]?.startsWith("$") === true;
+        const start = operators ? fromFilter(spec["q"]) : idOnly(fromFilter(spec["q"]));
+        let made = finish(() => change(start, {}, true), start);
+        if (start["_id"] !== undefined && !same(own(made, "_id"), start["_id"])) throw immutable(start["_id"], made["_id"], operators);
+        made = withId(made);
+        coll = this.writable(c, name);
+        coll.admit(made, spec["bypass"]);
+        coll.insert(made);
+        return { matched: 0, modified: 0, upserted: made["_id"], after: made };
       }
-      next = withId(next);
-      before = d;
-      after = next;
-      if (unchanged(d, next)) continue;
-      coll!.admit(next, spec["bypass"], d);
-      coll!.replace(d, next);
-      modified++;
-    }
-    return { matched: found.length, modified, ...(before ? { before } : {}), ...(after ? { after } : {}) };
+      coll!.free(found);
+      let modified = 0;
+      let before: Doc | undefined;
+      let after: Doc | undefined;
+      for (const d of found) {
+        const seen: Seen = {};
+        m(d, seen);
+        let next = finish(() => change(d, seen, false), d);
+        if (!same(own(next, "_id"), d["_id"]) || typeName(own(next, "_id")) !== typeName(d["_id"])) {
+          throw immutable(d["_id"], own(next, "_id"), !Array.isArray(spec["u"]) && Object.keys(spec["u"])[0]?.startsWith("$") === true);
+        }
+        next = withId(next);
+        before = d;
+        after = next;
+        if (unchanged(d, next)) continue;
+        coll!.admit(next, spec["bypass"], d);
+        coll!.replace(d, next);
+        modified++;
+      }
+      return { matched: found.length, modified, ...(before ? { before } : {}), ...(after ? { after } : {}) };
+    });
   }
 
   private async findAndModify(c: Call): Promise<Doc> {
@@ -660,6 +684,16 @@ function failure(e: unknown): Doc {
   if (e instanceof Blocked) return { ok: 0, errmsg: "Write conflict", code: 112, codeName: "WriteConflict" };
   // A fault of this server, never dressed as an answer.
   return { ok: 0, errmsg: `Parikshaa's practice database failed on this: ${(e as Error).message}`, code: 1, codeName: "InternalError" };
+}
+
+/** An error met while documents are gone through says so, as the server's does. */
+function during<T>(where: string, f: () => T): T {
+  try {
+    return f();
+  } catch (e) {
+    if (!(e instanceof MongoError) || e.code === 238 || e.code === 112) throw e;
+    throw new MongoError(e.code, `${where} :: caused by :: ${e.message}`, e.extra);
+  }
 }
 
 const finish = <T>(f: () => T, doc: Doc): T => {

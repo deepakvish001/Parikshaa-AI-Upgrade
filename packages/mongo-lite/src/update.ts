@@ -1,5 +1,5 @@
 import { MongoError } from "./errors.js";
-import { type MatchOptions, type Seen, parse, walk } from "./match.js";
+import { isFieldOperator, type MatchOptions, type Seen, parse, walk } from "./match.js";
 import {
   type Doc, type Val, compare, compareNumbers, copy, Decimal128, isDecimal, isDoc, isLong, isNumber, keyOf, Long, own, put, same, show, Timestamp,
   typeName,
@@ -61,6 +61,7 @@ export function parseUpdate(spec: Doc, options: UpdateOptions = {}): Update {
         if (typeof to !== "string") throw bad(2, `The 'to' field for $rename must be a string: ${name}: ${show(to)}`);
         checkPath(to);
         if (name === to) throw bad(2, `The source and target field for $rename must differ: ${name}: ${show(to)}`);
+        if (to.startsWith(`${name}.`) || name.startsWith(`${to}.`)) throw bad(2, `The source and target field for $rename must not be on the same path: ${name}: ${show(to)}`);
         if (/(^|\.)\$/.test(name)) throw bad(2, `The source field for $rename may not be dynamic: ${name}`);
         if (/(^|\.)\$/.test(to)) throw bad(2, `The destination field for $rename may not be dynamic: ${to}`);
         claim(name);
@@ -86,7 +87,7 @@ function checkPath(name: string): void {
   if (name === "") throw bad(56, "An empty update path is not valid.");
   const parts = name.split(".");
   if (parts.includes("")) throw bad(56, `The update path '${name}' contains an empty field name, which is not allowed.`);
-  if (parts[0]!.startsWith("$") && /^\$(\[.*\])?$/.test(parts[0]!)) throw bad(2, `Cannot have ${parts[0]!.includes("[") ? "array filter identifier" : "positional (i.e. '$')"} element in the first position in path '${name}'`);
+  if (parts[0]!.startsWith("$") && /^\$(\[.*\])?$/.test(parts[0]!)) throw bad(2, `Cannot have ${parts[0]!.includes("[") ? "array filter identifier (i.e. '$[<id>]')" : "positional (i.e. '$')"} element in the first position in path '${name}'`);
   if (parts.filter((p) => p === "$").length > 1) throw bad(2, `Too many positional (i.e. '$') elements found in path '${name}'`);
 }
 
@@ -221,12 +222,14 @@ function fill(list: Val[], index: number, value: Val): void {
 function rename(doc: Doc, from: string, to: string): void {
   const src = from.split(".");
   let at: Val = doc;
-  for (const p of src.slice(0, -1)) {
-    if (Array.isArray(at)) throw bad(2, `The source field cannot be an array element, '${from}' in doc with ${idText(doc)} has an array field called '${p}'`);
+  for (const [k, p] of src.slice(0, -1).entries()) {
+    if (Array.isArray(at) && !INDEX.test(p)) throw notThrough(from, src, k - 1, at);
+    if (Array.isArray(at)) throw bad(2, `The source field cannot be an array element, '${from}' in doc with ${idText(doc)} has an array field called '${src[k - 1]}'`);
     at = isDoc(at) ? own(at, p) : undefined;
     if (at === undefined) return;
   }
   const leaf = src.at(-1)!;
+  if (Array.isArray(at) && !INDEX.test(leaf)) throw notThrough(from, src, src.length - 2, at);
   if (Array.isArray(at)) throw bad(2, `The source field cannot be an array element, '${from}' in doc with ${idText(doc)} has an array field called '${src.at(-2)}'`);
   const value = isDoc(at) ? own(at, leaf) : undefined;
   if (value === undefined) return;
@@ -244,6 +247,8 @@ function rename(doc: Doc, from: string, to: string): void {
   }
 }
 
+const notThrough = (from: string, path: string[], i: number, at: Val): MongoError =>
+  bad(28, `cannot use the part (${path[i]} of ${from}) to traverse the element ({${path[i]}: ${show(at)}})`);
 const idText = (doc: Doc): string => `_id: ${show(doc["_id"])}`;
 
 function changeOf(op: string, name: string, arg: Val, now: Date, options: UpdateOptions): { change: Change; makes: boolean; arg: Val } {
@@ -251,6 +256,11 @@ function changeOf(op: string, name: string, arg: Val, now: Date, options: Update
   const make = (change: Change, makes = true): { change: Change; makes: boolean; arg: Val } => ({ change, makes, arg });
   switch (op) {
     case "$set":
+      if (leafName.startsWith("$") && !/^\$(\[.*\])?$/.test(leafName)) {
+        return make(() => {
+          throw bad(52, `The dollar ($) prefixed field '${leafName}' in '${name}' is not allowed in the context of an update's replacement document. Consider using an aggregation pipeline with $replaceWith.`);
+        });
+      }
       return make(() => copy(arg));
     case "$setOnInsert":
       return make((_, inserting) => (inserting ? copy(arg) : LEAVE));
@@ -306,7 +316,9 @@ function changeOf(op: string, name: string, arg: Val, now: Date, options: Update
     case "$pull": {
       let gone: (v: Val) => boolean;
       if (isDoc(arg)) {
-        const ofValues = Object.keys(arg)[0]?.startsWith("$") && !["$and", "$or", "$nor", "$expr"].includes(Object.keys(arg)[0]!);
+        const first = Object.keys(arg)[0];
+        if (first?.startsWith("$") && !isFieldOperator(first)) parse(arg, options);
+        const ofValues = first?.startsWith("$") && !["$and", "$or", "$nor", "$expr"].includes(first);
         const m = parse(ofValues ? { v: arg } : arg, options);
         gone = ofValues ? (v) => m({ v }) : (v) => isDoc(v) && m(v);
       } else if (typeName(arg) === "regex") {
@@ -377,7 +389,7 @@ class NotInteger extends NeedsId {
     super();
   }
   override finish(id: Val): MongoError {
-    return bad(2, `Cannot apply $bit to a value of non-integral type.{_id: ${show(id)}} has the field ${this.field} of non-integer type ${typeName(this.v)}`);
+    return bad(2, `Cannot apply $bit to a value of non-integral type._id: ${show(id)} has the field ${this.field} of non-integer type ${typeName(this.v)}`);
   }
 }
 
@@ -423,7 +435,7 @@ function pushSort(v: Val, options: UpdateOptions): (a: Val, b: Val) => number {
   }
   if (!isDoc(v)) throw bad(2, "The $sort is invalid: use 1/-1 to sort the whole element, or {field:1/-1} to sort embedded fields");
   const keys = Object.entries(v);
-  if (!keys.length) throw bad(2, "The $sort pattern is empty when it should be a set of fields.");
+  if (!keys.length) throw bad(2, "The sort pattern is empty when it should be a set of fields.");
   for (const [k, n] of keys) {
     if (Number(n) !== 1 && Number(n) !== -1) throw bad(2, "The $sort element value must be either 1 or -1");
     if (k === "") throw bad(2, "The $sort field cannot be empty");

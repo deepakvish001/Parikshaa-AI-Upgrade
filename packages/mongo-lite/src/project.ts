@@ -1,7 +1,7 @@
 import { MongoError, notHere } from "./errors.js";
-import { type Env, type Fn, type Scope, compile } from "./expr.js";
+import { checkFieldPath, compile, CONSIDER, type Env, type Fn, isOperatorKnown, type Scope } from "./expr.js";
 import { type Match, type MatchOptions, type Seen, parse } from "./match.js";
-import { type Doc, type Val, compareNumbers, isDoc, isNumber, own, put, typeName } from "./values.js";
+import { type Doc, type Val, compareNumbers, isDoc, isNumber, own, put, show, typeName } from "./values.js";
 
 // What a query gives back of each document: `find`'s projection, `$project`, `$addFields`, `$unset`.
 
@@ -37,16 +37,6 @@ function addTo(root: Tree, path: string[], node: Node, name: string): void {
   }
 }
 
-function fieldPath(name: string): string[] {
-  if (name === "") throw bad(40352, "FieldPath cannot be constructed with empty string");
-  if (name.endsWith(".")) throw bad(40353, "FieldPath must not end with a '.'.");
-  const parts = name.split(".");
-  for (const p of parts) {
-    if (p === "") throw bad(15998, "FieldPath field names may not be empty strings.");
-    if (p.startsWith("$")) throw bad(16410, "FieldPath field names may not start with '$'. Consider using $getField or $setField.");
-  }
-  return parts;
-}
 
 export interface ProjectOptions {
   scope: Scope;
@@ -61,6 +51,7 @@ export function parseProjection(spec: Doc, options: ProjectOptions): Project {
   let positional: string | undefined;
   let computed = false;
   let sliced = false;
+  let element = false;
   if (!options.find && !Object.keys(spec).length) throw bad(51272, "Invalid $project :: caused by :: projection specification must have at least one field");
   const visit = (v: Val, path: string[], name: string, top: boolean): void => {
     if (isNumber(v) || typeof v === "boolean") {
@@ -84,9 +75,9 @@ export function parseProjection(spec: Doc, options: ProjectOptions): Project {
       const s = v["$slice"];
       if (isNumber(s)) addTo(root, path, { kind: "slice", skip: undefined, limit: Number(s) }, name);
       else if (Array.isArray(s) && s.length === 2) {
-        if (Number(s[1]) <= 0) throw bad(28729, `Invalid $slice syntax. The given syntax { $slice: [ ${s.join(", ")} ] } did not match the find() syntax because :: Location31273: $slice limit must be positive :: The given syntax did not match the expression $slice syntax. :: caused by :: Third argument to $slice must be positive: ${s[1]}`);
+        if (Number(s[1]) <= 0) throw bad(28724, `First argument to $slice must be an array, but is of type: ${typeName(s[0])}`);
         addTo(root, path, { kind: "slice", skip: Number(s[0]), limit: Number(s[1]) }, name);
-      } else throw bad(28667, `Invalid $slice syntax. The given syntax { $slice: ${typeName(s)} } did not match the find() syntax because :: Location31273: $slice only supports numbers and [skip, limit] arrays :: The given syntax did not match the expression $slice syntax. :: caused by :: Expression $slice takes at least 2 arguments, and at most 3, but 1 were passed in.`);
+      } else throw bad(28667, `Invalid $slice syntax. The given syntax { $slice: ${show(s)} } did not match the find() syntax because :: Location31273: $slice only supports numbers and [skip, limit] arrays :: The given syntax did not match the expression $slice syntax. :: caused by :: Expression $slice takes at least 2 arguments, and at most 3, but 1 were passed in.`);
       sliced = true;
       return;
     }
@@ -95,42 +86,43 @@ export function parseProjection(spec: Doc, options: ProjectOptions): Project {
       if (!top || path.length > 1) throw bad(31275, "Cannot use $elemMatch projection on a nested field.");
       const m = parse({ v: v }, options.find.match);
       addTo(root, path, { kind: "elem", test: m }, name);
-      if (mode === "out") throw bad(31255, "Cannot use an $elemMatch in an exclusion projection");
-      mode ??= "in";
+      element = true;
       return;
     }
-    if (isDoc(v) && first !== undefined && !first.startsWith("$")) {
+    if (isDoc(v) && first !== undefined && (!first.startsWith("$") || Object.keys(v).length > 1)) {
+      const op = Object.keys(v).find((k) => k.startsWith("$"));
+      if (op) throw bad(16410, `${CONSIDER}FieldPath field names may not start with '$', given '${op}'.`);
       for (const k of Object.keys(v)) {
-        if (!options.find && k.includes(".")) {
-          throw bad(16412, "FieldPath field names may not contain '.'. Consider using $getField or $setField.");
-        }
-        visit(v[k], [...path, ...fieldPath(k)], `${name}.${k}`, false);
+        visit(v[k], [...path, ...checkFieldPath(k)], `${name}.${k}`, false);
       }
       return;
     }
-    if (isDoc(v) && first === undefined) throw bad(51270, `An empty sub-projection is not a valid value. Found empty object at path`);
+    if (isDoc(v) && first === undefined) throw bad(51270, `Invalid empty sub-projection: ${name}`);
     if (isDoc(v) && first === "$meta") throw notHere("$meta");
-    if (mode === "out") throw bad(31252, `Cannot use expression ${isDoc(v) ? "other than $meta " : ""}in exclusion projection`.replace("Cannot use expression in", "Cannot use an expression in"));
+    if (isDoc(v) && !isOperatorKnown(first!)) throw bad(31325, `Unknown expression ${first}`);
+    if (mode === "out") throw bad(31310, `Cannot use an expression ${name}: ${show(v)} in an exclusion projection`);
     computed = true;
     addTo(root, path, { kind: "value", f: compile(v, options.scope) }, name);
     mode ??= "in";
   };
   for (const name of Object.keys(spec)) {
     let path: string[];
+    if (!options.find && name.endsWith(".$")) throw bad(31324, "Cannot use positional projection in aggregation projection");
     if (options.find && name.endsWith(".$")) {
+      if (spec[name] === false || (isNumber(spec[name]) && Number(spec[name]) === 0)) throw bad(31395, "positional projection cannot be used with exclusion");
       if (positional !== undefined) throw bad(31276, "Cannot specify more than one positional projection per query.");
       positional = name.slice(0, -2);
-      path = fieldPath(positional);
+      path = checkFieldPath(positional);
       if (mode === "out") throw bad(31395, "positional projection cannot be used with exclusion");
       mode = "in";
       addTo(root, path, { kind: "in" }, name);
       continue;
     }
-    path = fieldPath(name);
+    path = checkFieldPath(name);
     visit(spec[name], path, name, true);
   }
   // `{_id: 0}` alone takes one field away; `{_id: 1}` alone gives one.
-  const only = mode ?? (sliced ? "out" : idNode?.kind === "in" ? "in" : "out");
+  const only = mode ?? (element ? "in" : sliced ? "out" : idNode?.kind === "in" ? "in" : "out");
   const id = idNode ?? { kind: "in" };
   if (only === "in" && !root.kids.has("_id")) {
     if (id.kind === "in") root.kids = new Map([["_id", id as Node], ...root.kids]);
@@ -147,8 +139,8 @@ export function parseProjection(spec: Doc, options: ProjectOptions): Project {
 function atPlace(doc: Doc, path: string[], seen: Seen | undefined): Doc {
   const down = (v: Val, i: number): Val => {
     if (Array.isArray(v)) {
-      if (seen?.position === undefined) throw bad(51246, "Executor error during find command :: caused by :: positional operator '.$' couldn't find a matching element in the array");
-      if (seen.position >= v.length) throw bad(51247, "Executor error during find command :: caused by :: positional operator '.$' element mismatch");
+      if (seen?.position === undefined) throw bad(51246, "positional operator '.$' couldn't find a matching element in the array");
+      if (seen.position >= v.length) throw bad(51247, "positional operator '.$' element mismatch");
       return [v[seen.position]];
     }
     if (i === path.length || !isDoc(v)) return v;
@@ -190,7 +182,10 @@ function exclude(doc: Doc, t: Tree, env: Env): Doc {
   const out: Doc = {};
   for (const k of Object.keys(doc)) {
     const n = t.kids.get(k);
-    if (!n || n.kind === "in" || n.kind === "value" || n.kind === "elem") put(out, k, doc[k]);
+    if (n?.kind === "elem") {
+      const got = Array.isArray(doc[k]) ? doc[k].find((x: Val) => n.test({ v: [x] })) : undefined;
+      if (got !== undefined) put(out, k, [got]);
+    } else if (!n || n.kind === "in" || n.kind === "value") put(out, k, doc[k]);
     else if (n.kind === "slice") put(out, k, cutList(doc[k], n));
     else if (n.kind === "tree") put(out, k, under(doc[k], n, env, exclude));
   }
@@ -229,7 +224,13 @@ export function parseAddFields(spec: Val, scope: Scope, stage: string): Project 
     }
     addTo(root, path, { kind: "value", f: compile(v, scope) }, name);
   };
-  for (const name of Object.keys(spec)) visit(spec[name], fieldPath(name), name);
+  const names = Object.keys(spec);
+  for (const name of names) {
+    const path = checkFieldPath(name);
+    const other = names.find((n) => n !== name && name.startsWith(`${n}.`));
+    if (other) throw bad(40176, `specification contains two conflicting paths. Cannot specify both '${name}' and '${other}': ${show(spec)}`);
+    visit(spec[name], path, name);
+  }
   const apply = (v: Val, t: Tree, env: Env): Val => {
     if (Array.isArray(v)) return v.map((x) => apply(x, t, env));
     const out: Doc = isDoc(v) ? { ...v } : {};
