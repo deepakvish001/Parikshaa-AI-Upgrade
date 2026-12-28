@@ -19,6 +19,8 @@ export interface SceneText {
   readonly "hi-Latn"?: string;
 }
 
+export type SceneLang = "en" | "hi-Latn";
+
 export type ScenePoint = readonly [x: number, y: number];
 
 export type SceneMark =
@@ -179,7 +181,7 @@ function panel(v: unknown, path: string, marks: number): void {
       const at = `${path}.edges[${i}]`;
       const edge = rec(e, at, ["from", "to", "text", "tone"]);
       for (const key of ["from", "to"]) if (!ids.has(edge[key])) refuse(`${at}.${key}`, "names no node");
-      if (edge.text !== undefined) str(edge.text, `${at}.text`, 16);
+      if (edge.text !== undefined) str(edge.text, `${at}.text`, 16, 0);
       if (edge.tone !== undefined) tone(edge.tone, `${at}.tone`);
     });
   } else refuse(`${path}.type`, "is not a panel");

@@ -209,6 +209,42 @@ const visualRows = () =>
 const MARKER = "\n\n[[visual:walk]]\n\n";
 const hinglishEditorial = (row: { translations?: unknown }) => (row.translations as { "hi-Latn": { editorial: string } })["hi-Latn"].editorial;
 
+/** A scene (docs/learn/ML-WEB-BUILD.md): a choice of two, one frame for the first and three for the second. */
+const SCENE_DOC = (() => {
+  const frame = (n: number) => ({ caption: { en: `Total ${n}.`, "hi-Latn": `Total ${n} hai.` }, panels: [{ type: "bars", names: ["total"], values: [n], range: [0, 9] }] });
+  return {
+    schema: "parikshaa.visual/scene@1",
+    controls: [{ id: "list", kind: "choice", label: { en: "List" }, values: ["short", "long"], start: 0 }],
+    marks: [],
+    scenes: [{ frames: [frame(1)] }, { frames: [frame(1), frame(3), frame(6)] }],
+  };
+})();
+const SCENE = { id: "scene", kind: "scene", alt: "The total as each value is added.", data: SCENE_DOC };
+const SCENE_HG = { id: "scene", alt: "Har value jodne par total kitna hua." };
+/** The traced problem with a scene under its statement too. */
+const withScene = (data: unknown = SCENE_DOC) => {
+  const item = tracedDsa();
+  const hi = (item as unknown as { translations: { "hi-Latn": { visuals: unknown[] } } }).translations["hi-Latn"];
+  return { ...item, visuals: [...item.visuals, { ...SCENE, data }], translations: { "hi-Latn": { ...hi, visuals: [...hi.visuals, SCENE_HG] } } };
+};
+/** An ML problem's shape: Python alone, a scene, no dry run and no marker. */
+const sceneOnly = () => {
+  const item = withScene() as unknown as ReturnType<typeof bilingualDsa>;
+  const hi = item.translations["hi-Latn"];
+  const plain = (md: string) => md.replace(MARKER, "\n\n");
+  const python = (r: Readonly<Record<string, unknown>>) => Object.fromEntries(Object.entries(r).filter(([lang]) => lang === "python"));
+  return {
+    ...item,
+    languages: ["python"],
+    starters: python(item.starters),
+    solutions: item.solutions.filter((s: { lang: string }) => s.lang === "python"),
+    limits: { ...item.limits, time_ms: python(item.limits.time_ms) },
+    editorial: plain(item.editorial),
+    visuals: [SCENE],
+    translations: { "hi-Latn": { ...hi, editorial: plain((hi as { editorial: string }).editorial), visuals: [SCENE_HG] } },
+  };
+};
+
 describe("what publishing marks (lane 3A)", () => {
   const problemOf = (p: Projection | null) => {
     if (p?.kind !== "problem") throw new Error("expected a problem");
@@ -257,6 +293,26 @@ describe("what publishing marks (lane 3A)", () => {
     expect(visualsOf("dsa-problem", item, broken).asText).toEqual([expect.stringContaining("dry run walk: the doc is refused")]);
   });
 
+  it("gives a scene its row, opened with the statement, and marks it in no text; one the page cannot draw has none, and says why", () => {
+    const item = withScene();
+    const projected = problemOf(project("dsa-problem", item, SAMPLES));
+    expect(projected.visuals).toEqual([
+      { key: "scene", kind: "scene", source: "authored", lockedWith: "statement", alt: { en: SCENE.alt, "hi-Latn": SCENE_HG.alt }, size: { w: 640, h: 360 }, doc: SCENE_DOC, hash: expect.stringMatching(/^[0-9a-f]{64}$/), bytes: expect.any(Number), frames: 3 },
+    ]);
+    expect(projectionProblems(projected)).toEqual([]);
+    expect(projected.problem.editorial).toBe(problemOf(project("dsa-problem", tracedDsa(), SAMPLES)).problem.editorial);
+    // An editorial that names it gets its alt: the page draws it under the statement, once.
+    const named = problemOf(project("dsa-problem", { ...item, editorial: `${item.editorial}\n\n[[visual:scene]]` }, SAMPLES));
+    expect(named.problem.editorial).toMatch(new RegExp(`\\*${SCENE.alt.replace(".", "\\.")}\\*$`));
+    // Its row is the same whatever the order of its keys.
+    const { scenes, ...rest } = SCENE_DOC;
+    expect(problemOf(project("dsa-problem", withScene({ scenes, ...rest }), SAMPLES)).visuals[0]!.hash).toBe(projected.visuals[0]!.hash);
+
+    const broken = withScene({ ...SCENE_DOC, scenes: [] });
+    expect(problemOf(project("dsa-problem", broken, SAMPLES)).visuals).toEqual([]);
+    expect(visualsOf("dsa-problem", broken, SAMPLES).asText).toEqual([expect.stringMatching(/^scene scene: the doc is refused: scene\.scenes .*; not shown on Learn$/), expect.stringContaining("dry run walk")]);
+  });
+
   it("marks a lesson's hand-written dry run as it builds, with its Hinglish; a table stays a table, with no row", () => {
     const table = { id: "kinds", kind: "table", alt: "Three kinds of loop, side by side.", data: { headers: ["Loop", "When"], rows: [["for", "a count"]] } };
     const sections = lessonItem().sections;
@@ -296,6 +352,34 @@ describe("publishing dry runs (lane 3A)", () => {
     ]);
     // What the learner API lists behind the editorial's lock: the row, by key.
     expect((await stores().practice.visuals.listFor(ORG, { kind: "problem", id: problem.id })).map((v) => [v.key, v.hash])).toEqual([["walk", draft[0]!.hash]]);
+  });
+
+  it("publishes an ML problem's scene without a dry run or a marker; re-projecting leaves it, and writes one that is missing", async () => {
+    await setUp();
+    const done = await upload([sceneOnly()]);
+    expect(harness).toHaveLength(0);
+    expect(done.items[0]!.warnings.filter((w) => w.includes("scene"))).toEqual([]);
+    await publish(done.id);
+    const row = { visual_key: "scene", owner: "problem", locked_with: "statement", source: "authored", kind: "scene", item_version: 1, hash: expect.stringMatching(/^[0-9a-f]{64}$/), frames: 3, alt: { en: SCENE.alt, "hi-Latn": SCENE_HG.alt } };
+    expect(await visualRows()).toEqual([row]);
+    const problem = await problemRow();
+    expect(problem.editorial + hinglishEditorial(problem) + JSON.stringify(problem.question)).not.toContain("[[visual:");
+
+    // Signed out, the editorial shut: the scene is there with the statement.
+    const L = `/practice/learn/problems/${SLUG}`;
+    const view = (await app.inject({ method: "GET", url: `${L}?textLang=hi-Latn&embeds=1` })).json();
+    expect(view).toMatchObject({ editorial: null, editorialLocked: true, visuals: [{ key: "scene", kind: "scene", source: "authored", alt: row.alt, size: { w: 640, h: 360 }, frames: 3, takenDown: false }] });
+    const doc = await app.inject({ method: "GET", url: `${L}/visuals/scene` });
+    expect(doc.statusCode, doc.payload).toBe(200);
+    expect(doc.json()).toEqual({ key: "scene", kind: "scene", source: "authored", hash: view.visuals[0].hash, doc: SCENE_DOC });
+
+    const again = () => reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
+    await again();
+    expect(await visualRows()).toEqual([row]);
+    // As a problem published before 0121 stands: without its row.
+    await asOwner(`DELETE FROM content_visuals`);
+    await again();
+    expect(await visualRows()).toEqual([row]);
   });
 
   it("keeps the doc a text-only version leaves as it is, builds it again when a caption changes, and shows the alt when it cannot", async () => {

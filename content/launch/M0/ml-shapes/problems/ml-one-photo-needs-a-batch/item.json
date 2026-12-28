@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-one-photo-needs-a-batch",
+  "version": 1,
+  "title": "One photo for a machine that wants a stack",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 940,
+  "tags": {
+    "topics": [
+      "numpy",
+      "array-shapes",
+      "axes"
+    ],
+    "patterns": [
+      "expand-dims",
+      "squeeze"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of adding a batch axis for one example and taking it off again.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Reading shapes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `h w`. Then come `h` lines with `w` whole numbers each: the photo.",
+  "output_format": "For every case two lines: the shape of the returned array, then all its numbers, row after row, on one line.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ h, w ≤ 300`\n- `the sum of h · w over all cases ≤ 90000`\n- `0 ≤ brightness ≤ 255, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "brightness",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A photo always has at least one number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-off-every-one.py"
+      },
+      "expect": "WA",
+      "why": "Takes off every axis of size 1, so a photo with one row or one column loses its own axis too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-become-photos.py"
+      },
+      "expect": "WA",
+      "why": "Adds both new axes at the end, so the machine reads every row as a photo of its own and takes off each row's smallest number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3\n12 10 15\n40 11 10\n1 3\n7 9 5\n",
+          "expected": "2 3\n2 0 5 30 1 0\n1 3\n2 4 0\n",
+          "explanation": "In case 1 the smallest number is 10, so 10 is taken off everywhere. In case 2 the photo has one row; the answer still has shape 1 by 3."
+        },
+        {
+          "input": "1\n3 1\n100\n140\n120\n",
+          "expected": "3 1\n0 40 20\n",
+          "explanation": "One column. The smallest number is 100, and the answer keeps its 3 rows and 1 column."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n9\n",
+          "note": "a photo of one dot"
+        },
+        {
+          "input": "1\n1 1\n0\n",
+          "note": "one dot, already 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n0 255\n255 0\n",
+          "note": "darkest and brightest numbers"
+        },
+        {
+          "input": "1\n2 3\n255 255 255\n255 255 255\n",
+          "note": "all dots at the top value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5\n8 3 9 3 4\n",
+          "note": "one row only"
+        },
+        {
+          "input": "1\n4 1\n6\n2\n2\n7\n",
+          "note": "one column only"
+        },
+        {
+          "input": "1\n3 2\n50 60\n10 20\n90 95\n",
+          "note": "every row has another smallest number"
+        },
+        {
+          "input": "1\n3 3\n1 2 3\n4 5 6\n7 8 9\n",
+          "note": "a square photo hides swapped rows and columns"
+        },
+        {
+          "input": "3\n1 2\n4 4\n2 1\n5\n8\n2 2\n3 1\n9 2\n",
+          "note": "thin and normal photos together"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          4,
+          "thin"
+        ],
+        [
+          13,
+          20,
+          6,
+          "wide"
+        ],
+        [
+          14,
+          20,
+          6,
+          "tall"
+        ],
+        [
+          15,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          "full"
+        ],
+        [
+          22,
+          9,
+          100,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          300,
+          "thin"
+        ],
+        [
+          32,
+          60,
+          38,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the shape you have and the shape `machine` wants, one under the other. Which two places are missing?",
+    "An axis of size 1 adds no numbers; it only adds one more pair of brackets. Put one in front, for the stack, and one at the end, for the colour.",
+    "On the way back, name the two places you added and take off only those. If you remove every axis of size 1, a photo with one row loses its own axis too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h · w)",
+      "space": "O(h · w)",
+      "summary": "Work on plain lists: find the smallest number of the photo and take it off every number, row by row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h · w)",
+      "space": "O(h · w)",
+      "summary": "Add an axis of size 1 in front and one at the end, call the machine, then take off exactly those two axes by their places."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small photo and the sizes of its axes. Step by step one axis is added in front and one at the end, the machine runs, and the two added axes come off again. The control changes the photo's size.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"photo","kind":"choice","label":{"en":"Photo: rows x columns","hi-Latn":"Photo: rows x columns"},"values":["2 x 3","1 x 4","3 x 1"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"One photo: 2 rows and 3 columns. It has 2 axes, but the machine wants 4.","hi-Latn":"Ek photo: 2 rows aur 3 columns. Iske 2 axes hain, par machine ko 4 chahiye."},"panels":[{"type":"cells","rows":[[null,2,3,null]],"tones":[[null,"main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[30,50,40],[70,20,60]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(2, 3)","tone":"main"},{"label":"Axes","value":"2"},{"label":"Numbers in all","value":"6"}]},{"caption":{"en":"A new axis of size 1 in front says: a stack of 1 photo. There are still 6 numbers.","hi-Latn":"Aage size 1 ka naya axis kehta hai: 1 photo ka dher. Numbers ab bhi 6 hi hain."},"panels":[{"type":"cells","rows":[[1,2,3,null]],"tones":[["second","main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[30,50,40],[70,20,60]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 2, 3)","tone":"main"},{"label":"Axes","value":"3"},{"label":"Numbers in all","value":"6"}]},{"caption":{"en":"A new axis of size 1 at the end says: 1 colour. Now there are 4 axes and the machine can start.","hi-Latn":"Ant mein size 1 ka naya axis kehta hai: 1 colour. Ab 4 axes hain aur machine chal sakti hai."},"panels":[{"type":"cells","rows":[[1,2,3,1]],"tones":[["second","main","main","second"]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[30,50,40],[70,20,60]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 2, 3, 1)","tone":"main"},{"label":"Axes","value":"4"},{"label":"Numbers in all","value":"6"}]},{"caption":{"en":"The machine takes the smallest number, 20, off every number. The shape stays the same.","hi-Latn":"Machine sabse chhota number, 20, har number se ghatati hai. Shape wahi rehta hai."},"panels":[{"type":"cells","rows":[[1,2,3,1]],"tones":[["second","main","main","second"]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[10,30,20],[50,0,40]],"tones":[["main","main","main"],["main","good","main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 2, 3, 1)","tone":"main"},{"label":"Axes","value":"4"},{"label":"Numbers in all","value":"6"}]},{"caption":{"en":"The colour axis comes off. We added it, so we may remove it.","hi-Latn":"Colour wala axis hat gaya. Humne use joda tha, isliye hum use hata sakte hain."},"panels":[{"type":"cells","rows":[[1,2,3,null]],"tones":[["second","main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[10,30,20],[50,0,40]],"tones":[["main","main","main"],["main","good","main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 2, 3)","tone":"main"},{"label":"Axes","value":"3"},{"label":"Numbers in all","value":"6"}]},{"caption":{"en":"The stack axis comes off too. We are back to 2 rows and 3 columns.","hi-Latn":"Dher wala axis bhi hat gaya. Hum wapas 2 rows aur 3 columns par hain."},"panels":[{"type":"cells","rows":[[null,2,3,null]],"tones":[[null,"main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[10,30,20],[50,0,40]],"tones":[["main","main","main"],["main","good","main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(2, 3)","tone":"main"},{"label":"Axes","value":"2"},{"label":"Numbers in all","value":"6"}]}]},{"frames":[{"caption":{"en":"One photo: 1 rows and 4 columns. It has 2 axes, but the machine wants 4.","hi-Latn":"Ek photo: 1 rows aur 4 columns. Iske 2 axes hain, par machine ko 4 chahiye."},"panels":[{"type":"cells","rows":[[null,1,4,null]],"tones":[[null,"main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[80,35,50,65]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 4)","tone":"main"},{"label":"Axes","value":"2"},{"label":"Numbers in all","value":"4"}]},{"caption":{"en":"A new axis of size 1 in front says: a stack of 1 photo. There are still 4 numbers.","hi-Latn":"Aage size 1 ka naya axis kehta hai: 1 photo ka dher. Numbers ab bhi 4 hi hain."},"panels":[{"type":"cells","rows":[[1,1,4,null]],"tones":[["second","main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[80,35,50,65]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 1, 4)","tone":"main"},{"label":"Axes","value":"3"},{"label":"Numbers in all","value":"4"}]},{"caption":{"en":"A new axis of size 1 at the end says: 1 colour. Now there are 4 axes and the machine can start.","hi-Latn":"Ant mein size 1 ka naya axis kehta hai: 1 colour. Ab 4 axes hain aur machine chal sakti hai."},"panels":[{"type":"cells","rows":[[1,1,4,1]],"tones":[["second","main","main","second"]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[80,35,50,65]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 1, 4, 1)","tone":"main"},{"label":"Axes","value":"4"},{"label":"Numbers in all","value":"4"}]},{"caption":{"en":"The machine takes the smallest number, 35, off every number. The shape stays the same.","hi-Latn":"Machine sabse chhota number, 35, har number se ghatati hai. Shape wahi rehta hai."},"panels":[{"type":"cells","rows":[[1,1,4,1]],"tones":[["second","main","main","second"]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[45,0,15,30]],"tones":[["main","good","main","main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 1, 4, 1)","tone":"main"},{"label":"Axes","value":"4"},{"label":"Numbers in all","value":"4"}]},{"caption":{"en":"The colour axis comes off. We added it, so we may remove it.","hi-Latn":"Colour wala axis hat gaya. Humne use joda tha, isliye hum use hata sakte hain."},"panels":[{"type":"cells","rows":[[1,1,4,null]],"tones":[["second","main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[45,0,15,30]],"tones":[["main","good","main","main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 1, 4)","tone":"main"},{"label":"Axes","value":"3"},{"label":"Numbers in all","value":"4"}]},{"caption":{"en":"The stack axis comes off too. The 1 that is left is the photo's own size, so it stays.","hi-Latn":"Dher wala axis bhi hat gaya. Jo 1 bacha hai wo photo ka apna size hai, isliye rehta hai."},"panels":[{"type":"cells","rows":[[null,1,4,null]],"tones":[[null,"main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[45,0,15,30]],"tones":[["main","good","main","main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 4)","tone":"main"},{"label":"Axes","value":"2"},{"label":"Numbers in all","value":"4"}]}]},{"frames":[{"caption":{"en":"One photo: 3 rows and 1 columns. It has 2 axes, but the machine wants 4.","hi-Latn":"Ek photo: 3 rows aur 1 columns. Iske 2 axes hain, par machine ko 4 chahiye."},"panels":[{"type":"cells","rows":[[null,3,1,null]],"tones":[[null,"main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[45],[25],[90]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(3, 1)","tone":"main"},{"label":"Axes","value":"2"},{"label":"Numbers in all","value":"3"}]},{"caption":{"en":"A new axis of size 1 in front says: a stack of 1 photo. There are still 3 numbers.","hi-Latn":"Aage size 1 ka naya axis kehta hai: 1 photo ka dher. Numbers ab bhi 3 hi hain."},"panels":[{"type":"cells","rows":[[1,3,1,null]],"tones":[["second","main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[45],[25],[90]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 3, 1)","tone":"main"},{"label":"Axes","value":"3"},{"label":"Numbers in all","value":"3"}]},{"caption":{"en":"A new axis of size 1 at the end says: 1 colour. Now there are 4 axes and the machine can start.","hi-Latn":"Ant mein size 1 ka naya axis kehta hai: 1 colour. Ab 4 axes hain aur machine chal sakti hai."},"panels":[{"type":"cells","rows":[[1,3,1,1]],"tones":[["second","main","main","second"]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[45],[25],[90]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 3, 1, 1)","tone":"main"},{"label":"Axes","value":"4"},{"label":"Numbers in all","value":"3"}]},{"caption":{"en":"The machine takes the smallest number, 25, off every number. The shape stays the same.","hi-Latn":"Machine sabse chhota number, 25, har number se ghatati hai. Shape wahi rehta hai."},"panels":[{"type":"cells","rows":[[1,3,1,1]],"tones":[["second","main","main","second"]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[20],[0],[65]],"tones":[["main"],["good"],["main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 3, 1, 1)","tone":"main"},{"label":"Axes","value":"4"},{"label":"Numbers in all","value":"3"}]},{"caption":{"en":"The colour axis comes off. We added it, so we may remove it.","hi-Latn":"Colour wala axis hat gaya. Humne use joda tha, isliye hum use hata sakte hain."},"panels":[{"type":"cells","rows":[[1,3,1,null]],"tones":[["second","main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[20],[0],[65]],"tones":[["main"],["good"],["main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(1, 3, 1)","tone":"main"},{"label":"Axes","value":"3"},{"label":"Numbers in all","value":"3"}]},{"caption":{"en":"The stack axis comes off too. The 1 that is left is the photo's own size, so it stays.","hi-Latn":"Dher wala axis bhi hat gaya. Jo 1 bacha hai wo photo ka apna size hai, isliye rehta hai."},"panels":[{"type":"cells","rows":[[null,3,1,null]],"tones":[[null,"main","main",null]],"rowNames":["size"],"colNames":["photos","rows","columns","colours"],"title":{"en":"Size of each axis","hi-Latn":"Har axis ka size"}},{"type":"cells","rows":[[20],[0],[65]],"tones":[["main"],["good"],["main"]],"title":{"en":"The numbers of the photo","hi-Latn":"Photo ke numbers"}}],"readouts":[{"label":"Shape","value":"(3, 1)","tone":"main"},{"label":"Axes","value":"2"},{"label":"Numbers in all","value":"3"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you give one photo of shape (h, w) to a function that wants (photos, rows, columns, colours)?",
+    "back": "Add an axis of size 1 in front and one at the end. Afterwards take off exactly those two by their places, never every axis of size 1."
+  },
+  "related": [
+    "ml-line-to-column-and-row",
+    "ml-marks-register-three-facts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek photo, par machine ko chahiye dher",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki shuruaat `h w` wali line se hoti hai. Phir `h` lines aati hain, har ek mein `w` poore numbers: yahi photo hai.",
+      "output_format": "Har case ke liye do lines: return hue array ka shape, phir uske saare numbers, row ke baad row, ek hi line mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ h, w ≤ 300`\n- `the sum of h · w over all cases ≤ 90000`\n- `0 ≤ brightness ≤ 255, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Photo mein kam se kam ek number hamesha hota hai."
+      },
+      "hints": [
+        "Jo shape tumhare paas hai aur jo `machine` ko chahiye, dono ko ek ke neeche ek likho. Kaunsi do jagah khaali hain?",
+        "Size 1 ka axis koi number nahi jodta; wo bas ek jodi bracket aur lagata hai. Ek aage lagao, dher ke liye, aur ek ant mein, colour ke liye.",
+        "Wapas aate samay un do jagahon ka naam lo jo tumne jodi thi aur sirf unhe hatao. Size 1 ke saare axes hataoge to ek row wali photo apna axis bhi kho degi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saadi lists par kaam karo: photo ka sabse chhota number dhoondho aur row by row har number se ghatao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aage aur ant mein size 1 ka ek ek axis jodo, machine chalao, phir jagah bata kar theek wahi do axes hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein sabse chhota number 10 hai, isliye har jagah se 10 ghatta hai. Case 2 mein photo ki ek hi row hai; jawab ka shape phir bhi 1 by 3 hai."
+            },
+            {
+              "explanation": "Ek column. Sabse chhota number 100 hai, aur jawab mein 3 rows aur 1 column bane rehte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhoti photo aur uske axes ke sizes. Ek ek kadam par aage ek axis judta hai aur ant mein ek, machine chalti hai, aur jode hue dono axes wapas hat jaate hain. Control se photo ka size badalta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis function ko (photos, rows, columns, colours) chahiye, use (h, w) shape ki ek photo kaise doge?",
+        "back": "Aage aur ant mein size 1 ka ek ek axis jodo. Baad mein jagah bata kar wahi do hatao, size 1 ke saare axes kabhi nahi."
+      }
+    }
+  }
+}

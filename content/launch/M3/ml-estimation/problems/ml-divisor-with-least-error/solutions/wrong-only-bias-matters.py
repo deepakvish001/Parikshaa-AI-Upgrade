@@ -1,0 +1,32 @@
+import sys
+import numpy as np
+
+
+def best_divisor(values, n):
+    if values.max() == values.min():
+        return n - 1, 0.0, 0.0, 0.0
+    gap = values - values[0]
+    gap = gap - gap.mean()
+    square = gap * gap
+    true = square.mean()
+    fourth = (square * square).mean()
+    mean = (n - 1) * true
+    spread = (n - 1) ** 2 * (fourth / n - true * true * (n - 3) / (n * (n - 1)))
+    c = float(n - 1)
+    bias = mean / c - true
+    var = spread / (c * c)
+    return c, bias, var, bias * bias + var
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        m, n = int(data[at]), int(data[at + 1])
+        at += 2
+        values = np.array(data[at:at + m], dtype=np.float64)
+        at += m
+        print("%.9f %.9f %.9f %.9f" % tuple(best_divisor(values, n)))
+
+
+main()

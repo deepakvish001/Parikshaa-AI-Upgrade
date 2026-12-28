@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-layer-full-return",
+  "version": 1,
+  "title": "The whole way there and back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "backpropagation",
+      "neural-networks"
+    ],
+    "patterns": [
+      "full-backward-pass",
+      "chain-rule"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a full forward and backward pass of a two-layer network.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "Backprop by hand",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `d`, `h` and `k`; then come the `n` rows of `X`, the `d` rows of `W1`, one line with `b1`, the `h` rows of `W2`, one line with `b2` and one line with `y`.",
+  "output_format": "For every case one line with the loss, then the `d` rows of `dW1`, one line with `db1`, the `h` rows of `dW2` and one line with `db2`. All with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted. An array of another shape is reported as `wrong shape`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d, h, k ≤ 200`\n- `the sum of n · d + d · h + h · k over all cases ≤ 60000`\n- `every number of X, W1, b1, W2 and b2 lies from -100 to 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 199
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every size is at least 1.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-gate.py"
+      },
+      "expect": "WA",
+      "why": "Sends the gradient through sleeping units too, as if the ReLU were not there on the way back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-in-each-layer.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of rows again in the first layer, though the mean is already in the gradient that came in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gate-by-the-gradient.py"
+      },
+      "expect": "WA",
+      "why": "Applies the ReLU to the gradient itself, so negative gradients are lost and sleeping units still learn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-awake-at-zero.py"
+      },
+      "expect": "WA",
+      "why": "Treats a unit whose score is exactly 0 as awake, while its slope there is 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 2\n1 2\n2 -1\n1 -1 0\n1 0 -1\n0 0 1\n1 0\n2 0\n2 1\n0 3\n0 1\n",
+          "expected": "0.693147\n0.250000 0.000000 0.500000\n-0.750000 0.000000 -0.250000\n0.000000 0.000000 0.250000\n-0.500000 0.500000\n0.000000 0.000000\n0.500000 -0.500000\n0.000000 0.000000\n",
+          "explanation": "`Z` has the rows (3, -1, -1) and (1, -2, 2), and both rows end with two equal scores, so each share is one half and the loss is 0.693147. Unit 2 sleeps in both rows, so its column in `dW1` and its row in `dW2` are 0."
+        },
+        {
+          "input": "1\n1 1 1 2\n1\n1\n-1\n3 -3\n0 0\n0\n",
+          "expected": "0.693147\n0.000000\n0.000000\n0.000000 0.000000\n-0.500000 0.500000\n",
+          "explanation": "The hidden score is exactly 0, so the slope there is 0 and nothing reaches the first layer. Only `b2` can learn from this row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2\n3\n1\n4\n5\n0\n",
+          "note": "every size is 1"
+        },
+        {
+          "input": "1\n1 1 1 2\n2\n1.5\n-1\n1 -1\n0.5 0\n1\n",
+          "note": "one awake unit, two kinds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 2\n100\n-100\n100 -100\n0 0\n100 -100\n-50 100\n0 0\n1 1\n",
+          "note": "the largest numbers: scores far beyond what exp can take"
+        },
+        {
+          "input": "1\n1 4 1 3\n1 -1 2 0\n1\n0.5\n1\n-3\n0.25\n1 2 -1\n0 0 0\n2\n",
+          "note": "one hidden unit between wide ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 3\n1\n2\n-1 -2\n0 -1\n1 2 3\n4 5 6\n0.5 0 -0.5\n2 0\n",
+          "note": "every hidden unit asleep in every row"
+        },
+        {
+          "input": "1\n3 2 2 2\n0 0\n1 1\n1 -1\n1 -1\n1 1\n0 0\n1 -2\n3 1\n0 1\n0 1 0\n",
+          "note": "hidden scores of exactly 0 next to awake ones"
+        },
+        {
+          "input": "1\n2 2 2 1\n1 2\n3 4\n1 0\n0 1\n0 0\n1\n2\n3\n0 0\n",
+          "note": "only one kind: loss and all gradients are 0"
+        },
+        {
+          "input": "1\n4 1 2 2\n1\n1\n1\n1\n2 -1\n0 3\n1 0\n0 1\n0 0\n0 0 0 0\n",
+          "note": "the same row many times gives the same mean"
+        },
+        {
+          "input": "1\n2 2 2 2\n1 2\n3 -1\n1 2\n-1 1\n1 0\n2 -1\n0 1\n0 1\n1 0\n",
+          "note": "all sizes equal, so wrong turns still fit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          4,
+          3,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          3,
+          2,
+          4,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          25,
+          5,
+          4,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          25,
+          4,
+          4,
+          4,
+          4,
+          "square"
+        ],
+        [
+          15,
+          25,
+          1,
+          3,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          4,
+          2,
+          3,
+          3,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          20,
+          40,
+          10,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          100,
+          180,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          10,
+          11,
+          9,
+          "zero"
+        ],
+        [
+          32,
+          60,
+          12,
+          10,
+          11,
+          9,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the pipeline as five boxes: linear, ReLU, linear, softmax, loss. Go forward and keep what each box made. Which box should answer first on the way back?",
+    "You know what each box hands back when a gradient comes in. Chain them from the end; each box needs only the gradient from the box after it and what it saw on the way forward.",
+    "Start with the gradient for `S`, already divided by `n`. It gives `dW2`, `db2` and the gradient for `H`. Shut the cells where `Z` was not above 0, and the first layer works just like the second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · h · k · (d + 1))",
+      "space": "O(d · h + h · k)",
+      "summary": "For every single weight, follow a tiny move of it forward through each row to the scores and add up what it does to the loss."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · h · (d + k))",
+      "space": "O(n · (h + k))",
+      "summary": "Go forward once and keep Z and H, then go back once through the five boxes with matrix products over the whole batch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A network with two inputs, three hidden units and two outputs. For a chosen visit the values move from left to right, then the gradients come back from right to left and stop at sleeping units.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"visit","kind":"choice","label":{"en":"Visit","hi-Latn":"Visit"},"values":["A","B","C"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Visit A enters with 1 and 1.","hi-Latn":"Visit A 1 aur 1 ke saath andar aati hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"1.00","tone":"main"},{"id":"x1","x":0.1,"y":0.7,"text":"1.00","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"h1","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"h2","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"h3","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"s1","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"s2","tone":"second"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"}]},{"caption":{"en":"The hidden units answer. Asleep (output 0): h3.","hi-Latn":"Hidden units jawab dete hain. Soye hue (output 0): h3."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"1.50","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"0.50","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"s1","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"s2","tone":"second"}],"edges":[{"from":"x0","to":"h0","tone":"main"},{"from":"x1","to":"h0","tone":"main"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"main"},{"from":"x1","to":"h2","tone":"main"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"}]},{"caption":{"en":"The two scores are 1.00 and -0.25.","hi-Latn":"Do scores 1.00 aur -0.25 hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"1.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.50","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"1.00","tone":"main"},{"id":"s1","x":0.9,"y":0.7,"text":"-0.25","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"main"},{"from":"h0","to":"s1","tone":"main"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"main"},{"from":"h1","to":"s1","tone":"main"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"main"},{"from":"h2","to":"s1","tone":"main"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"}]},{"caption":{"en":"The right kind is the first. Its share is 0.78, so the loss is 0.25.","hi-Latn":"Sahi tarah pehli hai. Uska hissa 0.78 hai, isliye loss 0.25 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"1.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.50","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"1.00","tone":"main"},{"id":"s1","x":0.9,"y":0.7,"text":"-0.25","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.7773,0.2227],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"},{"label":"Loss","value":"0.25","tone":"bad"}]},{"caption":{"en":"Turn round: the gradients at the scores are -0.22 and 0.22.","hi-Latn":"Ab palto: scores par gradients -0.22 aur 0.22 hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"1.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.50","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"-0.22","tone":"bad"},{"id":"s1","x":0.9,"y":0.7,"text":"0.22","tone":"bad"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"s0","to":"h0","tone":"mute"},{"from":"s1","to":"h0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"s0","to":"h1","tone":"mute"},{"from":"s1","to":"h1","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"s0","to":"h2","tone":"mute"},{"from":"s1","to":"h2","tone":"mute"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.7773,0.2227],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"},{"label":"Loss","value":"0.25","tone":"bad"}]},{"caption":{"en":"At the outputs of the hidden units arrive -0.33, 0.45 and -0.18.","hi-Latn":"Hidden units ke outputs par -0.33, 0.45 aur -0.18 pahunchte hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"-0.33","tone":"bad"},{"id":"h1","x":0.5,"y":0.5,"text":"0.45","tone":"bad"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.18","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"-0.22","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"0.22","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"s0","to":"h0","tone":"bad"},{"from":"s1","to":"h0","tone":"bad"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"s0","to":"h1","tone":"bad"},{"from":"s1","to":"h1","tone":"bad"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"s0","to":"h2","tone":"bad"},{"from":"s1","to":"h2","tone":"bad"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.7773,0.2227],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"},{"label":"Loss","value":"0.25","tone":"bad"}]},{"caption":{"en":"Only awake units hand it on to their weights. Asleep: h3.","hi-Latn":"Sirf jaage hue units ise apne weights tak dete hain. Soye hue: h3."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"1.00","tone":"bad"},{"id":"x1","x":0.1,"y":0.7,"text":"1.00","tone":"bad"},{"id":"h0","x":0.5,"y":0.15,"text":"-0.33","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.45","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"-0.22","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"0.22","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"bad"},{"from":"h0","to":"x1","tone":"bad"},{"from":"s0","to":"h0","tone":"mute"},{"from":"s1","to":"h0","tone":"mute"},{"from":"h1","to":"x0","tone":"bad"},{"from":"h1","to":"x1","tone":"bad"},{"from":"s0","to":"h1","tone":"mute"},{"from":"s1","to":"h1","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"s0","to":"h2","tone":"mute"},{"from":"s1","to":"h2","tone":"mute"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.7773,0.2227],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"},{"label":"Loss","value":"0.25","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Visit B enters with 2 and -1.","hi-Latn":"Visit B 2 aur -1 ke saath andar aati hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"2.00","tone":"main"},{"id":"x1","x":0.1,"y":0.7,"text":"-1.00","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"h1","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"h2","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"h3","tone":"second"},{"id":"s0","x":0.9,"y":0.3,"text":"s1","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"s2","tone":"second"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"}]},{"caption":{"en":"The hidden units answer. Asleep (output 0): h2.","hi-Latn":"Hidden units jawab dete hain. Soye hue (output 0): h2."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"2.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"-1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"1.50","tone":"main"},{"id":"h1","x":0.5,"y":0.5,"text":"0.00","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"2.00","tone":"main"},{"id":"s0","x":0.9,"y":0.3,"text":"s1","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"s2","tone":"second"}],"edges":[{"from":"x0","to":"h0","tone":"main"},{"from":"x1","to":"h0","tone":"main"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"main"},{"from":"x1","to":"h2","tone":"main"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"}]},{"caption":{"en":"The two scores are 2.50 and -1.35.","hi-Latn":"Do scores 2.50 aur -1.35 hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"2.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"-1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"1.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.00","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"2.00","tone":"second"},{"id":"s0","x":0.9,"y":0.3,"text":"2.50","tone":"main"},{"id":"s1","x":0.9,"y":0.7,"text":"-1.35","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"main"},{"from":"h0","to":"s1","tone":"main"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"main"},{"from":"h1","to":"s1","tone":"main"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"main"},{"from":"h2","to":"s1","tone":"main"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"}]},{"caption":{"en":"The right kind is the first. Its share is 0.98, so the loss is 0.02.","hi-Latn":"Sahi tarah pehli hai. Uska hissa 0.98 hai, isliye loss 0.02 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"2.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"-1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"1.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.00","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"2.00","tone":"second"},{"id":"s0","x":0.9,"y":0.3,"text":"2.50","tone":"main"},{"id":"s1","x":0.9,"y":0.7,"text":"-1.35","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.9792,0.02084],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"},{"label":"Loss","value":"0.02","tone":"bad"}]},{"caption":{"en":"Turn round: the gradients at the scores are -0.02 and 0.02.","hi-Latn":"Ab palto: scores par gradients -0.02 aur 0.02 hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"2.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"-1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"1.50","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.00","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"2.00","tone":"second"},{"id":"s0","x":0.9,"y":0.3,"text":"-0.02","tone":"bad"},{"id":"s1","x":0.9,"y":0.7,"text":"0.02","tone":"bad"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"s0","to":"h0","tone":"mute"},{"from":"s1","to":"h0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"s0","to":"h1","tone":"mute"},{"from":"s1","to":"h1","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"s0","to":"h2","tone":"mute"},{"from":"s1","to":"h2","tone":"mute"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.9792,0.02084],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"},{"label":"Loss","value":"0.02","tone":"bad"}]},{"caption":{"en":"At the outputs of the hidden units arrive -0.03, 0.04 and -0.02.","hi-Latn":"Hidden units ke outputs par -0.03, 0.04 aur -0.02 pahunchte hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"2.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"-1.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"-0.03","tone":"bad"},{"id":"h1","x":0.5,"y":0.5,"text":"0.04","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.02","tone":"bad"},{"id":"s0","x":0.9,"y":0.3,"text":"-0.02","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"0.02","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"s0","to":"h0","tone":"bad"},{"from":"s1","to":"h0","tone":"bad"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"s0","to":"h1","tone":"bad"},{"from":"s1","to":"h1","tone":"bad"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"s0","to":"h2","tone":"bad"},{"from":"s1","to":"h2","tone":"bad"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.9792,0.02084],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"},{"label":"Loss","value":"0.02","tone":"bad"}]},{"caption":{"en":"Only awake units hand it on to their weights. Asleep: h2.","hi-Latn":"Sirf jaage hue units ise apne weights tak dete hain. Soye hue: h2."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"2.00","tone":"bad"},{"id":"x1","x":0.1,"y":0.7,"text":"-1.00","tone":"bad"},{"id":"h0","x":0.5,"y":0.15,"text":"-0.03","tone":"second"},{"id":"h1","x":0.5,"y":0.5,"text":"0.00","tone":"mute"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.02","tone":"second"},{"id":"s0","x":0.9,"y":0.3,"text":"-0.02","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"0.02","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"bad"},{"from":"h0","to":"x1","tone":"bad"},{"from":"s0","to":"h0","tone":"mute"},{"from":"s1","to":"h0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"s0","to":"h1","tone":"mute"},{"from":"s1","to":"h1","tone":"mute"},{"from":"h2","to":"x0","tone":"bad"},{"from":"h2","to":"x1","tone":"bad"},{"from":"s0","to":"h2","tone":"mute"},{"from":"s1","to":"h2","tone":"mute"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.9792,0.02084],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"2 of 3","tone":"good"},{"label":"Loss","value":"0.02","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Visit C enters with -1 and 2.","hi-Latn":"Visit C -1 aur 2 ke saath andar aati hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"-1.00","tone":"main"},{"id":"x1","x":0.1,"y":0.7,"text":"2.00","tone":"main"},{"id":"h0","x":0.5,"y":0.15,"text":"h1","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"h2","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"h3","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"s1","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"s2","tone":"second"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"1 of 3","tone":"good"}]},{"caption":{"en":"The hidden units answer. Asleep (output 0): h1, h3.","hi-Latn":"Hidden units jawab dete hain. Soye hue (output 0): h1, h3."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"-1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"2.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"0.00","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"3.50","tone":"main"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"s1","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"s2","tone":"second"}],"edges":[{"from":"x0","to":"h0","tone":"main"},{"from":"x1","to":"h0","tone":"main"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"main"},{"from":"x1","to":"h1","tone":"main"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"main"},{"from":"x1","to":"h2","tone":"main"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"1 of 3","tone":"good"}]},{"caption":{"en":"The two scores are -3.50 and 3.50.","hi-Latn":"Do scores -3.50 aur 3.50 hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"-1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"2.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"0.00","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"3.50","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"-3.50","tone":"main"},{"id":"s1","x":0.9,"y":0.7,"text":"3.50","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"main"},{"from":"h0","to":"s1","tone":"main"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"main"},{"from":"h1","to":"s1","tone":"main"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"main"},{"from":"h2","to":"s1","tone":"main"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0,0],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"1 of 3","tone":"good"}]},{"caption":{"en":"The right kind is the first. Its share is 0.00, so the loss is 7.00.","hi-Latn":"Sahi tarah pehli hai. Uska hissa 0.00 hai, isliye loss 7.00 hai."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"-1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"2.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"0.00","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"3.50","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"-3.50","tone":"main"},{"id":"s1","x":0.9,"y":0.7,"text":"3.50","tone":"main"}],"edges":[{"from":"x0","to":"h0","tone":"mute"},{"from":"x1","to":"h0","tone":"mute"},{"from":"h0","to":"s0","tone":"mute"},{"from":"h0","to":"s1","tone":"mute"},{"from":"x0","to":"h1","tone":"mute"},{"from":"x1","to":"h1","tone":"mute"},{"from":"h1","to":"s0","tone":"mute"},{"from":"h1","to":"s1","tone":"mute"},{"from":"x0","to":"h2","tone":"mute"},{"from":"x1","to":"h2","tone":"mute"},{"from":"h2","to":"s0","tone":"mute"},{"from":"h2","to":"s1","tone":"mute"}],"title":{"en":"Way there: values","hi-Latn":"Jaana: values"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.0009111,0.9991],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"1 of 3","tone":"good"},{"label":"Loss","value":"7.00","tone":"bad"}]},{"caption":{"en":"Turn round: the gradients at the scores are -1.00 and 1.00.","hi-Latn":"Ab palto: scores par gradients -1.00 aur 1.00 hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"-1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"2.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"0.00","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"3.50","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"-1.00","tone":"bad"},{"id":"s1","x":0.9,"y":0.7,"text":"1.00","tone":"bad"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"s0","to":"h0","tone":"mute"},{"from":"s1","to":"h0","tone":"mute"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"s0","to":"h1","tone":"mute"},{"from":"s1","to":"h1","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"s0","to":"h2","tone":"mute"},{"from":"s1","to":"h2","tone":"mute"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.0009111,0.9991],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"1 of 3","tone":"good"},{"label":"Loss","value":"7.00","tone":"bad"}]},{"caption":{"en":"At the outputs of the hidden units arrive -1.50, 2.00 and -0.80.","hi-Latn":"Hidden units ke outputs par -1.50, 2.00 aur -0.80 pahunchte hain."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"-1.00","tone":"second"},{"id":"x1","x":0.1,"y":0.7,"text":"2.00","tone":"second"},{"id":"h0","x":0.5,"y":0.15,"text":"-1.50","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"2.00","tone":"bad"},{"id":"h2","x":0.5,"y":0.85,"text":"-0.80","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"-1.00","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"1.00","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"s0","to":"h0","tone":"bad"},{"from":"s1","to":"h0","tone":"bad"},{"from":"h1","to":"x0","tone":"mute"},{"from":"h1","to":"x1","tone":"mute"},{"from":"s0","to":"h1","tone":"bad"},{"from":"s1","to":"h1","tone":"bad"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"s0","to":"h2","tone":"bad"},{"from":"s1","to":"h2","tone":"bad"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.0009111,0.9991],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"1 of 3","tone":"good"},{"label":"Loss","value":"7.00","tone":"bad"}]},{"caption":{"en":"Only awake units hand it on to their weights. Asleep: h1, h3.","hi-Latn":"Sirf jaage hue units ise apne weights tak dete hain. Soye hue: h1, h3."},"panels":[{"type":"net","nodes":[{"id":"x0","x":0.1,"y":0.3,"text":"-1.00","tone":"bad"},{"id":"x1","x":0.1,"y":0.7,"text":"2.00","tone":"bad"},{"id":"h0","x":0.5,"y":0.15,"text":"0.00","tone":"mute"},{"id":"h1","x":0.5,"y":0.5,"text":"2.00","tone":"second"},{"id":"h2","x":0.5,"y":0.85,"text":"0.00","tone":"mute"},{"id":"s0","x":0.9,"y":0.3,"text":"-1.00","tone":"second"},{"id":"s1","x":0.9,"y":0.7,"text":"1.00","tone":"second"}],"edges":[{"from":"h0","to":"x0","tone":"mute"},{"from":"h0","to":"x1","tone":"mute"},{"from":"s0","to":"h0","tone":"mute"},{"from":"s1","to":"h0","tone":"mute"},{"from":"h1","to":"x0","tone":"bad"},{"from":"h1","to":"x1","tone":"bad"},{"from":"s0","to":"h1","tone":"mute"},{"from":"s1","to":"h1","tone":"mute"},{"from":"h2","to":"x0","tone":"mute"},{"from":"h2","to":"x1","tone":"mute"},{"from":"s0","to":"h2","tone":"mute"},{"from":"s1","to":"h2","tone":"mute"}],"title":{"en":"Way back: gradients","hi-Latn":"Wapsi: gradients"}},{"type":"bars","names":["kind 1","kind 2"],"values":[0.0009111,0.9991],"range":[0,1],"tones":["good","mute"],"title":{"en":"Shares","hi-Latn":"Hisse"}}],"readouts":[{"label":"Awake units","value":"1 of 3","tone":"good"},{"label":"Loss","value":"7.00","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In which order do the gradients of linear, ReLU, linear, softmax loss come out, and what must be kept?",
+    "back": "From the end: scores (shares minus truth, over n), then dW2, db2 and the hidden outputs, then the gate of Z above 0, then dW1 and db1. Keep X, Z and H from the way forward."
+  },
+  "related": [
+    "ml-layer-hands-back-three",
+    "ml-shares-minus-truth-backward",
+    "ml-gradient-check-finds-culprit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poora raasta, jaana aur aana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n`, `d`, `h` aur `k` hain; phir `X` ki `n` rows, `W1` ki `d` rows, ek line mein `b1`, `W2` ki `h` rows, ek line mein `b2` aur ek line mein `y` aata hai.",
+      "output_format": "Har case ke liye ek line mein loss, phir `dW1` ki `d` rows, ek line mein `db1`, `dW2` ki `h` rows aur ek line mein `db2`. Sab 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega. Kisi aur shape ka array `wrong shape` likha jaata hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ d, h, k ≤ 200`\n- `the sum of n · d + d · h + h · k over all cases ≤ 60000`\n- `every number of X, W1, b1, W2 and b2 lies from -100 to 100`",
+      "statement_rules": {
+        "output_when_empty": "Har size kam se kam 1 hai.",
+        "floating": "Numbers 0.000001 ki chhoot (absolute ya relative) ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pipeline ko paanch dabbon mein banao: linear, ReLU, linear, softmax, loss. Aage jao aur har dabbe ne jo banaya use rakho. Wapsi mein sabse pehle kaunsa dabba jawab dega?",
+        "Tum jaante ho ki gradient aane par har dabba peeche kya deta hai. Unhe ant se jodo; har dabbe ko sirf agle dabbe ka gradient aur jaate waqt dekhi cheezein chahiye.",
+        "`S` ke gradient se shuru karo, jo pehle hi `n` se divide ho. Usse `dW2`, `db2` aur `H` ka gradient milta hai. Jin cells mein `Z` 0 se upar nahi tha unhe band karo, phir pehli layer theek doosri jaisi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ek weight ke liye uski chhoti harkat ko har row mein scores tak aage le jao aur loss par uska asar jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar aage jao aur Z aur H rakho, phir poore batch par matrix products se paanchon dabbon mein ek baar peeche aao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Z` ki rows (3, -1, -1) aur (1, -2, 2) hain, aur dono rows mein ant ke do scores barabar hain, isliye har hissa aadha hai aur loss 0.693147 hai. Unit 2 dono rows mein soya hai, isliye `dW1` mein uska column aur `dW2` mein uski row 0 hai."
+            },
+            {
+              "explanation": "Hidden score theek 0 hai, isliye wahan slope 0 hai aur pehli layer tak kuch nahi pahunchta. Is row se sirf `b2` seekh sakta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do inputs, teen hidden units aur do outputs wala network. Chuni hui visit ke liye values baayein se daayein jaati hain, phir gradients daayein se baayein lautte hain aur soye hue units par ruk jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Linear, ReLU, linear, softmax loss ke gradients kis kram mein nikalte hain, aur kya sambhalna padta hai?",
+        "back": "Ant se: scores (hisse minus sach, bata n), phir dW2, db2 aur hidden outputs, phir Z 0 se upar wala gate, phir dW1 aur db1. Jaate waqt ke X, Z aur H rakho."
+      }
+    }
+  }
+}

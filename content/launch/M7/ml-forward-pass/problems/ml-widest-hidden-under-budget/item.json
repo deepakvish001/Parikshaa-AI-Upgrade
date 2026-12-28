@@ -1,0 +1,406 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-widest-hidden-under-budget",
+  "version": 1,
+  "title": "The widest layers the tablet can hold",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "counting-parameters",
+      "hidden-size"
+    ],
+    "patterns": [
+      "quadratic-formula",
+      "integer-square-root"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is solving a network's parameter count for its hidden width.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with `d`, `c`, `depth`, `bias` and `budget`.",
+  "output_format": "For every case one line with the width `h` and the places left over.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d, c ≤ 1000000`\n- `1 ≤ depth ≤ 1000`\n- `bias` is `0` or `1`\n- `1 ≤ budget ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "depth",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "bias",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "budget",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one hidden layer asked for.",
+    "no_answer": "If a width of 1 does not fit, print 0 and the whole budget.",
+    "floating": "All numbers are whole and must match exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-decimal-square-root.py"
+      },
+      "expect": "WA",
+      "why": "Takes the root with 64-bit decimals, which cannot hold these numbers exactly, so the width can be one too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-output-layer-without-bias.py"
+      },
+      "expect": "WA",
+      "why": "Counts the biases of the hidden layers only and forgets those of the output layer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-square-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Counts a square of weights for every hidden layer, although the first one is joined to the inputs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n4 3 2 1 100\n10 2 1 0 100\n5 5 3 1 10\n",
+          "expected": "6 7\n8 4\n0 10\n",
+          "explanation": "In case 1 a width of 6 takes 30 + 42 + 21 = 93 parameters and leaves 7; a width of 7 needs 115. In case 2 each unit costs 12, so 8 units take 96. In case 3 even a width of 1 needs 6 + 2 + 2 + 10 = 20."
+        },
+        {
+          "input": "1\n1 1 2 0 10000000000\n",
+          "expected": "99999 1\n",
+          "explanation": "The count is `h + h*h + h`, which is one less than the square of `h + 1`. With `h + 1 = 100000` it is one below the budget."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 1\n",
+          "note": "the smallest network does not fit"
+        },
+        {
+          "input": "1\n1 1 1 0 2\n",
+          "note": "the smallest network fits exactly"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 1000000 1000 1 1000000000000000000\n",
+          "note": "largest sizes with the largest budget"
+        },
+        {
+          "input": "5\n1 1 2 0 1000000000000000000\n1 1 2 0 999999999999999998\n1 1 2 0 999999999999999999\n1 1 1 1 1000000000000000000\n1 1 1 0 1000000000000000000\n",
+          "note": "one hidden layer and the largest budget, then full squares near it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 2 2 1 54\n3 2 2 1 53\n3 2 2 1 55\n",
+          "note": "the budget is exactly used, one short and one over"
+        },
+        {
+          "input": "2\n2 9 2 1 5\n2 9 2 1 9\n",
+          "note": "a budget smaller than the output biases"
+        },
+        {
+          "input": "2\n7 3 3 0 200\n7 3 3 1 200\n",
+          "note": "the same shop with and without biases"
+        },
+        {
+          "input": "2\n1 1 2 0 9999999998\n1 1 2 0 9999999999\n",
+          "note": "just below and at a full square"
+        },
+        {
+          "input": "2\n5 5 1000 1 2010\n5 5 1000 1 2009\n",
+          "note": "many thin layers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          "small"
+        ],
+        [
+          12,
+          60,
+          "small"
+        ],
+        [
+          13,
+          60,
+          "one"
+        ],
+        [
+          14,
+          60,
+          "tight"
+        ],
+        [
+          15,
+          60,
+          "tight"
+        ],
+        [
+          16,
+          60,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "big"
+        ],
+        [
+          22,
+          60,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "edge"
+        ],
+        [
+          32,
+          60,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the number of parameters of the first hidden layer, of one later hidden layer and of the output layer, each with `h` in it. Which part grows with the square of `h`?",
+    "Added up, the count is $a h^2 + b h + k$ with `a = depth - 1`. The largest `h` that fits lies at or just below a root of a quadratic equation. What happens to the equation when `depth` is 1?",
+    "Do not trust a decimal square root for numbers this big. `math.isqrt` gives the exact whole part of a root, and whole-number division then gives the exact width."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h depth)",
+      "space": "O(depth)",
+      "summary": "Try the widths 1, 2, 3 and so on, add up the layers of each network, and stop at the first one that does not fit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for each case",
+      "space": "O(1)",
+      "summary": "Write the count as a quadratic in h, take its root with an exact integer square root, and treat a single hidden layer as a plain division."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A curve of the number of parameters against the hidden width, with the budget as a flat line, and bars for the layers. Every layer has biases. Play makes the hidden layers wider until the network no longer fits.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"depth","kind":"choice","label":{"en":"Hidden layers","hi-Latn":"Hidden layers"},"values":["1","2","3"],"start":1}],"marks":[{"type":"line","points":[[0,2],[0.7083,8.375],[1.417,14.75],[2.125,21.12],[2.833,27.5],[3.542,33.88],[4.25,40.25],[4.958,46.62],[5.667,53],[6.375,59.38],[7.083,65.75],[7.792,72.12],[8.5,78.5],[9.208,84.88],[9.917,91.25],[10.62,97.62],[11.33,104],[12.04,110.4],[12.75,116.8],[13.46,123.1],[14.17,129.5],[14.88,135.9],[15.58,142.2],[16.29,148.6],[17,155]],"tone":"mute"},{"type":"segments","pairs":[[0,150,18,150]],"tone":"second","dashed":true},{"type":"words","at":[4.5,162],"text":{"en":"budget 150","hi-Latn":"budget 150"},"tone":"second"},{"type":"dots","points":[[1,11]],"tone":"good","big":true},{"type":"dots","points":[[2,20]],"tone":"good","big":true},{"type":"dots","points":[[3,29]],"tone":"good","big":true},{"type":"dots","points":[[4,38]],"tone":"good","big":true},{"type":"dots","points":[[5,47]],"tone":"good","big":true},{"type":"dots","points":[[6,56]],"tone":"good","big":true},{"type":"dots","points":[[7,65]],"tone":"good","big":true},{"type":"dots","points":[[8,74]],"tone":"good","big":true},{"type":"dots","points":[[9,83]],"tone":"good","big":true},{"type":"dots","points":[[10,92]],"tone":"good","big":true},{"type":"dots","points":[[11,101]],"tone":"good","big":true},{"type":"dots","points":[[12,110]],"tone":"good","big":true},{"type":"dots","points":[[13,119]],"tone":"good","big":true},{"type":"dots","points":[[14,128]],"tone":"good","big":true},{"type":"dots","points":[[15,137]],"tone":"good","big":true},{"type":"dots","points":[[16,146]],"tone":"good","big":true},{"type":"dots","points":[[17,155]],"tone":"bad","big":true},{"type":"line","points":[[0,2],[0.375,5.891],[0.75,10.06],[1.125,14.52],[1.5,19.25],[1.875,24.27],[2.25,29.56],[2.625,35.14],[3,41],[3.375,47.14],[3.75,53.56],[4.125,60.27],[4.5,67.25],[4.875,74.52],[5.25,82.06],[5.625,89.89],[6,98],[6.375,106.4],[6.75,115.1],[7.125,124],[7.5,133.2],[7.875,142.8],[8.25,152.6],[8.625,162.6],[9,173]],"tone":"mute"},{"type":"segments","pairs":[[0,150,10,150]],"tone":"second","dashed":true},{"type":"words","at":[2.5,162],"text":{"en":"budget 150","hi-Latn":"budget 150"},"tone":"second"},{"type":"dots","points":[[1,13]],"tone":"good","big":true},{"type":"dots","points":[[2,26]],"tone":"good","big":true},{"type":"dots","points":[[3,41]],"tone":"good","big":true},{"type":"dots","points":[[4,58]],"tone":"good","big":true},{"type":"dots","points":[[5,77]],"tone":"good","big":true},{"type":"dots","points":[[6,98]],"tone":"good","big":true},{"type":"dots","points":[[7,121]],"tone":"good","big":true},{"type":"dots","points":[[8,146]],"tone":"good","big":true},{"type":"dots","points":[[9,173]],"tone":"bad","big":true},{"type":"line","points":[[0,2],[0.2917,5.378],[0.5833,9.097],[0.875,13.16],[1.167,17.56],[1.458,22.3],[1.75,27.38],[2.042,32.8],[2.333,38.56],[2.625,44.66],[2.917,51.1],[3.208,57.88],[3.5,65],[3.792,72.46],[4.083,80.26],[4.375,88.41],[4.667,96.89],[4.958,105.7],[5.25,114.9],[5.542,124.4],[5.833,134.2],[6.125,144.4],[6.417,154.9],[6.708,165.8],[7,177]],"tone":"mute"},{"type":"segments","pairs":[[0,150,8,150]],"tone":"second","dashed":true},{"type":"words","at":[2,162],"text":{"en":"budget 150","hi-Latn":"budget 150"},"tone":"second"},{"type":"dots","points":[[1,15]],"tone":"good","big":true},{"type":"dots","points":[[2,32]],"tone":"good","big":true},{"type":"dots","points":[[3,53]],"tone":"good","big":true},{"type":"dots","points":[[4,78]],"tone":"good","big":true},{"type":"dots","points":[[5,107]],"tone":"good","big":true},{"type":"dots","points":[[6,140]],"tone":"good","big":true},{"type":"dots","points":[[7,177]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Width 1: 7 + 4 = 11 parameters. It fits, and 139 places are left.","hi-Latn":"Width 1: 7 + 4 = 11 parameters. Ye aa jaata hai, aur 139 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,3],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[7,4],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"11","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 2: 14 + 6 = 20 parameters. It fits, and 130 places are left.","hi-Latn":"Width 2: 14 + 6 = 20 parameters. Ye aa jaata hai, aur 130 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,4],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[14,6],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"20","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 3: 21 + 8 = 29 parameters. It fits, and 121 places are left.","hi-Latn":"Width 3: 21 + 8 = 29 parameters. Ye aa jaata hai, aur 121 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,5],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[21,8],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"29","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 4: 28 + 10 = 38 parameters. It fits, and 112 places are left.","hi-Latn":"Width 4: 28 + 10 = 38 parameters. Ye aa jaata hai, aur 112 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,6],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[28,10],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"38","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 5: 35 + 12 = 47 parameters. It fits, and 103 places are left.","hi-Latn":"Width 5: 35 + 12 = 47 parameters. Ye aa jaata hai, aur 103 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,7],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[35,12],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"47","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 6: 42 + 14 = 56 parameters. It fits, and 94 places are left.","hi-Latn":"Width 6: 42 + 14 = 56 parameters. Ye aa jaata hai, aur 94 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,8],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[42,14],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"56","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 7: 49 + 16 = 65 parameters. It fits, and 85 places are left.","hi-Latn":"Width 7: 49 + 16 = 65 parameters. Ye aa jaata hai, aur 85 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,9],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[49,16],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"65","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 8: 56 + 18 = 74 parameters. It fits, and 76 places are left.","hi-Latn":"Width 8: 56 + 18 = 74 parameters. Ye aa jaata hai, aur 76 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,10],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[56,18],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"74","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 9: 63 + 20 = 83 parameters. It fits, and 67 places are left.","hi-Latn":"Width 9: 63 + 20 = 83 parameters. Ye aa jaata hai, aur 67 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,11],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[63,20],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"83","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 10: 70 + 22 = 92 parameters. It fits, and 58 places are left.","hi-Latn":"Width 10: 70 + 22 = 92 parameters. Ye aa jaata hai, aur 58 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,12],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[70,22],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"92","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 11: 77 + 24 = 101 parameters. It fits, and 49 places are left.","hi-Latn":"Width 11: 77 + 24 = 101 parameters. Ye aa jaata hai, aur 49 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,13],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[77,24],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"101","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 12: 84 + 26 = 110 parameters. It fits, and 40 places are left.","hi-Latn":"Width 12: 84 + 26 = 110 parameters. Ye aa jaata hai, aur 40 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,14],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[84,26],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"110","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 13: 91 + 28 = 119 parameters. It fits, and 31 places are left.","hi-Latn":"Width 13: 91 + 28 = 119 parameters. Ye aa jaata hai, aur 31 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,15],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[91,28],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"119","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 14: 98 + 30 = 128 parameters. It fits, and 22 places are left.","hi-Latn":"Width 14: 98 + 30 = 128 parameters. Ye aa jaata hai, aur 22 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,16],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[98,30],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"128","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 15: 105 + 32 = 137 parameters. It fits, and 13 places are left.","hi-Latn":"Width 15: 105 + 32 = 137 parameters. Ye aa jaata hai, aur 13 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,17],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[105,32],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"137","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 16: 112 + 34 = 146 parameters. It fits, and 4 places are left.","hi-Latn":"Width 16: 112 + 34 = 146 parameters. Ye aa jaata hai, aur 4 jagah bachti hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,18],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[112,34],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"146","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 17: 119 + 36 = 155 parameters. That is 5 over the budget.","hi-Latn":"Width 17: 119 + 36 = 155 parameters. Ye budget se 5 zyada hai."},"panels":[{"type":"plot","x":[0,18],"y":[0,240],"marks":[0,1,2,19],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","output"],"values":[119,36],"range":[0,130.9],"tones":["main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"155","tone":"bad"},{"label":"Budget","value":"150","tone":"second"}]}]},{"frames":[{"caption":{"en":"Width 1: 7 + 2 + 4 = 13 parameters. It fits, and 137 places are left.","hi-Latn":"Width 1: 7 + 2 + 4 = 13 parameters. Ye aa jaata hai, aur 137 jagah bachti hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,23],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[7,2,4],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"13","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 2: 14 + 6 + 6 = 26 parameters. It fits, and 124 places are left.","hi-Latn":"Width 2: 14 + 6 + 6 = 26 parameters. Ye aa jaata hai, aur 124 jagah bachti hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,24],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[14,6,6],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"26","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 3: 21 + 12 + 8 = 41 parameters. It fits, and 109 places are left.","hi-Latn":"Width 3: 21 + 12 + 8 = 41 parameters. Ye aa jaata hai, aur 109 jagah bachti hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,25],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[21,12,8],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"41","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 4: 28 + 20 + 10 = 58 parameters. It fits, and 92 places are left.","hi-Latn":"Width 4: 28 + 20 + 10 = 58 parameters. Ye aa jaata hai, aur 92 jagah bachti hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,26],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[28,20,10],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"58","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 5: 35 + 30 + 12 = 77 parameters. It fits, and 73 places are left.","hi-Latn":"Width 5: 35 + 30 + 12 = 77 parameters. Ye aa jaata hai, aur 73 jagah bachti hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,27],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[35,30,12],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"77","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 6: 42 + 42 + 14 = 98 parameters. It fits, and 52 places are left.","hi-Latn":"Width 6: 42 + 42 + 14 = 98 parameters. Ye aa jaata hai, aur 52 jagah bachti hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,28],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[42,42,14],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"98","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 7: 49 + 56 + 16 = 121 parameters. It fits, and 29 places are left.","hi-Latn":"Width 7: 49 + 56 + 16 = 121 parameters. Ye aa jaata hai, aur 29 jagah bachti hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,29],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[49,56,16],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"121","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 8: 56 + 72 + 18 = 146 parameters. It fits, and 4 places are left.","hi-Latn":"Width 8: 56 + 72 + 18 = 146 parameters. Ye aa jaata hai, aur 4 jagah bachti hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,30],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[56,72,18],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"146","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 9: 63 + 90 + 20 = 173 parameters. That is 23 over the budget.","hi-Latn":"Width 9: 63 + 90 + 20 = 173 parameters. Ye budget se 23 zyada hai."},"panels":[{"type":"plot","x":[0,10],"y":[0,240],"marks":[20,21,22,31],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","output"],"values":[63,90,20],"range":[0,99],"tones":["main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"173","tone":"bad"},{"label":"Budget","value":"150","tone":"second"}]}]},{"frames":[{"caption":{"en":"Width 1: 7 + 2 + 2 + 4 = 15 parameters. It fits, and 135 places are left.","hi-Latn":"Width 1: 7 + 2 + 2 + 4 = 15 parameters. Ye aa jaata hai, aur 135 jagah bachti hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,240],"marks":[32,33,34,35],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","hidden 3","output"],"values":[7,2,2,4],"range":[0,61.6],"tones":["main","main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"15","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 2: 14 + 6 + 6 + 6 = 32 parameters. It fits, and 118 places are left.","hi-Latn":"Width 2: 14 + 6 + 6 + 6 = 32 parameters. Ye aa jaata hai, aur 118 jagah bachti hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,240],"marks":[32,33,34,36],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","hidden 3","output"],"values":[14,6,6,6],"range":[0,61.6],"tones":["main","main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"32","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 3: 21 + 12 + 12 + 8 = 53 parameters. It fits, and 97 places are left.","hi-Latn":"Width 3: 21 + 12 + 12 + 8 = 53 parameters. Ye aa jaata hai, aur 97 jagah bachti hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,240],"marks":[32,33,34,37],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","hidden 3","output"],"values":[21,12,12,8],"range":[0,61.6],"tones":["main","main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"53","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 4: 28 + 20 + 20 + 10 = 78 parameters. It fits, and 72 places are left.","hi-Latn":"Width 4: 28 + 20 + 20 + 10 = 78 parameters. Ye aa jaata hai, aur 72 jagah bachti hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,240],"marks":[32,33,34,38],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","hidden 3","output"],"values":[28,20,20,10],"range":[0,61.6],"tones":["main","main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"78","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 5: 35 + 30 + 30 + 12 = 107 parameters. It fits, and 43 places are left.","hi-Latn":"Width 5: 35 + 30 + 30 + 12 = 107 parameters. Ye aa jaata hai, aur 43 jagah bachti hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,240],"marks":[32,33,34,39],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","hidden 3","output"],"values":[35,30,30,12],"range":[0,61.6],"tones":["main","main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"107","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 6: 42 + 42 + 42 + 14 = 140 parameters. It fits, and 10 places are left.","hi-Latn":"Width 6: 42 + 42 + 42 + 14 = 140 parameters. Ye aa jaata hai, aur 10 jagah bachti hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,240],"marks":[32,33,34,40],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","hidden 3","output"],"values":[42,42,42,14],"range":[0,61.6],"tones":["main","main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"140","tone":"good"},{"label":"Budget","value":"150","tone":"second"}]},{"caption":{"en":"Width 7: 49 + 56 + 56 + 16 = 177 parameters. That is 27 over the budget.","hi-Latn":"Width 7: 49 + 56 + 56 + 16 = 177 parameters. Ye budget se 27 zyada hai."},"panels":[{"type":"plot","x":[0,8],"y":[0,240],"marks":[32,33,34,41],"xLabel":"width h","yLabel":"parameters"},{"type":"bars","names":["hidden 1","hidden 2","hidden 3","output"],"values":[49,56,56,16],"range":[0,61.6],"tones":["main","main","main","third"],"title":{"en":"Parameters of each layer","hi-Latn":"Har layer ke parameters"}}],"readouts":[{"label":"Parameters","value":"177","tone":"bad"},{"label":"Budget","value":"150","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does the parameter count of a dense network depend on its hidden width h?",
+    "back": "The first hidden layer and the output layer grow with h. Each hidden layer after the first grows with h squared. So the count is a quadratic in h, and its root gives the widest layer. Use an integer square root for large budgets."
+  },
+  "related": [
+    "ml-count-the-network-knobs",
+    "ml-shapes-through-the-layers",
+    "ml-wake-the-saved-network"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tablet mein samaane wali sabse chaudi layers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme `d`, `c`, `depth`, `bias` aur `budget` hain.",
+      "output_format": "Har case ke liye ek line, jisme width `h` aur bachi hui jagah ho.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ d, c ≤ 1000000`\n- `1 ≤ depth ≤ 1000`\n- `bias` `0` ya `1` hai\n- `1 ≤ budget ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek hidden layer hamesha maangi jaati hai.",
+        "no_answer": "Agar width 1 bhi na aaye, to 0 aur poora budget print karo.",
+        "floating": "Saare numbers whole hain aur bilkul barabar hone chahiye."
+      },
+      "hints": [
+        "Pehli hidden layer, ek baad wali hidden layer aur output layer ke parameters `h` ke saath likho. Kaunsa hissa `h` ke square se badhta hai?",
+        "Sab jodo to ginti $a h^2 + b h + k$ hai, jahan `a = depth - 1`. Sabse bada `h` jo aata hai, quadratic equation ke root par ya uske theek neeche hai. `depth` 1 ho to equation ka kya hota hai?",
+        "Itne bade numbers ke liye decimal square root par bharosa mat karo. `math.isqrt` root ka exact whole hissa deta hai, aur whole-number division phir exact width deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Width 1, 2, 3 aur aage try karo, har network ki layers jodo, aur jo pehla na aaye wahan ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ginti ko h ke quadratic ki tarah likho, exact integer square root se uska root lo, aur ek hidden layer ko seedhe division se karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein width 6 ko 30 + 42 + 21 = 93 parameters chahiye aur 7 bachte hain; width 7 ko 115 chahiye. Case 2 mein har unit ka kharch 12 hai, isliye 8 units 96 lete hain. Case 3 mein width 1 ko bhi 6 + 2 + 2 + 10 = 20 chahiye."
+            },
+            {
+              "explanation": "Ginti `h + h*h + h` hai, jo `h + 1` ke square se ek kam hai. `h + 1 = 100000` par ye budget se ek kam hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Hidden width ke saamne parameters ki ginti ka curve, budget ki seedhi line, aur layers ke bars. Har layer mein bias hai. Play hidden layers ko chauda karta jaata hai jab tak network budget se bahar na ho jaaye."
+        }
+      ],
+      "revision_card": {
+        "front": "Dense network ke parameters ki ginti hidden width h par kaise tiki hai?",
+        "back": "Pehli hidden layer aur output layer h se badhti hain. Pehli ke baad ki har hidden layer h ke square se badhti hai. Isliye ginti h ka quadratic hai, aur uska root sabse chaudi layer deta hai. Bade budget par integer square root lo."
+      }
+    }
+  }
+}

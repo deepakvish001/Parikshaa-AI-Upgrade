@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-every-pair-without-pairs",
+  "version": 1,
+  "title": "Rain matters more on a Sunday",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "recommenders",
+      "gradient-descent"
+    ],
+    "patterns": [
+      "factorisation-machine",
+      "square-of-sum-identity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the factorisation machine (Rendle, 2010).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Recommenders",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `m`, `n`, `k`, `rate` and `reg`. Then `m` lines with the `n` numbers of a trip and its `y` at the end, then one line with `w0` and the `n` values of `w`, then `n` lines with the `k` values of each row of `V`.",
+  "output_format": "For every case: one line with the `m` guesses, one line with the new `w0` and the new `w`, then `n` lines with the new `V`. All numbers have 8 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 2000`\n- `m · n ≤ 100000`\n- `1 ≤ k ≤ 8`\n- `-10 ≤ x ≤ 10`\n- `-1000 ≤ y ≤ 1000`\n- `-10 ≤ w0, w ≤ 10`\n- `-3 ≤ V ≤ 3`\n- `0 ≤ rate ≤ 1`\n- `0 ≤ reg ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of m * n over all cases is at most 100000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "V",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "reg",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one trip and one column; with one column there is no pair and that part is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-square-not-squared-in-x.py"
+      },
+      "expect": "WA",
+      "why": "Takes x and not its square in the sum of the squares, which is only right when every x is 0 or 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-column-is-its-own-partner.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the column's own part in the slope of V, as if a column could make a pair with itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-twice.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the half, so the pair i, j and the pair j, i are both in the guess."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slopes-from-half-new-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Changes w0 and w first and then measures the error again for V, but all slopes belong to the old numbers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 0.1 0\n1 2 0 3\n1 0 1 4\n1 1 0 2\n1\n0.5\n2\n",
+          "expected": "3.00000000 6.00000000\n0.90000000 0.90000000 0.00000000 1.90000000\n0.80000000\n0.50000000\n1.90000000\n",
+          "explanation": "Trip 1 is 1 + 1 + 0 and the pair 1 · 0.5 · 1 · 2 = 1: guess 3, no error. Trip 2 is 1 + 1 + 2 and the pair 1 · 2 = 2: guess 6, error 2. The slope of column 0 in V is 2 · 1 · 2 / 2 = 2, so 1 becomes 0.8."
+        },
+        {
+          "input": "1\n3 2 2 0.5 0.1\n0.5 2 1\n-1 1.5 0\n3 0 2\n0.3 0.4 -0.3\n1 -0.5\n0.6 0.8\n",
+          "expected": "0.10000000 -0.85000000 1.50000000\n0.67500000 0.56333333 0.22750000\n0.91250000 -0.52500000\n0.50750000 0.79125000\n",
+          "explanation": "The weight of the only pair is 1 · 0.6 − 0.5 · 0.8 = 0.2, so trip 1 gets 0.2 · 0.5 · 2 = 0.2 from it and the third trip, where column 1 is 0, gets nothing. The penalty 0.1 also pulls `w` and `V` towards 0, but not `w0`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1 0\n2 5\n1 1\n3\n",
+          "note": "one trip, one column: no pair at all"
+        },
+        {
+          "input": "1\n1 2 1 0.5 0\n1 1 0\n0 0 0\n2\n3\n",
+          "note": "one trip, two columns"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 0.01 1\n10 -10 1000\n-10 10 -1000\n10 -10 10\n3\n-3\n",
+          "note": "values at their limits"
+        },
+        {
+          "input": "1\n2 2 2 1 0\n0.1 0.2 0\n0.3 -0.1 1\n0.5 0.5 0.5\n1 1\n1 -1\n",
+          "note": "rate 1 and no penalty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 2 0.05 0.1\n2 0.5 -1 3 2\n1 0.1 0.2 0.3 0.4\n1 0\n0.5 0.5\n-0.4 0.3\n0.2 -0.9\n",
+          "note": "one trip, numbers that are not 0 or 1"
+        },
+        {
+          "input": "1\n3 3 1 0.1 0.5\n1 0 2 1\n2 0 1 0\n1 0 1 3\n0 1 2 -1\n0.5\n2\n1\n",
+          "note": "a column of zeros moves only by the penalty"
+        },
+        {
+          "input": "1\n2 3 2 0.1 0.3\n1 2 3 1\n3 1 2 2\n0 1 1 1\n0 0\n0 0\n0 0\n",
+          "note": "V is all zero and stays so"
+        },
+        {
+          "input": "1\n2 2 1 0 0.7\n1 3 1\n2 1 5\n1 1 1\n0.5\n0.5\n",
+          "note": "rate 0 changes nothing"
+        },
+        {
+          "input": "1\n2 2 4 0.1 0\n1.5 2 4\n0.5 -1 1\n0 0.3 -0.2\n1 0.2 0.3 0.4\n0.5 -0.6 0.7 0.8\n",
+          "note": "more numbers per column than columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          6,
+          2,
+          "flags"
+        ],
+        [
+          13,
+          40,
+          6,
+          8,
+          4,
+          "rare"
+        ],
+        [
+          14,
+          30,
+          5,
+          5,
+          3,
+          "still"
+        ],
+        [
+          15,
+          20,
+          12,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          15,
+          3,
+          12,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50,
+          2000,
+          8,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          2000,
+          50,
+          8,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100,
+          1000,
+          6,
+          "wide"
+        ],
+        [
+          32,
+          1,
+          40,
+          2000,
+          4,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take `k` = 1 and three columns, and call $a_i = v_i x_i$. You want $a_1 a_2 + a_1 a_3 + a_2 a_3$. What do you get when you square $a_1 + a_2 + a_3$?",
+    "The square of the sum holds every pair twice and every $a_i^2$ once. So the pairs are half of (square of the sum minus sum of the squares). Do this for each of the `k` places and add.",
+    "With $s = \\sum_j v_j x_j$ known for a trip, the slope of the guess for $v_i$ is $x_i (s - v_i x_i)$. Multiply by the trip's error, add over the trips, divide by `m` and add `reg` times the old value. All of it is two or three matrix products."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * n^2 * k)",
+      "space": "O(n k)",
+      "summary": "Visit every pair of columns for the guess, and for each slope add up the partners of the column one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m * n * k)",
+      "space": "O(m k + n k)",
+      "summary": "The square of a sum holds each pair twice and each own square once, so all pairs of a trip come from two sums per place; the same sum gives every slope after taking out the column's own part."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A square table of what two things do together on one ferry trip. Play fills it row by row, then empties the diagonal, then keeps each pair once, while bars show the totals. The slider makes the rain stronger.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rain","kind":"slider","label":{"en":"How hard it rains","hi-Latn":"Baarish kitni tez hai"},"values":["0","0.5","1","1.5","2"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Row Sunday: its effect with each thing adds 2.15. The table holds 2.15 now.","hi-Latn":"Row Sunday: har cheez ke saath iska asar 2.15 jodta hai. Table mein ab 2.15 hai."},"panels":[{"type":"cells","rows":[["1.25","0.00","1.00","0.00","-0.10"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.15,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.15","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row rain: its effect with each thing adds 0.00. The table holds 2.15 now.","hi-Latn":"Row rain: har cheez ke saath iska asar 0.00 jodta hai. Table mein ab 2.15 hai."},"panels":[{"type":"cells","rows":[["1.25","0.00","1.00","0.00","-0.10"],["0.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.15,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.15","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fair: its effect with each thing adds 1.84. The table holds 3.98 now.","hi-Latn":"Row fair: har cheez ke saath iska asar 1.84 jodta hai. Table mein ab 3.98 hai."},"panels":[{"type":"cells","rows":[["1.25","0.00","1.00","0.00","-0.10"],["0.00","0.00","0.00","0.00","0.00"],["1.00","0.00","0.85","0.00","-0.01"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.985,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.98","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row school: its effect with each thing adds 0.00. The table holds 3.99 now.","hi-Latn":"Row school: har cheez ke saath iska asar 0.00 jodta hai. Table mein ab 3.99 hai."},"panels":[{"type":"cells","rows":[["1.25","0.00","1.00","0.00","-0.10"],["0.00","0.00","0.00","0.00","0.00"],["1.00","0.00","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.985,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.99","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fog: its effect with each thing adds -0.02. The table holds 3.96 now.","hi-Latn":"Row fog: har cheez ke saath iska asar -0.02 jodta hai. Table mein ab 3.96 hai."},"panels":[{"type":"cells","rows":[["1.25","0.00","1.00","0.00","-0.10"],["0.00","0.00","0.00","0.00","0.00"],["1.00","0.00","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","0.00","-0.01","0.00","0.09"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.962,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.96","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"The diagonal is each thing with itself, 2.19 in all. That is no pair and must go.","hi-Latn":"Diagonal har cheez ka khud ke saath hai, kul 2.19. Ye koi pair nahi hai, ise hatana hai."},"panels":[{"type":"cells","rows":[["1.25","0.00","1.00","0.00","-0.10"],["0.00","0.00","0.00","0.00","0.00"],["1.00","0.00","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","0.00","-0.01","0.00","0.09"]],"tones":[["bad",null,null,null,null],[null,"bad",null,null,null],[null,null,"bad",null,null],[null,null,null,"bad",null],[null,null,null,null,"bad"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.962,2.192,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.96","tone":"main"},{"label":"Own squares","value":"2.19","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"What is left holds every pair twice, mirrored. Each pair once gives 0.89.","hi-Latn":"Jo bacha usme har pair do baar hai, aaine ki tarah. Har pair ek baar lo to 0.89."},"panels":[{"type":"cells","rows":[[null,"0.00","1.00","0.00","-0.10"],[null,null,"0.00","0.00","0.00"],[null,null,null,"0.00","-0.01"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,"good","good","good","good"],[null,null,"good","good","good"],[null,null,null,"good","good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.962,2.192,0.885],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.96","tone":"main"},{"label":"Own squares","value":"2.19","tone":"bad"},{"label":"Pairs once","value":"0.89","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row Sunday: its effect with each thing adds 1.90. The table holds 1.90 now.","hi-Latn":"Row Sunday: har cheez ke saath iska asar 1.90 jodta hai. Table mein ab 1.90 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.25","1.00","0.00","-0.10"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[1.9,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"1.90","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row rain: its effect with each thing adds -0.41. The table holds 1.49 now.","hi-Latn":"Row rain: har cheez ke saath iska asar -0.41 jodta hai. Table mein ab 1.49 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.25","1.00","0.00","-0.10"],["-0.25","0.25","-0.30","0.00","-0.11"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[1.49,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"1.49","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fair: its effect with each thing adds 1.54. The table holds 3.03 now.","hi-Latn":"Row fair: har cheez ke saath iska asar 1.54 jodta hai. Table mein ab 3.03 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.25","1.00","0.00","-0.10"],["-0.25","0.25","-0.30","0.00","-0.11"],["1.00","-0.30","0.85","0.00","-0.01"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.025,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.03","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row school: its effect with each thing adds 0.00. The table holds 3.02 now.","hi-Latn":"Row school: har cheez ke saath iska asar 0.00 jodta hai. Table mein ab 3.02 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.25","1.00","0.00","-0.10"],["-0.25","0.25","-0.30","0.00","-0.11"],["1.00","-0.30","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.025,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.02","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fog: its effect with each thing adds -0.13. The table holds 2.89 now.","hi-Latn":"Row fog: har cheez ke saath iska asar -0.13 jodta hai. Table mein ab 2.89 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.25","1.00","0.00","-0.10"],["-0.25","0.25","-0.30","0.00","-0.11"],["1.00","-0.30","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","-0.11","-0.01","0.00","0.09"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.892,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.89","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"The diagonal is each thing with itself, 2.44 in all. That is no pair and must go.","hi-Latn":"Diagonal har cheez ka khud ke saath hai, kul 2.44. Ye koi pair nahi hai, ise hatana hai."},"panels":[{"type":"cells","rows":[["1.25","-0.25","1.00","0.00","-0.10"],["-0.25","0.25","-0.30","0.00","-0.11"],["1.00","-0.30","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","-0.11","-0.01","0.00","0.09"]],"tones":[["bad",null,null,null,null],[null,"bad",null,null,null],[null,null,"bad",null,null],[null,null,null,"bad",null],[null,null,null,null,"bad"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.892,2.442,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.89","tone":"main"},{"label":"Own squares","value":"2.44","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"What is left holds every pair twice, mirrored. Each pair once gives 0.22.","hi-Latn":"Jo bacha usme har pair do baar hai, aaine ki tarah. Har pair ek baar lo to 0.22."},"panels":[{"type":"cells","rows":[[null,"-0.25","1.00","0.00","-0.10"],[null,null,"-0.30","0.00","-0.11"],[null,null,null,"0.00","-0.01"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,"good","good","good","good"],[null,null,"good","good","good"],[null,null,null,"good","good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.892,2.442,0.225],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.89","tone":"main"},{"label":"Own squares","value":"2.44","tone":"bad"},{"label":"Pairs once","value":"0.22","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row Sunday: its effect with each thing adds 1.65. The table holds 1.65 now.","hi-Latn":"Row Sunday: har cheez ke saath iska asar 1.65 jodta hai. Table mein ab 1.65 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.50","1.00","0.00","-0.10"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[1.65,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"1.65","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row rain: its effect with each thing adds -0.32. The table holds 1.33 now.","hi-Latn":"Row rain: har cheez ke saath iska asar -0.32 jodta hai. Table mein ab 1.33 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.50","1.00","0.00","-0.10"],["-0.50","1.00","-0.60","0.00","-0.22"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[1.33,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"1.33","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fair: its effect with each thing adds 1.24. The table holds 2.56 now.","hi-Latn":"Row fair: har cheez ke saath iska asar 1.24 jodta hai. Table mein ab 2.56 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.50","1.00","0.00","-0.10"],["-0.50","1.00","-0.60","0.00","-0.22"],["1.00","-0.60","0.85","0.00","-0.01"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.565,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.56","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row school: its effect with each thing adds 0.00. The table holds 2.56 now.","hi-Latn":"Row school: har cheez ke saath iska asar 0.00 jodta hai. Table mein ab 2.56 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.50","1.00","0.00","-0.10"],["-0.50","1.00","-0.60","0.00","-0.22"],["1.00","-0.60","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.565,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.56","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fog: its effect with each thing adds -0.24. The table holds 2.32 now.","hi-Latn":"Row fog: har cheez ke saath iska asar -0.24 jodta hai. Table mein ab 2.32 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.50","1.00","0.00","-0.10"],["-0.50","1.00","-0.60","0.00","-0.22"],["1.00","-0.60","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","-0.22","-0.01","0.00","0.09"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.322,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.32","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"The diagonal is each thing with itself, 3.19 in all. That is no pair and must go.","hi-Latn":"Diagonal har cheez ka khud ke saath hai, kul 3.19. Ye koi pair nahi hai, ise hatana hai."},"panels":[{"type":"cells","rows":[["1.25","-0.50","1.00","0.00","-0.10"],["-0.50","1.00","-0.60","0.00","-0.22"],["1.00","-0.60","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","-0.22","-0.01","0.00","0.09"]],"tones":[["bad",null,null,null,null],[null,"bad",null,null,null],[null,null,"bad",null,null],[null,null,null,"bad",null],[null,null,null,null,"bad"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.322,3.192,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.32","tone":"main"},{"label":"Own squares","value":"3.19","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"What is left holds every pair twice, mirrored. Each pair once gives -0.44.","hi-Latn":"Jo bacha usme har pair do baar hai, aaine ki tarah. Har pair ek baar lo to -0.44."},"panels":[{"type":"cells","rows":[[null,"-0.50","1.00","0.00","-0.10"],[null,null,"-0.60","0.00","-0.22"],[null,null,null,"0.00","-0.01"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,"good","good","good","good"],[null,null,"good","good","good"],[null,null,null,"good","good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.322,3.192,-0.435],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.32","tone":"main"},{"label":"Own squares","value":"3.19","tone":"bad"},{"label":"Pairs once","value":"-0.44","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row Sunday: its effect with each thing adds 1.40. The table holds 1.40 now.","hi-Latn":"Row Sunday: har cheez ke saath iska asar 1.40 jodta hai. Table mein ab 1.40 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.75","1.00","0.00","-0.10"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[1.4,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"1.40","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row rain: its effect with each thing adds 0.27. The table holds 1.67 now.","hi-Latn":"Row rain: har cheez ke saath iska asar 0.27 jodta hai. Table mein ab 1.67 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.75","1.00","0.00","-0.10"],["-0.75","2.25","-0.90","0.00","-0.33"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[1.67,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"1.67","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fair: its effect with each thing adds 0.93. The table holds 2.60 now.","hi-Latn":"Row fair: har cheez ke saath iska asar 0.93 jodta hai. Table mein ab 2.60 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.75","1.00","0.00","-0.10"],["-0.75","2.25","-0.90","0.00","-0.33"],["1.00","-0.90","0.85","0.00","-0.01"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.605,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.60","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row school: its effect with each thing adds 0.00. The table holds 2.60 now.","hi-Latn":"Row school: har cheez ke saath iska asar 0.00 jodta hai. Table mein ab 2.60 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.75","1.00","0.00","-0.10"],["-0.75","2.25","-0.90","0.00","-0.33"],["1.00","-0.90","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.605,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.60","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fog: its effect with each thing adds -0.35. The table holds 2.25 now.","hi-Latn":"Row fog: har cheez ke saath iska asar -0.35 jodta hai. Table mein ab 2.25 hai."},"panels":[{"type":"cells","rows":[["1.25","-0.75","1.00","0.00","-0.10"],["-0.75","2.25","-0.90","0.00","-0.33"],["1.00","-0.90","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","-0.33","-0.01","0.00","0.09"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.252,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.25","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"The diagonal is each thing with itself, 4.44 in all. That is no pair and must go.","hi-Latn":"Diagonal har cheez ka khud ke saath hai, kul 4.44. Ye koi pair nahi hai, ise hatana hai."},"panels":[{"type":"cells","rows":[["1.25","-0.75","1.00","0.00","-0.10"],["-0.75","2.25","-0.90","0.00","-0.33"],["1.00","-0.90","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","-0.33","-0.01","0.00","0.09"]],"tones":[["bad",null,null,null,null],[null,"bad",null,null,null],[null,null,"bad",null,null],[null,null,null,"bad",null],[null,null,null,null,"bad"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.252,4.442,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.25","tone":"main"},{"label":"Own squares","value":"4.44","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"What is left holds every pair twice, mirrored. Each pair once gives -1.10.","hi-Latn":"Jo bacha usme har pair do baar hai, aaine ki tarah. Har pair ek baar lo to -1.10."},"panels":[{"type":"cells","rows":[[null,"-0.75","1.00","0.00","-0.10"],[null,null,"-0.90","0.00","-0.33"],[null,null,null,"0.00","-0.01"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,"good","good","good","good"],[null,null,"good","good","good"],[null,null,null,"good","good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.252,4.442,-1.095],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.25","tone":"main"},{"label":"Own squares","value":"4.44","tone":"bad"},{"label":"Pairs once","value":"-1.10","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row Sunday: its effect with each thing adds 1.15. The table holds 1.15 now.","hi-Latn":"Row Sunday: har cheez ke saath iska asar 1.15 jodta hai. Table mein ab 1.15 hai."},"panels":[{"type":"cells","rows":[["1.25","-1.00","1.00","0.00","-0.10"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[1.15,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"1.15","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row rain: its effect with each thing adds 1.36. The table holds 2.51 now.","hi-Latn":"Row rain: har cheez ke saath iska asar 1.36 jodta hai. Table mein ab 2.51 hai."},"panels":[{"type":"cells","rows":[["1.25","-1.00","1.00","0.00","-0.10"],["-1.00","4.00","-1.20","0.00","-0.44"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.51,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.51","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fair: its effect with each thing adds 0.63. The table holds 3.14 now.","hi-Latn":"Row fair: har cheez ke saath iska asar 0.63 jodta hai. Table mein ab 3.14 hai."},"panels":[{"type":"cells","rows":[["1.25","-1.00","1.00","0.00","-0.10"],["-1.00","4.00","-1.20","0.00","-0.44"],["1.00","-1.20","0.85","0.00","-0.01"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.145,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.14","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row school: its effect with each thing adds 0.00. The table holds 3.14 now.","hi-Latn":"Row school: har cheez ke saath iska asar 0.00 jodta hai. Table mein ab 3.14 hai."},"panels":[{"type":"cells","rows":[["1.25","-1.00","1.00","0.00","-0.10"],["-1.00","4.00","-1.20","0.00","-0.44"],["1.00","-1.20","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[3.145,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"3.14","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"Row fog: its effect with each thing adds -0.46. The table holds 2.68 now.","hi-Latn":"Row fog: har cheez ke saath iska asar -0.46 jodta hai. Table mein ab 2.68 hai."},"panels":[{"type":"cells","rows":[["1.25","-1.00","1.00","0.00","-0.10"],["-1.00","4.00","-1.20","0.00","-0.44"],["1.00","-1.20","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","-0.44","-0.01","0.00","0.09"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.682,0,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.68","tone":"main"},{"label":"Own squares","value":"0.00","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"The diagonal is each thing with itself, 6.19 in all. That is no pair and must go.","hi-Latn":"Diagonal har cheez ka khud ke saath hai, kul 6.19. Ye koi pair nahi hai, ise hatana hai."},"panels":[{"type":"cells","rows":[["1.25","-1.00","1.00","0.00","-0.10"],["-1.00","4.00","-1.20","0.00","-0.44"],["1.00","-1.20","0.85","0.00","-0.01"],["0.00","0.00","0.00","0.00","0.00"],["-0.10","-0.44","-0.01","0.00","0.09"]],"tones":[["bad",null,null,null,null],[null,"bad",null,null,null],[null,null,"bad",null,null],[null,null,null,"bad",null],[null,null,null,null,"bad"]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.682,6.192,0],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.68","tone":"main"},{"label":"Own squares","value":"6.19","tone":"bad"},{"label":"Pairs once","value":"0.00","tone":"good"}]},{"caption":{"en":"What is left holds every pair twice, mirrored. Each pair once gives -1.76.","hi-Latn":"Jo bacha usme har pair do baar hai, aaine ki tarah. Har pair ek baar lo to -1.76."},"panels":[{"type":"cells","rows":[[null,"-1.00","1.00","0.00","-0.10"],[null,null,"-1.20","0.00","-0.44"],[null,null,null,"0.00","-0.01"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,"good","good","good","good"],[null,null,"good","good","good"],[null,null,null,"good","good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What two things do together","hi-Latn":"Do cheezein saath mein kya karti hain"}},{"type":"bars","names":["table","own squares","pairs once"],"values":[2.682,6.192,-1.755],"range":[-3,7],"tones":["main","bad","good"]}],"readouts":[{"label":"Table total","value":"2.68","tone":"main"},{"label":"Own squares","value":"6.19","tone":"bad"},{"label":"Pairs once","value":"-1.76","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a factorisation machine add all pairs of n columns in O(nk) time?",
+    "back": "For each of the k places, half of (square of the sum of $v_i x_i$ minus the sum of their squares). The slope for $v_i$ is $x_i (s - v_i x_i)$ with the same sum $s$."
+  },
+  "related": [
+    "ml-taste-numbers-learning-wrong",
+    "ml-loans-count-as-trust",
+    "ml-guess-unseen-film-stars"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baarish Sunday ko zyada asar karti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m`, `n`, `k`, `rate` aur `reg` se shuru hota hai. Phir `m` lines mein trip ke `n` numbers aur ant mein uska `y`, phir ek line mein `w0` aur `w` ki `n` values, phir `n` lines mein `V` ki har row ki `k` values.",
+      "output_format": "Har case ke liye: ek line mein `m` guesses, ek line mein naya `w0` aur naya `w`, phir `n` lines mein naya `V`. Sab numbers 8 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 2000`\n- `m · n ≤ 100000`\n- `1 ≤ k ≤ 8`\n- `-10 ≤ x ≤ 10`\n- `-1000 ≤ y ≤ 1000`\n- `-10 ≤ w0, w ≤ 10`\n- `-3 ≤ V ≤ 3`\n- `0 ≤ rate ≤ 1`\n- `0 ≤ reg ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek trip aur ek column hamesha hota hai; ek hi column ho to koi pair nahi hai aur wo hissa 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "`k` = 1 aur teen columns lo, aur $a_i = v_i x_i$ kaho. Tumhe $a_1 a_2 + a_1 a_3 + a_2 a_3$ chahiye. $a_1 + a_2 + a_3$ ka square karne par kya milta hai?",
+        "Sum ke square mein har pair do baar hota hai aur har $a_i^2$ ek baar. Isliye pairs = aadha (sum ka square minus squares ka sum). `k` mein se har jagah ke liye ye karo aur jodo.",
+        "Trip ka $s = \\sum_j v_j x_j$ pata ho to $v_i$ ke liye guess ki slope $x_i (s - v_i x_i)$ hai. Trip ke error se guna karo, trips par jodo, `m` se bhaag do aur `reg` guna purani value jodo. Ye sab do ya teen matrix products hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Guess ke liye columns ke har pair par jao, aur har slope ke liye us column ke saathi ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sum ke square mein har pair do baar aur har apna square ek baar hota hai, isliye trip ke saare pairs har jagah ke do sums se mil jaate hain; wahi sum column ka apna hissa hatakar har slope deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Trip 1 mein 1 + 1 + 0 aur pair 1 · 0.5 · 1 · 2 = 1: guess 3, koi error nahi. Trip 2 mein 1 + 1 + 2 aur pair 1 · 2 = 2: guess 6, error 2. V mein column 0 ki slope 2 · 1 · 2 / 2 = 2 hai, isliye 1 ban jaata hai 0.8."
+            },
+            {
+              "explanation": "Akele pair ka weight 1 · 0.6 − 0.5 · 0.8 = 0.2 hai, isliye trip 1 ko usse 0.2 · 0.5 · 2 = 0.2 milta hai aur teesri trip ko, jahan column 1 ka number 0 hai, kuch nahi. Penalty 0.1 `w` aur `V` ko 0 ki taraf bhi kheenchti hai, lekin `w0` ko nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chaukor table ki ek ferry trip par do cheezein saath mein kya karti hain. Play ise row by row bharta hai, phir diagonal khaali karta hai, phir har pair ko ek baar rakhta hai, aur bars total dikhate hain. Slider baarish tez karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Factorisation machine n columns ke saare pairs O(nk) time mein kaise jodti hai?",
+        "back": "k mein se har jagah ke liye aadha ($v_i x_i$ ke sum ka square minus unke squares ka sum). $v_i$ ki slope $x_i (s - v_i x_i)$ hai, usi sum $s$ ke saath."
+      }
+    }
+  }
+}

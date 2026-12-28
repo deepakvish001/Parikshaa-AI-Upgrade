@@ -5,7 +5,7 @@ import type { CheatSection, SetCard, TopicCard, TopicPage } from "@parikshaa/cor
 import { useAptitude, useTopic } from "./api-tools.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { SignedOutLine } from "./course-parts.tsx";
-import { Failed, isNotFound, Loading, Offline, useLearnData, useOnline, useProblems, useSettings, waitingForNetwork } from "./data.tsx";
+import { Failed, isNotFound, Loading, Offline, useLearnData, useOnline, useProblemSet, useSettings, waitingForNetwork } from "./data.tsx";
 import { Crumb } from "./folder-parts.tsx";
 import { ReadBox } from "./folder-read.tsx";
 import { ArrowRight, BookOpen, Timer } from "./icons.tsx";
@@ -59,7 +59,7 @@ export const AT = {
   done: "{done} of {total} handed in",
   noneTitle: "No aptitude questions here yet",
   noneQuestions: "When the site's team adds choice or number questions (a starter pack, or a bulk upload), they show here by topic.",
-  toPractice: "Open Problems",
+  toPractice: "Open DSA Problems",
   missingTitle: "This page is not here",
   missingBody: "It may have been renamed or taken down. Pick a topic from Aptitude.",
   noTheory: "The theory for this topic is on its way",
@@ -74,11 +74,11 @@ const HOME: SetHome = { base: "aptitude", name: AT.eyebrow };
 export function AptitudeHome({ sub }: { readonly sub: string | null }) {
   const hub = useAptitude();
   const { textLang } = useTextLang();
-  const problems = useProblems();
+  const problems = useProblemSet("dsa");
   const online = useOnline();
   const { signedIn } = useLearnData();
   const csOn = screenOn(useSettings(), "core-cs");
-  const sections = useMemo(() => aptitudeOf(problems.data ?? []), [problems.data]);
+  const sections = useMemo(() => aptitudeOf(problems.data?.problems ?? []), [problems.data]);
   const [first = "", second] = (sub ?? "").split("/") as [string | undefined, string | undefined];
   const topics = hub.data?.topics ?? [];
   // Heard from once is enough for the questions below: a read of it in the other language takes no question off the page.
@@ -117,7 +117,7 @@ export function AptitudeHome({ sub }: { readonly sub: string | null }) {
   const other = topics.filter((x) => !APTITUDE_AREAS.some((a) => a.written === x.section));
   const counts = areaCounts(APTITUDE_AREAS, sections).filter((c, i) => c.of > 0 || written(c.area).length > 0 || (i === 0 && other.length > 0));
   const area = asked ?? counts[0]?.area ?? beside[0];
-  const all = problems.data.filter(isChoiceProblem);
+  const all = problems.data.problems.filter(isChoiceProblem);
   return (
     <div className="fo-page">
       {online ? null : <Offline />}

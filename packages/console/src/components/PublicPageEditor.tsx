@@ -74,7 +74,7 @@ const RULES: Readonly<Record<keyof ReferralRules, string>> = {
 };
 const EMPTY_ITEM: PublicItem = { tag: NONE, title: NONE, body: NONE, to: "", code: "", free: "", plus: "", asked: "" };
 const EMPTY_BUTTON: PublicButton = { label: NONE, to: "practice" };
-const TO_NOTE = "A Learn screen (practice, sheet), an address on this site (/…) or https://…";
+const TO_NOTE = "A Learn screen (practice, ml, sheet), an address on this site (/…) or https://…";
 
 const swap = <T,>(list: readonly T[], i: number, by: -1 | 1): readonly T[] => {
   const out = [...list];

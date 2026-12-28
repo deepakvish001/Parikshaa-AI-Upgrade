@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-neurons-stuck-at-the-ends",
+  "version": 1,
+  "title": "Which neuron is stuck most often?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "activation-functions",
+      "saturation"
+    ],
+    "patterns": [
+      "sigmoid-slope",
+      "column-share"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the saturation of sigmoid neurons.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "One neuron",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `n`, `k` and `limit`. Then come `n` lines with `k` scores each.",
+  "output_format": "For every case two lines: the `k` shares, 6 decimals each, and then the number of the most stuck neuron. A difference up to `0.000001` is accepted for the shares.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ k ≤ 40`\n- `the sum of n · k over all cases ≤ 60000`\n- `-1000 ≤ score ≤ 1000, at most 3 decimals`\n- `0.001 ≤ limit ≤ 0.25, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "the sum of n times k over all cases is at most 60000"
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.001 to 0.25"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one box and one neuron.",
+    "ties": "The smallest number among the neurons with the largest share.",
+    "floating": "The shares are compared with a tolerance of 0.000001. A slope equal to the limit is not stuck."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-upper-end.py"
+      },
+      "expect": "WA",
+      "why": "Looks for outputs near 1 only and misses the neurons that are stuck near 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-counts-as-stuck.py"
+      },
+      "expect": "WA",
+      "why": "Counts a slope equal to the limit as stuck, although the rule says less than the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-neuron-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Returns the last of the neurons with the largest share and not the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 3 0.100\n0.000 5.000 -4.000\n1.000 -6.000 0.500\n-1.000 0.000 3.000\n2.000 7.000 -8.000\n",
+          "expected": "0.000000 0.750000 0.750000\n1\n",
+          "explanation": "Neuron 0 is never stuck: even at score 2 its slope is 0.105. Neurons 1 and 2 are stuck on 3 of the 4 boxes each, so the smaller number, 1, is the answer."
+        },
+        {
+          "input": "2\n1 2 0.250\n0.000 0.100\n2 1 0.050\n3.000\n-2.000\n",
+          "expected": "0.000000 1.000000\n1\n0.500000\n0\n",
+          "explanation": "At score 0 the slope is exactly 0.25, which is not less than the limit; at 0.1 it is 0.2494, which is. In case 2 the slopes are 0.0452 and 0.105, so one box of two is stuck."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0.001\n0.000\n",
+          "note": "one box, one neuron, not stuck"
+        },
+        {
+          "input": "1\n1 1 0.001\n-9.000\n",
+          "note": "one box, one neuron, stuck"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 0.001\n-1000.000 1000.000\n1000.000 0.000\n",
+          "note": "scores at both ends"
+        },
+        {
+          "input": "1\n3 3 0.250\n0.000 0.001 0.000\n0.000 -0.001 0.000\n0.000 0.000 0.500\n",
+          "note": "the largest limit with scores next to zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4 0.010\n0.000 1.000 -1.000 2.000\n0.500 0.200 0.300 -2.000\n",
+          "note": "nobody is stuck: the first neuron is the answer"
+        },
+        {
+          "input": "1\n3 2 0.100\n9.000 -9.000\n8.000 -7.000\n-6.000 6.000\n",
+          "note": "all are stuck everywhere"
+        },
+        {
+          "input": "1\n4 2 0.050\n-5.000 5.000\n-6.000 1.000\n-7.000 1.000\n0.000 -1.000\n",
+          "note": "stuck only near output 0"
+        },
+        {
+          "input": "1\n3 3 0.100\n9.000 9.000 9.000\n0.000 0.000 9.000\n0.000 0.000 0.000\n",
+          "note": "as many boxes as neurons"
+        },
+        {
+          "input": "1\n1 6 0.020\n0.000 1.000 2.000 -5.000 5.000 6.000\n",
+          "note": "one box, many neurons, the tie is late in the row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          4,
+          "few"
+        ],
+        [
+          13,
+          30,
+          8,
+          5,
+          "top"
+        ],
+        [
+          14,
+          40,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          12,
+          5,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          40,
+          "full"
+        ],
+        [
+          22,
+          1,
+          5000,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          60,
+          20,
+          "ends"
+        ],
+        [
+          32,
+          60,
+          100,
+          10,
+          "ends"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Work out the slope for the scores 0, 5 and −5. On which side of zero can a neuron be stuck?",
+    "Go in three steps, each on the whole table: scores to outputs, outputs to slopes, slopes to a table of `True` and `False`.",
+    "The mean of a column of `True` and `False` is the share of `True` in it. The column is a neuron, so take the mean over the rows with `axis=0`; `np.argmax` gives the first largest place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n · k)",
+      "summary": "For each neuron, walk over the boxes, work out the slope and count the ones under the limit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · k)",
+      "space": "O(n · k)",
+      "summary": "Turn the whole table of scores into slopes, compare it with the limit and take the mean of each column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Above, ten boxes of one neuron on the sigmoid curve; below, the slope at the same scores with the limit as a dashed line. When the scores are stretched, more boxes slide to the flat ends and fall under the limit.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"stretch","kind":"slider","label":{"en":"Stretch the scores by","hi-Latn":"Scores ko itna failao"},"values":["0.5","1","1.5","2","2.5","3","4","5"],"start":2},{"id":"limit","kind":"choice","label":{"en":"Limit","hi-Latn":"Limit"},"values":["0.02","0.1","0.2"],"start":1}],"marks":[{"type":"line","points":[[-10,0.0000454],[-9.667,0.00006336],[-9.333,0.00008842],[-9,0.0001234],[-8.667,0.0001722],[-8.333,0.0002403],[-8,0.0003354],[-7.667,0.000468],[-7.333,0.000653],[-7,0.0009111],[-6.667,0.001271],[-6.333,0.001773],[-6,0.002473],[-5.667,0.003447],[-5.333,0.004805],[-5,0.006693],[-4.667,0.009316],[-4.333,0.01295],[-4,0.01799],[-3.667,0.02492],[-3.333,0.03445],[-3,0.04743],[-2.667,0.06497],[-2.333,0.0884],[-2,0.1192],[-1.667,0.1589],[-1.333,0.2086],[-1,0.2689],[-0.6667,0.3392],[-0.3333,0.4174],[0,0.5],[0.3333,0.5826],[0.6667,0.6608],[1,0.7311],[1.333,0.7914],[1.667,0.8411],[2,0.8808],[2.333,0.9116],[2.667,0.935],[3,0.9526],[3.333,0.9656],[3.667,0.9751],[4,0.982],[4.333,0.987],[4.667,0.9907],[5,0.9933],[5.333,0.9952],[5.667,0.9966],[6,0.9975],[6.333,0.9982],[6.667,0.9987],[7,0.9991],[7.333,0.9993],[7.667,0.9995],[8,0.9997],[8.333,0.9998],[8.667,0.9998],[9,0.9999],[9.333,0.9999],[9.667,0.9999],[10,1]],"tone":"main"},{"type":"dots","points":[[-0.95,0.2789],[-0.7,0.3318],[-0.45,0.3894],[-0.25,0.4378],[-0.1,0.475],[0.15,0.5374],[0.3,0.5744],[0.55,0.6341],[0.75,0.6792],[1,0.7311]],"tone":"good","big":true},{"type":"line","points":[[-10,0.0000454],[-9.667,0.00006335],[-9.333,0.00008841],[-9,0.0001234],[-8.667,0.0001722],[-8.333,0.0002403],[-8,0.0003352],[-7.667,0.0004677],[-7.333,0.0006525],[-7,0.0009102],[-6.667,0.001269],[-6.333,0.00177],[-6,0.002467],[-5.667,0.003436],[-5.333,0.004782],[-5,0.006648],[-4.667,0.009229],[-4.333,0.01279],[-4,0.01766],[-3.667,0.0243],[-3.333,0.03326],[-3,0.04518],[-2.667,0.06075],[-2.333,0.08059],[-2,0.105],[-1.667,0.1336],[-1.333,0.1651],[-1,0.1966],[-0.6667,0.2242],[-0.3333,0.2432],[0,0.25],[0.3333,0.2432],[0.6667,0.2242],[1,0.1966],[1.333,0.1651],[1.667,0.1336],[2,0.105],[2.333,0.08059],[2.667,0.06075],[3,0.04518],[3.333,0.03326],[3.667,0.0243],[4,0.01766],[4.333,0.01279],[4.667,0.009229],[5,0.006648],[5.333,0.004782],[5.667,0.003436],[6,0.002467],[6.333,0.00177],[6.667,0.001269],[7,0.0009102],[7.333,0.0006525],[7.667,0.0004677],[8,0.0003352],[8.333,0.0002403],[8.667,0.0001722],[9,0.0001234],[9.333,0.00008841],[9.667,0.00006335],[10,0.0000454]],"tone":"second"},{"type":"segments","pairs":[[-10,0.02,10,0.02]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.95,0.2011],[-0.7,0.2217],[-0.45,0.2378],[-0.25,0.2461],[-0.1,0.2494],[0.15,0.2486],[0.3,0.2445],[0.55,0.232],[0.75,0.2179],[1,0.1966]],"tone":"good","big":true},{"type":"segments","pairs":[[-10,0.1,10,0.1]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.95,0.2789],[-0.7,0.3318],[-0.45,0.3894],[-0.25,0.4378],[-0.1,0.475],[0.15,0.5374],[0.3,0.5744],[0.55,0.6341],[0.75,0.6792]],"tone":"good","big":true},{"type":"dots","points":[[1,0.7311]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[-10,0.2,10,0.2]],"tone":"mute","dashed":true},{"type":"dots","points":[[-0.95,0.2011],[-0.7,0.2217],[-0.45,0.2378],[-0.25,0.2461],[-0.1,0.2494],[0.15,0.2486],[0.3,0.2445],[0.55,0.232],[0.75,0.2179]],"tone":"good","big":true},{"type":"dots","points":[[1,0.1966]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.9,0.1301],[-1.4,0.1978],[-0.9,0.2891],[-0.5,0.3775],[-0.2,0.4502],[0.3,0.5744],[0.6,0.6457],[1.1,0.7503],[1.5,0.8176],[2,0.8808]],"tone":"good","big":true},{"type":"dots","points":[[-1.9,0.1132],[-1.4,0.1587],[-0.9,0.2055],[-0.5,0.235],[-0.2,0.2475],[0.3,0.2445],[0.6,0.2288],[1.1,0.1874],[1.5,0.1491],[2,0.105]],"tone":"good","big":true},{"type":"dots","points":[[-0.9,0.2891],[-0.5,0.3775],[-0.2,0.4502],[0.3,0.5744],[0.6,0.6457]],"tone":"good","big":true},{"type":"dots","points":[[-1.9,0.1301],[-1.4,0.1978],[1.1,0.7503],[1.5,0.8176],[2,0.8808]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.9,0.2055],[-0.5,0.235],[-0.2,0.2475],[0.3,0.2445],[0.6,0.2288]],"tone":"good","big":true},{"type":"dots","points":[[-1.9,0.1132],[-1.4,0.1587],[1.1,0.1874],[1.5,0.1491],[2,0.105]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-2.85,0.05468],[-2.1,0.1091],[-1.35,0.2059],[-0.75,0.3208],[-0.3,0.4256],[0.45,0.6106],[0.9,0.7109],[1.65,0.8389],[2.25,0.9047],[3,0.9526]],"tone":"good","big":true},{"type":"dots","points":[[-2.85,0.05169],[-2.1,0.09719],[-1.35,0.1635],[-0.75,0.2179],[-0.3,0.2445],[0.45,0.2378],[0.9,0.2055],[1.65,0.1352],[2.25,0.08626],[3,0.04518]],"tone":"good","big":true},{"type":"dots","points":[[-1.35,0.2059],[-0.75,0.3208],[-0.3,0.4256],[0.45,0.6106],[0.9,0.7109],[1.65,0.8389]],"tone":"good","big":true},{"type":"dots","points":[[-2.85,0.05468],[-2.1,0.1091],[2.25,0.9047],[3,0.9526]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.35,0.1635],[-0.75,0.2179],[-0.3,0.2445],[0.45,0.2378],[0.9,0.2055],[1.65,0.1352]],"tone":"good","big":true},{"type":"dots","points":[[-2.85,0.05169],[-2.1,0.09719],[2.25,0.08626],[3,0.04518]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.75,0.3208],[-0.3,0.4256],[0.45,0.6106],[0.9,0.7109]],"tone":"good","big":true},{"type":"dots","points":[[-2.85,0.05468],[-2.1,0.1091],[-1.35,0.2059],[1.65,0.8389],[2.25,0.9047],[3,0.9526]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.75,0.2179],[-0.3,0.2445],[0.45,0.2378],[0.9,0.2055]],"tone":"good","big":true},{"type":"dots","points":[[-2.85,0.05169],[-2.1,0.09719],[-1.35,0.1635],[1.65,0.1352],[2.25,0.08626],[3,0.04518]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-3.8,0.02188],[-2.8,0.05732],[-1.8,0.1419],[-1,0.2689],[-0.4,0.4013],[0.6,0.6457],[1.2,0.7685],[2.2,0.9002],[3,0.9526]],"tone":"good","big":true},{"type":"dots","points":[[4,0.982]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-3.8,0.0214],[-2.8,0.05404],[-1.8,0.1217],[-1,0.1966],[-0.4,0.2403],[0.6,0.2288],[1.2,0.1779],[2.2,0.0898],[3,0.04518]],"tone":"good","big":true},{"type":"dots","points":[[4,0.01766]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.8,0.1419],[-1,0.2689],[-0.4,0.4013],[0.6,0.6457],[1.2,0.7685]],"tone":"good","big":true},{"type":"dots","points":[[-3.8,0.02188],[-2.8,0.05732],[2.2,0.9002],[3,0.9526],[4,0.982]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.8,0.1217],[-1,0.1966],[-0.4,0.2403],[0.6,0.2288],[1.2,0.1779]],"tone":"good","big":true},{"type":"dots","points":[[-3.8,0.0214],[-2.8,0.05404],[2.2,0.0898],[3,0.04518],[4,0.01766]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.4,0.4013],[0.6,0.6457]],"tone":"good","big":true},{"type":"dots","points":[[-3.8,0.02188],[-2.8,0.05732],[-1.8,0.1419],[-1,0.2689],[1.2,0.7685],[2.2,0.9002],[3,0.9526],[4,0.982]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.4,0.2403],[0.6,0.2288]],"tone":"good","big":true},{"type":"dots","points":[[-3.8,0.0214],[-2.8,0.05404],[-1.8,0.1217],[-1,0.1966],[1.2,0.1779],[2.2,0.0898],[3,0.04518],[4,0.01766]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-3.5,0.02931],[-2.25,0.09535],[-1.25,0.2227],[-0.5,0.3775],[0.75,0.6792],[1.5,0.8176],[2.75,0.9399],[3.75,0.977]],"tone":"good","big":true},{"type":"dots","points":[[-4.75,0.008577],[5,0.9933]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-3.5,0.02845],[-2.25,0.08626],[-1.25,0.1731],[-0.5,0.235],[0.75,0.2179],[1.5,0.1491],[2.75,0.05648],[3.75,0.02245]],"tone":"good","big":true},{"type":"dots","points":[[-4.75,0.008504],[5,0.006648]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.25,0.2227],[-0.5,0.3775],[0.75,0.6792],[1.5,0.8176]],"tone":"good","big":true},{"type":"dots","points":[[-4.75,0.008577],[-3.5,0.02931],[-2.25,0.09535],[2.75,0.9399],[3.75,0.977],[5,0.9933]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.25,0.1731],[-0.5,0.235],[0.75,0.2179],[1.5,0.1491]],"tone":"good","big":true},{"type":"dots","points":[[-4.75,0.008504],[-3.5,0.02845],[-2.25,0.08626],[2.75,0.05648],[3.75,0.02245],[5,0.006648]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.5,0.3775],[0.75,0.6792]],"tone":"good","big":true},{"type":"dots","points":[[-4.75,0.008577],[-3.5,0.02931],[-2.25,0.09535],[-1.25,0.2227],[1.5,0.8176],[2.75,0.9399],[3.75,0.977],[5,0.9933]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.5,0.235],[0.75,0.2179]],"tone":"good","big":true},{"type":"dots","points":[[-4.75,0.008504],[-3.5,0.02845],[-2.25,0.08626],[-1.25,0.1731],[1.5,0.1491],[2.75,0.05648],[3.75,0.02245],[5,0.006648]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-2.7,0.06297],[-1.5,0.1824],[-0.6,0.3543],[0.9,0.7109],[1.8,0.8581],[3.3,0.9644]],"tone":"good","big":true},{"type":"dots","points":[[-5.7,0.003335],[-4.2,0.01477],[4.5,0.989],[6,0.9975]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-2.7,0.05901],[-1.5,0.1491],[-0.6,0.2288],[0.9,0.2055],[1.8,0.1217],[3.3,0.03431]],"tone":"good","big":true},{"type":"dots","points":[[-5.7,0.003324],[-4.2,0.01456],[4.5,0.01087],[6,0.002467]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.5,0.1824],[-0.6,0.3543],[0.9,0.7109],[1.8,0.8581]],"tone":"good","big":true},{"type":"dots","points":[[-5.7,0.003335],[-4.2,0.01477],[-2.7,0.06297],[3.3,0.9644],[4.5,0.989],[6,0.9975]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1.5,0.1491],[-0.6,0.2288],[0.9,0.2055],[1.8,0.1217]],"tone":"good","big":true},{"type":"dots","points":[[-5.7,0.003324],[-4.2,0.01456],[-2.7,0.05901],[3.3,0.03431],[4.5,0.01087],[6,0.002467]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.6,0.3543],[0.9,0.7109]],"tone":"good","big":true},{"type":"dots","points":[[-5.7,0.003335],[-4.2,0.01477],[-2.7,0.06297],[-1.5,0.1824],[1.8,0.8581],[3.3,0.9644],[4.5,0.989],[6,0.9975]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.6,0.2288],[0.9,0.2055]],"tone":"good","big":true},{"type":"dots","points":[[-5.7,0.003324],[-4.2,0.01456],[-2.7,0.05901],[-1.5,0.1491],[1.8,0.1217],[3.3,0.03431],[4.5,0.01087],[6,0.002467]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-3.6,0.0266],[-2,0.1192],[-0.8,0.31],[1.2,0.7685],[2.4,0.9168]],"tone":"good","big":true},{"type":"dots","points":[[-7.6,0.0005002],[-5.6,0.003684],[4.4,0.9879],[6,0.9975],[8,0.9997]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-3.6,0.02589],[-2,0.105],[-0.8,0.2139],[1.2,0.1779],[2.4,0.07625]],"tone":"good","big":true},{"type":"dots","points":[[-7.6,0.0005],[-5.6,0.003671],[4.4,0.01198],[6,0.002467],[8,0.0003352]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-2,0.1192],[-0.8,0.31],[1.2,0.7685]],"tone":"good","big":true},{"type":"dots","points":[[-7.6,0.0005002],[-5.6,0.003684],[-3.6,0.0266],[2.4,0.9168],[4.4,0.9879],[6,0.9975],[8,0.9997]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-2,0.105],[-0.8,0.2139],[1.2,0.1779]],"tone":"good","big":true},{"type":"dots","points":[[-7.6,0.0005],[-5.6,0.003671],[-3.6,0.02589],[2.4,0.07625],[4.4,0.01198],[6,0.002467],[8,0.0003352]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.8,0.31]],"tone":"good","big":true},{"type":"dots","points":[[-7.6,0.0005002],[-5.6,0.003684],[-3.6,0.0266],[-2,0.1192],[1.2,0.7685],[2.4,0.9168],[4.4,0.9879],[6,0.9975],[8,0.9997]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-0.8,0.2139]],"tone":"good","big":true},{"type":"dots","points":[[-7.6,0.0005],[-5.6,0.003671],[-3.6,0.02589],[-2,0.105],[1.2,0.1779],[2.4,0.07625],[4.4,0.01198],[6,0.002467],[8,0.0003352]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-2.5,0.07586],[-1,0.2689],[1.5,0.8176],[3,0.9526]],"tone":"good","big":true},{"type":"dots","points":[[-9.5,0.00007485],[-7,0.0009111],[-4.5,0.01099],[5.5,0.9959],[7.5,0.9994],[10,1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-2.5,0.0701],[-1,0.1966],[1.5,0.1491],[3,0.04518]],"tone":"good","big":true},{"type":"dots","points":[[-9.5,0.00007484],[-7,0.0009102],[-4.5,0.01087],[5.5,0.004054],[7.5,0.0005525],[10,0.0000454]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1,0.2689],[1.5,0.8176]],"tone":"good","big":true},{"type":"dots","points":[[-9.5,0.00007485],[-7,0.0009111],[-4.5,0.01099],[-2.5,0.07586],[3,0.9526],[5.5,0.9959],[7.5,0.9994],[10,1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-1,0.1966],[1.5,0.1491]],"tone":"good","big":true},{"type":"dots","points":[[-9.5,0.00007484],[-7,0.0009102],[-4.5,0.01087],[-2.5,0.0701],[3,0.04518],[5.5,0.004054],[7.5,0.0005525],[10,0.0000454]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-9.5,0.00007485],[-7,0.0009111],[-4.5,0.01099],[-2.5,0.07586],[-1,0.2689],[1.5,0.8176],[3,0.9526],[5.5,0.9959],[7.5,0.9994],[10,1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[-9.5,0.00007484],[-7,0.0009102],[-4.5,0.01087],[-2.5,0.0701],[-1,0.1966],[1.5,0.1491],[3,0.04518],[5.5,0.004054],[7.5,0.0005525],[10,0.0000454]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Scores run from -0.95 to 1. The slope is under 0.02 on 0 of 10 boxes.","hi-Latn":"Scores -0.95 se 1 tak hain. 10 mein se 0 dabbon par slope 0.02 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,1],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,3,4],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.0","tone":"bad"},{"label":"Limit","value":"0.02"},{"label":"Smallest slope","value":"0.1966","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -0.95 to 1. The slope is under 0.1 on 0 of 10 boxes.","hi-Latn":"Scores -0.95 se 1 tak hain. 10 mein se 0 dabbon par slope 0.1 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,1],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,5,4],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.0","tone":"bad"},{"label":"Limit","value":"0.1"},{"label":"Smallest slope","value":"0.1966","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -0.95 to 1. The slope is under 0.2 on 1 of 10 boxes.","hi-Latn":"Scores -0.95 se 1 tak hain. 10 mein se 1 dabbon par slope 0.2 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,6,7],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,8,9,10],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.1","tone":"bad"},{"label":"Limit","value":"0.2"},{"label":"Smallest slope","value":"0.1966","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -1.9 to 2. The slope is under 0.02 on 0 of 10 boxes.","hi-Latn":"Scores -1.9 se 2 tak hain. 10 mein se 0 dabbon par slope 0.02 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,11],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,3,12],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.0","tone":"bad"},{"label":"Limit","value":"0.02"},{"label":"Smallest slope","value":"0.1050","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -1.9 to 2. The slope is under 0.1 on 0 of 10 boxes.","hi-Latn":"Scores -1.9 se 2 tak hain. 10 mein se 0 dabbon par slope 0.1 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,11],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,5,12],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.0","tone":"bad"},{"label":"Limit","value":"0.1"},{"label":"Smallest slope","value":"0.1050","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -1.9 to 2. The slope is under 0.2 on 5 of 10 boxes.","hi-Latn":"Scores -1.9 se 2 tak hain. 10 mein se 5 dabbon par slope 0.2 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,13,14],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,8,15,16],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.5","tone":"bad"},{"label":"Limit","value":"0.2"},{"label":"Smallest slope","value":"0.1050","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -2.85 to 3. The slope is under 0.02 on 0 of 10 boxes.","hi-Latn":"Scores -2.85 se 3 tak hain. 10 mein se 0 dabbon par slope 0.02 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,17],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,3,18],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.0","tone":"bad"},{"label":"Limit","value":"0.02"},{"label":"Smallest slope","value":"0.0452","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -2.85 to 3. The slope is under 0.1 on 4 of 10 boxes.","hi-Latn":"Scores -2.85 se 3 tak hain. 10 mein se 4 dabbon par slope 0.1 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,19,20],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,5,21,22],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.4","tone":"bad"},{"label":"Limit","value":"0.1"},{"label":"Smallest slope","value":"0.0452","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -2.85 to 3. The slope is under 0.2 on 6 of 10 boxes.","hi-Latn":"Scores -2.85 se 3 tak hain. 10 mein se 6 dabbon par slope 0.2 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,23,24],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,8,25,26],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.6","tone":"bad"},{"label":"Limit","value":"0.2"},{"label":"Smallest slope","value":"0.0452","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -3.8 to 4. The slope is under 0.02 on 1 of 10 boxes.","hi-Latn":"Scores -3.8 se 4 tak hain. 10 mein se 1 dabbon par slope 0.02 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,27,28],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,3,29,30],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.1","tone":"bad"},{"label":"Limit","value":"0.02"},{"label":"Smallest slope","value":"0.0177","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -3.8 to 4. The slope is under 0.1 on 5 of 10 boxes.","hi-Latn":"Scores -3.8 se 4 tak hain. 10 mein se 5 dabbon par slope 0.1 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,31,32],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,5,33,34],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.5","tone":"bad"},{"label":"Limit","value":"0.1"},{"label":"Smallest slope","value":"0.0177","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -3.8 to 4. The slope is under 0.2 on 8 of 10 boxes.","hi-Latn":"Scores -3.8 se 4 tak hain. 10 mein se 8 dabbon par slope 0.2 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,35,36],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,8,37,38],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.8","tone":"bad"},{"label":"Limit","value":"0.2"},{"label":"Smallest slope","value":"0.0177","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -4.75 to 5. The slope is under 0.02 on 2 of 10 boxes.","hi-Latn":"Scores -4.75 se 5 tak hain. 10 mein se 2 dabbon par slope 0.02 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,39,40],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,3,41,42],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.2","tone":"bad"},{"label":"Limit","value":"0.02"},{"label":"Smallest slope","value":"0.0066","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -4.75 to 5. The slope is under 0.1 on 6 of 10 boxes.","hi-Latn":"Scores -4.75 se 5 tak hain. 10 mein se 6 dabbon par slope 0.1 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,43,44],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,5,45,46],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.6","tone":"bad"},{"label":"Limit","value":"0.1"},{"label":"Smallest slope","value":"0.0066","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -4.75 to 5. The slope is under 0.2 on 8 of 10 boxes.","hi-Latn":"Scores -4.75 se 5 tak hain. 10 mein se 8 dabbon par slope 0.2 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,47,48],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,8,49,50],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.8","tone":"bad"},{"label":"Limit","value":"0.2"},{"label":"Smallest slope","value":"0.0066","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -5.7 to 6. The slope is under 0.02 on 4 of 10 boxes.","hi-Latn":"Scores -5.7 se 6 tak hain. 10 mein se 4 dabbon par slope 0.02 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,51,52],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,3,53,54],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.4","tone":"bad"},{"label":"Limit","value":"0.02"},{"label":"Smallest slope","value":"0.0025","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -5.7 to 6. The slope is under 0.1 on 6 of 10 boxes.","hi-Latn":"Scores -5.7 se 6 tak hain. 10 mein se 6 dabbon par slope 0.1 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,55,56],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,5,57,58],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.6","tone":"bad"},{"label":"Limit","value":"0.1"},{"label":"Smallest slope","value":"0.0025","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -5.7 to 6. The slope is under 0.2 on 8 of 10 boxes.","hi-Latn":"Scores -5.7 se 6 tak hain. 10 mein se 8 dabbon par slope 0.2 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,59,60],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,8,61,62],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.8","tone":"bad"},{"label":"Limit","value":"0.2"},{"label":"Smallest slope","value":"0.0025","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -7.6 to 8. The slope is under 0.02 on 5 of 10 boxes.","hi-Latn":"Scores -7.6 se 8 tak hain. 10 mein se 5 dabbon par slope 0.02 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,63,64],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,3,65,66],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.5","tone":"bad"},{"label":"Limit","value":"0.02"},{"label":"Smallest slope","value":"0.0003","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -7.6 to 8. The slope is under 0.1 on 7 of 10 boxes.","hi-Latn":"Scores -7.6 se 8 tak hain. 10 mein se 7 dabbon par slope 0.1 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,67,68],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,5,69,70],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.7","tone":"bad"},{"label":"Limit","value":"0.1"},{"label":"Smallest slope","value":"0.0003","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -7.6 to 8. The slope is under 0.2 on 9 of 10 boxes.","hi-Latn":"Scores -7.6 se 8 tak hain. 10 mein se 9 dabbon par slope 0.2 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,71,72],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,8,73,74],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.9","tone":"bad"},{"label":"Limit","value":"0.2"},{"label":"Smallest slope","value":"0.0003","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -9.5 to 10. The slope is under 0.02 on 6 of 10 boxes.","hi-Latn":"Scores -9.5 se 10 tak hain. 10 mein se 6 dabbon par slope 0.02 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,75,76],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,3,77,78],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.6","tone":"bad"},{"label":"Limit","value":"0.02"},{"label":"Smallest slope","value":"0.0000","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -9.5 to 10. The slope is under 0.1 on 8 of 10 boxes.","hi-Latn":"Scores -9.5 se 10 tak hain. 10 mein se 8 dabbon par slope 0.1 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,79,80],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,5,81,82],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"0.8","tone":"bad"},{"label":"Limit","value":"0.1"},{"label":"Smallest slope","value":"0.0000","tone":"second"}]}]},{"frames":[{"caption":{"en":"Scores run from -9.5 to 10. The slope is under 0.2 on 10 of 10 boxes.","hi-Latn":"Scores -9.5 se 10 tak hain. 10 mein se 10 dabbon par slope 0.2 se kam hai."},"panels":[{"type":"plot","x":[-10,10],"y":[-0.1,1.1],"marks":[0,83],"xLabel":"score z","yLabel":"output s","title":{"en":"Output of the neuron for 10 boxes","hi-Latn":"10 dabbon par neuron ka output"}},{"type":"plot","x":[-10,10],"y":[-0.03,0.28],"marks":[2,8,84],"xLabel":"score z","yLabel":"slope","title":{"en":"Slope there; crosses are stuck","hi-Latn":"Wahan ka slope; cross wale atke hain"}}],"readouts":[{"label":"Stuck share","value":"1.0","tone":"bad"},{"label":"Limit","value":"0.2"},{"label":"Smallest slope","value":"0.0000","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When is a sigmoid neuron saturated, and how do you see it from its output?",
+    "back": "When the slope `s · (1 − s)` is close to 0, so `s` is close to 0 or to 1. The slope is never above 0.25, which it reaches at score 0."
+  },
+  "related": [
+    "ml-three-ways-to-bend-score",
+    "ml-softer-cousins-of-relu",
+    "ml-one-nudge-for-the-neuron"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa neuron sabse zyada atka hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `k` aur `limit` hain. Phir `n` lines aati hain, har ek mein `k` scores.",
+      "output_format": "Har case ke liye do lines: `k` hisse, har ek 6 decimals ke saath, aur phir sabse zyada atke neuron ka number. Hisson mein `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ k ≤ 40`\n- `the sum of n · k over all cases ≤ 60000`\n- `-1000 ≤ score ≤ 1000, at most 3 decimals`\n- `0.001 ≤ limit ≤ 0.25, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek dabba aur ek neuron hamesha hota hai.",
+        "ties": "Sabse bade hisse wale neurons mein sabse chhota number.",
+        "floating": "Hisse 0.000001 ki chhoot ke saath dekhe jaate hain. Slope limit ke barabar ho to neuron atka nahi hai."
+      },
+      "hints": [
+        "Scores 0, 5 aur −5 ke liye slope nikalo. Neuron zero ke kis taraf atak sakta hai?",
+        "Teen kadam mein chalo, har kadam poori table par: scores se outputs, outputs se slopes, slopes se `True` aur `False` ki table.",
+        "`True` aur `False` ke column ka mean usme `True` ka hissa hai. Column ek neuron hai, isliye `axis=0` se rows par mean lo; `np.argmax` pehli sabse badi jagah deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har neuron ke liye dabbon par chalo, slope nikalo aur limit se kam wale gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Scores ki poori table ko slopes mein badlo, limit se compare karo aur har column ka mean lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Neuron 0 kabhi nahi atka: score 2 par bhi uska slope 0.105 hai. Neurons 1 aur 2 dono 4 mein se 3 dabbon par atke hain, isliye chhota number 1 jawab hai."
+            },
+            {
+              "explanation": "Score 0 par slope theek 0.25 hai, jo limit se kam nahi hai; 0.1 par wo 0.2494 hai, jo kam hai. Case 2 mein slopes 0.0452 aur 0.105 hain, isliye do mein se ek dabba atka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar ek neuron ke das dabbe sigmoid curve par; neeche unhi scores par slope, aur limit tooti line hai. Scores ko failaane par zyada dabbe sapaat siron par khisak jaate hain aur limit ke neeche aa jaate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Sigmoid neuron kab saturated hota hai, aur uske output se kaise pata chalta hai?",
+        "back": "Jab slope `s · (1 − s)` 0 ke paas ho, yaani `s` 0 ya 1 ke paas ho. Slope kabhi 0.25 se upar nahi jaata, aur wahan wo score 0 par pahunchta hai."
+      }
+    }
+  }
+}

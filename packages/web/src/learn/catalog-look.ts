@@ -26,6 +26,22 @@ const BY_SLUG: Readonly<Record<string, Look>> = {
   "learn-pandas": look("pandas", "pink"),
   concurrency: look("threads", "red"),
   "learn-shell": look("first", "green"),
+  // Machine Learning and AI, part by part.
+  "ml-m0": look("numpy", "sky"),
+  "ml-m1": look("vectors", "violet"),
+  "ml-m2": look("slope", "gold"),
+  "ml-m3": look("dice", "red"),
+  "ml-m4": look("gauge", "green"),
+  "ml-m5": look("fit", "blue"),
+  "ml-m6": look("tree", "teal"),
+  "ml-m7": look("neurons", "violet"),
+  "ml-m8": look("tuning", "orange"),
+  "ml-m9": look("camera", "sky"),
+  "ml-m10": look("strings", "pink"),
+  "ml-m11": look("attention", "violet"),
+  "ml-m12": look("server", "blue"),
+  "ml-m13": look("noise", "teal"),
+  "ml-m14": look("summit", "gold"),
   "dsa-cp": look("patterns", "green"),
   "interview-75": look("p75", "green"),
   "interview-150": look("p150", "blue"),
@@ -90,6 +106,7 @@ const BY_GROUP: Readonly<Record<string, Look>> = {
   maths: look("math", "violet"),
   data: look("numpy", "sky"),
   systems: look("gear", "slate"),
+  ml: look("neurons", "violet"),
   sheet: look("patterns", "green"),
   "plan-interview": look("bag", "orange"),
   "plan-intro": look("first", "green"),
@@ -114,9 +131,18 @@ export function lineOf(subtitle: string): string {
   return rest === undefined ? subtitle : rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
+/** The path of Machine Learning and AI: a course a part, each of a track of its own (`ml-m0` first), in the catalog's group `ml`. */
+export const ML_PATH = { group: "ml", title: "Machine Learning and AI", parts: 15 } as const;
+
+/** Which part of the path a course is, from 1; null for any other course. */
+export function mlPart(slug: string): number | null {
+  const n = /^ml-m(\d{1,2})$/.exec(slug)?.[1];
+  return n === undefined || Number(n) >= ML_PATH.parts ? null : Number(n) + 1;
+}
+
 /** A part of the courses, as the Courses page lists them. */
 export interface CoursePart {
-  readonly id: "language" | "zero" | "dsa" | "cp" | "more";
+  readonly id: "language" | "zero" | "dsa" | "cp" | "ml" | "more";
   readonly title: string;
   readonly about: string;
   readonly has: (card: CourseCard) => boolean;
@@ -128,6 +154,7 @@ export const COURSE_PARTS: readonly CoursePart[] = [
   { id: "zero", title: "From zero, with lessons", about: "Read a lesson, then solve its problems. Stop after the language, or go all the way", has: (c) => c.group === "lang" || c.group === "track" },
   { id: "dsa", title: "DSA", about: "Arrays to graphs and DP, and what interviews ask", has: (c) => c.group === "dsa" },
   { id: "cp", title: "Competitive programming", about: "From a first contest to ICPC regionals and beyond", has: (c) => c.group === "cp" },
+  { id: "ml", title: ML_PATH.title, about: "One path, in order: from your first array to turning research papers into code", has: (c) => c.group === ML_PATH.group },
   { id: "more", title: "More subjects", about: "One at a time, when you need it", has: () => true },
 ];
 

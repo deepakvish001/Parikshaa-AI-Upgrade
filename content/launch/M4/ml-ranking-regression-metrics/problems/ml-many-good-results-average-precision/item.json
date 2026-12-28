@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-many-good-results-average-precision",
+  "version": 1,
+  "title": "When a search has many good answers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "ranking"
+    ],
+    "patterns": [
+      "segment-cumulative-sum",
+      "group-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic mean average precision at k of a search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Judging ranks and numbers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `q` and `k`; then the `q` values of `lengths`; then the `q` values of `totals`; then all the values of `rel`, one search after another.",
+  "output_format": "For every case one line: the mean with 6 decimals and the number of counted searches. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q, the sum of q over all cases ≤ 50000`\n- `0 ≤ lengths[i], 1 ≤ sum of lengths in a case`\n- `the sum of all lengths over all cases ≤ 200000`\n- `1 ≤ k ≤ 200000`\n- `the good books shown for search i ≤ totals[i] ≤ 200000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "lengths",
+      "type": "int",
+      "min": 0,
+      "max": 200000,
+      "note": "the sum over all cases is at most 200000"
+    },
+    {
+      "name": "totals",
+      "type": "int",
+      "min": 0,
+      "max": 200000,
+      "note": "never less than the good books shown"
+    },
+    {
+      "name": "rel",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every search has a total of 0, print a mean of 0.000000 and the count 0.",
+    "floating": "The mean is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-hits-it-found.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the good books seen in the first k places, so a search that never showed most of its good books looks perfect."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-every-good-book.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the total even when it is larger than k, so even a perfect first page cannot reach 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-searches-without-an-answer.py"
+      },
+      "expect": "WA",
+      "why": "Gives 0 to a search that has no good book in the shop and counts it, instead of leaving it out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3\n3 4\n2 1\n1 0 1 0 1 0 0\n2 5\n1 3\n1 2\n1 0 1 1\n",
+          "expected": "0.666667 2\n0.791667 2\n",
+          "explanation": "In case 1 the first search scores (1/1 + 2/3) / 2 = 0.833333 and the second (1/2) / 1 = 0.5. In case 2 the scores are 1 and (1/2 + 2/3) / 2 = 0.583333."
+        },
+        {
+          "input": "1\n1 4\n4\n2\n0 1 0 1\n",
+          "expected": "0.500000 1\n",
+          "explanation": "The good books are at places 2 and 4 with precisions 1/2 and 2/4. Their sum 1 is divided by min(4, 2) = 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n1\n1\n",
+          "note": "one search, one good book"
+        },
+        {
+          "input": "1\n1 1\n1\n0\n0\n",
+          "note": "one search with no good book in the shop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 200000\n1\n200000\n1\n1 1\n1\n200000\n1\n",
+          "note": "largest k and total, one book shown"
+        },
+        {
+          "input": "2\n1 4\n4\n3\n1 0 1 1\n1 3\n4\n3\n1 0 1 1\n",
+          "note": "k is exactly the length of the list, and one less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\n0 2 0 3 0\n2 1 0 2 4\n0 1 1 1 0\n",
+          "note": "searches that showed nothing, at the start, in the middle and at the end"
+        },
+        {
+          "input": "2\n2 5\n2 3\n4 3\n1 0 0 0 1\n1 10\n3\n7\n1 1 1\n",
+          "note": "good books that were never shown"
+        },
+        {
+          "input": "1\n3 2\n4 3 2\n4 3 2\n1 1 1 1 1 1 1 1 1\n",
+          "note": "more good books than k: a perfect page still scores 1"
+        },
+        {
+          "input": "2\n3 4\n2 1 3\n0 0 0\n0 0 0 0 0 0\n2 1\n1 0\n0 0\n0\n",
+          "note": "every search is left out"
+        },
+        {
+          "input": "1\n2 2\n3 5\n1 2\n0 0 1 0 1 1 0 0\n",
+          "note": "a good book just after place k gives nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          7,
+          "hidden"
+        ],
+        [
+          13,
+          40,
+          6,
+          7,
+          "none"
+        ],
+        [
+          14,
+          40,
+          8,
+          6,
+          "gaps"
+        ],
+        [
+          15,
+          40,
+          6,
+          8,
+          "cut"
+        ],
+        [
+          16,
+          30,
+          12,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          9,
+          "full"
+        ],
+        [
+          22,
+          1,
+          40,
+          200000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          300,
+          12,
+          "cut"
+        ],
+        [
+          32,
+          50,
+          300,
+          12,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take one list and write the place `j` and the number of good books so far under every value. Which columns enter the sum?",
+    "For the flat array you need two things for every value: its place inside its own search, and the good books so far inside its own search. One running sum over everything is nearly right; what must be taken off it?",
+    "Repeat each search's start, and the running sum just before that start, over its values. Then add the precisions by search number and divide by the smaller of `k` and the total."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N + q)",
+      "space": "O(N)",
+      "summary": "Walk through the lists one by one with a plain loop, count the good books so far and add the precision at each of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N + q)",
+      "space": "O(N + q)",
+      "summary": "One running sum over the flat array, minus its value at each search's start, gives the good books so far in every list at once; a sum by search number then collects the precisions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight shown books in a row, good ones marked. Play reads them from the top; at each good book a bar shows the precision there, and the sum is divided by the good books that could have been on the page.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Where the good books are","hi-Latn":"Achhi books kahan hain"},"values":["early","late"],"start":0},{"id":"exist","kind":"choice","label":{"en":"Good books in the shop","hi-Latn":"Dukaan mein achhi books"},"values":["3","6"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Three good books are shown and the shop has 3. The list is read from place 1.","hi-Latn":"Teen achhi books dikhi hain aur dukaan mein 3 hain. List jagah 1 se padhi jaati hai."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 1 is good: 1 good among the first 1, precision 1.00 joins the sum.","hi-Latn":"Jagah 1 achhi hai: pehli 1 mein 1 achhi, precision 1.00 sum mein judi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["main",null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","good","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"1.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.33","tone":"good"}]},{"caption":{"en":"Place 2 is good: 2 good among the first 2, precision 1.00 joins the sum.","hi-Latn":"Jagah 2 achhi hai: pehli 2 mein 2 achhi, precision 1.00 sum mein judi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","main",null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0,0,0,0,0],"range":[0,1],"tones":["good","main","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.67","tone":"good"}]},{"caption":{"en":"Place 3 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 3 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","main",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","main","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.67","tone":"good"}]},{"caption":{"en":"Place 4 is good: 3 good among the first 4, precision 0.75 joins the sum.","hi-Latn":"Jagah 4 achhi hai: pehli 4 mein 3 achhi, precision 0.75 sum mein judi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","main",null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","main","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.92","tone":"good"}]},{"caption":{"en":"Place 5 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 5 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","good","main",null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","main","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.92","tone":"good"}]},{"caption":{"en":"Place 6 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 6 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","good","mute","main",null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","main","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.92","tone":"good"}]},{"caption":{"en":"Place 7 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 7 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","good","mute","mute","main",null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","good","main","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.92","tone":"good"}]},{"caption":{"en":"All read: the sum 2.75 is divided by 3, so the score is 0.92.","hi-Latn":"Sab padh liya: sum 2.75 ko 3 se divide kiya, score 0.92 hai."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","good","mute","mute","mute","main"]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","good","good","main"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.92","tone":"good"}]}]},{"frames":[{"caption":{"en":"Three good books are shown and the shop has 6. The list is read from place 1.","hi-Latn":"Teen achhi books dikhi hain aur dukaan mein 6 hain. List jagah 1 se padhi jaati hai."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 1 is good: 1 good among the first 1, precision 1.00 joins the sum.","hi-Latn":"Jagah 1 achhi hai: pehli 1 mein 1 achhi, precision 1.00 sum mein judi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["main",null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","good","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"1.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.17","tone":"good"}]},{"caption":{"en":"Place 2 is good: 2 good among the first 2, precision 1.00 joins the sum.","hi-Latn":"Jagah 2 achhi hai: pehli 2 mein 2 achhi, precision 1.00 sum mein judi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","main",null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0,0,0,0,0],"range":[0,1],"tones":["good","main","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.33","tone":"good"}]},{"caption":{"en":"Place 3 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 3 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","main",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","main","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.33","tone":"good"}]},{"caption":{"en":"Place 4 is good: 3 good among the first 4, precision 0.75 joins the sum.","hi-Latn":"Jagah 4 achhi hai: pehli 4 mein 3 achhi, precision 0.75 sum mein judi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","main",null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","main","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.46","tone":"good"}]},{"caption":{"en":"Place 5 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 5 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","good","main",null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","main","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.46","tone":"good"}]},{"caption":{"en":"Place 6 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 6 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","good","mute","main",null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","main","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.46","tone":"good"}]},{"caption":{"en":"Place 7 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 7 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","good","mute","mute","main",null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","good","main","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.46","tone":"good"}]},{"caption":{"en":"All read: the sum 2.75 is divided by 6, so the score is 0.46.","hi-Latn":"Sab padh liya: sum 2.75 ko 6 se divide kiya, score 0.46 hai."},"panels":[{"type":"cells","rows":[["good","good","-","good","-","-","-","-"]],"tones":[["good","good","mute","good","mute","mute","mute","main"]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1,1,0,0.75,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","good","good","main"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"2.75","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.46","tone":"good"}]}]},{"frames":[{"caption":{"en":"Three good books are shown and the shop has 3. The list is read from place 1.","hi-Latn":"Teen achhi books dikhi hain aur dukaan mein 3 hain. List jagah 1 se padhi jaati hai."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 1 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 1 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["main",null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","good","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 2 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 2 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","main",null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","main","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 3 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 3 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","main",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","main","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 4 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 4 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","main",null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","good","main","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 5 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 5 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","mute","main",null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","main","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 6 is good: 1 good among the first 6, precision 0.17 joins the sum.","hi-Latn":"Jagah 6 achhi hai: pehli 6 mein 1 achhi, precision 0.17 sum mein judi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","mute","mute","main",null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0.1667,0,0],"range":[0,1],"tones":["good","good","good","good","good","main","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.17","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.06","tone":"good"}]},{"caption":{"en":"Place 7 is good: 2 good among the first 7, precision 0.29 joins the sum.","hi-Latn":"Jagah 7 achhi hai: pehli 7 mein 2 achhi, precision 0.29 sum mein judi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","mute","mute","good","main",null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0.1667,0.2857,0],"range":[0,1],"tones":["good","good","good","good","good","good","main","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.45","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.15","tone":"good"}]},{"caption":{"en":"All read: the sum 0.83 is divided by 3, so the score is 0.28.","hi-Latn":"Sab padh liya: sum 0.83 ko 3 se divide kiya, score 0.28 hai."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","mute","mute","good","good","main"]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0.1667,0.2857,0.375],"range":[0,1],"tones":["good","good","good","good","good","good","good","main"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.83","tone":"main"},{"label":"Divide by","value":"3","tone":"second"},{"label":"Score so far","value":"0.28","tone":"good"}]}]},{"frames":[{"caption":{"en":"Three good books are shown and the shop has 6. The list is read from place 1.","hi-Latn":"Teen achhi books dikhi hain aur dukaan mein 6 hain. List jagah 1 se padhi jaati hai."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[[null,null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 1 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 1 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["main",null,null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["main","good","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 2 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 2 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","main",null,null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","main","good","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 3 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 3 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","main",null,null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","main","good","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 4 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 4 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","main",null,null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","good","main","good","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 5 is not good: nothing joins the sum, but later precisions get smaller.","hi-Latn":"Jagah 5 achhi nahi: sum mein kuch nahi juda, par aage ki precision chhoti hogi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","mute","main",null,null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0,0,0],"range":[0,1],"tones":["good","good","good","good","main","good","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.00","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.00","tone":"good"}]},{"caption":{"en":"Place 6 is good: 1 good among the first 6, precision 0.17 joins the sum.","hi-Latn":"Jagah 6 achhi hai: pehli 6 mein 1 achhi, precision 0.17 sum mein judi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","mute","mute","main",null,null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0.1667,0,0],"range":[0,1],"tones":["good","good","good","good","good","main","good","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.17","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.03","tone":"good"}]},{"caption":{"en":"Place 7 is good: 2 good among the first 7, precision 0.29 joins the sum.","hi-Latn":"Jagah 7 achhi hai: pehli 7 mein 2 achhi, precision 0.29 sum mein judi."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","mute","mute","good","main",null]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0.1667,0.2857,0],"range":[0,1],"tones":["good","good","good","good","good","good","main","good"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.45","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.08","tone":"good"}]},{"caption":{"en":"All read: the sum 0.83 is divided by 6, so the score is 0.14.","hi-Latn":"Sab padh liya: sum 0.83 ko 6 se divide kiya, score 0.14 hai."},"panels":[{"type":"cells","rows":[["-","-","-","-","-","good","good","good"]],"tones":[["mute","mute","mute","mute","mute","good","good","main"]],"colNames":["1","2","3","4","5","6","7","8"],"title":{"en":"The list, place 1 first","hi-Latn":"List, pehle jagah 1"}},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[0,0,0,0,0,0.1667,0.2857,0.375],"range":[0,1],"tones":["good","good","good","good","good","good","good","main"],"title":{"en":"Precision at each good book","hi-Latn":"Har achhi book par precision"}}],"readouts":[{"label":"Sum","value":"0.83","tone":"main"},{"label":"Divide by","value":"6","tone":"second"},{"label":"Score so far","value":"0.14","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does average precision at k divide by, and why?",
+    "back": "By min(k, all good items that exist). Good items never shown must lower the score, but a page of k places cannot be asked for more than k of them. Searches with no good item are left out."
+  },
+  "related": [
+    "ml-search-first-good-result",
+    "ml-graded-search-order-score",
+    "ml-pairs-in-right-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jab ek search ke kai achhe jawab hon",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `q` aur `k`; phir `lengths` ki `q` values; phir `totals` ki `q` values; phir `rel` ki saari values, ek search ke baad doosri.",
+      "output_format": "Har case ke liye ek line: mean 6 decimals ke saath aur gini hui searches ki ginti. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ q, the sum of q over all cases ≤ 50000`\n- `0 ≤ lengths[i], 1 ≤ sum of lengths in a case`\n- `the sum of all lengths over all cases ≤ 200000`\n- `1 ≤ k ≤ 200000`\n- `the good books shown for search i ≤ totals[i] ≤ 200000`",
+      "statement_rules": {
+        "output_when_empty": "Agar har search ka total 0 hai to mean 0.000000 aur ginti 0 print karo.",
+        "floating": "Mean 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek list lo aur har value ke neeche jagah `j` aur ab tak ki achhi books ki ginti likho. Kaunse columns sum mein aate hain?",
+        "Flat array mein har value ke liye do cheezein chahiye: apni search ke andar uski jagah, aur apni search ke andar ab tak ki achhi books. Poore array ka ek running sum lagbhag sahi hai; usmein se kya ghatana hoga?",
+        "Har search ka start, aur us start se theek pehle ka running sum, uski values par repeat karo. Phir precision ko search number ke hisaab se jodo aur `k` aur total mein se chhote se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lists ko ek ek karke simple loop se padho, ab tak ki achhi books gino aur har achhi book par precision jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Flat array par ek running sum, jismein se har search ke start ki value ghata do, har list mein ab tak ki achhi books ek saath deta hai; phir search number ke hisaab se sum precision ko jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein pehli search ka score (1/1 + 2/3) / 2 = 0.833333 hai aur doosri ka (1/2) / 1 = 0.5. Case 2 mein scores 1 aur (1/2 + 2/3) / 2 = 0.583333 hain."
+            },
+            {
+              "explanation": "Achhi books jagah 2 aur 4 par hain, precision 1/2 aur 2/4. Unka sum 1, min(4, 2) = 2 se divide hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath dikhayi gayi books ek line mein, achhi books par nishaan hai. Play unhe upar se padhta hai; har achhi book par ek bar wahan ki precision dikhata hai, aur sum ko un achhi books se divide kiya jaata hai jo page par aa sakti thi."
+        }
+      ],
+      "revision_card": {
+        "front": "Average precision at k kis se divide hota hai, aur kyun?",
+        "back": "min(k, maujood saare achhe items) se. Jo achhe items dikhe hi nahi unse score ghatna chahiye, par k jagahon ke page se k se zyada nahi maang sakte. Jis search ka koi achha item nahi, wo chhod di jaati hai."
+      }
+    }
+  }
+}

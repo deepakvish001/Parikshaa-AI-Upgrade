@@ -585,9 +585,9 @@ describe("kit.css", () => {
     expect(kit).toContain(".kit-panes {");
     expect(read("learn.css")).toContain("--pen:");
   });
-  const defined = new Set([...`${read("tokens.css")}${read("learn.css")}${kit}`.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  const defined = new Set([...`${read("tokens.css")}${read("learn.css")}${read("look.css")}${kit}`.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
 
-  it("uses only tokens that tokens.css, learn.css or itself define", () => {
+  it("uses only tokens that tokens.css, learn.css, look.css or itself define", () => {
     const used = new Set([...kit.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]!));
     // --kit-m and --kit-c are set by kit.tsx on the element itself.
     const unknown = [...used].filter((name) => !defined.has(name) && name !== "--kit-m" && name !== "--kit-c");
@@ -655,7 +655,7 @@ describe("kit.css", () => {
     });
 
     it("loads the kit in the console only from the lazy Learn admin chunk", () => {
-      // The console's first CSS is budgeted at 20 KB gzipped; kit.css and learn.css stay out of it.
+      // The console's first CSS is budgeted (bundle-budget.json); kit.css and learn.css stay out of it.
       for (const eager of ["console/src/main.tsx", "console/src/App.tsx", "console/src/styles.css"]) {
         expect(file(eager), eager).not.toMatch(/brand\/(kit|learn)\.css|learn-kit\.css/);
       }

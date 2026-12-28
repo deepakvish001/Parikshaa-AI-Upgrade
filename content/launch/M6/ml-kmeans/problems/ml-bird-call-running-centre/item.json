@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-bird-call-running-centre",
+  "version": 1,
+  "title": "Bird calls that arrive a few at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1220,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "online-learning"
+    ],
+    "patterns": [
+      "running-mean",
+      "batch-assignment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is mini-batch k-means with a rate of one over the count.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "k-means and friends",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`, `k`, `d` and `batch`. Then come `n` lines with the calls and `k` lines with the first centres.",
+  "output_format": "For every case `k` lines: the `d` numbers of the final centre with 6 decimals, then its count. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `sum of n over all cases ≤ 20000`\n- `1 ≤ k ≤ 20`\n- `1 ≤ d ≤ 4`\n- `1 ≤ batch ≤ n`\n- `-100 ≤ x ≤ 100` for every number `x`, at most 3 decimals\n- A tie happens only between centres at the same place; otherwise the closest centre wins by more than `0.000001`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "batch",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A centre that never gets a call stays at its start with the count 0.",
+    "ties": "The lowest centre number.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chooses-while-moving.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the centre of each call after earlier calls of the same batch have already moved the centres."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-starts-again.py"
+      },
+      "expect": "WA",
+      "why": "Sets the counts back to zero at every batch, so each batch throws away what was learnt before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-counts-as-a-call.py"
+      },
+      "expect": "WA",
+      "why": "Divides by one more than the count, as if the starting place were a call too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-short-batch.py"
+      },
+      "expect": "WA",
+      "why": "Works only on full batches and drops the calls left at the end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 1 2\n1\n3\n9\n7\n4\n0\n10\n",
+          "expected": "2.666667 3\n8.000000 2\n",
+          "explanation": "Batch 1 is 1, 3: both go to centre 0, which moves to 1 and then to 2. Batch 2 is 9, 7: centre 1 moves to 9 and then 8. The short last batch, 4, moves centre 0 by (4 - 2) / 3."
+        },
+        {
+          "input": "1\n3 3 2 3\n3 0\n0 1\n1 0\n0 0\n0 0\n6 6\n",
+          "expected": "1.333333 0.333333 3\n0.000000 0.000000 0\n6.000000 6.000000 0\n",
+          "explanation": "Centres 0 and 1 stand at the same place, so centre 0 gets all three calls and ends at their mean. The others never get a call and stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n-4.5\n100\n",
+          "note": "one call, one centre"
+        },
+        {
+          "input": "1\n1 2 1 1\n5\n0\n9\n",
+          "note": "one call, the second centre is closer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 4 4\n100 100 100 100\n-100 -100 -100 -100\n100 -100 100 -100\n100 100 100 -100\n100 100 100 99.999\n-100 -100 -100 -99.999\n",
+          "note": "numbers at both ends, one batch of all"
+        },
+        {
+          "input": "1\n4 2 1 1\n1\n9\n4\n6.5\n0\n10\n",
+          "note": "batches of one call"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 3\n4.9\n10.2\n0.1\n4\n12\n",
+          "note": "the first call pulls a centre far away, the frozen choice still uses the old place"
+        },
+        {
+          "input": "1\n4 2 2 3\n0 1\n1 0\n8 8\n9 7\n0 0\n9 9\n",
+          "note": "the last batch holds a single call"
+        },
+        {
+          "input": "1\n5 2 1 2\n1\n2\n3\n4\n6\n0\n100\n",
+          "note": "one centre takes everything and ends at the plain mean"
+        },
+        {
+          "input": "1\n4 3 2 2\n1 0\n0 1\n5 5\n5 6\n2 2\n2 2\n2 2\n",
+          "note": "equal centres all at one place"
+        },
+        {
+          "input": "1\n6 2 3 4\n0.1 0.2 0.3\n0.1 0.2 0.3\n0.1 0.2 0.3\n0.1 0.2 0.3\n0.1 0.2 0.3\n0.1 0.2 0.3\n7 7 7\n-7 -7 -7.5\n",
+          "note": "the same call again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          3,
+          2,
+          9,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          4,
+          3,
+          50,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          10,
+          4,
+          2,
+          20,
+          6,
+          "twin"
+        ],
+        [
+          14,
+          40,
+          14,
+          3,
+          4,
+          80,
+          1,
+          "fixed"
+        ],
+        [
+          15,
+          40,
+          15,
+          5,
+          2,
+          30,
+          7,
+          "far"
+        ],
+        [
+          16,
+          40,
+          25,
+          5,
+          4,
+          90,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          20,
+          4,
+          80,
+          256,
+          "full"
+        ],
+        [
+          22,
+          1,
+          20000,
+          20,
+          4,
+          80,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          330,
+          6,
+          2,
+          60,
+          330,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          330,
+          8,
+          3,
+          90,
+          20,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try one centre and three calls by hand: the rates are 1, 1/2, 1/3. Where does the centre stand after each call?",
+    "Keep two things apart: choosing uses the centres from before the batch, moving changes them. Finish choosing for the whole batch before the first move.",
+    "Cut the calls into slices of `batch` rows. For each slice build the distance table and take the smallest place in each row, then walk through the slice, raising the count before you use it as a divisor."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k d)",
+      "space": "O(n + k d)",
+      "summary": "Keep for every centre the list of calls it was given; after each batch its place is the plain average of that list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n k d)",
+      "space": "O(batch k d)",
+      "summary": "For each batch find all owners with one distance table, then move the centres call by call with the rate one over the raised count; no old call is stored."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve bird calls arrive in batches on a map with two centres. In each batch the calls first choose a centre, then the centres walk along a path. Bars show each step's rate shrinking from 1 to one over the count.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"size","kind":"choice","label":{"en":"Calls in a batch","hi-Latn":"Ek batch mein aawaazein"},"values":["2","4","6"],"start":1}],"marks":[{"type":"dots","points":[[8.2,2]],"tone":"main","big":true},{"type":"dots","points":[[4.6,3.6]],"tone":"main","shape":"square","big":true},{"type":"words","at":[4.6,2.9],"text":{"en":"A"},"tone":"main"},{"type":"dots","points":[[2,6.5]],"tone":"second","big":true},{"type":"dots","points":[[5.6,5.4]],"tone":"second","shape":"square","big":true},{"type":"words","at":[5.6,4.7],"text":{"en":"B"},"tone":"second"},{"type":"dots","points":[[2,6.5],[8.2,2]],"tone":"mute"},{"type":"line","points":[[4.6,3.6],[8.2,2]],"tone":"main","dashed":true},{"type":"dots","points":[[4.6,3.6]],"tone":"main","shape":"cross"},{"type":"dots","points":[[8.2,2]],"tone":"main","shape":"square","big":true},{"type":"words","at":[8.2,1.3],"text":{"en":"A"},"tone":"main"},{"type":"line","points":[[5.6,5.4],[2,6.5]],"tone":"second","dashed":true},{"type":"dots","points":[[5.6,5.4]],"tone":"second","shape":"cross"},{"type":"dots","points":[[2,6.5]],"tone":"second","shape":"square","big":true},{"type":"words","at":[2,5.8],"text":{"en":"B"},"tone":"second"},{"type":"dots","points":[[7,3.1]],"tone":"main","big":true},{"type":"dots","points":[[3.2,7.4]],"tone":"second","big":true},{"type":"dots","points":[[2,6.5],[8.2,2],[3.2,7.4],[7,3.1]],"tone":"mute"},{"type":"line","points":[[4.6,3.6],[8.2,2],[7.6,2.55]],"tone":"main","dashed":true},{"type":"dots","points":[[4.6,3.6],[8.2,2]],"tone":"main","shape":"cross"},{"type":"dots","points":[[7.6,2.55]],"tone":"main","shape":"square","big":true},{"type":"words","at":[7.6,1.85],"text":{"en":"A"},"tone":"main"},{"type":"line","points":[[5.6,5.4],[2,6.5],[2.6,6.95]],"tone":"second","dashed":true},{"type":"dots","points":[[5.6,5.4],[2,6.5]],"tone":"second","shape":"cross"},{"type":"dots","points":[[2.6,6.95]],"tone":"second","shape":"square","big":true},{"type":"words","at":[2.6,6.25],"text":{"en":"B"},"tone":"second"},{"type":"dots","points":[[9.1,3]],"tone":"main","big":true},{"type":"dots","points":[[1.2,5.6]],"tone":"second","big":true},{"type":"dots","points":[[2,6.5],[8.2,2],[3.2,7.4],[7,3.1],[1.2,5.6],[9.1,3]],"tone":"mute"},{"type":"line","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[8.1,2.7]],"tone":"main","dashed":true},{"type":"dots","points":[[4.6,3.6],[8.2,2],[7.6,2.55]],"tone":"main","shape":"cross"},{"type":"dots","points":[[8.1,2.7]],"tone":"main","shape":"square","big":true},{"type":"words","at":[8.1,2],"text":{"en":"A"},"tone":"main"},{"type":"line","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[2.133,6.5]],"tone":"second","dashed":true},{"type":"dots","points":[[5.6,5.4],[2,6.5],[2.6,6.95]],"tone":"second","shape":"cross"},{"type":"dots","points":[[2.133,6.5]],"tone":"second","shape":"square","big":true},{"type":"words","at":[2.133,5.8],"text":{"en":"B"},"tone":"second"},{"type":"dots","points":[[8.6,1.2]],"tone":"main","big":true},{"type":"dots","points":[[2.8,5.2]],"tone":"second","big":true},{"type":"dots","points":[[2,6.5],[8.2,2],[3.2,7.4],[7,3.1],[1.2,5.6],[9.1,3],[2.8,5.2],[8.6,1.2]],"tone":"mute"},{"type":"line","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[8.1,2.7],[8.225,2.325]],"tone":"main","dashed":true},{"type":"dots","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[8.1,2.7]],"tone":"main","shape":"cross"},{"type":"dots","points":[[8.225,2.325]],"tone":"main","shape":"square","big":true},{"type":"words","at":[8.225,1.625],"text":{"en":"A"},"tone":"main"},{"type":"line","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[2.133,6.5],[2.3,6.175]],"tone":"second","dashed":true},{"type":"dots","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[2.133,6.5]],"tone":"second","shape":"cross"},{"type":"dots","points":[[2.3,6.175]],"tone":"second","shape":"square","big":true},{"type":"words","at":[2.3,5.475],"text":{"en":"B"},"tone":"second"},{"type":"dots","points":[[7.4,1.6]],"tone":"main","big":true},{"type":"dots","points":[[3.6,6.4]],"tone":"second","big":true},{"type":"dots","points":[[2,6.5],[8.2,2],[3.2,7.4],[7,3.1],[1.2,5.6],[9.1,3],[2.8,5.2],[8.6,1.2],[3.6,6.4],[7.4,1.6]],"tone":"mute"},{"type":"line","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[8.1,2.7],[8.225,2.325],[8.06,2.18]],"tone":"main","dashed":true},{"type":"dots","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[8.1,2.7],[8.225,2.325]],"tone":"main","shape":"cross"},{"type":"dots","points":[[8.06,2.18]],"tone":"main","shape":"square","big":true},{"type":"words","at":[8.06,1.48],"text":{"en":"A"},"tone":"main"},{"type":"line","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[2.133,6.5],[2.3,6.175],[2.56,6.22]],"tone":"second","dashed":true},{"type":"dots","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[2.133,6.5],[2.3,6.175]],"tone":"second","shape":"cross"},{"type":"dots","points":[[2.56,6.22]],"tone":"second","shape":"square","big":true},{"type":"words","at":[2.56,5.52],"text":{"en":"B"},"tone":"second"},{"type":"dots","points":[[8,2.8]],"tone":"main","big":true},{"type":"dots","points":[[1.8,7.2]],"tone":"second","big":true},{"type":"dots","points":[[2,6.5],[8.2,2],[3.2,7.4],[7,3.1],[1.2,5.6],[9.1,3],[2.8,5.2],[8.6,1.2],[3.6,6.4],[7.4,1.6],[1.8,7.2],[8,2.8]],"tone":"mute"},{"type":"line","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[8.1,2.7],[8.225,2.325],[8.06,2.18],[8.05,2.283]],"tone":"main","dashed":true},{"type":"dots","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[8.1,2.7],[8.225,2.325],[8.06,2.18]],"tone":"main","shape":"cross"},{"type":"dots","points":[[8.05,2.283]],"tone":"main","shape":"square","big":true},{"type":"words","at":[8.05,1.583],"text":{"en":"A"},"tone":"main"},{"type":"line","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[2.133,6.5],[2.3,6.175],[2.56,6.22],[2.433,6.383]],"tone":"second","dashed":true},{"type":"dots","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[2.133,6.5],[2.3,6.175],[2.56,6.22]],"tone":"second","shape":"cross"},{"type":"dots","points":[[2.433,6.383]],"tone":"second","shape":"square","big":true},{"type":"words","at":[2.433,5.683],"text":{"en":"B"},"tone":"second"},{"type":"dots","points":[[8.2,2],[7,3.1]],"tone":"main","big":true},{"type":"dots","points":[[2,6.5],[3.2,7.4]],"tone":"second","big":true},{"type":"dots","points":[[9.1,3],[8.6,1.2]],"tone":"main","big":true},{"type":"dots","points":[[1.2,5.6],[2.8,5.2]],"tone":"second","big":true},{"type":"dots","points":[[7.4,1.6],[8,2.8]],"tone":"main","big":true},{"type":"dots","points":[[3.6,6.4],[1.8,7.2]],"tone":"second","big":true},{"type":"dots","points":[[8.2,2],[7,3.1],[1.2,5.6]],"tone":"main","big":true},{"type":"dots","points":[[2,6.5],[3.2,7.4],[9.1,3]],"tone":"second","big":true},{"type":"line","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[5.467,3.567]],"tone":"main","dashed":true},{"type":"dots","points":[[5.467,3.567]],"tone":"main","shape":"square","big":true},{"type":"words","at":[5.467,2.867],"text":{"en":"A"},"tone":"main"},{"type":"line","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[4.767,5.633]],"tone":"second","dashed":true},{"type":"dots","points":[[4.767,5.633]],"tone":"second","shape":"square","big":true},{"type":"words","at":[4.767,4.933],"text":{"en":"B"},"tone":"second"},{"type":"dots","points":[[8.6,1.2],[7.4,1.6],[8,2.8]],"tone":"main","big":true},{"type":"dots","points":[[2.8,5.2],[3.6,6.4],[1.8,7.2]],"tone":"second","big":true},{"type":"line","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[5.467,3.567],[6.25,2.975],[6.48,2.7],[6.733,2.717]],"tone":"main","dashed":true},{"type":"dots","points":[[4.6,3.6],[8.2,2],[7.6,2.55],[5.467,3.567],[6.25,2.975],[6.48,2.7]],"tone":"main","shape":"cross"},{"type":"dots","points":[[6.733,2.717]],"tone":"main","shape":"square","big":true},{"type":"words","at":[6.733,2.017],"text":{"en":"A"},"tone":"main"},{"type":"line","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[4.767,5.633],[4.275,5.525],[4.14,5.7],[3.75,5.95]],"tone":"second","dashed":true},{"type":"dots","points":[[5.6,5.4],[2,6.5],[2.6,6.95],[4.767,5.633],[4.275,5.525],[4.14,5.7]],"tone":"second","shape":"cross"},{"type":"dots","points":[[3.75,5.95]],"tone":"second","shape":"square","big":true},{"type":"words","at":[3.75,5.25],"text":{"en":"B"},"tone":"second"}],"scenes":[{"frames":[{"caption":{"en":"Batch 1: the centres stand still while its calls choose. 1 go to A and 1 to B.","hi-Latn":"Batch 1: aawaazein chunti hain tab tak centres nahi hilte. 1 A ko aur 1 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[0,1,2,3,4,5],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"0","tone":"main"},{"label":"Count B","value":"0","tone":"second"}]},{"caption":{"en":"Batch 1: each call moves its centre by one over the count. The last rate was 1.00.","hi-Latn":"Batch 1: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 1.00 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[6,7,8,9,10,11,12,13,14],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"1","tone":"main"},{"label":"Count B","value":"1","tone":"second"},{"label":"A","value":"8.20, 2.00","tone":"main"},{"label":"B","value":"2.00, 6.50","tone":"second"}]},{"caption":{"en":"Batch 2: the centres stand still while its calls choose. 1 go to A and 1 to B.","hi-Latn":"Batch 2: aawaazein chunti hain tab tak centres nahi hilte. 1 A ko aur 1 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[6,7,8,15,9,10,11,12,16,13,14],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"1","tone":"main"},{"label":"Count B","value":"1","tone":"second"}]},{"caption":{"en":"Batch 2: each call moves its centre by one over the count. The last rate was 0.50.","hi-Latn":"Batch 2: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.50 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[17,18,19,20,21,22,23,24,25],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"2","tone":"main"},{"label":"Count B","value":"2","tone":"second"},{"label":"A","value":"7.60, 2.55","tone":"main"},{"label":"B","value":"2.60, 6.95","tone":"second"}]},{"caption":{"en":"Batch 3: the centres stand still while its calls choose. 1 go to A and 1 to B.","hi-Latn":"Batch 3: aawaazein chunti hain tab tak centres nahi hilte. 1 A ko aur 1 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[17,18,19,26,20,21,22,23,27,24,25],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"2","tone":"main"},{"label":"Count B","value":"2","tone":"second"}]},{"caption":{"en":"Batch 3: each call moves its centre by one over the count. The last rate was 0.33.","hi-Latn":"Batch 3: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.33 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[28,29,30,31,32,33,34,35,36],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"3","tone":"main"},{"label":"Count B","value":"3","tone":"second"},{"label":"A","value":"8.10, 2.70","tone":"main"},{"label":"B","value":"2.13, 6.50","tone":"second"}]},{"caption":{"en":"Batch 4: the centres stand still while its calls choose. 1 go to A and 1 to B.","hi-Latn":"Batch 4: aawaazein chunti hain tab tak centres nahi hilte. 1 A ko aur 1 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[28,29,30,37,31,32,33,34,38,35,36],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","second","main","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"3","tone":"main"},{"label":"Count B","value":"3","tone":"second"}]},{"caption":{"en":"Batch 4: each call moves its centre by one over the count. The last rate was 0.25.","hi-Latn":"Batch 4: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.25 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[39,40,41,42,43,44,45,46,47],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","second","main","second","main","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"4","tone":"main"},{"label":"Count B","value":"4","tone":"second"},{"label":"A","value":"8.22, 2.32","tone":"main"},{"label":"B","value":"2.30, 6.17","tone":"second"}]},{"caption":{"en":"Batch 5: the centres stand still while its calls choose. 1 go to A and 1 to B.","hi-Latn":"Batch 5: aawaazein chunti hain tab tak centres nahi hilte. 1 A ko aur 1 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[39,40,41,48,42,43,44,45,49,46,47],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","second","main","second","main","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"4","tone":"main"},{"label":"Count B","value":"4","tone":"second"}]},{"caption":{"en":"Batch 5: each call moves its centre by one over the count. The last rate was 0.20.","hi-Latn":"Batch 5: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.20 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[50,51,52,53,54,55,56,57,58],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0.2,0.2,0,0],"range":[0,1],"tones":["second","main","second","main","second","main","second","main","second","main","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"5","tone":"main"},{"label":"Count B","value":"5","tone":"second"},{"label":"A","value":"8.06, 2.18","tone":"main"},{"label":"B","value":"2.56, 6.22","tone":"second"}]},{"caption":{"en":"Batch 6: the centres stand still while its calls choose. 1 go to A and 1 to B.","hi-Latn":"Batch 6: aawaazein chunti hain tab tak centres nahi hilte. 1 A ko aur 1 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[50,51,52,59,53,54,55,56,60,57,58],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0.2,0.2,0,0],"range":[0,1],"tones":["second","main","second","main","second","main","second","main","second","main","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"5","tone":"main"},{"label":"Count B","value":"5","tone":"second"}]},{"caption":{"en":"Batch 6: each call moves its centre by one over the count. The last rate was 0.17.","hi-Latn":"Batch 6: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.17 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[61,62,63,64,65,66,67,68,69],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0.2,0.2,0.1667,0.1667],"range":[0,1],"tones":["second","main","second","main","second","main","second","main","second","main","second","main"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"6","tone":"main"},{"label":"Count B","value":"6","tone":"second"},{"label":"A","value":"8.05, 2.28","tone":"main"},{"label":"B","value":"2.43, 6.38","tone":"second"}]}]},{"frames":[{"caption":{"en":"Batch 1: the centres stand still while its calls choose. 2 go to A and 2 to B.","hi-Latn":"Batch 1: aawaazein chunti hain tab tak centres nahi hilte. 2 A ko aur 2 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[70,1,2,71,4,5],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"0","tone":"main"},{"label":"Count B","value":"0","tone":"second"}]},{"caption":{"en":"Batch 1: each call moves its centre by one over the count. The last rate was 0.50.","hi-Latn":"Batch 1: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.50 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[17,18,19,20,21,22,23,24,25],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"2","tone":"main"},{"label":"Count B","value":"2","tone":"second"},{"label":"A","value":"7.60, 2.55","tone":"main"},{"label":"B","value":"2.60, 6.95","tone":"second"}]},{"caption":{"en":"Batch 2: the centres stand still while its calls choose. 2 go to A and 2 to B.","hi-Latn":"Batch 2: aawaazein chunti hain tab tak centres nahi hilte. 2 A ko aur 2 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[17,18,19,72,20,21,22,23,73,24,25],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"2","tone":"main"},{"label":"Count B","value":"2","tone":"second"}]},{"caption":{"en":"Batch 2: each call moves its centre by one over the count. The last rate was 0.25.","hi-Latn":"Batch 2: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.25 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[39,40,41,42,43,44,45,46,47],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","second","main","second","main","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"4","tone":"main"},{"label":"Count B","value":"4","tone":"second"},{"label":"A","value":"8.22, 2.32","tone":"main"},{"label":"B","value":"2.30, 6.17","tone":"second"}]},{"caption":{"en":"Batch 3: the centres stand still while its calls choose. 2 go to A and 2 to B.","hi-Latn":"Batch 3: aawaazein chunti hain tab tak centres nahi hilte. 2 A ko aur 2 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[39,40,41,74,42,43,44,45,75,46,47],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","second","main","second","main","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"4","tone":"main"},{"label":"Count B","value":"4","tone":"second"}]},{"caption":{"en":"Batch 3: each call moves its centre by one over the count. The last rate was 0.17.","hi-Latn":"Batch 3: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.17 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[61,62,63,64,65,66,67,68,69],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0.2,0.2,0.1667,0.1667],"range":[0,1],"tones":["second","main","second","main","second","main","second","main","second","main","second","main"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"6","tone":"main"},{"label":"Count B","value":"6","tone":"second"},{"label":"A","value":"8.05, 2.28","tone":"main"},{"label":"B","value":"2.43, 6.38","tone":"second"}]}]},{"frames":[{"caption":{"en":"Batch 1: the centres stand still while its calls choose. 3 go to A and 3 to B.","hi-Latn":"Batch 1: aawaazein chunti hain tab tak centres nahi hilte. 3 A ko aur 3 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[76,1,2,77,4,5],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[0,0,0,0,0,0,0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"0","tone":"main"},{"label":"Count B","value":"0","tone":"second"}]},{"caption":{"en":"Batch 1: each call moves its centre by one over the count. The last rate was 0.33.","hi-Latn":"Batch 1: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.33 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[28,78,30,79,80,81,34,82,83],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","main","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"3","tone":"main"},{"label":"Count B","value":"3","tone":"second"},{"label":"A","value":"5.47, 3.57","tone":"main"},{"label":"B","value":"4.77, 5.63","tone":"second"}]},{"caption":{"en":"Batch 2: the centres stand still while its calls choose. 3 go to A and 3 to B.","hi-Latn":"Batch 2: aawaazein chunti hain tab tak centres nahi hilte. 3 A ko aur 3 B ko jaati hain."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[28,78,30,84,79,80,81,34,85,82,83],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Choose","hi-Latn":"Chuno"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0,0,0,0,0,0],"range":[0,1],"tones":["second","main","second","main","main","second","mute","mute","mute","mute","mute","mute"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"3","tone":"main"},{"label":"Count B","value":"3","tone":"second"}]},{"caption":{"en":"Batch 2: each call moves its centre by one over the count. The last rate was 0.17.","hi-Latn":"Batch 2: har aawaaz apne centre ko 1 / count ke rate se khiskati hai. Aakhri rate 0.17 tha."},"panels":[{"type":"plot","x":[0,10],"y":[0,8.5],"marks":[61,86,87,88,89,90,91,92,93],"xLabel":"pitch","yLabel":"length","equal":true,"title":{"en":"Move","hi-Latn":"Khisko"}},{"type":"bars","names":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[1,1,0.5,0.5,0.3333,0.3333,0.25,0.25,0.2,0.2,0.1667,0.1667],"range":[0,1],"tones":["second","main","second","main","main","second","second","main","second","main","second","main"],"title":{"en":"Rate of each call","hi-Latn":"Har aawaaz ka rate"}}],"readouts":[{"label":"Count A","value":"6","tone":"main"},{"label":"Count B","value":"6","tone":"second"},{"label":"A","value":"6.73, 2.72","tone":"main"},{"label":"B","value":"3.75, 5.95","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In mini-batch k-means, why is the rate one over the count, and why must the count never be reset?",
+    "back": "With the rate `1 / count` a centre is always the plain mean of all calls it ever took, without storing them. Resetting the count would make the next call wipe out everything learnt before."
+  },
+  "related": [
+    "ml-tea-stall-nearest-depot",
+    "ml-move-depot-to-middle",
+    "ml-depot-travel-bill-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Thodi thodi karke aati pakshi ki aawaazein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `k`, `d` aur `batch` hain. Phir `n` lines mein aawaazein aur `k` lines mein pehle centres hain.",
+      "output_format": "Har case ke liye `k` lines: aakhri centre ke `d` numbers 6 decimals ke saath, phir uska count. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `sum of n over all cases ≤ 20000`\n- `1 ≤ k ≤ 20`\n- `1 ≤ d ≤ 4`\n- `1 ≤ batch ≤ n`\n- `-100 ≤ x ≤ 100` har number `x` ke liye, zyada se zyada 3 decimals\n- Tie sirf ek hi jagah par khade centres mein hoti hai; warna sabse paas wala centre `0.000001` se zyada ke farq se jeetta hai",
+      "statement_rules": {
+        "output_when_empty": "Jis centre ko koi aawaaz nahi milti wo apni shuruaati jagah par rehta hai, count 0.",
+        "ties": "Sabse chhota centre number.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek centre aur teen aawaazein haath se karke dekho: rates 1, 1/2, 1/3 hain. Har aawaaz ke baad centre kahan khada hai?",
+        "Do cheezein alag rakho: chunna batch se pehle ke centres se hota hai, khiskana unhe badalta hai. Pehli chaal se pehle poore batch ka chunaav pura karo.",
+        "Aawaazon ko `batch` rows ke slices mein kaato. Har slice ke liye distance table banao aur har row mein sabse chhoti jagah lo, phir slice par chalo, aur divide karne se pehle count badhao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har centre ke liye use mili aawaazon ki list rakho; har batch ke baad uski jagah us list ka seedha average hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har batch ke liye ek distance table se saare owners nikaalo, phir badhe hue count ke ulte rate se har aawaaz par centre khiskao; koi purani aawaaz store nahi hoti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Batch 1 mein 1, 3 hain: dono centre 0 ko jaate hain, jo 1 par aur phir 2 par jaata hai. Batch 2 mein 9, 7: centre 1 pehle 9 aur phir 8 par. Aakhri chhota batch, 4, centre 0 ko (4 - 2) / 3 khiskata hai."
+            },
+            {
+              "explanation": "Centres 0 aur 1 ek hi jagah par hain, isliye teeno aawaazein centre 0 ko milti hain aur wo unke mean par pahunchta hai. Baaki ko kuch nahi milta, wo wahin rehte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Barah pakshi aawaazein batches mein ek map par aati hain, jahan do centres hain. Har batch mein aawaazein pehle centre chunti hain, phir centres ek raaste par chalte hain. Bars dikhate hain ki rate 1 se shuru hokar kaise ghatta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Mini-batch k-means mein rate 1 / count kyun hai, aur count kabhi reset kyun nahi hona chahiye?",
+        "back": "Rate `1 / count` ho to centre hamesha use mili saari aawaazon ka seedha mean hota hai, bina unhe store kiye. Count reset karne par agli aawaaz pehle ki saari seekh mita degi."
+      }
+    }
+  }
+}

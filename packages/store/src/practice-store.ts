@@ -1,4 +1,4 @@
-import { readCourseOrder, readProblemListStamp, type CourseChapter, type CourseModule, type CourseOrder } from "./course-order.js";
+import { readCourseOrder, readProblemListStamp, readTrackPlaces, type CourseChapter, type CourseModule, type CourseOrder, type TrackPlace } from "./course-order.js";
 import { normalizeProblemExtras, PROBLEM_EXTRAS_LIMITS, PROBLEM_LEVELS, TEXT_LANGUAGES, type OrgId, type ProblemExtras, type ProblemExtrasText, type ProblemLevel, type Question, type TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import type { Difficulty } from "./question-bank.js";
@@ -996,6 +996,11 @@ export class PracticeStore {
   /** The published course's code problems, numbered in its order (course-order.ts), kept with the list while `problemListStamp` stays the same. */
   async courseOrder(scope: PracticeScope, track: string, chapters: readonly CourseChapter[], titled: readonly CourseModule[] = []): Promise<CourseOrder | null> {
     return scoped(this.#sql, scope, (tx) => readCourseOrder(tx, scope.orgId, track, chapters, titled));
+  }
+
+  /** The published code problems of these tracks, in order (course-order.ts): a family's page, kept as `courseOrder` is. */
+  async trackPlaces(scope: PracticeScope, tracks: readonly string[]): Promise<readonly TrackPlace[]> {
+    return scoped(this.#sql, scope, (tx) => readTrackPlaces(tx, scope.orgId, tracks));
   }
 
   /** Where all that the problem list keeps stands: the problems with their titles, and the course's order. */

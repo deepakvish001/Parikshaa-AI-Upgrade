@@ -1,0 +1,404 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-two-doors-one-neuron-mistakes",
+  "version": 1,
+  "title": "Two doors and one neuron's mistakes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "step-neuron",
+      "linear-separability"
+    ],
+    "patterns": [
+      "truth-table",
+      "small-enumeration"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of what one step neuron can and cannot separate.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "One neuron",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: the four `yes` counts, then the four `no` counts.",
+  "output_format": "For every case one line with five whole numbers: the fewest wrong days, then the four answers.",
+  "constraints": "- `1 ≤ t ≤ 500`\n- `0 ≤ each count ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "yes",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "no",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If all counts are 0, the answer is 0 wrong days with the answers 0 0 0 0.",
+    "ties": "The set of answers that comes first when its four digits are read as one number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-pattern-alone.py"
+      },
+      "expect": "WA",
+      "why": "Takes the majority answer of each pattern on its own, though no single neuron may be able to give all four together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-other-diagonal.py"
+      },
+      "expect": "WA",
+      "why": "Rules out only the answers 0 1 1 0 and still believes that one neuron can answer 1 0 0 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-helpful-doors.py"
+      },
+      "expect": "WA",
+      "why": "Believes that an open door can only push towards 1, so it never uses a negative weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the last of several equally good sets of answers instead of the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 6 5 9\n7 2 1 0\n0 5 6 2\n9 1 0 4\n",
+          "expected": "4 0 1 1 1\n5 0 1 1 1\n",
+          "explanation": "In case 1 a neuron with weights 1, 1 and bias -0.5 answers 0 1 1 1 and is wrong on 1 + 2 + 1 + 0 = 4 days. In case 2 the same answers cost 0 + 1 + 0 + 4 = 5 days, and no neuron does better."
+        },
+        {
+          "input": "2\n3 0 4 1\n3 2 0 1\n0 0 0 0\n0 0 0 0\n",
+          "expected": "4 0 0 1 0\n0 0 0 0 0\n",
+          "explanation": "In case 1 the patterns 00 and 11 cost the same with either answer, so 0 is taken for both. In case 2 nothing was ever written down."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 0 1\n0 0 0 0\n",
+          "note": "one day in all"
+        },
+        {
+          "input": "1\n0 0 0 0\n1 0 0 0\n",
+          "note": "one quiet day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 1000000000 1000000000 1000000000\n1000000000 1000000000 1000000000 1000000000\n",
+          "note": "largest counts everywhere"
+        },
+        {
+          "input": "2\n0 1000000000 1000000000 0\n1000000000 0 0 1000000000\n1000000000 0 0 1000000000\n0 1000000000 1000000000 0\n",
+          "note": "largest counts on opposite corners"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 0 0 5\n5 5 5 0\n0 5 5 5\n5 0 0 0\n",
+          "note": "both doors needed, and either door needed"
+        },
+        {
+          "input": "3\n5 5 5 0\n0 0 0 5\n5 0 0 0\n0 5 5 5\n5 5 0 0\n0 0 5 5\n",
+          "note": "needed only when a door is shut"
+        },
+        {
+          "input": "4\n2 9 9 0\n3 0 0 9\n0 9 9 0\n9 7 0 9\n0 9 9 0\n9 0 7 9\n0 9 9 2\n9 0 0 3\n",
+          "note": "one corner breaks the pattern, each in turn"
+        },
+        {
+          "input": "4\n9 0 0 9\n7 9 9 0\n9 2 0 9\n0 3 9 0\n9 0 2 9\n0 9 3 0\n9 0 0 9\n0 9 9 7\n",
+          "note": "the other pair of opposite corners"
+        },
+        {
+          "input": "3\n1 1 1 1\n1 1 1 1\n0 2 2 0\n2 0 0 2\n2 0 0 2\n0 2 2 0\n",
+          "note": "many equally good answers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          1,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          9,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          3,
+          "cross"
+        ],
+        [
+          15,
+          60,
+          9,
+          "cross"
+        ],
+        [
+          16,
+          60,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          1000000000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          1000000000,
+          "cross"
+        ],
+        [
+          32,
+          500,
+          2,
+          "cross"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you could choose each pattern's answer freely, what would you choose? Now draw the four patterns as corners of a square and ask what a neuron can do there.",
+    "A step neuron cuts the square with one straight line and says 1 on one side. There are 16 ways to give four answers; look for those that no straight line can make.",
+    "Only two of the 16 fail: 1 on exactly one pair of opposite corners. Try the other 14 in increasing order, count the wrong days of each and keep the first smallest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Run real neurons with a few small weights and half-step biases, note the four answers of each, and count the wrong days."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "Fourteen of the sixteen sets of answers can be made by a line; count the wrong days of each of them and take the first smallest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The four sensor patterns as corners of a square, cut by the line of one neuron. The bias grows step by step, the side that answers 1 grows with it, and a table counts the wrong days of every corner.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"choice","label":{"en":"The two weights","hi-Latn":"Dono weights"},"values":["1 and 1","1 and 0","1 and -1","-1 and -1"],"start":0}],"marks":[{"type":"dots","points":[[0,0],[0,1],[1,0],[1,1]],"tone":"mute","big":true,"labels":["0","0","0","0"]},{"type":"segments","pairs":[[0.85,1.4,1.4,0.85]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"good","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[0,0],[0,1],[1,0]],"tone":"mute","big":true,"labels":["0","0","0"]},{"type":"segments","pairs":[[0.35,1.4,1.4,0.35]],"tone":"main"},{"type":"segments","pairs":[[-0.15,1.4,1.4,-0.15]],"tone":"main"},{"type":"dots","points":[[0,1],[1,0],[1,1]],"tone":"good","shape":"square","big":true,"labels":["1","1","1"]},{"type":"dots","points":[[0,0]],"tone":"mute","big":true,"labels":["0"]},{"type":"segments","pairs":[[-0.4,1.15,1.15,-0.4]],"tone":"main"},{"type":"segments","pairs":[[-0.4,0.65,0.65,-0.4]],"tone":"main"},{"type":"dots","points":[[0,0],[0,1],[1,0],[1,1]],"tone":"good","shape":"square","big":true,"labels":["1","1","1","1"]},{"type":"segments","pairs":[[-0.4,0.15,0.15,-0.4]],"tone":"main"},{"type":"segments","pairs":[[-0.4,-0.35,-0.35,-0.4]],"tone":"main"},{"type":"segments","pairs":[[1.25,-0.4,1.25,1.4]],"tone":"main"},{"type":"dots","points":[[1,0],[1,1]],"tone":"good","shape":"square","big":true,"labels":["1","1"]},{"type":"dots","points":[[0,0],[0,1]],"tone":"mute","big":true,"labels":["0","0"]},{"type":"segments","pairs":[[0.75,-0.4,0.75,1.4]],"tone":"main"},{"type":"segments","pairs":[[0.25,-0.4,0.25,1.4]],"tone":"main"},{"type":"segments","pairs":[[-0.25,-0.4,-0.25,1.4]],"tone":"main"},{"type":"segments","pairs":[[1.35,-0.4,1.4,-0.35]],"tone":"main"},{"type":"segments","pairs":[[0.85,-0.4,1.4,0.15]],"tone":"main"},{"type":"dots","points":[[1,0]],"tone":"good","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[0,0],[0,1],[1,1]],"tone":"mute","big":true,"labels":["0","0","0"]},{"type":"segments","pairs":[[0.35,-0.4,1.4,0.65]],"tone":"main"},{"type":"segments","pairs":[[-0.15,-0.4,1.4,1.15]],"tone":"main"},{"type":"dots","points":[[0,0],[1,0],[1,1]],"tone":"good","shape":"square","big":true,"labels":["1","1","1"]},{"type":"dots","points":[[0,1]],"tone":"mute","big":true,"labels":["0"]},{"type":"segments","pairs":[[-0.4,-0.15,1.15,1.4]],"tone":"main"},{"type":"segments","pairs":[[-0.4,0.35,0.65,1.4]],"tone":"main"},{"type":"segments","pairs":[[-0.4,0.85,0.15,1.4]],"tone":"main"},{"type":"segments","pairs":[[-0.4,1.35,-0.35,1.4]],"tone":"main"},{"type":"dots","points":[[0,0]],"tone":"good","shape":"square","big":true,"labels":["1"]},{"type":"dots","points":[[0,1],[1,0],[1,1]],"tone":"mute","big":true,"labels":["0","0","0"]},{"type":"dots","points":[[0,0],[0,1],[1,0]],"tone":"good","shape":"square","big":true,"labels":["1","1","1"]},{"type":"dots","points":[[1,1]],"tone":"mute","big":true,"labels":["0"]}],"scenes":[{"frames":[{"caption":{"en":"Weights 1 and 1, bias -2.25: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights 1 aur 1, bias -2.25: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0,1],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-2.25"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias -1.75: the neuron says 1 on 1 of 4 corners and is wrong on 14 days.","hi-Latn":"Weights 1 aur 1, bias -1.75: neuron 4 mein se 1 konon par 1 kehta hai aur 14 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[2,3,4],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-1.75"},{"label":"Wrong days","value":"14","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias -1.25: the neuron says 1 on 1 of 4 corners and is wrong on 14 days.","hi-Latn":"Weights 1 aur 1, bias -1.25: neuron 4 mein se 1 konon par 1 kehta hai aur 14 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[2,3,5],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-1.25"},{"label":"Wrong days","value":"14","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias -0.75: the neuron says 1 on 3 of 4 corners and is wrong on 9 days.","hi-Latn":"Weights 1 aur 1, bias -0.75: neuron 4 mein se 3 konon par 1 kehta hai aur 9 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[6,7,8],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-0.75"},{"label":"Wrong days","value":"9","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias -0.25: the neuron says 1 on 3 of 4 corners and is wrong on 9 days.","hi-Latn":"Weights 1 aur 1, bias -0.25: neuron 4 mein se 3 konon par 1 kehta hai aur 9 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[6,7,9],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-0.25"},{"label":"Wrong days","value":"9","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias 0.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 1, bias 0.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10,11],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"0.25"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias 0.75: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 1, bias 0.75: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10,12],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"0.75"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias 1.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 1, bias 1.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"1.25"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias 1.75: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 1, bias 1.75: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"1.75"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and 1, bias 2.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 1, bias 2.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"2.25"},{"label":"Wrong days","value":"12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Weights 1 and 0, bias -2.25: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights 1 aur 0, bias -2.25: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-2.25"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias -1.75: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights 1 aur 0, bias -1.75: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-1.75"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias -1.25: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights 1 aur 0, bias -1.25: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0,13],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-1.25"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias -0.75: the neuron says 1 on 2 of 4 corners and is wrong on 8 days.","hi-Latn":"Weights 1 aur 0, bias -0.75: neuron 4 mein se 2 konon par 1 kehta hai aur 8 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[14,15,16],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-0.75"},{"label":"Wrong days","value":"8","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias -0.25: the neuron says 1 on 2 of 4 corners and is wrong on 8 days.","hi-Latn":"Weights 1 aur 0, bias -0.25: neuron 4 mein se 2 konon par 1 kehta hai aur 8 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[14,15,17],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-0.25"},{"label":"Wrong days","value":"8","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias 0.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 0, bias 0.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10,18],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"0.25"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias 0.75: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 0, bias 0.75: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"0.75"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias 1.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 0, bias 1.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"1.25"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias 1.75: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 0, bias 1.75: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"1.75"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and 0, bias 2.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur 0, bias 2.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"2.25"},{"label":"Wrong days","value":"12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Weights 1 and -1, bias -2.25: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights 1 aur -1, bias -2.25: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-2.25"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias -1.75: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights 1 aur -1, bias -1.75: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0,19],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-1.75"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias -1.25: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights 1 aur -1, bias -1.25: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0,20],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-1.25"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias -0.75: the neuron says 1 on 1 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur -1, bias -0.75: neuron 4 mein se 1 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[21,22,23],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,1,1],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-0.75"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias -0.25: the neuron says 1 on 1 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur -1, bias -0.25: neuron 4 mein se 1 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[21,22,24],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,1,1],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-0.25"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias 0.25: the neuron says 1 on 3 of 4 corners and is wrong on 11 days.","hi-Latn":"Weights 1 aur -1, bias 0.25: neuron 4 mein se 3 konon par 1 kehta hai aur 11 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[25,26,27],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,0,3],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"0.25"},{"label":"Wrong days","value":"11","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias 0.75: the neuron says 1 on 3 of 4 corners and is wrong on 11 days.","hi-Latn":"Weights 1 aur -1, bias 0.75: neuron 4 mein se 3 konon par 1 kehta hai aur 11 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[25,26,28],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,0,3],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"0.75"},{"label":"Wrong days","value":"11","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias 1.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur -1, bias 1.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10,29],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"1.25"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias 1.75: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur -1, bias 1.75: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10,30],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"1.75"},{"label":"Wrong days","value":"12","tone":"bad"}]},{"caption":{"en":"Weights 1 and -1, bias 2.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights 1 aur -1, bias 2.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"2.25"},{"label":"Wrong days","value":"12","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Weights -1 and -1, bias -2.25: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights -1 aur -1, bias -2.25: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-2.25"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias -1.75: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights -1 aur -1, bias -1.75: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-1.75"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias -1.25: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights -1 aur -1, bias -1.25: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-1.25"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias -0.75: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights -1 aur -1, bias -0.75: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0,12],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-0.75"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias -0.25: the neuron says 1 on 0 of 4 corners and is wrong on 18 days.","hi-Latn":"Weights -1 aur -1, bias -0.25: neuron 4 mein se 0 konon par 1 kehta hai aur 18 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[0,11],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,0,2],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"-0.25"},{"label":"Wrong days","value":"18","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias 0.25: the neuron says 1 on 1 of 4 corners and is wrong on 21 days.","hi-Latn":"Weights -1 aur -1, bias 0.25: neuron 4 mein se 1 konon par 1 kehta hai aur 21 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[31,32,9],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"0.25"},{"label":"Wrong days","value":"21","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias 0.75: the neuron says 1 on 1 of 4 corners and is wrong on 21 days.","hi-Latn":"Weights -1 aur -1, bias 0.75: neuron 4 mein se 1 konon par 1 kehta hai aur 21 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[31,32,8],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,0,3],[7,1,0,7],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"0.75"},{"label":"Wrong days","value":"21","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias 1.25: the neuron says 1 on 3 of 4 corners and is wrong on 16 days.","hi-Latn":"Weights -1 aur -1, bias 1.25: neuron 4 mein se 3 konon par 1 kehta hai aur 16 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[33,34,5],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"1.25"},{"label":"Wrong days","value":"16","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias 1.75: the neuron says 1 on 3 of 4 corners and is wrong on 16 days.","hi-Latn":"Weights -1 aur -1, bias 1.75: neuron 4 mein se 3 konon par 1 kehta hai aur 16 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[33,34,4],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,0,6]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"1.75"},{"label":"Wrong days","value":"16","tone":"bad"}]},{"caption":{"en":"Weights -1 and -1, bias 2.25: the neuron says 1 on 4 of 4 corners and is wrong on 12 days.","hi-Latn":"Weights -1 aur -1, bias 2.25: neuron 4 mein se 4 konon par 1 kehta hai aur 12 din galat hai."},"panels":[{"type":"plot","x":[-0.4,1.4],"y":[-0.4,1.4],"marks":[10,1],"xLabel":"x1","yLabel":"x2","equal":true,"title":{"en":"Answers at the four corners","hi-Latn":"Chaar konon par jawab"}},{"type":"cells","rows":[[2,5,1,5],[3,4,1,4],[7,1,1,1],[6,2,1,2]],"tones":[[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"],[null,null,"main","bad"]],"rowNames":["00","01","10","11"],"colNames":["yes","no","says","wrong"],"title":{"en":"Days per pattern","hi-Latn":"Har pattern ke din"}}],"readouts":[{"label":"Bias","value":"2.25"},{"label":"Wrong days","value":"12","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which answers on two on/off inputs can one step neuron not give?",
+    "back": "0 1 1 0 (exactly one is on) and 1 0 0 1 (both are the same). The two 1s sit on opposite corners, and no straight line separates them from the two 0s. The other 14 are possible."
+  },
+  "related": [
+    "ml-door-sensor-yes-or-no",
+    "ml-door-line-and-its-distance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do darwaze aur ek neuron ki galtiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: chaar `yes` counts, phir chaar `no` counts.",
+      "output_format": "Har case ke liye ek line, paanch whole numbers: sabse kam galat din, phir chaar jawab.",
+      "constraints": "- `1 ≤ t ≤ 500`\n- `0 ≤ each count ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Saare counts 0 hon to 0 galat din aur jawab 0 0 0 0.",
+        "ties": "Wo jawab-set jo chaar digits ko ek number ki tarah padhne par pehle aata hai."
+      },
+      "hints": [
+        "Agar har pattern ka jawab azaadi se chun sakte, to kya chunte? Ab chaaron patterns ko ek square ke kone maan kar banao aur socho ki neuron wahan kya kar sakta hai.",
+        "Step neuron square ko ek seedhi line se kaatta hai aur ek taraf 1 kehta hai. Chaar jawab dene ke 16 tareeke hain; wo dhoondo jo koi seedhi line nahi bana sakti.",
+        "16 mein se sirf do nahi bante: jab 1 sirf aamne-saamne ke konon ki ek jodi par ho. Baaki 14 ko badhte order mein try karo, har ek ke galat din gino aur pehla sabse chhota rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kuch chhote weights aur aadhe-step wale bias ke asli neurons chalao, har ek ke chaar jawab likho aur galat din gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Solah mein se chaudah jawab-set line se ban sakte hain; har ek ke galat din gino aur pehla sabse chhota lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein weights 1, 1 aur bias -0.5 wala neuron 0 1 1 1 kehta hai aur 1 + 2 + 1 + 0 = 4 din galat hai. Case 2 mein yahi jawab 0 + 1 + 0 + 4 = 5 din galat hain, aur koi neuron isse behtar nahi."
+            },
+            {
+              "explanation": "Case 1 mein patterns 00 aur 11 dono jawabon par barabar galat hain, isliye dono ke liye 0 liya. Case 2 mein kabhi kuch likha hi nahi gaya."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaaron sensor patterns ek square ke kone hain, aur ek neuron ki line use kaatti hai. Bias step by step badhta hai, 1 kehne wala hissa bhi badhta hai, aur ek table har kone ke galat din ginti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Do on/off inputs par ek step neuron kaunse jawab nahi de sakta?",
+        "back": "0 1 1 0 (theek ek on ho) aur 1 0 0 1 (dono ek jaise hon). Dono 1 aamne-saamne ke konon par hain, aur koi seedhi line unhe dono 0 se alag nahi karti. Baaki 14 ban sakte hain."
+      }
+    }
+  }
+}

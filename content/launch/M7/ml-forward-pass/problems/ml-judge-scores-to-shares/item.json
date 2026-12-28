@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-judge-scores-to-shares",
+  "version": 1,
+  "title": "From raw scores to shares of one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1240,
+  "tags": {
+    "topics": [
+      "numpy",
+      "neural-networks",
+      "softmax"
+    ],
+    "patterns": [
+      "softmax",
+      "numerical-stability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is a softmax output layer that is safe for large scores.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m7",
+      "module": "The forward pass",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n` and `c`, then come `n` lines with `c` scores each.",
+  "output_format": "For every case `n` lines: the `c` shares of the row with 6 decimals, then the number of the winner. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ c ≤ 1000`\n- `the sum of n · c over all cases ≤ 60000`\n- `-10000 ≤ score ≤ 10000, at most 4 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row and one grade; with one grade its share is 1.",
+    "ties": "The smallest grade number among the largest scores.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-formula.py"
+      },
+      "expect": "WA",
+      "why": "Uses the formula as it is written, so large scores overflow to infinity and very low ones make the sum 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-maximum-for-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest score of the whole table away, so a row far below it turns into zeros and is divided by 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scores-cut-at-700.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the scores at 700 so that exp does not overflow, but then different large scores become equal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3\n2 1 0\n1 3 3\n1 2\n1000 1001\n",
+          "expected": "0.665241 0.244728 0.090031 0\n0.063379 0.468311 0.468311 1\n0.268941 0.731059 1\n",
+          "explanation": "Row 1: the powers 7.389, 2.718 and 1 add up to 11.107, and 7.389 / 11.107 = 0.665. In row 2 grades 1 and 2 share the largest score, so the winner is 1. In case 2 only the difference of 1 matters: 1 / (1 + e) = 0.269."
+        },
+        {
+          "input": "1\n2 4\n-800 -800 -800 -800\n-9000 0 -9000 -9000\n",
+          "expected": "0.250000 0.250000 0.250000 0.250000 0\n0.000000 1.000000 0.000000 0.000000 1\n",
+          "explanation": "Four equal scores give four equal shares, however low they are. In row 2 the other grades are so far below that their shares print as 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n",
+          "note": "one row, one grade"
+        },
+        {
+          "input": "1\n1 1\n-10000\n",
+          "note": "one grade with a very low score still gets everything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n10000 -10000 10000\n",
+          "note": "the largest and the smallest score in one row"
+        },
+        {
+          "input": "1\n2 3\n10000 10000 10000\n-10000 -10000 -10000\n",
+          "note": "all at the largest score, all at the smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n9000 9001\n-9001 -9000\n",
+          "note": "two rows at far ends of the scale"
+        },
+        {
+          "input": "1\n1 3\n710 712 711\n",
+          "note": "different scores above 700"
+        },
+        {
+          "input": "1\n3 3\n1 2 3\n3 1 2\n0 0 5\n",
+          "note": "as many rows as grades: the wrong axis keeps the shape"
+        },
+        {
+          "input": "1\n4 1\n5\n-5\n800\n0\n",
+          "note": "one column, many rows"
+        },
+        {
+          "input": "1\n1 5\n-2 -2 -3 1.5 1.5\n",
+          "note": "the tie sits at the last two grades"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          5,
+          3,
+          "tie"
+        ],
+        [
+          13,
+          40,
+          4,
+          5,
+          "far"
+        ],
+        [
+          14,
+          40,
+          4,
+          5,
+          "wide"
+        ],
+        [
+          15,
+          40,
+          3,
+          8,
+          "tie"
+        ],
+        [
+          16,
+          40,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          12000,
+          5,
+          "full"
+        ],
+        [
+          22,
+          1,
+          60,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          30,
+          30,
+          "far"
+        ],
+        [
+          32,
+          60,
+          30,
+          30,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try the formula with the scores 1000 and 1001 in Python. What does `np.exp` give, and what do you get when you divide?",
+    "Take the same number away from every score of a row. Top and bottom of the fraction shrink by the same factor, so the shares stay.",
+    "Take away the largest score of each row. Then the largest power is $e^0 = 1$, nothing overflows and the sum is never 0. Keep the axis with `keepdims=True`, so that each row uses its own number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · c^2)",
+      "space": "O(c)",
+      "summary": "Divide top and bottom by the grade's own power: one over the sum of e to the score differences, worked out for each grade alone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · c)",
+      "space": "O(n · c)",
+      "summary": "Take each row's largest score away from the row, raise e to the results and divide each row by its own sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Four grades with their raw scores as bars. The steps turn each score into a power of e and then into a share. A slider raises the score of grade 2, and its share grows while all others shrink.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"score","kind":"slider","label":{"en":"Score of grade 2","hi-Latn":"Grade 2 ka score"},"values":["-3","-2","-1","0","0.5","1.5","2","2.5","3"],"start":3}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"The raw scores. Grade 2 has -3.0; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka -3.0 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-3,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"-3.0","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^-3.0 = 0.05. All four add up to 4.78.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^-3.0 = 0.05. Chaaron ka jod 4.78 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-3,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,0.04979,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"-3.0","tone":"main"},{"label":"Sum","value":"4.78"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 0.05 / 4.78 = 0.010. The largest share, 0.568, belongs to grade 0.","hi-Latn":"Sum se divide karo. Grade 2 ko 0.05 / 4.78 = 0.010 milta hai. Sabse bada share, 0.568, grade 0 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-3,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.5681,0.3446,0.01041,0.07689],"range":[0,1],"tones":["good","second","main","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"-3.0","tone":"main"},{"label":"Grade 2 share","value":"0.010","tone":"main"},{"label":"Largest","value":"grade 0","tone":"good"}]}]},{"frames":[{"caption":{"en":"The raw scores. Grade 2 has -2.0; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka -2.0 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-2,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"-2.0","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^-2.0 = 0.14. All four add up to 4.87.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^-2.0 = 0.14. Chaaron ka jod 4.87 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-2,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,0.1353,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"-2.0","tone":"main"},{"label":"Sum","value":"4.87"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 0.14 / 4.87 = 0.028. The largest share, 0.558, belongs to grade 0.","hi-Latn":"Sum se divide karo. Grade 2 ko 0.14 / 4.87 = 0.028 milta hai. Sabse bada share, 0.558, grade 0 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-2,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.5581,0.3385,0.02779,0.07554],"range":[0,1],"tones":["good","second","main","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"-2.0","tone":"main"},{"label":"Grade 2 share","value":"0.028","tone":"main"},{"label":"Largest","value":"grade 0","tone":"good"}]}]},{"frames":[{"caption":{"en":"The raw scores. Grade 2 has -1.0; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka -1.0 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-1,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"-1.0","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^-1.0 = 0.37. All four add up to 5.10.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^-1.0 = 0.37. Chaaron ka jod 5.10 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-1,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,0.3679,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"-1.0","tone":"main"},{"label":"Sum","value":"5.10"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 0.37 / 5.10 = 0.072. The largest share, 0.533, belongs to grade 0.","hi-Latn":"Sum se divide karo. Grade 2 ko 0.37 / 5.10 = 0.072 milta hai. Sabse bada share, 0.533, grade 0 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,-1,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.5327,0.3231,0.07209,0.07209],"range":[0,1],"tones":["good","second","main","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"-1.0","tone":"main"},{"label":"Grade 2 share","value":"0.072","tone":"main"},{"label":"Largest","value":"grade 0","tone":"good"}]}]},{"frames":[{"caption":{"en":"The raw scores. Grade 2 has 0.0; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka 0.0 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,0,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"0.0","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^0.0 = 1.00. All four add up to 5.73.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^0.0 = 1.00. Chaaron ka jod 5.73 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,0,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,1,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"0.0","tone":"main"},{"label":"Sum","value":"5.73"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 1.00 / 5.73 = 0.174. The largest share, 0.474, belongs to grade 0.","hi-Latn":"Sum se divide karo. Grade 2 ko 1.00 / 5.73 = 0.174 milta hai. Sabse bada share, 0.474, grade 0 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,0,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.474,0.2875,0.1744,0.06415],"range":[0,1],"tones":["good","second","main","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"0.0","tone":"main"},{"label":"Grade 2 share","value":"0.174","tone":"main"},{"label":"Largest","value":"grade 0","tone":"good"}]}]},{"frames":[{"caption":{"en":"The raw scores. Grade 2 has 0.5; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka 0.5 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,0.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"0.5","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^0.5 = 1.65. All four add up to 6.38.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^0.5 = 1.65. Chaaron ka jod 6.38 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,0.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,1.649,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"0.5","tone":"main"},{"label":"Sum","value":"6.38"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 1.65 / 6.38 = 0.258. The largest share, 0.426, belongs to grade 0.","hi-Latn":"Sum se divide karo. Grade 2 ko 1.65 / 6.38 = 0.258 milta hai. Sabse bada share, 0.426, grade 0 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,0.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.4258,0.2583,0.2583,0.05763],"range":[0,1],"tones":["good","second","main","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"0.5","tone":"main"},{"label":"Grade 2 share","value":"0.258","tone":"main"},{"label":"Largest","value":"grade 0","tone":"good"}]}]},{"frames":[{"caption":{"en":"The raw scores. Grade 2 has 1.5; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka 1.5 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,1.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"1.5","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^1.5 = 4.48. All four add up to 9.22.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^1.5 = 4.48. Chaaron ka jod 9.22 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,1.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,4.482,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"1.5","tone":"main"},{"label":"Sum","value":"9.22"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 4.48 / 9.22 = 0.486. The largest share, 0.486, belongs to grade 2.","hi-Latn":"Sum se divide karo. Grade 2 ko 4.48 / 9.22 = 0.486 milta hai. Sabse bada share, 0.486, grade 2 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,1.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.2949,0.1789,0.4863,0.03991],"range":[0,1],"tones":["second","second","good","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"1.5","tone":"main"},{"label":"Grade 2 share","value":"0.486","tone":"main"},{"label":"Largest","value":"grade 2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The raw scores. Grade 2 has 2.0; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka 2.0 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,2,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"2.0","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^2.0 = 7.39. All four add up to 12.12.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^2.0 = 7.39. Chaaron ka jod 12.12 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,2,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,7.389,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"2.0","tone":"main"},{"label":"Sum","value":"12.12"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 7.39 / 12.12 = 0.609. The largest share, 0.609, belongs to grade 2.","hi-Latn":"Sum se divide karo. Grade 2 ko 7.39 / 12.12 = 0.609 milta hai. Sabse bada share, 0.609, grade 2 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,2,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.2242,0.136,0.6095,0.03034],"range":[0,1],"tones":["second","second","good","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"2.0","tone":"main"},{"label":"Grade 2 share","value":"0.609","tone":"main"},{"label":"Largest","value":"grade 2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The raw scores. Grade 2 has 2.5; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka 2.5 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,2.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"2.5","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^2.5 = 12.18. All four add up to 16.92.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^2.5 = 12.18. Chaaron ka jod 16.92 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,2.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,12.18,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"2.5","tone":"main"},{"label":"Sum","value":"16.92"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 12.18 / 16.92 = 0.720. The largest share, 0.720, belongs to grade 2.","hi-Latn":"Sum se divide karo. Grade 2 ko 12.18 / 16.92 = 0.720 milta hai. Sabse bada share, 0.720, grade 2 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,2.5,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.1607,0.09746,0.7201,0.02175],"range":[0,1],"tones":["second","second","good","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"2.5","tone":"main"},{"label":"Grade 2 share","value":"0.720","tone":"main"},{"label":"Largest","value":"grade 2","tone":"good"}]}]},{"frames":[{"caption":{"en":"The raw scores. Grade 2 has 3.0; a score may be below 0.","hi-Latn":"Kachche scores. Grade 2 ka 3.0 hai; score 0 se neeche bhi ho sakta hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,3,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}}],"readouts":[{"label":"Grade 2 score","value":"3.0","tone":"main"}]},{"caption":{"en":"Each score becomes a power of e, always above 0. Grade 2: e^3.0 = 20.09. All four add up to 24.82.","hi-Latn":"Har score e ki power banta hai, hamesha 0 se upar. Grade 2: e^3.0 = 20.09. Chaaron ka jod 24.82 hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,3,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[2.718,1.649,20.09,0.3679],"range":[0,21],"tones":["second","second","main","second"],"title":{"en":"Powers of e","hi-Latn":"e ki powers"}}],"readouts":[{"label":"Grade 2 score","value":"3.0","tone":"main"},{"label":"Sum","value":"24.82"}]},{"caption":{"en":"Divide by the sum. Grade 2 gets 20.09 / 24.82 = 0.809. The largest share, 0.809, belongs to grade 2.","hi-Latn":"Sum se divide karo. Grade 2 ko 20.09 / 24.82 = 0.809 milta hai. Sabse bada share, 0.809, grade 2 ka hai."},"panels":[{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[1,0.5,3,-1],"range":[-3,3],"tones":["second","second","main","second"],"title":{"en":"Raw scores","hi-Latn":"Kachche scores"}},{"type":"bars","names":["grade 0","grade 1","grade 2","grade 3"],"values":[0.1095,0.06643,0.8092,0.01482],"range":[0,1],"tones":["second","second","good","second"],"title":{"en":"Shares of one","hi-Latn":"1 ke hisse"}}],"readouts":[{"label":"Grade 2 score","value":"3.0","tone":"main"},{"label":"Grade 2 share","value":"0.809","tone":"main"},{"label":"Largest","value":"grade 2","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compute softmax when the scores are in the thousands?",
+    "back": "Take the largest score of each row away before exp. The shares do not change, the largest power is 1, and nothing overflows. Then divide each row by its own sum."
+  },
+  "related": [
+    "ml-log-shares-without-minus-inf",
+    "ml-whole-batch-one-layer",
+    "ml-hidden-layer-wrong-answers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kachche scores se 1 ke hisson tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n` aur `c` hain, phir `n` lines hain, har ek mein `c` scores.",
+      "output_format": "Har case ke liye `n` lines: row ke `c` shares 6 decimals ke saath, phir winner ka number. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ c ≤ 1000`\n- `the sum of n · c over all cases ≤ 60000`\n- `-10000 ≤ score ≤ 10000, at most 4 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row aur ek grade hamesha hota hai; ek hi grade ho to uska share 1 hai.",
+        "ties": "Sabse bade scores mein sabse chhota grade number.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Python mein scores 1000 aur 1001 par formula chalao. `np.exp` kya deta hai, aur divide karne par kya milta hai?",
+        "Row ke har score se ek hi number ghatao. Fraction ka upar aur neeche ek hi factor se chhota hota hai, isliye shares wahi rehte hain.",
+        "Har row ka sabse bada score ghatao. Tab sabse badi power $e^0 = 1$ hai, kuch overflow nahi hota aur sum kabhi 0 nahi hota. `keepdims=True` se axis bachao, taaki har row apna hi number le."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Upar aur neeche ko grade ki apni power se divide karo: 1 bata score ke farq par e ki powers ka sum, har grade ke liye alag se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row mein se uska sabse bada score ghatao, e ki powers lo aur har row ko uske apne sum se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1: powers 7.389, 2.718 aur 1 ka jod 11.107 hai, aur 7.389 / 11.107 = 0.665. Row 2 mein grades 1 aur 2 ka score sabse bada hai, isliye winner 1 hai. Case 2 mein sirf 1 ka farq maayne rakhta hai: 1 / (1 + e) = 0.269."
+            },
+            {
+              "explanation": "Chaar barabar scores se chaar barabar shares milte hain, chahe wo kitne bhi neeche hon. Row 2 mein baaki grades itne neeche hain ki unke shares 0 print hote hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaar grades ke kachche scores bars mein. Steps har score ko e ki power aur phir share mein badalte hain. Slider grade 2 ka score badhata hai, to uska share badhta hai aur baaki sab ghatte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab scores hazaaron mein hon to softmax kaise nikaalte hain?",
+        "back": "exp se pehle har row ka sabse bada score ghatao. Shares nahi badalte, sabse badi power 1 hai, aur kuch overflow nahi hota. Phir har row ko uske apne sum se divide karo."
+      }
+    }
+  }
+}

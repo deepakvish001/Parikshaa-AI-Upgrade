@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-shelf-prices-zero-to-one",
+  "version": 1,
+  "title": "Shelf prices from zero to one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scaling",
+      "arrays"
+    ],
+    "patterns": [
+      "min-max-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of min-max scaling of one feature.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Making features",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, the number of items; then the `n` prices in rupees.",
+  "output_format": "For every case one line: the `n` new numbers with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ price ≤ 100000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one item.",
+    "no_answer": "When all prices are equal, every number is 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-largest.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the largest price without sliding first, so the cheapest item does not land on 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-equal-prices.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the distance even when it is 0, so a shelf with one price gives nan and not zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-prices-become-one.py"
+      },
+      "expect": "WA",
+      "why": "Gives 1 to every item when all prices are equal, but the rule says 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5\n40.00 65.00 50.00 90.00 40.00\n3\n25.00 25.00 25.00\n",
+          "expected": "0.000000 0.500000 0.200000 1.000000 0.000000\n0.000000 0.000000 0.000000\n",
+          "explanation": "In case 1 the prices run from 40 to 90, a distance of 50. The price 65 is 25 above the cheapest, so it becomes 25/50 = 0.5. In case 2 all prices are equal, so all become 0."
+        },
+        {
+          "input": "1\n4\n12.50 10.00 20.00 17.50\n",
+          "expected": "0.250000 0.000000 1.000000 0.750000\n",
+          "explanation": "The distance is 10 rupees. The four prices are 2.5, 0, 10 and 7.5 above the cheapest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n7.00\n",
+          "note": "one item: equal to itself, so 0"
+        },
+        {
+          "input": "1\n2\n9.00 3.00\n",
+          "note": "two items"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n0.00 100000.00 50000.00\n",
+          "note": "the smallest and the largest price"
+        },
+        {
+          "input": "1\n1\n0.00\n",
+          "note": "one free item"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0.00 0.00 0.00 0.00\n",
+          "note": "all free"
+        },
+        {
+          "input": "1\n3\n99999.99 100000.00 99999.99\n",
+          "note": "prices one paisa apart"
+        },
+        {
+          "input": "1\n4\n0.25 0.50 0.75 0.30\n",
+          "note": "already between 0 and 1"
+        },
+        {
+          "input": "1\n6\n5.00 80.00 80.00 20.00 5.00 80.00\n",
+          "note": "the dearest item comes several times"
+        },
+        {
+          "input": "3\n2\n3.30 3.30\n2\n3.30 3.40\n3\n0.10 0.10 0.10\n",
+          "note": "equal and not equal shelves in turn"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "real"
+        ],
+        [
+          12,
+          40,
+          8,
+          "equal"
+        ],
+        [
+          13,
+          40,
+          8,
+          "few"
+        ],
+        [
+          14,
+          40,
+          8,
+          "far"
+        ],
+        [
+          15,
+          60,
+          3,
+          "few"
+        ],
+        [
+          16,
+          60,
+          20,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          5000,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          "equal"
+        ],
+        [
+          32,
+          60,
+          800,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which two facts about the whole shelf do you need before you can place even one price?",
+    "First slide all prices down so that the cheapest one sits at 0. How big is the dearest one now?",
+    "Divide the slid prices by the distance between the dearest and the cheapest. Look at that distance first: if it is 0, give back zeros."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk over the prices to find the smallest and the largest, then walk again and place each price between them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take the smallest and the largest price once, then subtract and divide the whole array in one line; equal prices are answered with zeros before the division."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five prices on a rupee line, and below them the same five items on a line from 0 to 1. Each step places one item. The choice changes the price of ghee, and the other items crowd together or spread out.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"ghee","kind":"choice","label":{"en":"Price of ghee","hi-Latn":"Ghee ka daam"},"values":["130","230","530"],"start":1}],"marks":[{"type":"dots","points":[[30,5]],"tone":"second","labels":["salt 30"]},{"type":"dots","points":[[55,4]],"tone":"second","labels":["soap 55"]},{"type":"dots","points":[[85,3]],"tone":"second","labels":["dal 85"]},{"type":"dots","points":[[110,2]],"tone":"second","labels":["tea 110"]},{"type":"dots","points":[[130,1]],"tone":"second","labels":["ghee 130"]},{"type":"segments","pairs":[[0,0,0,6],[1,0,1,6]],"tone":"mute","dashed":true},{"type":"segments","pairs":[[30,0,30,6],[130,0,130,6]],"tone":"mute","dashed":true},{"type":"dots","points":[[30,5]],"tone":"main","big":true,"labels":["salt 30"]},{"type":"dots","points":[[0,5]],"tone":"main","big":true,"labels":["0.00"]},{"type":"dots","points":[[55,4]],"tone":"main","big":true,"labels":["soap 55"]},{"type":"dots","points":[[0,5]],"tone":"second","labels":["0.00"]},{"type":"dots","points":[[0.25,4]],"tone":"main","big":true,"labels":["0.25"]},{"type":"dots","points":[[85,3]],"tone":"main","big":true,"labels":["dal 85"]},{"type":"dots","points":[[0.25,4]],"tone":"second","labels":["0.25"]},{"type":"dots","points":[[0.55,3]],"tone":"main","big":true,"labels":["0.55"]},{"type":"dots","points":[[110,2]],"tone":"main","big":true,"labels":["tea 110"]},{"type":"dots","points":[[0.55,3]],"tone":"second","labels":["0.55"]},{"type":"dots","points":[[0.8,2]],"tone":"main","big":true,"labels":["0.80"]},{"type":"dots","points":[[130,1]],"tone":"main","big":true,"labels":["ghee 130"]},{"type":"dots","points":[[0.8,2]],"tone":"second","labels":["0.80"]},{"type":"dots","points":[[1,1]],"tone":"main","big":true,"labels":["1.00"]},{"type":"dots","points":[[230,1]],"tone":"second","labels":["ghee 230"]},{"type":"segments","pairs":[[30,0,30,6],[230,0,230,6]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.125,4]],"tone":"main","big":true,"labels":["0.12"]},{"type":"dots","points":[[0.125,4]],"tone":"second","labels":["0.12"]},{"type":"dots","points":[[0.275,3]],"tone":"main","big":true,"labels":["0.28"]},{"type":"dots","points":[[0.275,3]],"tone":"second","labels":["0.28"]},{"type":"dots","points":[[0.4,2]],"tone":"main","big":true,"labels":["0.40"]},{"type":"dots","points":[[230,1]],"tone":"main","big":true,"labels":["ghee 230"]},{"type":"dots","points":[[0.4,2]],"tone":"second","labels":["0.40"]},{"type":"dots","points":[[530,1]],"tone":"second","labels":["ghee 530"]},{"type":"segments","pairs":[[30,0,30,6],[530,0,530,6]],"tone":"mute","dashed":true},{"type":"dots","points":[[0.05,4]],"tone":"main","big":true,"labels":["0.05"]},{"type":"dots","points":[[0.05,4]],"tone":"second","labels":["0.05"]},{"type":"dots","points":[[0.11,3]],"tone":"main","big":true,"labels":["0.11"]},{"type":"dots","points":[[0.11,3]],"tone":"second","labels":["0.11"]},{"type":"dots","points":[[0.16,2]],"tone":"main","big":true,"labels":["0.16"]},{"type":"dots","points":[[530,1]],"tone":"main","big":true,"labels":["ghee 530"]},{"type":"dots","points":[[0.16,2]],"tone":"second","labels":["0.16"]}],"scenes":[{"frames":[{"caption":{"en":"The cheapest item costs Rs 30 and the dearest Rs 130. They are the two ends.","hi-Latn":"Sabse sasta item Rs 30 ka hai aur sabse mehenga Rs 130 ka. Yahi do sire hain."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[6,0,1,2,3,4],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 100","tone":"third"}]},{"caption":{"en":"Salt costs Rs 30, that is Rs 0 above the cheapest. Its new number is 0.00.","hi-Latn":"Salt Rs 30 ka hai, yaani sabse saste se Rs 0 upar. Uska naya number 0.00 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[6,7,1,2,3,4],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,8],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 100","tone":"third"},{"label":"New number","value":"0.00","tone":"main"}]},{"caption":{"en":"Soap costs Rs 55, that is Rs 25 above the cheapest. Its new number is 0.25.","hi-Latn":"Soap Rs 55 ka hai, yaani sabse saste se Rs 25 upar. Uska naya number 0.25 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[6,0,9,2,3,4],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,11],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 100","tone":"third"},{"label":"New number","value":"0.25","tone":"main"}]},{"caption":{"en":"Dal costs Rs 85, that is Rs 55 above the cheapest. Its new number is 0.55.","hi-Latn":"Dal Rs 85 ka hai, yaani sabse saste se Rs 55 upar. Uska naya number 0.55 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[6,0,1,12,3,4],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,13,14],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 100","tone":"third"},{"label":"New number","value":"0.55","tone":"main"}]},{"caption":{"en":"Tea costs Rs 110, that is Rs 80 above the cheapest. Its new number is 0.80.","hi-Latn":"Tea Rs 110 ka hai, yaani sabse saste se Rs 80 upar. Uska naya number 0.80 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[6,0,1,2,15,4],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,13,16,17],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 100","tone":"third"},{"label":"New number","value":"0.80","tone":"main"}]},{"caption":{"en":"Ghee costs Rs 130, that is Rs 100 above the cheapest. Its new number is 1.00.","hi-Latn":"Ghee Rs 130 ka hai, yaani sabse saste se Rs 100 upar. Uska naya number 1.00 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[6,0,1,2,3,18],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,13,16,19,20],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 100","tone":"third"},{"label":"New number","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cheapest item costs Rs 30 and the dearest Rs 230. They are the two ends.","hi-Latn":"Sabse sasta item Rs 30 ka hai aur sabse mehenga Rs 230 ka. Yahi do sire hain."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[22,0,1,2,3,21],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 200","tone":"third"}]},{"caption":{"en":"Salt costs Rs 30, that is Rs 0 above the cheapest. Its new number is 0.00.","hi-Latn":"Salt Rs 30 ka hai, yaani sabse saste se Rs 0 upar. Uska naya number 0.00 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[22,7,1,2,3,21],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,8],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 200","tone":"third"},{"label":"New number","value":"0.00","tone":"main"}]},{"caption":{"en":"Soap costs Rs 55, that is Rs 25 above the cheapest. Its new number is 0.12.","hi-Latn":"Soap Rs 55 ka hai, yaani sabse saste se Rs 25 upar. Uska naya number 0.12 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[22,0,9,2,3,21],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,23],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 200","tone":"third"},{"label":"New number","value":"0.12","tone":"main"}]},{"caption":{"en":"Dal costs Rs 85, that is Rs 55 above the cheapest. Its new number is 0.28.","hi-Latn":"Dal Rs 85 ka hai, yaani sabse saste se Rs 55 upar. Uska naya number 0.28 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[22,0,1,12,3,21],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,24,25],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 200","tone":"third"},{"label":"New number","value":"0.28","tone":"main"}]},{"caption":{"en":"Tea costs Rs 110, that is Rs 80 above the cheapest. Its new number is 0.40.","hi-Latn":"Tea Rs 110 ka hai, yaani sabse saste se Rs 80 upar. Uska naya number 0.40 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[22,0,1,2,15,21],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,24,26,27],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 200","tone":"third"},{"label":"New number","value":"0.40","tone":"main"}]},{"caption":{"en":"Ghee costs Rs 230, that is Rs 200 above the cheapest. Its new number is 1.00.","hi-Latn":"Ghee Rs 230 ka hai, yaani sabse saste se Rs 200 upar. Uska naya number 1.00 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[22,0,1,2,3,28],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,24,26,29,20],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 200","tone":"third"},{"label":"New number","value":"1.00","tone":"main"}]}]},{"frames":[{"caption":{"en":"The cheapest item costs Rs 30 and the dearest Rs 530. They are the two ends.","hi-Latn":"Sabse sasta item Rs 30 ka hai aur sabse mehenga Rs 530 ka. Yahi do sire hain."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[31,0,1,2,3,30],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 500","tone":"third"}]},{"caption":{"en":"Salt costs Rs 30, that is Rs 0 above the cheapest. Its new number is 0.00.","hi-Latn":"Salt Rs 30 ka hai, yaani sabse saste se Rs 0 upar. Uska naya number 0.00 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[31,7,1,2,3,30],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,8],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 500","tone":"third"},{"label":"New number","value":"0.00","tone":"main"}]},{"caption":{"en":"Soap costs Rs 55, that is Rs 25 above the cheapest. Its new number is 0.05.","hi-Latn":"Soap Rs 55 ka hai, yaani sabse saste se Rs 25 upar. Uska naya number 0.05 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[31,0,9,2,3,30],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,32],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 500","tone":"third"},{"label":"New number","value":"0.05","tone":"main"}]},{"caption":{"en":"Dal costs Rs 85, that is Rs 55 above the cheapest. Its new number is 0.11.","hi-Latn":"Dal Rs 85 ka hai, yaani sabse saste se Rs 55 upar. Uska naya number 0.11 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[31,0,1,12,3,30],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,33,34],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 500","tone":"third"},{"label":"New number","value":"0.11","tone":"main"}]},{"caption":{"en":"Tea costs Rs 110, that is Rs 80 above the cheapest. Its new number is 0.16.","hi-Latn":"Tea Rs 110 ka hai, yaani sabse saste se Rs 80 upar. Uska naya number 0.16 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[31,0,1,2,15,30],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,33,35,36],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 500","tone":"third"},{"label":"New number","value":"0.16","tone":"main"}]},{"caption":{"en":"Ghee costs Rs 530, that is Rs 500 above the cheapest. Its new number is 1.00.","hi-Latn":"Ghee Rs 530 ka hai, yaani sabse saste se Rs 500 upar. Uska naya number 1.00 hai."},"panels":[{"type":"plot","x":[0,700],"y":[0,6],"marks":[31,0,1,2,3,37],"xLabel":"price in rupees","title":{"en":"On the shelf","hi-Latn":"Shelf par"}},{"type":"plot","x":[-0.05,1.25],"y":[0,6],"marks":[5,10,33,35,38,20],"xLabel":"new number","title":{"en":"From 0 to 1","hi-Latn":"0 se 1 tak"}}],"readouts":[{"label":"Distance of the ends","value":"Rs 500","tone":"third"},{"label":"New number","value":"1.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you bring a column of numbers onto the scale from 0 to 1?",
+    "back": "Subtract the smallest value, then divide by the largest minus the smallest. If all values are equal that distance is 0, so give zeros."
+  },
+  "related": [
+    "ml-store-scaler-learnt-on-old-rows",
+    "ml-bulk-orders-log-then-middle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf ke daam zero se one tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, items ki ginti; phir `n` daam rupaye mein.",
+      "output_format": "Har case ke liye ek line: `n` naye number, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000`\n- `the sum of n over all cases ≤ 50000`\n- `0 ≤ price ≤ 100000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek item hamesha hota hai.",
+        "no_answer": "Saare daam barabar hon to har number 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek bhi daam ko jagah dene se pehle poori shelf ki kaunsi do baatein chahiye?",
+        "Pehle saare daam neeche khiskao, taaki sabse sasta 0 par aa jaaye. Ab sabse mehenga kitna bada hai?",
+        "Khiske hue daam ko sabse mehenge aur sabse saste ke farq se divide karo. Pehle us farq ko dekho: agar wo 0 hai, to zeros lauta do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Daam par chal kar sabse chhota aur sabse bada dhoondo, phir dobara chal kar har daam ko unke beech jagah do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse chhota aur sabse bada daam ek baar nikaalo, phir poore array ko ek line mein ghatao aur divide karo; barabar daam ka jawab division se pehle hi zeros hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein daam 40 se 90 tak hain, farq 50. Daam 65 sabse saste se 25 upar hai, isliye wo 25/50 = 0.5 banta hai. Case 2 mein saare daam barabar hain, isliye sab 0 bante hain."
+            },
+            {
+              "explanation": "Farq 10 rupaye hai. Chaaron daam sabse saste se 2.5, 0, 10 aur 7.5 upar hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Rupaye ki line par paanch daam, aur neeche wahi paanch items 0 se 1 ki line par. Har step ek item ko jagah deta hai. Choice se ghee ka daam badalta hai, aur baaki items paas aate hain ya phailte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Numbers ke ek column ko 0 se 1 ke scale par kaise laate hain?",
+        "back": "Sabse chhoti value ghatao, phir sabse badi aur sabse chhoti ke farq se divide karo. Saari values barabar hon to farq 0 hai, isliye zeros do."
+      }
+    }
+  }
+}

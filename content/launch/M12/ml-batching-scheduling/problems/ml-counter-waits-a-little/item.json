@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-counter-waits-a-little",
+  "version": 1,
+  "title": "The counter that waits a little",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "batching",
+      "simulation"
+    ],
+    "patterns": [
+      "event-simulation",
+      "two-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own counter, numbers and tests; the classic idea of dynamic batching with a full-batch rule and a waiting limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `n`, `b`, `w`, `a` and `c`; then the `n` arrival times.",
+  "output_format": "For every case one line with the `n` finish times, separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, the sum of n over all cases ≤ 40000`\n- `1 ≤ b ≤ 40000`\n- `0 ≤ w ≤ 10^9`\n- `1 ≤ a ≤ 10^6, 0 ≤ c ≤ 10^4`\n- `0 ≤ arrival ≤ 10^9, never falling`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "arrival",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one person.",
+    "ties": "Equal arrivals keep the order of the input. An arrival at the very moment of leaving is in time."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-timer-starts-when-free.py"
+      },
+      "expect": "WA",
+      "why": "Lets the front person wait w from the moment the clerk is free, though the time spent waiting for a busy clerk counts too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closes-the-group-when-ready.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the group at the moment it is ready and forgets those who come while the clerk is still busy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-people-leave-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Sends the last group as soon as its last person is there, as if the clerk knew that nobody else will come."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3 10 5 2\n0 4 20 21 22 35\n",
+          "expected": "19 19 33 33 33 52\n",
+          "explanation": "The first person has waited 10 at time 10 and leaves with the second: 10 + 5 + 4 = 19. At 22 the next group is full: 22 + 5 + 6 = 33. The last person leaves alone at 45 and is done at 52."
+        },
+        {
+          "input": "1\n3 2 0 3 1\n5 5 5\n",
+          "expected": "10 10 14\n",
+          "explanation": "Two leave at once and are done at 5 + 3 + 2 = 10. The third leaves at 10, when the clerk is free: 10 + 3 + 1 = 14."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 7 1 0\n0\n",
+          "note": "one person who waits the whole time"
+        },
+        {
+          "input": "1\n1 1 7 1 1\n3\n",
+          "note": "one person, group of one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1000000000 1000000 10000\n0 1000000000\n",
+          "note": "largest times"
+        },
+        {
+          "input": "1\n2 40000 1000000000 1000000 10000\n1000000000 1000000000\n",
+          "note": "largest wait with a group that never fills"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5 10 4 1\n0 10 11\n",
+          "note": "one more person arrives exactly when the wait is over"
+        },
+        {
+          "input": "1\n5 4 2 20 1\n0 5 9 15 30\n",
+          "note": "the clerk is busy, and more people come before he is free"
+        },
+        {
+          "input": "1\n4 3 0 6 1\n0 3 7 7\n",
+          "note": "the clerk becomes free exactly at an arrival"
+        },
+        {
+          "input": "1\n6 3 0 2 0\n1 1 1 1 9 9\n",
+          "note": "no waiting allowed"
+        },
+        {
+          "input": "1\n4 3 6 1 1\n0 2 6 6\n",
+          "note": "full group and end of the wait at the same moment"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          14,
+          "busy"
+        ],
+        [
+          13,
+          40,
+          12,
+          "zero"
+        ],
+        [
+          14,
+          40,
+          10,
+          "wide"
+        ],
+        [
+          15,
+          40,
+          16,
+          "burst"
+        ],
+        [
+          16,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          "slow"
+        ],
+        [
+          32,
+          1,
+          40000,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one group only. Its first person is known. Which two moments make the group ready, and what if the clerk is still busy then?",
+    "Ready is the earlier of \"the front person has waited w\" and \"person number b of this group arrives\". The group leaves at the later of ready and the moment the clerk is free.",
+    "When the clerk was busy, more people may have come since the group was ready. So count who has arrived by the moment of leaving, and only then cut at b. The next group begins with the next person."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total time)",
+      "space": "O(n)",
+      "summary": "Let a clock tick one millisecond at a time and check the rule at every tick."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Jump from group to group: two arrivals and the clerk's free time give the moment of leaving, and a binary search gives who has arrived by then."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Above, the length of the queue over time, climbing with each arrival and dropping when a group leaves. Below, the clerk's blocks of work with the group size. The slider sets how long the front person may wait.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"slider","label":{"en":"Longest wait w (ms)","hi-Latn":"Max intezaar w (ms)"},"values":["0","15","30","50","80"],"start":2}],"marks":[{"type":"rects","boxes":[[0,0.2,36,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[0,1],[0,0],[12,0],[12,1],[30,1],[30,2],[36,2]],"tone":"second"},{"type":"segments","pairs":[[0,0,0,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[0,0.2,36,0.8]],"tone":"mute","labels":["1"]},{"type":"rects","boxes":[[36,0.2,78,0.8]],"tone":"main","labels":["2"]},{"type":"area","points":[[0,0],[0,0],[0,1],[0,1],[0,0],[12,0],[12,1],[30,1],[30,2],[36,2],[36,0],[70,0],[70,1],[76,1],[76,2],[78,2]],"tone":"second"},{"type":"segments","pairs":[[36,0,36,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[0,0.2,36,0.8],[36,0.2,78,0.8]],"tone":"mute","labels":["1","2"]},{"type":"rects","boxes":[[78,0.2,120,0.8]],"tone":"main","labels":["2"]},{"type":"area","points":[[0,0],[0,0],[0,1],[0,1],[0,0],[12,0],[12,1],[30,1],[30,2],[36,2],[36,0],[70,0],[70,1],[76,1],[76,2],[78,2],[78,0],[84,0],[84,1],[95,1],[95,2],[120,2]],"tone":"second"},{"type":"segments","pairs":[[78,0,78,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[0,0.2,36,0.8],[36,0.2,78,0.8],[78,0.2,120,0.8]],"tone":"mute","labels":["1","2","2"]},{"type":"rects","boxes":[[120,0.2,162,0.8]],"tone":"main","labels":["2"]},{"type":"area","points":[[0,0],[0,0],[0,1],[0,1],[0,0],[12,0],[12,1],[30,1],[30,2],[36,2],[36,0],[70,0],[70,1],[76,1],[76,2],[78,2],[78,0],[84,0],[84,1],[95,1],[95,2],[120,2],[120,0],[150,0],[150,1],[162,1]],"tone":"second"},{"type":"segments","pairs":[[120,0,120,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[0,0.2,36,0.8],[36,0.2,78,0.8],[78,0.2,120,0.8],[120,0.2,162,0.8]],"tone":"mute","labels":["1","2","2","2"]},{"type":"rects","boxes":[[162,0.2,198,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[0,1],[0,0],[12,0],[12,1],[30,1],[30,2],[36,2],[36,0],[70,0],[70,1],[76,1],[76,2],[78,2],[78,0],[84,0],[84,1],[95,1],[95,2],[120,2],[120,0],[150,0],[150,1],[162,1],[162,0],[185,0],[185,1],[192,1],[192,2],[198,2]],"tone":"second"},{"type":"segments","pairs":[[162,0,162,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[0,0.2,36,0.8],[36,0.2,78,0.8],[78,0.2,120,0.8],[120,0.2,162,0.8],[162,0.2,198,0.8]],"tone":"mute","labels":["1","2","2","2","1"]},{"type":"rects","boxes":[[198,0.2,240,0.8]],"tone":"main","labels":["2"]},{"type":"area","points":[[0,0],[0,0],[0,1],[0,1],[0,0],[12,0],[12,1],[30,1],[30,2],[36,2],[36,0],[70,0],[70,1],[76,1],[76,2],[78,2],[78,0],[84,0],[84,1],[95,1],[95,2],[120,2],[120,0],[150,0],[150,1],[162,1],[162,0],[185,0],[185,1],[192,1],[192,2],[198,2],[198,0],[240,0],[240,1],[240,1]],"tone":"second"},{"type":"segments","pairs":[[198,0,198,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[0,0.2,36,0.8],[36,0.2,78,0.8],[78,0.2,120,0.8],[120,0.2,162,0.8],[162,0.2,198,0.8],[198,0.2,240,0.8]],"tone":"mute","labels":["1","2","2","2","1","2"]},{"type":"rects","boxes":[[240,0.2,276,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[0,1],[0,0],[12,0],[12,1],[30,1],[30,2],[36,2],[36,0],[70,0],[70,1],[76,1],[76,2],[78,2],[78,0],[84,0],[84,1],[95,1],[95,2],[120,2],[120,0],[150,0],[150,1],[162,1],[162,0],[185,0],[185,1],[192,1],[192,2],[198,2],[198,0],[240,0],[240,1],[240,1],[240,0],[276,0]],"tone":"second"},{"type":"segments","pairs":[[240,0,240,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[15,0.2,57,0.8]],"tone":"main","labels":["2"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[15,2],[15,0],[30,0],[30,1],[57,1]],"tone":"second"},{"type":"segments","pairs":[[15,0,15,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[15,0.2,57,0.8]],"tone":"mute","labels":["2"]},{"type":"rects","boxes":[[57,0.2,93,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[15,2],[15,0],[30,0],[30,1],[57,1],[57,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[93,3]],"tone":"second"},{"type":"segments","pairs":[[57,0,57,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[15,0.2,57,0.8],[57,0.2,93,0.8]],"tone":"mute","labels":["2","1"]},{"type":"rects","boxes":[[93,0.2,141,0.8]],"tone":"main","labels":["3"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[15,2],[15,0],[30,0],[30,1],[57,1],[57,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[93,3],[93,0],[95,0],[95,1],[141,1]],"tone":"second"},{"type":"segments","pairs":[[93,0,93,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[15,0.2,57,0.8],[57,0.2,93,0.8],[93,0.2,141,0.8]],"tone":"mute","labels":["2","1","3"]},{"type":"rects","boxes":[[141,0.2,177,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[15,2],[15,0],[30,0],[30,1],[57,1],[57,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[93,3],[93,0],[95,0],[95,1],[141,1],[141,0],[150,0],[150,1],[177,1]],"tone":"second"},{"type":"segments","pairs":[[141,0,141,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[15,0.2,57,0.8],[57,0.2,93,0.8],[93,0.2,141,0.8],[141,0.2,177,0.8]],"tone":"mute","labels":["2","1","3","1"]},{"type":"rects","boxes":[[177,0.2,213,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[15,2],[15,0],[30,0],[30,1],[57,1],[57,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[93,3],[93,0],[95,0],[95,1],[141,1],[141,0],[150,0],[150,1],[177,1],[177,0],[185,0],[185,1],[192,1],[192,2],[213,2]],"tone":"second"},{"type":"segments","pairs":[[177,0,177,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[15,0.2,57,0.8],[57,0.2,93,0.8],[93,0.2,141,0.8],[141,0.2,177,0.8],[177,0.2,213,0.8]],"tone":"mute","labels":["2","1","3","1","1"]},{"type":"rects","boxes":[[213,0.2,255,0.8]],"tone":"main","labels":["2"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[15,2],[15,0],[30,0],[30,1],[57,1],[57,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[93,3],[93,0],[95,0],[95,1],[141,1],[141,0],[150,0],[150,1],[177,1],[177,0],[185,0],[185,1],[192,1],[192,2],[213,2],[213,0],[240,0],[240,1],[255,1]],"tone":"second"},{"type":"segments","pairs":[[213,0,213,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[15,0.2,57,0.8],[57,0.2,93,0.8],[93,0.2,141,0.8],[141,0.2,177,0.8],[177,0.2,213,0.8],[213,0.2,255,0.8]],"tone":"mute","labels":["2","1","3","1","1","2"]},{"type":"rects","boxes":[[255,0.2,291,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[15,2],[15,0],[30,0],[30,1],[57,1],[57,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[93,3],[93,0],[95,0],[95,1],[141,1],[141,0],[150,0],[150,1],[177,1],[177,0],[185,0],[185,1],[192,1],[192,2],[213,2],[213,0],[240,0],[240,1],[255,1],[255,0],[291,0]],"tone":"second"},{"type":"segments","pairs":[[255,0,255,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[30,0.2,78,0.8]],"tone":"main","labels":["3"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[30,3],[30,0],[70,0],[70,1],[76,1],[76,2],[78,2]],"tone":"second"},{"type":"segments","pairs":[[30,0,30,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[30,0.2,78,0.8]],"tone":"mute","labels":["3"]},{"type":"rects","boxes":[[95,0.2,149,0.8]],"tone":"main","labels":["4"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[30,3],[30,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[95,3],[95,4],[95,4],[95,0],[149,0]],"tone":"second"},{"type":"segments","pairs":[[95,0,95,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[30,0.2,78,0.8],[95,0.2,149,0.8]],"tone":"mute","labels":["3","4"]},{"type":"rects","boxes":[[180,0.2,216,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[30,3],[30,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[95,3],[95,4],[95,4],[95,0],[150,0],[150,1],[180,1],[180,0],[185,0],[185,1],[192,1],[192,2],[216,2]],"tone":"second"},{"type":"segments","pairs":[[180,0,180,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[30,0.2,78,0.8],[95,0.2,149,0.8],[180,0.2,216,0.8]],"tone":"mute","labels":["3","4","1"]},{"type":"rects","boxes":[[216,0.2,258,0.8]],"tone":"main","labels":["2"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[30,3],[30,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[95,3],[95,4],[95,4],[95,0],[150,0],[150,1],[180,1],[180,0],[185,0],[185,1],[192,1],[192,2],[216,2],[216,0],[240,0],[240,1],[258,1]],"tone":"second"},{"type":"segments","pairs":[[216,0,216,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[30,0.2,78,0.8],[95,0.2,149,0.8],[180,0.2,216,0.8],[216,0.2,258,0.8]],"tone":"mute","labels":["3","4","1","2"]},{"type":"rects","boxes":[[270,0.2,306,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[30,3],[30,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[95,3],[95,4],[95,4],[95,0],[150,0],[150,1],[180,1],[180,0],[185,0],[185,1],[192,1],[192,2],[216,2],[216,0],[240,0],[240,1],[270,1],[270,0],[306,0]],"tone":"second"},{"type":"segments","pairs":[[270,0,270,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[50,0.2,98,0.8]],"tone":"main","labels":["3"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[50,3],[50,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[95,3],[95,4],[98,4]],"tone":"second"},{"type":"segments","pairs":[[50,0,50,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[50,0.2,98,0.8]],"tone":"mute","labels":["3"]},{"type":"rects","boxes":[[98,0.2,152,0.8]],"tone":"main","labels":["4"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[50,3],[50,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[95,3],[95,4],[98,4],[98,0],[150,0],[150,1],[152,1]],"tone":"second"},{"type":"segments","pairs":[[98,0,98,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[50,0.2,98,0.8],[98,0.2,152,0.8]],"tone":"mute","labels":["3","4"]},{"type":"rects","boxes":[[200,0.2,248,0.8]],"tone":"main","labels":["3"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[50,3],[50,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[95,3],[95,4],[98,4],[98,0],[150,0],[150,1],[185,1],[185,2],[192,2],[192,3],[200,3],[200,0],[240,0],[240,1],[248,1]],"tone":"second"},{"type":"segments","pairs":[[200,0,200,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[50,0.2,98,0.8],[98,0.2,152,0.8],[200,0.2,248,0.8]],"tone":"mute","labels":["3","4","3"]},{"type":"rects","boxes":[[290,0.2,326,0.8]],"tone":"main","labels":["1"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[50,3],[50,0],[70,0],[70,1],[76,1],[76,2],[84,2],[84,3],[95,3],[95,4],[98,4],[98,0],[150,0],[150,1],[185,1],[185,2],[192,2],[192,3],[200,3],[200,0],[240,0],[240,1],[290,1],[290,0],[326,0]],"tone":"second"},{"type":"segments","pairs":[[290,0,290,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[70,0.2,124,0.8]],"tone":"main","labels":["4"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[70,3],[70,4],[70,4],[70,0],[76,0],[76,1],[84,1],[84,2],[95,2],[95,3],[124,3]],"tone":"second"},{"type":"segments","pairs":[[70,0,70,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[70,0.2,124,0.8]],"tone":"mute","labels":["4"]},{"type":"rects","boxes":[[150,0.2,204,0.8]],"tone":"main","labels":["4"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[70,3],[70,4],[70,4],[70,0],[76,0],[76,1],[84,1],[84,2],[95,2],[95,3],[150,3],[150,4],[150,4],[150,0],[185,0],[185,1],[192,1],[192,2],[204,2]],"tone":"second"},{"type":"segments","pairs":[[150,0,150,8]],"tone":"main","dashed":true},{"type":"rects","boxes":[[70,0.2,124,0.8],[150,0.2,204,0.8]],"tone":"mute","labels":["4","4"]},{"type":"rects","boxes":[[265,0.2,313,0.8]],"tone":"main","labels":["3"]},{"type":"area","points":[[0,0],[0,0],[0,1],[12,1],[12,2],[30,2],[30,3],[70,3],[70,4],[70,4],[70,0],[76,0],[76,1],[84,1],[84,2],[95,2],[95,3],[150,3],[150,4],[150,4],[150,0],[185,0],[185,1],[192,1],[192,2],[240,2],[240,3],[265,3],[265,0],[313,0]],"tone":"second"},{"type":"segments","pairs":[[265,0,265,8]],"tone":"main","dashed":true}],"scenes":[{"frames":[{"caption":{"en":"At 0 ms group 1 leaves with 1 person, because the front one has waited 0. It is done at 36 ms.","hi-Latn":"0 ms par group 1, 1 logon ke saath nikalta hai, kyunki aage wala 0 ruk chuka. Wo 36 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[1,2],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[0],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"1"},{"label":"Mean wait in the queue","value":"0 ms","tone":"bad"},{"label":"Work for one person","value":"36 ms","tone":"main"}]},{"caption":{"en":"At 36 ms group 2 leaves with 2 people, because the clerk is free at last. It is done at 78 ms.","hi-Latn":"36 ms par group 2, 2 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 78 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[5,6],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[3,4],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Mean wait in the queue","value":"10 ms","tone":"bad"},{"label":"Work for one person","value":"26 ms","tone":"main"}]},{"caption":{"en":"At 78 ms group 3 leaves with 2 people, because the clerk is free at last. It is done at 120 ms.","hi-Latn":"78 ms par group 3, 2 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 120 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[9,10],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[7,8],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Mean wait in the queue","value":"8 ms","tone":"bad"},{"label":"Work for one person","value":"24 ms","tone":"main"}]},{"caption":{"en":"At 120 ms group 4 leaves with 2 people, because the clerk is free at last. It is done at 162 ms.","hi-Latn":"120 ms par group 4, 2 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 162 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[13,14],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[11,12],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"4"},{"label":"Mean wait in the queue","value":"14 ms","tone":"bad"},{"label":"Work for one person","value":"23 ms","tone":"main"}]},{"caption":{"en":"At 162 ms group 5 leaves with 1 person, because the clerk is free at last. It is done at 198 ms.","hi-Latn":"162 ms par group 5, 1 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 198 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[17,18],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[15,16],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"5"},{"label":"Mean wait in the queue","value":"14 ms","tone":"bad"},{"label":"Work for one person","value":"25 ms","tone":"main"}]},{"caption":{"en":"At 198 ms group 6 leaves with 2 people, because the clerk is free at last. It is done at 240 ms.","hi-Latn":"198 ms par group 6, 2 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 240 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[21,22],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[19,20],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"6"},{"label":"Mean wait in the queue","value":"13 ms","tone":"bad"},{"label":"Work for one person","value":"24 ms","tone":"main"}]},{"caption":{"en":"At 240 ms group 7 leaves with 1 person, because the front one has waited 0. It is done at 276 ms.","hi-Latn":"240 ms par group 7, 1 logon ke saath nikalta hai, kyunki aage wala 0 ruk chuka. Wo 276 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[25,26],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[23,24],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"7"},{"label":"Mean wait in the queue","value":"12 ms","tone":"bad"},{"label":"Work for one person","value":"25 ms","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 15 ms group 1 leaves with 2 people, because the front one has waited 15. It is done at 57 ms.","hi-Latn":"15 ms par group 1, 2 logon ke saath nikalta hai, kyunki aage wala 15 ruk chuka. Wo 57 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[28,29],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[27],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"1"},{"label":"Mean wait in the queue","value":"9 ms","tone":"bad"},{"label":"Work for one person","value":"21 ms","tone":"main"}]},{"caption":{"en":"At 57 ms group 2 leaves with 1 person, because the clerk is free at last. It is done at 93 ms.","hi-Latn":"57 ms par group 2, 1 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 93 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[32,33],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[30,31],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Mean wait in the queue","value":"15 ms","tone":"bad"},{"label":"Work for one person","value":"26 ms","tone":"main"}]},{"caption":{"en":"At 93 ms group 3 leaves with 3 people, because the clerk is free at last. It is done at 141 ms.","hi-Latn":"93 ms par group 3, 3 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 141 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[36,37],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[34,35],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Mean wait in the queue","value":"16 ms","tone":"bad"},{"label":"Work for one person","value":"21 ms","tone":"main"}]},{"caption":{"en":"At 141 ms group 4 leaves with 1 person, because the clerk is free at last. It is done at 177 ms.","hi-Latn":"141 ms par group 4, 1 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 177 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[40,41],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[38,39],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"4"},{"label":"Mean wait in the queue","value":"20 ms","tone":"bad"},{"label":"Work for one person","value":"23 ms","tone":"main"}]},{"caption":{"en":"At 177 ms group 5 leaves with 1 person, because the clerk is free at last. It is done at 213 ms.","hi-Latn":"177 ms par group 5, 1 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 213 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[44,45],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[42,43],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"5"},{"label":"Mean wait in the queue","value":"21 ms","tone":"bad"},{"label":"Work for one person","value":"25 ms","tone":"main"}]},{"caption":{"en":"At 213 ms group 6 leaves with 2 people, because the clerk is free at last. It is done at 255 ms.","hi-Latn":"213 ms par group 6, 2 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 255 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[48,49],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[46,47],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"6"},{"label":"Mean wait in the queue","value":"22 ms","tone":"bad"},{"label":"Work for one person","value":"24 ms","tone":"main"}]},{"caption":{"en":"At 255 ms group 7 leaves with 1 person, because the front one has waited 15. It is done at 291 ms.","hi-Latn":"255 ms par group 7, 1 logon ke saath nikalta hai, kyunki aage wala 15 ruk chuka. Wo 291 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[52,53],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[50,51],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"7"},{"label":"Mean wait in the queue","value":"21 ms","tone":"bad"},{"label":"Work for one person","value":"25 ms","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 30 ms group 1 leaves with 3 people, because the front one has waited 30. It is done at 78 ms.","hi-Latn":"30 ms par group 1, 3 logon ke saath nikalta hai, kyunki aage wala 30 ruk chuka. Wo 78 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[55,56],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[54],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"1"},{"label":"Mean wait in the queue","value":"16 ms","tone":"bad"},{"label":"Work for one person","value":"16 ms","tone":"main"}]},{"caption":{"en":"At 95 ms group 2 leaves with 4 people, because the group is full. It is done at 149 ms.","hi-Latn":"95 ms par group 2, 4 logon ke saath nikalta hai, kyunki group full hai. Wo 149 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[59,60],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[57,58],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Mean wait in the queue","value":"15 ms","tone":"bad"},{"label":"Work for one person","value":"15 ms","tone":"main"}]},{"caption":{"en":"At 180 ms group 3 leaves with 1 person, because the front one has waited 30. It is done at 216 ms.","hi-Latn":"180 ms par group 3, 1 logon ke saath nikalta hai, kyunki aage wala 30 ruk chuka. Wo 216 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[63,64],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[61,62],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Mean wait in the queue","value":"17 ms","tone":"bad"},{"label":"Work for one person","value":"17 ms","tone":"main"}]},{"caption":{"en":"At 216 ms group 4 leaves with 2 people, because the clerk is free at last. It is done at 258 ms.","hi-Latn":"216 ms par group 4, 2 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 258 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[67,68],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[65,66],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"4"},{"label":"Mean wait in the queue","value":"19 ms","tone":"bad"},{"label":"Work for one person","value":"18 ms","tone":"main"}]},{"caption":{"en":"At 270 ms group 5 leaves with 1 person, because the front one has waited 30. It is done at 306 ms.","hi-Latn":"270 ms par group 5, 1 logon ke saath nikalta hai, kyunki aage wala 30 ruk chuka. Wo 306 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[71,72],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[69,70],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"5"},{"label":"Mean wait in the queue","value":"20 ms","tone":"bad"},{"label":"Work for one person","value":"20 ms","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 50 ms group 1 leaves with 3 people, because the front one has waited 50. It is done at 98 ms.","hi-Latn":"50 ms par group 1, 3 logon ke saath nikalta hai, kyunki aage wala 50 ruk chuka. Wo 98 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[74,75],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[73],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"1"},{"label":"Mean wait in the queue","value":"36 ms","tone":"bad"},{"label":"Work for one person","value":"16 ms","tone":"main"}]},{"caption":{"en":"At 98 ms group 2 leaves with 4 people, because the clerk is free at last. It is done at 152 ms.","hi-Latn":"98 ms par group 2, 4 logon ke saath nikalta hai, kyunki clerk ab free hua. Wo 152 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[78,79],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[76,77],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Mean wait in the queue","value":"25 ms","tone":"bad"},{"label":"Work for one person","value":"15 ms","tone":"main"}]},{"caption":{"en":"At 200 ms group 3 leaves with 3 people, because the front one has waited 50. It is done at 248 ms.","hi-Latn":"200 ms par group 3, 3 logon ke saath nikalta hai, kyunki aage wala 50 ruk chuka. Wo 248 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[82,83],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[80,81],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Mean wait in the queue","value":"25 ms","tone":"bad"},{"label":"Work for one person","value":"15 ms","tone":"main"}]},{"caption":{"en":"At 290 ms group 4 leaves with 1 person, because the front one has waited 50. It is done at 326 ms.","hi-Latn":"290 ms par group 4, 1 logon ke saath nikalta hai, kyunki aage wala 50 ruk chuka. Wo 326 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[86,87],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[84,85],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"4"},{"label":"Mean wait in the queue","value":"27 ms","tone":"bad"},{"label":"Work for one person","value":"17 ms","tone":"main"}]}]},{"frames":[{"caption":{"en":"At 70 ms group 1 leaves with 4 people, because the group is full. It is done at 124 ms.","hi-Latn":"70 ms par group 1, 4 logon ke saath nikalta hai, kyunki group full hai. Wo 124 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[89,90],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[88],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"1"},{"label":"Mean wait in the queue","value":"42 ms","tone":"bad"},{"label":"Work for one person","value":"14 ms","tone":"main"}]},{"caption":{"en":"At 150 ms group 2 leaves with 4 people, because the group is full. It is done at 204 ms.","hi-Latn":"150 ms par group 2, 4 logon ke saath nikalta hai, kyunki group full hai. Wo 204 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[93,94],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[91,92],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"2"},{"label":"Mean wait in the queue","value":"45 ms","tone":"bad"},{"label":"Work for one person","value":"14 ms","tone":"main"}]},{"caption":{"en":"At 265 ms group 3 leaves with 3 people, because the front one has waited 80. It is done at 313 ms.","hi-Latn":"265 ms par group 3, 3 logon ke saath nikalta hai, kyunki aage wala 80 ruk chuka. Wo 313 ms par khatam hota hai."},"panels":[{"type":"plot","x":[0,336],"y":[0,8],"marks":[97,98],"xLabel":"time in ms","yLabel":"people in the queue"},{"type":"plot","x":[0,336],"y":[0,1],"marks":[95,96],"xLabel":"time in ms","title":{"en":"The clerk at work (number = group size)","hi-Latn":"Clerk ka kaam (number = group size)"}}],"readouts":[{"label":"Groups","value":"3"},{"label":"Mean wait in the queue","value":"49 ms","tone":"bad"},{"label":"Work for one person","value":"14 ms","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a batch leave under dynamic batching?",
+    "back": "It is ready when it is full or its oldest request has waited W, whichever is first. It leaves at the later of ready and \"worker is free\", with all who have arrived by then, at most b."
+  },
+  "related": [
+    "ml-empty-seats-in-the-batch",
+    "ml-seat-freed-seat-filled",
+    "ml-first-word-and-speed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Thoda ruk kar chalne wala counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `n`, `b`, `w`, `a` aur `c`; phir `n` arrival times.",
+      "output_format": "Har case ke liye ek line mein `n` finish times, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 40000, the sum of n over all cases ≤ 40000`\n- `1 ≤ b ≤ 40000`\n- `0 ≤ w ≤ 10^9`\n- `1 ≤ a ≤ 10^6, 0 ≤ c ≤ 10^4`\n- `0 ≤ arrival ≤ 10^9, never falling`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek insaan hamesha hota hai.",
+        "ties": "Barabar arrival input ke kram mein rehte hain. Theek nikalne ke pal par aane wala time par hai."
+      },
+      "hints": [
+        "Sirf ek group dekho. Uska pehla insaan pata hai. Kaunse do pal group ko taiyaar karte hain, aur agar tab clerk busy ho to?",
+        "Taiyaar hone ka pal in dono mein se pehla hai: \"aage wala w ruk chuka\" aur \"is group ka number b aa gaya\". Group taiyaar hone aur clerk ke free hone mein se baad wale pal nikalta hai.",
+        "Clerk busy tha to taiyaar hone ke baad aur log aa chuke ho sakte hain. Isliye nikalne ke pal tak kitne aaye, ye gino, aur uske baad hi b par kaato. Agla group agle insaan se shuru hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ghadi ko ek ek millisecond chalao aur har tick par rule dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Group se group par kood jao: do arrivals aur clerk ke free hone ka time nikalne ka pal dete hain, aur binary search batati hai ki tab tak kaun aa chuka."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla insaan time 10 par 10 ruk chuka hai aur doosre ke saath nikalta hai: 10 + 5 + 4 = 19. 22 par agla group full hai: 22 + 5 + 6 = 33. Aakhri insaan 45 par akela nikalta hai aur 52 par khatam."
+            },
+            {
+              "explanation": "Do turant nikalte hain aur 5 + 3 + 2 = 10 par khatam. Teesra 10 par nikalta hai, jab clerk free hota hai: 10 + 3 + 1 = 14."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Upar time ke saath queue ki lambai hai, jo har arrival par badhti hai aur group nikalne par girti hai. Neeche clerk ke kaam ke blocks hain, group size ke saath. Slider tay karta hai ki aage wala kitna ruk sakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Dynamic batching mein batch kab nikalta hai?",
+        "back": "Batch tab taiyaar hai jab wo full ho ya uski sabse purani request W ruk chuki ho, jo pehle ho. Taiyaar hone aur \"worker free\" mein se baad wale pal nikalta hai, tab tak aaye sab ke saath, zyada se zyada b."
+      }
+    }
+  }
+}

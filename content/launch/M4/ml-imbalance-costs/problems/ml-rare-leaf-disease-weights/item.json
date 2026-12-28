@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rare-leaf-disease-weights",
+  "version": 1,
+  "title": "Every leaf disease gets an equal say",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "class-weights",
+      "imbalance"
+    ],
+    "patterns": [
+      "counting",
+      "lookup-by-label"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of weighting each class by the inverse of its count.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Rare classes and costs",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `k`; then the `n` values of `truth`; then the `n` values of `guess`.",
+  "output_format": "For every case two lines: the `k` weights, then the weighted share of mistakes, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ k ≤ 50`\n- `0 ≤ truth, guess ≤ k - 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "truth",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    },
+    {
+      "name": "guess",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one photo.",
+    "no_answer": "A kind that never appears in the truth has the weight 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-kinds.py"
+      },
+      "expect": "WA",
+      "why": "Divides by k even when some kinds never appear in the truth, so every weight is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-guesses.py"
+      },
+      "expect": "WA",
+      "why": "Counts the kinds in the guesses, so a kind the program names too often gets a small weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weight-of-the-guessed-kind.py"
+      },
+      "expect": "WA",
+      "why": "Adds the weight of the kind that was guessed and not of the true kind of the photo."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2\n0 0 0 0 1 1\n0 0 1 0 0 1\n",
+          "expected": "0.750000 1.500000\n0.375000\n",
+          "explanation": "The weights are 6 / (2 · 4) = 0.75 and 6 / (2 · 2) = 1.5. One photo of each kind is wrong: (0.75 + 1.5) / 6 = 0.375."
+        },
+        {
+          "input": "2\n6 3\n2 0 0 1 0 0\n1 0 0 2 0 0\n3 3\n0 1 2\n0 1 2\n",
+          "expected": "0.500000 2.000000 2.000000\n0.666667\n1.000000 1.000000 1.000000\n0.000000\n",
+          "explanation": "In case 1 only 2 of 6 photos are wrong, but they are the two rare ones: 4 of 6 points of weight. In case 2 nothing is wrong."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "one photo, one kind, right"
+        },
+        {
+          "input": "1\n1 2\n0\n1\n",
+          "note": "one photo, two kinds, wrong"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 50\n49 49 49\n49 0 49\n",
+          "note": "fifty kinds, only the last one in the truth"
+        },
+        {
+          "input": "1\n5 5\n4 3 2 1 0\n4 3 2 1 1\n",
+          "note": "a kind for every photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 6\n0 0 0 1\n0 5 0 1\n",
+          "note": "the last kinds never appear in the truth"
+        },
+        {
+          "input": "1\n5 3\n0 2 0 0 2\n1 1 0 0 2\n",
+          "note": "a kind in the middle is missing and is guessed"
+        },
+        {
+          "input": "1\n8 2\n0 0 0 0 0 0 0 1\n0 0 0 0 0 0 0 0\n",
+          "note": "always the common kind"
+        },
+        {
+          "input": "1\n4 3\n0 1 1 1\n2 0 0 2\n",
+          "note": "everything is wrong"
+        },
+        {
+          "input": "2\n4 4\n2 2 2 2\n2 2 0 3\n2 1\n0 0\n0 0\n",
+          "note": "only one kind in the truth, many kinds possible"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "even"
+        ],
+        [
+          12,
+          40,
+          10,
+          "gaps"
+        ],
+        [
+          13,
+          40,
+          12,
+          "rare"
+        ],
+        [
+          14,
+          40,
+          12,
+          "lazy"
+        ],
+        [
+          15,
+          60,
+          5,
+          "gaps"
+        ],
+        [
+          16,
+          60,
+          25,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1500,
+          "gaps"
+        ],
+        [
+          32,
+          60,
+          1500,
+          "lazy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Everything starts from one small table: how many photos of the truth belong to each kind. Make sure it has a place for all `k` kinds.",
+    "Fill the weights only where the count is above 0, and count those places too: that is $P$.",
+    "Use the truth as a list of positions into the weights, so each photo gets its own weight. Then add up the weights where truth and guess differ."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(k)",
+      "summary": "For each kind walk through all the photos to count it, then walk once more and add the weight of every wrong photo."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k)",
+      "space": "O(n + k)",
+      "summary": "Count all kinds in one pass, turn the counts of the present kinds into weights, look up a weight for every photo by its true kind and add the ones of the wrong photos."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two bar charts of 100 leaves in three kinds. The first shows how many leaves each kind has, the second the total weight of each kind. A slider changes how rare rust is, and the steps bring the weights in until all bars are level.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rust","kind":"slider","label":{"en":"Rust leaves in 100","hi-Latn":"100 mein rust wali"},"values":["2","5","10","20","30"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Every leaf weighs 1. The 2 rust leaves hold only 2 of the 100 points.","hi-Latn":"Har patti ka weight 1 hai. Rust ki 2 pattiyon ke paas 100 mein se sirf 2 points hain."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[78,20,2],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[78,20,2],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"1.00","tone":"second"},{"label":"Weight of a rust leaf","value":"1.00","tone":"bad"}]},{"caption":{"en":"The weights come in, 25% of the way: a rust leaf now weighs 4.92, a healthy one 0.86.","hi-Latn":"Weights aa rahe hain, 25% raasta hua: rust ki patti ka weight ab 4.92 hai, healthy ka 0.86."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[78,20,2],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[66.83,23.33,9.833],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.86","tone":"second"},{"label":"Weight of a rust leaf","value":"4.92","tone":"bad"}]},{"caption":{"en":"The weights come in, 50% of the way: a rust leaf now weighs 8.83, a healthy one 0.71.","hi-Latn":"Weights aa rahe hain, 50% raasta hua: rust ki patti ka weight ab 8.83 hai, healthy ka 0.71."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[78,20,2],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[55.67,26.67,17.67],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.71","tone":"second"},{"label":"Weight of a rust leaf","value":"8.83","tone":"bad"}]},{"caption":{"en":"The weights come in, 75% of the way: a rust leaf now weighs 12.75, a healthy one 0.57.","hi-Latn":"Weights aa rahe hain, 75% raasta hua: rust ki patti ka weight ab 12.75 hai, healthy ka 0.57."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[78,20,2],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[44.5,30,25.5],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.57","tone":"second"},{"label":"Weight of a rust leaf","value":"12.75","tone":"bad"}]},{"caption":{"en":"Full weights: each kind holds 33.3 points, so missing all the rust costs a third of everything.","hi-Latn":"Poore weights: har kind ke paas 33.3 points hain, isliye saara rust chhootna ek tihai nuksaan hai."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[78,20,2],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[33.33,33.33,33.33],"range":[0,80],"tones":["good","good","good"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.43","tone":"second"},{"label":"Weight of a rust leaf","value":"16.67","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Every leaf weighs 1. The 5 rust leaves hold only 5 of the 100 points.","hi-Latn":"Har patti ka weight 1 hai. Rust ki 5 pattiyon ke paas 100 mein se sirf 5 points hain."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[75,20,5],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[75,20,5],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"1.00","tone":"second"},{"label":"Weight of a rust leaf","value":"1.00","tone":"bad"}]},{"caption":{"en":"The weights come in, 25% of the way: a rust leaf now weighs 2.42, a healthy one 0.86.","hi-Latn":"Weights aa rahe hain, 25% raasta hua: rust ki patti ka weight ab 2.42 hai, healthy ka 0.86."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[75,20,5],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[64.58,23.33,12.08],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.86","tone":"second"},{"label":"Weight of a rust leaf","value":"2.42","tone":"bad"}]},{"caption":{"en":"The weights come in, 50% of the way: a rust leaf now weighs 3.83, a healthy one 0.72.","hi-Latn":"Weights aa rahe hain, 50% raasta hua: rust ki patti ka weight ab 3.83 hai, healthy ka 0.72."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[75,20,5],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[54.17,26.67,19.17],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.72","tone":"second"},{"label":"Weight of a rust leaf","value":"3.83","tone":"bad"}]},{"caption":{"en":"The weights come in, 75% of the way: a rust leaf now weighs 5.25, a healthy one 0.58.","hi-Latn":"Weights aa rahe hain, 75% raasta hua: rust ki patti ka weight ab 5.25 hai, healthy ka 0.58."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[75,20,5],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[43.75,30,26.25],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.58","tone":"second"},{"label":"Weight of a rust leaf","value":"5.25","tone":"bad"}]},{"caption":{"en":"Full weights: each kind holds 33.3 points, so missing all the rust costs a third of everything.","hi-Latn":"Poore weights: har kind ke paas 33.3 points hain, isliye saara rust chhootna ek tihai nuksaan hai."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[75,20,5],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[33.33,33.33,33.33],"range":[0,80],"tones":["good","good","good"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.44","tone":"second"},{"label":"Weight of a rust leaf","value":"6.67","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Every leaf weighs 1. The 10 rust leaves hold only 10 of the 100 points.","hi-Latn":"Har patti ka weight 1 hai. Rust ki 10 pattiyon ke paas 100 mein se sirf 10 points hain."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[70,20,10],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[70,20,10],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"1.00","tone":"second"},{"label":"Weight of a rust leaf","value":"1.00","tone":"bad"}]},{"caption":{"en":"The weights come in, 25% of the way: a rust leaf now weighs 1.58, a healthy one 0.87.","hi-Latn":"Weights aa rahe hain, 25% raasta hua: rust ki patti ka weight ab 1.58 hai, healthy ka 0.87."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[70,20,10],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[60.83,23.33,15.83],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.87","tone":"second"},{"label":"Weight of a rust leaf","value":"1.58","tone":"bad"}]},{"caption":{"en":"The weights come in, 50% of the way: a rust leaf now weighs 2.17, a healthy one 0.74.","hi-Latn":"Weights aa rahe hain, 50% raasta hua: rust ki patti ka weight ab 2.17 hai, healthy ka 0.74."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[70,20,10],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[51.67,26.67,21.67],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.74","tone":"second"},{"label":"Weight of a rust leaf","value":"2.17","tone":"bad"}]},{"caption":{"en":"The weights come in, 75% of the way: a rust leaf now weighs 2.75, a healthy one 0.61.","hi-Latn":"Weights aa rahe hain, 75% raasta hua: rust ki patti ka weight ab 2.75 hai, healthy ka 0.61."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[70,20,10],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[42.5,30,27.5],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.61","tone":"second"},{"label":"Weight of a rust leaf","value":"2.75","tone":"bad"}]},{"caption":{"en":"Full weights: each kind holds 33.3 points, so missing all the rust costs a third of everything.","hi-Latn":"Poore weights: har kind ke paas 33.3 points hain, isliye saara rust chhootna ek tihai nuksaan hai."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[70,20,10],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[33.33,33.33,33.33],"range":[0,80],"tones":["good","good","good"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.48","tone":"second"},{"label":"Weight of a rust leaf","value":"3.33","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Every leaf weighs 1. The 20 rust leaves hold only 20 of the 100 points.","hi-Latn":"Har patti ka weight 1 hai. Rust ki 20 pattiyon ke paas 100 mein se sirf 20 points hain."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[60,20,20],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[60,20,20],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"1.00","tone":"second"},{"label":"Weight of a rust leaf","value":"1.00","tone":"bad"}]},{"caption":{"en":"The weights come in, 25% of the way: a rust leaf now weighs 1.17, a healthy one 0.89.","hi-Latn":"Weights aa rahe hain, 25% raasta hua: rust ki patti ka weight ab 1.17 hai, healthy ka 0.89."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[60,20,20],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[53.33,23.33,23.33],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.89","tone":"second"},{"label":"Weight of a rust leaf","value":"1.17","tone":"bad"}]},{"caption":{"en":"The weights come in, 50% of the way: a rust leaf now weighs 1.33, a healthy one 0.78.","hi-Latn":"Weights aa rahe hain, 50% raasta hua: rust ki patti ka weight ab 1.33 hai, healthy ka 0.78."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[60,20,20],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[46.67,26.67,26.67],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.78","tone":"second"},{"label":"Weight of a rust leaf","value":"1.33","tone":"bad"}]},{"caption":{"en":"The weights come in, 75% of the way: a rust leaf now weighs 1.50, a healthy one 0.67.","hi-Latn":"Weights aa rahe hain, 75% raasta hua: rust ki patti ka weight ab 1.50 hai, healthy ka 0.67."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[60,20,20],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[40,30,30],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.67","tone":"second"},{"label":"Weight of a rust leaf","value":"1.50","tone":"bad"}]},{"caption":{"en":"Full weights: each kind holds 33.3 points, so missing all the rust costs a third of everything.","hi-Latn":"Poore weights: har kind ke paas 33.3 points hain, isliye saara rust chhootna ek tihai nuksaan hai."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[60,20,20],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[33.33,33.33,33.33],"range":[0,80],"tones":["good","good","good"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.56","tone":"second"},{"label":"Weight of a rust leaf","value":"1.67","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Every leaf weighs 1. The 30 rust leaves hold only 30 of the 100 points.","hi-Latn":"Har patti ka weight 1 hai. Rust ki 30 pattiyon ke paas 100 mein se sirf 30 points hain."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[50,20,30],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[50,20,30],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"1.00","tone":"second"},{"label":"Weight of a rust leaf","value":"1.00","tone":"bad"}]},{"caption":{"en":"The weights come in, 25% of the way: a rust leaf now weighs 1.03, a healthy one 0.92.","hi-Latn":"Weights aa rahe hain, 25% raasta hua: rust ki patti ka weight ab 1.03 hai, healthy ka 0.92."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[50,20,30],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[45.83,23.33,30.83],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.92","tone":"second"},{"label":"Weight of a rust leaf","value":"1.03","tone":"bad"}]},{"caption":{"en":"The weights come in, 50% of the way: a rust leaf now weighs 1.06, a healthy one 0.83.","hi-Latn":"Weights aa rahe hain, 50% raasta hua: rust ki patti ka weight ab 1.06 hai, healthy ka 0.83."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[50,20,30],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[41.67,26.67,31.67],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.83","tone":"second"},{"label":"Weight of a rust leaf","value":"1.06","tone":"bad"}]},{"caption":{"en":"The weights come in, 75% of the way: a rust leaf now weighs 1.08, a healthy one 0.75.","hi-Latn":"Weights aa rahe hain, 75% raasta hua: rust ki patti ka weight ab 1.08 hai, healthy ka 0.75."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[50,20,30],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[37.5,30,32.5],"range":[0,80],"tones":["main","main","main"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.75","tone":"second"},{"label":"Weight of a rust leaf","value":"1.08","tone":"bad"}]},{"caption":{"en":"Full weights: each kind holds 33.3 points, so missing all the rust costs a third of everything.","hi-Latn":"Poore weights: har kind ke paas 33.3 points hain, isliye saara rust chhootna ek tihai nuksaan hai."},"panels":[{"type":"bars","names":["healthy","spot","rust"],"values":[50,20,30],"range":[0,80],"tones":["second","second","bad"],"title":{"en":"Leaves of each kind","hi-Latn":"Har kind ki pattiyan"}},{"type":"bars","names":["healthy","spot","rust"],"values":[33.33,33.33,33.33],"range":[0,80],"tones":["good","good","good"],"title":{"en":"Total weight of each kind","hi-Latn":"Har kind ka kul weight"}}],"readouts":[{"label":"Weight of a healthy leaf","value":"0.67","tone":"second"},{"label":"Weight of a rust leaf","value":"1.11","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What weight makes every class count the same, however many rows it has?",
+    "back": "n / (P · n_c), with P the number of classes that really appear. Each class then holds n / P points in all, and a class with no rows gets 0."
+  },
+  "related": [
+    "ml-copy-few-or-drop-many",
+    "ml-half-fraud-training-fix",
+    "ml-upi-alarm-cheapest-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har patti ki bimari ki baat barabar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `k`; phir `truth` ki `n` values; phir `guess` ki `n` values.",
+      "output_format": "Har case ke liye do lines: `k` weights, phir weighted share of mistakes, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- `the sum of n over all cases ≤ 100000`\n- `1 ≤ k ≤ 50`\n- `0 ≤ truth, guess ≤ k - 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek photo hamesha hoti hai.",
+        "no_answer": "Jo kind truth mein kabhi nahi aata uska weight 0 hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Sab kuch ek chhoti table se shuru hota hai: truth ki kitni photos har kind ki hain. Dhyan rakho ki usme saare `k` kinds ki jagah ho.",
+        "Weights sirf wahan bharo jahan ginti 0 se zyada hai, aur un jagahon ko gino bhi: wahi $P$ hai.",
+        "Truth ko weights ke andar positions ki list ki tarah use karo, to har photo ko apna weight mil jaata hai. Phir jahan truth aur guess alag hain wahan ke weights jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kind ke liye saari photos par chal kar use gino, phir ek baar aur chal kar har galat photo ka weight jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar mein saare kinds gino, jo kinds maujood hain unki ginti ko weights mein badlo, har photo ka weight uske sahi kind se uthao aur galat photos ke weights jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Weights 6 / (2 · 4) = 0.75 aur 6 / (2 · 2) = 1.5 hain. Har kind ki ek photo galat hai: (0.75 + 1.5) / 6 = 0.375."
+            },
+            {
+              "explanation": "Case 1 mein 6 mein se sirf 2 photos galat hain, par wahi do rare wali hain: weight ke 6 mein se 4 points. Case 2 mein kuch galat nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "100 pattiyon ke teen kinds ke do bar charts. Pehla dikhata hai ki har kind ki kitni pattiyan hain, doosra har kind ka kul weight. Slider se rust kitna rare hai wo badalta hai, aur steps mein weights aate hain jab tak saare bars barabar na ho jaayein."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaun sa weight har class ko barabar ginti deta hai, chahe uski rows kitni bhi hon?",
+        "back": "n / (P · n_c), jahan P un classes ki ginti hai jo sach mein aati hain. Tab har class ke paas kul n / P points hote hain, aur bina row wali class ko 0 milta hai."
+      }
+    }
+  }
+}

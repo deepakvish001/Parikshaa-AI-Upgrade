@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-fair-pick-from-endless-queue",
+  "version": 1,
+  "title": "Free caps for a queue with no known end",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "sampling",
+      "probability"
+    ],
+    "patterns": [
+      "reservoir-sampling",
+      "streaming"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of reservoir sampling, one pass over a stream with a fixed number of slots.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Randomness you can repeat",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case begins with a line with `k` and `g`, the number of slots and of groups. Then each group has three lines: `m`, its size; then `m` roll numbers; then `m` values of `u`. An empty group has only the line with `0`.",
+  "output_format": "One line after every group: the chance with 6 decimals, then the roll numbers from slot 0 on. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 100`\n- `1 ≤ g, and the sum of g over all cases ≤ 600`\n- `0 ≤ m, and the sum of m over all cases ≤ 40000`\n- `1 ≤ roll number ≤ 100000`\n- `0 ≤ u < 1, and every u is a whole number divided by 4096`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 600,
+      "note": "the sum over all cases is at most 600"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "u",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "While nobody has come the chance is 0 and there is no roll number.",
+    "ties": "When u times s is a whole number, that number itself is j.",
+    "floating": "The chance is compared with a tolerance of 0.000001. Every u is a whole number divided by 4096, so u times s is exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-each-group-alone.py"
+      },
+      "expect": "WA",
+      "why": "Starts the count again with every group, so children of later groups get too good a chance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-replaces-someone.py"
+      },
+      "expect": "WA",
+      "why": "Chooses among the k slots only, so every new child gets in and the early ones are soon all gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-new-child.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies by the count before this child came, so the newest child has a better chance than the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2\n3\n5 8 3\n0.5 0.5 0.25\n2\n9 4\n0.5 0.25\n3 2\n1\n6\n0.75\n0\n",
+          "expected": "0.666667 3 8\n0.400000 3 4\n1.000000 6\n1.000000 6\n",
+          "explanation": "In case 1, rolls 5 and 8 fill the slots. Roll 3 is child 3: 0.25 times 3 is 0.75, so j = 0 and 5 leaves. Roll 9 is child 4: 0.5 times 4 is 2, no slot. Roll 4 is child 5: 0.25 times 5 is 1.25, so it takes slot 1. In case 2 the second group is empty."
+        },
+        {
+          "input": "1\n1 2\n2\n2 7\n0.0 0.5\n1\n1\n0.25\n",
+          "expected": "0.500000 2\n0.333333 1\n",
+          "explanation": "There is one slot. Roll 7 is child 2: 0.5 times 2 is 1, no slot. Roll 1 is child 3: 0.25 times 3 is 0.75, so j = 0 and it replaces roll 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n",
+          "note": "nobody comes"
+        },
+        {
+          "input": "1\n1 1\n1\n77\n0.999755859375\n",
+          "note": "one child"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n3\n10 20 30\n0.0 0.0 0.0\n1\n40\n0.5\n",
+          "note": "exactly as many children as slots, then one more"
+        },
+        {
+          "input": "1\n100 2\n2\n100000 1\n0.0 0.999755859375\n1\n100000\n0.5\n",
+          "note": "largest k with few children, largest roll number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4\n0\n3\n4 5 6\n0.0 0.0 0.0\n0\n1\n7\n0.25\n",
+          "note": "an empty group first and in the middle"
+        },
+        {
+          "input": "1\n4 1\n5\n11 12 13 14 15\n0.0 0.0 0.0 0.0 0.75\n",
+          "note": "the first k values of u look like replacements but are not used"
+        },
+        {
+          "input": "1\n2 1\n8\n1 2 3 4 5 6 7 8\n0.0 0.0 0.5 0.5 0.25 0.25 0.25 0.25\n",
+          "note": "u times s is exactly k, and just under it"
+        },
+        {
+          "input": "1\n5 3\n2\n9 8\n0.5 0.5\n2\n7 6\n0.5 0.5\n4\n5 4 3 2\n0.0 0.5 0.75 0.125\n",
+          "note": "the slots fill up across three groups"
+        },
+        {
+          "input": "1\n2 2\n3\n50 60 50\n0.0 0.0 0.0\n2\n60 60\n0.0 0.0\n",
+          "note": "the same roll number comes twice, always slot 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          5,
+          4,
+          "border"
+        ],
+        [
+          13,
+          30,
+          3,
+          9,
+          1,
+          "single"
+        ],
+        [
+          14,
+          40,
+          5,
+          5,
+          5,
+          "low"
+        ],
+        [
+          15,
+          40,
+          2,
+          6,
+          6,
+          "border"
+        ],
+        [
+          16,
+          20,
+          12,
+          6,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          400,
+          100,
+          "full"
+        ],
+        [
+          22,
+          20,
+          10,
+          30,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20,
+          10,
+          60,
+          "border"
+        ],
+        [
+          32,
+          60,
+          5,
+          10,
+          60,
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the object remember between two groups? It is much less than the list of all children.",
+    "Keep the board and one count that never starts again. Raise the count first, then use it for the child who has just come.",
+    "Two cases for each child: board not full, so add at the end; board full, so take the whole part of u times the count and replace only if it is a slot number. The count goes up in both cases."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g · k · total)",
+      "space": "O(total)",
+      "summary": "Remember every child. After each group look, for every slot, for the last child who ever landed in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total + g · k)",
+      "space": "O(k)",
+      "summary": "Keep only the board and the count of all children so far; each child fills a free slot, replaces one, or is passed over."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten children pass a gate with three slots, one at a time. A table shows who has come and which slot each one holds, and a falling curve shows the chance that all children so far share.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"day","kind":"choice","label":{"en":"Day","hi-Latn":"Din"},"values":["1","2","3"],"start":0}],"marks":[{"type":"dots","points":[[1,1]],"tone":"second"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1]],"tone":"second"},{"type":"dots","points":[[2,1]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1]],"tone":"second"},{"type":"dots","points":[[3,1]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1],[4,0.75]],"tone":"second"},{"type":"dots","points":[[4,0.75]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1],[4,0.75],[5,0.6]],"tone":"second"},{"type":"dots","points":[[5,0.6]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1],[4,0.75],[5,0.6],[6,0.5]],"tone":"second"},{"type":"dots","points":[[6,0.5]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1],[4,0.75],[5,0.6],[6,0.5],[7,0.4286]],"tone":"second"},{"type":"dots","points":[[7,0.4286]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1],[4,0.75],[5,0.6],[6,0.5],[7,0.4286],[8,0.375]],"tone":"second"},{"type":"dots","points":[[8,0.375]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1],[4,0.75],[5,0.6],[6,0.5],[7,0.4286],[8,0.375],[9,0.3333]],"tone":"second"},{"type":"dots","points":[[9,0.3333]],"tone":"main","big":true},{"type":"line","points":[[1,1],[2,1],[3,1],[4,0.75],[5,0.6],[6,0.5],[7,0.4286],[8,0.375],[9,0.3333],[10,0.3]],"tone":"second"},{"type":"dots","points":[[10,0.3]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Child 1 has roll 14. Slot 0 is still free, so 14 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 1 ka roll 14 hai. Slot 0 abhi khaali hai, isliye 14 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,null,null,null,null,null,null,null,null,null],["0",null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[0,1],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"1","tone":"main"},{"label":"Slots","value":"14","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 2 has roll 27. Slot 1 is still free, so 27 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 2 ka roll 27 hai. Slot 1 abhi khaali hai, isliye 27 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,27,null,null,null,null,null,null,null,null],["0","1",null,null,null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null,null,null],["good","main",null,null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[2,3],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"2","tone":"main"},{"label":"Slots","value":"14 27","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 3 has roll 33. Slot 2 is still free, so 33 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 3 ka roll 33 hai. Slot 2 abhi khaali hai, isliye 33 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,27,33,null,null,null,null,null,null,null],["0","1","2",null,null,null,null,null,null,null]],"tones":[["good","good","main",null,null,null,null,null,null,null],["good","good","main",null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[4,5],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"3","tone":"main"},{"label":"Slots","value":"14 27 33","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 4: u = 0.3125 times 4 is 1.25, so j = 1. Roll 41 takes slot 1 from roll 27. Chance now: 0.75.","hi-Latn":"Bachcha 4: u = 0.3125 guna 4 yaani 1.25, to j = 1. Roll 41 slot 1 ko roll 27 se le leta hai. Ab mauka: 0.75."},"panels":[{"type":"cells","rows":[[14,27,33,41,null,null,null,null,null,null],["0","-","2","1",null,null,null,null,null,null]],"tones":[["good","mute","good","main",null,null,null,null,null,null],["good","mute","good","main",null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[6,7],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"4","tone":"main"},{"label":"Slots","value":"14 41 33","tone":"good"},{"label":"Chance","value":"0.75","tone":"second"}]},{"caption":{"en":"Child 5: u = 0.875 times 5 is 4.375, so j = 4. That is no slot: roll 52 is not chosen. Chance now: 0.60.","hi-Latn":"Bachcha 5: u = 0.875 guna 5 yaani 4.375, to j = 4. Aisa koi slot nahi: roll 52 nahi chuna gaya. Ab mauka: 0.60."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,null,null,null,null,null],["0","-","2","1","-",null,null,null,null,null]],"tones":[["good","mute","good","good","bad",null,null,null,null,null],["good","mute","good","good","bad",null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[8,9],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"5","tone":"main"},{"label":"Slots","value":"14 41 33","tone":"good"},{"label":"Chance","value":"0.60","tone":"second"}]},{"caption":{"en":"Child 6: u = 0.1875 times 6 is 1.125, so j = 1. Roll 58 takes slot 1 from roll 41. Chance now: 0.50.","hi-Latn":"Bachcha 6: u = 0.1875 guna 6 yaani 1.125, to j = 1. Roll 58 slot 1 ko roll 41 se le leta hai. Ab mauka: 0.50."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,null,null,null,null],["0","-","2","-","-","1",null,null,null,null]],"tones":[["good","mute","good","mute","mute","main",null,null,null,null],["good","mute","good","mute","mute","main",null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[10,11],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"6","tone":"main"},{"label":"Slots","value":"14 58 33","tone":"good"},{"label":"Chance","value":"0.50","tone":"second"}]},{"caption":{"en":"Child 7: u = 0.625 times 7 is 4.375, so j = 4. That is no slot: roll 63 is not chosen. Chance now: 0.43.","hi-Latn":"Bachcha 7: u = 0.625 guna 7 yaani 4.375, to j = 4. Aisa koi slot nahi: roll 63 nahi chuna gaya. Ab mauka: 0.43."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,null,null,null],["0","-","2","-","-","1","-",null,null,null]],"tones":[["good","mute","good","mute","mute","good","bad",null,null,null],["good","mute","good","mute","mute","good","bad",null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[12,13],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"7","tone":"main"},{"label":"Slots","value":"14 58 33","tone":"good"},{"label":"Chance","value":"0.43","tone":"second"}]},{"caption":{"en":"Child 8: u = 0.25 times 8 is 2, so j = 2. Roll 70 takes slot 2 from roll 33. Chance now: 0.38.","hi-Latn":"Bachcha 8: u = 0.25 guna 8 yaani 2, to j = 2. Roll 70 slot 2 ko roll 33 se le leta hai. Ab mauka: 0.38."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,null,null],["0","-","-","-","-","1","-","2",null,null]],"tones":[["good","mute","mute","mute","mute","good","mute","main",null,null],["good","mute","mute","mute","mute","good","mute","main",null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[14,15],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"8","tone":"main"},{"label":"Slots","value":"14 58 70","tone":"good"},{"label":"Chance","value":"0.38","tone":"second"}]},{"caption":{"en":"Child 9: u = 0.75 times 9 is 6.75, so j = 6. That is no slot: roll 76 is not chosen. Chance now: 0.33.","hi-Latn":"Bachcha 9: u = 0.75 guna 9 yaani 6.75, to j = 6. Aisa koi slot nahi: roll 76 nahi chuna gaya. Ab mauka: 0.33."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,76,null],["0","-","-","-","-","1","-","2","-",null]],"tones":[["good","mute","mute","mute","mute","good","mute","good","bad",null],["good","mute","mute","mute","mute","good","mute","good","bad",null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[16,17],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"9","tone":"main"},{"label":"Slots","value":"14 58 70","tone":"good"},{"label":"Chance","value":"0.33","tone":"second"}]},{"caption":{"en":"Child 10: u = 0.125 times 10 is 1.25, so j = 1. Roll 85 takes slot 1 from roll 58. Chance now: 0.30.","hi-Latn":"Bachcha 10: u = 0.125 guna 10 yaani 1.25, to j = 1. Roll 85 slot 1 ko roll 58 se le leta hai. Ab mauka: 0.30."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,76,85],["0","-","-","-","-","-","-","2","-","1"]],"tones":[["good","mute","mute","mute","mute","mute","mute","good","mute","main"],["good","mute","mute","mute","mute","mute","mute","good","mute","main"]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[18,19],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"10","tone":"main"},{"label":"Slots","value":"14 85 70","tone":"good"},{"label":"Chance","value":"0.30","tone":"second"}]}]},{"frames":[{"caption":{"en":"Child 1 has roll 14. Slot 0 is still free, so 14 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 1 ka roll 14 hai. Slot 0 abhi khaali hai, isliye 14 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,null,null,null,null,null,null,null,null,null],["0",null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[0,1],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"1","tone":"main"},{"label":"Slots","value":"14","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 2 has roll 27. Slot 1 is still free, so 27 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 2 ka roll 27 hai. Slot 1 abhi khaali hai, isliye 27 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,27,null,null,null,null,null,null,null,null],["0","1",null,null,null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null,null,null],["good","main",null,null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[2,3],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"2","tone":"main"},{"label":"Slots","value":"14 27","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 3 has roll 33. Slot 2 is still free, so 33 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 3 ka roll 33 hai. Slot 2 abhi khaali hai, isliye 33 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,27,33,null,null,null,null,null,null,null],["0","1","2",null,null,null,null,null,null,null]],"tones":[["good","good","main",null,null,null,null,null,null,null],["good","good","main",null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[4,5],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"3","tone":"main"},{"label":"Slots","value":"14 27 33","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 4: u = 0.8125 times 4 is 3.25, so j = 3. That is no slot: roll 41 is not chosen. Chance now: 0.75.","hi-Latn":"Bachcha 4: u = 0.8125 guna 4 yaani 3.25, to j = 3. Aisa koi slot nahi: roll 41 nahi chuna gaya. Ab mauka: 0.75."},"panels":[{"type":"cells","rows":[[14,27,33,41,null,null,null,null,null,null],["0","1","2","-",null,null,null,null,null,null]],"tones":[["good","good","good","bad",null,null,null,null,null,null],["good","good","good","bad",null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[6,7],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"4","tone":"main"},{"label":"Slots","value":"14 27 33","tone":"good"},{"label":"Chance","value":"0.75","tone":"second"}]},{"caption":{"en":"Child 5: u = 0.5 times 5 is 2.5, so j = 2. Roll 52 takes slot 2 from roll 33. Chance now: 0.60.","hi-Latn":"Bachcha 5: u = 0.5 guna 5 yaani 2.5, to j = 2. Roll 52 slot 2 ko roll 33 se le leta hai. Ab mauka: 0.60."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,null,null,null,null,null],["0","1","-","-","2",null,null,null,null,null]],"tones":[["good","good","mute","mute","main",null,null,null,null,null],["good","good","mute","mute","main",null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[8,9],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"5","tone":"main"},{"label":"Slots","value":"14 27 52","tone":"good"},{"label":"Chance","value":"0.60","tone":"second"}]},{"caption":{"en":"Child 6: u = 0.4375 times 6 is 2.625, so j = 2. Roll 58 takes slot 2 from roll 52. Chance now: 0.50.","hi-Latn":"Bachcha 6: u = 0.4375 guna 6 yaani 2.625, to j = 2. Roll 58 slot 2 ko roll 52 se le leta hai. Ab mauka: 0.50."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,null,null,null,null],["0","1","-","-","-","2",null,null,null,null]],"tones":[["good","good","mute","mute","mute","main",null,null,null,null],["good","good","mute","mute","mute","main",null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[10,11],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"6","tone":"main"},{"label":"Slots","value":"14 27 58","tone":"good"},{"label":"Chance","value":"0.50","tone":"second"}]},{"caption":{"en":"Child 7: u = 0.0625 times 7 is 0.4375, so j = 0. Roll 63 takes slot 0 from roll 14. Chance now: 0.43.","hi-Latn":"Bachcha 7: u = 0.0625 guna 7 yaani 0.4375, to j = 0. Roll 63 slot 0 ko roll 14 se le leta hai. Ab mauka: 0.43."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,null,null,null],["-","1","-","-","-","2","0",null,null,null]],"tones":[["mute","good","mute","mute","mute","good","main",null,null,null],["mute","good","mute","mute","mute","good","main",null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[12,13],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"7","tone":"main"},{"label":"Slots","value":"63 27 58","tone":"good"},{"label":"Chance","value":"0.43","tone":"second"}]},{"caption":{"en":"Child 8: u = 0.6875 times 8 is 5.5, so j = 5. That is no slot: roll 70 is not chosen. Chance now: 0.38.","hi-Latn":"Bachcha 8: u = 0.6875 guna 8 yaani 5.5, to j = 5. Aisa koi slot nahi: roll 70 nahi chuna gaya. Ab mauka: 0.38."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,null,null],["-","1","-","-","-","2","0","-",null,null]],"tones":[["mute","good","mute","mute","mute","good","good","bad",null,null],["mute","good","mute","mute","mute","good","good","bad",null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[14,15],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"8","tone":"main"},{"label":"Slots","value":"63 27 58","tone":"good"},{"label":"Chance","value":"0.38","tone":"second"}]},{"caption":{"en":"Child 9: u = 0.1875 times 9 is 1.6875, so j = 1. Roll 76 takes slot 1 from roll 27. Chance now: 0.33.","hi-Latn":"Bachcha 9: u = 0.1875 guna 9 yaani 1.6875, to j = 1. Roll 76 slot 1 ko roll 27 se le leta hai. Ab mauka: 0.33."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,76,null],["-","-","-","-","-","2","0","-","1",null]],"tones":[["mute","mute","mute","mute","mute","good","good","mute","main",null],["mute","mute","mute","mute","mute","good","good","mute","main",null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[16,17],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"9","tone":"main"},{"label":"Slots","value":"63 76 58","tone":"good"},{"label":"Chance","value":"0.33","tone":"second"}]},{"caption":{"en":"Child 10: u = 0.9375 times 10 is 9.375, so j = 9. That is no slot: roll 85 is not chosen. Chance now: 0.30.","hi-Latn":"Bachcha 10: u = 0.9375 guna 10 yaani 9.375, to j = 9. Aisa koi slot nahi: roll 85 nahi chuna gaya. Ab mauka: 0.30."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,76,85],["-","-","-","-","-","2","0","-","1","-"]],"tones":[["mute","mute","mute","mute","mute","good","good","mute","good","bad"],["mute","mute","mute","mute","mute","good","good","mute","good","bad"]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[18,19],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"10","tone":"main"},{"label":"Slots","value":"63 76 58","tone":"good"},{"label":"Chance","value":"0.30","tone":"second"}]}]},{"frames":[{"caption":{"en":"Child 1 has roll 14. Slot 0 is still free, so 14 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 1 ka roll 14 hai. Slot 0 abhi khaali hai, isliye 14 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,null,null,null,null,null,null,null,null,null],["0",null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[0,1],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"1","tone":"main"},{"label":"Slots","value":"14","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 2 has roll 27. Slot 1 is still free, so 27 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 2 ka roll 27 hai. Slot 1 abhi khaali hai, isliye 27 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,27,null,null,null,null,null,null,null,null],["0","1",null,null,null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null,null,null],["good","main",null,null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[2,3],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"2","tone":"main"},{"label":"Slots","value":"14 27","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 3 has roll 33. Slot 2 is still free, so 33 goes in. Chance now: 1.00.","hi-Latn":"Bachcha 3 ka roll 33 hai. Slot 2 abhi khaali hai, isliye 33 usme jaata hai. Ab mauka: 1.00."},"panels":[{"type":"cells","rows":[[14,27,33,null,null,null,null,null,null,null],["0","1","2",null,null,null,null,null,null,null]],"tones":[["good","good","main",null,null,null,null,null,null,null],["good","good","main",null,null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[4,5],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"3","tone":"main"},{"label":"Slots","value":"14 27 33","tone":"good"},{"label":"Chance","value":"1.00","tone":"second"}]},{"caption":{"en":"Child 4: u = 0.5625 times 4 is 2.25, so j = 2. Roll 41 takes slot 2 from roll 33. Chance now: 0.75.","hi-Latn":"Bachcha 4: u = 0.5625 guna 4 yaani 2.25, to j = 2. Roll 41 slot 2 ko roll 33 se le leta hai. Ab mauka: 0.75."},"panels":[{"type":"cells","rows":[[14,27,33,41,null,null,null,null,null,null],["0","1","-","2",null,null,null,null,null,null]],"tones":[["good","good","mute","main",null,null,null,null,null,null],["good","good","mute","main",null,null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[6,7],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"4","tone":"main"},{"label":"Slots","value":"14 27 41","tone":"good"},{"label":"Chance","value":"0.75","tone":"second"}]},{"caption":{"en":"Child 5: u = 0.25 times 5 is 1.25, so j = 1. Roll 52 takes slot 1 from roll 27. Chance now: 0.60.","hi-Latn":"Bachcha 5: u = 0.25 guna 5 yaani 1.25, to j = 1. Roll 52 slot 1 ko roll 27 se le leta hai. Ab mauka: 0.60."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,null,null,null,null,null],["0","-","-","2","1",null,null,null,null,null]],"tones":[["good","mute","mute","good","main",null,null,null,null,null],["good","mute","mute","good","main",null,null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[8,9],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"5","tone":"main"},{"label":"Slots","value":"14 52 41","tone":"good"},{"label":"Chance","value":"0.60","tone":"second"}]},{"caption":{"en":"Child 6: u = 0.75 times 6 is 4.5, so j = 4. That is no slot: roll 58 is not chosen. Chance now: 0.50.","hi-Latn":"Bachcha 6: u = 0.75 guna 6 yaani 4.5, to j = 4. Aisa koi slot nahi: roll 58 nahi chuna gaya. Ab mauka: 0.50."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,null,null,null,null],["0","-","-","2","1","-",null,null,null,null]],"tones":[["good","mute","mute","good","good","bad",null,null,null,null],["good","mute","mute","good","good","bad",null,null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[10,11],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"6","tone":"main"},{"label":"Slots","value":"14 52 41","tone":"good"},{"label":"Chance","value":"0.50","tone":"second"}]},{"caption":{"en":"Child 7: u = 0.375 times 7 is 2.625, so j = 2. Roll 63 takes slot 2 from roll 41. Chance now: 0.43.","hi-Latn":"Bachcha 7: u = 0.375 guna 7 yaani 2.625, to j = 2. Roll 63 slot 2 ko roll 41 se le leta hai. Ab mauka: 0.43."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,null,null,null],["0","-","-","-","1","-","2",null,null,null]],"tones":[["good","mute","mute","mute","good","mute","main",null,null,null],["good","mute","mute","mute","good","mute","main",null,null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[12,13],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"7","tone":"main"},{"label":"Slots","value":"14 52 63","tone":"good"},{"label":"Chance","value":"0.43","tone":"second"}]},{"caption":{"en":"Child 8: u = 0.125 times 8 is 1, so j = 1. Roll 70 takes slot 1 from roll 52. Chance now: 0.38.","hi-Latn":"Bachcha 8: u = 0.125 guna 8 yaani 1, to j = 1. Roll 70 slot 1 ko roll 52 se le leta hai. Ab mauka: 0.38."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,null,null],["0","-","-","-","-","-","2","1",null,null]],"tones":[["good","mute","mute","mute","mute","mute","good","main",null,null],["good","mute","mute","mute","mute","mute","good","main",null,null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[14,15],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"8","tone":"main"},{"label":"Slots","value":"14 70 63","tone":"good"},{"label":"Chance","value":"0.38","tone":"second"}]},{"caption":{"en":"Child 9: u = 0.5 times 9 is 4.5, so j = 4. That is no slot: roll 76 is not chosen. Chance now: 0.33.","hi-Latn":"Bachcha 9: u = 0.5 guna 9 yaani 4.5, to j = 4. Aisa koi slot nahi: roll 76 nahi chuna gaya. Ab mauka: 0.33."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,76,null],["0","-","-","-","-","-","2","1","-",null]],"tones":[["good","mute","mute","mute","mute","mute","good","good","bad",null],["good","mute","mute","mute","mute","mute","good","good","bad",null]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[16,17],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"9","tone":"main"},{"label":"Slots","value":"14 70 63","tone":"good"},{"label":"Chance","value":"0.33","tone":"second"}]},{"caption":{"en":"Child 10: u = 0.3125 times 10 is 3.125, so j = 3. That is no slot: roll 85 is not chosen. Chance now: 0.30.","hi-Latn":"Bachcha 10: u = 0.3125 guna 10 yaani 3.125, to j = 3. Aisa koi slot nahi: roll 85 nahi chuna gaya. Ab mauka: 0.30."},"panels":[{"type":"cells","rows":[[14,27,33,41,52,58,63,70,76,85],["0","-","-","-","-","-","2","1","-","-"]],"tones":[["good","mute","mute","mute","mute","mute","good","good","mute","bad"],["good","mute","mute","mute","mute","mute","good","good","mute","bad"]],"rowNames":["roll","slot"],"colNames":["1","2","3","4","5","6","7","8","9","10"],"title":{"en":"Children in order, and their slots","hi-Latn":"Bachche kram mein, aur unke slots"}},{"type":"plot","x":[0,11],"y":[0,1.15],"marks":[18,19],"xLabel":"children so far","yLabel":"chance","title":{"en":"The same chance for each child so far","hi-Latn":"Ab tak ke har bachche ka barabar mauka"}}],"readouts":[{"label":"Children","value":"10","tone":"main"},{"label":"Slots","value":"14 70 63","tone":"good"},{"label":"Chance","value":"0.30","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you keep k fair picks from a stream whose length nobody knows?",
+    "back": "Fill k slots first. For item number s after that, take j as the whole part of u times s, and replace slot j only if j is below k. Every item seen so far then has the chance k / s."
+  },
+  "related": [
+    "ml-lots-back-in-the-box",
+    "ml-relay-order-by-swaps",
+    "ml-average-of-redrawn-classes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Muft caps, aur queue ka ant pata nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `k` aur `g` hain, slots aur groups ki ginti. Phir har group ki teen lines hain: `m`, uska size; phir `m` roll numbers; phir `u` ki `m` values. Khaali group mein sirf `0` wali line hoti hai.",
+      "output_format": "Har group ke baad ek line: chance 6 decimals ke saath, phir slot 0 se roll numbers. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 100`\n- `1 ≤ g, and the sum of g over all cases ≤ 600`\n- `0 ≤ m, and the sum of m over all cases ≤ 40000`\n- `1 ≤ roll number ≤ 100000`\n- `0 ≤ u < 1, and every u is a whole number divided by 4096`",
+      "statement_rules": {
+        "output_when_empty": "Jab tak koi nahi aaya, chance 0 hai aur koi roll number nahi hai.",
+        "ties": "u guna s poora number ho, to wahi number j hai.",
+        "floating": "Chance 0.000001 ki chhoot ke saath dekha jaata hai. Har u ek poora number bata 4096 hai, isliye u guna s exact hai."
+      },
+      "hints": [
+        "Do groups ke beech object ko kya yaad rakhna hai? Wo saare bachchon ki list se bahut kam hai.",
+        "Board rakho aur ek ginti jo kabhi dobara shuru nahi hoti. Pehle ginti badhao, phir abhi aaye bachche ke liye use kaam mein lo.",
+        "Har bachche ke do cases hain: board bhara nahi, to ant mein jodo; board bhara hai, to u guna ginti ka poora hissa lo aur tabhi badlo jab wo kisi slot ka number ho. Ginti dono cases mein badhti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bachche ko yaad rakho. Har group ke baad, har slot ke liye wo aakhri bachcha dhoondho jo usme pahuncha tha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf board aur ab tak ke bachchon ki ginti rakho; har bachcha khaali slot bharta hai, kisi ki jagah leta hai, ya chhoot jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein roll 5 aur 8 slots bharte hain. Roll 3 bachcha 3 hai: 0.25 guna 3 yaani 0.75, to j = 0 aur 5 hatta hai. Roll 9 bachcha 4 hai: 0.5 guna 4 yaani 2, koi slot nahi. Roll 4 bachcha 5 hai: 0.25 guna 5 yaani 1.25, to wo slot 1 leta hai. Case 2 mein doosra group khaali hai."
+            },
+            {
+              "explanation": "Ek hi slot hai. Roll 7 bachcha 2 hai: 0.5 guna 2 yaani 1, koi slot nahi. Roll 1 bachcha 3 hai: 0.25 guna 3 yaani 0.75, to j = 0 aur wo roll 2 ki jagah leta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das bachche ek ek karke teen slots wale gate se guzarte hain. Table dikhati hai kaun aa chuka hai aur kiske paas kaunsa slot hai, aur girti hui curve wo mauka dikhati hai jo ab tak ke sab bachchon ka barabar hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis stream ki lambai pata nahi, usme se k fair picks kaise rakhte hain?",
+        "back": "Pehle k slots bharo. Uske baad item number s ke liye u guna s ka poora hissa j lo, aur slot j tabhi badlo jab j, k se kam ho. Tab ab tak ke har item ka mauka k / s hai."
+      }
+    }
+  }
+}

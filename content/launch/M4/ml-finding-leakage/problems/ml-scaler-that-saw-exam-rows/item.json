@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-scaler-that-saw-exam-rows",
+  "version": 1,
+  "title": "The scale that peeked at new students",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "leakage",
+      "scaling"
+    ],
+    "patterns": [
+      "standard-scaling",
+      "train-test-split"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic mistake of fitting a scaler before the split.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m4",
+      "module": "Finding leakage",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m d`: train rows, test rows and columns. Then come `n` lines with the train rows and `m` lines with the test rows, `d` numbers in each.",
+  "output_format": "For every case one line with the `d` shifts, 6 decimals each. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 20000`\n- `1 ≤ d ≤ 50`\n- `the sum of (n + m) · d over all cases ≤ 100000`\n- `-1000 ≤ value ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one train row, one test row and one column.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-for-a-zero-spread.py"
+      },
+      "expect": "WA",
+      "why": "Tests the spread against zero, but the spread of equal values such as 0.1 can come out as a tiny number, and dividing by it explodes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-rows-scaled-by-themselves.py"
+      },
+      "expect": "WA",
+      "why": "Bharat's scaler learns from the test rows only, not from train and test together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shift-with-its-sign.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest signed difference, so a big shift in the other direction is missed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n2 5\n4 5\n9 8\n",
+          "expected": "4.641268 1.585786\n",
+          "explanation": "Column 1: Asha has mean 3 and spread 1, so 9 becomes 6; Bharat has mean 5 and spread 2.943920, so it becomes 1.358732. Column 2: the train values are equal, so Asha uses spread 1 and gets 3; Bharat gets 1.414214."
+        },
+        {
+          "input": "1\n2 2 1\n0\n4\n2\n10\n",
+          "expected": "2.396433\n",
+          "explanation": "Asha (mean 2, spread 2) gets 0 and 4. Bharat (mean 4, spread 3.741657) gets -0.534522 and 1.603567. The distances are 0.534522 and 2.396433; the larger one counts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n5\n8\n",
+          "note": "one row on each side"
+        },
+        {
+          "input": "1\n1 1 1\n0.1\n0.1\n",
+          "note": "one row on each side, the same value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n-1000 1000\n1000 -1000\n1000 1000\n-1000 1000\n",
+          "note": "values at both limits"
+        },
+        {
+          "input": "1\n2 1 1\n0\n0.01\n0.02\n",
+          "note": "the smallest step between two values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 2 2\n0.1 1.1\n0.1 1.1\n0.1 1.1\n0.4 2.0\n0.1 1.1\n6 1 1\n0.7\n0.7\n0.7\n0.7\n0.7\n0.7\n3.7\n",
+          "note": "equal train values whose spread is not exactly zero"
+        },
+        {
+          "input": "1\n3 3 2\n0.1 1\n0.1 2\n0.1 6\n0.1 2\n0.1 3\n0.1 9\n",
+          "note": "one column is constant in train and test"
+        },
+        {
+          "input": "1\n3 2 1\n10\n12\n14\n-40\n-90\n",
+          "note": "the shift is on the low side only"
+        },
+        {
+          "input": "1\n1 1 5\n1 2 3 4 5\n5 4 3 2 1\n",
+          "note": "many columns and two rows"
+        },
+        {
+          "input": "1\n4 1 3\n1 10 100\n2 20 200\n3 30 300\n4 40 400\n2 990 250\n",
+          "note": "one test row, far away in one column only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          5,
+          4,
+          "same"
+        ],
+        [
+          13,
+          50,
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          50,
+          9,
+          2,
+          5,
+          "same"
+        ],
+        [
+          15,
+          40,
+          2,
+          9,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          12,
+          12,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          5000,
+          4,
+          "full"
+        ],
+        [
+          22,
+          10,
+          150,
+          50,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          15,
+          20,
+          "same"
+        ],
+        [
+          32,
+          60,
+          60,
+          15,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both people scale the same rows, the test rows. Only the rows from which the mean and the spread come are different.",
+    "Write one small helper that learns the two numbers of every column from a table. Call it once with the train rows and once with both tables placed one below the other.",
+    "Equal values like 0.1, 0.1, 0.1 can give a spread that is tiny but not zero, because computers round. To find such a column, compare its largest and smallest value instead of looking at the spread."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m) · d)",
+      "space": "O(n + m)",
+      "summary": "Take the columns one by one, work out both means and spreads with plain loops and keep the largest distance."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · d)",
+      "space": "O((n + m) · d)",
+      "summary": "Learn mean and spread for all columns at once from the train rows and from the stacked rows, scale the test rows with both and take the largest distance down each column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five old students and one new student on a line of monthly mess bills. The slider moves the new student away. One band shows the scale learnt from the old five, the other band the scale learnt from all six.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"new","kind":"slider","label":{"en":"Bill of the new student","hi-Latn":"Naye student ka bill"},"values":["25","30","35","40","50","60","70","80","90","100","110","120"],"start":3}],"marks":[{"type":"rects","boxes":[[15.57,1.15,24.43,1.85]],"tone":"good"},{"type":"rects","boxes":[[16.38,0.15,25.28,0.85]],"tone":"bad"},{"type":"segments","pairs":[[20,1.15,20,1.85]],"tone":"good"},{"type":"segments","pairs":[[20.83,0.15,20.83,0.85]],"tone":"bad"},{"type":"dots","points":[[14,2.4],[17,2.4],[20,2.4],[22,2.4],[27,2.4]],"tone":"second","big":true},{"type":"dots","points":[[25,2.4]],"tone":"main","shape":"square","big":true},{"type":"words","at":[105,1.5],"text":{"en":"old five","hi-Latn":"purane paanch"},"tone":"good"},{"type":"words","at":[105,0.5],"text":{"en":"all six","hi-Latn":"sabhi chhe"},"tone":"bad"},{"type":"rects","boxes":[[16.17,0.15,27.16,0.85]],"tone":"bad"},{"type":"segments","pairs":[[21.67,0.15,21.67,0.85]],"tone":"bad"},{"type":"dots","points":[[30,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[15.6,0.15,29.4,0.85]],"tone":"bad"},{"type":"segments","pairs":[[22.5,0.15,22.5,0.85]],"tone":"bad"},{"type":"dots","points":[[35,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[14.85,0.15,31.81,0.85]],"tone":"bad"},{"type":"segments","pairs":[[23.33,0.15,23.33,0.85]],"tone":"bad"},{"type":"dots","points":[[40,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[13.11,0.15,36.89,0.85]],"tone":"bad"},{"type":"segments","pairs":[[25,0.15,25,0.85]],"tone":"bad"},{"type":"dots","points":[[50,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[11.22,0.15,42.11,0.85]],"tone":"bad"},{"type":"segments","pairs":[[26.67,0.15,26.67,0.85]],"tone":"bad"},{"type":"dots","points":[[60,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[9.266,0.15,47.4,0.85]],"tone":"bad"},{"type":"segments","pairs":[[28.33,0.15,28.33,0.85]],"tone":"bad"},{"type":"dots","points":[[70,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[7.277,0.15,52.72,0.85]],"tone":"bad"},{"type":"segments","pairs":[[30,0.15,30,0.85]],"tone":"bad"},{"type":"dots","points":[[80,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[5.268,0.15,58.07,0.85]],"tone":"bad"},{"type":"segments","pairs":[[31.67,0.15,31.67,0.85]],"tone":"bad"},{"type":"dots","points":[[90,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[3.246,0.15,63.42,0.85]],"tone":"bad"},{"type":"segments","pairs":[[33.33,0.15,33.33,0.85]],"tone":"bad"},{"type":"dots","points":[[100,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[1.216,0.15,68.78,0.85]],"tone":"bad"},{"type":"segments","pairs":[[35,0.15,35,0.85]],"tone":"bad"},{"type":"dots","points":[[110,2.4]],"tone":"main","shape":"square","big":true},{"type":"rects","boxes":[[-0.8196,0.15,74.15,0.85]],"tone":"bad"},{"type":"segments","pairs":[[36.67,0.15,36.67,0.85]],"tone":"bad"},{"type":"dots","points":[[120,2.4]],"tone":"main","shape":"square","big":true}],"scenes":[{"frames":[{"caption":{"en":"New student at 25. The old five give 1.13, all six give 0.94: the new value moved its own scale.","hi-Latn":"Naya student 25 par. Purane paanch se 1.13, sabhi chhe se 0.94: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,1,2,3,4,5,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[1.129,0.9363],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"20.8","tone":"bad"},{"label":"Shift","value":"0.19","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 30. The old five give 2.26, all six give 1.52: the new value moved its own scale.","hi-Latn":"Naya student 30 par. Purane paanch se 2.26, sabhi chhe se 1.52: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,8,2,9,4,10,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[2.259,1.516],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"21.7","tone":"bad"},{"label":"Shift","value":"0.74","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 35. The old five give 3.39, all six give 1.81: the new value moved its own scale.","hi-Latn":"Naya student 35 par. Purane paanch se 3.39, sabhi chhe se 1.81: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,11,2,12,4,13,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[3.388,1.812],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"22.5","tone":"bad"},{"label":"Shift","value":"1.58","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 40. The old five give 4.52, all six give 1.97: the new value moved its own scale.","hi-Latn":"Naya student 40 par. Purane paanch se 4.52, sabhi chhe se 1.97: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,14,2,15,4,16,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[4.518,1.966],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"23.3","tone":"bad"},{"label":"Shift","value":"2.55","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 50. The old five give 6.78, all six give 2.10: the new value moved its own scale.","hi-Latn":"Naya student 50 par. Purane paanch se 6.78, sabhi chhe se 2.10: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,17,2,18,4,19,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[6.776,2.103],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"25.0","tone":"bad"},{"label":"Shift","value":"4.67","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 60. The old five give 9.04, all six give 2.16: the new value moved its own scale.","hi-Latn":"Naya student 60 par. Purane paanch se 9.04, sabhi chhe se 2.16: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,20,2,21,4,22,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[9.035,2.158],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"26.7","tone":"bad"},{"label":"Shift","value":"6.88","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 70. The old five give 11.29, all six give 2.19: the new value moved its own scale.","hi-Latn":"Naya student 70 par. Purane paanch se 11.29, sabhi chhe se 2.19: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,23,2,24,4,25,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[11.29,2.185],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"28.3","tone":"bad"},{"label":"Shift","value":"9.11","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 80. The old five give 13.55, all six give 2.20: the new value moved its own scale.","hi-Latn":"Naya student 80 par. Purane paanch se 13.55, sabhi chhe se 2.20: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,26,2,27,4,28,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[13.55,2.2],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"30.0","tone":"bad"},{"label":"Shift","value":"11.35","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 90. The old five give 15.81, all six give 2.21: the new value moved its own scale.","hi-Latn":"Naya student 90 par. Purane paanch se 15.81, sabhi chhe se 2.21: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,29,2,30,4,31,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[15.81,2.21],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"31.7","tone":"bad"},{"label":"Shift","value":"13.60","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 100. The old five give 18.07, all six give 2.22: the new value moved its own scale.","hi-Latn":"Naya student 100 par. Purane paanch se 18.07, sabhi chhe se 2.22: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,32,2,33,4,34,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[18.07,2.216],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"33.3","tone":"bad"},{"label":"Shift","value":"15.85","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 110. The old five give 20.33, all six give 2.22: the new value moved its own scale.","hi-Latn":"Naya student 110 par. Purane paanch se 20.33, sabhi chhe se 2.22: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,35,2,36,4,37,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[20.33,2.22],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"35.0","tone":"bad"},{"label":"Shift","value":"18.11","tone":"main"}]}]},{"frames":[{"caption":{"en":"New student at 120. The old five give 22.59, all six give 2.22: the new value moved its own scale.","hi-Latn":"Naya student 120 par. Purane paanch se 22.59, sabhi chhe se 2.22: nayi value ne apna hi scale hila diya."},"panels":[{"type":"plot","x":[-10,130],"y":[0,3],"marks":[0,38,2,39,4,40,6,7],"xLabel":"mess bill (Rs 100)","title":{"en":"Mean and one spread to each side","hi-Latn":"Mean aur dono taraf ek failaav"}},{"type":"bars","names":["old five","all six"],"values":[22.59,2.223],"range":[0,24],"tones":["good","bad"],"title":{"en":"Scaled value of the new student","hi-Latn":"Naye student ki scaled value"}}],"readouts":[{"label":"Mean, old five","value":"20.0","tone":"good"},{"label":"Mean, all six","value":"36.7","tone":"bad"},{"label":"Shift","value":"20.36","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why must a scaler learn its mean and spread from the train rows only?",
+    "back": "Learnt from all rows, the mean and the spread already hold news of the test rows. An unusual test value pulls the scale towards itself and looks normal. Learn on train, apply to both."
+  },
+  "related": [
+    "ml-store-scaler-learnt-on-old-rows",
+    "ml-same-bill-in-both-piles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jis scale ne naye students pehle hi dekh liye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m d` wali line se shuru hota hai: train rows, test rows aur columns. Phir train rows ki `n` lines aur test rows ki `m` lines aati hain, har line mein `d` numbers.",
+      "output_format": "Har case ke liye ek line mein `d` shifts, har ek 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, m ≤ 20000`\n- `1 ≤ d ≤ 50`\n- `the sum of (n + m) · d over all cases ≤ 100000`\n- `-1000 ≤ value ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek train row, ek test row aur ek column hamesha hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Dono log wahi rows scale karte hain, test rows. Farq sirf itna hai ki mean aur failaav kin rows se aate hain.",
+        "Ek chhota helper likho jo table se har column ke do numbers seekhe. Use ek baar train rows ke saath bulao aur ek baar dono tables ko upar-neeche rakh kar.",
+        "0.1, 0.1, 0.1 jaisi barabar values ka failaav bahut chhota aa sakta hai par zero nahi, kyunki computer round karta hai. Aise column ko pakadne ke liye failaav nahi, uski sabse badi aur sabse chhoti value ki tulna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Columns ek ek karke lo, dono mean aur failaav seedhe loops se nikalo aur sabse badi doori rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Train rows se aur upar-neeche rakhi rows se saare columns ka mean aur failaav ek saath seekho, test rows ko dono se scale karo aur har column mein sabse badi doori lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Column 1: Asha ka mean 3 aur failaav 1 hai, to 9 ban gaya 6; Bharat ka mean 5 aur failaav 2.943920 hai, to wo ban gaya 1.358732. Column 2: train values barabar hain, to Asha failaav 1 leti hai aur 3 paati hai; Bharat ko 1.414214 milta hai."
+            },
+            {
+              "explanation": "Asha (mean 2, failaav 2) ko 0 aur 4 milte hain. Bharat (mean 4, failaav 3.741657) ko -0.534522 aur 1.603567. Dooriyan 0.534522 aur 2.396433 hain; badi wali ginti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Mahine ke mess bill ki line par paanch purane students aur ek naya student. Slider naye student ko door le jaata hai. Ek patti paanch purano se seekha scale dikhati hai, doosri patti sabhi chhe se seekha scale."
+        }
+      ],
+      "revision_card": {
+        "front": "Scaler ko mean aur failaav sirf train rows se kyun seekhna chahiye?",
+        "back": "Saari rows se seekhe to mean aur failaav mein test rows ki khabar pehle se aa jaati hai. Ajeeb test value scale ko apni taraf kheench kar saadharan dikhti hai. Train par seekho, dono par lagao."
+      }
+    }
+  }
+}

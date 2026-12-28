@@ -1,0 +1,403 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-why-the-tables-refuse",
+  "version": 1,
+  "title": "Why the two tables refuse",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "array-shapes",
+      "axes"
+    ],
+    "patterns": [
+      "shape-check",
+      "matrix-product-shape"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic rules for the shapes of a matrix product and of joined arrays.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m0",
+      "module": "Reading shapes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `matmul`, or `concatenate` and the axis; then the first shape; then the second shape. A shape is written as its number of axes, followed by the sizes.",
+  "output_format": "For every case one line: `fits` and the sizes of the result, or `clash` and the pairs, each pair as two numbers. With an empty list the line is only `clash`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `matmul`: 2 axes in both shapes\n- `concatenate`: 1 to 8 axes in each shape\n- `-k ≤ axis < k`, where `k` is the smaller number of axes\n- `1 ≤ size ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "axis",
+      "type": "int",
+      "min": -8,
+      "max": 7
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Shapes with different numbers of axes give clash and an empty list.",
+    "ties": "All clashing pairs are given, smallest axis first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-negative-axis-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Compares the place with the axis as it was given, so a negative axis is never skipped and is reported as a clash."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-product-wants-same-width.py"
+      },
+      "expect": "WA",
+      "why": "Compares the two last sizes, as if a matrix product needed two tables with the same number of columns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-first-clash.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first pair that differs, as the NumPy message does, and hides the others."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nmatmul\n2 5 3\n2 3 7\nconcatenate 0\n2 6 4\n2 2 4\nmatmul\n2 5 3\n2 5 3\n",
+          "expected": "fits 5 7\nfits 8 4\nclash 1 0\n",
+          "explanation": "In case 1 the inner sizes are both 3. In case 2 both tables have 4 columns, and 6 + 2 rows make 8. In case 3 the inner sizes are 3 and 5."
+        },
+        {
+          "input": "3\nconcatenate -1\n3 2 5 6\n3 9 5 7\nconcatenate -1\n2 4 3\n2 4 1\nconcatenate 0\n1 8\n2 8 1\n",
+          "expected": "clash 0 0\nfits 4 4\nclash\n",
+          "explanation": "In case 1 the last axis is free, axis 1 is 5 in both, and axis 0 is 2 against 9. In case 2 the columns are added: 3 + 1. In case 3 one shape has 1 axis and the other 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nconcatenate 0\n1 1\n1 1\n",
+          "note": "two lines of one number joined"
+        },
+        {
+          "input": "1\nmatmul\n2 1 1\n2 1 1\n",
+          "note": "product of two single numbers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nmatmul\n2 1000000 1000000\n2 1000000 1000000\nconcatenate 0\n1 1000000\n1 1000000\n",
+          "note": "largest sizes"
+        },
+        {
+          "input": "1\nconcatenate -8\n8 1 2 3 4 5 6 7 8\n8 9 2 3 4 5 6 7 8\n",
+          "note": "eight axes, joined on the first one by its negative number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nconcatenate 1\n4 2 3 4 5\n4 6 7 8 9\n",
+          "note": "every place but the joined one differs"
+        },
+        {
+          "input": "2\nconcatenate 0\n2 3 1\n2 3 4\nmatmul\n2 4 1\n2 5 4\n",
+          "note": "a size of 1 does not stretch"
+        },
+        {
+          "input": "3\nmatmul\n2 2 6\n2 2 6\nconcatenate 0\n2 2 6\n2 2 6\nconcatenate 1\n2 2 6\n2 2 6\n",
+          "note": "same shapes, not square: joining fits, the product does not"
+        },
+        {
+          "input": "2\nconcatenate -2\n3 4 5 6\n3 4 9 6\nconcatenate -1\n3 4 5 6\n3 4 5 1\n",
+          "note": "only the joined axis differs, named from the end"
+        },
+        {
+          "input": "2\nconcatenate -1\n3 2 2 2\n2 2 2\nconcatenate 0\n1 5\n4 5 1 1 1\n",
+          "note": "different numbers of axes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          2,
+          5,
+          "product"
+        ],
+        [
+          14,
+          40,
+          5,
+          3,
+          "join"
+        ],
+        [
+          15,
+          60,
+          3,
+          2,
+          "same"
+        ],
+        [
+          16,
+          60,
+          8,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          8,
+          1000000,
+          "mix"
+        ],
+        [
+          22,
+          60,
+          8,
+          1000,
+          "join"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          8,
+          2,
+          "same"
+        ],
+        [
+          32,
+          60,
+          2,
+          3,
+          "product"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the two shapes one under the other. For each kind of work, mark the sizes that must be equal.",
+    "For `matmul` only the two inner numbers matter: the last of the first shape and the first of the second. For `concatenate` every place matters except one.",
+    "Turn a negative axis into a normal one first, by adding the number of axes. Then go through all the places, skip that one, and collect every place where the sizes differ."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Build the result shape place by place and write down each pair of sizes that should be equal but is not."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "For the product compare the two inner sizes; for joining make the axis positive and compare every other place, keeping all that differ."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables drawn as boxes, the first with 3 rows and 4 columns. Choose the work and the second table's shape. The edges that must be equally long light up, and then you see the result or the clash.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"work","kind":"choice","label":{"en":"Work","hi-Latn":"Kaam"},"values":["multiply","join axis 0","join axis 1"],"start":0},{"id":"second","kind":"choice","label":{"en":"Second table","hi-Latn":"Doosri table"},"values":["4 x 2","3 x 2","2 x 4","3 x 4"],"start":1}],"marks":[{"type":"rects","boxes":[[0,5,4,8]],"tone":"main"},{"type":"segments","pairs":[[1,8,1,5],[2,8,2,5],[3,8,3,5],[0,7,4,7],[0,6,4,6]],"tone":"mute"},{"type":"rects","boxes":[[6,4,8,8]],"tone":"second"},{"type":"segments","pairs":[[7,8,7,4],[6,7,8,7],[6,6,8,6],[6,5,8,5]],"tone":"mute"},{"type":"words","at":[2,8.6],"text":{"en":"first","hi-Latn":"pehli"},"tone":"main"},{"type":"words","at":[7,8.6],"text":{"en":"second","hi-Latn":"doosri"},"tone":"second"},{"type":"segments","pairs":[[0,8,4,8],[6,8,6,4]],"tone":"good"},{"type":"rects","boxes":[[11,5,13,8]],"tone":"good"},{"type":"segments","pairs":[[12,8,12,5],[11,7,13,7],[11,6,13,6]],"tone":"mute"},{"type":"words","at":[12,8.6],"text":{"en":"result","hi-Latn":"result"},"tone":"good"},{"type":"rects","boxes":[[6,5,8,8]],"tone":"second"},{"type":"segments","pairs":[[7,8,7,5],[6,7,8,7],[6,6,8,6]],"tone":"mute"},{"type":"segments","pairs":[[0,8,4,8],[6,8,6,5]],"tone":"bad"},{"type":"rects","boxes":[[6,6,10,8]],"tone":"second"},{"type":"segments","pairs":[[7,8,7,6],[8,8,8,6],[9,8,9,6],[6,7,10,7]],"tone":"mute"},{"type":"words","at":[8,8.6],"text":{"en":"second","hi-Latn":"doosri"},"tone":"second"},{"type":"segments","pairs":[[0,8,4,8],[6,8,6,6]],"tone":"bad"},{"type":"rects","boxes":[[6,5,10,8]],"tone":"second"},{"type":"segments","pairs":[[7,8,7,5],[8,8,8,5],[9,8,9,5],[6,7,10,7],[6,6,10,6]],"tone":"mute"},{"type":"rects","boxes":[[0,0,2,4]],"tone":"second"},{"type":"segments","pairs":[[1,4,1,0],[0,3,2,3],[0,2,2,2],[0,1,2,1]],"tone":"mute"},{"type":"words","at":[1,-0.6],"text":{"en":"second","hi-Latn":"doosri"},"tone":"second"},{"type":"segments","pairs":[[0,5,4,5],[0,4,2,4]],"tone":"bad"},{"type":"rects","boxes":[[0,1,2,4]],"tone":"second"},{"type":"segments","pairs":[[1,4,1,1],[0,3,2,3],[0,2,2,2]],"tone":"mute"},{"type":"words","at":[1,0.4],"text":{"en":"second","hi-Latn":"doosri"},"tone":"second"},{"type":"rects","boxes":[[0,2,4,4]],"tone":"second"},{"type":"segments","pairs":[[1,4,1,2],[2,4,2,2],[3,4,3,2],[0,3,4,3]],"tone":"mute"},{"type":"words","at":[2,1.4],"text":{"en":"second","hi-Latn":"doosri"},"tone":"second"},{"type":"segments","pairs":[[0,5,4,5],[0,4,4,4]],"tone":"good"},{"type":"rects","boxes":[[11,3,15,8]],"tone":"good"},{"type":"segments","pairs":[[12,8,12,3],[13,8,13,3],[14,8,14,3],[11,7,15,7],[11,6,15,6],[11,5,15,5],[11,4,15,4]],"tone":"mute"},{"type":"words","at":[13,8.6],"text":{"en":"result","hi-Latn":"result"},"tone":"good"},{"type":"rects","boxes":[[0,1,4,4]],"tone":"second"},{"type":"segments","pairs":[[1,4,1,1],[2,4,2,1],[3,4,3,1],[0,3,4,3],[0,2,4,2]],"tone":"mute"},{"type":"words","at":[2,0.4],"text":{"en":"second","hi-Latn":"doosri"},"tone":"second"},{"type":"rects","boxes":[[11,2,15,8]],"tone":"good"},{"type":"segments","pairs":[[12,8,12,2],[13,8,13,2],[14,8,14,2],[11,7,15,7],[11,6,15,6],[11,5,15,5],[11,4,15,4],[11,3,15,3]],"tone":"mute"},{"type":"segments","pairs":[[4,8,4,5],[6,8,6,4]],"tone":"bad"},{"type":"segments","pairs":[[4,8,4,5],[6,8,6,5]],"tone":"good"},{"type":"rects","boxes":[[11,5,17,8]],"tone":"good"},{"type":"segments","pairs":[[12,8,12,5],[13,8,13,5],[14,8,14,5],[15,8,15,5],[16,8,16,5],[11,7,17,7],[11,6,17,6]],"tone":"mute"},{"type":"words","at":[14,8.6],"text":{"en":"result","hi-Latn":"result"},"tone":"good"},{"type":"segments","pairs":[[4,8,4,5],[6,8,6,6]],"tone":"bad"},{"type":"rects","boxes":[[11,5,19,8]],"tone":"good"},{"type":"segments","pairs":[[12,8,12,5],[13,8,13,5],[14,8,14,5],[15,8,15,5],[16,8,16,5],[17,8,17,5],[18,8,18,5],[11,7,19,7],[11,6,19,6]],"tone":"mute"},{"type":"words","at":[15,8.6],"text":{"en":"result","hi-Latn":"result"},"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 4 rows and 2 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 4 rows aur 2 columns."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,2,3,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 1 of the first and axis 0 of the second must match: 4 and 4.","hi-Latn":"Is kaam ke liye pehli ka axis 1 aur doosri ka axis 0 barabar chahiye: 4 aur 4."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["main","good"],["good","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,2,3,6,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"4 equals 4, so it fits. The result has shape (3, 2).","hi-Latn":"4 aur 4 barabar hain, isliye fit hai. Result ka shape (3, 2) hai."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["main","good"],["good","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,2,3,6,7,8,9,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"(3, 2)","tone":"good"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 3 rows and 2 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 3 rows aur 2 columns."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,10,11,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 1 of the first and axis 0 of the second must match: 4 and 3.","hi-Latn":"Is kaam ke liye pehli ka axis 1 aur doosri ka axis 0 barabar chahiye: 4 aur 3."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["main","bad"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,10,11,12,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"4 is not 3: the marked edges have different lengths, so the tables refuse.","hi-Latn":"4 aur 3 barabar nahi: nishaan wale kinaare alag lambai ke hain, isliye tables mana karti hain."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["main","bad"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,10,11,12,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"clash","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 2 rows and 4 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 2 rows aur 4 columns."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,13,14,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 1 of the first and axis 0 of the second must match: 4 and 2.","hi-Latn":"Is kaam ke liye pehli ka axis 1 aur doosri ka axis 0 barabar chahiye: 4 aur 2."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["main","bad"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,13,14,16,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"4 is not 2: the marked edges have different lengths, so the tables refuse.","hi-Latn":"4 aur 2 barabar nahi: nishaan wale kinaare alag lambai ke hain, isliye tables mana karti hain."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["main","bad"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,13,14,16,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"clash","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 3 rows and 4 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 3 rows aur 4 columns."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,17,18,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 1 of the first and axis 0 of the second must match: 4 and 3.","hi-Latn":"Is kaam ke liye pehli ka axis 1 aur doosri ka axis 0 barabar chahiye: 4 aur 3."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["main","bad"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,17,18,12,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"4 is not 3: the marked edges have different lengths, so the tables refuse.","hi-Latn":"4 aur 3 barabar nahi: nishaan wale kinaare alag lambai ke hain, isliye tables mana karti hain."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["main","bad"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,17,18,12,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"clash","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 4 rows and 2 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 4 rows aur 2 columns."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,19,20,4,21],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 1 of the first and axis 1 of the second must match: 4 and 2.","hi-Latn":"Is kaam ke liye pehli ka axis 1 aur doosri ka axis 1 barabar chahiye: 4 aur 2."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["main","bad"],["second","bad"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,19,20,22,4,21],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"4 is not 2: the marked edges have different lengths, so the tables refuse.","hi-Latn":"4 aur 2 barabar nahi: nishaan wale kinaare alag lambai ke hain, isliye tables mana karti hain."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["main","bad"],["second","bad"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,19,20,22,4,21],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"clash","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 3 rows and 2 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 3 rows aur 2 columns."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,23,24,4,25],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 1 of the first and axis 1 of the second must match: 4 and 2.","hi-Latn":"Is kaam ke liye pehli ka axis 1 aur doosri ka axis 1 barabar chahiye: 4 aur 2."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["main","bad"],["second","bad"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,23,24,22,4,25],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"4 is not 2: the marked edges have different lengths, so the tables refuse.","hi-Latn":"4 aur 2 barabar nahi: nishaan wale kinaare alag lambai ke hain, isliye tables mana karti hain."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["main","bad"],["second","bad"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,23,24,22,4,25],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"clash","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 2 rows and 4 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 2 rows aur 4 columns."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,26,27,4,28],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 1 of the first and axis 1 of the second must match: 4 and 4.","hi-Latn":"Is kaam ke liye pehli ka axis 1 aur doosri ka axis 1 barabar chahiye: 4 aur 4."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["main","good"],["second","good"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,26,27,29,4,28],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"4 equals 4, so it fits. The result has shape (5, 4).","hi-Latn":"4 aur 4 barabar hain, isliye fit hai. Result ka shape (5, 4) hai."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["main","good"],["second","good"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,26,27,29,30,31,32,4,28],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"(5, 4)","tone":"good"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 3 rows and 4 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 3 rows aur 4 columns."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,33,34,4,35],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 1 of the first and axis 1 of the second must match: 4 and 4.","hi-Latn":"Is kaam ke liye pehli ka axis 1 aur doosri ka axis 1 barabar chahiye: 4 aur 4."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["main","good"],["second","good"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,33,34,29,4,35],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"4 equals 4, so it fits. The result has shape (6, 4).","hi-Latn":"4 aur 4 barabar hain, isliye fit hai. Result ka shape (6, 4) hai."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["main","good"],["second","good"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,33,34,29,36,37,32,4,35],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"(6, 4)","tone":"good"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 4 rows and 2 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 4 rows aur 2 columns."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,2,3,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 0 of the first and axis 0 of the second must match: 3 and 4.","hi-Latn":"Is kaam ke liye pehli ka axis 0 aur doosri ka axis 0 barabar chahiye: 3 aur 4."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["bad","main"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,2,3,38,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"3 is not 4: the marked edges have different lengths, so the tables refuse.","hi-Latn":"3 aur 4 barabar nahi: nishaan wale kinaare alag lambai ke hain, isliye tables mana karti hain."},"panels":[{"type":"cells","rows":[[3,4],[4,2]],"tones":[["bad","main"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,2,3,38,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(4, 2)","tone":"second"},{"label":"Result","value":"clash","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 3 rows and 2 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 3 rows aur 2 columns."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,10,11,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 0 of the first and axis 0 of the second must match: 3 and 3.","hi-Latn":"Is kaam ke liye pehli ka axis 0 aur doosri ka axis 0 barabar chahiye: 3 aur 3."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["good","main"],["good","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,10,11,39,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"3 equals 3, so it fits. The result has shape (3, 6).","hi-Latn":"3 aur 3 barabar hain, isliye fit hai. Result ka shape (3, 6) hai."},"panels":[{"type":"cells","rows":[[3,4],[3,2]],"tones":[["good","main"],["good","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,10,11,39,40,41,42,4,5],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 2)","tone":"second"},{"label":"Result","value":"(3, 6)","tone":"good"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 2 rows and 4 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 2 rows aur 4 columns."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,13,14,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 0 of the first and axis 0 of the second must match: 3 and 2.","hi-Latn":"Is kaam ke liye pehli ka axis 0 aur doosri ka axis 0 barabar chahiye: 3 aur 2."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["bad","main"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,13,14,43,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"3 is not 2: the marked edges have different lengths, so the tables refuse.","hi-Latn":"3 aur 2 barabar nahi: nishaan wale kinaare alag lambai ke hain, isliye tables mana karti hain."},"panels":[{"type":"cells","rows":[[3,4],[2,4]],"tones":[["bad","main"],["bad","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,13,14,43,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(2, 4)","tone":"second"},{"label":"Result","value":"clash","tone":"bad"}]}]},{"frames":[{"caption":{"en":"The first table has 3 rows and 4 columns, the second 3 rows and 4 columns.","hi-Latn":"Pehli table mein 3 rows aur 4 columns hain, doosri mein 3 rows aur 4 columns."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["main","main"],["second","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,17,18,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"For this work axis 0 of the first and axis 0 of the second must match: 3 and 3.","hi-Latn":"Is kaam ke liye pehli ka axis 0 aur doosri ka axis 0 barabar chahiye: 3 aur 3."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["good","main"],["good","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,17,18,39,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"?","tone":"mute"}]},{"caption":{"en":"3 equals 3, so it fits. The result has shape (3, 8).","hi-Latn":"3 aur 3 barabar hain, isliye fit hai. Result ka shape (3, 8) hai."},"panels":[{"type":"cells","rows":[[3,4],[3,4]],"tones":[["good","main"],["good","second"]],"rowNames":["first","second"],"colNames":["axis 0","axis 1"],"title":{"en":"The two shapes","hi-Latn":"Dono shapes"}},{"type":"plot","x":[-0.5,19.5],"y":[-1.5,9.5],"marks":[0,1,17,18,39,44,45,46,4,15],"xLabel":"columns","yLabel":"rows","equal":true,"title":{"en":"Drawn as boxes","hi-Latn":"Boxes ki tarah"}}],"readouts":[{"label":"First","value":"(3, 4)","tone":"main"},{"label":"Second","value":"(3, 4)","tone":"second"},{"label":"Result","value":"(3, 8)","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which sizes must be equal in a matrix product, and which when joining two arrays?",
+    "back": "Product: the last of the first and the first of the second, `(p, q)` with `(q, s)` gives `(p, s)`. Joining: all axes but the joined one, whose sizes are added."
+  },
+  "related": [
+    "ml-axis-that-folds-away",
+    "ml-diary-marks-into-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dono tables mana kyun karti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `matmul`, ya `concatenate` aur axis; phir pehla shape; phir doosra shape. Shape aise likha hai: pehle axes ki ginti, phir sizes.",
+      "output_format": "Har case ke liye ek line: `fits` aur result ke sizes, ya `clash` aur pairs, har pair do numbers mein. List khaali ho to line mein sirf `clash` hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `matmul`: dono shapes mein 2 axes\n- `concatenate`: har shape mein 1 se 8 axes\n- `-k ≤ axis < k`, jahan `k` axes ki chhoti ginti hai\n- `1 ≤ size ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Axes ki ginti alag ho to clash aur khaali list.",
+        "ties": "Saare clash wale pairs diye jaate hain, sabse chhota axis pehle."
+      },
+      "hints": [
+        "Dono shapes ek ke neeche ek likho. Har kaam ke liye un sizes par nishaan lagao jo barabar hone chahiye.",
+        "`matmul` mein sirf andar ke do numbers dekhne hain: pehle shape ka aakhri aur doosre ka pehla. `concatenate` mein ek ko chhod kar har jagah dekhni hai.",
+        "Pehle negative axis ko seedha banao, usme axes ki ginti jod kar. Phir saari jagahon par chalo, us ek ko chhodo, aur jahan sizes alag hain wo har jagah ikatthi karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Result ka shape ek ek jagah karke banao aur sizes ka har wo pair likh lo jo barabar hona chahiye tha par nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Product ke liye andar ke do sizes milao; jodne ke liye axis ko positive banao aur baaki har jagah milao, jo alag hain sab rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein andar ke dono sizes 3 hain. Case 2 mein dono tables mein 4 columns hain, aur 6 + 2 rows se 8 bante hain. Case 3 mein andar ke sizes 3 aur 5 hain."
+            },
+            {
+              "explanation": "Case 1 mein aakhri axis azaad hai, axis 1 dono mein 5 hai, aur axis 0 par 2 aur 9 hain. Case 2 mein columns judte hain: 3 + 1. Case 3 mein ek shape ka 1 axis hai aur doosre ke 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Do tables boxes ki tarah bani hain, pehli mein 3 rows aur 4 columns hain. Kaam aur doosri table ka shape chuno. Jo kinaare barabar lambe hone chahiye wo chamakte hain, phir result ya clash dikhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Matrix product mein kaunse sizes barabar hone chahiye, aur do arrays jodne mein kaunse?",
+        "back": "Product: pehle ka aakhri aur doosre ka pehla, `(p, q)` aur `(q, s)` se `(p, s)`. Jodna: jude hue axis ko chhod kar saare axes; us axis par sizes jud jaate hain."
+      }
+    }
+  }
+}
