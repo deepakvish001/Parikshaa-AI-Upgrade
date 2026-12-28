@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-how-far-from-the-best-lasso",
+  "version": 1,
+  "title": "How far from the best?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "lasso",
+      "duality"
+    ],
+    "patterns": [
+      "duality-gap",
+      "feasible-scaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of a duality gap as a certificate for the lasso.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m lam`. Then come `n` lines with the `d` numbers of a row of `X`, one line with the `n` numbers of `y`, and `m` lines with the `d` weights of an offer.",
+  "output_format": "For every case `m` lines, one for each offer: cost, bound and gap, all with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 500`\n- `1 ≤ m ≤ 50`\n- `the sum of n · d over all cases ≤ 100000`\n- `the sum of m · d over all cases ≤ 30000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-100 ≤ every number of y ≤ 100, at most 2 decimals`\n- `-100 ≤ every weight ≤ 100, at most 3 decimals`\n- `0.01 ≤ lam ≤ 1000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum of n · d over all cases is at most 100000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 500,
+      "note": "the sum of m · d over all cases is at most 30000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1000,
+      "note": "at least 0.01"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, one column and one offer.",
+    "case": "If no column limits the multiples, because every column has the product 0 with the leftover, every multiple is allowed.",
+    "ties": "Only the value of the bound is asked, and it is unique.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-the-leftover-as-it-is.py"
+      },
+      "expect": "WA",
+      "why": "Puts the leftover itself into the bound without checking the columns, so the bound can lie above the best cost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-makes-it-shorter.py"
+      },
+      "expect": "WA",
+      "why": "Shrinks the leftover until it is allowed but never makes it longer or turns it round, so the bound is allowed but not the largest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-without-the-rows.py"
+      },
+      "expect": "WA",
+      "why": "Compares the products with lam and not with n times lam, so the multiples are cut far too short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-positive-products.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest product instead of the largest size, so a column with a strongly negative product breaks its limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-top-of-the-parabola.py"
+      },
+      "expect": "WA",
+      "why": "Takes the best multiple of all and ignores that it must be allowed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 3 1\n2 0\n0 1\n4 2\n1 0\n1.5 0\n5 0\n",
+          "expected": "3.000000000 2.500000000 0.500000000\n2.750000000 2.750000000 0.000000000\n15.000000000 1.388888889 13.611111111\n",
+          "explanation": "Offer 1 leaves (2, 2), with the products 4 and 2. The limit is 2, so c is at most 0.5 and the bound is 2.5. Offer 2 leaves (1, 2) with the products 2 and 2, so c = 1 is allowed: the gap is 0 and the offer is the best. Offer 3 leaves (-6, 2), where the best allowed c is -1/6."
+        },
+        {
+          "input": "1\n1 1 2 0.5\n2\n6\n3\n0\n",
+          "expected": "1.500000000 0.000000000 1.500000000\n18.000000000 1.468750000 16.531250000\n",
+          "explanation": "Offer 1 fits exactly, so nothing is left and the bound is 0. Offer 2 leaves 6 with the product 12, and the limit is 0.5. So c = 1/24, u = 0.25, and the bound is 1.5 - 0.03125."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1.00\n1.00\n3.00\n1.000\n",
+          "note": "one number"
+        },
+        {
+          "input": "1\n2 1 1 0.50\n-2.00\n-1.00\n4.00 3.00\n0.500\n",
+          "note": "a negative product sets the limit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1000.00\n1.00 2.00\n-1.00 0.50\n3.00 -4.00\n0.000 0.000\n1.000 -1.000\n",
+          "note": "the largest price: every multiple up to the top is allowed"
+        },
+        {
+          "input": "1\n2 2 2 0.01\n10.00 -10.00\n10.00 10.00\n100.00 -100.00\n100.000 -100.000\n0.000 -9.990\n",
+          "note": "the smallest price and the largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2 0.70\n0.00 0.00\n0.00 0.00\n0.00 0.00\n1.00 -2.00 3.00\n0.000 0.000\n2.000 -1.000\n",
+          "note": "X is all zeros: no column limits the multiples"
+        },
+        {
+          "input": "1\n2 2 2 1.00\n1.00 2.00\n3.00 -1.00\n0.00 0.00\n0.000 0.000\n0.500 0.500\n",
+          "note": "y is 0: the best weights are 0"
+        },
+        {
+          "input": "1\n3 1 2 5.00\n1.00\n2.00\n-1.00\n3.00 4.00 6.00\n1.000\n2.000\n",
+          "note": "the best multiple is longer than the leftover"
+        },
+        {
+          "input": "1\n2 1 2 1.00\n1.00\n2.00\n2.00 3.00\n50.000\n-50.000\n",
+          "note": "far too large weights: the best multiple is negative"
+        },
+        {
+          "input": "1\n2 4 3 0.30\n1.00 0.00 2.00 -1.00\n0.00 1.00 1.00 3.00\n5.00 4.00\n5.000 4.000 0.000 0.000\n0.000 0.000 0.000 0.000\n0.000 1.500 2.500 0.000\n",
+          "note": "more columns than rows, an exact fit among the offers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          7,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          8,
+          5,
+          "wide"
+        ],
+        [
+          13,
+          30,
+          7,
+          4,
+          5,
+          "zero"
+        ],
+        [
+          14,
+          30,
+          6,
+          4,
+          5,
+          "exact"
+        ],
+        [
+          15,
+          30,
+          7,
+          4,
+          5,
+          "heavy"
+        ],
+        [
+          16,
+          30,
+          9,
+          3,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          100,
+          50,
+          "tall"
+        ],
+        [
+          22,
+          1,
+          200,
+          500,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          25,
+          50,
+          9,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one offer the leftover `r` is fixed and only the number `c` is free. Which values of `c` does a single column allow, and which are allowed by all columns together?",
+    "The allowed `c` form an interval around 0, set by the column with the largest product with `r` in size. As a function of `c`, the bound is a parabola that opens downwards.",
+    "The top of the parabola is at `c = (r · y) / (r · r)`. If it lies in the interval, take it; if not, take the nearer end. The top can be negative and it can be larger than 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · d · (n + d))",
+      "space": "O(n + d)",
+      "summary": "For each offer collect every multiple where some column just reaches its limit, add the top of the parabola and 0, drop those that break any column's limit and keep the largest bound."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n · d)",
+      "space": "O(m (n + d))",
+      "summary": "Work out all leftovers and their products with the columns in two matrix products. The largest product gives the allowed interval of c, and the top of a parabola, moved into that interval, gives the bound."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Offers of weights from a training that gets better round by round. For each round a vertical bar goes from the bound up to the cost, and the best possible cost, a dashed line, always lies inside it. A second plot shows how the gap closes. The price can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"Price of weight","hi-Latn":"Weight ka daam"},"values":["0.1","0.3","1"],"start":1}],"marks":[{"type":"segments","pairs":[[-0.5,0.9838,8.5,0.9838]],"tone":"good","dashed":true},{"type":"segments","pairs":[[0,0.3642,0,5.468]],"tone":"mute"},{"type":"dots","points":[[0,5.468]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.7079]],"tone":"third","big":true},{"type":"segments","pairs":[[0,0.3642,0,5.468],[1,0.3,1,1.165]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.165]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642],[1,0.3]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7079],[1,-0.06284]],"tone":"third"},{"type":"dots","points":[[1,-0.06284]],"tone":"third","big":true},{"type":"segments","pairs":[[0,0.3642,0,5.468],[1,0.3,1,1.165],[2,0.4057,2,1.023]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.165],[2,1.023]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642],[1,0.3],[2,0.4057]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7079],[1,-0.06284],[2,-0.2097]],"tone":"third"},{"type":"dots","points":[[2,-0.2097]],"tone":"third","big":true},{"type":"segments","pairs":[[0,0.3642,0,5.468],[1,0.3,1,1.165],[2,0.4057,2,1.023],[3,0.6951,3,0.9899]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.165],[2,1.023],[3,0.9899]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642],[1,0.3],[2,0.4057],[3,0.6951]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7079],[1,-0.06284],[2,-0.2097],[3,-0.5305]],"tone":"third"},{"type":"dots","points":[[3,-0.5305]],"tone":"third","big":true},{"type":"segments","pairs":[[0,0.3642,0,5.468],[1,0.3,1,1.165],[2,0.4057,2,1.023],[3,0.6951,3,0.9899],[4,0.8512,4,0.985]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.165],[2,1.023],[3,0.9899],[4,0.985]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642],[1,0.3],[2,0.4057],[3,0.6951],[4,0.8512]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7079],[1,-0.06284],[2,-0.2097],[3,-0.5305],[4,-0.8735]],"tone":"third"},{"type":"dots","points":[[4,-0.8735]],"tone":"third","big":true},{"type":"segments","pairs":[[0,0.3642,0,5.468],[1,0.3,1,1.165],[2,0.4057,2,1.023],[3,0.6951,3,0.9899],[4,0.8512,4,0.985],[5,0.9198,5,0.984]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.165],[2,1.023],[3,0.9899],[4,0.985],[5,0.984]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642],[1,0.3],[2,0.4057],[3,0.6951],[4,0.8512],[5,0.9198]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7079],[1,-0.06284],[2,-0.2097],[3,-0.5305],[4,-0.8735],[5,-1.192]],"tone":"third"},{"type":"dots","points":[[5,-1.192]],"tone":"third","big":true},{"type":"segments","pairs":[[0,0.3642,0,5.468],[1,0.3,1,1.165],[2,0.4057,2,1.023],[3,0.6951,3,0.9899],[4,0.8512,4,0.985],[5,0.9198,5,0.984],[6,0.9537,6,0.9838]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.165],[2,1.023],[3,0.9899],[4,0.985],[5,0.984],[6,0.9838]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642],[1,0.3],[2,0.4057],[3,0.6951],[4,0.8512],[5,0.9198],[6,0.9537]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7079],[1,-0.06284],[2,-0.2097],[3,-0.5305],[4,-0.8735],[5,-1.192],[6,-1.522]],"tone":"third"},{"type":"dots","points":[[6,-1.522]],"tone":"third","big":true},{"type":"segments","pairs":[[0,0.3642,0,5.468],[1,0.3,1,1.165],[2,0.4057,2,1.023],[3,0.6951,3,0.9899],[4,0.8512,4,0.985],[5,0.9198,5,0.984],[6,0.9537,6,0.9838],[7,0.9702,7,0.9838]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.165],[2,1.023],[3,0.9899],[4,0.985],[5,0.984],[6,0.9838],[7,0.9838]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642],[1,0.3],[2,0.4057],[3,0.6951],[4,0.8512],[5,0.9198],[6,0.9537],[7,0.9702]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7079],[1,-0.06284],[2,-0.2097],[3,-0.5305],[4,-0.8735],[5,-1.192],[6,-1.522],[7,-1.868]],"tone":"third"},{"type":"dots","points":[[7,-1.868]],"tone":"third","big":true},{"type":"segments","pairs":[[0,0.3642,0,5.468],[1,0.3,1,1.165],[2,0.4057,2,1.023],[3,0.6951,3,0.9899],[4,0.8512,4,0.985],[5,0.9198,5,0.984],[6,0.9537,6,0.9838],[7,0.9702,7,0.9838],[8,0.9778,8,0.9838]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.165],[2,1.023],[3,0.9899],[4,0.985],[5,0.984],[6,0.9838],[7,0.9838],[8,0.9838]],"tone":"main","big":true},{"type":"dots","points":[[0,0.3642],[1,0.3],[2,0.4057],[3,0.6951],[4,0.8512],[5,0.9198],[6,0.9537],[7,0.9702],[8,0.9778]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.7079],[1,-0.06284],[2,-0.2097],[3,-0.5305],[4,-0.8735],[5,-1.192],[6,-1.522],[7,-1.868],[8,-2.221]],"tone":"third"},{"type":"dots","points":[[8,-2.221]],"tone":"third","big":true},{"type":"segments","pairs":[[-0.5,1.778,8.5,1.778]],"tone":"good","dashed":true},{"type":"segments","pairs":[[0,1.055,0,5.468]],"tone":"mute"},{"type":"dots","points":[[0,1.055]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.6448]],"tone":"third","big":true},{"type":"segments","pairs":[[0,1.055,0,5.468],[1,0.9128,1,1.897]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.897]],"tone":"main","big":true},{"type":"dots","points":[[0,1.055],[1,0.9128]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6448],[1,-0.006922]],"tone":"third"},{"type":"dots","points":[[1,-0.006922]],"tone":"third","big":true},{"type":"segments","pairs":[[0,1.055,0,5.468],[1,0.9128,1,1.897],[2,1.261,2,1.796]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.897],[2,1.796]],"tone":"main","big":true},{"type":"dots","points":[[0,1.055],[1,0.9128],[2,1.261]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6448],[1,-0.006922],[2,-0.2711]],"tone":"third"},{"type":"dots","points":[[2,-0.2711]],"tone":"third","big":true},{"type":"segments","pairs":[[0,1.055,0,5.468],[1,0.9128,1,1.897],[2,1.261,2,1.796],[3,1.592,3,1.78]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.897],[2,1.796],[3,1.78]],"tone":"main","big":true},{"type":"dots","points":[[0,1.055],[1,0.9128],[2,1.261],[3,1.592]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6448],[1,-0.006922],[2,-0.2711],[3,-0.7277]],"tone":"third"},{"type":"dots","points":[[3,-0.7277]],"tone":"third","big":true},{"type":"segments","pairs":[[0,1.055,0,5.468],[1,0.9128,1,1.897],[2,1.261,2,1.796],[3,1.592,3,1.78],[4,1.716,4,1.778]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.897],[2,1.796],[3,1.78],[4,1.778]],"tone":"main","big":true},{"type":"dots","points":[[0,1.055],[1,0.9128],[2,1.261],[3,1.592],[4,1.716]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6448],[1,-0.006922],[2,-0.2711],[3,-0.7277],[4,-1.208]],"tone":"third"},{"type":"dots","points":[[4,-1.208]],"tone":"third","big":true},{"type":"segments","pairs":[[0,1.055,0,5.468],[1,0.9128,1,1.897],[2,1.261,2,1.796],[3,1.592,3,1.78],[4,1.716,4,1.778],[5,1.758,5,1.778]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.897],[2,1.796],[3,1.78],[4,1.778],[5,1.778]],"tone":"main","big":true},{"type":"dots","points":[[0,1.055],[1,0.9128],[2,1.261],[3,1.592],[4,1.716],[5,1.758]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6448],[1,-0.006922],[2,-0.2711],[3,-0.7277],[4,-1.208],[5,-1.7]],"tone":"third"},{"type":"dots","points":[[5,-1.7]],"tone":"third","big":true},{"type":"segments","pairs":[[0,1.055,0,5.468],[1,0.9128,1,1.897],[2,1.261,2,1.796],[3,1.592,3,1.78],[4,1.716,4,1.778],[5,1.758,5,1.778],[6,1.772,6,1.778]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.897],[2,1.796],[3,1.78],[4,1.778],[5,1.778],[6,1.778]],"tone":"main","big":true},{"type":"dots","points":[[0,1.055],[1,0.9128],[2,1.261],[3,1.592],[4,1.716],[5,1.758],[6,1.772]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6448],[1,-0.006922],[2,-0.2711],[3,-0.7277],[4,-1.208],[5,-1.7],[6,-2.194]],"tone":"third"},{"type":"dots","points":[[6,-2.194]],"tone":"third","big":true},{"type":"segments","pairs":[[0,1.055,0,5.468],[1,0.9128,1,1.897],[2,1.261,2,1.796],[3,1.592,3,1.78],[4,1.716,4,1.778],[5,1.758,5,1.778],[6,1.772,6,1.778],[7,1.776,7,1.778]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.897],[2,1.796],[3,1.78],[4,1.778],[5,1.778],[6,1.778],[7,1.778]],"tone":"main","big":true},{"type":"dots","points":[[0,1.055],[1,0.9128],[2,1.261],[3,1.592],[4,1.716],[5,1.758],[6,1.772],[7,1.776]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6448],[1,-0.006922],[2,-0.2711],[3,-0.7277],[4,-1.208],[5,-1.7],[6,-2.194],[7,-2.689]],"tone":"third"},{"type":"dots","points":[[7,-2.689]],"tone":"third","big":true},{"type":"segments","pairs":[[0,1.055,0,5.468],[1,0.9128,1,1.897],[2,1.261,2,1.796],[3,1.592,3,1.78],[4,1.716,4,1.778],[5,1.758,5,1.778],[6,1.772,6,1.778],[7,1.776,7,1.778],[8,1.777,8,1.778]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,1.897],[2,1.796],[3,1.78],[4,1.778],[5,1.778],[6,1.778],[7,1.778],[8,1.778]],"tone":"main","big":true},{"type":"dots","points":[[0,1.055],[1,0.9128],[2,1.261],[3,1.592],[4,1.716],[5,1.758],[6,1.772],[7,1.776],[8,1.777]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.6448],[1,-0.006922],[2,-0.2711],[3,-0.7277],[4,-1.208],[5,-1.7],[6,-2.194],[7,-2.689],[8,-3.183]],"tone":"third"},{"type":"dots","points":[[8,-3.183]],"tone":"third","big":true},{"type":"segments","pairs":[[-0.5,3.831,8.5,3.831]],"tone":"good","dashed":true},{"type":"segments","pairs":[[0,3.077,0,5.468]],"tone":"mute"},{"type":"dots","points":[[0,3.077]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0,0.3786]],"tone":"third","big":true},{"type":"segments","pairs":[[0,3.077,0,5.468],[1,3.342,1,3.855]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,3.855]],"tone":"main","big":true},{"type":"dots","points":[[0,3.077],[1,3.342]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.3786],[1,-0.2898]],"tone":"third"},{"type":"dots","points":[[1,-0.2898]],"tone":"third","big":true},{"type":"segments","pairs":[[0,3.077,0,5.468],[1,3.342,1,3.855],[2,3.659,2,3.834]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,3.855],[2,3.834]],"tone":"main","big":true},{"type":"dots","points":[[0,3.077],[1,3.342],[2,3.659]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.3786],[1,-0.2898],[2,-0.758]],"tone":"third"},{"type":"dots","points":[[2,-0.758]],"tone":"third","big":true},{"type":"segments","pairs":[[0,3.077,0,5.468],[1,3.342,1,3.855],[2,3.659,2,3.834],[3,3.774,3,3.831]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,3.855],[2,3.834],[3,3.831]],"tone":"main","big":true},{"type":"dots","points":[[0,3.077],[1,3.342],[2,3.659],[3,3.774]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.3786],[1,-0.2898],[2,-0.758],[3,-1.242]],"tone":"third"},{"type":"dots","points":[[3,-1.242]],"tone":"third","big":true},{"type":"segments","pairs":[[0,3.077,0,5.468],[1,3.342,1,3.855],[2,3.659,2,3.834],[3,3.774,3,3.831],[4,3.812,4,3.831]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,3.855],[2,3.834],[3,3.831],[4,3.831]],"tone":"main","big":true},{"type":"dots","points":[[0,3.077],[1,3.342],[2,3.659],[3,3.774],[4,3.812]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.3786],[1,-0.2898],[2,-0.758],[3,-1.242],[4,-1.732]],"tone":"third"},{"type":"dots","points":[[4,-1.732]],"tone":"third","big":true},{"type":"segments","pairs":[[0,3.077,0,5.468],[1,3.342,1,3.855],[2,3.659,2,3.834],[3,3.774,3,3.831],[4,3.812,4,3.831],[5,3.825,5,3.831]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,3.855],[2,3.834],[3,3.831],[4,3.831],[5,3.831]],"tone":"main","big":true},{"type":"dots","points":[[0,3.077],[1,3.342],[2,3.659],[3,3.774],[4,3.812],[5,3.825]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.3786],[1,-0.2898],[2,-0.758],[3,-1.242],[4,-1.732],[5,-2.225]],"tone":"third"},{"type":"dots","points":[[5,-2.225]],"tone":"third","big":true},{"type":"segments","pairs":[[0,3.077,0,5.468],[1,3.342,1,3.855],[2,3.659,2,3.834],[3,3.774,3,3.831],[4,3.812,4,3.831],[5,3.825,5,3.831],[6,3.829,6,3.831]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,3.855],[2,3.834],[3,3.831],[4,3.831],[5,3.831],[6,3.831]],"tone":"main","big":true},{"type":"dots","points":[[0,3.077],[1,3.342],[2,3.659],[3,3.774],[4,3.812],[5,3.825],[6,3.829]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.3786],[1,-0.2898],[2,-0.758],[3,-1.242],[4,-1.732],[5,-2.225],[6,-2.719]],"tone":"third"},{"type":"dots","points":[[6,-2.719]],"tone":"third","big":true},{"type":"segments","pairs":[[0,3.077,0,5.468],[1,3.342,1,3.855],[2,3.659,2,3.834],[3,3.774,3,3.831],[4,3.812,4,3.831],[5,3.825,5,3.831],[6,3.829,6,3.831],[7,3.83,7,3.831]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,3.855],[2,3.834],[3,3.831],[4,3.831],[5,3.831],[6,3.831],[7,3.831]],"tone":"main","big":true},{"type":"dots","points":[[0,3.077],[1,3.342],[2,3.659],[3,3.774],[4,3.812],[5,3.825],[6,3.829],[7,3.83]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.3786],[1,-0.2898],[2,-0.758],[3,-1.242],[4,-1.732],[5,-2.225],[6,-2.719],[7,-3.213]],"tone":"third"},{"type":"dots","points":[[7,-3.213]],"tone":"third","big":true},{"type":"segments","pairs":[[0,3.077,0,5.468],[1,3.342,1,3.855],[2,3.659,2,3.834],[3,3.774,3,3.831],[4,3.812,4,3.831],[5,3.825,5,3.831],[6,3.829,6,3.831],[7,3.83,7,3.831],[8,3.831,8,3.831]],"tone":"mute"},{"type":"dots","points":[[0,5.468],[1,3.855],[2,3.834],[3,3.831],[4,3.831],[5,3.831],[6,3.831],[7,3.831],[8,3.831]],"tone":"main","big":true},{"type":"dots","points":[[0,3.077],[1,3.342],[2,3.659],[3,3.774],[4,3.812],[5,3.825],[6,3.829],[7,3.83],[8,3.831]],"tone":"second","shape":"square","big":true},{"type":"line","points":[[0,0.3786],[1,-0.2898],[2,-0.758],[3,-1.242],[4,-1.732],[5,-2.225],[6,-2.719],[7,-3.213],[8,-3.707]],"tone":"third"},{"type":"dots","points":[[8,-3.707]],"tone":"third","big":true}],"scenes":[{"frames":[{"caption":{"en":"Round 0: the cost is 5.468 and the bound is 0.364. So these weights are at most 5.104 above the best cost.","hi-Latn":"Round 0: cost 5.468 hai aur bound 0.364. Isliye ye weights sabse achhi cost se zyada se zyada 5.104 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,1,2,3],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[4],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"5.468","tone":"main"},{"label":"Bound","value":"0.364","tone":"second"},{"label":"Gap","value":"5.104","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]},{"caption":{"en":"Round 1: the cost is 1.165 and the bound is 0.300. So these weights are at most 0.865 above the best cost.","hi-Latn":"Round 1: cost 1.165 hai aur bound 0.300. Isliye ye weights sabse achhi cost se zyada se zyada 0.865 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,5,6,7],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[8,9],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.165","tone":"main"},{"label":"Bound","value":"0.300","tone":"second"},{"label":"Gap","value":"0.865","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]},{"caption":{"en":"Round 2: the cost is 1.023 and the bound is 0.406. So these weights are at most 0.617 above the best cost.","hi-Latn":"Round 2: cost 1.023 hai aur bound 0.406. Isliye ye weights sabse achhi cost se zyada se zyada 0.617 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,10,11,12],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[13,14],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.023","tone":"main"},{"label":"Bound","value":"0.406","tone":"second"},{"label":"Gap","value":"0.617","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]},{"caption":{"en":"Round 3: the cost is 0.990 and the bound is 0.695. So these weights are at most 0.295 above the best cost.","hi-Latn":"Round 3: cost 0.990 hai aur bound 0.695. Isliye ye weights sabse achhi cost se zyada se zyada 0.295 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,15,16,17],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[18,19],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"0.990","tone":"main"},{"label":"Bound","value":"0.695","tone":"second"},{"label":"Gap","value":"0.295","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]},{"caption":{"en":"Round 4: the cost is 0.985 and the bound is 0.851. So these weights are at most 0.134 above the best cost.","hi-Latn":"Round 4: cost 0.985 hai aur bound 0.851. Isliye ye weights sabse achhi cost se zyada se zyada 0.134 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,20,21,22],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[23,24],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"0.985","tone":"main"},{"label":"Bound","value":"0.851","tone":"second"},{"label":"Gap","value":"0.134","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]},{"caption":{"en":"Round 5: the cost is 0.984 and the bound is 0.920. So these weights are at most 0.064 above the best cost.","hi-Latn":"Round 5: cost 0.984 hai aur bound 0.920. Isliye ye weights sabse achhi cost se zyada se zyada 0.064 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,25,26,27],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[28,29],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"0.984","tone":"main"},{"label":"Bound","value":"0.920","tone":"second"},{"label":"Gap","value":"0.064","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]},{"caption":{"en":"Round 6: the cost is 0.984 and the bound is 0.954. So these weights are at most 0.030 above the best cost.","hi-Latn":"Round 6: cost 0.984 hai aur bound 0.954. Isliye ye weights sabse achhi cost se zyada se zyada 0.030 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,30,31,32],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[33,34],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"0.984","tone":"main"},{"label":"Bound","value":"0.954","tone":"second"},{"label":"Gap","value":"0.030","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]},{"caption":{"en":"Round 7: the cost is 0.984 and the bound is 0.970. So these weights are at most 0.014 above the best cost.","hi-Latn":"Round 7: cost 0.984 hai aur bound 0.970. Isliye ye weights sabse achhi cost se zyada se zyada 0.014 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,35,36,37],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[38,39],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"0.984","tone":"main"},{"label":"Bound","value":"0.970","tone":"second"},{"label":"Gap","value":"0.014","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]},{"caption":{"en":"Round 8: the cost is 0.984 and the bound is 0.978. So these weights are at most 0.006 above the best cost.","hi-Latn":"Round 8: cost 0.984 hai aur bound 0.978. Isliye ye weights sabse achhi cost se zyada se zyada 0.006 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[0,40,41,42],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-2.521,1.008],"marks":[43,44],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"0.984","tone":"main"},{"label":"Bound","value":"0.978","tone":"second"},{"label":"Gap","value":"0.006","tone":"third"},{"label":"Best","value":"0.984","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 0: the cost is 5.468 and the bound is 1.055. So these weights are at most 4.413 above the best cost.","hi-Latn":"Round 0: cost 5.468 hai aur bound 1.055. Isliye ye weights sabse achhi cost se zyada se zyada 4.413 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,46,2,47],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[48],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"5.468","tone":"main"},{"label":"Bound","value":"1.055","tone":"second"},{"label":"Gap","value":"4.413","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]},{"caption":{"en":"Round 1: the cost is 1.897 and the bound is 0.913. So these weights are at most 0.984 above the best cost.","hi-Latn":"Round 1: cost 1.897 hai aur bound 0.913. Isliye ye weights sabse achhi cost se zyada se zyada 0.984 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,49,50,51],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[52,53],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.897","tone":"main"},{"label":"Bound","value":"0.913","tone":"second"},{"label":"Gap","value":"0.984","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]},{"caption":{"en":"Round 2: the cost is 1.796 and the bound is 1.261. So these weights are at most 0.536 above the best cost.","hi-Latn":"Round 2: cost 1.796 hai aur bound 1.261. Isliye ye weights sabse achhi cost se zyada se zyada 0.536 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,54,55,56],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[57,58],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.796","tone":"main"},{"label":"Bound","value":"1.261","tone":"second"},{"label":"Gap","value":"0.536","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]},{"caption":{"en":"Round 3: the cost is 1.780 and the bound is 1.592. So these weights are at most 0.187 above the best cost.","hi-Latn":"Round 3: cost 1.780 hai aur bound 1.592. Isliye ye weights sabse achhi cost se zyada se zyada 0.187 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,59,60,61],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[62,63],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.780","tone":"main"},{"label":"Bound","value":"1.592","tone":"second"},{"label":"Gap","value":"0.187","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]},{"caption":{"en":"Round 4: the cost is 1.778 and the bound is 1.716. So these weights are at most 0.062 above the best cost.","hi-Latn":"Round 4: cost 1.778 hai aur bound 1.716. Isliye ye weights sabse achhi cost se zyada se zyada 0.062 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,64,65,66],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[67,68],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.778","tone":"main"},{"label":"Bound","value":"1.716","tone":"second"},{"label":"Gap","value":"0.062","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]},{"caption":{"en":"Round 5: the cost is 1.778 and the bound is 1.758. So these weights are at most 0.020 above the best cost.","hi-Latn":"Round 5: cost 1.778 hai aur bound 1.758. Isliye ye weights sabse achhi cost se zyada se zyada 0.020 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,69,70,71],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[72,73],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.778","tone":"main"},{"label":"Bound","value":"1.758","tone":"second"},{"label":"Gap","value":"0.020","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]},{"caption":{"en":"Round 6: the cost is 1.778 and the bound is 1.772. So these weights are at most 0.006 above the best cost.","hi-Latn":"Round 6: cost 1.778 hai aur bound 1.772. Isliye ye weights sabse achhi cost se zyada se zyada 0.006 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,74,75,76],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[77,78],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.778","tone":"main"},{"label":"Bound","value":"1.772","tone":"second"},{"label":"Gap","value":"0.006","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]},{"caption":{"en":"Round 7: the cost is 1.778 and the bound is 1.776. So these weights are at most 0.002 above the best cost.","hi-Latn":"Round 7: cost 1.778 hai aur bound 1.776. Isliye ye weights sabse achhi cost se zyada se zyada 0.002 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,79,80,81],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[82,83],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.778","tone":"main"},{"label":"Bound","value":"1.776","tone":"second"},{"label":"Gap","value":"0.002","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]},{"caption":{"en":"Round 8: the cost is 1.778 and the bound is 1.777. So these weights are at most 0.001 above the best cost.","hi-Latn":"Round 8: cost 1.778 hai aur bound 1.777. Isliye ye weights sabse achhi cost se zyada se zyada 0.001 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[45,84,85,86],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-3.483,0.9448],"marks":[87,88],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"1.778","tone":"main"},{"label":"Bound","value":"1.777","tone":"second"},{"label":"Gap","value":"0.001","tone":"third"},{"label":"Best","value":"1.778","tone":"good"}]}]},{"frames":[{"caption":{"en":"Round 0: the cost is 5.468 and the bound is 3.077. So these weights are at most 2.391 above the best cost.","hi-Latn":"Round 0: cost 5.468 hai aur bound 3.077. Isliye ye weights sabse achhi cost se zyada se zyada 2.391 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,90,2,91],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[92],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"5.468","tone":"main"},{"label":"Bound","value":"3.077","tone":"second"},{"label":"Gap","value":"2.391","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]},{"caption":{"en":"Round 1: the cost is 3.855 and the bound is 3.342. So these weights are at most 0.513 above the best cost.","hi-Latn":"Round 1: cost 3.855 hai aur bound 3.342. Isliye ye weights sabse achhi cost se zyada se zyada 0.513 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,93,94,95],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[96,97],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"3.855","tone":"main"},{"label":"Bound","value":"3.342","tone":"second"},{"label":"Gap","value":"0.513","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]},{"caption":{"en":"Round 2: the cost is 3.834 and the bound is 3.659. So these weights are at most 0.175 above the best cost.","hi-Latn":"Round 2: cost 3.834 hai aur bound 3.659. Isliye ye weights sabse achhi cost se zyada se zyada 0.175 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,98,99,100],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[101,102],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"3.834","tone":"main"},{"label":"Bound","value":"3.659","tone":"second"},{"label":"Gap","value":"0.175","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]},{"caption":{"en":"Round 3: the cost is 3.831 and the bound is 3.774. So these weights are at most 0.057 above the best cost.","hi-Latn":"Round 3: cost 3.831 hai aur bound 3.774. Isliye ye weights sabse achhi cost se zyada se zyada 0.057 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,103,104,105],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[106,107],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"3.831","tone":"main"},{"label":"Bound","value":"3.774","tone":"second"},{"label":"Gap","value":"0.057","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]},{"caption":{"en":"Round 4: the cost is 3.831 and the bound is 3.812. So these weights are at most 0.019 above the best cost.","hi-Latn":"Round 4: cost 3.831 hai aur bound 3.812. Isliye ye weights sabse achhi cost se zyada se zyada 0.019 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,108,109,110],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[111,112],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"3.831","tone":"main"},{"label":"Bound","value":"3.812","tone":"second"},{"label":"Gap","value":"0.019","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]},{"caption":{"en":"Round 5: the cost is 3.831 and the bound is 3.825. So these weights are at most 0.006 above the best cost.","hi-Latn":"Round 5: cost 3.831 hai aur bound 3.825. Isliye ye weights sabse achhi cost se zyada se zyada 0.006 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,113,114,115],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[116,117],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"3.831","tone":"main"},{"label":"Bound","value":"3.825","tone":"second"},{"label":"Gap","value":"0.006","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]},{"caption":{"en":"Round 6: the cost is 3.831 and the bound is 3.829. So these weights are at most 0.002 above the best cost.","hi-Latn":"Round 6: cost 3.831 hai aur bound 3.829. Isliye ye weights sabse achhi cost se zyada se zyada 0.002 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,118,119,120],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[121,122],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"3.831","tone":"main"},{"label":"Bound","value":"3.829","tone":"second"},{"label":"Gap","value":"0.002","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]},{"caption":{"en":"Round 7: the cost is 3.831 and the bound is 3.830. So these weights are at most 0.001 above the best cost.","hi-Latn":"Round 7: cost 3.831 hai aur bound 3.830. Isliye ye weights sabse achhi cost se zyada se zyada 0.001 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,123,124,125],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[126,127],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"3.831","tone":"main"},{"label":"Bound","value":"3.830","tone":"second"},{"label":"Gap","value":"0.001","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]},{"caption":{"en":"Round 8: the cost is 3.831 and the bound is 3.831. So these weights are at most 0.000 above the best cost.","hi-Latn":"Round 8: cost 3.831 hai aur bound 3.831. Isliye ye weights sabse achhi cost se zyada se zyada 0.000 upar hain."},"panels":[{"type":"plot","x":[-0.5,8.5],"y":[0,5.906],"marks":[89,128,129,130],"xLabel":"round","yLabel":"cost and bound"},{"type":"plot","x":[-0.5,8.5],"y":[-4.007,0.6786],"marks":[131,132],"xLabel":"round","yLabel":"log10 of the gap"}],"readouts":[{"label":"Cost","value":"3.831","tone":"main"},{"label":"Bound","value":"3.831","tone":"second"},{"label":"Gap","value":"0.000","tone":"third"},{"label":"Best","value":"3.831","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you prove that lasso weights w are close to the best without knowing the best?",
+    "back": "Take r = y − Xw and u = c·r with |xⱼ·u| ≤ nλ for all j. Then y·u/n − ‖u‖²/(2n) is below every cost. Best c: r·y / r·r, clipped to ± nλ / max|xⱼ·r|. Cost minus bound is the gap."
+  },
+  "related": [
+    "ml-one-weight-at-a-time",
+    "ml-weights-snap-to-zero"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse achhe se kitni door?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d m lam` se shuru hota hai. Phir `n` lines mein `X` ki ek ek row ke `d` numbers, ek line mein `y` ke `n` numbers, aur `m` lines mein ek ek offer ke `d` weights.",
+      "output_format": "Har case ke liye `m` lines, har offer ki ek: cost, bound aur gap, sab 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 500`\n- `1 ≤ m ≤ 50`\n- `the sum of n · d over all cases ≤ 100000`\n- `the sum of m · d over all cases ≤ 30000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-100 ≤ every number of y ≤ 100, at most 2 decimals`\n- `-100 ≤ every weight ≤ 100, at most 3 decimals`\n- `0.01 ≤ lam ≤ 1000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row, ek column aur ek offer hamesha hota hai.",
+        "case": "Agar koi column multiples ko nahi rokta, kyunki har column ka bache hue ke saath product 0 hai, to har multiple allowed hai.",
+        "ties": "Sirf bound ki value maangi gayi hai, aur wo ek hi hoti hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek offer ke liye bacha hua `r` tay hai aur sirf number `c` khula hai. Ek akela column `c` ki kaunsi values allow karta hai, aur saare columns milkar kaunsi?",
+        "Allowed `c` 0 ke aas paas ek interval banate hain, jise wo column tay karta hai jiska `r` ke saath product size mein sabse bada hai. `c` ke hisaab se bound neeche ko khulne wala parabola hai.",
+        "Parabola ki choti `c = (r · y) / (r · r)` par hai. Agar wo interval mein hai to wahi lo; nahi to paas wala kinara lo. Choti negative bhi ho sakti hai aur 1 se badi bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har offer ke liye wo saare multiples jama karo jahan koi column apni limit chhoota hai, parabola ki choti aur 0 jodo, jo kisi bhi column ki limit todte hain unhe hatao aur sabse bada bound rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare bache hue aur columns ke saath unke products do matrix products mein nikalo. Sabse bada product c ka allowed interval deta hai, aur parabola ki choti ko us interval mein laane par bound milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Offer 1 (2, 2) chhodta hai, products 4 aur 2 ke saath. Limit 2 hai, isliye c zyada se zyada 0.5 hai aur bound 2.5. Offer 2 (1, 2) chhodta hai, products 2 aur 2, isliye c = 1 allowed hai: gap 0 hai aur offer sabse achha hai. Offer 3 (-6, 2) chhodta hai, jahan sabse achha allowed c -1/6 hai."
+            },
+            {
+              "explanation": "Offer 1 bilkul theek baithta hai, isliye kuch nahi bachta aur bound 0 hai. Offer 2 6 chhodta hai, product 12 ke saath, aur limit 0.5 hai. Isliye c = 1/24, u = 0.25, aur bound 1.5 - 0.03125 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek training ke weights jo har round behtar hote hain. Har round ke liye ek khadi line bound se cost tak jaati hai, aur sabse achhi cost, dashed line, hamesha uske andar rehti hai. Doosra plot dikhata hai ki gap kaise band hota hai. Price badli ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse achhe weights jaane bina kaise saabit karen ki lasso ke weights w unke paas hain?",
+        "back": "r = y − Xw aur u = c·r lo, jahan har j ke liye |xⱼ·u| ≤ nλ. Tab y·u/n − ‖u‖²/(2n) har cost se neeche hai. Sabse achha c: r·y / r·r, ± nλ / max|xⱼ·r| ke andar laaya hua. Cost minus bound hi gap hai."
+      }
+    }
+  }
+}

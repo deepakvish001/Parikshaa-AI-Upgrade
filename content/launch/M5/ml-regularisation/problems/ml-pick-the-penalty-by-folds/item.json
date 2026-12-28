@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-pick-the-penalty-by-folds",
+  "version": 1,
+  "title": "Pick the penalty by folds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "cross-validation"
+    ],
+    "patterns": [
+      "cross-validation",
+      "one-standard-error-rule"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of choosing a ridge penalty by cross-validation with the one-standard-error rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d K L`. Then come `n` lines with the `d` numbers of a row of `X`, one line with the `n` numbers of `y`, one line with the `n` fold numbers, and one line with the `L` penalties.",
+  "output_format": "For every case two lines: the `L` means, and then the best penalty, its standard error and the chosen penalty, all with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 60`\n- `2 ≤ K ≤ 10, K ≤ n`\n- `1 ≤ L ≤ 200`\n- `the sum of n · d over all cases ≤ 100000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-500 ≤ every number of y ≤ 500, at most 2 decimals`\n- `0.1 ≤ every penalty ≤ 1000000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 5000,
+      "note": "the sum of n · d over all cases is at most 100000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 10,
+      "note": "every fold has at least one row"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -500,
+      "max": 500
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1000000,
+      "note": "at least 0.1, all different"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two folds, and every fold has at least one row.",
+    "ties": "Means within 0.000001 of the smallest count as equal, and the largest of those penalties is the best one.",
+    "case": "When only one row is left to learn from, the weights are all 0 and the base is that row's value.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-of-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Centres with the averages of all rows, so the hidden rows leak into the model that should not know them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-mean-over-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Averages the squared misses over all rows, so a large fold counts more than a small one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-error-without-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain spread of the fold errors and forgets to divide it by the root of K, so too large a penalty is let in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-in-the-list.py"
+      },
+      "expect": "WA",
+      "why": "Takes the last fitting penalty of the list and not the largest one, which is right only for a sorted list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 1 2 3\n0\n2\n0\n2\n0 4 1 3\n1 1 2 2\n2 30 14\n",
+          "expected": "1.125000000 2.259765625 2.039062500\n2.000000000 1.125000000 14.000000000\n",
+          "explanation": "For penalty 2, learning from fold 2 gives the line 1.5 + 0.5x, which misses fold 1 by 1.5 both times: 2.25. Learning from fold 1 gives 1 + x, which fits fold 2: 0. The mean is 1.125 and the standard error 1.125, so the level is 2.25. Penalty 14 is under it, penalty 30 is not."
+        },
+        {
+          "input": "1\n3 1 3 3\n5\n5\n5\n1 3 5\n1 2 3\n0.5 4 1\n",
+          "expected": "6.000000000 6.000000000 6.000000000\n4.000000000 3.000000000 4.000000000\n",
+          "explanation": "The clue never changes, so every model just says the average of the other two rows: 4, 3 and 2. The squared misses are 9, 0 and 9. All penalties are equal, and the largest is 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 1\n3.00\n4.00\n10.00 16.00\n2 1\n1.00\n",
+          "note": "two rows, two folds: each model has one row"
+        },
+        {
+          "input": "1\n3 2 2 1\n1.00 2.00\n3.00 -1.00\n0.00 4.00\n5.00 9.00 -2.00\n1 1 2\n0.50\n",
+          "note": "one penalty, uneven folds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2\n10.00 -10.00\n-10.00 -10.00\n10.00 10.00\n-10.00 10.00\n500.00 -500.00 480.00 -470.00\n1 2 2 1\n1000000.00 0.10\n",
+          "note": "the smallest and the largest penalty, the largest numbers"
+        },
+        {
+          "input": "1\n10 1 10 3\n1.00\n2.00\n3.00\n4.00\n5.00\n6.00\n7.00\n8.00\n9.00\n10.00\n3.00 5.50 6.50 9.00 11.50 12.50 15.00 17.00 19.50 20.00\n10 9 8 7 6 5 4 3 2 1\n100.00 0.10 10.00\n",
+          "note": "ten folds of one row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 3 4\n1.00\n2.00\n3.00\n4.00\n5.00\n6.00\n1.00 5.00 4.00 9.00 8.00 13.00\n1 2 3 1 2 3\n200.00 20.00 2.00 0.20\n",
+          "note": "the penalties fall, so the last one that fits is not the largest"
+        },
+        {
+          "input": "1\n5 1 2 3\n9.00\n9.50\n10.00\n9.20\n9.90\n400.00 410.00 420.00 404.00 418.00\n1 2 1 2 1\n1.00 0.10 50.00\n",
+          "note": "values far from 0: the base must not pay"
+        },
+        {
+          "input": "1\n7 1 2 3\n1.00\n2.00\n3.00\n4.00\n5.00\n6.00\n-8.00\n2.00 4.00 7.00 8.00 9.00 13.00 40.00\n1 1 1 1 1 1 2\n0.10 30.00 3.00\n",
+          "note": "one large fold and one tiny fold"
+        },
+        {
+          "input": "1\n4 3 2 2\n1.00 1.00 2.00\n2.00 2.00 -1.00\n3.00 3.00 0.00\n-1.00 -1.00 5.00\n4.00 6.00 9.00 -3.00\n1 2 1 2\n5.00 0.50\n",
+          "note": "two equal clues, more clues than rows to learn from"
+        },
+        {
+          "input": "1\n4 1 2 3\n1.00\n2.00\n3.00\n4.00\n7.00 7.00 7.00 7.00\n1 1 2 2\n3.00 9.00 6.00\n",
+          "note": "y is the same everywhere: every error is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          12,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          14,
+          2,
+          6,
+          "uneven"
+        ],
+        [
+          13,
+          20,
+          10,
+          4,
+          5,
+          "alone"
+        ],
+        [
+          14,
+          20,
+          9,
+          3,
+          5,
+          "flat"
+        ],
+        [
+          15,
+          20,
+          16,
+          3,
+          8,
+          "noisy"
+        ],
+        [
+          16,
+          20,
+          12,
+          3,
+          8,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1700,
+          58,
+          200,
+          "full"
+        ],
+        [
+          22,
+          10,
+          300,
+          30,
+          100,
+          "noisy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          10,
+          40,
+          "uneven"
+        ],
+        [
+          32,
+          60,
+          80,
+          8,
+          60,
+          "noisy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one part first: given the rows to learn from and one penalty, find the base and the weights. Which rows may be used to work out the average of a clue?",
+    "Take the averages of the learning rows away from `X` and `y`; then the base disappears and plain ridge gives `w`. The base comes back from the same averages. Hidden rows must not touch any of this.",
+    "For one fold only the penalty on the diagonal changes. Split the learning rows' `X^T X` into its directions once, and the weights for all penalties come from one matrix product. Collect a table of folds times penalties, then apply the two rules."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K · L · (n d^2 + d^3))",
+      "space": "O(n d)",
+      "summary": "For every penalty and every fold write down the equations of the base and the weights from the learning rows, solve them by elimination and measure the hidden rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K · (n d^2 + d^3 + n d L))",
+      "space": "O(n (d + L))",
+      "summary": "For each fold centre the learning rows by their own averages, split X^T X into directions once and get the weights of all penalties by one product; then apply the two rules to the table of fold errors."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The mean error of hidden rows for nine penalties, drawn one after another as a U shape with a bar of one standard error on each. Then a level line is drawn and the choice moves right to the largest penalty under it. The number of folds can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"folds","kind":"choice","label":{"en":"Number of folds","hi-Latn":"Folds ki ginti"},"values":["3","6","12"],"start":1}],"marks":[{"type":"dots","points":[[-1,18.58]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06]],"tone":"second"},{"type":"dots","points":[[-1,18.58]],"tone":"main"},{"type":"dots","points":[[-0.4949,17.52]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06],[-0.4949,12.1,-0.4949,22.94]],"tone":"second"},{"type":"line","points":[[-1,18.58],[-0.4949,17.52]],"tone":"mute"},{"type":"dots","points":[[-1,18.58],[-0.4949,17.52]],"tone":"main"},{"type":"dots","points":[[0,15.38]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06],[-0.4949,12.1,-0.4949,22.94],[0,10.33,0,20.43]],"tone":"second"},{"type":"line","points":[[-1,18.58],[-0.4949,17.52],[0,15.38]],"tone":"mute"},{"type":"dots","points":[[-1,18.58],[-0.4949,17.52],[0,15.38]],"tone":"main"},{"type":"dots","points":[[0.5051,12.5]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06],[-0.4949,12.1,-0.4949,22.94],[0,10.33,0,20.43],[0.5051,8.63,0.5051,16.38]],"tone":"second"},{"type":"line","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5]],"tone":"mute"},{"type":"dots","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5]],"tone":"main"},{"type":"dots","points":[[1,10.75]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06],[-0.4949,12.1,-0.4949,22.94],[0,10.33,0,20.43],[0.5051,8.63,0.5051,16.38],[1,8.382,1,13.12]],"tone":"second"},{"type":"line","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75]],"tone":"mute"},{"type":"dots","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75]],"tone":"main"},{"type":"dots","points":[[1.505,11.36]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06],[-0.4949,12.1,-0.4949,22.94],[0,10.33,0,20.43],[0.5051,8.63,0.5051,16.38],[1,8.382,1,13.12],[1.505,8.35,1.505,14.37]],"tone":"second"},{"type":"line","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75],[1.505,11.36]],"tone":"mute"},{"type":"dots","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75],[1.505,11.36]],"tone":"main"},{"type":"dots","points":[[2,13.32]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06],[-0.4949,12.1,-0.4949,22.94],[0,10.33,0,20.43],[0.5051,8.63,0.5051,16.38],[1,8.382,1,13.12],[1.505,8.35,1.505,14.37],[2,8.979,2,17.66]],"tone":"second"},{"type":"line","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75],[1.505,11.36],[2,13.32]],"tone":"mute"},{"type":"dots","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75],[1.505,11.36],[2,13.32]],"tone":"main"},{"type":"dots","points":[[2.505,14.83]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06],[-0.4949,12.1,-0.4949,22.94],[0,10.33,0,20.43],[0.5051,8.63,0.5051,16.38],[1,8.382,1,13.12],[1.505,8.35,1.505,14.37],[2,8.979,2,17.66],[2.505,9.785,2.505,19.87]],"tone":"second"},{"type":"line","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75],[1.505,11.36],[2,13.32],[2.505,14.83]],"tone":"mute"},{"type":"dots","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75],[1.505,11.36],[2,13.32],[2.505,14.83]],"tone":"main"},{"type":"dots","points":[[3,15.48]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.09,-1,24.06],[-0.4949,12.1,-0.4949,22.94],[0,10.33,0,20.43],[0.5051,8.63,0.5051,16.38],[1,8.382,1,13.12],[1.505,8.35,1.505,14.37],[2,8.979,2,17.66],[2.505,9.785,2.505,19.87],[3,10.18,3,20.78]],"tone":"second"},{"type":"line","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75],[1.505,11.36],[2,13.32],[2.505,14.83],[3,15.48]],"tone":"mute"},{"type":"dots","points":[[-1,18.58],[-0.4949,17.52],[0,15.38],[0.5051,12.5],[1,10.75],[1.505,11.36],[2,13.32],[2.505,14.83],[3,15.48]],"tone":"main"},{"type":"dots","points":[[1,10.75]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-1.3,13.12,3.3,13.12]],"tone":"good","dashed":true},{"type":"dots","points":[[1.505,11.36]],"tone":"good","big":true},{"type":"dots","points":[[-1,19.5]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9]],"tone":"second"},{"type":"dots","points":[[-1,19.5]],"tone":"main"},{"type":"dots","points":[[-0.4949,18.8]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9],[-0.4949,12.75,-0.4949,24.85]],"tone":"second"},{"type":"line","points":[[-1,19.5],[-0.4949,18.8]],"tone":"mute"},{"type":"dots","points":[[-1,19.5],[-0.4949,18.8]],"tone":"main"},{"type":"dots","points":[[0,17.06]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9],[-0.4949,12.75,-0.4949,24.85],[0,11.88,0,22.25]],"tone":"second"},{"type":"line","points":[[-1,19.5],[-0.4949,18.8],[0,17.06]],"tone":"mute"},{"type":"dots","points":[[-1,19.5],[-0.4949,18.8],[0,17.06]],"tone":"main"},{"type":"dots","points":[[0.5051,13.89]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9],[-0.4949,12.75,-0.4949,24.85],[0,11.88,0,22.25],[0.5051,10.2,0.5051,17.59]],"tone":"second"},{"type":"line","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89]],"tone":"mute"},{"type":"dots","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89]],"tone":"main"},{"type":"dots","points":[[1,11.12]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9],[-0.4949,12.75,-0.4949,24.85],[0,11.88,0,22.25],[0.5051,10.2,0.5051,17.59],[1,8.58,1,13.67]],"tone":"second"},{"type":"line","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12]],"tone":"mute"},{"type":"dots","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12]],"tone":"main"},{"type":"dots","points":[[1.505,11.12]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9],[-0.4949,12.75,-0.4949,24.85],[0,11.88,0,22.25],[0.5051,10.2,0.5051,17.59],[1,8.58,1,13.67],[1.505,8.439,1.505,13.79]],"tone":"second"},{"type":"line","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12],[1.505,11.12]],"tone":"mute"},{"type":"dots","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12],[1.505,11.12]],"tone":"main"},{"type":"dots","points":[[2,13.14]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9],[-0.4949,12.75,-0.4949,24.85],[0,11.88,0,22.25],[0.5051,10.2,0.5051,17.59],[1,8.58,1,13.67],[1.505,8.439,1.505,13.79],[2,9.599,2,16.68]],"tone":"second"},{"type":"line","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12],[1.505,11.12],[2,13.14]],"tone":"mute"},{"type":"dots","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12],[1.505,11.12],[2,13.14]],"tone":"main"},{"type":"dots","points":[[2.505,14.87]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9],[-0.4949,12.75,-0.4949,24.85],[0,11.88,0,22.25],[0.5051,10.2,0.5051,17.59],[1,8.58,1,13.67],[1.505,8.439,1.505,13.79],[2,9.599,2,16.68],[2.505,10.71,2.505,19.03]],"tone":"second"},{"type":"line","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12],[1.505,11.12],[2,13.14],[2.505,14.87]],"tone":"mute"},{"type":"dots","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12],[1.505,11.12],[2,13.14],[2.505,14.87]],"tone":"main"},{"type":"dots","points":[[3,15.65]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,13.1,-1,25.9],[-0.4949,12.75,-0.4949,24.85],[0,11.88,0,22.25],[0.5051,10.2,0.5051,17.59],[1,8.58,1,13.67],[1.505,8.439,1.505,13.79],[2,9.599,2,16.68],[2.505,10.71,2.505,19.03],[3,11.24,3,20.06]],"tone":"second"},{"type":"line","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12],[1.505,11.12],[2,13.14],[2.505,14.87],[3,15.65]],"tone":"mute"},{"type":"dots","points":[[-1,19.5],[-0.4949,18.8],[0,17.06],[0.5051,13.89],[1,11.12],[1.505,11.12],[2,13.14],[2.505,14.87],[3,15.65]],"tone":"main"},{"type":"dots","points":[[1.505,11.12]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-1.3,13.79,3.3,13.79]],"tone":"good","dashed":true},{"type":"dots","points":[[2,13.14]],"tone":"good","big":true},{"type":"dots","points":[[-1,14.38]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23]],"tone":"second"},{"type":"dots","points":[[-1,14.38]],"tone":"main"},{"type":"dots","points":[[-0.4949,14.09]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23],[-0.4949,11.36,-0.4949,16.83]],"tone":"second"},{"type":"line","points":[[-1,14.38],[-0.4949,14.09]],"tone":"mute"},{"type":"dots","points":[[-1,14.38],[-0.4949,14.09]],"tone":"main"},{"type":"dots","points":[[0,13.34]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23],[-0.4949,11.36,-0.4949,16.83],[0,10.89,0,15.78]],"tone":"second"},{"type":"line","points":[[-1,14.38],[-0.4949,14.09],[0,13.34]],"tone":"mute"},{"type":"dots","points":[[-1,14.38],[-0.4949,14.09],[0,13.34]],"tone":"main"},{"type":"dots","points":[[0.5051,11.73]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23],[-0.4949,11.36,-0.4949,16.83],[0,10.89,0,15.78],[0.5051,9.902,0.5051,13.55]],"tone":"second"},{"type":"line","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73]],"tone":"mute"},{"type":"dots","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73]],"tone":"main"},{"type":"dots","points":[[1,9.976]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23],[-0.4949,11.36,-0.4949,16.83],[0,10.89,0,15.78],[0.5051,9.902,0.5051,13.55],[1,8.528,1,11.42]],"tone":"second"},{"type":"line","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976]],"tone":"mute"},{"type":"dots","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976]],"tone":"main"},{"type":"dots","points":[[1.505,10.22]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23],[-0.4949,11.36,-0.4949,16.83],[0,10.89,0,15.78],[0.5051,9.902,0.5051,13.55],[1,8.528,1,11.42],[1.505,8.228,1.505,12.21]],"tone":"second"},{"type":"line","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976],[1.505,10.22]],"tone":"mute"},{"type":"dots","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976],[1.505,10.22]],"tone":"main"},{"type":"dots","points":[[2,12.58]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23],[-0.4949,11.36,-0.4949,16.83],[0,10.89,0,15.78],[0.5051,9.902,0.5051,13.55],[1,8.528,1,11.42],[1.505,8.228,1.505,12.21],[2,9.88,2,15.27]],"tone":"second"},{"type":"line","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976],[1.505,10.22],[2,12.58]],"tone":"mute"},{"type":"dots","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976],[1.505,10.22],[2,12.58]],"tone":"main"},{"type":"dots","points":[[2.505,14.68]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23],[-0.4949,11.36,-0.4949,16.83],[0,10.89,0,15.78],[0.5051,9.902,0.5051,13.55],[1,8.528,1,11.42],[1.505,8.228,1.505,12.21],[2,9.88,2,15.27],[2.505,11.44,2.505,17.92]],"tone":"second"},{"type":"line","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976],[1.505,10.22],[2,12.58],[2.505,14.68]],"tone":"mute"},{"type":"dots","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976],[1.505,10.22],[2,12.58],[2.505,14.68]],"tone":"main"},{"type":"dots","points":[[3,15.64]],"tone":"main","big":true},{"type":"segments","pairs":[[-1,11.53,-1,17.23],[-0.4949,11.36,-0.4949,16.83],[0,10.89,0,15.78],[0.5051,9.902,0.5051,13.55],[1,8.528,1,11.42],[1.505,8.228,1.505,12.21],[2,9.88,2,15.27],[2.505,11.44,2.505,17.92],[3,12.15,3,19.13]],"tone":"second"},{"type":"line","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976],[1.505,10.22],[2,12.58],[2.505,14.68],[3,15.64]],"tone":"mute"},{"type":"dots","points":[[-1,14.38],[-0.4949,14.09],[0,13.34],[0.5051,11.73],[1,9.976],[1.505,10.22],[2,12.58],[2.505,14.68],[3,15.64]],"tone":"main"},{"type":"dots","points":[[1,9.976]],"tone":"third","shape":"square","big":true},{"type":"segments","pairs":[[-1.3,11.42,3.3,11.42]],"tone":"good","dashed":true},{"type":"dots","points":[[1.505,10.22]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Penalty 0.1: the 3 hidden parts give the mean error 18.58, with a standard error of 5.49.","hi-Latn":"Penalty 0.1: 3 chhupe hisson ka mean error 18.58 hai, standard error 5.49."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[1,2,0],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"0.1","tone":"main"},{"label":"Mean error","value":"18.58","tone":"main"},{"label":"Standard error","value":"5.49","tone":"second"}]},{"caption":{"en":"Penalty 0.32: the 3 hidden parts give the mean error 17.52, with a standard error of 5.42.","hi-Latn":"Penalty 0.32: 3 chhupe hisson ka mean error 17.52 hai, standard error 5.42."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[4,5,6,3],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"0.32","tone":"main"},{"label":"Mean error","value":"17.52","tone":"main"},{"label":"Standard error","value":"5.42","tone":"second"}]},{"caption":{"en":"Penalty 1: the 3 hidden parts give the mean error 15.38, with a standard error of 5.05.","hi-Latn":"Penalty 1: 3 chhupe hisson ka mean error 15.38 hai, standard error 5.05."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[8,9,10,7],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"1","tone":"main"},{"label":"Mean error","value":"15.38","tone":"main"},{"label":"Standard error","value":"5.05","tone":"second"}]},{"caption":{"en":"Penalty 3.2: the 3 hidden parts give the mean error 12.50, with a standard error of 3.87.","hi-Latn":"Penalty 3.2: 3 chhupe hisson ka mean error 12.50 hai, standard error 3.87."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[12,13,14,11],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"3.2","tone":"main"},{"label":"Mean error","value":"12.50","tone":"main"},{"label":"Standard error","value":"3.87","tone":"second"}]},{"caption":{"en":"Penalty 10: the 3 hidden parts give the mean error 10.75, with a standard error of 2.37.","hi-Latn":"Penalty 10: 3 chhupe hisson ka mean error 10.75 hai, standard error 2.37."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[16,17,18,15],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"10","tone":"main"},{"label":"Mean error","value":"10.75","tone":"main"},{"label":"Standard error","value":"2.37","tone":"second"}]},{"caption":{"en":"Penalty 32: the 3 hidden parts give the mean error 11.36, with a standard error of 3.01.","hi-Latn":"Penalty 32: 3 chhupe hisson ka mean error 11.36 hai, standard error 3.01."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[20,21,22,19],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"32","tone":"main"},{"label":"Mean error","value":"11.36","tone":"main"},{"label":"Standard error","value":"3.01","tone":"second"}]},{"caption":{"en":"Penalty 100: the 3 hidden parts give the mean error 13.32, with a standard error of 4.34.","hi-Latn":"Penalty 100: 3 chhupe hisson ka mean error 13.32 hai, standard error 4.34."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[24,25,26,23],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"100","tone":"main"},{"label":"Mean error","value":"13.32","tone":"main"},{"label":"Standard error","value":"4.34","tone":"second"}]},{"caption":{"en":"Penalty 320: the 3 hidden parts give the mean error 14.83, with a standard error of 5.04.","hi-Latn":"Penalty 320: 3 chhupe hisson ka mean error 14.83 hai, standard error 5.04."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[28,29,30,27],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"320","tone":"main"},{"label":"Mean error","value":"14.83","tone":"main"},{"label":"Standard error","value":"5.04","tone":"second"}]},{"caption":{"en":"Penalty 1000: the 3 hidden parts give the mean error 15.48, with a standard error of 5.30.","hi-Latn":"Penalty 1000: 3 chhupe hisson ka mean error 15.48 hai, standard error 5.30."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[32,33,34,31],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"1000","tone":"main"},{"label":"Mean error","value":"15.48","tone":"main"},{"label":"Standard error","value":"5.30","tone":"second"}]},{"caption":{"en":"The smallest mean is 10.75, at penalty 10 (square). One standard error of this point is 2.37.","hi-Latn":"Sabse chhota mean 10.75 hai, penalty 10 par (square). Is point ka ek standard error 2.37 hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[32,33,34,35],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"10","tone":"third"},{"label":"Mean error","value":"10.75","tone":"third"}]},{"caption":{"en":"The dashed level is 10.75 + 2.37 = 13.12. Every dot under it is as good as the best, as far as we can tell.","hi-Latn":"Dashed level 10.75 + 2.37 = 13.12 hai. Iske neeche ka har dot best jitna hi achha maana jaata hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[32,33,34,36,35],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"10","tone":"third"},{"label":"Level","value":"13.12","tone":"good"}]},{"caption":{"en":"The largest penalty under the level is 32, with mean 11.36. It gives a simpler model than 10.","hi-Latn":"Level ke neeche sabse badi penalty 32 hai, mean 11.36. Iska model 10 wale se simple hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,25.99],"marks":[32,33,34,36,35,37],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"10","tone":"third"},{"label":"Level","value":"13.12","tone":"good"},{"label":"Chosen","value":"32","tone":"good"}]}]},{"frames":[{"caption":{"en":"Penalty 0.1: the 6 hidden parts give the mean error 19.50, with a standard error of 6.40.","hi-Latn":"Penalty 0.1: 6 chhupe hisson ka mean error 19.50 hai, standard error 6.40."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[39,40,38],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"0.1","tone":"main"},{"label":"Mean error","value":"19.50","tone":"main"},{"label":"Standard error","value":"6.40","tone":"second"}]},{"caption":{"en":"Penalty 0.32: the 6 hidden parts give the mean error 18.80, with a standard error of 6.05.","hi-Latn":"Penalty 0.32: 6 chhupe hisson ka mean error 18.80 hai, standard error 6.05."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[42,43,44,41],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"0.32","tone":"main"},{"label":"Mean error","value":"18.80","tone":"main"},{"label":"Standard error","value":"6.05","tone":"second"}]},{"caption":{"en":"Penalty 1: the 6 hidden parts give the mean error 17.06, with a standard error of 5.19.","hi-Latn":"Penalty 1: 6 chhupe hisson ka mean error 17.06 hai, standard error 5.19."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[46,47,48,45],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"1","tone":"main"},{"label":"Mean error","value":"17.06","tone":"main"},{"label":"Standard error","value":"5.19","tone":"second"}]},{"caption":{"en":"Penalty 3.2: the 6 hidden parts give the mean error 13.89, with a standard error of 3.69.","hi-Latn":"Penalty 3.2: 6 chhupe hisson ka mean error 13.89 hai, standard error 3.69."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[50,51,52,49],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"3.2","tone":"main"},{"label":"Mean error","value":"13.89","tone":"main"},{"label":"Standard error","value":"3.69","tone":"second"}]},{"caption":{"en":"Penalty 10: the 6 hidden parts give the mean error 11.12, with a standard error of 2.54.","hi-Latn":"Penalty 10: 6 chhupe hisson ka mean error 11.12 hai, standard error 2.54."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[54,55,56,53],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"10","tone":"main"},{"label":"Mean error","value":"11.12","tone":"main"},{"label":"Standard error","value":"2.54","tone":"second"}]},{"caption":{"en":"Penalty 32: the 6 hidden parts give the mean error 11.12, with a standard error of 2.68.","hi-Latn":"Penalty 32: 6 chhupe hisson ka mean error 11.12 hai, standard error 2.68."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[58,59,60,57],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"32","tone":"main"},{"label":"Mean error","value":"11.12","tone":"main"},{"label":"Standard error","value":"2.68","tone":"second"}]},{"caption":{"en":"Penalty 100: the 6 hidden parts give the mean error 13.14, with a standard error of 3.54.","hi-Latn":"Penalty 100: 6 chhupe hisson ka mean error 13.14 hai, standard error 3.54."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[62,63,64,61],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"100","tone":"main"},{"label":"Mean error","value":"13.14","tone":"main"},{"label":"Standard error","value":"3.54","tone":"second"}]},{"caption":{"en":"Penalty 320: the 6 hidden parts give the mean error 14.87, with a standard error of 4.16.","hi-Latn":"Penalty 320: 6 chhupe hisson ka mean error 14.87 hai, standard error 4.16."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[66,67,68,65],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"320","tone":"main"},{"label":"Mean error","value":"14.87","tone":"main"},{"label":"Standard error","value":"4.16","tone":"second"}]},{"caption":{"en":"Penalty 1000: the 6 hidden parts give the mean error 15.65, with a standard error of 4.41.","hi-Latn":"Penalty 1000: 6 chhupe hisson ka mean error 15.65 hai, standard error 4.41."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[70,71,72,69],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"1000","tone":"main"},{"label":"Mean error","value":"15.65","tone":"main"},{"label":"Standard error","value":"4.41","tone":"second"}]},{"caption":{"en":"The smallest mean is 11.12, at penalty 32 (square). One standard error of this point is 2.68.","hi-Latn":"Sabse chhota mean 11.12 hai, penalty 32 par (square). Is point ka ek standard error 2.68 hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[70,71,72,73],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"32","tone":"third"},{"label":"Mean error","value":"11.12","tone":"third"}]},{"caption":{"en":"The dashed level is 11.12 + 2.68 = 13.79. Every dot under it is as good as the best, as far as we can tell.","hi-Latn":"Dashed level 11.12 + 2.68 = 13.79 hai. Iske neeche ka har dot best jitna hi achha maana jaata hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[70,71,72,74,73],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"32","tone":"third"},{"label":"Level","value":"13.79","tone":"good"}]},{"caption":{"en":"The largest penalty under the level is 100, with mean 13.14. It gives a simpler model than 32.","hi-Latn":"Level ke neeche sabse badi penalty 100 hai, mean 13.14. Iska model 32 wale se simple hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,27.98],"marks":[70,71,72,74,73,75],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"32","tone":"third"},{"label":"Level","value":"13.79","tone":"good"},{"label":"Chosen","value":"100","tone":"good"}]}]},{"frames":[{"caption":{"en":"Penalty 0.1: the 12 hidden parts give the mean error 14.38, with a standard error of 2.85.","hi-Latn":"Penalty 0.1: 12 chhupe hisson ka mean error 14.38 hai, standard error 2.85."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[77,78,76],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"0.1","tone":"main"},{"label":"Mean error","value":"14.38","tone":"main"},{"label":"Standard error","value":"2.85","tone":"second"}]},{"caption":{"en":"Penalty 0.32: the 12 hidden parts give the mean error 14.09, with a standard error of 2.74.","hi-Latn":"Penalty 0.32: 12 chhupe hisson ka mean error 14.09 hai, standard error 2.74."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[80,81,82,79],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"0.32","tone":"main"},{"label":"Mean error","value":"14.09","tone":"main"},{"label":"Standard error","value":"2.74","tone":"second"}]},{"caption":{"en":"Penalty 1: the 12 hidden parts give the mean error 13.34, with a standard error of 2.45.","hi-Latn":"Penalty 1: 12 chhupe hisson ka mean error 13.34 hai, standard error 2.45."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[84,85,86,83],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"1","tone":"main"},{"label":"Mean error","value":"13.34","tone":"main"},{"label":"Standard error","value":"2.45","tone":"second"}]},{"caption":{"en":"Penalty 3.2: the 12 hidden parts give the mean error 11.73, with a standard error of 1.82.","hi-Latn":"Penalty 3.2: 12 chhupe hisson ka mean error 11.73 hai, standard error 1.82."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[88,89,90,87],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"3.2","tone":"main"},{"label":"Mean error","value":"11.73","tone":"main"},{"label":"Standard error","value":"1.82","tone":"second"}]},{"caption":{"en":"Penalty 10: the 12 hidden parts give the mean error 9.98, with a standard error of 1.45.","hi-Latn":"Penalty 10: 12 chhupe hisson ka mean error 9.98 hai, standard error 1.45."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[92,93,94,91],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"10","tone":"main"},{"label":"Mean error","value":"9.98","tone":"main"},{"label":"Standard error","value":"1.45","tone":"second"}]},{"caption":{"en":"Penalty 32: the 12 hidden parts give the mean error 10.22, with a standard error of 1.99.","hi-Latn":"Penalty 32: 12 chhupe hisson ka mean error 10.22 hai, standard error 1.99."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[96,97,98,95],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"32","tone":"main"},{"label":"Mean error","value":"10.22","tone":"main"},{"label":"Standard error","value":"1.99","tone":"second"}]},{"caption":{"en":"Penalty 100: the 12 hidden parts give the mean error 12.58, with a standard error of 2.70.","hi-Latn":"Penalty 100: 12 chhupe hisson ka mean error 12.58 hai, standard error 2.70."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[100,101,102,99],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"100","tone":"main"},{"label":"Mean error","value":"12.58","tone":"main"},{"label":"Standard error","value":"2.70","tone":"second"}]},{"caption":{"en":"Penalty 320: the 12 hidden parts give the mean error 14.68, with a standard error of 3.24.","hi-Latn":"Penalty 320: 12 chhupe hisson ka mean error 14.68 hai, standard error 3.24."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[104,105,106,103],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"320","tone":"main"},{"label":"Mean error","value":"14.68","tone":"main"},{"label":"Standard error","value":"3.24","tone":"second"}]},{"caption":{"en":"Penalty 1000: the 12 hidden parts give the mean error 15.64, with a standard error of 3.49.","hi-Latn":"Penalty 1000: 12 chhupe hisson ka mean error 15.64 hai, standard error 3.49."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[108,109,110,107],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Penalty","value":"1000","tone":"main"},{"label":"Mean error","value":"15.64","tone":"main"},{"label":"Standard error","value":"3.49","tone":"second"}]},{"caption":{"en":"The smallest mean is 9.98, at penalty 10 (square). One standard error of this point is 1.45.","hi-Latn":"Sabse chhota mean 9.98 hai, penalty 10 par (square). Is point ka ek standard error 1.45 hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[108,109,110,111],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"10","tone":"third"},{"label":"Mean error","value":"9.98","tone":"third"}]},{"caption":{"en":"The dashed level is 9.98 + 1.45 = 11.42. Every dot under it is as good as the best, as far as we can tell.","hi-Latn":"Dashed level 9.98 + 1.45 = 11.42 hai. Iske neeche ka har dot best jitna hi achha maana jaata hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[108,109,110,112,111],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"10","tone":"third"},{"label":"Level","value":"11.42","tone":"good"}]},{"caption":{"en":"The largest penalty under the level is 32, with mean 10.22. It gives a simpler model than 10.","hi-Latn":"Level ke neeche sabse badi penalty 32 hai, mean 10.22. Iska model 10 wale se simple hai."},"panels":[{"type":"plot","x":[-1.3,3.3],"y":[0,20.66],"marks":[108,109,110,112,111,113],"xLabel":"log10 of the penalty","yLabel":"mean error"}],"readouts":[{"label":"Best","value":"10","tone":"third"},{"label":"Level","value":"11.42","tone":"good"},{"label":"Chosen","value":"32","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What is the one-standard-error rule for choosing a penalty?",
+    "back": "Find the penalty with the smallest mean fold error M and its standard error S (sd with K − 1, over √K). Take the largest penalty whose mean is at most M + S: the simplest model that is as good."
+  },
+  "related": [
+    "ml-ridge-leave-base-rent-free",
+    "ml-weak-directions-shrink-more"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Folds se penalty chuno",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d K L` se shuru hota hai. Phir `n` lines mein `X` ki ek ek row ke `d` numbers, ek line mein `y` ke `n` numbers, ek line mein `n` fold numbers, aur ek line mein `L` penalties.",
+      "output_format": "Har case ke liye do lines: `L` means, aur phir best penalty, uska standard error aur chuni hui penalty, sab 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 60`\n- `2 ≤ K ≤ 10, K ≤ n`\n- `1 ≤ L ≤ 200`\n- `the sum of n · d over all cases ≤ 100000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-500 ≤ every number of y ≤ 500, at most 2 decimals`\n- `0.1 ≤ every penalty ≤ 1000000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do folds hamesha hote hain, aur har fold mein kam se kam ek row hoti hai.",
+        "ties": "Sabse chhote mean se 0.000001 ke andar wale means barabar maane jaate hain, aur unmein sabse badi penalty best hai.",
+        "case": "Jab seekhne ke liye ek hi row bache, to saare weights 0 hote hain aur base us row ki value.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Pehle ek hissa likho: seekhne wali rows aur ek penalty di ho, to base aur weights nikalo. Clue ka average nikalne mein kaunsi rows aa sakti hain?",
+        "Seekhne wali rows ke averages ko `X` aur `y` se ghata do; tab base gayab ho jaata hai aur seedhi ridge se `w` milta hai. Base unhi averages se wapas aata hai. Chhupi rows ise kahin na chhuen.",
+        "Ek fold ke liye sirf diagonal wali penalty badalti hai. Seekhne wali rows ke `X^T X` ko ek baar uski directions mein todo, phir saari penalties ke weights ek matrix product se milte hain. Folds guna penalties ki table banao, phir dono rules lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har penalty aur har fold ke liye seekhne wali rows se base aur weights ki equations likho, elimination se solve karo aur chhupi rows par galti naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har fold ke liye seekhne wali rows ko unhi ke averages se centre karo, X^T X ko ek baar directions mein todo aur saari penalties ke weights ek product se lo; phir fold errors ki table par dono rules lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Penalty 2 ke liye fold 2 se seekhne par line 1.5 + 0.5x milti hai, jo fold 1 par dono baar 1.5 se chookti hai: 2.25. Fold 1 se seekhne par 1 + x milti hai, jo fold 2 par theek baithti hai: 0. Mean 1.125 hai aur standard error 1.125, isliye level 2.25 hai. Penalty 14 iske neeche hai, penalty 30 nahi."
+            },
+            {
+              "explanation": "Clue kabhi nahi badalta, isliye har model baaki do rows ka average bolta hai: 4, 3 aur 2. Squared galtiyan 9, 0 aur 9 hain. Saari penalties barabar hain, aur sabse badi 4 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Nau penalties ke liye chhupi rows ka mean error, ek ke baad ek U shape mein, har ek par ek standard error ki khadi line ke saath. Phir ek level line banti hai aur chunaav daayein, uske neeche ki sabse badi penalty par jaata hai. Folds ki ginti badli ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Penalty chunne ka one-standard-error rule kya hai?",
+        "back": "Sabse chhote mean fold error M wali penalty aur uska standard error S (K − 1 wala sd, √K se divide) lo. Phir sabse badi penalty lo jiska mean M + S tak ho: utna hi achha par sabse simple model."
+      }
+    }
+  }
+}

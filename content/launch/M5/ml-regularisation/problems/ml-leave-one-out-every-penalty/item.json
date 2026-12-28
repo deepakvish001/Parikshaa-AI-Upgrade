@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-leave-one-out-every-penalty",
+  "version": 1,
+  "title": "Leave one out, for every penalty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "numpy",
+      "regularisation",
+      "cross-validation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "leverage",
+      "one-decomposition-many-penalties"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of the leave-one-out error of ridge regression from a single fit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Regularisation",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d L`. Then come `n` lines with the `d` numbers of a row of `X`, one line with the `n` numbers of `y`, and one line with the `L` penalties.",
+  "output_format": "For every case `L` lines, one for each penalty: the mean squared miss and the largest size of a miss, both with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 200`\n- `1 ≤ L ≤ 200`\n- `the sum of n · d over all cases ≤ 100000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-500 ≤ every number of y ≤ 500, at most 2 decimals`\n- `0.1 ≤ every penalty ≤ 1000000, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 5000,
+      "note": "the sum of n · d over all cases is at most 100000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -500,
+      "max": 500
+    },
+    {
+      "name": "lam",
+      "type": "float",
+      "min": 0,
+      "max": 1000000,
+      "note": "at least 0.1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two rows, so at least one row is left to learn from.",
+    "case": "With one row left the weights are all 0 and the base is that row's value.",
+    "ties": "Only values are asked, so it does not matter which row has the largest miss.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-base.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the pull through the weights and forgets that every row also pulls the base by 1/n."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-pull-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Uses the average pull for every row, which is a known shortcut but another number: rows far out pull much more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-misses.py"
+      },
+      "expect": "WA",
+      "why": "Reports the misses of the model that has seen every row, so small penalties look far too good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clues-not-centred.py"
+      },
+      "expect": "WA",
+      "why": "Takes the average off y but not off the clues, so the base pays a part of the penalty."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1\n1\n2\n3\n2 3 7\n2\n",
+          "expected": "7.710000000 4.200000000\n",
+          "explanation": "Hide row 1 and learn from (2, 3) and (3, 7): the weight is 2 / 2.5 = 0.8 and the guess at 1 is 3.8, a miss of -1.8. The other two misses are -1.5 and 4.2. The squares 3.24, 2.25 and 17.64 have the mean 7.71."
+        },
+        {
+          "input": "1\n2 2 2\n1 5\n3 0\n10 16\n1 50\n",
+          "expected": "36.000000000 6.000000000\n36.000000000 6.000000000\n",
+          "explanation": "With one row left there is nothing to compare, so the weights are 0 and the guess is the other row's value. Both misses have size 6, for every penalty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n4.00\n4.00\n1.00 5.00\n1.00\n",
+          "note": "two equal rows with different values"
+        },
+        {
+          "input": "1\n3 2 2\n1.00 0.00\n0.00 1.00\n2.00 3.00\n4.00 -1.00 6.00\n0.50 5.00\n",
+          "note": "three rows, two clues"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2\n10.00 -10.00\n-10.00 -10.00\n10.00 10.00\n-10.00 9.00\n500.00 -500.00 480.00 -470.00\n0.10 1000000.00\n",
+          "note": "the smallest and the largest penalty, the largest numbers"
+        },
+        {
+          "input": "1\n5 1 3\n1.00\n2.00\n3.00\n4.00\n5.00\n1.00 4.00 2.00 8.00 9.00\n3.00 0.10 3.00\n",
+          "note": "one clue, the same penalty twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n7.00\n7.00\n7.00\n7.00\n1.00 2.00 3.00 10.00\n0.10 100.00\n",
+          "note": "a clue that never changes: only the base counts"
+        },
+        {
+          "input": "1\n5 1 3\n0.00\n0.10\n-0.10\n0.05\n10.00\n1.00 2.00 1.50 0.50 40.00\n0.10 10.00 1000.00\n",
+          "note": "one row far away pulls the line to itself"
+        },
+        {
+          "input": "1\n3 5 2\n1.00 2.00 0.00 -1.00 3.00\n0.00 1.00 4.00 2.00 -2.00\n5.00 -1.00 1.00 0.00 2.00\n10.00 -20.00 30.00\n0.10 1.00\n",
+          "note": "more clues than rows, small penalty"
+        },
+        {
+          "input": "1\n4 2 2\n1.00 1.00\n2.00 2.00\n4.00 4.00\n-3.00 -3.00\n3.00 5.00 2.00 -9.00\n0.50 20.00\n",
+          "note": "two equal clues"
+        },
+        {
+          "input": "1\n4 2 1\n1.00 2.00\n3.00 -1.00\n0.00 5.00\n2.00 2.00\n-250.00 -250.00 -250.00 -250.00\n1.00\n",
+          "note": "all values equal: no miss at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          9,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          6,
+          3,
+          "wide"
+        ],
+        [
+          13,
+          30,
+          9,
+          3,
+          4,
+          "far"
+        ],
+        [
+          14,
+          30,
+          8,
+          4,
+          3,
+          "twin"
+        ],
+        [
+          15,
+          30,
+          3,
+          4,
+          4,
+          "tiny"
+        ],
+        [
+          16,
+          30,
+          9,
+          3,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          100,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          480,
+          200,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          50,
+          20,
+          60,
+          "far"
+        ],
+        [
+          32,
+          60,
+          20,
+          40,
+          60,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Learn once from all rows. The row you want to hide has pulled the model towards itself. Suppose you put its new guess in place of its `y`: would the model without this row change at all?",
+    "That trick shows that the true miss is the ordinary miss divided by `1 - h`. Here `h` says how much the guess of a row moves when its own `y` grows by 1. It depends on `X` and the penalty only.",
+    "With centred columns, `h` is `1/n` for the base plus a part for the weights. Split the centred table once with `svd`: that part is the sum of `U² · s² / (s² + λ)` over the directions, so one matrix product gives `h` for all rows and penalties."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L · n · (n d^2 + d^3))",
+      "space": "O(n d)",
+      "summary": "For every penalty hide each row in turn, write the equations of the base and the weights from the other rows, solve them by elimination and guess the hidden row."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n d · min(n, d) + n · min(n, d) · L)",
+      "space": "O(n (d + L))",
+      "summary": "Split the centred table once. For each penalty the ordinary misses and the pull h of every row come from the same directions, and a miss divided by 1 - h is the leave-one-out miss."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight points and the line learned from all of them. In each step one point is hidden, a second line is learned from the other seven, and its miss at the hidden point is drawn. Bars collect the eight misses. The penalty can be changed.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"lam","kind":"choice","label":{"en":"Penalty","hi-Latn":"Penalty"},"values":["0.1","10","100"],"start":0}],"marks":[{"type":"line","points":[[0,2.416],[9,7.291]],"tone":"mute","dashed":true},{"type":"line","points":[[0,2.802],[9,7.002]],"tone":"main"},{"type":"segments","pairs":[[1,2.2,1,3.268]],"tone":"bad"},{"type":"dots","points":[[1.6,3.4],[2.1,2.9],[2.7,4.4],[3.2,4.1],[3.9,5.6],[4.4,5.2],[8,6.1]],"tone":"second","big":true},{"type":"dots","points":[[1,2.2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,2.371],[9,7.316]],"tone":"main"},{"type":"segments","pairs":[[1.6,3.4,1.6,3.251]],"tone":"bad"},{"type":"dots","points":[[1,2.2],[2.1,2.9],[2.7,4.4],[3.2,4.1],[3.9,5.6],[4.4,5.2],[8,6.1]],"tone":"second","big":true},{"type":"dots","points":[[1.6,3.4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,2.615],[9,7.223]],"tone":"main"},{"type":"segments","pairs":[[2.1,2.9,2.1,3.69]],"tone":"bad"},{"type":"dots","points":[[1,2.2],[1.6,3.4],[2.7,4.4],[3.2,4.1],[3.9,5.6],[4.4,5.2],[8,6.1]],"tone":"second","big":true},{"type":"dots","points":[[2.1,2.9]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,2.301],[9,7.282]],"tone":"main"},{"type":"segments","pairs":[[2.7,4.4,2.7,3.795]],"tone":"bad"},{"type":"dots","points":[[1,2.2],[1.6,3.4],[2.1,2.9],[3.2,4.1],[3.9,5.6],[4.4,5.2],[8,6.1]],"tone":"second","big":true},{"type":"dots","points":[[2.7,4.4]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,2.424],[9,7.296]],"tone":"main"},{"type":"segments","pairs":[[3.2,4.1,3.2,4.157]],"tone":"bad"},{"type":"dots","points":[[1,2.2],[1.6,3.4],[2.1,2.9],[2.7,4.4],[3.9,5.6],[4.4,5.2],[8,6.1]],"tone":"second","big":true},{"type":"dots","points":[[3.2,4.1]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,2.328],[9,7.025]],"tone":"main"},{"type":"segments","pairs":[[3.9,5.6,3.9,4.363]],"tone":"bad"},{"type":"dots","points":[[1,2.2],[1.6,3.4],[2.1,2.9],[2.7,4.4],[3.2,4.1],[4.4,5.2],[8,6.1]],"tone":"second","big":true},{"type":"dots","points":[[3.9,5.6]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,2.406],[9,7.149]],"tone":"main"},{"type":"segments","pairs":[[4.4,5.2,4.4,4.725]],"tone":"bad"},{"type":"dots","points":[[1,2.2],[1.6,3.4],[2.1,2.9],[2.7,4.4],[3.2,4.1],[3.9,5.6],[8,6.1]],"tone":"second","big":true},{"type":"dots","points":[[4.4,5.2]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,1.493],[9,9.754]],"tone":"main"},{"type":"segments","pairs":[[8,6.1,8,8.837]],"tone":"bad"},{"type":"dots","points":[[1,2.2],[1.6,3.4],[2.1,2.9],[2.7,4.4],[3.2,4.1],[3.9,5.6],[4.4,5.2]],"tone":"second","big":true},{"type":"dots","points":[[8,6.1]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[1,2.2],[1.6,3.4],[2.1,2.9],[2.7,4.4],[3.2,4.1],[3.9,5.6],[4.4,5.2],[8,6.1]],"tone":"second","big":true},{"type":"line","points":[[0,2.83],[9,6.598]],"tone":"mute","dashed":true},{"type":"line","points":[[0,3.261],[9,6.345]],"tone":"main"},{"type":"segments","pairs":[[1,2.2,1,3.603]],"tone":"bad"},{"type":"line","points":[[0,2.862],[9,6.585]],"tone":"main"},{"type":"segments","pairs":[[1.6,3.4,1.6,3.524]],"tone":"bad"},{"type":"line","points":[[0,3.044],[9,6.561]],"tone":"main"},{"type":"segments","pairs":[[2.1,2.9,2.1,3.865]],"tone":"bad"},{"type":"line","points":[[0,2.74],[9,6.578]],"tone":"main"},{"type":"segments","pairs":[[2.7,4.4,2.7,3.891]],"tone":"bad"},{"type":"line","points":[[0,2.841],[9,6.606]],"tone":"main"},{"type":"segments","pairs":[[3.2,4.1,3.2,4.179]],"tone":"bad"},{"type":"line","points":[[0,2.72],[9,6.343]],"tone":"main"},{"type":"segments","pairs":[[3.9,5.6,3.9,4.29]],"tone":"bad"},{"type":"line","points":[[0,2.802],[9,6.437]],"tone":"main"},{"type":"segments","pairs":[[4.4,5.2,4.4,4.579]],"tone":"bad"},{"type":"line","points":[[0,2.782],[9,6.748]],"tone":"main"},{"type":"segments","pairs":[[8,6.1,8,6.307]],"tone":"bad"},{"type":"line","points":[[0,3.778],[9,5.008]],"tone":"mute","dashed":true},{"type":"line","points":[[0,4.158],[9,5.06]],"tone":"main"},{"type":"segments","pairs":[[1,2.2,1,4.258]],"tone":"bad"},{"type":"line","points":[[0,3.897],[9,5.043]],"tone":"main"},{"type":"segments","pairs":[[1.6,3.4,1.6,4.1]],"tone":"bad"},{"type":"line","points":[[0,3.99],[9,5.105]],"tone":"main"},{"type":"segments","pairs":[[2.1,2.9,2.1,4.25]],"tone":"bad"},{"type":"line","points":[[0,3.737],[9,4.98]],"tone":"main"},{"type":"segments","pairs":[[2.7,4.4,2.7,4.11]],"tone":"bad"},{"type":"line","points":[[0,3.795],[9,5.024]],"tone":"main"},{"type":"segments","pairs":[[3.2,4.1,3.2,4.232]],"tone":"bad"},{"type":"line","points":[[0,3.613],[9,4.79]],"tone":"main"},{"type":"segments","pairs":[[3.9,5.6,3.9,4.123]],"tone":"bad"},{"type":"line","points":[[0,3.684],[9,4.848]],"tone":"main"},{"type":"segments","pairs":[[4.4,5.2,4.4,4.253]],"tone":"bad"},{"type":"line","points":[[0,3.764],[9,4.456]],"tone":"main"},{"type":"segments","pairs":[[8,6.1,8,4.379]],"tone":"bad"}],"scenes":[{"frames":[{"caption":{"en":"Point 1 is hidden (cross). The line from the other seven misses it by 1.07. The dashed line, which has seen it, misses by 0.76.","hi-Latn":"Point 1 chhupa hai (cross). Baaki saat ki line us par 1.07 se chookti hai. Dashed line, jisne use dekha hai, 0.76 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,1,2,3,4],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0,0,0,0,0,0,0],"range":[0,4.5],"tones":["bad","main","main","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-1.07","tone":"bad"},{"label":"Miss when seen","value":"-0.76","tone":"mute"}]},{"caption":{"en":"Point 2 is hidden (cross). The line from the other seven misses it by 0.15. The dashed line, which has seen it, misses by 0.12.","hi-Latn":"Point 2 chhupa hai (cross). Baaki saat ki line us par 0.15 se chookti hai. Dashed line, jisne use dekha hai, 0.12 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,5,6,7,8],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0.1495,0,0,0,0,0,0],"range":[0,4.5],"tones":["main","bad","main","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"0.15","tone":"bad"},{"label":"Miss when seen","value":"0.12","tone":"mute"}]},{"caption":{"en":"Point 3 is hidden (cross). The line from the other seven misses it by 0.79. The dashed line, which has seen it, misses by 0.65.","hi-Latn":"Point 3 chhupa hai (cross). Baaki saat ki line us par 0.79 se chookti hai. Dashed line, jisne use dekha hai, 0.65 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,9,10,11,12],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0.1495,0.7898,0,0,0,0,0],"range":[0,4.5],"tones":["main","main","bad","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-0.79","tone":"bad"},{"label":"Miss when seen","value":"-0.65","tone":"mute"}]},{"caption":{"en":"Point 4 is hidden (cross). The line from the other seven misses it by 0.60. The dashed line, which has seen it, misses by 0.52.","hi-Latn":"Point 4 chhupa hai (cross). Baaki saat ki line us par 0.60 se chookti hai. Dashed line, jisne use dekha hai, 0.52 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,13,14,15,16],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0.1495,0.7898,0.6048,0,0,0,0],"range":[0,4.5],"tones":["main","main","main","bad","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"0.60","tone":"bad"},{"label":"Miss when seen","value":"0.52","tone":"mute"}]},{"caption":{"en":"Point 5 is hidden (cross). The line from the other seven misses it by 0.06. The dashed line, which has seen it, misses by 0.05.","hi-Latn":"Point 5 chhupa hai (cross). Baaki saat ki line us par 0.06 se chookti hai. Dashed line, jisne use dekha hai, 0.05 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,17,18,19,20],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0.1495,0.7898,0.6048,0.05662,0,0,0],"range":[0,4.5],"tones":["main","main","main","main","bad","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-0.06","tone":"bad"},{"label":"Miss when seen","value":"-0.05","tone":"mute"}]},{"caption":{"en":"Point 6 is hidden (cross). The line from the other seven misses it by 1.24. The dashed line, which has seen it, misses by 1.07.","hi-Latn":"Point 6 chhupa hai (cross). Baaki saat ki line us par 1.24 se chookti hai. Dashed line, jisne use dekha hai, 1.07 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,21,22,23,24],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0.1495,0.7898,0.6048,0.05662,1.237,0,0],"range":[0,4.5],"tones":["main","main","main","main","main","bad","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"1.24","tone":"bad"},{"label":"Miss when seen","value":"1.07","tone":"mute"}]},{"caption":{"en":"Point 7 is hidden (cross). The line from the other seven misses it by 0.48. The dashed line, which has seen it, misses by 0.40.","hi-Latn":"Point 7 chhupa hai (cross). Baaki saat ki line us par 0.48 se chookti hai. Dashed line, jisne use dekha hai, 0.40 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,25,26,27,28],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0.1495,0.7898,0.6048,0.05662,1.237,0.4752,0],"range":[0,4.5],"tones":["main","main","main","main","main","main","bad","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"0.48","tone":"bad"},{"label":"Miss when seen","value":"0.40","tone":"mute"}]},{"caption":{"en":"Point 8 is hidden (cross). The line from the other seven misses it by 2.74. The dashed line, which has seen it, misses by 0.65.","hi-Latn":"Point 8 chhupa hai (cross). Baaki saat ki line us par 2.74 se chookti hai. Dashed line, jisne use dekha hai, 0.65 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,29,30,31,32],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0.1495,0.7898,0.6048,0.05662,1.237,0.4752,2.737],"range":[0,4.5],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-2.74","tone":"bad"},{"label":"Miss when seen","value":"-0.65","tone":"mute"}]},{"caption":{"en":"All eight are done. With penalty 0.1 the mean squared miss is 1.425, and the largest miss is 2.74, at point 8.","hi-Latn":"Aathon ho gaye. Penalty 0.1 par mean squared galti 1.425 hai, aur sabse badi galti 2.74, point 8 par."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[0,33],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.068,0.1495,0.7898,0.6048,0.05662,1.237,0.4752,2.737],"range":[0,4.5],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Mean squared miss","value":"1.425","tone":"main"},{"label":"Largest miss","value":"2.74","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Point 1 is hidden (cross). The line from the other seven misses it by 1.40. The dashed line, which has seen it, misses by 1.05.","hi-Latn":"Point 1 chhupa hai (cross). Baaki saat ki line us par 1.40 se chookti hai. Dashed line, jisne use dekha hai, 1.05 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,35,36,3,4],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0,0,0,0,0,0,0],"range":[0,4.5],"tones":["bad","main","main","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-1.40","tone":"bad"},{"label":"Miss when seen","value":"-1.05","tone":"mute"}]},{"caption":{"en":"Point 2 is hidden (cross). The line from the other seven misses it by 0.12. The dashed line, which has seen it, misses by 0.10.","hi-Latn":"Point 2 chhupa hai (cross). Baaki saat ki line us par 0.12 se chookti hai. Dashed line, jisne use dekha hai, 0.10 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,37,38,7,8],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0.1239,0,0,0,0,0,0],"range":[0,4.5],"tones":["main","bad","main","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-0.12","tone":"bad"},{"label":"Miss when seen","value":"-0.10","tone":"mute"}]},{"caption":{"en":"Point 3 is hidden (cross). The line from the other seven misses it by 0.96. The dashed line, which has seen it, misses by 0.81.","hi-Latn":"Point 3 chhupa hai (cross). Baaki saat ki line us par 0.96 se chookti hai. Dashed line, jisne use dekha hai, 0.81 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,39,40,11,12],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0.1239,0.9648,0,0,0,0,0],"range":[0,4.5],"tones":["main","main","bad","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-0.96","tone":"bad"},{"label":"Miss when seen","value":"-0.81","tone":"mute"}]},{"caption":{"en":"Point 4 is hidden (cross). The line from the other seven misses it by 0.51. The dashed line, which has seen it, misses by 0.44.","hi-Latn":"Point 4 chhupa hai (cross). Baaki saat ki line us par 0.51 se chookti hai. Dashed line, jisne use dekha hai, 0.44 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,41,42,15,16],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0.1239,0.9648,0.5085,0,0,0,0],"range":[0,4.5],"tones":["main","main","main","bad","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"0.51","tone":"bad"},{"label":"Miss when seen","value":"0.44","tone":"mute"}]},{"caption":{"en":"Point 5 is hidden (cross). The line from the other seven misses it by 0.08. The dashed line, which has seen it, misses by 0.07.","hi-Latn":"Point 5 chhupa hai (cross). Baaki saat ki line us par 0.08 se chookti hai. Dashed line, jisne use dekha hai, 0.07 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,43,44,19,20],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0.1239,0.9648,0.5085,0.07945,0,0,0],"range":[0,4.5],"tones":["main","main","main","main","bad","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-0.08","tone":"bad"},{"label":"Miss when seen","value":"-0.07","tone":"mute"}]},{"caption":{"en":"Point 6 is hidden (cross). The line from the other seven misses it by 1.31. The dashed line, which has seen it, misses by 1.14.","hi-Latn":"Point 6 chhupa hai (cross). Baaki saat ki line us par 1.31 se chookti hai. Dashed line, jisne use dekha hai, 1.14 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,45,46,23,24],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0.1239,0.9648,0.5085,0.07945,1.31,0,0],"range":[0,4.5],"tones":["main","main","main","main","main","bad","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"1.31","tone":"bad"},{"label":"Miss when seen","value":"1.14","tone":"mute"}]},{"caption":{"en":"Point 7 is hidden (cross). The line from the other seven misses it by 0.62. The dashed line, which has seen it, misses by 0.53.","hi-Latn":"Point 7 chhupa hai (cross). Baaki saat ki line us par 0.62 se chookti hai. Dashed line, jisne use dekha hai, 0.53 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,47,48,27,28],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0.1239,0.9648,0.5085,0.07945,1.31,0.6211,0],"range":[0,4.5],"tones":["main","main","main","main","main","main","bad","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"0.62","tone":"bad"},{"label":"Miss when seen","value":"0.53","tone":"mute"}]},{"caption":{"en":"Point 8 is hidden (cross). The line from the other seven misses it by 0.21. The dashed line, which has seen it, misses by 0.08.","hi-Latn":"Point 8 chhupa hai (cross). Baaki saat ki line us par 0.21 se chookti hai. Dashed line, jisne use dekha hai, 0.08 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,49,50,31,32],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0.1239,0.9648,0.5085,0.07945,1.31,0.6211,0.2069],"range":[0,4.5],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-0.21","tone":"bad"},{"label":"Miss when seen","value":"-0.08","tone":"mute"}]},{"caption":{"en":"All eight are done. With penalty 10 the mean squared miss is 0.666, and the largest miss is 1.40, at point 1.","hi-Latn":"Aathon ho gaye. Penalty 10 par mean squared galti 0.666 hai, aur sabse badi galti 1.40, point 1 par."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[34,33],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[1.403,0.1239,0.9648,0.5085,0.07945,1.31,0.6211,0.2069],"range":[0,4.5],"tones":["bad","main","main","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Mean squared miss","value":"0.666","tone":"main"},{"label":"Largest miss","value":"1.40","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Point 1 is hidden (cross). The line from the other seven misses it by 2.06. The dashed line, which has seen it, misses by 1.71.","hi-Latn":"Point 1 chhupa hai (cross). Baaki saat ki line us par 2.06 se chookti hai. Dashed line, jisne use dekha hai, 1.71 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,52,53,3,4],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0,0,0,0,0,0,0],"range":[0,4.5],"tones":["bad","main","main","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-2.06","tone":"bad"},{"label":"Miss when seen","value":"-1.71","tone":"mute"}]},{"caption":{"en":"Point 2 is hidden (cross). The line from the other seven misses it by 0.70. The dashed line, which has seen it, misses by 0.60.","hi-Latn":"Point 2 chhupa hai (cross). Baaki saat ki line us par 0.70 se chookti hai. Dashed line, jisne use dekha hai, 0.60 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,54,55,7,8],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0.7005,0,0,0,0,0,0],"range":[0,4.5],"tones":["main","bad","main","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-0.70","tone":"bad"},{"label":"Miss when seen","value":"-0.60","tone":"mute"}]},{"caption":{"en":"Point 3 is hidden (cross). The line from the other seven misses it by 1.35. The dashed line, which has seen it, misses by 1.16.","hi-Latn":"Point 3 chhupa hai (cross). Baaki saat ki line us par 1.35 se chookti hai. Dashed line, jisne use dekha hai, 1.16 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,56,57,11,12],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0.7005,1.35,0,0,0,0,0],"range":[0,4.5],"tones":["main","main","bad","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-1.35","tone":"bad"},{"label":"Miss when seen","value":"-1.16","tone":"mute"}]},{"caption":{"en":"Point 4 is hidden (cross). The line from the other seven misses it by 0.29. The dashed line, which has seen it, misses by 0.25.","hi-Latn":"Point 4 chhupa hai (cross). Baaki saat ki line us par 0.29 se chookti hai. Dashed line, jisne use dekha hai, 0.25 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,58,59,15,16],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0.7005,1.35,0.2903,0,0,0,0],"range":[0,4.5],"tones":["main","main","main","bad","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"0.29","tone":"bad"},{"label":"Miss when seen","value":"0.25","tone":"mute"}]},{"caption":{"en":"Point 5 is hidden (cross). The line from the other seven misses it by 0.13. The dashed line, which has seen it, misses by 0.12.","hi-Latn":"Point 5 chhupa hai (cross). Baaki saat ki line us par 0.13 se chookti hai. Dashed line, jisne use dekha hai, 0.12 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,60,61,19,20],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0.7005,1.35,0.2903,0.1318,0,0,0],"range":[0,4.5],"tones":["main","main","main","main","bad","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"-0.13","tone":"bad"},{"label":"Miss when seen","value":"-0.12","tone":"mute"}]},{"caption":{"en":"Point 6 is hidden (cross). The line from the other seven misses it by 1.48. The dashed line, which has seen it, misses by 1.29.","hi-Latn":"Point 6 chhupa hai (cross). Baaki saat ki line us par 1.48 se chookti hai. Dashed line, jisne use dekha hai, 1.29 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,62,63,23,24],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0.7005,1.35,0.2903,0.1318,1.477,0,0],"range":[0,4.5],"tones":["main","main","main","main","main","bad","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"1.48","tone":"bad"},{"label":"Miss when seen","value":"1.29","tone":"mute"}]},{"caption":{"en":"Point 7 is hidden (cross). The line from the other seven misses it by 0.95. The dashed line, which has seen it, misses by 0.82.","hi-Latn":"Point 7 chhupa hai (cross). Baaki saat ki line us par 0.95 se chookti hai. Dashed line, jisne use dekha hai, 0.82 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,64,65,27,28],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0.7005,1.35,0.2903,0.1318,1.477,0.9467,0],"range":[0,4.5],"tones":["main","main","main","main","main","main","bad","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"0.95","tone":"bad"},{"label":"Miss when seen","value":"0.82","tone":"mute"}]},{"caption":{"en":"Point 8 is hidden (cross). The line from the other seven misses it by 1.72. The dashed line, which has seen it, misses by 1.23.","hi-Latn":"Point 8 chhupa hai (cross). Baaki saat ki line us par 1.72 se chookti hai. Dashed line, jisne use dekha hai, 1.23 se chookti hai."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,66,67,31,32],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0.7005,1.35,0.2903,0.1318,1.477,0.9467,1.721],"range":[0,4.5],"tones":["main","main","main","main","main","main","main","bad"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Miss when hidden","value":"1.72","tone":"bad"},{"label":"Miss when seen","value":"1.23","tone":"mute"}]},{"caption":{"en":"All eight are done. With penalty 100 the mean squared miss is 1.586, and the largest miss is 2.06, at point 1.","hi-Latn":"Aathon ho gaye. Penalty 100 par mean squared galti 1.586 hai, aur sabse badi galti 2.06, point 1 par."},"panels":[{"type":"plot","x":[0,9],"y":[0,10],"marks":[51,33],"xLabel":"measure","yLabel":"cloth"},{"type":"bars","names":["1","2","3","4","5","6","7","8"],"values":[2.058,0.7005,1.35,0.2903,0.1318,1.477,0.9467,1.721],"range":[0,4.5],"tones":["bad","main","main","main","main","main","main","main"],"title":{"en":"Size of the miss when hidden","hi-Latn":"Chhupne par galti ka size"}}],"readouts":[{"label":"Mean squared miss","value":"1.586","tone":"main"},{"label":"Largest miss","value":"2.06","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the leave-one-out misses of ridge without learning n models?",
+    "back": "Learn once. The miss of row i without itself is rᵢ / (1 − hᵢ). With centred columns hᵢ = 1/n + Σ U²ᵢₖ s²ₖ / (s²ₖ + λ), so one SVD serves every λ."
+  },
+  "related": [
+    "ml-pick-the-penalty-by-folds",
+    "ml-weak-directions-shrink-more"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek ko chhodo, har penalty ke liye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n d L` se shuru hota hai. Phir `n` lines mein `X` ki ek ek row ke `d` numbers, ek line mein `y` ke `n` numbers, aur ek line mein `L` penalties.",
+      "output_format": "Har case ke liye `L` lines, har penalty ki ek: mean squared galti aur sabse badi galti ka size, dono 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `2 ≤ n ≤ 5000`\n- `1 ≤ d ≤ 200`\n- `1 ≤ L ≤ 200`\n- `the sum of n · d over all cases ≤ 100000`\n- `-10 ≤ every number of X ≤ 10, at most 2 decimals`\n- `-500 ≤ every number of y ≤ 500, at most 2 decimals`\n- `0.1 ≤ every penalty ≤ 1000000, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam do rows hamesha hoti hain, isliye seekhne ke liye kam se kam ek row bachti hai.",
+        "case": "Ek hi row bache to saare weights 0 hain aur base us row ki value.",
+        "ties": "Sirf values maangi gayi hain, isliye sabse badi galti kis row ki hai, isse farq nahi padta.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Ek baar saari rows se seekho. Jis row ko chhupana hai, usne model ko apni taraf kheencha hai. Maano uske `y` ki jagah uska naya guess rakh do: kya is row ke bina wala model zara bhi badlega?",
+        "Is tarkeeb se dikhta hai ki asli galti aam galti ko `1 - h` se divide karne par milti hai. Yahan `h` batata hai ki row ka apna `y` 1 badhe to uska guess kitna hilta hai. Ye sirf `X` aur penalty par tikta hai.",
+        "Centred columns ke saath `h` base ke liye `1/n` hai plus weights ka hissa. Centred table ko `svd` se ek baar todo: wo hissa directions par `U² · s² / (s² + λ)` ka sum hai, isliye ek matrix product saari rows aur penalties ke `h` de deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har penalty ke liye har row ko baari baari chhupao, baaki rows se base aur weights ki equations likho, elimination se solve karo aur chhupi row ka guess lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Centred table ko ek baar todo. Har penalty ke liye aam galtiyan aur har row ka kheenchav h unhi directions se milte hain, aur galti ko 1 - h se divide karne par leave-one-out galti milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 chhupao aur (2, 3) aur (3, 7) se seekho: weight 2 / 2.5 = 0.8 hai aur 1 par guess 3.8, yaani galti -1.8. Baaki do galtiyan -1.5 aur 4.2 hain. Squares 3.24, 2.25 aur 17.64 ka mean 7.71 hai."
+            },
+            {
+              "explanation": "Ek hi row bache to milane ko kuch nahi, isliye weights 0 hain aur guess doosri row ki value hai. Dono galtiyon ka size 6 hai, har penalty par."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aath points aur un sab se seekhi hui line. Har step mein ek point chhupta hai, baaki saat se doosri line seekhi jaati hai, aur chhupe point par uski galti dikhti hai. Bars aathon galtiyan jama karte hain. Penalty badli ja sakti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "n models seekhe bina ridge ki leave-one-out galtiyan kaise milti hain?",
+        "back": "Ek baar seekho. Row i ke bina uski galti rᵢ / (1 − hᵢ) hai. Centred columns ke saath hᵢ = 1/n + Σ U²ᵢₖ s²ₖ / (s²ₖ + λ), isliye ek SVD har λ ke kaam aata hai."
+      }
+    }
+  }
+}
