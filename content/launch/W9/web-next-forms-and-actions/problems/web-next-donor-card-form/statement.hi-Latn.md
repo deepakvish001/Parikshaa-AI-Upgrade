@@ -1,4 +1,4 @@
-Donor apna naam, mobile number aur blood group likhta hai. Ek digit chhoot jaata hai, page kuch nahi kehta, aur saare field phir khaali. Bahut log wahin chhod dete hain. `components/donor-form.tsx` aur `app/actions.ts` me is form ko sabar wala banao.
+Donor apna naam, mobile number aur blood group likhta hai. Ek digit chhoot jaata hai, page kuch nahi kehta, aur saare field phir khaali. `components/donor-form.tsx` aur `app/actions.ts` me is form ko sabar wala banao.
 
 **Rules**, jo server par check hote hain. Toote hue saare rules ek saath dikhte hain, har ek apne field ke neeche:
 
@@ -13,4 +13,4 @@ Donor apna naam, mobile number aur blood group likhta hai. Ek digit chhoot jaata
 - Sahi form ke baad donor rakha jaata hai, fields khaali hote hain, form ke upar logon ka number sahi hota hai, aur page aisa kehta hai: `Thank you, Anita Joshi. We will call 9876543210.`
 - Page dobara load nahi hota. Phir bhi slow phone par form ko **script aane se pehle** bhi chalna chahiye.
 
-**Example.** `Anita Joshi`, `98765` aur `AB-` se ek hi message aata hai, mobile number ke neeche. Teeno values wahin rehti hain.
+**Example.** `Anita Joshi`, `98765` aur `AB-` se ek hi message aata hai. Teeno values wahin rehti hain.
