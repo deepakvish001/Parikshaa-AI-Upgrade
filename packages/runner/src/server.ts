@@ -62,6 +62,7 @@ const runBody = (languages: readonly [string, ...string[]]) => z.object({
     .optional(),
   resultMarker: z.string().min(4).max(64).optional(),
   fullOutput: z.boolean().optional(),
+  together: z.boolean().optional(),
 }).refine((body) => body.tests.length <= MAX_TESTS || body.stop?.wallMs !== undefined, {
   path: ["tests"],
   message: `At most ${MAX_TESTS} tests, or ${MAX_TESTS_WITH_WALL} with a stop rule's wallMs`,
