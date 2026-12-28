@@ -176,6 +176,49 @@ React A `session_01MiRzQ6keGCf5Mw7vGjoYLa` · B `session_01MiRzQ8PUamHsXgBNEkNVc
 E `session_01MiRzQ91VYBe55RcTHut1EQ` · F `session_01MiRzQ6P9CKmFdFufEWoULi` · G `session_01MiRzQ7QYZXxxtMxxE5Gzq1` · H `session_01MiRzQ7rSHwoHJdKkFFz2ke`.
 Branch `claude/web-ts-a`…`c`, `claude/web-react-a`…`h`. Internet: `claude/web-net` (W10).
 
+## Server lanes: sessions (28 Dec, 16:01 aur 16:03 UTC se)
+
+430 server wale sawaal (W6–W9, W11, W12). Base `claude/web-server-cards` (`ea3e3361b` ya uske baad; `claude/web-next-judge` usme juda hai). Har lane ke chapters aur story world: [SESSION-BRIEF-SERVER.md](../content/SESSION-BRIEF-SERVER.md), "Lanes".
+Session band ho jaye to: us lane ki branch lo, dekho kaunse chapter pushed hain (`git ls-tree -r --name-only origin/claude/web-s-NN content/launch | grep item.json`), card se milao, baaki likho.
+
+| Lane | Folder | Branch | Session |
+|---|---|---|---|
+| 01 | W6 | `claude/web-s-01` | `session_01MiRzQ7UjKaZtingThD1nkR` |
+| 02 | W6 | `claude/web-s-02` | `session_01MiRzQ5pNDnvb6W4XXDpTr7` |
+| 03 | W6, W7 | `claude/web-s-03` | `session_01MiRzQ8JqHygTd5eRmport8` |
+| 04 | W7 | `claude/web-s-04` | `session_01MiRzQ5XhrafX4wMcm5cbDb` |
+| 05 | W7 | `claude/web-s-05` | `session_01MiRzQ6Y7SpMA8L5BtJySxS` |
+| 06 | W7 | `claude/web-s-06` | `session_01MiRzQ7SZquJSQ4Kcq3QJgd` |
+| 07 | W7 | `claude/web-s-07` | `session_01MiRzQ8wskBWNrsx4hQKuLq` |
+| 08 | W8 | `claude/web-s-08` | `session_01MiRzQ5UshvaKCxC6rT9Ume` |
+| 09 | W8 | `claude/web-s-09` | `session_01MiRzQ9LbyjXNaiUtKsjPpu` |
+| 10 | W8 | `claude/web-s-10` | `session_01MiRzQ5dRuJu8GkKVJvYS71` |
+| 11 | W8 | `claude/web-s-11` | `session_01MiRzQ6jQqrVt1dDGSfffmF` |
+| 12 | W9 | `claude/web-s-12` | `session_01MiRzQ8Dz5w1sQQ5tjP4JmK` |
+| 13 | W9 | `claude/web-s-13` | `session_01MiRzQ87UQvWkc3rnE6g8TB` |
+| 14 | W9 | `claude/web-s-14` | `session_01MiRzQ7Hinzm2TU4R7w1jm6` |
+| 15 | W9 | `claude/web-s-15` | `session_01MiRzQ8KSkZMZ36Jazyd8Nm` |
+| 16 | W11 | `claude/web-s-16` | `session_01MiRzQ4ma1Z7pGtGN2VDCfo` |
+| 17 | W11 | `claude/web-s-17` | `session_01MiRzQ5fwxEoPnr657Hqp78` |
+| 18 | W11 | `claude/web-s-18` | `session_01MiRzQ7UqH4DQwoJszLVVUR` |
+| 19 | W12 | `claude/web-s-19` | `session_01MiRzQ8m6bZbZbU2nMouW3E` |
+| 20 | W12 | `claude/web-s-20` | `session_01MiRzQ6gJKCTuzCStKGkurc` |
+
+| Platform | Kaam | Branch | Session |
+|---|---|---|---|
+| 3A | Node aur Express ka judge, `check-cli` | `claude/web-node-judge` | `session_01MiRzQ6Jry5MXJcJwHCeFi5` |
+| 3B | Hamara MongoDB (`f60511432`); 3A use `check-cli` me jod raha hai | `claude/web-mongo-server` | `session_01MiRzQ67b4EUSAPibs6RX5p` |
+| 3D | Next.js ka format aur runner | `claude/web-next-judge` | `session_01MiRzQ9EeZ3JsP8oHsCHm7e` |
+| Lane S | Code Studio | `claude/web-lane-studio` | `session_01MiRzQ4p8Z6jcDEUz95EJUi` |
+
+**Ruka hua:** "Dockerfile and CI" (lane 18) ko `Dockerfile` aur `.yml` naam ki files chahiye; W12 (19, 20) ko chalte server par browser ka page; W9 ka import badi machine ke baad.
+
+**Iske baad, kram me (coordinator ka note, 28 Dec 16:01 UTC):**
+
+1. PR #210 (head `6b041a06d`) CI hara hone par merge; coordinator ke mutabik owner ne 28 Dec 14:31 UTC ko haan kaha. Phir staging deploy, M1, M2 aur baaki ka import, ML ka switch.
+2. Ek PR: Studio part two aur W0–W5 (430 sawaal, likhe ja chuke), in branches se jod kar: `claude/web-a`…`k`, `web-ts-a`…`c`, `web-react-a`…`h`, `web-lane-studio`, `web-net`.
+3. Server lanes jodna: slug aur title ke takraav dekho, manifests base ke rakho, poora gate.
+
 ## Coordinator ka agla kaam
 
 1. Lanes ke message aate hi branch jodna (`claude/ml-*` me sirf `content/launch/M*`); ruki hui 4 sessions ko jagah khulte hi message.
