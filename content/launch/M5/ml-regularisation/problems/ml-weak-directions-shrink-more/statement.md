@@ -4,6 +4,8 @@ For a penalty $\lambda$ the ridge weights $w_\lambda$ make this the smallest (no
 
 $$\|y - Xw\|^2 + \lambda \|w\|^2$$
 
+Here $X$ holds the readings, one row a day, $y$ holds the plates of each day, and $\|v\|^2$ is the sum of the squares of $v$.
+
 Let $s_1, \dots, s_k$ be the singular values of $X$, where $k = \min(n, d)$; a value may be 0. Direction $i$ keeps this **share** of its plain least squares fit:
 
 $$f_i = \frac{s_i^2}{s_i^2 + \lambda}$$

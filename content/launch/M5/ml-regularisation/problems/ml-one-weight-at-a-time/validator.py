@@ -38,7 +38,7 @@ for _ in range(t):
     head = line().split()
     need(len(head) == 4, "a case starts with n d lam sweeps")
     n, d, lam, sweeps = int(head[0]), int(head[1]), float(head[2]), int(head[3])
-    need(1 <= n <= 1000 and 1 <= d <= 200 and 0.01 <= lam <= 1000 and 1 <= sweeps <= 500, "n, d, lam or sweeps is out of range")
+    need(1 <= n <= 1000 and 1 <= d <= 200 and 0.01 <= lam <= 1000 and 1 <= sweeps <= 2000, "n, d, lam or sweeps is out of range")
     total += n * d
     steps += d * sweeps
     for _ in range(n):
@@ -48,6 +48,6 @@ for _ in range(t):
     need(len(row) == n and all(-100 <= float(v) <= 100 for v in row), "n numbers from -100 to 100")
     row = line().split()
     need(len(row) == d and all(-10 <= float(v) <= 10 for v in row), "d starting weights from -10 to 10")
-need(total <= 100000 and steps <= 40000, "the sums are too large")
+need(total <= 100000 and steps <= 200000, "the sums are too large")
 
 need(AT == len(DATA), "extra lines at the end")

@@ -4,7 +4,7 @@ A bakery trains a small model that guesses how many cakes will sell. The longer 
 
 $$w_{\text{new}} = w - \frac{s}{n} X^\top (Xw - y)$$
 
-There is no penalty here. The training stops after `steps` steps, and `steps` can be as large as 1,000,000,000.
+Here $n$ is the number of rows of $X$, one for each old day, and $y$ holds the cakes sold. There is no penalty here. The training stops after `steps` steps, and `steps` can be as large as 1,000,000,000.
 
 **Directions.** A direction of the data is a vector $v$ of length 1 with $\frac{1}{n} X^\top X v = \mu v$. The number $\mu \ge 0$ is its **strength**. There are $d$ directions at right angles to each other, and every weight vector is a sum of parts along them. Only directions with a strength above `0.000000001` times the largest strength count. All others stand for a strength of 0: the training never moves along them.
 

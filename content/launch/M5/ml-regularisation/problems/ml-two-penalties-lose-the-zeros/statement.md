@@ -2,7 +2,7 @@
 
 $$C(w) = \frac{1}{2n} \|y - Xw\|^2 + a \sum_{j=1}^{d} |w_j| + \frac{b}{2} \sum_{j=1}^{d} w_j^2, \qquad a = \lambda m, \quad b = \lambda (1 - m)$$
 
-Here $n$ is the number of rows, $\lambda$ is `lam`, and $m$ is `mix`, from 0 to 1. The training starts with all weights 0 and repeats this `steps` times, with the step size $s$ = `step`:
+Here $X$ has one row a match and one column a practice number, $y$ holds the runs and $w$ the $d$ weights. $n$ is the number of rows, $\lambda$ is `lam`, and $m$ is `mix`, from 0 to 1. The training starts with all weights 0 and repeats this `steps` times, with the step size $s$ = `step`:
 
 1. Look only at the first part of $C$, the error. Move from $w$ against its slope, $s$ times the slope. Call the point you reach $v$.
 2. The new $w$ is the point $u$ that makes $\frac{1}{2s} \|u - v\|^2 + a \sum_j |u_j| + \frac{b}{2} \sum_j u_j^2$ the smallest: close to $v$, but with a low penalty.

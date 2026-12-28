@@ -32,7 +32,7 @@ Column (1, 3), y = (2, 4), daam 1, start 5. Bacha hua (-3, -11) hai. Product -36
 
 ### Brute force
 
-Har update ke liye `y - X w` phir se nikalo. 100 columns par har update 100,000 numbers chhoota hai, aur updates 40,000 hain.
+Har update ke liye `y - X w` phir se nikalo. 100 columns par har update 100,000 numbers chhoota hai, aur updates 200,000 hain.
 
 ### Optimal
 
@@ -48,6 +48,6 @@ Input padho, `tune_weights` ko call karo, aur jo wo lautaye use print karo.
 
 Time complexity O(sweeps · n d) hai aur extra space O(n d) hai.
 
-Aam galti: Saare weights ke liye sweep ki shuruaat wala bacha hua lena. Columns takraate hon to sab ek hi galti sudhaarte hain aur aage nikal jaate hain.
+Aam galti: Saare weights ke liye sweep ki shuruaat wala bacha hua lena. Columns overlap karte hon to sab ek hi galti sudhaarte hain aur aage nikal jaate hain.
 
 **Har update jis bache hue ko chhoota hai use theek bhi karta hai, isliye agla sach se shuru hota hai.**

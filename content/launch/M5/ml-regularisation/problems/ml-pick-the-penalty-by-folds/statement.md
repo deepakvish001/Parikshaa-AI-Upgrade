@@ -4,6 +4,8 @@ Every month belongs to one of `K` **folds**. For a penalty $\lambda$ and a fold 
 
 $$\sum_{i \text{ not in } k} (y_i - b - x_i \cdot w)^2 + \lambda \|w\|^2$$
 
+Here $x_i$ holds the clues of month $i$, $y_i$ is its bill, and $\|w\|^2$ is the sum of the squared weights.
+
 Then $E_k$ is the mean squared miss of this model on the months **of** fold $k$. This gives `K` numbers for the penalty. Their plain mean is $M(\lambda)$, and their **standard error** is
 
 $$S(\lambda) = \frac{1}{\sqrt{K}} \sqrt{\frac{1}{K - 1} \sum_{k=1}^{K} (E_k - M(\lambda))^2}$$

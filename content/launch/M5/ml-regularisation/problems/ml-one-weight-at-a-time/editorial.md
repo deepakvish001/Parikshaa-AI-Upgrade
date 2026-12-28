@@ -32,7 +32,7 @@ Column (1, 3), y = (2, 4), price 1, start 5. The leftover is (-3, -11). The prod
 
 ### Brute force
 
-Work out `y - X w` again for each update. With 100 columns every update touches 100,000 numbers, and there are 40,000 updates.
+Work out `y - X w` again for each update. With 100 columns every update touches 100,000 numbers, and there are 200,000 updates.
 
 ### Optimal
 

@@ -9,6 +9,6 @@ For penalty $k$ let $g_{b,i}$ be the guess of model $b$ for mango $i$, and let $
 
 **Write `split_error(guesses, scale)`.** `guesses` has shape `(K, B, n)` and `scale` has shape `(R, n)`. Return three things: the noise (one number), an array of shape `(K, 3)` with squared bias, variance and total error of each penalty, and the number of the best penalty, counted from 1. The best one has the smallest total error; among all penalties whose total is at most `0.000001` above the smallest, take the first. Do not change the inputs.
 
-`B` and `R` can be so large that you cannot form every pair of a guess and a reading.
+`B` and `R` can be so large that an array of every pair of a guess and a reading does not fit in memory.
 
 The program around your function reads the cases and prints the results.

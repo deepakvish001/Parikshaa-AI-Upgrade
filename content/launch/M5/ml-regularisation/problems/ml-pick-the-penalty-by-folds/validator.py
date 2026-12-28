@@ -36,7 +36,7 @@ t = ints(1, 1, 60)[0]
 total = 0
 for _ in range(t):
     n, d, K, L = ints(4, 1, 5000)
-    need(n >= 2 and d <= 60 and 2 <= K <= min(10, n) and L <= 200, "n, d, K or L is out of range")
+    need(n >= 2 and d <= 60 and 2 <= K <= min(10, n) and L <= 500, "n, d, K or L is out of range")
     total += n * d
     for _ in range(n):
         row = line().split()

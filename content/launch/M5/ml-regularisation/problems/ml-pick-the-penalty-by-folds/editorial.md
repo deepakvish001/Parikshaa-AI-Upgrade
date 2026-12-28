@@ -35,7 +35,7 @@ Fold errors 2, 4 and 6. The mean is 4. The squares of -2, 0 and 2 add up to 8, a
 
 ### Brute force
 
-Build and solve the equations again for each of the 2,000 pairs of fold and penalty. With 60 clues and many rows this repeats nearly the same work 200 times.
+Build and solve the equations again for each of the 5,000 pairs of fold and penalty. With 60 clues and many rows this repeats nearly the same work 500 times.
 
 ### Optimal
 

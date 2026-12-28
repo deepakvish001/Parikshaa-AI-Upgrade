@@ -4,6 +4,8 @@ Har mahina `K` **folds** mein se ek mein hai. Penalty $\lambda$ aur fold $k$ ke 
 
 $$\sum_{i \text{ not in } k} (y_i - b - x_i \cdot w)^2 + \lambda \|w\|^2$$
 
+Yahan $x_i$ mein mahine $i$ ke clues hain, $y_i$ uska bill hai, aur $\|w\|^2$ weights ke squares ka sum hai.
+
 Phir $E_k$ is model ki fold $k$ **ke** mahinon par mean squared galti hai. Is tarah ek penalty ke `K` numbers milte hain. Unka seedha mean $M(\lambda)$ hai, aur unka **standard error** ye hai:
 
 $$S(\lambda) = \frac{1}{\sqrt{K}} \sqrt{\frac{1}{K - 1} \sum_{k=1}^{K} (E_k - M(\lambda))^2}$$

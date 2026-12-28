@@ -35,7 +35,7 @@ Fold errors 2, 4 aur 6. Mean 4 hai. -2, 0 aur 2 ke squares ka sum 8 hai, aur 8 /
 
 ### Brute force
 
-Fold aur penalty ke 2,000 jodon mein har ek ke liye equations phir se banao aur solve karo. 60 clues aur bahut rows par lagbhag wahi kaam 200 baar hota hai.
+Fold aur penalty ke 5,000 jodon mein har ek ke liye equations phir se banao aur solve karo. 60 clues aur bahut rows par lagbhag wahi kaam 500 baar hota hai.
 
 ### Optimal
 

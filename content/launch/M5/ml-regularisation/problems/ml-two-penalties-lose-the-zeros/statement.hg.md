@@ -2,7 +2,7 @@
 
 $$C(w) = \frac{1}{2n} \|y - Xw\|^2 + a \sum_{j=1}^{d} |w_j| + \frac{b}{2} \sum_{j=1}^{d} w_j^2, \qquad a = \lambda m, \quad b = \lambda (1 - m)$$
 
-Yahan $n$ rows ki ginti hai, $\lambda$ `lam` hai, aur $m$ `mix` hai, 0 se 1 tak. Training saare weights 0 se shuru hoti hai aur ye kaam `steps` baar karti hai, step size $s$ = `step` ke saath:
+Yahan $X$ mein har match ki ek row aur har practice number ka ek column hai, $y$ mein runs hain aur $w$ mein $d$ weights. $n$ rows ki ginti hai, $\lambda$ `lam` hai, aur $m$ `mix` hai, 0 se 1 tak. Training saare weights 0 se shuru hoti hai aur ye kaam `steps` baar karti hai, step size $s$ = `step` ke saath:
 
 1. $C$ ka sirf pehla hissa dekho, yaani error. $w$ se uski slope ke ulta chalo, $s$ guna slope jitna. Jahan pahunche use $v$ kaho.
 2. Naya $w$ wo point $u$ hai jo $\frac{1}{2s} \|u - v\|^2 + a \sum_j |u_j| + \frac{b}{2} \sum_j u_j^2$ ko sabse chhota kare: $v$ ke paas, par kam penalty wala.
