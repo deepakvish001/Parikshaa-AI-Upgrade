@@ -79,7 +79,10 @@ export function webProbe(input: WebProbeOp): WebProbeAnswer {
         .map((id) => document.getElementById(id)?.textContent ?? "")
         .join(" "),
     );
-  const labelsOf = (el: Element): string => squash([...((el as HTMLInputElement).labels ?? [])].map((l) => l.textContent ?? "").join(" "));
+  /** A label's own words: not what stands in a field it is wrapped around (a list's options, a text area's text). */
+  const wordsOf = (node: Node): string =>
+    [...node.childNodes].map((n) => (n.nodeType === 3 ? (n.textContent ?? "") : n.nodeType !== 1 || /^(select|textarea|script|style)$/i.test((n as Element).tagName) ? "" : wordsOf(n))).join("");
+  const labelsOf = (el: Element): string => squash([...((el as HTMLInputElement).labels ?? [])].map(wordsOf).join(" "));
   const contentName = (el: Element): string => {
     let out = "";
     for (const node of [...el.childNodes]) {

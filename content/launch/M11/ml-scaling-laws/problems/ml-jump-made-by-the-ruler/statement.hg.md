@@ -2,7 +2,7 @@ Ek team ko bade model ke liye paise chahiye: "Is size par isne achanak sums hal 
 
 Model `n` sizes par train hua, $N_1 < N_2 < \ldots < N_n$. Size $N_i$ par ek token $p_i$ probability se sahi hota hai. $k$ tokens ka jawab tabhi gina jaata hai jab uske **saare** tokens sahi hon, aur hum unhe independent maante hain:
 
-$$A_k(i) = p_i^{\,k}$$
+$$A_k(i) = p_i^{k}$$
 
 List ki har jawab ki length $k$ ke liye do numbers nikalo.
 

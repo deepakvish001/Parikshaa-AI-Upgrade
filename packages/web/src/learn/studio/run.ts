@@ -1,4 +1,5 @@
 import { onlyOnJudge, runWebCheck, WEB_SCREEN, type WebCheck, type WebFiles, type WebWords } from "@parikshaa/core/web";
+import type { Page } from "./builder.ts";
 import { frameHost, openFrame } from "./frame.ts";
 
 /** A visible check's result in the browser. `judge`: only Submit can tell (it needs a real pointer). */
@@ -10,11 +11,12 @@ const STUCK: WebWords = {
 };
 
 /**
+ * `page` is what the compiler made of `files`; a check that reads a file reads the learner's own.
  * Each check on a page of its own, one after another, as the judge does: what one leaves behind never reaches the next.
  * The page is laid out at the check's real size in a box a pixel wide: a frame wholly off the screen has its timers and
  * animation frames slowed by the browser.
  */
-export async function runChecks(checks: readonly WebCheck[], files: WebFiles, entry: string, told: (index: number, result: CheckResult) => void, stopped: () => boolean = () => false): Promise<void> {
+export async function runChecks(checks: readonly WebCheck[], files: WebFiles, page: Page, entry: string, told: (index: number, result: CheckResult) => void, stopped: () => boolean = () => false): Promise<void> {
   const before = document.activeElement;
   const box = document.createElement("div");
   box.className = "sto-offstage";
@@ -27,7 +29,7 @@ export async function runChecks(checks: readonly WebCheck[], files: WebFiles, en
         told(i, { state: "judge" });
         continue;
       }
-      const frame = openFrame({ into: box, files, entry, title: "Check", focus: true, width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
+      const frame = openFrame({ into: box, ...page, entry, title: "Check", focus: true, width: check.width ?? WEB_SCREEN.width, height: check.height ?? WEB_SCREEN.height });
       const el = box.lastElementChild as HTMLIFrameElement;
       el.tabIndex = -1;
       try {

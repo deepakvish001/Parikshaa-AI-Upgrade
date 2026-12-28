@@ -9,10 +9,15 @@ export type FromFrame =
   | { readonly kind: "crash"; readonly text: string; readonly file: string; readonly line: number }
   | { readonly kind: "answer"; readonly n: number; readonly answer: WebProbeAnswer }
   /** A link to another page of the project. */
-  | { readonly kind: "open"; readonly path: string };
+  | { readonly kind: "open"; readonly path: string }
+  /** The page would have gone somewhere: for the check `stays`. */
+  | { readonly kind: "left"; readonly how: "form" | "link" | "script" | "window"; readonly to: string };
 
 /** What Studio asks of the preview. */
 export type ToFrame = { readonly kind: "ping"; readonly n: number } | { readonly kind: "ask"; readonly n: number; readonly op: WebProbeOp };
+
+/** Set on a field where a browser would match `:user-invalid` or `:user-valid`; build.ts lets the page's sheets see it. */
+export const USED = "data-parikshaa-used";
 
 export interface ShimSetup {
   readonly id: string;
@@ -21,6 +26,10 @@ export interface ShimSetup {
   readonly paths: readonly string[];
   readonly entry: string;
   readonly guard: string;
+  /** The mark of a field its user has been through (`USED`). */
+  readonly used: string;
+  /** Our own modules' addresses (React): never named to the learner as a file. */
+  readonly kit: readonly string[];
 }
 
 /**
@@ -36,7 +45,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
   const later = window.setTimeout.bind(window);
   const tell = (message: object): void => post({ ...message, p: setup.id }, setup.to);
   const pathOf = new Map(Object.entries(blobs).map(([path, url]) => [url, path]));
-  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? url);
+  const readable = (text: string): string => text.replace(/blob:[^\s"')]+?(?=:\d|[\s"')]|$)/g, (url) => pathOf.get(url) ?? (setup.kit.includes(url) ? "react" : url));
 
   let logs = 0;
   const log = (level: string, text: string): void => {
@@ -151,22 +160,30 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
     return () => stopped || event.defaultPrevented;
   };
   // The sandbox refuses a form before its submit event is made, so the page would never hear it: made here instead.
+  const mark = (field: Element) => field.setAttribute(setup.used, "");
+  // A check's typing says `change` as a field is left; a hand's marks the field by itself.
+  window.addEventListener("change", (event) => !event.isTrusted && event.target instanceof Element && event.target.matches("input, select, textarea") && mark(event.target), true);
+  window.addEventListener("reset", (event) => event.target instanceof HTMLFormElement && later(() => event.defaultPrevented || [...(event.target as HTMLFormElement).elements].forEach((field) => field.removeAttribute(setup.used)), 0), true);
   const heard = new WeakMap<HTMLFormElement, number>();
+  const sent = (form: HTMLFormElement, by: HTMLElement | null) => tell({ kind: "left", how: "form", to: by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "" });
   const submit = (form: HTMLFormElement, by: HTMLElement | null, asked: number): void => {
     if ((heard.get(form) ?? -1) >= asked) return;
+    // A browser calls every field used once its form is asked to go, checked or not.
+    for (const field of [...form.elements]) mark(field);
     const free = form.noValidate || (by as HTMLButtonElement | null)?.formNoValidate === true;
     if (!free && !form.reportValidity()) return;
     const event = new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: by });
     if (!form.dispatchEvent(event)) return;
     const method = (by?.getAttribute("formmethod") ?? form.getAttribute("method") ?? "get").toLowerCase();
     if (method === "dialog") form.closest("dialog")?.close((by as HTMLButtonElement | null)?.value);
-    else log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
+    else sent(form, by), log("info", `The form would be sent now (${method.toUpperCase()} ${by?.getAttribute("formaction") ?? form.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener("submit", (event) => event.isTrusted && event.target instanceof HTMLFormElement && heard.set(event.target, now()), true);
   HTMLFormElement.prototype.requestSubmit = function (by) {
     submit(this, by ?? null, now());
   };
   HTMLFormElement.prototype.submit = function () {
+    sent(this, null);
     log("info", `The form would be sent now (${(this.getAttribute("method") ?? "get").toUpperCase()} ${this.getAttribute("action") ?? "this page"}). The preview sends nothing.`);
   };
   window.addEventListener(
@@ -190,6 +207,7 @@ export function previewShim(setup: ShimSetup, probe: (op: WebProbeOp) => WebProb
       Object.defineProperty(event, "preventDefault", { value: () => (own = true), configurable: true });
       later(() => {
         if (own) return;
+        tell({ kind: "left", how: link.target === "_blank" ? "window" : "link", to: href });
         const path = href.replace(/^\.?\//, "").replace(/[?#].*$/, "");
         if (setup.paths.includes(path) && path.endsWith(".html")) tell({ kind: "open", path });
         else log("info", `The link would open ${href}. The preview stays on this page.`);

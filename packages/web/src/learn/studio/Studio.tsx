@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Panes, PHONE_QUERY, useMedia, usePanes } from "@parikshaa/brand/kit";
 import type { CandidateCodeQuestion } from "@parikshaa/core/browser";
@@ -16,12 +17,13 @@ import { problemReturnPath } from "../sequence.ts";
 import { draftOf, useTestWork } from "../test-work.ts";
 import { langOf } from "../text-lang.ts";
 import { fill } from "../text.ts";
+import { useBuild } from "./builder.ts";
 import { useWebFiles, webDraftKey } from "./draft.ts";
 import { FileList, KindMark } from "./FileList.tsx";
 import { Close, Files, Page, Play, RotateCcw, Send } from "./glyphs.tsx";
 import { languageOf, modeOf } from "./modes.ts";
 import { Preview } from "./Preview.tsx";
-import { ConsoleLines, RunResults, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
+import { BuildProblems, ConsoleLines, RunResults, VerdictResults, type ConsoleLine, type Words } from "./Results.tsx";
 import { runChecks, type CheckResult } from "./run.ts";
 import { SW } from "./words.ts";
 import "./studio.css";
@@ -96,7 +98,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   const checks = useMemo(() => question.samples.flatMap((s) => readWebCheck(s.input) ?? []), [question.samples]);
   const hg = langOf(problem.textLanguage) === "en-IN";
   const words: Words = (w) => (hg ? w.hg : w.en);
-  const [panel, setPanel] = useState<"tests" | "console">("tests");
+  const [panel, setPanel] = useState<"tests" | "problems" | "console">("tests");
   const [results, setResults] = useState<readonly (CheckResult | undefined)[]>([]);
   const [running, setRunning] = useState(false);
   const [verdict, setVerdict] = useState<{ readonly verdict: Verdict; readonly of: WebFiles } | null>(null);
@@ -104,6 +106,50 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
   const [lines, setLines] = useState<readonly ConsoleLine[]>([]);
   const [share, setShare] = useState(38);
   const errors = lines.filter((l) => l.kind === "crash" || l.level === "error").length;
+  const building = useBuild(files);
+  const problems = building.needed ? building.build.errors : [];
+  const typeErrors = problems.some((e) => e.kind === "type");
+  // The panel says which run had nothing to check, until the code builds again.
+  const [ranBroken, setRanBroken] = useState(false);
+  useEffect(() => {
+    if (building.build.state === "ready") setRanBroken(false);
+  }, [building.build.state]);
+  // A project that stops needing the compiler has no Problems panel to stay on.
+  useEffect(() => {
+    if (!building.needed) setPanel((was) => (was === "problems" ? "tests" : was));
+  }, [building.needed]);
+
+  // Each open file's editor, for what an error leads to and for its underlines.
+  const views = useRef(new Map<string, EditorView>());
+  const [jump, setJump] = useState<{ readonly path: string; readonly line: number; readonly column: number } | null>(null);
+  const goTo = (path: string, line: number, column = 1) => {
+    if (!Object.hasOwn(files, path)) return;
+    show(path);
+    setPhoneTab("code");
+    setJump({ path, line, column });
+  };
+  const land = useCallback((view: EditorView | undefined, to: { readonly line: number; readonly column: number }) => {
+    if (view === undefined) return false;
+    const line = view.state.doc.line(Math.min(Math.max(to.line, 1), view.state.doc.lines));
+    view.dispatch({ selection: { anchor: Math.min(line.from + to.column - 1, line.to) }, scrollIntoView: true });
+    view.focus();
+    return true;
+  }, []);
+  useEffect(() => {
+    if (jump !== null && jump.path === at && land(views.current.get(jump.path), jump)) setJump(null);
+  }, [jump, at, land]);
+  const marked = useRef(false);
+  const mark = useCallback(async (errors: typeof problems) => {
+    if (errors.length === 0 && !marked.current) return;
+    const { markErrors } = await import("./marks.ts");
+    marked.current = true;
+    for (const [path, view] of views.current) markErrors(view, errors.filter((e) => e.file === path));
+  }, []);
+  const underlined = building.needed && building.build.of === files ? problems : null;
+  useEffect(() => {
+    // Without its chunk the Problems panel still has them all.
+    if (underlined !== null) mark(underlined).catch(() => undefined);
+  }, [underlined, mark, tabs]);
   const tooLarge = webFilesProblems(files).length > 0;
 
   const runNo = useRef(0);
@@ -119,9 +165,18 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
     setRanOn(files);
     const told: (CheckResult | undefined)[] = [];
     try {
+      const page = await building.now(files);
+      if (runNo.current !== no) return;
+      if (page === null) {
+        setRanOn(null);
+        setRanBroken(true);
+        setPanel("problems");
+        return;
+      }
       await runChecks(
         checks,
         files,
+        page,
         setup.entry,
         (i, result) => {
           told[i] = result;
@@ -275,7 +330,14 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
                 <div key={path} className="sto-one" hidden={path !== at} data-content>
                   {readOnly ? <p className="sto-ro">{t(SW.readOnlyNote)}</p> : null}
                   <Suspense fallback={<PlainCode {...props} className="lw-plain" />}>
-                    <CodeEditor {...props} {...(mode === undefined ? {} : { mode })} dark={dark} completion onRunShortcut={() => void run()} onSubmitShortcut={doSubmit} fontSize={settings.fontSize} tabSize={settings.tabSize ?? (files[path]!.trim() === "" ? 2 : indentOf(files[path]!))} />
+                    <CodeEditor {...props} {...(mode === undefined ? {} : { mode })} dark={dark} completion onReady={(view) => {
+                        if (view === null) views.current.delete(path);
+                        else {
+                          views.current.set(path, view);
+                          if (jump?.path === path && land(view, jump)) setJump(null);
+                          else if (underlined !== null) mark(underlined).catch(() => undefined);
+                        }
+                      }} onRunShortcut={() => void run()} onSubmitShortcut={doSubmit} fontSize={settings.fontSize} tabSize={settings.tabSize ?? (files[path]!.trim() === "" ? 2 : indentOf(files[path]!))} />
                   </Suspense>
                 </div>
               );
@@ -287,9 +349,10 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
       <div className="lw-box lw-box-tests" id={`${id}-box`} style={{ "--share": `${share}%` } as CSSProperties}>
         <section className="lw-console" aria-label={t(SW.results)}>
           <div className="lw-console-tabs" role="tablist" aria-label={t(SW.results)}>
-            {(["tests", "console"] as const).map((name) => (
+            {(building.needed ? (["tests", "problems", "console"] as const) : (["tests", "console"] as const)).map((name) => (
               <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={panel === name} aria-controls={`${id}-panel`} className={panel === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setPanel(name)}>
                 {t(SW[name])}
+                {name === "problems" && problems.length > 0 ? <span className="lw-count sto-errors">{problems.length}</span> : null}
                 {name === "console" && lines.length > 0 ? <span className={errors > 0 ? "lw-count sto-errors" : "lw-count"}>{errors > 0 ? errors : lines.length}</span> : null}
               </button>
             ))}
@@ -301,7 +364,9 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
           </div>
           <div className="lw-console-body" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${panel}`} tabIndex={0}>
             {panel === "console" ? (
-              <ConsoleLines lines={lines} onOpen={(path) => Object.hasOwn(files, path) && show(path)} />
+              <ConsoleLines lines={lines} onOpen={goTo} />
+            ) : panel === "problems" ? (
+              <BuildProblems build={building.build} run={ranBroken} onOpen={goTo} again={building.again} />
             ) : submit.isPending ? (
               <p className="ln-faint" role="status">
                 {t(SW.judging)}
@@ -315,7 +380,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
                 <Trouble error={submit.error} onRetry={doSubmit} headingLevel={3} />
               )
             ) : verdict !== null ? (
-              <VerdictResults verdict={verdict.verdict} words={words} onEditorial={test === null ? () => (onEditorial(), setPhoneTab("stmt"), panes.show("stmt")) : null} />
+              <VerdictResults verdict={verdict.verdict} words={words} onOpen={goTo} onEditorial={test === null ? () => (onEditorial(), setPhoneTab("stmt"), panes.show("stmt")) : null} />
             ) : (
               <RunResults checks={checks} results={results} running={running} changed={ranOn !== null && ranOn !== files} words={words} />
             )}
@@ -326,6 +391,8 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
             <span className="lw-small lw-off" role="alert">
               {fill(t(SW.tooLarge), { n: WEB_LIMITS.totalBytes / 1000, m: WEB_LIMITS.fileBytes / 1000 })}
             </span>
+          ) : online && typeErrors ? (
+            <span className="lw-small lw-off">{t(SW.typeWarn)}</span>
           ) : online ? (
             <span className="ln-faint lw-small">{saved === "none" ? "" : t(saved === "saving" ? SW.saving : saved === "account" ? SW.savedAccount : SW.savedDevice)}</span>
           ) : (
@@ -377,7 +444,7 @@ function Work({ problem, bar, statement, onEditorial, question, setup }: StudioP
             weight: 0.3,
             min: 280,
             rail: false,
-            content: <Preview files={files} entry={setup.entry} fresh={() => setLines([])} hear={(line) => setLines((was) => (was.length >= 400 ? was : [...was, line]))} />,
+            content: <Preview building={building} onProblems={() => (setPanel("problems"), setPhoneTab("code"), panes.show("code"))} entry={setup.entry} fresh={() => setLines([])} hear={(line) => setLines((was) => (was.length >= 400 ? was : [...was, line]))} />,
           },
         ]}
       />

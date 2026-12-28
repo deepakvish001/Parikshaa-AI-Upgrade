@@ -6,6 +6,12 @@ rng = random.Random(A[0])
 
 import math
 seed, t, kmax, pmax, kind = A[0], A[1], A[2], A[3], A[4]
+
+
+def exact(n, d):
+    return int(n) * int(d) == int(n * d) and 6 * int(n) * int(d) == int(6 * n * d)
+
+
 out = [str(t)]
 for _ in range(t):
     k = kmax if kind == "full" else rng.randint(3, kmax)
@@ -36,7 +42,10 @@ for _ in range(t):
         R = rng.randint(1, 8)
         M = float("%.3g" % (16 * pn * rng.uniform(0.7, 4)))
         if kind == "edge":
-            C, M = 6 * pn * pd, 16 * pn
+            # the limit is met with equality only where every order of multiplying gives the same float
+            whole = [v for v in plans if exact(*map(float, v))]
+            pn, pd = [float(x) for x in rng.choice(whole or plans)]
+            C, M = 6 * pn * pd * (1 if whole else 1.01), 16 * pn
             U, R = pd, 1
     out.append("%d %d %s %s" % (k, p, al, be))
     out.append("%s %s %d %s" % (repr(C), repr(U), R, repr(M)))

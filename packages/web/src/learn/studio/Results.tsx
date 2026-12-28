@@ -1,11 +1,13 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { readWebCheck, type WebCheck, type WebWords } from "@parikshaa/core/web";
+import type { BuildError } from "@parikshaa/studio-kit";
 import type { Verdict } from "../../practice/client.ts";
 import { useLearn } from "../context.tsx";
 import { BookOpen, Lock } from "../icons.tsx";
 import type { Tri } from "../screens.ts";
 import { fill } from "../text.ts";
 import { Failed, Passed, Waiting } from "./glyphs.tsx";
+import type { Build } from "./builder.ts";
 import type { CheckResult } from "./run.ts";
 import type { FromFrame } from "./shim.ts";
 import { SW } from "./words.ts";
@@ -85,10 +87,66 @@ export function caseMessage(stdout: string | null): WebWords | null {
   }
 }
 
+/** Where in the code a line of a list leads. */
+export type OpenAt = (path: string, line: number, column?: number) => void;
+
+/** Errors with their places, each a way to its line. */
+export function ProblemList({ errors, onOpen }: { readonly errors: readonly Pick<BuildError, "file" | "line" | "column" | "text">[]; readonly onOpen: OpenAt }) {
+  return (
+    <ul className="sto-problems" data-content>
+      {errors.map((e, i) => (
+        <li key={i}>
+          <button type="button" onClick={() => onOpen(e.file, e.line, e.column)}>
+            <Failed />
+            <span>{e.text}</span>
+            <code>{`${e.file}:${e.line}:${e.column}`}</code>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The Problems panel: what the compiler says of the code as it stands. `run`: Run was asked for and had no page to check. */
+export function BuildProblems({ build, run, onOpen, again }: { readonly build: Build; readonly run: boolean; readonly onOpen: OpenAt; readonly again: () => void }) {
+  const { t } = useLearn();
+  const { state, errors, checked } = build;
+  if (state === "slow" || state === "lost")
+    return (
+      <div className="sto-none" role="status">
+        <p>{t(state === "slow" ? SW.tooSlow : SW.lost)}</p>
+        <button type="button" className="ln-btn ln-btn-sm" onClick={again}>
+          {t(SW.tryAgain)}
+        </button>
+      </div>
+    );
+  const say = state === "loading" ? SW.getting : state === "building" ? SW.building : state === "broken" ? (run ? SW.noBuildRun : SW.noBuild) : !checked ? SW.checkingTypes : errors.length === 0 ? SW.noProblems : SW.typeNote;
+  return (
+    <>
+      <p className={errors.length === 0 ? "ln-faint lw-small" : "lw-small"} role="status">
+        {t(say)}
+      </p>
+      {errors.length === 0 ? null : <ProblemList errors={errors} onOpen={onOpen} />}
+    </>
+  );
+}
+
+/** The judge's own list, one a line as a terminal shows them (`file:line:column  text`); a line without a place goes on with the one before. */
+export function judgeErrors(output: string): readonly Pick<BuildError, "file" | "line" | "column" | "text">[] {
+  const out: { file: string; line: number; column: number; text: string }[] = [];
+  for (const row of output.split("\n")) {
+    const at = /^([\w./-]+\.(?:tsx?|jsx?)):(\d+):(\d+) {2}(.*)$/.exec(row);
+    if (at !== null) out.push({ file: at[1]!, line: Number(at[2]), column: Number(at[3]), text: at[4]! });
+    else if (out.length > 0) out.at(-1)!.text += `\n${row}`;
+  }
+  return out;
+}
+
 /** Submit's verdict: every check the judge ran, the hidden ones by number alone. */
-export function VerdictResults({ verdict, words, onEditorial }: { readonly verdict: Verdict; readonly words: Words; readonly onEditorial: (() => void) | null }) {
+export function VerdictResults({ verdict, words, onEditorial, onOpen }: { readonly verdict: Verdict; readonly words: Words; readonly onOpen: OpenAt; readonly onEditorial: (() => void) | null }) {
   const { t } = useLearn();
   const ok = verdict.status === "passed";
+  const unbuilt = verdict.status === "compile_error" ? judgeErrors(verdict.compileOutput ?? "") : [];
   let count = 0;
   const all = verdict.cases.map((c) => {
     const check = c.visible ? readWebCheck(c.input ?? "") : null;
@@ -106,8 +164,8 @@ export function VerdictResults({ verdict, words, onEditorial }: { readonly verdi
         </p>
         {verdict.reward === undefined || verdict.reward.coins <= 0 ? null : <span className="ln-badge lw-coins">{fill(t(SW.coins), { n: verdict.reward.coins })}</span>}
       </div>
-      <p className="lw-small">{fill(t(SW.judged), { n: verdict.passed, m: verdict.total })}</p>
-      {verdict.compileOutput === null || verdict.compileOutput === "" ? null : <p className="lw-small">{verdict.compileOutput}</p>}
+      <p className="lw-small">{unbuilt.length > 0 ? t(SW.noBuildJudge) : fill(t(SW.judged), { n: verdict.passed, m: verdict.total })}</p>
+      {unbuilt.length > 0 ? <ProblemList errors={unbuilt} onOpen={onOpen} /> : verdict.compileOutput === null || verdict.compileOutput === "" ? null : <p className="lw-small">{verdict.compileOutput}</p>}
       <ol className="sto-checks">
         {rows.map(({ c, check, hidden }) => {
           const good = c.status === "passed";
@@ -136,7 +194,7 @@ export function VerdictResults({ verdict, words, onEditorial }: { readonly verdi
 
 export type ConsoleLine = Extract<FromFrame, { kind: "log" | "crash" }>;
 
-export function ConsoleLines({ lines, onOpen }: { readonly lines: readonly ConsoleLine[]; readonly onOpen: (path: string) => void }) {
+export function ConsoleLines({ lines, onOpen }: { readonly lines: readonly ConsoleLine[]; readonly onOpen: OpenAt }) {
   const { t } = useLearn();
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => void end.current?.scrollIntoView?.({ block: "nearest" }), [lines.length]);
@@ -147,7 +205,7 @@ export function ConsoleLines({ lines, onOpen }: { readonly lines: readonly Conso
         <div key={i} className={`sto-line sto-l-${line.kind === "crash" ? "error" : line.level}`}>
           <pre>{line.text}</pre>
           {line.kind === "crash" && line.file !== "" ? (
-            <button type="button" onClick={() => onOpen(line.file)}>
+            <button type="button" onClick={() => onOpen(line.file, line.line)}>
               {fill(t(SW.atLine), { file: line.file, n: line.line })}
             </button>
           ) : null}

@@ -54,7 +54,12 @@ for (const folder of folders) {
   const run = async (name: string, project: WebFiles, mustPass: boolean, why = "") => {
     const began = Date.now();
     const result = await judge({ language: "web", source: encodeWebFiles(project), tests, stop: { wallMs: 90_000, timeLimits: 99 } }, { workRoot, slot });
-    if (!result.compiled) return bad(`${name}: ${result.compileOutput}`);
+    if (!result.compiled) {
+      // A wrong answer (or a starter) with a type error is caught by the build.
+      if (mustPass) return bad(`${name} does not build\n    ${result.compileOutput}`);
+      process.stdout.write(`  ok   ${name} does not build${why}\n    ${result.compileOutput.split("\n")[0]}\n`);
+      return;
+    }
     const off = result.tests.filter((t) => t.status !== "passed");
     const say = (t: (typeof off)[number]) => {
       const m = t.stdout === "" ? t.stderr : ((JSON.parse(t.stdout) as { message: { en: string } }).message.en ?? "");

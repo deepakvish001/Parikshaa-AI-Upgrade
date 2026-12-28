@@ -10,6 +10,8 @@ maxw = 8 if n <= 12 else 60
 
 
 def fresh(vocab):
+    if kind == "archive":
+        return [rng.choice(vocab) for _ in range(rng.randint(44, 54))]
     lo = 1 if kind == "short" else 2
     return [rng.choice(vocab) for _ in range(rng.randint(lo, 5 if kind == "short" else maxw))]
 
@@ -45,18 +47,20 @@ def dress(ws):
 
 out = [str(t)]
 for _ in range(t):
-    m = n if kind == "full" else rng.randint(1, n)
+    m = n if kind in ("full", "archive") else rng.randint(1, n)
     vocab = V[:rng.choice([3, 4, 5])] if kind == "tie" else V
     k = 1 if kind == "tie" else rng.randint(1, 5 if kind == "short" else 3)
     p = rng.choice([1, 30, 50, 60, 75, 100, rng.randint(1, 100)])
+    if kind == "archive":
+        k, p = rng.randint(2, 3), rng.choice([50, 60, 75])
     pages = []
     for i in range(m):
         r = rng.random()
-        if not pages or r < 0.3:
+        if not pages or r < (0.9 if kind == "archive" else 0.3):
             ws = fresh(vocab)
         else:
             src = pages[-1] if kind == "chain" else rng.choice(pages)
-            ws = list(src) if r < 0.5 else edit(src, vocab)
+            ws = list(src) if r < (0.92 if kind == "archive" else 0.5) else edit(src, vocab)
         pages.append(ws)
     out.append("%d %d %d" % (m, k, p))
     out += [dress(ws) for ws in pages]
