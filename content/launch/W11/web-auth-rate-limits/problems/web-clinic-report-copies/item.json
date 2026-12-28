@@ -1,0 +1,1723 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-report-copies",
+  "version": 1,
+  "title": "Copies from the records room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "rate-limit",
+      "sliding-window"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; the common idea of a sliding window log is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Rate limits",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A count alone cannot slide: it does not know when each copy was made. What must you keep so that you can say, at any moment, how many copies are younger than 60 seconds?",
+    "Keep the times of the copies that passed, oldest first, for each caller. Drop what is 60 seconds old or older, then look how many are left. The oldest one left says when the next place is free.",
+    "Clearing needs no timer: let a request do it. When a minute or more has gone since the last clearing, walk through all callers and delete those whose newest copy is too old. Take care not to delete the ones who are still busy."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "limiter.js",
+        "content": {
+          "$file": "start/limiter.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "who.js",
+        "content": {
+          "$file": "start/who.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "limiter.js",
+      "content": {
+        "$file": "reference/limiter.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "fixed-minute",
+      "why": "Still counts by the clock's minute, so ten copies pass within a few seconds at its edge.",
+      "files": [
+        {
+          "path": "limiter.js",
+          "content": {
+            "$file": "wrong/fixed-minute/limiter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-count-too",
+      "why": "Also remembers the refused requests, so a caller who asks again and again never gets a copy.",
+      "files": [
+        {
+          "path": "limiter.js",
+          "content": {
+            "$file": "wrong/refused-count-too/limiter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "never-thrown-away",
+      "why": "Never deletes a caller, so the memory only grows.",
+      "files": [
+        {
+          "path": "limiter.js",
+          "content": {
+            "$file": "wrong/never-thrown-away/limiter.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-moment-late",
+      "why": "Counts a copy that is exactly 60 seconds old, so the caller who waited as told is refused.",
+      "files": [
+        {
+          "path": "limiter.js",
+          "content": {
+            "$file": "wrong/one-moment-late/limiter.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "across-the-minute",
+      "hidden": false,
+      "title": {
+        "en": "Five at 10:00:55, and none at 10:01:05",
+        "hg": "10:00:55 par paanch, 10:01:05 par ek bhi nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 55
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-310"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$",
+          "is": {
+            "report": "R-310",
+            "for": "Asha Kulkarni"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 10
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "50"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "one-place-at-a-time",
+      "hidden": false,
+      "title": {
+        "en": "The places come free one by one",
+        "hg": "Jagah ek-ek karke khaali hoti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key bilal-52"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 10
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 30
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key bilal-52"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "20"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 21
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key bilal-52"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key bilal-52"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "9"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 10
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key bilal-52"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "29"
+        }
+      ]
+    },
+    {
+      "id": "each-their-own",
+      "hidden": false,
+      "title": {
+        "en": "Each caller alone, and size() counts them",
+        "hg": "Har caller alag, aur size() unhe ginta hai"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key records-33"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key chitra-08"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/bench/size"
+        },
+        {
+          "expect": "json",
+          "at": "$.callers",
+          "is": 3
+        }
+      ]
+    },
+    {
+      "id": "asking-again-costs-nothing",
+      "hidden": true,
+      "title": {
+        "en": "Refused requests are not counted",
+        "hg": "Mana hui requests gini nahi jaati"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 15
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 25
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key chitra-08"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "20"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 19
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key chitra-08"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "1"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 2
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key chitra-08"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "61 seconds after the five copies a place is free, however often the caller asked in between.",
+            "hg": "Paanch copies ke 61 seconds baad jagah khaali hai, beech me caller ne chahe jitni baar poocha ho."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key chitra-08"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        }
+      ]
+    },
+    {
+      "id": "exactly-as-told",
+      "hidden": true,
+      "title": {
+        "en": "Who waits exactly as long as told gets the copy",
+        "hg": "Jitna kaha utna hi rukne par copy milti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 31.5
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 6.5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key records-33"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "54"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 30
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key records-33"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "24"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 23.5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key records-33"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "A copy that is exactly 60 seconds old no longer counts.",
+            "hg": "Jo copy theek 60 seconds purani hai wo ab nahi gini jaati."
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key records-33"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 59.5
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key records-33"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "1"
+        }
+      ]
+    },
+    {
+      "id": "a-quiet-hour",
+      "hidden": true,
+      "title": {
+        "en": "Quiet callers are thrown away, busy ones are not",
+        "hg": "Chup callers hat jaate hain, kaam karne wale nahi"
+      },
+      "steps": [
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key records-33"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3590
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key chitra-08"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 20
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key records-33"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/bench/size"
+        },
+        {
+          "expect": "json",
+          "at": "$.callers",
+          "is": 2,
+          "say": {
+            "en": "Asha and Bilal have made no copy for an hour. Only the records room and Chitra may be left.",
+            "hg": "Asha aur Bilal ne ek ghante se copy nahi banayi. Sirf records room aur Chitra bachne chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key chitra-08"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "40"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 3600
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/bench/size"
+        },
+        {
+          "expect": "json",
+          "at": "$.callers",
+          "is": 1
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key asha-19"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "60"
+        }
+      ]
+    },
+    {
+      "id": "nine-at-one-moment",
+      "hidden": true,
+      "title": {
+        "en": "Nine at one moment: five pass",
+        "hg": "Ek hi pal me nau: paanch chalti hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 58
+          }
+        },
+        {
+          "do": "together",
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/copies",
+              "headers": {
+                "authorization": "Key bilal-52"
+              },
+              "json": {
+                "report": "R-204"
+              }
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "times": 5
+        },
+        {
+          "expect": "status",
+          "is": 429,
+          "times": 4
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bench/clock",
+          "json": {
+            "add": 4
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key asha-19"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/copies",
+          "headers": {
+            "authorization": "Key bilal-52"
+          },
+          "json": {
+            "report": "R-204"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 429
+        },
+        {
+          "expect": "header",
+          "name": "retry-after",
+          "is": "56"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-clinic-slot-search-rush",
+    "web-clinic-reminder-bucket"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Records room ki copies",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Sirf ginti khisak nahi sakti: use pata nahi ki kaun si copy kab bani. Kya rakhoge jisse kisi bhi pal bata sako ki kitni copies 60 seconds se kam purani hain?",
+        "Har caller ke liye un copies ke time rakho jo nikal gayi, sabse purani pehle. Jo 60 seconds ya usse zyada purani hain unhe hatao, phir dekho kitni bachi. Bachi hui me sabse purani batati hai ki agli jagah kab khaali hogi.",
+        "Safai ke liye timer nahi chahiye: request se hi karwao. Pichli safai ko ek minute ya zyada ho gaya ho, to saare callers dekho aur unhe hatao jinki sabse nayi copy bhi purani ho chuki hai. Jo abhi kaam kar rahe hain wo na hat jaayein."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

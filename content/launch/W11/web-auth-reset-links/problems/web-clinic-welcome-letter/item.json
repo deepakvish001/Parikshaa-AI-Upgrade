@@ -1,0 +1,784 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-welcome-letter",
+  "version": 1,
+  "title": "The clinic's welcome letter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "express",
+      "security"
+    ],
+    "patterns": [
+      "proving-an-email",
+      "random-token"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own clinic, API, files, checks and editorial; the common idea of a link that proves an email is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Reset links and codes",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Ask of each line: who chose this value? The patient's number can be counted by anybody, and the Host header is written by whoever sends the request.",
+    "Node's `node:crypto` makes random bytes that nobody can guess, and they can be written as plain letters and digits. The address of our own site stands in the settings, in `process.env.SITE_URL`.",
+    "Split the old GET route in two: the GET sends the page, a new POST looks for the patient by the token, marks them as confirmed and takes the token away. Then think of a request that has no token at all."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "env": {
+      "SITE_URL": "https://neemtreeclinic.example"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "patients.js",
+        "content": {
+          "$file": "start/patients.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "store.js",
+        "content": {
+          "$file": "start/store.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "bench.js",
+        "content": {
+          "$file": "start/bench.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "confirm.html",
+        "content": {
+          "$file": "start/confirm.html"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "patients.js",
+      "content": {
+        "$file": "reference/patients.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "link-from-host",
+      "why": "Builds the link from the Host header, which is written by whoever sends the request.",
+      "files": [
+        {
+          "path": "patients.js",
+          "content": {
+            "$file": "wrong/link-from-host/patients.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-as-token",
+      "why": "Uses the patient's number plus 1000 as the token: the next one is easy to count.",
+      "files": [
+        {
+          "path": "patients.js",
+          "content": {
+            "$file": "wrong/number-as-token/patients.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "confirms-the-newest",
+      "why": "Checks that the token is known, then confirms the patient who signed up last instead of the token's own.",
+      "files": [
+        {
+          "path": "patients.js",
+          "content": {
+            "$file": "wrong/confirms-the-newest/patients.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "works-again",
+      "why": "Never takes the token away, so the link works for ever.",
+      "files": [
+        {
+          "path": "patients.js",
+          "content": {
+            "$file": "wrong/works-again/patients.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "letter-goes-out",
+      "hidden": false,
+      "title": {
+        "en": "A new patient gets a letter",
+        "hg": "Naye patient ko chitthi milti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Kavita Rao",
+            "email": "kavita@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "name": "Kavita Rao",
+            "email": "kavita@post.example",
+            "confirmed": false
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox"
+        },
+        {
+          "expect": "json",
+          "count": 1
+        },
+        {
+          "expect": "json",
+          "at": "$[0].to",
+          "is": "kavita@post.example"
+        },
+        {
+          "expect": "json",
+          "at": "$[0].link",
+          "has": "https://neemtreeclinic.example/confirm?token="
+        },
+        {
+          "expect": "json",
+          "at": "$[0].tokenLength",
+          "min": 43,
+          "say": {
+            "en": "The token is too short: 32 random bytes are 43 characters as base64url, 64 as hex.",
+            "hg": "Token bahut chhota hai: 32 random bytes base64url me 43 characters hote hain, hex me 64."
+          }
+        }
+      ]
+    },
+    {
+      "id": "button-confirms",
+      "hidden": false,
+      "title": {
+        "en": "The button confirms, then booking works",
+        "hg": "Button se confirm, phir booking"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Kavita Rao",
+            "email": "kavita@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "patientId": 1,
+            "slot": "2027-01-12T10:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "token": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "{{token}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 1,
+            "confirmed": true
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "patientId": 1,
+            "slot": "2027-01-12T10:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "patientId": 1,
+            "slot": "2027-01-12T10:30"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "patientId": 7,
+            "slot": "2027-01-12T10:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 404
+        }
+      ]
+    },
+    {
+      "id": "opening-is-not-confirming",
+      "hidden": false,
+      "title": {
+        "en": "Opening the link changes nothing",
+        "hg": "Link kholne se kuch nahi badalta"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Kavita Rao",
+            "email": "kavita@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "token": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/confirm?token={{token}}"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "content-type",
+          "has": "text/html"
+        },
+        {
+          "expect": "body",
+          "has": "Yes, confirm my email"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "patientId": 1,
+            "slot": "2027-01-12T10:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403,
+          "say": {
+            "en": "A GET of the link has confirmed the patient. A mail program that only looks at the link would confirm it too.",
+            "hg": "Link ke GET ne hi patient ko confirm kar diya. Jo mail program link ko sirf dekhta hai, wo bhi confirm kar dega."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "{{token}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "works-once",
+      "hidden": false,
+      "title": {
+        "en": "A link works once",
+        "hg": "Link ek hi baar chalta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Kavita Rao",
+            "email": "kavita@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "token": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "{{token}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "{{token}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "neem-tree"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        }
+      ]
+    },
+    {
+      "id": "each-their-own",
+      "hidden": true,
+      "title": {
+        "en": "Each token confirms its own patient",
+        "hg": "Har token apne hi patient ko confirm karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Salim Shaikh",
+            "email": "salim@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "first": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Lata Pawar",
+            "email": "lata@post.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "second": "$[-1].token"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].to",
+          "is": "lata@post.example"
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].token",
+          "not": "{{first}}"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "{{first}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 1
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "patientId": 2,
+            "slot": "2027-01-12T11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "patientId": 1,
+            "slot": "2027-01-12T11:00"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "{{second}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.id",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "patientId": 2,
+            "slot": "2027-01-12T10:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "source",
+          "file": "patients.js",
+          "lacks": "Math.random",
+          "say": {
+            "en": "Math.random can be guessed. Take the token from node:crypto.",
+            "hg": "Math.random ka andaza lag sakta hai. Token node:crypto se lo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "address-from-settings",
+      "hidden": true,
+      "env": {
+        "SITE_URL": "https://booking.neemtreeclinic.example"
+      },
+      "title": {
+        "en": "The link leads to our site, whatever the request says",
+        "hg": "Request kuch bhi kahe, link hamari site ka hi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Joseph D'Souza",
+            "email": "joseph@post.example"
+          },
+          "headers": {
+            "host": "another-site.example",
+            "x-forwarded-host": "another-site.example"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "token": "$[-1].token"
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].link",
+          "has": "https://booking.neemtreeclinic.example/confirm?token="
+        },
+        {
+          "expect": "json",
+          "at": "$[-1].link",
+          "lacks": "another-site",
+          "say": {
+            "en": "The link in the letter leads to a site that the request named.",
+            "hg": "Chitthi ka link us site par jaata hai jiska naam request ne diya."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "{{token}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "no-token",
+      "hidden": true,
+      "title": {
+        "en": "A request without a token confirms nobody",
+        "hg": "Bina token ki request kisi ko confirm nahi karti"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Salim Shaikh",
+            "email": "salim@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/bench/outbox",
+          "save": {
+            "token": "$[-1].token"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "{{token}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/patients",
+          "json": {
+            "name": "Lata Pawar",
+            "email": "lata@post.example"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {}
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": null
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/confirm",
+          "json": {
+            "token": "2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "running"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/bookings",
+          "json": {
+            "patientId": 2,
+            "slot": "2027-01-12T10:30"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 403
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Clinic ki welcome chitthi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Har line se poochho: ye value kisne chuni? Patient ka number koi bhi gin sakta hai, aur Host header wahi likhta hai jo request bhejta hai.",
+        "Node ka `node:crypto` aise random bytes banata hai jinka andaza koi nahi laga sakta, aur unhe seedhe letters aur digits me likha ja sakta hai. Hamari site ka address settings me hai, `process.env.SITE_URL` me.",
+        "Purane GET route ko do hisson me baanto: GET page bhejta hai, naya POST token se patient dhoondhta hai, use confirmed karta hai aur token hata deta hai. Phir us request ke baare me socho jisme token hai hi nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
