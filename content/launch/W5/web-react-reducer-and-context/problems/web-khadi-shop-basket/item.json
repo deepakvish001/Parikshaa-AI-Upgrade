@@ -1,0 +1,996 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-khadi-shop-basket",
+  "version": 1,
+  "title": "Half metres at the khadi shop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "state",
+      "accessibility"
+    ],
+    "patterns": [
+      "reducer-and-context",
+      "undo",
+      "focus-management",
+      "money-in-paise"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; only React's public API is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Reducer and context",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Three parts need one basket, so it must stand above them all. Keep only the rows and what Undo needs; the badge, the metres left and the bill follow from the rows.",
+    "Let every change go through one function that gets the old basket and gives a new one. If it never changes the old list, Undo can simply put that list back.",
+    "Count money in whole paise from the first step. For the focus: when a row has gone, move it after the page is drawn; when the row is back, its button is a new one."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "shop.tsx",
+        "content": {
+          "$file": "start/shop.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "cloth.ts",
+        "content": {
+          "$file": "start/cloth.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "basket.tsx",
+        "content": {
+          "$file": "start/basket.tsx"
+        }
+      },
+      {
+        "path": "basket-panel.tsx",
+        "content": {
+          "$file": "start/basket-panel.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "basket.tsx",
+      "content": {
+        "$file": "reference/basket.tsx"
+      }
+    },
+    {
+      "path": "basket-panel.tsx",
+      "content": {
+        "$file": "reference/basket-panel.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "adds-in-rupees",
+      "why": "Adds decimals of rupees, so exactly ₹1,000 comes out a little less and gets no rebate.",
+      "files": [
+        {
+          "path": "basket.tsx",
+          "content": {
+            "$file": "wrong/adds-in-rupees/basket.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-at-the-end",
+      "why": "Undo puts the row at the end of the basket, not at its old place.",
+      "files": [
+        {
+          "path": "basket.tsx",
+          "content": {
+            "$file": "wrong/back-at-the-end/basket.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "past-the-roll",
+      "why": "Nothing stops at the end of the roll, so more cloth is sold than there is.",
+      "files": [
+        {
+          "path": "basket.tsx",
+          "content": {
+            "$file": "wrong/past-the-roll/basket.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-is-lost",
+      "why": "The row goes with the button that had the focus, and nobody gives it a new place.",
+      "files": [
+        {
+          "path": "basket-panel.tsx",
+          "content": {
+            "$file": "wrong/focus-is-lost/basket-panel.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "example",
+      "hidden": false,
+      "title": {
+        "en": "Three clicks, three places",
+        "hg": "Teen clicks, teen jagah"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "#badge"
+          },
+          "is": "0 m"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#badge"
+          },
+          "is": "1.5 m"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".line-name"
+          },
+          "are": [
+            "Indigo check",
+            "Plain white"
+          ],
+          "say": {
+            "en": "The basket does not hold the right cloths in the right order.",
+            "hg": "Basket me sahi kapde sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".metres"
+          },
+          "are": [
+            "1 m",
+            "0.5 m"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-indigo"
+          },
+          "is": "2 m left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-plain"
+          },
+          "is": "4.5 m left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cloth"
+          },
+          "is": "₹494.00"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rebate"
+          },
+          "is": "₹0.00"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pay"
+          },
+          "is": "₹494.00"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "whole-roll",
+      "hidden": false,
+      "title": {
+        "en": "The whole roll, with rebate",
+        "hg": "Poora roll, rebate ke saath"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-indigo"
+          },
+          "is": "0 m left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cloth"
+          },
+          "is": "₹1,171.20"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rebate"
+          },
+          "is": "₹117.00"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pay"
+          },
+          "is": "₹1,054.20"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "More Indigo check"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#badge"
+          },
+          "is": "3 m"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Less Indigo check"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-indigo"
+          },
+          "is": "0.5 m left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cloth"
+          },
+          "is": "₹976.00"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rebate"
+          },
+          "is": "₹0.00"
+        }
+      ]
+    },
+    {
+      "id": "undo",
+      "hidden": false,
+      "title": {
+        "en": "Undo brings the row back to its place",
+        "hg": "Undo row ko uski jagah lautata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Madder red"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Madder red"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Mustard stripe"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove Madder red"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".line-name"
+          },
+          "are": [
+            "Plain white",
+            "Mustard stripe"
+          ],
+          "say": {
+            "en": "The basket does not hold the right cloths in the right order.",
+            "hg": "Basket me sahi kapde sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-madder"
+          },
+          "is": "1.5 m left"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".basket"
+          },
+          "has": "Took out Madder red"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".line-name"
+          },
+          "are": [
+            "Madder red",
+            "Plain white",
+            "Mustard stripe"
+          ],
+          "say": {
+            "en": "The basket does not hold the right cloths in the right order.",
+            "hg": "Basket me sahi kapde sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".metres"
+          },
+          "are": [
+            "1 m",
+            "0.5 m",
+            "0.5 m"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          },
+          "is": 0
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#badge"
+          },
+          "is": "2 m"
+        }
+      ]
+    },
+    {
+      "id": "exact-thousand",
+      "hidden": true,
+      "title": {
+        "en": "Exactly ₹1,000 gets the rebate",
+        "hg": "Theek ₹1,000 par rebate milta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cloth"
+          },
+          "is": "₹1,000.00"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#rebate"
+          },
+          "is": "₹100.00"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#pay"
+          },
+          "is": "₹900.00"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "hidden": true,
+      "title": {
+        "en": "The focus always has a place",
+        "hg": "Focus ki hamesha ek jagah hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Mustard stripe"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Madder red"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Remove Mustard stripe"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Remove Mustard stripe"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".line-name"
+          },
+          "are": [
+            "Mustard stripe",
+            "Madder red"
+          ],
+          "say": {
+            "en": "The basket does not hold the right cloths in the right order.",
+            "hg": "Basket me sahi kapde sahi order me nahi hain."
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space",
+          "on": {
+            "role": "button",
+            "name": "Less Madder red"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".line-name"
+          },
+          "are": [
+            "Mustard stripe"
+          ],
+          "say": {
+            "en": "The basket does not hold the right cloths in the right order.",
+            "hg": "Basket me sahi kapde sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": ".basket"
+          },
+          "has": "Took out Madder red"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Remove Mustard stripe"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Your basket is empty"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".line-name"
+          },
+          "are": [
+            "Mustard stripe"
+          ],
+          "say": {
+            "en": "The basket does not hold the right cloths in the right order.",
+            "hg": "Basket me sahi kapde sahi order me nahi hain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "end-of-roll",
+      "hidden": true,
+      "title": {
+        "en": "+ stops at the end of the roll",
+        "hg": "+ roll ke end par rukta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Madder red"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "More Madder red"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "More Madder red"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "More Madder red"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".metres"
+          },
+          "are": [
+            "1.5 m"
+          ]
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#left-madder"
+          },
+          "is": "0 m left"
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "role": "button",
+            "name": "More Madder red"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "role": "button",
+            "name": "More Madder red"
+          },
+          "name": "aria-disabled",
+          "is": "true"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#cloth"
+          },
+          "is": "₹396.75"
+        }
+      ]
+    },
+    {
+      "id": "offer-ends",
+      "hidden": true,
+      "title": {
+        "en": "Another change ends the offer to undo",
+        "hg": "Koi aur badlaav undo ka mauka khatam karta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Indigo check"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Madder red"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove Plain white"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove Madder red"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".line-name"
+          },
+          "are": [
+            "Indigo check",
+            "Madder red"
+          ],
+          "say": {
+            "en": "The basket does not hold the right cloths in the right order.",
+            "hg": "Basket me sahi kapde sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          },
+          "is": 0
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Remove Indigo check"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          },
+          "is": 1
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Add Plain white"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "role": "button",
+            "name": "Undo"
+          },
+          "is": 0
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".line-name"
+          },
+          "are": [
+            "Madder red",
+            "Plain white"
+          ],
+          "say": {
+            "en": "The basket does not hold the right cloths in the right order.",
+            "hg": "Basket me sahi kapde sahi order me nahi hain."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".metres"
+          },
+          "are": [
+            "0.5 m",
+            "0.5 m"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Why is Undo so cheap when a reducer never changes its old state?",
+    "back": "The old list is still whole. Keep it when a row goes, and Undo puts it back: the same place, the same amount, with no index to remember."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Khadi shop me aadha-aadha metre",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Teen parts ko ek basket chahiye, to wo in sabke upar honi chahiye. Sirf rows rakho aur jo Undo ko chahiye; badge, bache metres aur bill rows se nikalte hain.",
+        "Har badlaav ek hi function se jaaye, jise purani basket mile aur jo nayi de. Wo purani list ko kabhi na badle, to Undo bas wahi list wapas rakh sakta hai.",
+        "Paisa pehle step se hi poore paise me gino. Focus ke liye: row jaane ke baad, page draw hone par use hatao; row lautti hai to uska button naya hota hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Jab reducer purane state ko kabhi nahi badalta, to Undo itna sasta kyun hai?",
+        "back": "Purani list poori bachi hai. Row jaate waqt use rakh lo, aur Undo use wapas rakh deta hai: wahi jagah, wahi maatra, koi index yaad rakhna nahi."
+      }
+    }
+  }
+}

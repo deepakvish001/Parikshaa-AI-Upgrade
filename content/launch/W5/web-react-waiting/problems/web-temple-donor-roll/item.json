@@ -1,0 +1,869 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-temple-donor-roll",
+  "version": 1,
+  "title": "The donor roll of the hill temple",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "react",
+      "typescript",
+      "async",
+      "lists",
+      "accessibility"
+    ],
+    "patterns": [
+      "load-more",
+      "dedupe-by-id",
+      "focus-management"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, rules, data, checks and editorial; the public idea of loading a list page by page is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w5",
+      "module": "Data that takes time",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The rows on the page are no longer just the rows of `first`. Write down everything the roll has to remember between two presses, also for the case that a page fails.",
+    "Move the page number on only when a page has really come. Then a press after a failure asks for the right page by itself. Before you add rows, leave out those whose `id` you have.",
+    "For the focus, remember the `id` of the first row you added and give that row a ref and `tabIndex={-1}`. An effect can focus it once it stands on the page."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "main.tsx",
+        "content": {
+          "$file": "start/main.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice-line.tsx",
+        "content": {
+          "$file": "start/practice-line.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "server.ts",
+        "content": {
+          "$file": "start/server.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "donor-roll.tsx",
+        "content": {
+          "$file": "start/donor-roll.tsx"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "donor-roll.tsx",
+      "content": {
+        "$file": "reference/donor-roll.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "told-apart-by-name",
+      "why": "Leaves out rows by the name, so the second person with the same name is missing.",
+      "files": [
+        {
+          "path": "donor-roll.tsx",
+          "content": {
+            "$file": "wrong/told-apart-by-name/donor-roll.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-row-twice",
+      "why": "Adds the page as it comes, so after a new gift one person stands there twice.",
+      "files": [
+        {
+          "path": "donor-roll.tsx",
+          "content": {
+            "$file": "wrong/same-row-twice/donor-roll.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-before-the-answer",
+      "why": "Moves the page number on before the answer, so a page that failed is skipped.",
+      "files": [
+        {
+          "path": "donor-roll.tsx",
+          "content": {
+            "$file": "wrong/counts-before-the-answer/donor-roll.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "asks-at-every-press",
+      "why": "Nothing stops a second press while a page is on its way, so the page is asked for twice.",
+      "files": [
+        {
+          "path": "donor-roll.tsx",
+          "content": {
+            "$file": "wrong/asks-at-every-press/donor-roll.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "grows",
+      "hidden": false,
+      "title": {
+        "en": "Page 2 comes below, the focus on its first name",
+        "hg": "Page 2 neeche aata hai, focus uske pehle naam par"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".donor",
+            "nth": 4
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "Pages asked for: 1"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "hidden": false,
+      "title": {
+        "en": "While it waits, the names stay and the button says so",
+        "hg": "Wait ke waqt naam rehte hain aur button batata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Loading more names…"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai"
+          ]
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failed",
+      "hidden": false,
+      "title": {
+        "en": "After a failure the same page is offered again",
+        "hg": "Failure ke baad wahi page phir milta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Loading more names…"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it fail"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "has": "Could not bring more names."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "alert"
+          },
+          "say": {
+            "en": "The page is being asked for again, but the error still stands there.",
+            "hg": "Page phir maanga ja raha hai, par error ab bhi wahin hai."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "everyone",
+      "hidden": false,
+      "title": {
+        "en": "The last page: ten rows and no button",
+        "hg": "Aakhri page: das rows aur koi button nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai",
+            "Meera Nair",
+            "Bikash Das"
+          ],
+          "say": {
+            "en": "All ten rows should stand there, both people called Meera Nair too.",
+            "hg": "Saari das rows honi chahiye, Meera Nair naam ke dono log bhi."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "That is everyone: 10 names."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Loading more names…"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".donor",
+            "nth": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "second-press",
+      "hidden": true,
+      "title": {
+        "en": "A second press while waiting asks for nothing",
+        "hg": "Wait ke waqt doosra press kuch nahi maangta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "focus",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Loading more names…"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "wait",
+          "ms": 300
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "Pages asked for: 1",
+          "say": {
+            "en": "Two quick presses should ask for one page only.",
+            "hg": "Do tez press par sirf ek page maanga jaana chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-gift",
+      "hidden": true,
+      "title": {
+        "en": "After a new gift nobody stands there twice",
+        "hg": "Naye gift ke baad koi do baar nahi dikhta"
+      },
+      "steps": [
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "A new gift comes in"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".donor"
+          },
+          "is": 7,
+          "say": {
+            "en": "After the new gift, page 2 begins with a row that is there already. 7 different rows should stand there.",
+            "hg": "Naye gift ke baad page 2 aisi row se shuru hota hai jo pehle se hai. 7 alag rows honi chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon"
+          ]
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": ".donor",
+            "nth": 4
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai",
+            "Meera Nair",
+            "Bikash Das"
+          ]
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "That is everyone: 10 names."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last-page-fails",
+      "hidden": true,
+      "title": {
+        "en": "The last page fails twice and then comes",
+        "hg": "Aakhri page do baar fail hota hai, phir aata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "label": "Hold the answers"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Loading more names…"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it fail"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "has": "Could not bring more names."
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Loading more names…"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it fail"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "role": "alert"
+          },
+          "has": "Could not bring more names."
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Let it through"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": ".donor .name"
+          },
+          "are": [
+            "Kaveri Rao",
+            "Joseph D'Mello",
+            "Meera Nair",
+            "Imran Shaikh",
+            "Tenzin Dolma",
+            "Harpreet Gill",
+            "Sunita Oraon",
+            "Arun Pillai",
+            "Meera Nair",
+            "Bikash Das"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "alert"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "role": "button",
+            "name": "Show more names"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#asked"
+          },
+          "is": "Pages asked for: 4"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "When a list loads page by page, when do you move the page number on, and how do you add the rows?",
+    "back": "Move it on only after the page has come, so a failed page is asked for again. Add only the rows whose `id` you do not have yet: new entries can shift the pages."
+  },
+  "related": [
+    "web-ward-water-timings",
+    "web-ghat-ferry-times",
+    "web-trek-map-drawer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pahaadi mandir ka donor roll",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page ki rows ab sirf `first` ki rows nahi hain. Likh lo ki do press ke beech roll ko kya-kya yaad rakhna hai, us case ke liye bhi jab page fail ho.",
+        "Page number tabhi aage badhao jab page sach me aa gaya ho. Phir failure ke baad ka press apne aap sahi page maangta hai. Rows jodne se pehle unhe chhod do jinki `id` tumhare paas hai.",
+        "Focus ke liye pehli jodi hui row ki `id` yaad rakho, aur us row ko ek ref aur `tabIndex={-1}` do. Row page par aa jaye, tab ek effect use focus kar sakta hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "List page dar page load hoti hai: page number kab aage badhao, aur rows kaise jodo?",
+        "back": "Page aa jaane ke baad hi badhao, taaki fail hua page phir se maanga jaye. Sirf wahi rows jodo jinki `id` abhi tumhare paas nahi hai: nayi entries pages ko khiska sakti hain."
+      }
+    }
+  }
+}
