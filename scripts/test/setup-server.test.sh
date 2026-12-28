@@ -79,7 +79,7 @@ setup split DOMAIN=api.staging.example.in
 check "web judge: on, its address follows, and both are kept" '[[ "$(get split WEB_RUNNER_URL)" == http://webjudge:4000 && "$(get split STUDIO_PREVIEW_ORIGIN)" == https://preview.example.in ]]'
 setup split DOMAIN=api.staging.example.in WEB_JUDGE_SERVERS=on
 setup split DOMAIN=api.staging.example.in
-check "web judge's servers: a switch of their own, kept once on" '[[ -z "$(get one WEB_JUDGE_SERVERS)" && "$(get split WEB_JUDGE_SERVERS)" == on ]] && grep -q "JUDGE_SERVERS: \${WEB_JUDGE_SERVERS:-off}" "$REPO/docker-compose.yml"'
+check "web judge's servers: a switch of their own, kept once on" '[[ -z "$(get one WEB_JUDGE_SERVERS)" && "$(get split WEB_JUDGE_SERVERS)" == on && "$(get one WEB_JUDGE_MEMORY)" == 1g && "$(get split WEB_JUDGE_MEMORY)" == 1536m ]] && grep -q "JUDGE_SERVERS: \${WEB_JUDGE_SERVERS:-off}" "$REPO/docker-compose.yml"'
 setup split DOMAIN=api.staging.example.in WEB_JUDGE=off
 check "web judge: off again, its address goes" '[[ -z "$(get split WEB_RUNNER_URL)" ]]'
 if setup badpreview DOMAIN=exam.college.in STUDIO_PREVIEW_ORIGIN='https://a.in; script-src *'; then fail "a preview origin that is not one is refused"; else

@@ -82,7 +82,7 @@ Known differences that are **not** errors:
 
 `src/compare.test.ts`, on real MongoDB 9.0.9:
 
-- **2,138 listed operations** (`src/testing/cases-*.ts`), answers and errors to the letter. All the same but those in `src/testing/known.ts`, each with its reason. The real answers are kept in
+- **2,139 listed operations** (`src/testing/cases-*.ts`), answers and errors to the letter. All the same but those in `src/testing/known.ts`, each with its reason. The real answers are kept in
   `src/testing/real.json`, so every `npm test` compares, with no MongoDB there.
 - **Random operations** (`src/testing/fuzz.ts`): filters, updates, projections, expressions, pipelines, dates in eight time zones, on documents of every shape.
 - **Random questions of an index of three fields** (`src/testing/plans.ts`): the plan, the order of the documents, the keys and documents looked at. None differs.
@@ -95,7 +95,8 @@ MONGO_REAL_URL="mongodb://127.0.0.1:27017/?replicaSet=rs0" npm test -w @pariksha
 MONGO_RECORD=1 MONGO_REAL_URL=… npm test -w @parikshaa/mongo-lite                                 # after adding an operation: writes real.json again
 ```
 
-A difference that a problem meets: add the operation to a `cases-*.ts` file, record, then repair.
+A difference that a problem meets: add the operation to a `cases-*.ts` file, record, then repair. Let no operation rest on an order that
+MongoDB leaves open: `$sort` after a `$group`, `_id` as the last key of a sort. The order of `$group` is not the same in every build of the real server.
 
 ## A problem on both databases
 

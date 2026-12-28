@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { mkdtemp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { execute, runDirectory, type RunRequest, type RunResult, type Slot } from "./execute.js";
+import { execute, keepBuilt, runDirectory, type RunRequest, type RunResult, type Slot } from "./execute.js";
 
 /**
  * Each run has places of its own (ROOM, execute.ts): empty when it starts, gone when it ends, and seen by no other run,
@@ -171,6 +172,36 @@ print(json.dumps(at))`),
       expect(megabytes, place).toBeLessThanOrEqual(128);
     }
   }, 40_000);
+});
+
+describe("each test of a submission", () => {
+  it("gets back the files and folders that were built, and nothing a link points at", async () => {
+    const dir = mkdtempSync(join(workRoot, "built-"));
+    writeFileSync(join(dir, "main"), "built", { mode: 0o750 });
+    symlinkSync("/etc/hostname", join(dir, "link"));
+    const back = await keepBuilt(dir);
+    writeFileSync(join(dir, "main"), "other");
+    await back();
+    expect(readdirSync(dir)).toEqual(["main"]);
+    expect(readFileSync(join(dir, "main"), "utf8")).toBe("built");
+    expect(statSync(join(dir, "main")).mode & 0o777).toBe(0o750);
+    rmSync(dir, { recursive: true });
+  });
+  const LANGUAGES: readonly (readonly [RunRequest["language"], string])[] = [
+    ["python", "import os\nprint(sorted(os.listdir('.')))\nfor p in ('kept', '/tmp/kept'):\n    open(p, 'w').close()\nos.makedirs('x/y')\nopen('main.py', 'w').write('print(1)')\nos.chmod('.', 0o777)"],
+    ["c", '#include <dirent.h>\n#include <stdio.h>\n#include <sys/stat.h>\nint main(void){int n=0;DIR*d=opendir(".");while(readdir(d))n++;printf("%d\\n",n);fclose(fopen("kept","w"));remove("main");mkdir("x",0);return 0;}'],
+    ["java", 'public class Main{static class Inner{}public static void main(String[] a)throws Exception{System.out.println(new java.io.File(".").list().length);new java.io.File("kept").createNewFile();new java.io.File("Main.class").delete();new java.io.File("more").createNewFile();}}'],
+    ["bash", "ls | wc -l; n=$(printf 'd%.0s' {1..200}); for i in {1..40}; do mkdir $n && cd $n; done"],
+    ["bash", "ls | wc -l; touch kept; rm main.sh; ln -s /etc/passwd main.sh"],
+  ];
+  it.each(LANGUAGES)("starts from the built files alone: %s", async (language, source) => {
+    const tests = ["1", "2", "3"].map((id) => ({ id, input: "", expected: "" }));
+    const r = await execute({ language, source, tests }, { workRoot, slot: root ? A : null });
+    const out = r.compiled ? r.tests.map((t) => t.stdout) : [];
+    expect(out, JSON.stringify(r)).toHaveLength(3);
+    expect(out[0]).not.toBe("");
+    expect(new Set(out).size, JSON.stringify(out)).toBe(1);
+  }, 30_000);
 });
 
 describe.skipIf(!root)("the build too", () => {
