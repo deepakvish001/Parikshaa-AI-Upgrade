@@ -147,8 +147,8 @@
       "id": "one-request",
       "hidden": false,
       "title": {
-        "en": "One login, three lines, one id",
-        "hg": "Ek login, teen lines, ek id"
+        "en": "One login, three lines, one id; then two requests without an id",
+        "hg": "Ek login, teen lines, ek id; phir bina id ki do requests"
       },
       "steps": [
         {
@@ -188,16 +188,6 @@
         {
           "expect": "file",
           "path": "log-lines.json",
-          "at": "$[*].message",
-          "is": [
-            "login tried",
-            "shift opened",
-            "request"
-          ]
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
           "at": "$[*].requestId",
           "is": [
             "desk-7",
@@ -212,41 +202,25 @@
         {
           "expect": "file",
           "path": "log-lines.json",
-          "at": "$[*].level",
-          "is": [
-            "info",
-            "info",
-            "info"
-          ]
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[0].name",
-          "is": "Farida"
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[0].time",
-          "has": "T"
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[2].time",
-          "has": "Z"
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
           "at": "$",
-          "has": {
-            "message": "request",
-            "method": "POST",
-            "path": "/login",
-            "status": 200
-          }
+          "has": [
+            {
+              "message": "login tried",
+              "level": "info",
+              "name": "Farida"
+            },
+            {
+              "message": "shift opened",
+              "level": "info"
+            },
+            {
+              "message": "request",
+              "level": "info",
+              "method": "POST",
+              "path": "/login",
+              "status": 200
+            }
+          ]
         },
         {
           "expect": "file",
@@ -255,17 +229,13 @@
           "type": "integer",
           "min": 0,
           "max": 4000
-        }
-      ]
-    },
-    {
-      "id": "own-id",
-      "hidden": false,
-      "title": {
-        "en": "A request without an id gets a new one",
-        "hg": "Bina id ki request ko nayi id milti hai"
-      },
-      "steps": [
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[2].time",
+          "has": "Z"
+        },
         {
           "do": "request",
           "method": "GET",
@@ -279,24 +249,6 @@
           "is": 401
         },
         {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[0].requestId",
-          "is": "{{first}}"
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "has": {
-            "level": "warn",
-            "message": "request",
-            "method": "GET",
-            "path": "/slips/P-1",
-            "status": 401
-          }
-        },
-        {
           "do": "request",
           "method": "GET",
           "path": "/slips/P-1",
@@ -305,29 +257,50 @@
           }
         },
         {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "count": 2,
+          "expect": "header",
+          "name": "x-request-id",
+          "lacks": "{{first}}",
           "say": {
-            "en": "log-lines.json should hold 2 lines by now: one JSON object for each thing that happened, each printed once with print.",
-            "hg": "log-lines.json me ab 2 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+            "en": "Two requests have the same id.",
+            "hg": "Do requests ki id ek hi hai."
           }
         },
         {
           "expect": "file",
           "path": "log-lines.json",
-          "at": "$[1].requestId",
-          "is": "{{second}}"
+          "at": "$",
+          "count": 5,
+          "say": {
+            "en": "log-lines.json should hold 5 lines by now: one JSON object for each thing that happened, each printed once with print.",
+            "hg": "log-lines.json me ab 5 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+          }
         },
         {
           "expect": "file",
           "path": "log-lines.json",
-          "at": "$[1].requestId",
-          "not": "{{first}}",
+          "at": "$[*].requestId",
+          "is": [
+            "desk-7",
+            "desk-7",
+            "desk-7",
+            "{{first}}",
+            "{{second}}"
+          ],
           "say": {
-            "en": "Two requests have the same id.",
-            "hg": "Do requests ki id ek hi hai."
+            "en": "A line does not hold the id that its answer gave back in X-Request-Id.",
+            "hg": "Kisi line me wo id nahi hai jo uske jawab ne X-Request-Id me lautayi."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[3]",
+          "has": {
+            "level": "warn",
+            "message": "request",
+            "method": "GET",
+            "path": "/slips/P-1",
+            "status": 401
           }
         }
       ]
@@ -391,13 +364,7 @@
         {
           "expect": "file",
           "path": "log-lines.json",
-          "at": "$[3].message",
-          "is": "parcel weighed"
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
+          "at": "$[4]",
           "has": {
             "level": "error",
             "message": "failed",
@@ -408,7 +375,7 @@
         {
           "expect": "file",
           "path": "log-lines.json",
-          "at": "$",
+          "at": "$[5]",
           "has": {
             "level": "error",
             "message": "request",
@@ -416,12 +383,6 @@
             "status": 500,
             "requestId": "desk-2"
           }
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[4].message",
-          "is": "failed"
         }
       ]
     },
@@ -478,25 +439,20 @@
         {
           "expect": "file",
           "path": "log-lines.json",
-          "at": "$[0].password",
-          "is": "[hidden]"
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[0].name",
-          "is": "Joseph"
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
           "at": "$",
-          "has": {
-            "level": "warn",
-            "message": "request",
-            "status": 401,
-            "requestId": "desk-4"
-          }
+          "has": [
+            {
+              "message": "login tried",
+              "name": "Joseph",
+              "password": "[hidden]"
+            },
+            {
+              "level": "warn",
+              "message": "request",
+              "status": 401,
+              "requestId": "desk-4"
+            }
+          ]
         },
         {
           "expect": "log",
@@ -575,6 +531,12 @@
           "times": 2
         },
         {
+          "expect": "header",
+          "name": "x-request-id",
+          "is": "c-2",
+          "of": 1
+        },
+        {
           "expect": "file",
           "path": "log-lines.json",
           "at": "$",
@@ -588,85 +550,47 @@
           "expect": "file",
           "path": "log-lines.json",
           "at": "$",
-          "has": {
-            "requestId": "c-1",
-            "message": "parcel weighed",
-            "to": "Surat"
-          }
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "has": {
-            "requestId": "c-1",
-            "message": "parcel shelved",
-            "to": "Surat"
-          },
+          "has": [
+            {
+              "requestId": "c-1",
+              "message": "parcel weighed",
+              "to": "Surat"
+            },
+            {
+              "requestId": "c-1",
+              "message": "parcel shelved",
+              "to": "Surat"
+            },
+            {
+              "requestId": "c-2",
+              "message": "parcel weighed",
+              "to": "Rajkot"
+            },
+            {
+              "requestId": "c-2",
+              "message": "parcel shelved",
+              "to": "Rajkot"
+            },
+            {
+              "requestId": "c-3",
+              "message": "failed",
+              "error": "the shelf broke"
+            },
+            {
+              "requestId": "c-1",
+              "message": "request",
+              "status": 201
+            },
+            {
+              "requestId": "c-3",
+              "message": "request",
+              "status": 500
+            }
+          ],
           "say": {
             "en": "A line written while three requests ran holds the id of another request.",
             "hg": "Teen requests ke chalte likhi gayi ek line me kisi aur request ki id hai."
           }
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "has": {
-            "requestId": "c-2",
-            "message": "parcel weighed",
-            "to": "Rajkot"
-          }
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "has": {
-            "requestId": "c-2",
-            "message": "parcel shelved",
-            "to": "Rajkot"
-          },
-          "say": {
-            "en": "A line written while three requests ran holds the id of another request.",
-            "hg": "Teen requests ke chalte likhi gayi ek line me kisi aur request ki id hai."
-          }
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "has": {
-            "requestId": "c-3",
-            "message": "failed",
-            "error": "the shelf broke"
-          }
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "has": {
-            "requestId": "c-1",
-            "message": "request",
-            "status": 201
-          }
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "has": {
-            "requestId": "c-3",
-            "message": "request",
-            "status": 500
-          }
-        },
-        {
-          "expect": "header",
-          "name": "x-request-id",
-          "is": "c-2",
-          "of": 1
         }
       ]
     },
@@ -764,8 +688,8 @@
       "id": "odd-ids",
       "hidden": true,
       "title": {
-        "en": "Ids that are not right",
-        "hg": "Ids jo sahi nahi hain"
+        "en": "Ids that are not right, and a body that is not JSON",
+        "hg": "Ids jo sahi nahi hain, aur ek body jo JSON nahi hai"
       },
       "steps": [
         {
@@ -776,7 +700,7 @@
             "x-request-id": "desk 7"
           },
           "save": {
-            "got": "header:x-request-id"
+            "got1": "header:x-request-id"
           }
         },
         {
@@ -793,12 +717,6 @@
           }
         },
         {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[-1].requestId",
-          "is": "{{got}}"
-        },
-        {
           "do": "request",
           "method": "GET",
           "path": "/nowhere",
@@ -806,7 +724,7 @@
             "x-request-id": "desk_7"
           },
           "save": {
-            "got": "header:x-request-id"
+            "got2": "header:x-request-id"
           }
         },
         {
@@ -823,12 +741,6 @@
           }
         },
         {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[-1].requestId",
-          "is": "{{got}}"
-        },
-        {
           "do": "request",
           "method": "GET",
           "path": "/nowhere",
@@ -836,7 +748,7 @@
             "x-request-id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
           },
           "save": {
-            "got": "header:x-request-id"
+            "got3": "header:x-request-id"
           }
         },
         {
@@ -851,12 +763,6 @@
             "en": "An id that is not right was taken over as it came.",
             "hg": "Jo id sahi nahi thi wo waisi hi le li gayi."
           }
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$[-1].requestId",
-          "is": "{{got}}"
         },
         {
           "do": "request",
@@ -874,25 +780,29 @@
         {
           "expect": "file",
           "path": "log-lines.json",
-          "at": "$",
+          "at": "$[*].requestId",
+          "is": [
+            "{{got1}}",
+            "{{got2}}",
+            "{{got3}}",
+            "A9-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "say": {
+            "en": "A line does not hold the id that its answer gave back in X-Request-Id.",
+            "hg": "Kisi line me wo id nahi hai jo uske jawab ne X-Request-Id me lautayi."
+          }
+        },
+        {
+          "expect": "file",
+          "path": "log-lines.json",
+          "at": "$[3]",
           "has": {
             "message": "request",
             "level": "warn",
             "path": "/nowhere",
-            "status": 404,
-            "requestId": "A9-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            "status": 404
           }
-        }
-      ]
-    },
-    {
-      "id": "broken-body",
-      "hidden": true,
-      "title": {
-        "en": "A body that is not JSON has its line",
-        "hg": "Jo body JSON nahi, uski bhi line hai"
-      },
-      "steps": [
+        },
         {
           "do": "request",
           "method": "POST",
@@ -911,16 +821,6 @@
           "expect": "header",
           "name": "x-request-id",
           "is": "e-1"
-        },
-        {
-          "expect": "file",
-          "path": "log-lines.json",
-          "at": "$",
-          "count": 1,
-          "say": {
-            "en": "log-lines.json should hold 1 lines by now: one JSON object for each thing that happened, each printed once with print.",
-            "hg": "log-lines.json me ab 1 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
-          }
         },
         {
           "expect": "file",
@@ -955,10 +855,10 @@
           "expect": "file",
           "path": "log-lines.json",
           "at": "$",
-          "count": 4,
+          "count": 8,
           "say": {
-            "en": "log-lines.json should hold 4 lines by now: one JSON object for each thing that happened, each printed once with print.",
-            "hg": "log-lines.json me ab 4 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
+            "en": "log-lines.json should hold 8 lines by now: one JSON object for each thing that happened, each printed once with print.",
+            "hg": "log-lines.json me ab 8 lines honi chahiye: jo-jo hua uska ek JSON object, har ek print se ek hi baar."
           }
         }
       ]

@@ -12,6 +12,6 @@ Vadodara ke pickup counter par log slot me jagah hold karte hain, jaise `17:00`,
 
 - Har slot me **2 jagah** hain. Bina confirm ka hold **10 minute** beetne par khatam; uski jagah phir khaali.
 - **Ek hi pal me** aayi requests ke liye bhi ye sab sach hai: jagah khaali ho to kisi ko mana nahi hota.
-- Waqt `Date.now()` se padha jaata hai, taaki test use set kar sake. `store.js` 20 ms baad jawab deta hai; use waisa hi rehna hai.
+- Waqt `Date.now()` se padha jaata hai, taaki test use set kar sake. `store.js` 10 ms baad jawab deta hai; use waisa hi rehna hai.
 
 **Checks** tumhare tests ko tumhare code, purane code, ek aur sahi code aur ek-ek bug wali copies par chalate hain; aur humare tests ko tumhare code par. **Waada nahi:** aur fields, error ke shabd, do logon me pehla kaun.

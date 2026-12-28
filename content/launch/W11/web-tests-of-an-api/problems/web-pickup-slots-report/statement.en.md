@@ -12,6 +12,6 @@ At the pickup counter in Vadodara people hold a place in a slot, such as `17:00`
 
 - Each slot has **2 places**. A hold that is not confirmed is over when **10 minutes** have passed; its place is then free.
 - All this is true for requests that come **at the same moment**, too: nobody is refused while a place is free.
-- The time is read from `Date.now()`, so that a test can set it. `store.js` answers after 20 ms; it stays as it is.
+- The time is read from `Date.now()`, so that a test can set it. `store.js` answers after 10 ms; it stays as it is.
 
 **The checks** run your tests on your code, on the old code, on another right one and on copies with one bug; and our tests on your code. **Not promised:** other fields, the words of an error, who of two people comes first.

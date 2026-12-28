@@ -9,8 +9,8 @@ The tracking desk in Kollam books parcels and says where they are. `app.js` is r
 **Not promised:** how an id looks (it is a text), that a parcel has no other fields, and what follows `text/plain` in the header.
 
 - Let each server take any free port, as the starter does. Port 3000 may be taken.
-- **The program must end by itself**, within 10 seconds, when a test is red too. A server that still listens keeps it running.
+- **The program must end by itself**, within 3 seconds, when a test is red too. `limit.js` ends it then, and that counts as a mistake. A server that still listens keeps it running.
 
-`node app-test.js` ends with exit code 0 when all tests are green. The checks run your file with other copies of `app.js`: right ones, one of them written in another way, and copies with one bug. Use `node:test`, `node:assert/strict` and `fetch`; only `express` is installed.
+`node --import=./limit.js app-test.js` ends with exit code 0 when all tests are green. The checks run your file with other copies of `app.js`: right ones, one of them written in another way, and copies with one bug. Use `node:test`, `node:assert/strict` and `fetch`; only `express` is installed.
 
 Example: if the new parcel's id is `KLM-1`, then `location` is `/parcels/KLM-1` and its slip is `KLM-1 to Thrissur`.
