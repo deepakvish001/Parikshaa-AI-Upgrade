@@ -460,17 +460,17 @@ export class LearnCatalogStore {
     if (ids.problems.length === 0 && ids.lessons.length === 0) return [];
     const learner = scope.actor === "learner" ? (scope.learnerId ?? null) : null;
     return learnScoped(this.#sql, scope, async (tx) => {
-      const problems = await tx.query<{ id: string; slug: string; title: string; difficulty: "easy" | "medium" | "hard"; kind: string; language: string | null; languages: unknown; solved: boolean; attempted: boolean }>(
-        `SELECT p.id, p.slug, p.title, p.difficulty, p.question_kind AS kind, p.question_language AS language, p.question_languages AS languages,
-                EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = p.org_id AND s.problem_id = p.id AND s.learner_id = $3 AND s.status = 'passed') AS solved,
+      const problems = await tx.query<{ id: string; slug: string; title: string; difficulty: "easy" | "medium" | "hard"; kind: string; language: string | null; languages: unknown; tags: unknown; solved_at: string | Date | null; attempted: boolean }>(
+        `SELECT p.id, p.slug, p.title, p.difficulty, p.question_kind AS kind, p.question_language AS language, p.question_languages AS languages, p.tags,
+                (SELECT min(s.created_at) FROM practice_submissions s WHERE s.org_id = p.org_id AND s.problem_id = p.id AND s.learner_id = $3 AND s.status = 'passed') AS solved_at,
                 EXISTS (SELECT 1 FROM practice_submissions s WHERE s.org_id = p.org_id AND s.problem_id = p.id AND s.learner_id = $3) AS attempted
            FROM practice_problems p
           WHERE p.org_id = $1 AND p.id = ANY($2::text[]) AND p.published`,
         [scope.orgId, [...new Set(ids.problems)], learner],
       );
-      const lessons = await tx.query<{ id: string; slug: string; title: string; est_minutes: number; done: boolean; quiz: number }>(
+      const lessons = await tx.query<{ id: string; slug: string; title: string; est_minutes: number; done_at: string | Date | null; quiz: number }>(
         `SELECT l.id, l.slug, l.title, l.est_minutes,
-                EXISTS (SELECT 1 FROM prep_lessons_done d WHERE d.org_id = l.org_id AND d.lesson_id = l.id AND d.learner_id = $3) AS done,
+                (SELECT min(d.done_at) FROM prep_lessons_done d WHERE d.org_id = l.org_id AND d.lesson_id = l.id AND d.learner_id = $3) AS done_at,
                 (SELECT count(*)::int FROM prep_lesson_quiz q JOIN practice_problems p ON p.org_id = q.org_id AND p.id = q.problem_id
                   WHERE q.org_id = l.org_id AND q.lesson_id = l.id AND p.published AND p.question_kind IN ('mcq', 'numeric')) AS quiz
            FROM prep_lessons l WHERE l.org_id = $1 AND l.id = ANY($2::text[]) AND l.published`,
@@ -486,12 +486,14 @@ export class LearnCatalogStore {
             title: p.title,
             difficulty: p.difficulty,
             estMinutes: { easy: 20, medium: 40, hard: 60 }[p.difficulty],
-            status: p.solved ? "done" : p.attempted ? "attempted" : null,
+            status: p.solved_at !== null ? "done" : p.attempted ? "attempted" : null,
             languages: p.kind !== "code" ? [] : listed.length > 0 ? listed : p.language === null ? [] : [p.language],
             quiz: 0,
+            tags: Array.isArray(p.tags) ? (p.tags as string[]) : [],
+            doneAt: p.solved_at === null ? null : new Date(p.solved_at).toISOString(),
           };
         }),
-        ...lessons.map((l): CatalogItemBrief => ({ kind: "lesson", id: l.id, slug: l.slug, title: l.title, difficulty: null, estMinutes: l.est_minutes, status: l.done ? "done" : null, languages: [], quiz: l.quiz })),
+        ...lessons.map((l): CatalogItemBrief => ({ kind: "lesson", id: l.id, slug: l.slug, title: l.title, difficulty: null, estMinutes: l.est_minutes, status: l.done_at !== null ? "done" : null, languages: [], quiz: l.quiz, tags: [], doneAt: l.done_at === null ? null : new Date(l.done_at).toISOString() })),
       ];
     });
   }
@@ -545,6 +547,9 @@ export interface CatalogItemBrief {
   readonly status: "done" | "attempted" | null;
   readonly languages: readonly string[];
   readonly quiz: number;
+  readonly tags: readonly string[];
+  /** When it was first solved, or the lesson finished; null until then. */
+  readonly doneAt: string | null;
 }
 
 /** A slug its kind already has in the organisation. */

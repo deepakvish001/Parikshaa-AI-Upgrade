@@ -223,7 +223,7 @@ describe("the settings still decide", () => {
     expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/practice`);
     act(() => settings());
-    expect(await screen.findByText(/A chapter you finish counts/)).toBeInTheDocument();
+    expect(await screen.findByText(/Every chapter is a short lesson/)).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/courses`);
     expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
     // What it read is dropped, not kept for later.
@@ -238,7 +238,7 @@ describe("the settings still decide", () => {
     dropScreenEarly();
     expect(earlyWaiting().map((u) => u.slice(base.length))).toEqual(["/learn-config", "/me", "/plus", "/announcement"]);
     renderLearn(SITE, { launch: "switch" });
-    expect(await screen.findByText(/A chapter you finish counts/)).toBeInTheDocument();
+    expect(await screen.findByText(/Every chapter is a short lesson/)).toBeInTheDocument();
     await waitFor(() => expect(earlyWaiting()).toEqual([]));
     await act(async () => new Promise((r) => setTimeout(r, 30)));
     for (const path of ["/learn-config", "/me", "/plus", "/announcement"]) expect([path, urls().filter((u) => u === path).length]).toEqual([path, 1]);

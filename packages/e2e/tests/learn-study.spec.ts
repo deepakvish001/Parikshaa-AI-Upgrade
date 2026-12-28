@@ -3,17 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { seedLearnDay, type LearnDay } from "./learn-day.js";
 
 /**
- * Learn's DSA sheet and lesson reader on the real API (tracker rows 140 +
- * 142v, K2-4 + STAGING-FINISH 2E; TP1 L2b), flag `learn_v2` on: a seeded learner's plan
- * track, module by module with their standing in tables, by level, and Focus mode
- * opening the next item; a lesson read as Markdown on
- * the mock's paper (`##` as h2, the reading-progress bar), in three panes at
- * a laptop's width (TP1 L3: the track's contents, the lesson, "On this page"
- * with how much is read; on a phone the contents in a drawer and "On this
- * page" a bar), bookmarked on the device, marked done, its quick check answered one
- * question at a time and a note written; axe finding nothing serious or
- * critical at a laptop's width (dark), a phone's (on paper) and 320 px, with no
- * sideways scroll.
+ * Learn's DSA sheet and lesson reader on the real API (tracker rows 140 + 142v; docs/learn/mock-v7), flag `learn_v2` on:
+ * a seeded learner's plan track as folders to read or to practise, its sheet with their standing, filters kept in the
+ * address and Focus mode opening the next item; a lesson read as Markdown a part at a time, in the frame of its sheet
+ * with the folders in the side bar (on a phone behind their button), bookmarked on the device, marked done, its quick
+ * check answered one question at a time and a note written; axe finding nothing serious or critical at a laptop's width
+ * (dark), a phone's (on paper) and 320 px, with no sideways scroll.
  */
 
 const unique = () => Math.random().toString(36).slice(2, 8);
@@ -41,55 +36,41 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await page.setViewportSize({ width: 1440, height: 900 });
   const [sorting, searching] = day.lessons;
 
-  // The sheet: the plan's track, its first unfinished module open, the learner's standing in words.
+  // The sheet, read to begin with: its modules as cards, and as folders in the side bar.
   await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.track.title })).toBeVisible();
   // Done of total counts lessons and code problems; this track's problems are MCQs (quizzes), so its two lessons (owner, 17 Dec 2026).
-  await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "1 of 2 done");
-  await expect(page.getByRole("button", { name: /·\s*Sorting/ })).toHaveAttribute("aria-expanded", "true");
-  // Each item a row of its module's table (TP1 L2b): the problem tried, the lesson done (ticked, as a lesson can be here).
-  const tried = page.getByRole("row").filter({ has: page.getByRole("link", { name: day.now.title, exact: true }) }).filter({ hasText: "Quiz" });
-  await expect(tried).toContainText("Tried, not solved yet");
-  await expect(tried.getByRole("link", { name: `Editorial of ${day.now.title}` })).toBeVisible();
-  const doneLesson = page.getByRole("row").filter({ has: page.getByRole("link", { name: sorting!.title, exact: true }) }).filter({ hasText: "Lesson" });
-  await expect(doneLesson.getByRole("checkbox", { name: `Mark ${sorting!.title} done` })).toBeChecked();
-  // Progress by level counts code problems: none here (MCQs only), so no donut and no empty card.
-  await expect(page.getByRole("group", { name: "Problems by level" })).toHaveCount(0);
-  const next = page.getByRole("region", { name: "Up next" });
-  await expect(next).toContainText(day.now.title);
+  const main = page.getByRole("main");
+  await expect(main.getByText("1 of 2 done", { exact: true })).toBeVisible();
+  const folders = page.getByRole("navigation", { name: "Folders" });
+  await expect(folders.getByRole("button", { name: /Sorting.*1 of 1 done/ })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.getByRole("searchbox", { name: "Search this sheet" }).fill("search");
-  await expect(page.getByRole("link", { name: searching!.title })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Shortest paths" })).toHaveCount(0);
 
-  // The lesson, from the sheet: Markdown as elements, its place in the track.
-  await page.getByRole("link", { name: searching!.title }).click();
+  // Practised: the menu back in the side bar, the folders with their rows, the learner's standing in words.
+  const ways = page.getByRole("radiogroup", { name: "Read or practise" });
+  await ways.getByRole("radio", { name: "Practise" }).click();
+  await expect(page.getByRole("navigation", { name: "Learn menu" })).toBeVisible();
+  const module = main.getByRole("region", { name: /Sorting/ }).first();
+  const opener = module.getByRole("button", { name: /Sorting/ }).first();
+  if ((await opener.getAttribute("aria-expanded")) !== "true") await opener.click();
+  const row = (title: string) => page.getByRole("row").filter({ has: page.getByRole("link", { name: title, exact: true }) });
+  await expect(row(day.now.title).getByRole("img", { name: /tried/i })).toBeVisible();
+  await expect(row(sorting!.title).getByRole("checkbox", { name: `Mark ${sorting!.title} done` })).toBeChecked();
+  expect(await seriousOrCritical(page)).toEqual([]);
+  // A search looks through every folder, and stays in the address.
+  await page.getByRole("searchbox").fill("search");
+  await expect(row(searching!.title)).toBeVisible();
+  await expect(page).toHaveURL(/[?&]q=search/);
+  await expect(page.getByRole("link", { name: "Shortest paths", exact: true })).toHaveCount(0);
+
+  // The lesson, from the sheet: Markdown as elements, in the sheet's own frame, its folder open in the side bar.
+  await page.getByRole("link", { name: searching!.title, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/lessons/${searching!.slug}\\?track=${day.track.slug}$`));
-  await expect(page.getByRole("heading", { level: 1, name: searching!.title })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "The loop" })).toBeVisible();
-  await expect(page.locator(".ll-paper")).toBeVisible();
-  await expect(page.locator(".ll-prog")).toBeAttached();
-  // Two columns beside the side bar, the contents behind their button; with the side bar narrow, three panes (TP1 L3):
-  // the track's contents, the lesson, "On this page".
-  await expect(page.getByRole("button", { name: "Contents" })).toBeVisible();
-  await page.getByRole("button", { name: "Narrow side bar" }).click();
-  const paper = await page.locator(".ll-paper").boundingBox();
-  const contents = page.getByRole("navigation", { name: "Contents" });
-  await expect(contents.getByRole("link", { name: new RegExp(searching!.title) })).toHaveAttribute("aria-current", "page");
-  expect((await contents.boundingBox())!.x + (await contents.boundingBox())!.width).toBeLessThan(paper!.x);
-  await expect(page.getByRole("button", { name: "Contents" })).toBeHidden();
-  const onPage = page.locator(".ll-toc-wide");
-  await expect(onPage).toBeVisible();
-  await expect(page.locator(".ll-toc-bar")).toBeHidden();
-  expect((await onPage.boundingBox())!.x).toBeGreaterThan(paper!.x + paper!.width);
-  await expect(onPage).toContainText(/\d+% read/);
-  await onPage.getByRole("link", { name: /The loop/ }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "The loop" })).toBeFocused();
-  // Like and dislike in the foot.
-  await expect(page.getByRole("group", { name: "Was this useful?" }).getByRole("button", { name: /^Like/ })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".ll-body pre code")).toContainText("int mid = lo + (hi - lo) / 2;");
-  await expect(page.getByText("Module 2 · item 1 of 2")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Next: Binary search/ })).toHaveAttribute("href", /\/problems\//);
+  const article = page.getByRole("article", { name: searching!.title });
+  await expect(article.getByRole("heading", { level: 1, name: searching!.title })).toBeVisible();
+  await expect(main.getByText(day.track.title).first()).toBeVisible();
+  await expect(folders.getByRole("link", { name: new RegExp(searching!.title) })).toHaveAttribute("aria-current", "page");
+  expect((await folders.boundingBox())!.x + (await folders.boundingBox())!.width).toBeLessThanOrEqual((await article.boundingBox())!.x);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // A bookmark, on this device: kept across a reload.
@@ -98,6 +79,15 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await expect(bookmark).toHaveAttribute("aria-pressed", "true");
   await page.reload();
   await expect(page.getByRole("button", { name: "Bookmark this lesson" })).toHaveAttribute("aria-pressed", "true");
+
+  // One part to it: no menu of parts, and what is done at its end stands at its foot.
+  await expect(article.getByRole("combobox", { name: "Part" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: "The loop" })).toBeVisible();
+  await expect(page.locator(".ll-body pre code")).toContainText("int mid = lo + (hi - lo) / 2;");
+  // Like and dislike under it.
+  await expect(page.getByRole("group", { name: "Was this useful?" }).getByRole("button", { name: /^Like/ })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("link", { name: /Next: Binary search/ })).toHaveAttribute("href", /\/problems\//);
+  expect(await seriousOrCritical(page)).toEqual([]);
 
   // Done, with the lesson's coins.
   const done = page.waitForResponse((r) => r.url().endsWith(`/lessons/${searching!.slug}/done`) && r.request().method() === "POST");
@@ -134,35 +124,46 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   expect((await saved).status()).toBe(200);
   await expect(note.locator("strong", { hasText: "lo" })).toBeVisible();
 
-  // Back on the sheet, the lesson is done.
-  await page.getByRole("link", { name: day.track.title }).first().click();
-  await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "2 of 2 done");
+  // Back on the sheet from the side bar, on this lesson's folder: the lesson is done.
+  await folders.getByRole("button", { name: "Back to the menu" }).click();
+  await expect(page).toHaveURL(new RegExp(`/practice/${site}/sheet/${day.track.slug}\\?at=`));
+  await expect(main.getByText("2 of 2 done", { exact: true })).toBeVisible();
+  await expect(row(searching!.title).getByRole("checkbox")).toBeChecked();
 
-  // Focus mode (TP1 L2b, #32): the next item opens, in the sheet's order; the filters stay in the address.
-  await page.getByRole("radio", { name: /^To do/ }).click();
+  // What is left to do, kept in the address; Focus mode (TP1 L2b, #32) opens the next item in the sheet's order.
+  await page.getByRole("combobox", { name: "Status" }).selectOption("todo");
   await expect(page).toHaveURL(/[?&]show=todo/);
-  await page.getByRole("button", { name: "Start focus mode" }).click();
+  await expect(row(searching!.title)).toHaveCount(0);
+  await page.getByRole("button", { name: "More sheet options" }).click();
+  await page.getByRole("menuitem", { name: "Start focus mode" }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/${day.now.slug}`));
 });
 
 test("on a phone, a button in a lesson that takes the keyboard stands clear of the bars over the text", async ({ page, request }) => {
   const { site, day } = await seeded(page, request, "dark");
-  const part = (n: number) => `## Part ${n}\n\nRead this line first.\n\n\`\`\`cpp\nint a = ${n};\n\`\`\`\n`;
-  const made = await request.post("/api/practice-admin/lessons", { headers: day.staff, data: { title: "Many short programs", body: Array.from({ length: 16 }, (_, n) => part(n + 1)).join("\n"), estMinutes: 5, published: true } });
+  const part = (n: number) => `### Part ${n}\n\nRead this line first.\n\n\`\`\`cpp\nint a = ${n};\n\`\`\`\n`;
+  const made = await request.post("/api/practice-admin/lessons", { headers: day.staff, data: { title: "Many short programs", body: `## To begin\n\nRead on.\n\n## Sixteen programs\n\n${Array.from({ length: 16 }, (_, n) => part(n + 1)).join("\n")}`, estMinutes: 5, published: true } });
   expect(made.ok(), await made.text()).toBe(true);
   const { slug } = (await made.json()) as { slug: string };
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}/lessons/${slug}?learn_v2=1&learn_full=1`);
+  // Its parts one at a time, the one on show in the address, in the menu and at the foot.
+  const article = page.getByRole("article", { name: "Many short programs" });
+  await expect(article.getByText("Part 1 of 2")).toBeVisible();
+  await article.getByRole("button", { name: "Next part" }).click();
+  await expect(page).toHaveURL(/[?&]part=2/);
+  await expect(article.getByText("Part 2 of 2")).toBeVisible();
+  await expect(article.getByRole("combobox", { name: "Part" })).toHaveValue("1");
   const copy = page.getByRole("button", { name: "Copy code" });
   await expect(copy).toHaveCount(16);
-  await expect(page.locator(".ll-toc-bar")).toBeVisible();
+  await expect(page.locator(".ln-top")).toBeVisible();
   const clear = (n: number) =>
     copy.nth(n).evaluate((el) => {
       const { top, bottom } = el.getBoundingClientRect();
-      return top >= document.querySelector(".ll-toc-bar")!.getBoundingClientRect().bottom && bottom <= document.querySelector(".ln-tabs")!.getBoundingClientRect().top;
+      return top >= document.querySelector(".ln-top")!.getBoundingClientRect().bottom && bottom <= document.querySelector(".ln-tabs")!.getBoundingClientRect().top;
     });
-  // Half under "On this page", then half under the phone's bar: focused, each comes out whole.
-  for (const [n, bar, edge] of [[8, ".ll-toc-bar", "bottom"], [5, ".ln-tabs", "top"]] as const) {
+  // Half under the top bar, then half under the phone's bar: focused, each comes out whole.
+  for (const [n, bar, edge] of [[8, ".ln-top", "bottom"], [5, ".ln-tabs", "top"]] as const) {
     // Until it is really so: the code's buttons are drawn anew while the page settles, and the first bar sticks to the
     // top only once the page has scrolled, so its edge is known only then.
     await expect(async () => {
@@ -191,32 +192,30 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.goto(`/practice/${site}/lessons/${day.lessons[1]!.slug}?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("region", { name: "Quick check" })).toBeVisible();
+  const article = page.getByRole("article", { name: day.lessons[1]!.title });
+  await expect(article).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  // On a phone the rail comes under the paper, "On this page" is the bar over it, the contents a drawer (TP1 L3).
-  const paper = await page.locator(".ll-paper").boundingBox();
-  const rail = await page.locator(".ll-rail").boundingBox();
-  expect(rail!.y).toBeGreaterThan(paper!.y + paper!.height - 1);
-  await expect(page.locator(".ll-toc-bar")).toBeVisible();
-  await expect(page.locator(".ll-toc-wide")).toBeHidden();
-  await expect(page.locator(".ll-tree-pane")).toBeHidden();
-  await page.getByRole("button", { name: "Contents" }).click();
-  const drawer = page.getByRole("dialog", { name: "Contents" });
+  // On a phone the folders are behind their button, in a sheet of their own.
+  await expect(page.getByRole("navigation", { name: "Folders" })).toHaveCount(0);
+  await page.getByRole("button", { name: new RegExp(`${day.track.title}.*1 of 2 done`) }).click();
+  const drawer = page.getByRole("dialog", { name: day.track.title });
   await expect(drawer.getByRole("link", { name: new RegExp(day.lessons[1]!.title) })).toHaveAttribute("aria-current", "page");
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Quick check" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Next carries the other item's title (Before keeps it in its name): a long one wraps inside its button on a 320 px phone
   // (staging T2, 4 Dec 2026: "Next: <title>" pushed lesson pages up to 97 px wider than the screen).
   const long = ", with a title long enough that it cannot sit on one line of a small phone";
   await page.setViewportSize({ width: 320, height: 700 });
-  const before = page.locator(".ll-foot a.ln-btn-pri").first();
+  const before = page.getByRole("link", { name: /^Next: / });
   await expect(before).toBeVisible();
   // The title is lengthened in place: the track comes through the service worker, which page.route does not see.
   await before.evaluate((link, more) => {
-    const label = [...link.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "");
+    const label = [...link.querySelector("span")!.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "");
     if (label === undefined) throw new Error("the Next button has no text");
     label.textContent = `${label.textContent ?? ""}${more}`;
   }, long);

@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { createHash, randomBytes } from "node:crypto";
-import { candidateQuestion, DEFAULT_LEARN_CONFIG, isPlanTrack, plannerOn, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, isPlanTrack, plannerOn, scoreDeterministic, socialProof, topicToRead, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -124,6 +124,10 @@ export interface ItemView {
   readonly quiz?: number;
   /** A problem's chapter in the track's curriculum, only while that chapter's lesson is not published (then the lesson before it says it). */
   readonly chapter?: string;
+  /** What a problem is about, where its tags say: "Two pointers". */
+  readonly topic?: string;
+  /** The day (IST) the learner first solved it, or finished the lesson. */
+  readonly doneOn?: string;
   /** Asked with a reading language (`textLang`) only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }
@@ -146,9 +150,10 @@ export interface StreakSource {
 
 /** The site's published tracks and what they name (alike for everyone), and one learner's own standing. */
 interface State extends PublishedTracks {
-  readonly solved: ReadonlySet<string>;
+  /** What is solved, with the day it first was. */
+  readonly solved: ReadonlyMap<string, string>;
   readonly attempted: ReadonlySet<string>;
-  readonly lessonsDone: ReadonlySet<string>;
+  readonly lessonsDone: ReadonlyMap<string, string>;
   readonly progress: { readonly days: readonly { readonly day: string; readonly accepted: number }[] };
   /** IST days on which a lesson was finished. */
   readonly doneDays: readonly string[];
@@ -190,6 +195,15 @@ type SprintPlanChange = (site: PracticeSite, learner: Learner, change: { deadlin
 const REVISE = "Revise: ";
 /** A task's title with its item's own part in another language. */
 export const taskTitle = (title: string, inLanguage: (own: string) => string): string => (title.startsWith(REVISE) ? `${REVISE}${inLanguage(title.slice(REVISE.length))}` : inLanguage(title));
+
+/** The day an item was done, left out while it is not. */
+const dayOf = (day: string | undefined): { readonly doneOn?: string } => (day === undefined ? {} : { doneOn: day });
+
+/** What a problem is about in a word or two, left out where its tags name no topic. */
+const topicOf = (p: { readonly tags: readonly string[]; readonly languages: readonly string[] }): { readonly topic?: string } => {
+  const topic = topicToRead(p);
+  return topic === undefined ? {} : { topic };
+};
 
 const isPass = (score: number, total: number): boolean => score * 100 >= QUIZ_PASS_PERCENT * total;
 
@@ -306,9 +320,9 @@ export class PrepService {
     // dropped the rest from every track without a word (staging, 3 Dec 2026: dsa-cp showed 1,366 of its 1,990 items).
     return {
       ...published,
-      solved: new Set(progress.solved.map((s) => s.problemId)),
+      solved: new Map(progress.solved.map((s) => [s.problemId, istDay(Date.parse(s.at))])),
       attempted: new Set(progress.attempted),
-      lessonsDone: new Set(done.map((d) => d.lessonId)),
+      lessonsDone: new Map(done.map((d) => [d.lessonId, istDay(Date.parse(d.at))])),
       progress,
       doneDays: done.map((d) => istDay(Date.parse(d.at))),
       frozen: new Set(frozen),
@@ -338,6 +352,8 @@ export class PrepService {
               status: state.solved.has(p.id) ? "done" : state.attempted.has(p.id) ? "attempted" : null,
               locked: false,
               languages: p.languages,
+              ...topicOf(p),
+              ...dayOf(state.solved.get(p.id)),
               ...(state.places.get(m.id)?.chapters.has(p.id) === true ? { chapter: state.places.get(m.id)!.chapters.get(p.id)! } : {}),
             },
           ];
@@ -359,6 +375,7 @@ export class PrepService {
             locked: locked.has(l.id),
             languages: [],
             quiz: state.quizzes.get(l.id) ?? 0,
+            ...dayOf(state.lessonsDone.get(l.id)),
           },
         ];
       }),

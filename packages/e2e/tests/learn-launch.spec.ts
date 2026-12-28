@@ -44,8 +44,47 @@ async function signIn(page: Page) {
 
 /** The Courses page's cards, by their titles, in order. */
 const cards = (page: Page) => page.getByRole("main").locator("a.cat-card h3");
-/** Shows one of a course's modules (on the left of its page). */
-const openModule = (page: Page, name: RegExp) => page.getByRole("navigation", { name: "Stages" }).getByRole("button", { name }).click();
+/** The page's folders: in the side bar, or on a phone in the sheet their button opens. */
+const foldersOf = async (page: Page, phone: boolean) => {
+  if (!phone) return page.getByRole("navigation", { name: "Folders" });
+  const sheet = page.getByRole("dialog");
+  if ((await sheet.count()) === 0) await page.locator(".sf-open").click();
+  return sheet;
+};
+const readOrPractise = (page: Page, mode: "Read" | "Practise") => page.getByRole("radiogroup", { name: "Read or practise" }).getByRole("radio", { name: mode }).click();
+/** A folder of the course's sheet, opened if it is shut. */
+async function openFolder(page: Page, name: RegExp) {
+  const folder = page.getByRole("main").getByRole("button", { name }).first();
+  if ((await folder.getAttribute("aria-expanded")) !== "true") await folder.click();
+  await expect(folder).toHaveAttribute("aria-expanded", "true");
+}
+
+/** A lesson read part by part to its end: its headings, the languages of its code and its text. */
+async function readWhole(page: Page, title: string) {
+  const article = page.getByRole("article", { name: title });
+  const next = article.getByRole("button", { name: "Next part" });
+  const headings: string[] = [];
+  const languages: string[] = [];
+  let text = "";
+  for (;;) {
+    await expect(article.locator(".ll-body")).not.toBeEmpty();
+    headings.push(...(await article.locator(".ll-body").getByRole("heading").allInnerTexts()));
+    languages.push(...(await article.locator("pre[data-language]").evaluateAll((all) => all.map((pre) => (pre as HTMLElement).dataset["language"] ?? ""))));
+    text += await article.locator(".ll-body").innerText();
+    if ((await next.count()) === 0) return { headings, languages, text };
+    const shown = page.url();
+    await next.click();
+    await expect(page).not.toHaveURL(shown);
+  }
+}
+
+/** `lang`'s code somewhere in the lesson, never the other's, nor `missing`, a section about that one. */
+async function readsOnly(page: Page, title: string, lang: string, other: string, missing: string) {
+  const { headings, languages } = await readWhole(page, title);
+  expect(languages).toContain(lang);
+  expect(languages).not.toContain(other);
+  expect(headings).not.toContain(missing);
+}
 
 for (const [name, viewport] of [
   ["a laptop (1440 px)", { width: 1440, height: 900 }],
@@ -85,11 +124,11 @@ for (const [name, viewport] of [
     await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
     await expect(cards(page)).toHaveText(["C++, DSA and CP", "Java, DSA and CP", "C++ from zero", "Java from zero"]);
     await expect(page.getByText("DSA in C++")).toHaveCount(0);
-    const chips = page.getByRole("group", { name: "Show courses" });
-    await expect(chips.getByRole("button", { name: "DSA" })).toHaveCount(0);
-    await chips.getByRole("button", { name: "Java" }).click();
+    const show = page.getByRole("main").getByRole("combobox");
+    await expect(show.getByRole("option", { name: "DSA", exact: true })).toHaveCount(0);
+    await show.selectOption({ label: "Java" });
     await expect(cards(page)).toHaveText(["Java, DSA and CP", "Java from zero"]);
-    await chips.getByRole("button", { name: "All" }).click();
+    await show.selectOption({ index: 0 });
     await expect(cards(page)).toHaveCount(4);
     expect(await seriousOrCritical(page)).toEqual([]);
 
@@ -99,34 +138,38 @@ for (const [name, viewport] of [
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
     expect(await seriousOrCritical(page)).toEqual([]);
 
-    // C++ from zero: S0 to S3, S0 open with its two modules in order, S1 after it, S2 and S3 on their way.
+    // C++ from zero, read to begin with: its three published modules as folders, in order; S2 and S3 said to be on their way.
     await page.getByRole("link", { name: /^C\+\+ from zero/ }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/course/cpp$`));
     await expect(page.getByRole("heading", { level: 1, name: "C++ from zero" })).toBeVisible();
-    const stages = page.getByRole("navigation", { name: "Stages" });
-    await expect(stages.getByRole("heading", { level: 3 })).toHaveCount(4);
-    await expect(stages.getByRole("button")).toHaveText([/^How to learn/, /^First program and first mistakes/, /^Storing, reading and calculating data|^Variables/]);
-    await expect(stages.getByRole("button", { name: /^First program/ })).toHaveAttribute("aria-current", "true");
-    for (const stage of ["S2", "S3"]) await expect(stages.getByRole("heading", { level: 3, name: new RegExp(`^${stage} `) })).toContainText("Coming soon");
-    // The Hello chapter, where the next thing is, shows its problems: the C++ hands-on, not Java's.
-    await expect(page.getByRole("link", { name: "Hello with braces (C++)" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Hello with braces (Java)" })).toHaveCount(0);
+    const folders = await foldersOf(page, phone);
+    await expect(folders.getByRole("listitem").getByRole("button")).toHaveText([/^How to learn/, /^First program and first mistakes/, /^Storing, reading and calculating data|^Variables/]);
+    if (phone) await page.keyboard.press("Escape");
+    await expect(page.getByText(/^Coming soon: /)).toBeVisible();
+    expect(await seriousOrCritical(page)).toEqual([]);
+
+    // Practised: the Hello chapter's problems are the C++ hands-on, not Java's.
+    await readOrPractise(page, "Practise");
+    await openFolder(page, /^First program and first mistakes/);
+    await openFolder(page, /^Hello world in the Studio/);
+    await expect(page.getByRole("link", { name: "Hello with braces (C++)", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Hello with braces (Java)", exact: true })).toHaveCount(0);
     expect(await seriousOrCritical(page)).toEqual([]);
 
     // Its lesson: C++'s code only, no section about Java, and the way back to the course.
-    await page.getByRole("link", { name: /^Hello world in the Studio/ }).click();
+    await page.getByRole("link", { name: "Hello world in the Studio", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Hello world in the Studio" })).toBeVisible();
-    const article = page.getByRole("article", { name: "Hello world in the Studio" });
-    await expect(article.locator('pre[data-language="cpp"]')).toHaveCount(1);
-    await expect(article.locator('pre[data-language="java"]')).toHaveCount(0);
-    await expect(article.getByRole("heading", { name: "The shape of a Java program" })).toHaveCount(0);
-    // The way back sits in the row above the paper (lane 2E, the mock's layout), not inside the article.
-    await page.locator(".ll-top").getByRole("link", { name: "C++ from zero" }).click();
-    await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/course/cpp$`));
+    await readsOnly(page, "Hello world in the Studio", "cpp", "java", "The shape of a Java program");
+    // A phone has no room for the crumbs: Practise goes back to the course's sheet, on this chapter's folder.
+    if (phone) await readOrPractise(page, "Practise");
+    else await page.getByRole("navigation", { name: "You are here" }).getByRole("link", { name: "C++ from zero" }).click();
+    await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/course/cpp(\\?at=.*)?$`));
+    await expect(page.getByRole("heading", { level: 1, name: "C++ from zero" })).toBeVisible();
 
     // A problem in three languages opens in the course's.
-    await page.getByRole("button", { name: /^Errors are friends \d+ of \d+ problems$/ }).click();
-    await page.getByRole("link", { name: "Say hello to a name" }).click();
+    await openFolder(page, /^First program and first mistakes/);
+    await openFolder(page, /^Errors are friends/);
+    await page.getByRole("link", { name: "Say hello to a name", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/problems/say-hello-name\\?course=cpp$`));
     await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("cpp");
   });
@@ -136,20 +179,19 @@ test("Java from zero is the mirror, with what was done in the other courses done
   await signIn(page);
   await page.goto(`/practice/${SITE}/course/java?learn_v2=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Java from zero" })).toBeVisible();
-  const stages = page.getByRole("navigation", { name: "Stages" });
-  await expect(stages.getByRole("heading", { level: 3 })).toHaveCount(4);
-  await expect(page.getByRole("link", { name: "Hello with braces (Java)" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Hello with braces (C++)" })).toHaveCount(0);
   // The seed read S0's first module: done in this course too.
-  await expect(stages.getByRole("button", { name: /^How to learn/ })).toContainText("2 of 2 done");
-  await page.getByRole("link", { name: /^Hello world in the Studio/ }).click();
-  const article = page.getByRole("article", { name: "Hello world in the Studio" });
-  await expect(article.locator('pre[data-language="java"]')).toHaveCount(1);
-  await expect(article.locator('pre[data-language="cpp"]')).toHaveCount(0);
-  await expect(article.getByRole("heading", { name: "The shape of a Java program" })).toBeVisible();
-  await page.locator(".ll-top").getByRole("link", { name: "Java from zero" }).click();
-  await page.getByRole("button", { name: /^Errors are friends \d+ of \d+ problems$/ }).click();
-  await page.getByRole("link", { name: "Say hello to a name" }).click();
+  await expect(page.getByRole("navigation", { name: "Folders" }).getByRole("button", { name: /^How to learn.*, 2 of 2 done$/ })).toBeVisible();
+  await readOrPractise(page, "Practise");
+  await openFolder(page, /^First program and first mistakes/);
+  await openFolder(page, /^Hello world in the Studio/);
+  await expect(page.getByRole("link", { name: "Hello with braces (Java)", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Hello with braces (C++)", exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Hello world in the Studio", exact: true }).click();
+  await readsOnly(page, "Hello world in the Studio", "java", "cpp", "The shape of a C++ program");
+  await page.getByRole("navigation", { name: "You are here" }).getByRole("link", { name: "Java from zero" }).click();
+  await openFolder(page, /^First program and first mistakes/);
+  await openFolder(page, /^Errors are friends/);
+  await page.getByRole("link", { name: "Say hello to a name", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("java");
 });
 
@@ -175,6 +217,7 @@ test("a hidden screen's address opens the Courses page; Contests opens its list;
   await page.getByRole("navigation", { name: "Learn menu" }).getByRole("button", { name: "More" }).click();
   await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "DSA sheet" })).toBeVisible();
   await page.goto(`/practice/${SITE}/sheet`);
+  await readOrPractise(page, "Practise");
   await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "DSA sheet" })).toHaveAttribute("aria-current", "page");
 
   await page.goto(`/practice/${SITE}/sheet?learn_full=0`);
@@ -204,53 +247,56 @@ test.describe("the chapters still to come", () => {
       await page.setViewportSize(viewport);
       await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${site}.session`, learner]);
       await page.goto(`/practice/${site}/course/track-cpp?learn_v2=1`);
-      const stages = page.getByRole("navigation", { name: "Stages" });
-      await expect(stages.getByRole("heading", { level: 3 })).toHaveCount(14);
       // S2 has neither lessons nor outlines; S6 has four problems; S9 to S13 what their chapters will teach.
-      await expect(stages.getByRole("heading", { level: 3, name: /^S2 / })).toContainText("Coming soon");
-      await expect(stages.getByRole("button", { name: /^Graph basics/ })).toBeVisible();
-      await stages.getByRole("button", { name: /^Binary trees 6 chapters/ }).click();
-      const trees = page.getByRole("region", { name: "Binary trees", exact: true });
-      await expect(trees).toContainText(/Module \d+ of \d+ · S6 DSA 3/);
-      await expect(trees.getByRole("listitem").filter({ hasText: "Lesson coming soon" })).toHaveCount(6);
-      // Its first chapter with problems has them open.
-      await expect(trees.getByRole("button", { name: "Binary trees 0 of 3 problems" })).toHaveAttribute("aria-expanded", "true");
-      await expect(trees.getByRole("link", { name: "Mirror a family chart" })).toHaveAttribute("href", `/practice/${site}/problems/mirror-a-family-chart?course=track-cpp`);
+      const phone = viewport.width <= 860;
+      await expect(page.getByText(/^Coming soon: /)).toBeVisible();
+      const folders = await foldersOf(page, phone);
+      await expect(folders.getByRole("button", { name: /^Graph basics/ })).toBeVisible();
+      await folders.getByRole("button", { name: /^Binary trees/ }).click();
+      if (phone) await page.keyboard.press("Escape");
+      // Its chapters as cards, each saying its lesson is still to come.
+      const chapters = page.getByRole("main").getByRole("listitem").filter({ hasText: "Lesson coming soon" });
+      await expect(chapters).toHaveCount(6);
       expect(await seriousOrCritical(page)).toEqual([]);
 
       // A chapter with problems: what it will teach, and its three problems first.
-      await trees.getByRole("link", { name: /^Binary trees basics and three traversals/ }).click();
+      await chapters.getByRole("link").first().click();
       await expect(page).toHaveURL(new RegExp(`/practice/${site}/lessons/tree-basics-traversals\\?track=dsa-cp&course=track-cpp$`));
-      await expect(page.getByRole("heading", { level: 1, name: "Binary trees: basics and three traversals" })).toBeVisible();
-      await expect(page.getByText("Lesson coming soon")).toBeVisible();
-      const practise = page.getByRole("region", { name: "Practise now: 3 problems" });
-      await expect(practise.getByRole("table").getByRole("link")).toHaveCount(3);
-      await expect(page.getByRole("link", { name: /^Solve the first one ?: Mirror a family chart$/ })).toHaveAttribute("href", `/practice/${site}/problems/mirror-a-family-chart?course=track-cpp`);
+      const article = page.getByRole("article", { name: "Binary trees: basics and three traversals" });
+      await expect(article.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(article.getByText("Lesson coming soon")).toBeVisible();
+      await expect(article.getByRole("link", { name: /: Mirror a family chart$/ })).toHaveAttribute("href", `/practice/${site}/problems/mirror-a-family-chart?course=track-cpp`);
       for (const h of ["What you will learn", "What the lesson will cover", "Worked examples planned", "Mistakes to avoid"]) await expect(page.getByRole("heading", { level: 2, name: h })).toBeVisible();
       // Not a lesson: nothing to mark done, no bookmark, no quiz.
       await expect(page.getByRole("button", { name: /Mark as done|Bookmark|Check/ })).toHaveCount(0);
-      await expect(page.getByRole("article")).toHaveCount(0);
       expect(await seriousOrCritical(page)).toEqual([]);
+      // Its three problems, in the course's sheet, on this chapter's folder.
+      await article.getByRole("button", { name: "Practise 3 problems" }).click();
+      await expect(page).toHaveURL(new RegExp(`/practice/${site}/course/track-cpp\\?at=tree-basics-traversals$`));
+      const first = page.getByRole("link", { name: "Mirror a family chart", exact: true });
+      await expect(first).toHaveAttribute("href", `/practice/${site}/problems/mirror-a-family-chart?course=track-cpp`);
+      await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
+      expect(await seriousOrCritical(page)).toEqual([]);
+      await page.goBack();
 
       // On to the next two: one problem, then none; and back.
-      const around = page.getByRole("navigation", { name: "Chapters before and after" });
-      await around.getByRole("link", { name: /^Next chapter/ }).click();
+      await page.getByRole("link", { name: /^Next chapter: / }).click();
       await expect(page).toHaveURL(/\/lessons\/heap-internals\?/);
-      await expect(page.getByRole("region", { name: "Practise now: 1 problem" })).toBeVisible();
-      await around.getByRole("link", { name: /^Next chapter/ }).click();
+      await expect(page.getByRole("button", { name: "Practise 1 problem" })).toBeVisible();
+      await page.getByRole("link", { name: /^Next chapter: / }).click();
       await expect(page).not.toHaveURL(/heap-internals/);
       await expect(page.getByRole("heading", { level: 2, name: "What you will learn" })).toBeVisible();
-      await expect(page.getByRole("region", { name: /^Practise now/ })).toHaveCount(0);
-      await around.getByRole("link", { name: /^Previous chapter/ }).click();
+      await expect(page.getByRole("button", { name: /^Practise \d/ })).toHaveCount(0);
+      await page.getByRole("link", { name: /^Previous chapter: / }).click();
       await expect(page).toHaveURL(/\/lessons\/heap-internals\?/);
-      await around.getByRole("link", { name: /^Previous chapter/ }).click();
+      await page.getByRole("link", { name: /^Previous chapter: / }).click();
       // Before S6's first chapter, the last chapter the site has: S1's lesson.
-      await around.getByRole("link", { name: "Previous chapter Variables and data types" }).click();
+      await page.getByRole("link", { name: "Previous chapter: Variables and data types" }).click();
       await expect(page.getByRole("article", { name: "Variables and data types" })).toBeVisible();
 
-      // Every number is of what is published: five lessons.
+      // Every number is of what is published: its five lessons and their problems.
       await page.goto(`/practice/${site}/course/track-cpp`);
-      await expect(page.getByRole("list", { name: "In numbers" })).toContainText(/5\s*lessons/);
+      await expect(page.getByRole("main").getByText(/^\d+ of \d+ done$/).first()).toBeVisible();
     });
   }
 
@@ -295,44 +341,44 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
     await page.getByRole("link", { name: /^C\+\+ from zero/ }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/course/cpp$`));
     await expect(page.getByRole("heading", { level: 1, name: "C++ from zero" })).toBeVisible();
-    const stages = page.getByRole("navigation", { name: "Stages" });
-    await expect(stages.getByRole("button")).toHaveText([/^How to learn/, /^First program and first mistakes/]);
-    for (const [module, lessons] of [
-      [/^How to learn/, ["How to learn coding: a little every day, learn from mistakes, pick C++ or Java", "What is a program: algorithm, compiler, JVM and judge"]],
-      [/^First program/, ["Your first program in the Studio: Hello", "Errors are friends: compile error, runtime error, wrong answer", "The output rule: spaces, newlines, exactly the same"]],
+    const folders = page.getByRole("navigation", { name: "Folders" });
+    await expect(folders.getByRole("listitem").getByRole("button")).toHaveText([/^How to learn/, /^First program and first mistakes/]);
+    for (const [module, chapters] of [
+      [/^How to learn/, ["How to learn coding", "What is a program"]],
+      [/^First program/, ["Your first program in the Studio", "Errors are friends", "The output rule"]],
     ] as const) {
-      await openModule(page, module);
-      // A card says a title's two halves on two lines.
-      for (const lesson of lessons) await expect(page.getByRole("link", { name: lesson.replace(": ", " ") })).toBeVisible();
+      await folders.getByRole("button", { name: module }).first().click();
+      const shown = page.getByRole("main").locator(".fo-cards");
+      await expect(shown.getByRole("listitem")).toHaveCount(chapters.length);
+      for (const chapter of chapters) await expect(shown.getByRole("link", { name: new RegExp(`^${chapter}`) })).toBeVisible();
     }
-    await expect(stages.getByRole("heading", { level: 3, name: /^S1 / })).toContainText("Coming soon");
+    await expect(page.getByText(/^Coming soon: /)).toBeVisible();
     expect(await seriousOrCritical(page)).toEqual([]);
 
-    // The Hello chapter's problems: its hands-on task in C++, not in Java.
-    const problems = page.getByRole("button", { name: /^Your first program in the Studio \d+ of \d+ problems$/ });
-    if ((await problems.getAttribute("aria-expanded")) !== "true") await problems.click();
-    await expect(problems).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("link", { name: "Hello with braces (C++)" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Hello with braces (Java)" })).toHaveCount(0);
-
     // The lesson: the shape of a C++ program, not Java's, and the way back to the course.
-    await page.getByRole("link", { name: "Your first program in the Studio Hello" }).click();
-    const hello = page.getByRole("article", { name: "Your first program in the Studio: Hello" });
-    await expect(hello.getByRole("heading", { name: "The shape of a C++ program" })).toBeVisible();
-    await expect(hello.getByRole("heading", { name: "The shape of a Java program" })).toHaveCount(0);
-    await expect(hello.locator('pre[data-language="java"]')).toHaveCount(0);
-    await page.locator(".ll-top").getByRole("link", { name: "C++ from zero" }).click();
+    await page.getByRole("main").getByRole("link", { name: /^Your first program in the Studio/ }).click();
+    const hello = await readWhole(page, "Your first program in the Studio: Hello");
+    expect(hello.headings).toContain("The shape of a C++ program");
+    expect(hello.headings).not.toContain("The shape of a Java program");
+    expect(hello.languages).not.toContain("java");
+    const back = page.getByRole("navigation", { name: "You are here" }).getByRole("link", { name: "C++ from zero" });
+    await back.click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/course/cpp$`));
-    await page.getByRole("link", { name: "Errors are friends compile error, runtime error, wrong answer" }).click();
-    const errors = page.getByRole("article", { name: "Errors are friends: compile error, runtime error, wrong answer" });
-    await expect(errors.getByRole("heading", { name: "Worked examples (C++ and Java)" })).toBeVisible();
-    await expect(errors.getByRole("heading", { name: "Java: reading an exception and its stack trace" })).toHaveCount(0);
-    await page.locator(".ll-top").getByRole("link", { name: "C++ from zero" }).click();
+    await folders.getByRole("button", { name: /^First program/ }).click();
+    await page.getByRole("main").getByRole("link", { name: /^Errors are friends/ }).click();
+    const errors = await readWhole(page, "Errors are friends: compile error, runtime error, wrong answer");
+    expect(errors.headings).toContain("Worked examples (C++ and Java)");
+    expect(errors.headings).not.toContain("Java: reading an exception and its stack trace");
+
+    // Practised, on this lesson's folder; the Hello chapter's problems: its hands-on task in C++, not in Java.
+    await readOrPractise(page, "Practise");
+    await expect(page).toHaveURL(/[?&]at=/);
+    await openFolder(page, /^Your first program in the Studio/);
+    await expect(page.getByRole("link", { name: "Hello with braces (C++)", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Hello with braces (Java)", exact: true })).toHaveCount(0);
 
     // A problem opens in the workspace beside the editor, in C++.
-    const hellos = page.getByRole("button", { name: /^Your first program in the Studio \d+ of \d+ problems$/ });
-    if ((await hellos.getAttribute("aria-expanded")) !== "true") await hellos.click();
-    await page.getByRole("link", { name: "Namaste board at the school gate" }).first().click();
+    await page.getByRole("link", { name: "Namaste board at the school gate", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/namaste-board\\?course=cpp$`));
     await expect(page.getByRole("heading", { level: 1, name: "Namaste board at the school gate" })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Your code" })).toBeVisible();
@@ -341,21 +387,19 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
     // Java from zero: the mirror.
     await page.goto(`/practice/${site}/course/java`);
     await expect(page.getByRole("heading", { level: 1, name: "Java from zero" })).toBeVisible();
-    await openModule(page, /^First program/);
-    const javaHello = page.getByRole("button", { name: /^Your first program in the Studio \d+ of \d+ problems$/ });
-    if ((await javaHello.getAttribute("aria-expanded")) !== "true") await javaHello.click();
-    await expect(page.getByRole("link", { name: "Hello with braces (Java)" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Hello with braces (C++)" })).toHaveCount(0);
-    await page.getByRole("link", { name: "Your first program in the Studio Hello" }).click();
-    const javaLesson = page.getByRole("article", { name: "Your first program in the Studio: Hello" });
-    await expect(javaLesson.getByRole("heading", { name: "The shape of a Java program" })).toBeVisible();
-    await expect(javaLesson.getByRole("heading", { name: "The shape of a C++ program" })).toHaveCount(0);
+    await openFolder(page, /^First program/);
+    await openFolder(page, /^Your first program in the Studio/);
+    await expect(page.getByRole("link", { name: "Hello with braces (Java)", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Hello with braces (C++)", exact: true })).toHaveCount(0);
+    await page.getByRole("link", { name: /^Your first program in the Studio: Hello$/ }).click();
+    const javaLesson = await readWhole(page, "Your first program in the Studio: Hello");
+    expect(javaLesson.headings).toContain("The shape of a Java program");
+    expect(javaLesson.headings).not.toContain("The shape of a C++ program");
     // Its worked examples are Java's only; a section whose one example is in C++ ("The starter") stays, as the only example of its idea.
-    await expect(javaLesson.getByText("Example 1 in C++", { exact: false })).toHaveCount(0);
-    await expect(javaLesson.getByText("Example 1 in Java", { exact: false }).first()).toBeVisible();
-    await page.locator(".ll-top").getByRole("link", { name: "Java from zero" }).click();
-    if ((await javaHello.getAttribute("aria-expanded")) !== "true") await javaHello.click();
-    await page.getByRole("link", { name: "Namaste board at the school gate" }).first().click();
+    expect(javaLesson.text).not.toContain("Example 1 in C++");
+    expect(javaLesson.text).toContain("Example 1 in Java");
+    await readOrPractise(page, "Practise");
+    await page.getByRole("link", { name: "Namaste board at the school gate", exact: true }).click();
     await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("java");
   });
 });

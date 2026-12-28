@@ -6,7 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Problem, ProblemSummary, Submission } from "../practice/client.ts";
 import { CHOICE } from "./choice.tsx";
 import { fakeApi, inTextLang, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
-import { aptitudeOf, AP, tagWords } from "./LearnAptitude.tsx";
+import { AT } from "./LearnAptitudeTopics.tsx";
+import { QA } from "./question-area.tsx";
+import { AP, pickQuick } from "./LearnAptitude.tsx";
+import { aptitudeOf } from "./questions.ts";
+import { tagWords } from "./tag-words.ts";
 import { chooseTextLang, TEXT_KEY, TEXT_MISSED } from "./text-lang.ts";
 import { TL } from "./TextLang.tsx";
 import { D } from "./text.ts";
@@ -17,9 +21,9 @@ configure({ asyncUtilTimeout: 5000 });
 
 /**
  * Aptitude in Learn (tracker row 140, K2-8) against a fake of the practice
- * site's API: the hub by section and topic, a topic's set (palette, a
+ * site's API: its sections as folders, a topic's set (palette, a
  * question, Check, the explanation only by the API's rules, earlier answers),
- * the misses, signed out, the states, and axe finding nothing.
+ * the result, the misses, ten at random, signed out, the states, and axe finding nothing.
  */
 
 async function violations(container: Element): Promise<string[]> {
@@ -120,20 +124,52 @@ describe("aptitude's sections and topics", () => {
   });
 });
 
-describe("the aptitude hub", () => {
-  it("shows each section's topics with how many are right, the totals, and the misses", async () => {
+describe("the aptitude page", () => {
+  beforeEach(() => localStorage.setItem("parikshaa.learn.read-mode", "practise"));
+
+  it("has a card for each section with something in it, the ways in, and its topics as folders of questions", async () => {
     at("/aptitude");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: en(AP.title) })).toBeInTheDocument();
-    expect(screen.getByText("1 of 5 right · 1 still wrong")).toBeInTheDocument();
-    const quant = screen.getByRole("region", { name: "Quantitative aptitude" });
-    expect(within(quant).getByRole("link", { name: /Percentages/ })).toHaveAttribute("href", `/practice/${SITE}/aptitude/aptitude-quant-percentages`);
-    expect(within(quant).getByRole("progressbar", { name: "Percentages: 1 of 2 right" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Verbal ability" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Operating Systems" })).toBeInTheDocument();
-    // A code problem is not aptitude.
+    expect(await screen.findByRole("heading", { level: 1, name: "Aptitude" })).toBeInTheDocument();
+    const cards = await screen.findByRole("navigation", { name: QA.sections });
+    expect(within(cards).getByRole("link", { name: /^Quantitative .*1 of 3 right/ })).toHaveAttribute("aria-current", "page");
+    expect(within(cards).getByRole("link", { name: /^Verbal .*0 of 1 right/ })).toHaveAttribute("href", `/practice/${SITE}/aptitude/verbal`);
+    // Nothing on reasoning here: no card for it.
+    expect(within(cards).queryByRole("link", { name: /^Reasoning/ })).toBeNull();
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("link", { name: QA.mistake })).toHaveAttribute("href", `/practice/${SITE}/aptitude/misses`);
+    expect(main.getByRole("link", { name: QA.quick })).toHaveAttribute("href", `/practice/${SITE}/aptitude/quick`);
+    // No mock made here: no timed way in.
+    expect(main.queryByRole("link", { name: /Timed mock/ })).toBeNull();
+    expect(main.getAllByText("Percent and money").length).toBeGreaterThan(0);
+    // A code problem and a lesson's own question are not here.
     expect(screen.queryByText("Pair with target sum")).toBeNull();
-    expect(screen.getByRole("link", { name: "Retry your misses (1)" })).toHaveAttribute("href", `/practice/${SITE}/aptitude/misses`);
+    expect(screen.queryByText("Loops: question 1")).toBeNull();
+    // Core CS has a page of its own, off here: its questions are by their own address, named at the foot.
+    expect(main.getByRole("link", { name: "Operating Systems" })).toHaveAttribute("href", expect.stringMatching(new RegExp(`^/practice/${SITE}/aptitude/`)));
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("opens a section on its own address", async () => {
+    at("/aptitude/verbal");
+    renderLearn();
+    const cards = await screen.findByRole("navigation", { name: QA.sections });
+    expect(within(cards).getByRole("link", { name: /^Verbal/ })).toHaveAttribute("aria-current", "page");
+    expect(within(cards).getByRole("link", { name: /^Quantitative/ })).not.toHaveAttribute("aria-current");
+  });
+
+  it("reads a topic: each question with its choices, and how it is worked out only where the site has opened it", async () => {
+    localStorage.setItem("parikshaa.learn.read-mode", "read");
+    at("/aptitude/quant?at=percentages");
+    const { container } = renderLearn();
+    const shut = (await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" })).closest("section")!;
+    const open = screen.getByRole("heading", { level: 2, name: "Two discounts" }).closest("section")!;
+    expect(await within(shut).findByText("4% decrease")).toBeInTheDocument();
+    expect(within(shut).getByText(QA.closed)).toBeInTheDocument();
+    expect(within(shut).queryByRole("heading", { name: QA.worked })).toBeNull();
+    expect(within(shut).getByRole("link", { name: `${QA.answer}: A price that rises, then falls` })).toHaveAttribute("href", `/practice/${SITE}/aptitude/aptitude-quant-percentages?q=chai-price`);
+    expect(await within(open).findByRole("heading", { name: QA.worked })).toBeInTheDocument();
+    expect(within(open).getByText("The second change is on the new price.")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -141,17 +177,17 @@ describe("the aptitude hub", () => {
     localStorage.removeItem(SESSION);
     at("/aptitude");
     renderLearn();
-    expect(await screen.findByText(en(AP.signedOut))).toBeInTheDocument();
-    expect(screen.queryByText(/still wrong/)).toBeNull();
-    expect(within(screen.getByRole("main")).getByRole("link", { name: en(AP.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=aptitude`);
+    expect(await screen.findByText(en(AT.signedOut))).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /mistake/ })).toBeNull();
+    expect(within(screen.getByRole("main")).getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", `/practice/${SITE}/signin?next=aptitude`);
   });
 
-  it("with no choice questions: says so, and points to Abhyas", async () => {
+  it("with no choice questions: says so, and points to Problems", async () => {
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [PROBLEMS[5]] } });
     at("/aptitude");
     renderLearn();
-    expect(await screen.findByRole("heading", { name: en(AP.noneTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en(AP.toPractice) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+    expect(await screen.findByRole("heading", { name: AT.noneTitle })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: AT.toPractice })).toHaveAttribute("href", `/practice/${SITE}/practice`);
   });
 
   it("loading, failed with a retry, and offline", async () => {
@@ -163,7 +199,7 @@ describe("the aptitude hub", () => {
     const retry = await screen.findByRole("button", { name: /Try again/i });
     fail = false;
     await userEvent.click(retry);
-    expect(await screen.findByRole("heading", { level: 1, name: en(AP.title) })).toBeInTheDocument();
+    expect(await screen.findByRole("navigation", { name: QA.sections })).toBeInTheDocument();
     first.unmount();
     act(() => onlineManager.setOnline(false));
     renderLearn();
@@ -279,7 +315,7 @@ describe("a topic's set", () => {
     const alts = screen.getAllByRole("figure", { name: en(LV.picture) });
     expect(alts.map((f) => f.textContent)).toEqual(["A rule card: add one side", "The same four shapes, turned"]);
     expect(screen.queryByRole("img", { name: "The same four shapes, turned" })).toBeNull();
-    expect(alts[1]!.closest(".la-stem")).not.toBeNull();
+    expect(alts[1]!.closest(".qz-s")).not.toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -295,13 +331,74 @@ describe("a topic's set", () => {
     at("/aptitude/aptitude-quant-percentages");
     renderLearn();
     await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" });
-    await userEvent.click(screen.getByRole("button", { name: en(AP.next) }));
+    await userEvent.click(await screen.findByRole("button", { name: en(AP.skip) }));
     const second = await screen.findByRole("heading", { level: 2, name: "Two discounts" });
     await waitFor(() => expect(second).toHaveFocus());
     expect(await screen.findByRole("region", { name: en(AP.explanation) })).toHaveTextContent("The second change");
-    expect(screen.getByRole("link", { name: en(AP.done) })).toHaveAttribute("href", `/practice/${SITE}/aptitude`);
+    // Back to the topic's own folder.
+    expect(screen.getByRole("link", { name: "Back to Quantitative" })).toHaveAttribute("href", `/practice/${SITE}/aptitude/quant?at=percentages`);
     await userEvent.click(screen.getByRole("button", { name: /^Question 1:/ }));
     expect(await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" })).toBeInTheDocument();
+  });
+
+  it("opens on the question the address asks for, and answers by its keys: a letter chooses, Enter checks, then goes on", async () => {
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: PROBLEMS.map((p) => (p.slug === "discount" ? { ...p, status: null } : p)) } });
+    api.routes["GET /practice/demo/problems/discount"] = () => ({ body: chai({ slug: "discount", title: "Two discounts", status: null }) });
+    api.routes["POST /practice/demo/problems/chai-price/submit"] = () => ({ body: { status: "passed", passed: 1, total: 1, compileOutput: null, timeMs: null, memoryKb: null, cases: [], submissionId: "s3", firstSolve: false } });
+    at("/aptitude/aptitude-quant-percentages?q=discount");
+    const { unmount } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 2, name: "Two discounts" })).toBeInTheDocument();
+    unmount();
+    at("/aptitude/aptitude-quant-percentages");
+    renderLearn();
+    await screen.findByRole("radio", { name: "4% decrease" });
+    await userEvent.keyboard("b");
+    expect(screen.getByRole("radio", { name: "No change" })).toBeChecked();
+    await userEvent.keyboard("a");
+    expect(screen.getByRole("radio", { name: "4% decrease" })).toBeChecked();
+    // No fifth choice.
+    await userEvent.keyboard("e");
+    expect(screen.getByRole("radio", { name: "4% decrease" })).toBeChecked();
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByRole("status")).toHaveTextContent(en(AP.right));
+    expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answer: "0" });
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByRole("heading", { level: 2, name: "Two discounts" })).toBeInTheDocument();
+  });
+
+  it("marks a question, asks before finishing with some not answered, and sums up what was answered", async () => {
+    api.routes["POST /practice/demo/problems/chai-price/submit"] = () => ({ body: { status: "wrong_answer", passed: 0, total: 1, compileOutput: null, timeMs: null, memoryKb: null, cases: [], submissionId: "s2", firstSolve: false } });
+    at("/aptitude/aptitude-quant-percentages");
+    const { container } = renderLearn();
+    await userEvent.click(await screen.findByRole("radio", { name: "No change" }));
+    await userEvent.click(screen.getByRole("button", { name: en(AP.mark) }));
+    expect(screen.getByRole("button", { name: en(AP.marked) })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Question 1: tried, not right yet, marked, on show" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(AP.check) }));
+    await waitFor(() => expect(container.querySelector(".la-v-title")).toHaveTextContent(en(AP.wrong)));
+    expect(screen.getByText(/^1 of 2 answered\./)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(AP.finish) }));
+    const ask = screen.getByRole("dialog", { name: en(AP.finishNow) });
+    expect(ask).toHaveTextContent(en(AP.notAnsweredOne));
+    await userEvent.click(within(ask).getByRole("button", { name: en(AP.keepOn) }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: en(AP.finish) }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en(AP.finish) }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Percentages" })).toHaveFocus();
+    expect(screen.getByText("0/2")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "2 questions to look at again" })).toBeInTheDocument();
+    const rows = within(screen.getByRole("region", { name: en(AP.yours) })).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("You chose B");
+    expect(rows[1]).toHaveTextContent(en(AP.blank));
+    expect(screen.getByRole("link", { name: en(AP.doneHere) })).toHaveAttribute("href", `/practice/${SITE}/aptitude/quant?at=percentages`);
+    expect(await violations(container)).toEqual([]);
+    // Back to one of them, its last check as it was; and again from the start, nothing chosen.
+    await userEvent.click(within(rows[0]!).getByRole("button", { name: /Look at it/ }));
+    expect(await screen.findByRole("radio", { name: "No change" })).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: en(AP.finish) }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en(AP.finish) }));
+    await userEvent.click(await screen.findByRole("button", { name: en(AP.again) }));
+    expect(await screen.findByRole("radio", { name: "No change" })).not.toBeChecked();
   });
 
   it("signed out: reads the question, and Check asks to sign in and come back", async () => {
@@ -316,8 +413,8 @@ describe("a topic's set", () => {
   it("a topic that is not there says so", async () => {
     at("/aptitude/aptitude-quant-geometry");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: en(AP.missingTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: en(AP.done) })).toHaveAttribute("href", `/practice/${SITE}/aptitude`);
+    expect(await screen.findByRole("heading", { level: 2, name: en(AP.missingTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to Aptitude" })).toHaveAttribute("href", `/practice/${SITE}/aptitude`);
   });
 });
 
@@ -336,6 +433,24 @@ describe("the misses", () => {
     at("/aptitude/misses");
     renderLearn();
     expect(await screen.findByRole("heading", { name: en(AP.missesNone) })).toBeInTheDocument();
+  });
+});
+
+describe("ten at random", () => {
+  it("are aptitude's own, those not yet right first; any of the site's where it has none", () => {
+    const many = Array.from({ length: 14 }, (_, i) => summary(`q-${i}`, `Question ${i}`, ["aptitude-quant", "ages"], { status: i < 6 ? "solved" : null }));
+    const ten = pickQuick([...many, ...PROBLEMS.slice(4)], () => 0.5);
+    expect(ten).toHaveLength(10);
+    expect(ten.filter((slug) => Number(slug.slice(2)) >= 6)).toHaveLength(8);
+    expect(pickQuick([PROBLEMS[4]!, PROBLEMS[5]!, PROBLEMS[6]!])).toEqual(["process"]);
+  });
+
+  it("stay the same ten while they are answered, on their own page", async () => {
+    at("/aptitude/quick");
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: en(AP.quickTitle) })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: en(AP.palette) })).getAllByRole("button")).toHaveLength(4);
+    expect(screen.getByRole("link", { name: "Back to Aptitude" })).toHaveAttribute("href", `/practice/${SITE}/aptitude`);
   });
 });
 
@@ -366,17 +481,19 @@ describe("a question in the reading language (tracker row 142q, H5/H6)", () => {
   afterEach(() => chooseTextLang("en"));
 
   it("has the switch in the card's head, EN | HG, and turns the question to Hinglish keeping the chosen option", async () => {
+    // A site with no written topics (its screen off): that read fails in each language, and takes nothing off the page.
+    api.routes["GET /practice/demo/aptitude"] = () => ({ status: 403, body: { error: "feature_off" } });
     at("/aptitude/aptitude-quant-percentages");
     const { container } = renderLearn();
     const reading = await screen.findByRole("radiogroup", { name: en(TL.label) });
-    expect(container.querySelector(".la-q-head")).toContainElement(reading);
+    expect(container.querySelector(".qz-q .vk-bh")).toContainElement(reading);
     expect(within(reading).getByRole("radio", { name: "English (EN)" })).toBeChecked();
-    expect(container.querySelector(".la-stem")).toHaveAttribute("lang", "en");
+    expect(container.querySelector(".qz-s")).toHaveAttribute("lang", "en");
     await userEvent.click(screen.getByRole("radio", { name: "4% increase" }));
     await userEvent.click(within(reading).getByRole("radio", { name: "Hinglish (HG)" }));
     expect(await screen.findByRole("heading", { level: 2, name: HG.title! })).toHaveAttribute("lang", "en-IN");
-    await waitFor(() => expect(container.querySelector(".la-stem")).toHaveTextContent("Ek chai ki tapri"));
-    expect(container.querySelector(".la-stem")).toHaveAttribute("lang", "en-IN");
+    await waitFor(() => expect(container.querySelector(".qz-s")).toHaveTextContent("Ek chai ki tapri"));
+    expect(container.querySelector(".qz-s")).toHaveAttribute("lang", "en-IN");
     // The same option, by its place, now in Hinglish; the switch keeps the focus.
     expect(screen.getByRole("radio", { name: "4% zyada" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "Hinglish (HG)" })).toHaveFocus();
@@ -404,10 +521,10 @@ describe("a question in the reading language (tracker row 142q, H5/H6)", () => {
     await waitFor(() => expect(release).not.toBeNull());
     // While both wait, the English on show is marked English.
     expect(screen.getByRole("heading", { level: 2, name: "A price that rises, then falls" })).toHaveAttribute("lang", "en");
-    expect(container.querySelector(".la-stem")).toHaveAttribute("lang", "en");
+    expect(container.querySelector(".qz-s")).toHaveAttribute("lang", "en");
     await act(async () => release?.());
     expect(await screen.findByRole("heading", { level: 2, name: HG.title! })).toHaveAttribute("lang", "en-IN");
-    expect(container.querySelector(".la-stem")).toHaveTextContent("Ek chai ki tapri");
+    expect(container.querySelector(".qz-s")).toHaveTextContent("Ek chai ki tapri");
   });
 
   it("keeps the question, the option picked and the switch when the Hinglish read fails, back in English, and says so", async () => {
@@ -426,7 +543,7 @@ describe("a question in the reading language (tracker row 142q, H5/H6)", () => {
     expect(within(reading).getByRole("radio", { name: "English (EN)" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "4% increase" })).toBeChecked();
     expect(screen.getByRole("heading", { level: 2, name: "A price that rises, then falls" })).toHaveAttribute("lang", "en");
-    expect(container.querySelector(".la-stem")).toHaveAttribute("lang", "en");
+    expect(container.querySelector(".qz-s")).toHaveAttribute("lang", "en");
     expect(screen.queryByRole("heading", { name: en(D.failedTitle) })).not.toBeInTheDocument();
     expect(localStorage.getItem(TEXT_KEY)).toBe("en");
     expect(await violations(container)).toEqual([]);
@@ -442,7 +559,7 @@ describe("a question in the reading language (tracker row 142q, H5/H6)", () => {
     expect(await screen.findByRole("heading", { level: 2, name: "Two discounts" })).toHaveAttribute("lang", "en");
     expect(await screen.findByText(en(TL.onlyEn))).toBeInTheDocument();
     expect(screen.queryByRole("radiogroup", { name: en(TL.label) })).not.toBeInTheDocument();
-    expect(container.querySelector(".la-q-head .tl-only")).toHaveTextContent("English");
+    expect(container.querySelector(".qz-q .vk-bh .tl-only")).toHaveTextContent("English");
     expect(await violations(container)).toEqual([]);
   });
 });

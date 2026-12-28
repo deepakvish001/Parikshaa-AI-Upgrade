@@ -63,9 +63,9 @@ test("an aptitude question in Hinglish: the card's switch, the same option kept,
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/practice/${site}/aptitude/${apt.miss.topic}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
-  const reading = page.locator(".la-q-head").getByRole("radiogroup", { name: "Reading language" });
+  const reading = page.locator(".qz-q .vk-bh").getByRole("radiogroup", { name: "Reading language" });
   await expect(reading.getByRole("radio", { name: "English (EN)" })).toBeChecked();
-  await expect(page.locator(".la-stem")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".qz-s")).toHaveAttribute("lang", "en");
   expect(await seriousOrCritical(page)).toEqual([]);
 
   await page.getByRole("radio", { name: apt.miss.options[2]! }).check();
@@ -73,8 +73,8 @@ test("an aptitude question in Hinglish: the card's switch, the same option kept,
   await reading.getByRole("radio", { name: "English (EN)" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("heading", { level: 2, name: PRICE.title })).toHaveAttribute("lang", "en-IN");
-  await expect(page.locator(".la-stem")).toContainText("chai ki tapri");
-  await expect(page.locator(".la-stem")).toHaveAttribute("lang", "en-IN");
+  await expect(page.locator(".qz-s")).toContainText("chai ki tapri");
+  await expect(page.locator(".qz-s")).toHaveAttribute("lang", "en-IN");
   await expect(page.getByRole("radio", { name: PRICE.options[2]! })).toBeChecked();
   await expect(reading.getByRole("radio", { name: "Hinglish (HG)" })).toBeFocused();
   expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe("hi-Latn");
@@ -83,12 +83,12 @@ test("an aptitude question in Hinglish: the card's switch, the same option kept,
   // A reload opens in Hinglish.
   await page.reload();
   await expect(page.getByRole("heading", { level: 2, name: PRICE.title })).toBeVisible();
-  await expect(page.locator(".la-q-head").getByRole("radio", { name: "Hinglish (HG)" })).toBeChecked();
+  await expect(page.locator(".qz-q .vk-bh").getByRole("radio", { name: "Hinglish (HG)" })).toBeChecked();
 
   // An English-only question (time and work, a topic of its own) says so, quietly, after the learner chose Hinglish.
   await page.goto(`/practice/${site}/aptitude/aptitude-quant-time-and-work?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 2, name: "Two tailors on one order" })).toHaveAttribute("lang", "en");
-  await expect(page.locator(".la-q-head .tl-only")).toHaveText("English");
+  await expect(page.locator(".qz-q .vk-bh .tl-only")).toHaveText("English");
   await expect(page.getByText("This is in English only for now.")).toBeVisible();
 
   // The bank lists the question by its Hinglish title (a site with quiz questions alone lists them there).
@@ -109,13 +109,13 @@ test.describe("a failing read", () => {
     await page.getByRole("radio", { name: apt.miss.options[2]! }).check();
     // The network fails while the browser still says it is online (a timeout, lie-fi): every read in Hinglish.
     await page.route(/[?&]textLang=hi-Latn/, (route) => route.abort("internetdisconnected"));
-    const reading = page.locator(".la-q-head").getByRole("radiogroup", { name: "Reading language" });
+    const reading = page.locator(".qz-q .vk-bh").getByRole("radiogroup", { name: "Reading language" });
     await reading.getByRole("radio", { name: "Hinglish (HG)" }).click();
     await expect(page.getByText("Hinglish did not load, so this stays in English.", { exact: false })).toBeVisible();
     await expect(reading.getByRole("radio", { name: "English (EN)" })).toBeChecked();
     await expect(page.getByRole("radio", { name: apt.miss.options[2]! })).toBeChecked();
     await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toHaveAttribute("lang", "en");
-    await expect(page.locator(".la-stem")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".qz-s")).toHaveAttribute("lang", "en");
     expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe("en");
     expect(await seriousOrCritical(page)).toEqual([]);
   });
@@ -156,11 +156,12 @@ test("a lesson, its sheet and its track in Hinglish from the kept choice", async
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/practice/${site}/sheet/${day.track.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Placement ke liye DSA" })).toHaveAttribute("lang", "en-IN");
-  // The lesson sits in the second module, folded while the first is unfinished.
-  await page.getByRole("button", { name: /^Module 2/ }).click();
-  await expect(page.getByRole("link", { name: "Sorted array me khojna" })).toBeVisible();
+  // The lesson is in the second module's folder.
+  await page.getByRole("navigation", { name: "Folders" }).getByRole("listitem").getByRole("button").nth(1).click();
+  const lessonLink = page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: /Sorted array me khojna/ });
+  await expect(lessonLink).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.getByRole("link", { name: "Sorted array me khojna" }).click();
+  await lessonLink.click();
   await expect(page.getByText("beech ka ek element dekh kar")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 });

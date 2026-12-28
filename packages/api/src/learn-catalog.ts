@@ -27,6 +27,7 @@ import {
   type CatalogIndex,
   type CatalogStats,
   type ChapterStep,
+  topicToRead,
   type ChapterView,
   type CourseCard,
   type CourseDetail,
@@ -46,7 +47,7 @@ import type { CatalogItemRow, CatalogNodeRow, Learner, LearnCatalogStore, Practi
 import { CatalogItemMissing, CatalogMoveCycle, CatalogNodeMissing, CatalogOrderWrong, CatalogSlugTaken, practiceLearner, practiceStaff } from "@parikshaa/store";
 import { CURRICULA, type CurriculumModule } from "./content/curricula.js";
 import { OUTLINES } from "./content/outlines.js";
-import { PracticeError } from "./practice.js";
+import { istDay, PracticeError } from "./practice.js";
 import type { ItemView, PrepService } from "./prep.js";
 import { refusalOf, type Actor, type Permission, type Refusal } from "./staff-auth.js";
 
@@ -88,7 +89,7 @@ interface Tree {
 type TrackView = Awaited<ReturnType<PrepService["track"]>>;
 /** A request's track views by slug, and every published track's slug. */
 type Tracks = ((slug: string) => Promise<TrackView | null>) & { readonly slugs: () => Promise<readonly string[]> };
-type Item = TrackView["modules"][number]["items"][number] & Pick<ItemView, "quiz" | "chapter">;
+type Item = TrackView["modules"][number]["items"][number] & Pick<ItemView, "quiz" | "chapter" | "topic" | "doneOn">;
 
 /**
  * What Learn counts (owner, 17 Dec 2026): a lesson, and a code problem. An MCQ (or numeric) problem is a quiz: it
@@ -481,6 +482,8 @@ export class LearnCatalog {
       locked: i.locked,
       languages: i.languages,
       quiz: i.quiz ?? 0,
+      ...(i.topic === undefined ? {} : { topic: i.topic }),
+      ...(i.doneOn === undefined ? {} : { doneOn: i.doneOn }),
       tier: sheetTier({ tier: own.tier, difficulty: i.difficulty }, meta.levels),
       extras: own.extras,
     });
@@ -624,7 +627,7 @@ export class LearnCatalog {
           .flatMap((r) => {
             const brief = byId.get(r.problemId === null ? `lesson:${r.lessonId}` : `problem:${r.problemId}`);
             if (brief === undefined) return [];
-            const item: Item = { kind: brief.kind, slug: brief.slug, title: brief.title, difficulty: brief.difficulty, estMinutes: brief.estMinutes, status: brief.status, locked: brief.kind === "lesson" && locked.has(brief.slug), languages: [...brief.languages], quiz: brief.quiz };
+            const item: Item = { kind: brief.kind, slug: brief.slug, title: brief.title, difficulty: brief.difficulty, estMinutes: brief.estMinutes, status: brief.status, locked: brief.kind === "lesson" && locked.has(brief.slug), languages: [...brief.languages], quiz: brief.quiz, ...(topicToRead(brief) === undefined ? {} : { topic: topicToRead(brief)! }), ...(brief.doneAt === null ? {} : { doneOn: istDay(Date.parse(brief.doneAt)) }) };
             return [{ item, tier: (r.tier ?? null) as 1 | 2 | 3 | null, extras: readCatalogItemExtras(r.extras) }];
           }),
       })),

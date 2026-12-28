@@ -630,6 +630,9 @@ export function topicsToRead(problem: { readonly tags: readonly string[]; readon
   return [...new Set([...named, ...readableTags(problem.tags).filter((tag) => !said.has(tagSlug(tag)))])];
 }
 
+/** The one topic a list has room for beside a problem's name: the first of those, by the list every site starts with. */
+export const topicToRead = (problem: { readonly tags: readonly string[]; readonly languages?: readonly string[] }): string | undefined => topicsToRead(problem, patternsOfTags(problem.tags))[0];
+
 /**
  * May a video play inside Learn: https, a host in `video.hosts` that is also one of `DEFAULT_VIDEO_HOSTS`; anything
  * else opens as a link. The page's content security policy lets frames come from the default hosts only (api

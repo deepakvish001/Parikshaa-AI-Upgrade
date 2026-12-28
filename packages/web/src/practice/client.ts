@@ -1208,6 +1208,10 @@ export interface TrackItem {
   readonly quiz?: number;
   /** A problem's chapter, only while that chapter's lesson is not published (GET catalog/chapters/<chapter> says what it will teach). */
   readonly chapter?: string;
+  /** What a problem is about, where its tags say: "Two pointers". */
+  readonly topic?: string;
+  /** The day (IST) the learner first solved it, or finished the lesson. */
+  readonly doneOn?: string;
   /** Asked with a reading language only: the reading languages the item has (its title is in the one asked for where it has it). */
   readonly textLanguages?: readonly TextLanguage[];
 }

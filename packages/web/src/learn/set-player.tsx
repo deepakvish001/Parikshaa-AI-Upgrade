@@ -15,6 +15,8 @@ import { Back, Cross, FlagIcon, SheetIcon, Tick } from "./tools-icons.tsx";
 import { OptionText, QuestionFigures, RichSourcesProvider, RichText } from "./visuals.tsx";
 import { art } from "./page-head.tsx";
 import "./learn-tools.css";
+import "./quiz.css";
+import "./folders.css";
 
 /**
  * A set, a mock or a lesson's quiz (TP7): what it is and what to know first, the paper against the clock, then the
@@ -194,7 +196,7 @@ function Intro({ id, eyebrow, level, back, onOpen }: { readonly id: string; read
   const why = start.isError ? refusal(start.error) : null;
   return (
     <div className="lg-intro">
-      <header className="lg-hero ln-tone ln-t-pink">
+      <header className="vk-tint lg-hero ln-tone ln-t-violet">
         <SetArt timed={s.minutes !== null} />
         <div className="lg-hero-text">
           {eyebrow === undefined ? null : <p className="ln-eyebrow">{eyebrow}</p>}
@@ -240,7 +242,7 @@ function Intro({ id, eyebrow, level, back, onOpen }: { readonly id: string; read
       </header>
       {start.isError && why === null ? <Failed error={start.error} onRetry={() => start.mutate()} retrying={start.isPending} /> : null}
       <Facts set={s} />
-      <section className="ln-card ln-card-pad lg-before" aria-label={SP.before}>
+      <section className="vk-box ln-card-pad lg-before" aria-label={SP.before}>
         <Sub level={level}>{SP.before}</Sub>
         <ul>
           {[...s.instructions, ...(s.negative ? [SP.negative] : []), ...(s.passPercent === null ? [] : [fill(SP.pass, { n: s.passPercent })])].map((line) => (
@@ -252,7 +254,7 @@ function Intro({ id, eyebrow, level, back, onOpen }: { readonly id: string; read
         </ul>
       </section>
       {s.attempts.length === 0 ? null : (
-        <section className="ln-card ln-card-pad lg-past" aria-label={SP.results}>
+        <section className="vk-box ln-card-pad lg-past" aria-label={SP.results}>
           <Sub level={level}>
             {SP.results}
             {s.standing?.best === null || s.standing === null ? null : <span className="ln-badge ln-tone-tick">{fill(SP.best, { n: s.standing.best })}</span>}
@@ -454,22 +456,16 @@ function Paper({ attempt, readAt, eyebrow, level }: { readonly attempt: Attempt;
   const flagged = kept.flags.includes(at);
   const minutesLeft = left === null ? null : Math.ceil(left / 60);
   return (
-    <div className="lg-paper">
-      <div className="lg-bar">
+    <div className="qz lg-paper">
+      <header className="vk-box qz-top">
         <div className="ln-grow lg-bar-name">
-          {eyebrow === undefined ? null : <p className="ln-eyebrow">{eyebrow}</p>}
-          {level === 1 ? <h1 className="ln-h3">{attempt.set.title}</h1> : <h2 className="ln-h3">{attempt.set.title}</h2>}
+          {eyebrow === undefined ? null : <p className="qz-small">{eyebrow}</p>}
+          {level === 1 ? <h1>{attempt.set.title}</h1> : <h2>{attempt.set.title}</h2>}
         </div>
-        {left === null ? null : (
-          <span className={`lg-clock${left <= 60 ? " lg-clock-low" : ""}`} role="timer" aria-label={SP.left}>
-            <Timer aria-hidden="true" />
-            {clock(left)}
-          </span>
-        )}
         <button type="button" className="ln-btn ln-btn-pri" disabled={handIn.isPending || ended} onClick={ask}>
           {handIn.isPending ? SP.handingIn : SP.handIn}
         </button>
-      </div>
+      </header>
       {/* Said at five minutes and at one, not every second. */}
       <p className="ln-sr" role="status">
         {minutesLeft === 5 ? fill(SP.leftWords, { n: 5 }) : minutesLeft === 1 && !ended ? SP.leftOne : ""}
@@ -486,76 +482,88 @@ function Paper({ attempt, readAt, eyebrow, level }: { readonly attempt: Attempt;
       ) : handIn.isError ? (
         <Failed error={handIn.error} onRetry={() => handIn.mutate()} retrying={handIn.isPending} />
       ) : null}
-      <div className="lg-paper-in">
-        <nav className="ln-card lg-pal" aria-label={SP.palette}>
-          <ol>
-            {attempt.questions.map((_, i) => {
-              const words = [answered(i) ? SP.stAnswered : SP.stOpen, ...(kept.flags.includes(i) ? [SP.stFlag] : []), ...(i === at ? [SP.stNow] : [])].join(", ");
-              return (
-                <li key={i}>
-                  <button
-                    type="button"
-                    className={`lg-qn${answered(i) ? " lg-qn-done" : ""}${kept.flags.includes(i) ? " lg-qn-flag" : ""}`}
-                    aria-label={fill(SP.qName, { n: i + 1, state: words })}
-                    {...(i === at ? { "aria-current": "step" as const } : {})}
-                    onClick={() => go(i)}
-                  >
-                    {i + 1}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <p className={`lg-small lg-kept lg-kept-${kept.state}`} role="status">
-            {kept.state === "saved" ? SP.saved : kept.state === "saving" ? SP.saving : SP.unsaved}
-          </p>
-        </nav>
-        <section className="ln-card ln-card-pad lg-q" aria-labelledby={`${id}-q`}>
-          <div className="lg-q-head">
-            <h2 className="ln-eyebrow" id={`${id}-q`} ref={heading} tabIndex={-1}>
+      <div className="qz-in lg-paper-in">
+        <section className="vk-box qz-q" aria-labelledby={`${id}-q`}>
+          <header className="vk-bh">
+            <h2 className="ln-grow" id={`${id}-q`} ref={heading} tabIndex={-1}>
               {fill(SP.qOf, { n: at + 1, total })}
             </h2>
             {q === null ? null : (
-              <span className="lg-q-tools">
+              <>
                 <TextLangSwitch languages={q.textLanguages} served={q.textLanguage} compact />
-                <span className="ln-faint lg-small">
+                <span className="qz-small">
                   {mark(q.marks)}
                   {q.negative === 0 ? "" : ` · ${fill(SP.minus, { n: `−${q.negative}` })}`}
                 </span>
-              </span>
-            )}
-          </div>
-          {q === null ? (
-            <p>{SP.removed}</p>
-          ) : (
-            <fieldset className="lg-answer" disabled={ended || handIn.isPending}>
-              <legend className="ln-sr">{fill(SP.qOf, { n: at + 1, total })}</legend>
-              <Asked q={q}>
-                <ChoiceField question={q.question} value={kept.answers[at] ?? ""} onChange={(value) => kept.answer(at, value, q.question.kind !== "mcq")} label={SP.answer} />
-              </Asked>
-              <div className="lg-q-acts">
-                <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost" disabled={!answered(at)} onClick={() => kept.answer(at, "", false)}>
-                  {SP.clear}
-                </button>
-                <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost" aria-pressed={flagged} onClick={() => kept.flag(at)}>
+                <button type="button" className={`ln-btn ln-btn-sm qz-mark${flagged ? " qz-marked" : ""}`} aria-pressed={flagged} disabled={ended || handIn.isPending} onClick={() => kept.flag(at)}>
                   <FlagIcon aria-hidden="true" />
                   {flagged ? SP.flagged : SP.flag}
                 </button>
-              </div>
-            </fieldset>
-          )}
-          <div className="lg-q-nav">
+              </>
+            )}
+          </header>
+          <div className="qz-t">
+            {q === null ? (
+              <p>{SP.removed}</p>
+            ) : (
+              <fieldset className="lg-answer" disabled={ended || handIn.isPending}>
+                <legend className="ln-sr">{fill(SP.qOf, { n: at + 1, total })}</legend>
+                <Asked q={q}>
+                  <ChoiceField question={q.question} value={kept.answers[at] ?? ""} onChange={(value) => kept.answer(at, value, q.question.kind !== "mcq")} label={SP.answer} />
+                </Asked>
+              </fieldset>
+            )}
+          </div>
+          <footer className="fo-foot">
             <button type="button" className="ln-btn" disabled={at === 0} onClick={() => go(at - 1)}>
               <Back aria-hidden="true" />
               {SP.prev}
             </button>
+            {q === null ? null : (
+              <button type="button" className="ln-btn ln-btn-ghost" disabled={!answered(at) || ended || handIn.isPending} onClick={() => kept.answer(at, "", false)}>
+                {SP.clear}
+              </button>
+            )}
             <span className="ln-grow" />
             <button type="button" className="ln-btn" disabled={at === total - 1} onClick={() => go(at + 1)}>
               {SP.next}
               <ArrowRight aria-hidden="true" />
             </button>
-          </div>
+          </footer>
         </section>
+        <aside className="vk-box qz-side">
+          {left === null ? null : (
+            <div className="qz-clock">
+              <p className="qz-small">{SP.left}</p>
+              <div className={left <= 60 ? "qz-low" : undefined} role="timer" aria-label={SP.left}>
+                {clock(left)}
+              </div>
+            </div>
+          )}
+          <nav className="qz-pal" aria-label={SP.palette}>
+            <ol>
+              {attempt.questions.map((_, i) => {
+                const words = [answered(i) ? SP.stAnswered : SP.stOpen, ...(kept.flags.includes(i) ? [SP.stFlag] : []), ...(i === at ? [SP.stNow] : [])].join(", ");
+                return (
+                  <li key={i}>
+                    <button
+                      type="button"
+                      className={`qz-n${answered(i) ? " qz-a" : ""}${kept.flags.includes(i) ? " qz-m" : ""}`}
+                      aria-label={fill(SP.qName, { n: i + 1, state: words })}
+                      {...(i === at ? { "aria-current": "step" as const } : {})}
+                      onClick={() => go(i)}
+                    >
+                      {i + 1}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className={`qz-small lg-kept-${kept.state}`} role="status">
+              {kept.state === "saved" ? SP.saved : kept.state === "saving" ? SP.saving : SP.unsaved}
+            </p>
+          </nav>
+        </aside>
       </div>
     </div>
   );
@@ -616,7 +624,7 @@ function Result({ attempt, eyebrow, level, back, onAgain }: { readonly attempt: 
   ];
   return (
     <div className="lg-result" ref={top} tabIndex={-1}>
-      <header className={`lg-hero ln-tone ln-t-${held ? "pink" : r.passed === false ? "orange" : "green"}`}>
+      <header className={`vk-tint lg-hero ln-tone ln-t-${held ? "pink" : r.passed === false ? "orange" : "green"}`}>
         {held ? (
           <SetArt timed />
         ) : (

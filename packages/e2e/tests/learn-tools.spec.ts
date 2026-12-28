@@ -43,15 +43,20 @@ test("aptitude: a topic's theory and cheat sheet, a set taken up again after a r
   await open(page, tools, "aptitude");
   await expect(page.getByRole("heading", { level: 1, name: "Aptitude, topic by topic" })).toBeVisible();
   await fits(page, "hub");
-  await page.getByRole("link", { name: "Percentages: theory" }).click();
+  // A topic read: its theory, then its papers a press away.
+  await page.getByRole("main").getByRole("button", { name: /^Percentages/ }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Two changes, one after the other" })).toBeVisible();
+  await fits(page, "topic");
+  await page.getByRole("navigation", { name: "More on Percentages" }).getByRole("link", { name: "Theory" }).click();
+  await expect(page).toHaveURL(/\/aptitude\/percentages$/);
   await expect(page.getByRole("heading", { level: 2, name: "Two changes, one after the other" })).toBeVisible();
   await expect(page.locator("math").first()).toBeVisible();
   await fits(page, "theory");
-  await page.getByRole("navigation", { name: "In this topic" }).getByRole("link", { name: "Cheat sheet" }).click();
+  await page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: "Cheat sheet" }).click();
   await expect(page.getByRole("columnheader", { name: "Situation" })).toBeVisible();
   await fits(page, "cheat");
 
-  await page.getByRole("navigation", { name: "In this topic" }).getByRole("link", { name: /Set 1/ }).click();
+  await page.getByRole("navigation", { name: "Folders" }).getByRole("link", { name: /Set 1/ }).click();
   await expect(page.getByText("15 minutes")).toBeVisible();
   await fits(page, "intro");
   await page.getByRole("button", { name: "Start practising" }).click();
@@ -96,9 +101,7 @@ test("a module's quiz after its lesson, core CS from the catalog, and everything
 
   await page.goto(`/practice/${tools.site}/core-cs`);
   await expect(page.getByRole("heading", { level: 1, name: "Core CS, in depth" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: /Start with databases/ })).toBeVisible();
-  // The topics wrap: a real site has some forty of them, and they once ran off the page in one line.
-  await expect(page.getByRole("region", { name: "Practise what you read" }).getByRole("list")).toHaveCSS("flex-wrap", "wrap");
+  await expect(page.getByRole("region", { name: "Lessons and courses, in order" }).getByRole("heading", { name: /Start with databases/ })).toBeVisible();
   await fits(page, "core-cs");
 
   await tools.off(["aptitude", "ide"]);
@@ -192,7 +195,9 @@ test("staff change a cheat sheet and build a mock in the console, and Learn foll
   if (process.env["LG_SHOTS"] !== undefined) await page.screenshot({ path: `${process.env["LG_SHOTS"]}/console-screens.png`, fullPage: true });
 
   await open(page, tools, "aptitude");
-  await expect(page.getByRole("link", { name: "Percentages and change, mock 2: not taken" })).toBeVisible();
-  await page.getByRole("link", { name: "Percentages and change: cheat sheet" }).click();
+  await page.getByRole("main").getByRole("button", { name: /^Percentages and change/ }).click();
+  const papers = page.getByRole("navigation", { name: "More on Percentages and change" });
+  await expect(papers.getByRole("link", { name: "Mock 2" })).toBeVisible();
+  await papers.getByRole("link", { name: "Cheat sheet" }).click();
   await expect(page.getByRole("heading", { name: "Quick ways" })).toBeVisible();
 });

@@ -117,7 +117,7 @@ describe("the ways in", () => {
     course();
     renderLearn(SITE, { launch: true, features: ["stageTests"] });
     const row = await screen.findByRole("link", { name: /First programs, on the clock/ });
-    expect(row.closest(".lcp-view")).toHaveTextContent(/Module \d+ of \d+ · S0/);
+    expect(row.closest("section")).toHaveAccessibleName("Stage S0 tests");
     await userEvent.click(row);
     await heading("First programs, on the clock");
     expect(path()).toBe("/stage-tests/s0-first");

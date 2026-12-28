@@ -149,7 +149,7 @@ test("on a page with nothing to read, it says what it answers on and leads there
  * (Firefox in CI), and the sheet never opens.
  */
 async function askOnLesson(page: Page): Promise<void> {
-  await expect(page.getByRole("main").getByRole("link", { name: "DSA for placements" })).toBeVisible();
+  await expect(page.getByRole("main").getByText("DSA for placements", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Write a note" })).toBeVisible();
   await page.getByRole("button", { name: "Ask Sahayak about this lesson" }).click();
   await expect(page.getByRole("dialog", { name: "Sahayak" })).toBeVisible();
