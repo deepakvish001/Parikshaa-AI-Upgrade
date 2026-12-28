@@ -40,7 +40,9 @@ for _ in range(r):
     kind, K, T, n = head[0], int(head[1]), int(head[2]), int(head[3])
     need(2 <= K <= 12 and 1 <= T <= 60 and n >= 1, "sizes in range")
     total += n
-    betas = [float(v) for v in line().split()]
+    words = line().split()
+    need(all(len(v.partition(".")[2]) <= 4 for v in words), "at most 4 decimals")
+    betas = [float(v) for v in words]
     need(len(betas) == T and all(0 <= v <= 1 for v in betas), "T values from 0 to 1")
     for _ in range(n):
         row = line().split()

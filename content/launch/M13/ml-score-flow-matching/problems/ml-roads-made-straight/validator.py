@@ -1,4 +1,5 @@
 import sys
+import numpy as np
 
 DATA = sys.stdin.read().split("\n")
 if DATA and DATA[-1] == "":
@@ -38,6 +39,17 @@ def reals(count, lo, hi):
     return row
 
 
+def road(A, B, X, u):
+    """Covariance of the place at time u, and of the speed with the place."""
+    place = (1 - u) ** 2 * A + u * (1 - u) * (X + X.T) + u * u * B
+    return place, (1 - u) * (X.T - A) + u * (B - X)
+
+
+def invertible(A, B, X, when):
+    for u in np.linspace(0, 1, 101):
+        need(np.linalg.eigvalsh(road(A, B, X, u)[0])[0] > 1e-4, "the place on the road has a covariance that can be inverted, " + when)
+
+
 t = ints(1, 1, 40)[0]
 for _ in range(t):
     head = line().split()
@@ -46,15 +58,21 @@ for _ in range(t):
     need(1 <= d <= 8 and 2 <= M <= 400 and M % 2 == 0 and 1 <= K <= 200 and 0 <= q <= 10, "sizes in range")
     reals(d, -100, 100)
     reals(d, -100, 100)
-    A, B, X = ([reals(d, -100, 100) for _ in range(d)] for _ in range(3))
-    need(all(abs(S[i][j] - S[j][i]) < 1e-9 for S in (A, B) for i in range(d) for j in range(d)), "covariances are symmetric")
-    for s in range(21):
-        u = s / 20
-        C = [[(1 - u) ** 2 * A[i][j] + u * (1 - u) * (X[i][j] + X[j][i]) + u * u * B[i][j] for j in range(d)] for i in range(d)]
-        for p in range(d):
-            need(C[p][p] > 1e-3, "the place on the road has a covariance that can be inverted")
-            for i in range(p + 1, d):
-                f = C[i][p] / C[p][p]
-                C[i] = [a - f * b for a, b in zip(C[i], C[p])]
+    A, B, X = (np.array([reals(d, -100, 100) for _ in range(d)]) for _ in range(3))
+    need(all(np.abs(S - S.T).max() < 1e-9 for S in (A, B)), "covariances are symmetric")
+    need(np.linalg.eigvalsh(np.block([[A, X], [X.T, B]]))[0] > -1e-3, "start and end have a joint covariance")
+    invertible(A, B, X, "before the repair")
+    P, h = np.eye(d), 1 / K
+
+    def pull(Q, u):
+        place, mixed = road(A, B, X, u)
+        return mixed @ np.linalg.solve(place, Q)
+
+    for k in range(K):
+        a = pull(P, k * h)
+        b = pull(P + h / 2 * a, k * h + h / 2)
+        c = pull(P + h / 2 * b, k * h + h / 2)
+        P = P + h / 6 * (a + 2 * b + 2 * c + pull(P + h * c, k * h + h))
+    invertible(A, P @ A @ P.T + q * np.eye(d), A @ P.T, "after the repair")
 
 need(AT == len(DATA), "extra lines at the end")

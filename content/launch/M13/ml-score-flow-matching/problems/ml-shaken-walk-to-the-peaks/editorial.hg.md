@@ -34,7 +34,7 @@ Centres -1 aur 1, barabar weights, blurred variance 1, kan 1 par. Logs -2 aur 0 
 
 ### Brute force
 
-Ek ek kan aur ek ek jagah par chalo. Jawab wahi hai, par 40,000 noise numbers guna 8 jagah plain Python mein dheema hai.
+Ek ek kan aur ek ek jagah par chalo. Jawab wahi hai, par Python har chhota sum khud baar baar karta hai.
 
 ### Optimal
 

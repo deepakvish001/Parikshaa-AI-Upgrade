@@ -7,8 +7,8 @@ Follow this flow from the point $x$ at level $\sigma$ down to a small level $\ep
 You get levels $\sigma_1 > \sigma_2 > \dots > \sigma_m > \epsilon$ and `n` starting photos `X` at level $\sigma_1$. Find three things.
 
 1. **`home`**: $f(x, \sigma_1)$ for every row $x$ of `X`.
-2. **`final`**: the result of jumping again and again. Begin with $a = f(x, \sigma_1)$. Then for $i = 2, \dots, m$: add fresh noise to $a$ so that its level rises from $\epsilon$ to exactly $\sigma_i$, and set $a$ to the home of the point you get. The fresh noise is a multiple of the given unit noise $z_i$. Independent noises add their variances.
-3. **`worst`**: a cheap network tries to guess homes. The starter gives it as `guess(x, sigma, eps, a, W, b)`; it takes shape `(n, d)` and one level and returns shape `(n, d)`. Take the exact flow line of each start, at the levels $\sigma_1, \dots, \sigma_m$ and $\epsilon$. On one line all `m + 1` guesses should be equal. Return the largest Euclidean distance between **any two** guesses of the same line, over all starts.
+2. **`final`**: the result of jumping again and again. Begin with $y = f(x, \sigma_1)$. Then for $i = 2, \dots, m$: add fresh noise to $y$ so that its level rises from $\epsilon$ to exactly $\sigma_i$, and set $y$ to the home of the point you get. The fresh noise is a multiple of the given unit noise $z_i$. Independent noises add their variances.
+3. **`worst`**: a cheap network tries to guess homes. The starter gives it as `guess(x, sigma, eps, a, W, b)`; it takes `x` of shape `(n, d)` and one level `sigma`, and returns shape `(n, d)`. The number `a`, the matrix `W` and the vector `b` belong to the network. Take the exact flow line of each start, at the levels $\sigma_1, \dots, \sigma_m$ and $\epsilon$. On one line all `m + 1` guesses should be equal. Return the largest Euclidean distance between **any two** guesses of the same line, over all starts.
 
 **Write `jump_home(mu, S, eps, levels, X, noise, a, W, b)`.** `levels` has shape `(m,)`, `X` has shape `(n, d)`, `noise` has shape `(m - 1, n, d)`, and `noise[0]` is $z_2$. Return `home`, `final`, both of shape `(n, d)`, and the number `worst`.
 

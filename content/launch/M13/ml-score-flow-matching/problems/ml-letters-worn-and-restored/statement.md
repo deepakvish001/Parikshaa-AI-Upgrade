@@ -1,22 +1,20 @@
-A wooden print block carries letters with codes `0` to `K - 1`. The block wears out in steps $1, \dots, T$. In step $s$ each letter, on its own and with chance $\beta_s$, is hit; otherwise it stays as it is. What a hit does depends on the block's `kind`:
+A print block carries letters with codes `0` to `K - 1`. It wears out in steps $1, \dots, T$. In step $s$ each letter, on its own, is hit with chance $\beta_s$; otherwise it stays. What a hit does depends on `kind`:
 
-- `mix`: the letter is replaced by a code drawn evenly from all `K` codes, itself included.
-- `blank`: the letter becomes the code `K - 1`, the blank. A blank stays blank for ever. In this kind a **clean** block never holds a blank.
+- `mix`: the letter becomes a code drawn evenly from all `K` codes, itself included.
+- `blank`: the letter becomes the blank, code `K - 1`, for ever. A **clean** block of this kind holds no blank.
 
-Write $c_s$ for the code of one letter after step $s$, so $c_0$ is the clean letter. We see the worn letter $c_t$ and want to go back one step. If the clean letter were known to be $i$, the best answer would be the exact chance
+After step $s$ a letter has the code $c_s$; $c_0$ is the clean letter. From the worn letter $c_t$ we want the code one step earlier. If the clean letter is $i$, its exact chances are
 
 $$q_i(j) = P(c_{t-1} = j \mid c_t, \, c_0 = i)$$
 
-But a network gives only scores $\ell_0, \dots, \ell_{K-1}$ for the clean letter. First strike out every $i$ that cannot be the clean letter of this worn letter: such an $i$ gets the chance $\pi_i = 0$. The softmax over the scores of the codes that are left gives the other $\pi_i$. The model's step back is then
+A network gives only scores $\ell_0, \dots, \ell_{K-1}$ for the clean letter. Any $i$ that cannot be the clean letter behind $c_t$ gets $\pi_i = 0$. The softmax over the scores of the other codes gives their chances $\pi_i$. The model's step back, and its loss against the true $c_0$, are
 
 $$p(j) = \sum_i \pi_i \, q_i(j)$$
 
-In training the true clean letter $c_0$ is known, and the loss of the letter is
-
 $$L = \sum_j q_{c_0}(j) \, \log \frac{q_{c_0}(j)}{p(j)}$$
 
-with the natural logarithm; a term with $q_{c_0}(j) = 0$ counts as 0.
+The logarithm is natural; a term with $q_{c_0}(j) = 0$ counts as 0.
 
-**Write `step_back(kind, betas, t, clean, worn, scores)`.** `betas` has shape `(T,)` and `betas[0]` is $\beta_1$. The rest is a batch of `n` letters: `t`, `clean` and `worn` are whole-number arrays of shape `(n,)`, each letter with its **own** step $1 \le t \le T$, and `scores` has shape `(n, K)`. Return `p` of shape `(n, K)` and the losses of shape `(n,)`.
+**Write `step_back(kind, betas, t, clean, worn, scores)`.** `betas` has shape `(T,)`, and `betas[0]` is $\beta_1$. The whole numbers `t`, `clean` and `worn` have shape `(n,)`: each letter has its **own** step `t`, from 1 to `T`. `scores` has shape `(n, K)`. Return `p`, shape `(n, K)`, and the losses, shape `(n,)`.
 
-The scores can be hundreds apart, so `p` may hold a 0 while the loss is still an ordinary number, for example 900. The answer must be right there too. Do not change the inputs.
+A chance in `p` may print as 0 while the loss is an ordinary number, such as 900. Do not change the inputs.

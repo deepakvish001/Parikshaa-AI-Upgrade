@@ -34,7 +34,7 @@ Centres -1 and 1, equal weights, blurred variance 1, a grain at 1. The logs are 
 
 ### Brute force
 
-Walk grain by grain and place by place. The result is the same, but 40,000 noise numbers times 8 places in plain Python is slow.
+Walk grain by grain and place by place. The result is the same, but Python repeats every small sum itself.
 
 ### Optimal
 
