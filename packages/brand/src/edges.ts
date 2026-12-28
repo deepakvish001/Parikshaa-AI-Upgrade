@@ -8,14 +8,18 @@ export const EDGE_FADE = 40;
  */
 export function moreEdges(box: HTMLElement | null): (() => void) | undefined {
   if (box === null) return undefined;
+  let drawn: string | null = null;
   const measure = () => {
     const across = box.scrollWidth - box.clientWidth > 1;
     const [at, seen, whole] = across ? [Math.abs(box.scrollLeft), box.clientWidth, box.scrollWidth] : [box.scrollTop, box.clientHeight, box.scrollHeight];
     const more = [at > 1 ? "start" : "", at + seen < whole - 1 ? "end" : ""].filter((edge) => edge !== "").join(" ");
-    if (box.dataset["more"] === more) return;
-    box.dataset["more"] = more;
     const depth = (edge: string) => (more.includes(edge) ? EDGE_FADE : 0);
-    box.style.maskImage = more === "" ? "" : `linear-gradient(${across ? "to right" : "to bottom"}, transparent, #000 ${depth("start")}px, #000 calc(100% - ${depth("end")}px), transparent)`;
+    const mask = more === "" ? "" : `linear-gradient(${across ? "to right" : "to bottom"}, transparent, #000 ${depth("start")}px, #000 calc(100% - ${depth("end")}px), transparent)`;
+    // The fade itself, not only which edges: a box that was too wide for a moment, and is now too long, hides "end" both times.
+    if (mask === drawn) return;
+    drawn = mask;
+    box.dataset["more"] = more;
+    box.style.maskImage = mask;
   };
   const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
   const watch = () => {

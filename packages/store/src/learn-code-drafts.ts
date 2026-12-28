@@ -1,6 +1,6 @@
 import type { LearnerDataPart } from "./learner-data.js";
 
-/** The code a learner has open on each problem (migration 0123; practice-store.ts `codeDraft`): what of it is theirs. */
+/** The code a learner has open on each problem (migration 0124; practice-store.ts `codeDraft`): what of it is theirs. */
 export const LEARN_CODE_DRAFTS_DATA: LearnerDataPart = {
   key: "codeDrafts",
   erase: (tx, orgId, learnerId) => tx.query(`DELETE FROM learn_code_drafts WHERE org_id = $1 AND learner_id = $2`, [orgId, learnerId]),

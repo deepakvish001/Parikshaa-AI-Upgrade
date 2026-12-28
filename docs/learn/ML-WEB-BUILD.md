@@ -29,9 +29,9 @@ Naya session yahin se uthaye.
 
 | Lane | Session | Branch | Haal (28 Dec, 12:40 UTC) |
 |---|---|---|---|
-| V scene player + maths | `session_01MiRzQ5EjeJvsZsj235Z6Pn` | `claude/ml-lane-scene` | juda (migration 0121) |
-| P teen pages, family, import M0–M14 | `session_01MiRzQ6gQGLyvxzJ5rAkbXA` | `claude/ml-lane-pages` | juda (migration 0122) |
-| S Code Studio part 1 + 10 web problems | `session_01MiRzQ4p8Z6jcDEUz95EJUi` | `claude/web-lane-studio` | juda (migration 0123); poore tests ka nateeja baaki |
+| V scene player + maths | `session_01MiRzQ5EjeJvsZsj235Z6Pn` | `claude/ml-lane-scene` | juda (migration 0122) |
+| P teen pages, family, import M0–M14 | `session_01MiRzQ6gQGLyvxzJ5rAkbXA` | `claude/ml-lane-pages` | juda (migration 0123) |
+| S Code Studio part 1 + 10 web problems | `session_01MiRzQ4p8Z6jcDEUz95EJUi` | `claude/web-lane-studio` | juda (migration 0124); poore tests ka nateeja baaki |
 | M0 (35) | `session_01MiRzQ5VcbhYbgYo2WsTWVG` | `claude/ml-m0` | poora, juda |
 | M1 (56) | `session_01MiRzQ5HeXHm1VhhJR8fcmp` | `claude/ml-m1` | likha; quality jaanch me |
 | M2 (60) | `session_01MiRzQ7CEe5UPBBM92QZFwo` | `claude/ml-m2` | likha; quality jaanch me |
@@ -94,7 +94,7 @@ Branch `claude/web-<lane ka akshar>`. Sessions (28 Dec, 13:52 UTC se): A `sessio
 - `ml-guess-unseen-film-stars`: `checker.py` aur `gen.py` learner tak na jaayein; asli judge par chalao. Teen M6c items ka `gen.py` NumPy maangta hai.
 - M5b ke 10 items 512 MB se 1 GB maangte hain: judge par ek saath kai submit dekho.
 
-**Migrations:** 0121 scene (juda), 0122 pages, 0123 Studio.
+**Migrations:** 0122 scene (juda), 0123 pages, 0124 Studio (0121 "Work with AI" ka hai, #211).
 **Quality sessions** (28 Dec, 13:40 UTC; pictures asli player me, dheema loop, statement, bug ka jawab na khule), har ek ki branch `claude/ml-qa-<n>`:
 QA 1 `session_01MiRzQ4nGgNFZo7kZEn1iGm` M0 M3 M4 · QA 2 `session_01MiRzQ78qzGPBnpXk4ZGHDo` M5b M6b M6c M7a M10 · QA 3 `session_01MiRzQ8HvDeXNra2PF4uQzf` M9 ·
 QA 4 `session_01MiRzQ6GLfsMjjkZ25KjtF3` M11 · QA 5 `session_01MiRzQ5eSg3KNjp31dD9vFW` M5a M6a M7b · QA 6 `session_01MiRzQ66ULKoiC5E6FH1gqK` M12 ·
@@ -110,7 +110,7 @@ Jodne se pehle: `node scripts/content-maths.mjs content/launch/M*` me 0, toleran
 Abhi tak kuch chalaya nahi gaya; ye kadam coordinator ya owner ke liye hain. Kram zaroori hai. Import ke niyam: [STAGING.md](../STAGING.md) 2a.
 
 1. **Merge.** PR #210 ka CI hara, phir `main` me merge. Import sirf `main` se chalta hai.
-2. **Deploy apne aap.** Merge par *Deploy API (VM)* (migrations 0121, 0122, 0123, phir API) aur *Deploy pages (Vercel)* chalte hain. **Dono
+2. **Deploy apne aap.** Merge par *Deploy API (VM)* (migrations 0122, 0123, 0124, phir API) aur *Deploy pages (Vercel)* chalte hain. **Dono
    hare hone tak ruko**; deploy chal raha ho to import khud mana karta hai. Is waqt learner ko kuch naya nahi dikhta siwa "DSA Problems" naam ke.
 3. **Import tabhi jab lane V ka code (tags se trick hatana, PR ka doosra hissa) staging par ho.** **Chhoti jaanch, bina publish.** Actions → *Content import (VM)* → Run workflow, branch `main`:
 
