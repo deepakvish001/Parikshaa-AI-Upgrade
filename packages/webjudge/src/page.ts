@@ -31,6 +31,7 @@ const WORLD = "parikshaa-probe";
 /** Past `patient`'s own limit: a command it gave up on ends here. */
 const COMMAND_MS = 40_000;
 const MAX_ERRORS = 20;
+const SETS_OUT_MS = 1_500;
 
 type Rejected = Extract<WebProbeAnswer, { kind: "error" }>;
 
@@ -92,6 +93,9 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   let left: WebLeaving | null = null;
   // The page's own address, and why it last asked for another: the browser says so, before the request.
   let main = "";
+  /** When it was last asked to go to another page and has not set out yet. */
+  let asked: number | null = null;
+  let coming: { readonly there: Promise<void>; readonly here: () => void } | null = null;
   let opened = false;
   let why = "";
   const leaves = (how: WebLeaving["how"], url: string) => (left ??= { how, to: url.startsWith(`${ORIGIN}/`) ? url.slice(ORIGIN.length + 1, ORIGIN.length + 81) || entry : url.slice(0, 80) });
@@ -102,6 +106,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       const [here, there] = [`${ORIGIN}/${entry}`, String(url)];
       // A link to a place on this page goes nowhere.
       if (why === "anchorClick" && there.includes("#") && there.split("#")[0] === here) return;
+      if (disposition === undefined || disposition === "currentTab") asked = performance.now();
       leaves(disposition !== undefined && disposition !== "currentTab" ? "window" : why.startsWith("formSubmission") ? "form" : why === "anchorClick" ? "link" : "script", there);
     })),
     cdp.on("Fetch.requestPaused", mine(({ requestId, request, resourceType, frameId }) => {
@@ -150,6 +155,20 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       if (held !== null) held.drag = data;
     })),
     cdp.on("Page.loadEventFired", mine(() => loaded())),
+    // Another page on its way in this one's place, and there, or given up.
+    cdp.on("Page.frameStartedLoading", mine(({ frameId }) => {
+      asked = null;
+      if (frameId !== main || coming !== null) return;
+      let here = (): void => undefined;
+      const there = new Promise<void>((resolve) => (here = resolve));
+      coming = { there, here };
+    })),
+    cdp.on("Page.navigatedWithinDocument", mine(({ frameId }) => void (frameId === main && (asked = null)))),
+    cdp.on("Page.frameStoppedLoading", mine(({ frameId }) => {
+      if (frameId !== main) return;
+      coming?.here();
+      coming = null;
+    })),
     // Out of memory, as a rule. What was asked of it is never answered, so the browser is given up whole.
     cdp.on("Inspector.targetCrashed", mine(() => cdp.close("The page crashed"))),
     cdp.on("Target.targetCrashed", (crashed) => crashed["targetId"] === targetId && cdp.close("The page crashed")),
@@ -241,7 +260,23 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
   };
   const isError = (a: WebProbeAnswer): a is Rejected => a.kind === "error";
 
+  /**
+   * The page asked once it is there whole: no one reads or uses a page half loaded, nor does the Studio's Run. On a busy
+   * machine the next page takes its time, and that is not the learner's: it is not counted against a check's patience.
+   */
+  const aim = async (op: WebProbeOp): Promise<WebProbeAnswer> => {
+    // A page that loads itself again without end is taken as it stands.
+    for (let turn = 0; ; turn++) {
+      // A page that was asked for and never sets out (a form that was stopped) is not waited for long.
+      while (asked !== null && coming === null && performance.now() - asked < SETS_OUT_MS) await new Promise((resolve) => setTimeout(resolve, 10));
+      asked = null;
+      if (coming !== null) await cdp.patient("load", coming.there);
+      const found = await probe(op);
+      if (coming === null || turn === 10) return found;
+    }
+  };
   const act = async (action: WebDeed): Promise<Rejected | null> => {
+    await aim({ op: "page" });
     if (action.do === "pointerMove") {
       if (held === null) return null;
       const at = await probe({ op: "place", on: action.to });
@@ -303,7 +338,7 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
       for (const ch of action.text) await press(ch === "\n" ? "Enter" : ch === " " ? "Space" : ch);
       return null;
     }
-    const at = await probe({ op: "point", on: action.on });
+    const at = await aim({ op: "point", on: action.on });
     if (isError(at)) return at;
     if (at.kind !== "point") return null;
     // A user cannot reach what lies under something else, so neither does the judge.
@@ -322,5 +357,5 @@ export async function openPage(cdp: Cdp, project: Project, entry: string, size: 
     return null;
   };
 
-  return { probe, act, resize, errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
+  return { probe: aim, act, resize, errors: () => errors, left: () => left, sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)), close };
 }

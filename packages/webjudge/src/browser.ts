@@ -35,6 +35,8 @@ const FLAGS = [
   "--font-render-hinting=none",
   "--lang=en-US",
   "--renderer-process-limit=2",
+  // One process for all the pages of a check: from one process to another, what a page has just put in its storage comes a moment late.
+  "--process-per-site",
   "--js-flags=--max-old-space-size=192",
   // No name resolves and no request leaves, whatever a page asks for: the namespace has no network either way.
   "--host-resolver-rules=MAP * ~NOTFOUND",
