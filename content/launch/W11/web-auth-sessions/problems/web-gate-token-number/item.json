@@ -1,0 +1,1236 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-gate-token-number",
+  "version": 1,
+  "title": "The number on the gate token",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "login",
+      "cookies"
+    ],
+    "patterns": [
+      "random-session-id",
+      "state-on-the-server"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Sessions and cookies",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Log in and look at the `sid` you got. If you were a stranger, which id would you try next?",
+    "The `Map` is fine as it is: it already keeps the flat on the server. Only the way an id is made has to change.",
+    "Import `randomBytes` from `node:crypto`. Ask it for 32 bytes and write them as text with `toString` and `base64url`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "owners.js",
+        "content": {
+          "$file": "start/owners.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "owners.json",
+        "content": {
+          "$file": "start/owners.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "sessions.js",
+      "content": {
+        "$file": "reference/sessions.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "zeros-in-front",
+      "why": "Still counts 1, 2, 3 and only puts zeros in front, so the id is long and easy to guess.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/zeros-in-front/sessions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hash-of-the-number",
+      "why": "Gives the SHA-256 of a fixed word and 1, 2, 3. It looks random, but whoever knows the code can work it out, and after a restart the same ids come again.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/hash-of-the-number/sessions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flat-in-the-cookie",
+      "why": "Writes the flat into the cookie in base64 and believes whatever comes back.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/flat-in-the-cookie/sessions.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "math-random",
+      "why": "Uses Math.random, whose next numbers can be worked out from a few earlier ones.",
+      "files": [
+        {
+          "path": "sessions.js",
+          "content": {
+            "$file": "wrong/math-random/sessions.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "log-in-and-me",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Log in, then ask who I am",
+        "hg": "Login karo, phir poocho main kaun hoon"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-201",
+            "password": "warm rotis in the tin"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "sid="
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Suresh"
+        },
+        {
+          "expect": "json",
+          "at": "$.flat",
+          "is": "A-201"
+        },
+        {
+          "expect": "json",
+          "at": "$.idLength",
+          "min": 22,
+          "say": {
+            "en": "The id is shorter than 22 characters.",
+            "hg": "Id 22 characters se chhoti hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-written-number",
+      "hidden": false,
+      "title": {
+        "en": "A stranger writes 1 or 2 on the token",
+        "hg": "Ajnabi token par 1 ya 2 likh leta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-201",
+            "password": "warm rotis in the tin"
+          },
+          "save": {
+            "suresh": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-202",
+            "password": "eleven crows on the tank"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=1"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=2"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=3"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=0"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{suresh}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.flat",
+          "is": "A-201"
+        }
+      ]
+    },
+    {
+      "id": "two-neighbours",
+      "hidden": false,
+      "title": {
+        "en": "Two neighbours, each with their own id",
+        "hg": "Do padosi, dono ki apni id"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-201",
+            "password": "warm rotis in the tin"
+          },
+          "save": {
+            "suresh": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-202",
+            "password": "eleven crows on the tank"
+          },
+          "save": {
+            "mary": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "lacks": "{{suresh}}"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{suresh}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Suresh"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{mary}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Mary"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-202",
+            "password": "warm rotis in the tin"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "numbers-in-disguise",
+      "hidden": true,
+      "title": {
+        "en": "The same numbers, dressed up",
+        "hg": "Wahi numbers, bhes badal kar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-202",
+            "password": "eleven crows on the tank"
+          },
+          "save": {
+            "mary": "header:set-cookie",
+            "first": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-201",
+            "password": "warm rotis in the tin"
+          },
+          "save": {
+            "second": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-201",
+            "password": "warm rotis in the tin"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "A-202",
+            "password": "eleven crows on the tank"
+          },
+          "save": {
+            "fourth": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{first}}",
+            "other": "{{second}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "Two ids hold the same letters in half of their places or more. Whoever has one can work out the other: is there a number inside that counts up?",
+            "hg": "Do ids me aadhi ya usse zyada jagahon par wahi letters hain. Jiske paas ek hai wo doosri nikaal sakta hai: kya andar koi number ginti kar raha hai?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{first}}",
+            "other": "{{fourth}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "Two ids hold the same letters in half of their places or more. Whoever has one can work out the other: is there a number inside that counts up?",
+            "hg": "Do ids me aadhi ya usse zyada jagahon par wahi letters hain. Jiske paas ek hai wo doosri nikaal sakta hai: kya andar koi number ginti kar raha hai?"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{second}}",
+            "other": "{{fourth}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "Two ids hold the same letters in half of their places or more. Whoever has one can work out the other: is there a number inside that counts up?",
+            "hg": "Do ids me aadhi ya usse zyada jagahon par wahi letters hain. Jiske paas ek hai wo doosri nikaal sakta hai: kya andar koi number ginti kar raha hai?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=0000000000000000000001"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=00000000000000000000000000000001"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=0000000000000000000000000000000000000000001"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=0000000000000000000000000000000000000000000000000000000000000001"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=0000000000000000000002"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=00000000000000000000000000000002"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=0000000000000000000000000000000000000000002"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=0000000000000000000000000000000000000000000000000000000000000002"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{mary}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.flat",
+          "is": "A-202"
+        }
+      ]
+    },
+    {
+      "id": "before-and-after",
+      "hidden": true,
+      "title": {
+        "en": "Ids from before and after a restart",
+        "hg": "Restart se pehle aur baad ki ids"
+      },
+      "files": {
+        "owners.json": "[{\"flat\":\"C-407\",\"name\":\"Ayesha\",\"hash\":\"224074edcd175dee20e04e7cb6ecec5f:599c8ea736d19e8c3436130f87589055d771295b9573e48d5bdc7f6b72133eae\"},{\"flat\":\"C-408\",\"name\":\"Biren\",\"hash\":\"ee89a812ba5f63e643bd1a6578af7616:25ca058f2073c92892c58f8d938dbf32b4314904aa6450f67ef71d7900b47f57\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-407",
+            "password": "a broom behind the door"
+          },
+          "save": {
+            "a": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-408",
+            "password": "muddy shoes on the mat"
+          },
+          "save": {
+            "b": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-407",
+            "password": "a broom behind the door"
+          },
+          "save": {
+            "c": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-408",
+            "password": "muddy shoes on the mat"
+          },
+          "save": {
+            "d": "cookie:sid"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{a}}",
+            "other": "{{c}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "After the restart an id came again that was given out before it, or one very like it. Something in the id is not random: it begins again with the server.",
+            "hg": "Restart ke baad wahi id phir se aayi jo pehle di ja chuki thi, ya bilkul milti-julti. Id me kuch random nahi hai: wo server ke saath phir se shuru hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{b}}",
+            "other": "{{d}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "After the restart an id came again that was given out before it, or one very like it. Something in the id is not random: it begins again with the server.",
+            "hg": "Restart ke baad wahi id phir se aayi jo pehle di ja chuki thi, ya bilkul milti-julti. Id me kuch random nahi hai: wo server ke saath phir se shuru hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{a}}",
+            "other": "{{d}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "After the restart an id came again that was given out before it, or one very like it. Something in the id is not random: it begins again with the server.",
+            "hg": "Restart ke baad wahi id phir se aayi jo pehle di ja chuki thi, ya bilkul milti-julti. Id me kuch random nahi hai: wo server ke saath phir se shuru hota hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid={{d}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Biren"
+        }
+      ]
+    },
+    {
+      "id": "a-flat-in-the-cookie",
+      "hidden": true,
+      "title": {
+        "en": "A stranger writes a flat into the cookie",
+        "hg": "Ajnabi cookie me flat likh deta hai"
+      },
+      "files": {
+        "owners.json": "[{\"flat\":\"C-407\",\"name\":\"Ayesha\",\"hash\":\"224074edcd175dee20e04e7cb6ecec5f:599c8ea736d19e8c3436130f87589055d771295b9573e48d5bdc7f6b72133eae\"},{\"flat\":\"C-408\",\"name\":\"Biren\",\"hash\":\"ee89a812ba5f63e643bd1a6578af7616:25ca058f2073c92892c58f8d938dbf32b4314904aa6450f67ef71d7900b47f57\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-407",
+            "password": "a broom behind the door"
+          },
+          "save": {
+            "ayesha": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=Qy00MDc"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=Qy00MDc%3D"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=432d343037"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=eyJmbGF0IjoiQy00MDcifQ"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=eyJmbGF0IjoiQy00MDcifQ%3D%3D"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=7b22666c6174223a22432d343037227d"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=C-407"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=%7B%22flat%22%3A%22C-407%22%7D"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=b9967e2e054025397259e6003ab27ce30b0a1cd00e73be6bb1158a4b87657623"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=constructor"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid=__proto__"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "sid="
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The server believed an id that it never gave out. A stranger wrote it and is now somebody else.",
+            "hg": "Server ne aisi id maan li jo usne kabhi di hi nahi. Ek ajnabi ne use likha aur ab wo koi aur ban gaya hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{ayesha}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Ayesha"
+        },
+        {
+          "expect": "json",
+          "at": "$.flat",
+          "is": "C-407"
+        }
+      ]
+    },
+    {
+      "id": "phone-and-laptop",
+      "hidden": true,
+      "title": {
+        "en": "One owner, two logins",
+        "hg": "Ek owner, do login"
+      },
+      "files": {
+        "owners.json": "[{\"flat\":\"C-407\",\"name\":\"Ayesha\",\"hash\":\"224074edcd175dee20e04e7cb6ecec5f:599c8ea736d19e8c3436130f87589055d771295b9573e48d5bdc7f6b72133eae\"},{\"flat\":\"C-408\",\"name\":\"Biren\",\"hash\":\"ee89a812ba5f63e643bd1a6578af7616:25ca058f2073c92892c58f8d938dbf32b4314904aa6450f67ef71d7900b47f57\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-408",
+            "password": "muddy shoes on the mat"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "flat": "C-408",
+            "password": "muddy shoes on the mat"
+          },
+          "save": {
+            "laptop": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "lacks": "{{phone}}",
+          "say": {
+            "en": "The second login got the same id as the first.",
+            "hg": "Doosre login ko wahi id mili jo pehle ko mili thi."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Biren"
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{laptop}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.name",
+          "is": "Biren"
+        },
+        {
+          "expect": "json",
+          "at": "$.idLength",
+          "min": 22
+        },
+        {
+          "expect": "source",
+          "file": "sessions.js",
+          "lacks": "Math.random",
+          "say": {
+            "en": "The id comes from Math.random. Its next numbers can be worked out from a few earlier ones.",
+            "hg": "Id Math.random se banti hai. Uske kuch purane numbers se agle numbers nikaale ja sakte hain."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate token par likha number",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Login karo aur dekho ki aapko kaun si `sid` mili. Agar aap ajnabi hote, to agli kaun si id try karte?",
+        "`Map` jaisa hai waisa theek hai: wo flat ko pehle se server par hi rakhta hai. Sirf id banane ka tareeka badalna hai.",
+        "`node:crypto` se `randomBytes` import karo. Usse 32 bytes maango aur `toString` aur `base64url` se unhe text ki tarah likho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

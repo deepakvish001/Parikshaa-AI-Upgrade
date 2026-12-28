@@ -1,0 +1,674 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-watchman-night-login",
+  "version": 1,
+  "title": "The watchman's night login",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "node-crypto"
+    ],
+    "patterns": [
+      "password-verify",
+      "timing-safe-compare"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Passwords",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Nothing can turn the hash back into the password. So take the password that was typed down the same road, and see whether you arrive at the same 32 bytes.",
+    "Split the text at `$`. The numbers go into the options of `scrypt`, the salt and the hash become bytes with `Buffer.from` and `base64url`. Look at the parts before you trust them.",
+    "Ask `scrypt` for 32 bytes always, not for as many as the text happens to hold. Return `false` early for a hash of another length, since `timingSafeEqual` throws on it, and catch the error `scrypt` gives for impossible numbers."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "check.js",
+        "content": {
+          "$file": "start/check.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "guards.json",
+        "content": {
+          "$file": "start/guards.json"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "check.js",
+      "content": {
+        "$file": "reference/check.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-cost-for-all",
+      "why": "Uses cost 1024, block size 8 and parallelization 1 for every record, so guards with other numbers cannot log in.",
+      "files": [
+        {
+          "path": "check.js",
+          "content": {
+            "$file": "wrong/one-cost-for-all/check.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "length-from-the-text",
+      "why": "Asks scrypt for as many bytes as the kept hash has. With an empty hash both are empty, and any password opens.",
+      "files": [
+        {
+          "path": "check.js",
+          "content": {
+            "$file": "wrong/length-from-the-text/check.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "crash-on-another-length",
+      "why": "Lets timingSafeEqual throw when the kept hash has another length, so the login answers 500.",
+      "files": [
+        {
+          "path": "check.js",
+          "content": {
+            "$file": "wrong/crash-on-another-length/check.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plain-equals",
+      "why": "Compares the two hashes with ===, which stops at the first letter that differs.",
+      "files": [
+        {
+          "path": "check.js",
+          "content": {
+            "$file": "wrong/plain-equals/check.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "right-and-wrong",
+      "hidden": false,
+      "title": {
+        "en": "The right password opens, another does not",
+        "hg": "Sahi password se login, doosre se nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-07",
+            "password": "lantern by the east gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "badge": "N-07",
+            "name": "Bhimrao"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-07",
+            "password": "lantern by the west gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-12",
+            "password": "three dogs near the pump"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "badge": "N-12",
+            "name": "Salim"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-12",
+            "password": "lantern by the east gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        }
+      ]
+    },
+    {
+      "id": "the-text-is-no-password",
+      "hidden": false,
+      "title": {
+        "en": "The kept text does not log in",
+        "hg": "File ka text password nahi hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-07",
+            "password": "scrypt$1024$8$1$sShBxbROO7Mqevzul5-AkQ$M2Ng0nGSeWPqqppYcaQ_co5OhP19mtzm3YAtBQK2i-U"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The text from guards.json was taken as a password. Whoever copies that file can log in.",
+            "hg": "guards.json ka text password maan liya gaya. Jo wo file copy karega wo login kar sakta hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-07",
+            "password": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-07",
+            "password": "lantern by the east gate"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "damaged-texts",
+      "hidden": false,
+      "title": {
+        "en": "An empty text, too few parts, another kind",
+        "hg": "Khaali text, kam hisse, koi aur kism"
+      },
+      "files": {
+        "guards.json": "[{\"badge\":\"N-31\",\"name\":\"Eknath\",\"kept\":\"\"},{\"badge\":\"N-32\",\"name\":\"Rafiq\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A\"},{\"badge\":\"N-33\",\"name\":\"Mary\",\"kept\":\"other$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQ\"},{\"badge\":\"N-30\",\"name\":\"Dolma\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQ\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-31",
+            "password": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-31",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-32",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-33",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The kind of this text is not scrypt, so it must give false.",
+            "hg": "Is text ki kism scrypt nahi hai, isliye false aana chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-30",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "badge": "N-30",
+            "name": "Dolma"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compared-safely",
+      "hidden": false,
+      "title": {
+        "en": "The hashes are compared with timingSafeEqual",
+        "hg": "Hashes timingSafeEqual se compare hote hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-12",
+            "password": "three dogs near the pump"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "source",
+          "file": "check.js",
+          "has": "timingSafeEqual",
+          "say": {
+            "en": "check.js does not compare with timingSafeEqual. A comparison that stops at the first difference tells, by its time, how much was right.",
+            "hg": "check.js me timingSafeEqual se compare nahi ho raha. Jo comparison pehle farq par ruk jaata hai, wo apne time se bata deta hai ki kitna sahi tha."
+          }
+        }
+      ]
+    },
+    {
+      "id": "other-numbers",
+      "hidden": true,
+      "title": {
+        "en": "Records made with other numbers",
+        "hg": "Doosre numbers se bane records"
+      },
+      "files": {
+        "guards.json": "[{\"badge\":\"N-21\",\"name\":\"Ningthou\",\"kept\":\"scrypt$4096$8$1$PnyshB8xtIrJlEWL9cfPRg$d-5c6rNFugVWgWtrda-pMArFVKSWtlLUihedBlBObzs\"},{\"badge\":\"N-22\",\"name\":\"Philomena\",\"kept\":\"scrypt$2048$4$2$EFyVIxGsb4_Q5FE_mO7ZzQ$d1xodotQIPLzczPYVdmi04q3rygHeZjY1y3mpMy2b5A\"},{\"badge\":\"N-30\",\"name\":\"Dolma\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQ\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-21",
+            "password": "kettle on the guard stove"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This record was made with cost 4096. The numbers must come from the text itself.",
+            "hg": "Ye record cost 4096 se bana hai. Numbers text se hi aane chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-21",
+            "password": "kettle on the guard stool"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-22",
+            "password": "rusty bell under the ramp"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "This record was made with cost 2048, block size 4 and parallelization 2. All three must come from the text.",
+            "hg": "Ye record cost 2048, block size 4 aur parallelization 2 se bana hai. Teeno text se aane chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-22",
+            "password": "rusty bell under the lamp"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-30",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "badge": "N-30",
+            "name": "Dolma"
+          }
+        }
+      ]
+    },
+    {
+      "id": "an-empty-hash",
+      "hidden": true,
+      "title": {
+        "en": "A record without its hash opens to nobody",
+        "hg": "Bina hash ka record kisi ke liye nahi khulta"
+      },
+      "files": {
+        "guards.json": "[{\"badge\":\"N-41\",\"name\":\"Kuldeep\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$\"},{\"badge\":\"N-30\",\"name\":\"Dolma\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQ\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-41",
+            "password": "anything at all"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The hash in this record is empty, and any password was let in or the server failed. Two empty things are equal.",
+            "hg": "Is record ka hash khaali hai, aur koi bhi password chal gaya ya server fail hua. Do khaali cheezein barabar hoti hain."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-41",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-41",
+            "password": ""
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-30",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "badge": "N-30",
+            "name": "Dolma"
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-hashes-and-numbers",
+      "hidden": true,
+      "title": {
+        "en": "A hash cut short, one too long, and impossible numbers",
+        "hg": "Kata hua hash, zyada lamba hash, aur galat numbers"
+      },
+      "files": {
+        "guards.json": "[{\"badge\":\"N-51\",\"name\":\"Asha\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOA\"},{\"badge\":\"N-52\",\"name\":\"Biren\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQA\"},{\"badge\":\"N-53\",\"name\":\"Yusuf\",\"kept\":\"scrypt$1000$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQ\"},{\"badge\":\"N-54\",\"name\":\"Leela\",\"kept\":\"scrypt$many$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQ\"},{\"badge\":\"N-55\",\"name\":\"Tashi\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQ$more\"},{\"badge\":\"N-30\",\"name\":\"Dolma\",\"kept\":\"scrypt$1024$8$1$Q_UlnrOlRQ-naX-TwEeJ9A$oIYA-pWLDvSprFDhAWJcOINFoCf9_6ArWHHuWqqKCBQ\"}]"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-51",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-52",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-53",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-54",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-55",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/login",
+          "json": {
+            "badge": "N-30",
+            "password": "torch with a cracked lens"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "badge": "N-30",
+            "name": "Dolma"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "related": [
+    "web-flat-owner-signup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Watchman ka night login",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Hash se password wapas nahi banta. Isliye likhe hue password ko usi raaste se le jao, aur dekho ki wahi 32 bytes bante hain ya nahi.",
+        "Text ko `$` par todo. Numbers `scrypt` ke options me jaate hain, salt aur hash `Buffer.from` aur `base64url` se bytes bante hain. Hisson par bharosa karne se pehle unhe dekho.",
+        "`scrypt` se hamesha 32 bytes maango, utne nahi jitne text me pade hain. Hash ki length alag ho to pehle hi `false` do, kyunki us par `timingSafeEqual` error deta hai, aur galat numbers par `scrypt` ka error catch karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

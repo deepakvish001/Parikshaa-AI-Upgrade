@@ -1,0 +1,1352 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-sign-in-with-town-id",
+  "version": 1,
+  "title": "Sign in with Town ID",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "login",
+      "oauth",
+      "cookies"
+    ],
+    "patterns": [
+      "oauth-code-flow",
+      "state-bound-to-the-browser"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Tokens: JWT",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "When a browser opens the back address, what tells your server that this same browser went away through `GET /signin`?",
+    "Make a random text at the start. Send one copy through Town ID as `state` and leave the other with the browser. A neighbour can put the first into a link, never the second into somebody else's browser.",
+    "Set a cookie with the `state` in `signIn`. In `signInBack` refuse first if the cookie is missing or differs from `req.query.state`, then clear the cookie, then look at `req.query.error`, then call `swapCode` inside a `try`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "env": {
+      "TOWN_SECRET": "example-only-not-a-real-secret"
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "signin.js",
+        "content": {
+          "$file": "start/signin.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "settings.js",
+        "content": {
+          "$file": "start/settings.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "town.js",
+        "content": {
+          "$file": "start/town.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "practice.js",
+        "content": {
+          "$file": "start/practice.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "signin.js",
+      "content": {
+        "$file": "reference/signin.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "known-but-not-whose",
+      "why": "Keeps a list of all states it gave out. The neighbour's state is on it too, so their link still works.",
+      "files": [
+        {
+          "path": "signin.js",
+          "content": {
+            "$file": "wrong/known-but-not-whose/signin.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-fixed-state",
+      "why": "Makes one state when the server starts, so everybody has the same one.",
+      "files": [
+        {
+          "path": "signin.js",
+          "content": {
+            "$file": "wrong/one-fixed-state/signin.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-equals-nothing",
+      "why": "Compares without asking whether there is anything to compare: no cookie and no state count as equal.",
+      "files": [
+        {
+          "path": "signin.js",
+          "content": {
+            "$file": "wrong/nothing-equals-nothing/signin.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "secret-in-the-address",
+      "why": "Sends the client secret along through the browser.",
+      "files": [
+        {
+          "path": "signin.js",
+          "content": {
+            "$file": "wrong/secret-in-the-address/signin.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "there-and-back",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "To Town ID and back",
+        "hg": "Town ID tak aur wapas"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "has": "/town/authorize?",
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "lacks": "example-only-not-a-real-secret",
+          "say": {
+            "en": "The client secret is in the address, so it is in the browser's history and in the logs.",
+            "hg": "Client secret address me hai, yaani browser ki history aur logs me bhi."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly",
+          "say": {
+            "en": "GET /signin should leave something with this browser by which you know it again: a cookie with HttpOnly, Secure and SameSite=Lax.",
+            "hg": "GET /signin ko is browser ke paas kuch chhodna chahiye jisse aap use dobara pehchaan sako: ek cookie, HttpOnly, Secure aur SameSite=Lax ke saath."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Secure",
+          "say": {
+            "en": "GET /signin should leave something with this browser by which you know it again: a cookie with HttpOnly, Secure and SameSite=Lax.",
+            "hg": "GET /signin ko is browser ke paas kuch chhodna chahiye jisse aap use dobara pehchaan sako: ek cookie, HttpOnly, Secure aur SameSite=Lax ke saath."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "SameSite=Lax",
+          "say": {
+            "en": "GET /signin should leave something with this browser by which you know it again: a cookie with HttpOnly, Secure and SameSite=Lax.",
+            "hg": "GET /signin ko is browser ke paas kuch chhodna chahiye jisse aap use dobara pehchaan sako: ek cookie, HttpOnly, Secure aur SameSite=Lax ke saath."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "has": "state=",
+          "say": {
+            "en": "Town ID got no state from you, so it sent none back.",
+            "hg": "Town ID ko aapse state nahi mila, isliye usne wapas bhi nahi bheja."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/me"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/swaps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "swaps": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-neighbours-link",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Meenal opens the neighbour's link",
+        "hg": "Meenal padosi ka link kholte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/neighbour",
+          "save": {
+            "link": "$.link",
+            "code": "$.code"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The link comes from Bijoy's sign-in, not from this browser's. Whoever opens it is now signed in as Bijoy.",
+            "hg": "Yeh link Bijoy ke sign-in ka hai, is browser ka nahi. Jo ise kholega wo ab Bijoy ke naam se sign in hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The link comes from Bijoy's sign-in, not from this browser's. Whoever opens it is now signed in as Bijoy.",
+            "hg": "Yeh link Bijoy ke sign-in ka hai, is browser ka nahi. Jo ise kholega wo ab Bijoy ke naam se sign in hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/swaps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "swaps": 0
+          },
+          "say": {
+            "en": "swapCode was called although the state was not right.",
+            "hg": "state sahi nahi tha, phir bhi swapCode bulaya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/me"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "used-twice",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "The same back address twice",
+        "hg": "Wapas aane wala address do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/town",
+          "json": {
+            "person": "t-207"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/me"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-207",
+            "name": "Bijoy"
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "This state has been used already. The same address must not work twice.",
+            "hg": "Yeh state use ho chuka hai. Wahi address do baar nahi chalna chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/practice/swaps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "swaps": 1
+          },
+          "say": {
+            "en": "This state has been used already. The same address must not work twice.",
+            "hg": "Yeh state use ho chuka hai. Wahi address do baar nahi chalna chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A refused sign-in must leave the person who is signed in as they were.",
+            "hg": "Mana hue sign-in se pehle se signed in person par koi asar nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-207",
+            "name": "Bijoy"
+          },
+          "say": {
+            "en": "A refused sign-in must leave the person who is signed in as they were.",
+            "hg": "Mana hue sign-in se pehle se signed in person par koi asar nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "somebody-says-no",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "The person says no at Town ID",
+        "hg": "Person Town ID par mana kar deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/town",
+          "json": {
+            "agrees": false
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 403
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "path": "/practice/swaps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "swaps": 0
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin/back?error=access_denied&state=guess"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The state is looked at first, before the error.",
+            "hg": "Sabse pehle state dekha jaata hai, error se bhi pehle."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/town",
+          "json": {
+            "agrees": true
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/me"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          }
+        }
+      ]
+    },
+    {
+      "id": "in-the-middle-of-it",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "The link, while my own sign-in is under way",
+        "hg": "Link tab khula jab mera apna sign-in chal raha hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "first": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/neighbour",
+          "save": {
+            "link": "$.link",
+            "code": "$.code"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The link comes from Bijoy's sign-in, not from this browser's. Whoever opens it is now signed in as Bijoy.",
+            "hg": "Yeh link Bijoy ke sign-in ka hai, is browser ka nahi. Jo ise kholega wo ab Bijoy ke naam se sign in hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "The link comes from Bijoy's sign-in, not from this browser's. Whoever opens it is now signed in as Bijoy.",
+            "hg": "Yeh link Bijoy ke sign-in ka hai, is browser ka nahi. Jo ise kholega wo ab Bijoy ke naam se sign in hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/practice/swaps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "swaps": 0
+          },
+          "say": {
+            "en": "swapCode was called although the state was not right.",
+            "hg": "state sahi nahi tha, phir bhi swapCode bulaya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "lacks": "{{first}}",
+          "say": {
+            "en": "Two sign-ins got the same state. A neighbour who begins to sign in then has the state of everybody else.",
+            "hg": "Do sign-ins ko ek hi state mila. Tab padosi bhi sign in shuru karke sabka state jaan jaata hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/me"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/compare",
+          "json": {
+            "one": "{{first}}",
+            "other": "{{to}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.length",
+          "min": 22,
+          "say": {
+            "en": "The state has fewer than 22 characters.",
+            "hg": "State me 22 se kam characters hain."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.alike",
+          "max": 49,
+          "say": {
+            "en": "Two states are the same in half of their places or more. Does a number count up inside?",
+            "hg": "Do states aadhi ya usse zyada jagahon par ek jaise hain. Kya andar koi number ginti kar raha hai?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{link}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "The link comes from Bijoy's sign-in, not from this browser's. Whoever opens it is now signed in as Bijoy.",
+            "hg": "Yeh link Bijoy ke sign-in ka hai, is browser ka nahi. Jo ise kholega wo ab Bijoy ke naam se sign in hai."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A refused sign-in must leave the person who is signed in as they were.",
+            "hg": "Mana hue sign-in se pehle se signed in person par koi asar nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          },
+          "say": {
+            "en": "A refused sign-in must leave the person who is signed in as they were.",
+            "hg": "Mana hue sign-in se pehle se signed in person par koi asar nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-state-at-all",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "The link without its state",
+        "hg": "Link, par bina state ke"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/neighbour",
+          "save": {
+            "link": "$.link",
+            "code": "$.code"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/signin/back?code={{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "There was no state in the address and none in this browser. Two missing things are not a match.",
+            "hg": "Address me state nahi tha aur is browser me bhi nahi. Do gayab cheezein match nahi hotin."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "There was no state in the address and none in this browser. Two missing things are not a match.",
+            "hg": "Address me state nahi tha aur is browser me bhi nahi. Do gayab cheezein match nahi hotin."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin/back?code={{code}}&state="
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "There was no state in the address and none in this browser. Two missing things are not a match.",
+            "hg": "Address me state nahi tha aur is browser me bhi nahi. Do gayab cheezein match nahi hotin."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/signin/back?error=access_denied"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "There was no state in the address and none in this browser. Two missing things are not a match.",
+            "hg": "Address me state nahi tha aur is browser me bhi nahi. Do gayab cheezein match nahi hotin."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/practice/swaps"
+        },
+        {
+          "expect": "json",
+          "is": {
+            "swaps": 0
+          },
+          "say": {
+            "en": "swapCode was called although the state was not right.",
+            "hg": "state sahi nahi tha, phir bhi swapCode bulaya gaya."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/me"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin/back?code={{code}}"
+        },
+        {
+          "expect": "status",
+          "is": 400,
+          "say": {
+            "en": "There was no state in the address and none in this browser. Two missing things are not a match.",
+            "hg": "Address me state nahi tha aur is browser me bhi nahi. Do gayab cheezein match nahi hotin."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A refused sign-in must leave the person who is signed in as they were.",
+            "hg": "Mana hue sign-in se pehle se signed in person par koi asar nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          },
+          "say": {
+            "en": "A refused sign-in must leave the person who is signed in as they were.",
+            "hg": "Mana hue sign-in se pehle se signed in person par koi asar nahi hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "town-id-refuses",
+      "hidden": true,
+      "cookies": true,
+      "title": {
+        "en": "Town ID refuses the code",
+        "hg": "Town ID code lene se mana karta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/me"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/town",
+          "json": {
+            "person": "t-207"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/practice/town",
+          "json": {
+            "forgets": true
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "body",
+          "lacks": "example-only-not-a-real-secret"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "A refused sign-in must leave the person who is signed in as they were.",
+            "hg": "Mana hue sign-in se pehle se signed in person par koi asar nahi hona chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-104",
+            "name": "Meenal"
+          },
+          "say": {
+            "en": "A refused sign-in must leave the person who is signed in as they were.",
+            "hg": "Mana hue sign-in se pehle se signed in person par koi asar nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/signin",
+          "save": {
+            "to": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "do": "request",
+          "path": "{{to}}",
+          "save": {
+            "back": "header:location"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 302,
+          "say": {
+            "en": "The address of the redirect from GET /signin did not work at Town ID. It needs response_type, client_id and redirect_uri, spelled as in the statement.",
+            "hg": "GET /signin ke redirect ka address Town ID par nahi chala. Usme response_type, client_id aur redirect_uri chahiye, bilkul statement jaise."
+          }
+        },
+        {
+          "do": "request",
+          "path": "{{back}}"
+        },
+        {
+          "expect": "status",
+          "is": 302
+        },
+        {
+          "expect": "header",
+          "name": "location",
+          "is": "/me"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "townId": "t-207",
+            "name": "Bijoy"
+          }
+        },
+        {
+          "expect": "log",
+          "lacks": "example-only-not-a-real-secret"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Town ID se sign in",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Jab koi browser wapas aane wala address kholta hai, to aapke server ko kaise pata ki yahi browser `GET /signin` se gaya tha?",
+        "Shuru me ek random text banao. Ek copy `state` ban kar Town ID se hokar jaaye, doosri browser ke paas rahe. Padosi pehli ko link me daal sakta hai, doosri ko kisi aur ke browser me kabhi nahi.",
+        "`signIn` me `state` ki cookie set karo. `signInBack` me sabse pehle mana karo agar cookie nahi hai ya `req.query.state` se alag hai, phir cookie hatao, phir `req.query.error` dekho, phir `try` ke andar `swapCode` bulao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

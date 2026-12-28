@@ -1,0 +1,758 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-notice-desk-logout",
+  "version": 1,
+  "title": "Logging out of the notice desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "login",
+      "cookies",
+      "express"
+    ],
+    "patterns": [
+      "logout-on-the-server",
+      "cookie-attributes"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, API, files, checks and editorial; no other site's problem was read. Good practice checked against OWASP and Node's documentation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w11",
+      "module": "Sessions and cookies",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "A login is kept in two places: the browser and the server. Which of the two does the logout touch now, and which one does a thief with a copy need?",
+    "Take this one id out of `sessions`. Then tell the browser to drop the cookie: it only listens if the path is the one the cookie was given with.",
+    "Put the four cookie options into one constant. Login passes it to `res.cookie`, logout passes the same one to `res.clearCookie`, after `sessions.delete` with the id from `req.cookies.sid`."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "cookie-parser"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "desk.js",
+        "content": {
+          "$file": "start/desk.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "sessions.js",
+        "content": {
+          "$file": "start/sessions.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "people.js",
+        "content": {
+          "$file": "start/people.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "hash.js",
+        "content": {
+          "$file": "start/hash.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "desk.js",
+      "content": {
+        "$file": "reference/desk.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "only-the-cookie",
+      "why": "Clears the cookie in the browser alone, so a copy of the id still opens everything.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/only-the-cookie/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-path",
+      "why": "Clears a cookie for /desk, because the header has no Path: the real one stays in the browser.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/another-path/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scripts-can-read-it",
+      "why": "Leaves out HttpOnly, so any script on the page can read the id.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/scripts-can-read-it/desk.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "logs-everybody-out",
+      "why": "Empties the whole list of sessions at one person's logout.",
+      "files": [
+        {
+          "path": "desk.js",
+          "content": {
+            "$file": "wrong/logs-everybody-out/desk.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "the-cookie",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "Login gives a protected cookie",
+        "hg": "Login ek safe cookie deta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "A-302",
+            "password": "three brass bells at noon"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-302",
+            "name": "Gurleen"
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "sid=",
+          "say": {
+            "en": "Login should send a cookie named sid.",
+            "hg": "Login ko sid naam ki cookie bhejni chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "HttpOnly",
+          "say": {
+            "en": "The cookie has no HttpOnly: any script on the page can read the id.",
+            "hg": "Cookie me HttpOnly nahi hai: page ki koi bhi script id padh sakti hai."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Secure",
+          "say": {
+            "en": "The cookie has no Secure: it would also travel over plain HTTP, where others can read it.",
+            "hg": "Cookie me Secure nahi hai: wo saade HTTP par bhi jaayegi, jahan doosre use padh sakte hain."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "SameSite=Lax",
+          "say": {
+            "en": "The cookie should say SameSite=Lax.",
+            "hg": "Cookie me SameSite=Lax hona chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "has": "Path=/",
+          "say": {
+            "en": "The cookie should say Path=/.",
+            "hg": "Cookie me Path=/ hona chahiye."
+          }
+        },
+        {
+          "expect": "header",
+          "name": "set-cookie",
+          "lacks": "Domain"
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "A-302",
+            "name": "Gurleen"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gone-from-the-browser",
+      "hidden": false,
+      "cookies": true,
+      "title": {
+        "en": "After logout the browser has no cookie",
+        "hg": "Logout ke baad browser me cookie nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "C-105",
+            "password": "green tiles by the well"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/practice/cookies"
+        },
+        {
+          "expect": "json",
+          "is": [
+            "sid"
+          ]
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/practice/cookies"
+        },
+        {
+          "expect": "json",
+          "is": [],
+          "say": {
+            "en": "After logout the browser still sends the cookie sid. Is it removed, and with the path it was given with?",
+            "hg": "Logout ke baad bhi browser cookie sid bhej raha hai. Kya wo hatayi gayi, aur usi path ke saath jisse di gayi thi?"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "C-105",
+            "password": "green tiles by the well"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "path": "/me"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-105",
+            "name": "Anselm"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-copied-cookie",
+      "hidden": false,
+      "title": {
+        "en": "A copy of the cookie is worth nothing",
+        "hg": "Cookie ki copy kisi kaam ki nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "A-302",
+            "password": "three brass bells at noon"
+          },
+          "save": {
+            "copy": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "text": "Water will stop at 11 on Friday"
+          },
+          "headers": {
+            "cookie": "{{copy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout",
+          "headers": {
+            "cookie": "{{copy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{copy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A copy of the cookie still works after logout. The server has not forgotten the id.",
+            "hg": "Logout ke baad bhi cookie ki copy chal rahi hai. Server id ko bhoola nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "text": "The parking fee is now double"
+          },
+          "headers": {
+            "cookie": "{{copy}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A copy of the cookie still works after logout. The server has not forgotten the id.",
+            "hg": "Logout ke baad bhi cookie ki copy chal rahi hai. Server id ko bhoola nahi hai."
+          }
+        },
+        {
+          "do": "request",
+          "path": "/notices"
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "text": "Water will stop at 11 on Friday",
+              "by": "A-302"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nobody-logged-in",
+      "hidden": false,
+      "title": {
+        "en": "Logout when nobody is logged in",
+        "hg": "Jab koi logged in na ho tab logout"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout",
+          "headers": {
+            "cookie": "sid=an-id-nobody-has"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "B-411",
+            "password": "old radio under the stairs"
+          },
+          "save": {
+            "mine": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A copy of the cookie still works after logout. The server has not forgotten the id.",
+            "hg": "Logout ke baad bhi cookie ki copy chal rahi hai. Server id ko bhoola nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-others-stay",
+      "hidden": true,
+      "title": {
+        "en": "Only one login ends",
+        "hg": "Sirf ek login khatam hota hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "B-411",
+            "password": "old radio under the stairs"
+          },
+          "save": {
+            "desk": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "B-411",
+            "password": "old radio under the stairs"
+          },
+          "save": {
+            "phone": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "C-105",
+            "password": "green tiles by the well"
+          },
+          "save": {
+            "other": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout",
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{other}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "One logout has ended another login too.",
+            "hg": "Ek logout ne kisi aur ka login bhi khatam kar diya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "C-105",
+            "name": "Anselm"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{phone}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200,
+          "say": {
+            "en": "One logout has ended another login too.",
+            "hg": "Ek logout ne kisi aur ka login bhi khatam kar diya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "flat": "B-411",
+            "name": "Rukhsana"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/me",
+          "headers": {
+            "cookie": "{{desk}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401,
+          "say": {
+            "en": "A copy of the cookie still works after logout. The server has not forgotten the id.",
+            "hg": "Logout ke baad bhi cookie ki copy chal rahi hai. Server id ko bhoola nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "a-strangers-logout",
+      "hidden": true,
+      "title": {
+        "en": "A stranger's logout ends nobody's login",
+        "hg": "Anjaan aadmi ke logout se kisi ka login khatam nahi hota"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "C-105",
+            "password": "green tiles by the well"
+          },
+          "save": {
+            "mine": "header:set-cookie"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/login",
+          "json": {
+            "flat": "C-105",
+            "password": "blue tiles by the well"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 401
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout"
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/desk/logout",
+          "headers": {
+            "cookie": "sid=C-105"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 204
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/notices",
+          "json": {
+            "text": "Lost: one steel tiffin"
+          },
+          "headers": {
+            "cookie": "{{mine}}"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "One logout has ended another login too.",
+            "hg": "Ek logout ne kisi aur ka login bhi khatam kar diya."
+          }
+        },
+        {
+          "expect": "json",
+          "is": {
+            "text": "Lost: one steel tiffin",
+            "by": "C-105"
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Notice desk se logout",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Login do jagah rakha hota hai: browser me aur server par. Abhi logout inme se kise chhoota hai, aur copy wale chor ko kaunsa chahiye?",
+        "`sessions` me se sirf yahi ek id hatao. Phir browser se cookie hatane ko kaho: wo tabhi maanta hai jab path wahi ho jiske saath cookie di gayi thi.",
+        "Cookie ke chaaron options ek constant me rakho. Login use `res.cookie` ko deta hai, aur logout wahi `res.clearCookie` ko, `req.cookies.sid` wali id par `sessions.delete` ke baad."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
