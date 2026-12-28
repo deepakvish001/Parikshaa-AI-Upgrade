@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { cpus } from "node:os";
+import { measureRuntimes } from "./execute.js";
 import { explainSelfTest, sandboxSelfTest } from "./selftest.js";
 import { buildRunnerServer } from "./server.js";
 
@@ -76,6 +77,11 @@ if (isolation === "gvisor") {
 if (process.argv.includes("--self-test")) {
   if (isolation !== "gvisor") fail("--self-test tries the production sandbox: it needs RUNNER_ISOLATION=gvisor.");
   process.exit(0);
+}
+
+if (slots.length > 0) {
+  const held = await measureRuntimes({ workRoot, slot: slots[0]! });
+  process.stdout.write(`left out of the memory a run shows, its runtime's own files: ${Object.entries(held).map(([language, kb]) => `${language} ${Math.round(kb / 1024)} MB`).join(", ") || "none could be measured"}\n`);
 }
 
 const app = buildRunnerServer({ token, workRoot, slots });
