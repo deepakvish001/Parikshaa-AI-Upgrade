@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-enquiry-not-going-through",
+  "version": 1,
+  "title": "The enquiry that never goes through",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "express",
+      "debugging"
+    ],
+    "patterns": [
+      "reading-a-stack-trace",
+      "field-names"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own app, report, rules, bug, checks and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w12",
+      "module": "Following a request",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "The words on the page come from the server. Send the enquiry once and open the server's log.",
+    "Under the error stand the calls that led to it. Skip the ones from packages and read the lines that name a file of this app, more than one of them.",
+    "One line broke because another line gave it nothing. Put that second line next to the body that the page sends, and compare the names one by one."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express"
+    ],
+    "allow_new": false,
+    "files": [
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        }
+      },
+      {
+        "path": "routes/enquiries.js",
+        "content": {
+          "$file": "start/routes/enquiries.js"
+        }
+      },
+      {
+        "path": "lib/phone.js",
+        "content": {
+          "$file": "start/lib/phone.js"
+        }
+      },
+      {
+        "path": "data/enquiries.js",
+        "content": {
+          "$file": "start/data/enquiries.js"
+        }
+      },
+      {
+        "path": "data/enquiries.json",
+        "content": {
+          "$file": "start/data/enquiries.json"
+        }
+      },
+      {
+        "path": "public/index.html",
+        "content": {
+          "$file": "start/public/index.html"
+        }
+      },
+      {
+        "path": "public/enquiry.js",
+        "content": {
+          "$file": "start/public/enquiry.js"
+        }
+      },
+      {
+        "path": "public/style.css",
+        "content": {
+          "$file": "start/public/style.css"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "routes/enquiries.js",
+      "content": {
+        "$file": "reference/routes/enquiries.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "quiet-helper",
+      "why": "Makes the helper accept a missing phone. The error is gone, and every enquiry is saved without a number.",
+      "files": [
+        {
+          "path": "lib/phone.js",
+          "content": {
+            "$file": "wrong/quiet-helper/lib/phone.js"
+          }
+        },
+        {
+          "path": "routes/enquiries.js",
+          "content": {
+            "$file": "wrong/quiet-helper/routes/enquiries.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "page-renamed",
+      "why": "Changes the name that the page sends. Every other sender of the same request is still refused.",
+      "files": [
+        {
+          "path": "public/enquiry.js",
+          "content": {
+            "$file": "wrong/page-renamed/public/enquiry.js"
+          }
+        },
+        {
+          "path": "routes/enquiries.js",
+          "content": {
+            "$file": "wrong/page-renamed/routes/enquiries.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "polite-refusal",
+      "why": "Checks for the field nobody sends and answers 400: no more crash, and still no enquiry.",
+      "files": [
+        {
+          "path": "routes/enquiries.js",
+          "content": {
+            "$file": "wrong/polite-refusal/routes/enquiries.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "number-as-typed",
+      "why": "Reads the right field but only takes the spaces out, so one phone typed in two ways is saved twice.",
+      "files": [
+        {
+          "path": "routes/enquiries.js",
+          "content": {
+            "$file": "wrong/number-as-typed/routes/enquiries.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "kavitas-enquiry",
+      "hidden": false,
+      "title": {
+        "en": "Kavita's enquiry goes through",
+        "hg": "Kavita ki enquiry jaati hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/enquiries",
+          "json": {
+            "name": "Neha Verma",
+            "phone": "98450 12345",
+            "course": "Class 10 Maths"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Neha Verma",
+            "phone": "9845012345",
+            "course": "Class 10 Maths"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/api/enquiries"
+        },
+        {
+          "expect": "json",
+          "count": 3
+        },
+        {
+          "expect": "json",
+          "at": "$[2].phone",
+          "is": "9845012345"
+        }
+      ]
+    },
+    {
+      "id": "old-list",
+      "hidden": false,
+      "title": {
+        "en": "Last week's enquiries are still there",
+        "hg": "Pichle hafte ki enquiries ab bhi hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/api/enquiries"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$[*].name",
+          "is": [
+            "Ritu Saxena",
+            "Aftab Khan"
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "Send enquiry"
+        }
+      ]
+    },
+    {
+      "id": "nothing-missing",
+      "hidden": false,
+      "title": {
+        "en": "No name or no course: 400, and nothing is saved",
+        "hg": "Naam ya course nahi: 400, aur kuch save nahi"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/enquiries",
+          "json": {
+            "name": "  ",
+            "phone": "9900011122",
+            "course": "Class 10 Maths"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/enquiries",
+          "json": {
+            "name": "Dev Rana",
+            "phone": "9900011122"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "do": "request",
+          "path": "/api/enquiries"
+        },
+        {
+          "expect": "json",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "two-more-parents",
+      "hidden": true,
+      "title": {
+        "en": "Two more parents, one after the other",
+        "hg": "Do aur parents, ek ke baad ek"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/enquiries",
+          "json": {
+            "course": "Class 12 Chemistry",
+            "phone": "+91 70420-88917",
+            "name": " Imran Qureshi "
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "id": 3,
+            "name": "Imran Qureshi",
+            "phone": "7042088917",
+            "course": "Class 12 Chemistry"
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/enquiries",
+          "json": {
+            "course": "Class 10 Science",
+            "phone": "08800512340",
+            "name": "Lata Joshi"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.phone",
+          "is": "8800512340"
+        },
+        {
+          "do": "request",
+          "path": "/api/enquiries"
+        },
+        {
+          "expect": "json",
+          "at": "$[*].phone",
+          "is": [
+            "9811042210",
+            "9760155431",
+            "7042088917",
+            "8800512340"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-phone-again",
+      "hidden": true,
+      "title": {
+        "en": "The same phone, typed in another way",
+        "hg": "Wahi phone, doosre dhang se likha"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/enquiries",
+          "json": {
+            "name": "Ritu Saxena",
+            "phone": "+91 98110 42210",
+            "course": "Class 10 Science"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/enquiries",
+          "json": {
+            "name": "Neha Verma",
+            "phone": "98450 12345",
+            "course": "Class 10 Maths"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/api/enquiries",
+          "json": {
+            "name": "Neha V",
+            "phone": "9845012345",
+            "course": "Class 10 Science"
+          }
+        },
+        {
+          "expect": "status",
+          "is": 409
+        },
+        {
+          "do": "request",
+          "path": "/api/enquiries"
+        },
+        {
+          "expect": "json",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Enquiry jo jaati hi nahi",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Page par jo words hain wo server ke hain. Ek baar enquiry bhejo aur server ka log kholo.",
+        "Error ke neeche wo calls hain jo use wahan tak le gaye. Packages wali lines chhodo aur is app ki files wali lines padho, ek se zyada.",
+        "Ek line isliye tooti kyunki doosri line ne use kuch diya hi nahi. Us doosri line ko page ki bheji body ke saath rakho aur naam ek-ek karke milao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
