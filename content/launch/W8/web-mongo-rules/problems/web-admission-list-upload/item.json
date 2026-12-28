@@ -1,0 +1,770 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-admission-list-upload",
+  "version": 1,
+  "title": "A long list with a few wrong rows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "insert-many-unordered",
+      "bulk-write-errors"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Unique, and other rules",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two kinds of rows are refused. Which kind can your own code see, and which one does only the database know about?",
+    "`insertMany` stops at the first document that is refused, unless you ask it not to. The error it throws is a report: look at what else it carries beside `code`.",
+    "The error has `insertedCount` and `writeErrors`, and each entry has an `index`. That index belongs to the list you gave to `insertMany`, so keep the row number beside every student you put in it. Think of the case when that list is empty."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "register": [
+        {
+          "admissionNo": "R-201",
+          "name": "Tenzin Wangmo",
+          "from": "Primary School Belwa"
+        },
+        {
+          "admissionNo": "R-202",
+          "name": "Firoz Alam",
+          "from": "Primary School Karanji"
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "upload.js",
+        "content": {
+          "$file": "start/upload.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "upload.js",
+      "content": {
+        "$file": "reference/upload.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "stops-at-the-first",
+      "why": "Lets the database stop at the first refused row, so the good rows after it are lost.",
+      "files": [
+        {
+          "path": "upload.js",
+          "content": {
+            "$file": "wrong/stops-at-the-first/upload.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "counts-the-good-rows",
+      "why": "Takes the place in the list without the nameless rows for the row that was sent.",
+      "files": [
+        {
+          "path": "upload.js",
+          "content": {
+            "$file": "wrong/counts-the-good-rows/upload.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-was-saved",
+      "why": "Says that nothing was saved as soon as one number is taken.",
+      "files": [
+        {
+          "path": "upload.js",
+          "content": {
+            "$file": "wrong/nothing-was-saved/upload.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "looks-only-in-the-register",
+      "why": "Looks for taken numbers in the register first, and breaks on a number that is twice in the list.",
+      "files": [
+        {
+          "path": "upload.js",
+          "content": {
+            "$file": "wrong/looks-only-in-the-register/upload.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "all-good",
+      "hidden": false,
+      "title": {
+        "en": "Every row is saved",
+        "hg": "Har row save hoti hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "R-203",
+              "name": "Manjula Naik",
+              "from": "Primary School Belwa"
+            },
+            {
+              "admissionNo": "R-204",
+              "name": "Gurleen Sandhu",
+              "from": "Primary School Motipur"
+            },
+            {
+              "admissionNo": "R-205",
+              "name": "Ritu Meena",
+              "from": "Primary School Karanji"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 3,
+            "refused": []
+          }
+        },
+        {
+          "expect": "db",
+          "in": "register",
+          "find": {
+            "admissionNo": "R-204",
+            "name": "Gurleen Sandhu",
+            "from": "Primary School Motipur"
+          },
+          "count": 1,
+          "say": {
+            "en": "R-204 Gurleen Sandhu should be in the register once.",
+            "hg": "R-204 Gurleen Sandhu register me ek baar hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "register",
+          "find": {},
+          "count": 5,
+          "say": {
+            "en": "Two were there and three came: the register should hold five.",
+            "hg": "Do pehle se the aur teen aaye: register me paanch hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-wrong-rows",
+      "hidden": false,
+      "title": {
+        "en": "One number is taken, one name is missing",
+        "hg": "Ek number liya hua, ek naam gayab"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "R-203",
+              "name": "Manjula Naik",
+              "from": "Primary School Belwa"
+            },
+            {
+              "admissionNo": "R-204",
+              "name": "Gurleen Sandhu",
+              "from": "Primary School Motipur"
+            },
+            {
+              "admissionNo": "R-201",
+              "name": "Ritu Meena",
+              "from": "Primary School Karanji"
+            },
+            {
+              "admissionNo": "R-205",
+              "name": "Biju Thomas",
+              "from": "Primary School Motipur"
+            },
+            {
+              "admissionNo": "R-206",
+              "from": "Primary School Belwa"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            {
+              "row": 3,
+              "why": "taken"
+            },
+            {
+              "row": 5,
+              "why": "no name"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "register",
+          "find": {
+            "admissionNo": "R-205"
+          },
+          "count": 1,
+          "say": {
+            "en": "Row 4 comes after a refused row, but it is good: R-205 should be in the register.",
+            "hg": "Row 4 ek mana ki gayi row ke baad hai, par sahi hai: R-205 register me hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "register",
+          "find": {
+            "admissionNo": "R-201",
+            "name": "Tenzin Wangmo",
+            "from": "Primary School Belwa"
+          },
+          "count": 1,
+          "say": {
+            "en": "R-201 should still be Tenzin Wangmo from Belwa.",
+            "hg": "R-201 ab bhi Belwa ke Tenzin Wangmo ka hona chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "register",
+          "find": {},
+          "count": 5,
+          "say": {
+            "en": "Two were there and three were saved: the register should hold five.",
+            "hg": "Do pehle se the aur teen save hue: register me paanch hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "twice-in-the-list",
+      "hidden": false,
+      "title": {
+        "en": "One number twice in the list",
+        "hg": "List me ek number do baar"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "R-207",
+              "name": "Ritu Meena",
+              "from": "Primary School Karanji"
+            },
+            {
+              "admissionNo": "R-208",
+              "name": "Biju Thomas",
+              "from": "Primary School Motipur"
+            },
+            {
+              "admissionNo": "R-209",
+              "name": "Manjula Naik",
+              "from": "Primary School Belwa"
+            },
+            {
+              "admissionNo": "R-208",
+              "name": "Gurleen Sandhu",
+              "from": "Primary School Motipur"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.refused[*].why",
+          "is": [
+            "taken"
+          ]
+        },
+        {
+          "expect": "json",
+          "at": "$.refused[0].row",
+          "min": 2,
+          "say": {
+            "en": "R-208 stands in rows 2 and 4: the refused row should be one of these.",
+            "hg": "R-208 rows 2 aur 4 me hai: mana ki gayi row inhi me se ek honi chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.refused[0].row",
+          "max": 4,
+          "say": {
+            "en": "R-208 stands in rows 2 and 4: the refused row should be one of these.",
+            "hg": "R-208 rows 2 aur 4 me hai: mana ki gayi row inhi me se ek honi chahiye."
+          }
+        },
+        {
+          "expect": "json",
+          "at": "$.refused[0].row",
+          "not": 3,
+          "say": {
+            "en": "R-208 stands in rows 2 and 4: the refused row should be one of these.",
+            "hg": "R-208 rows 2 aur 4 me hai: mana ki gayi row inhi me se ek honi chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "register",
+          "find": {
+            "admissionNo": "R-208"
+          },
+          "count": 1,
+          "say": {
+            "en": "The number R-208 should be in the register once.",
+            "hg": "Number R-208 register me ek baar hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-name-comes-first",
+      "hidden": true,
+      "title": {
+        "en": "Wrong rows of both kinds, mixed",
+        "hg": "Dono tarah ki galat rows, mili hui"
+      },
+      "seed": {
+        "register": [
+          {
+            "admissionNo": "S-12",
+            "name": "Yusuf Pathan",
+            "from": "Primary School Motipur"
+          },
+          {
+            "admissionNo": "S-11",
+            "name": "Deepika Rao",
+            "from": "Primary School Karanji"
+          },
+          {
+            "admissionNo": "S-10",
+            "name": "Mohan Kerketta",
+            "from": "Primary School Belwa"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "S-40",
+              "name": "",
+              "from": "Primary School Motipur"
+            },
+            {
+              "admissionNo": "S-41",
+              "name": "Nungshi Devi",
+              "from": "Primary School Karanji"
+            },
+            {
+              "admissionNo": "S-12",
+              "from": "Primary School Belwa"
+            },
+            {
+              "admissionNo": "S-12",
+              "name": "Hari Prasad Oli",
+              "from": "Primary School Belwa"
+            },
+            {
+              "admissionNo": "S-42",
+              "name": "Sameera Begum",
+              "from": "Primary School Motipur"
+            },
+            {
+              "admissionNo": "S-43",
+              "from": "Primary School Karanji"
+            },
+            {
+              "admissionNo": "S-10",
+              "name": "Lalit Baghel",
+              "from": "Primary School Karanji"
+            },
+            {
+              "admissionNo": "S-44",
+              "name": "Asha Toppo",
+              "from": "Primary School Belwa"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 3
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            {
+              "row": 1,
+              "why": "no name"
+            },
+            {
+              "row": 3,
+              "why": "no name"
+            },
+            {
+              "row": 4,
+              "why": "taken"
+            },
+            {
+              "row": 6,
+              "why": "no name"
+            },
+            {
+              "row": 7,
+              "why": "taken"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "register",
+          "find": {},
+          "count": 6,
+          "say": {
+            "en": "Three were there and three were saved: the register should hold six.",
+            "hg": "Teen pehle se the aur teen save hue: register me chhe hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-row-is-good",
+      "hidden": true,
+      "title": {
+        "en": "Not one row can be saved",
+        "hg": "Ek bhi row save nahi ho sakti"
+      },
+      "seed": {
+        "register": [
+          {
+            "admissionNo": "S-10",
+            "name": "Mohan Kerketta",
+            "from": "Primary School Belwa"
+          },
+          {
+            "admissionNo": "S-11",
+            "name": "Deepika Rao",
+            "from": "Primary School Karanji"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "S-50",
+              "name": "",
+              "from": "Primary School Belwa"
+            },
+            {
+              "admissionNo": "S-51",
+              "from": "Primary School Karanji"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            {
+              "row": 1,
+              "why": "no name"
+            },
+            {
+              "row": 2,
+              "why": "no name"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "S-11",
+              "name": "Asha Toppo",
+              "from": "Primary School Belwa"
+            },
+            {
+              "admissionNo": "S-10",
+              "name": "Lalit Baghel",
+              "from": "Primary School Karanji"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 0
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            {
+              "row": 1,
+              "why": "taken"
+            },
+            {
+              "row": 2,
+              "why": "taken"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "S-50",
+              "name": "Asha Toppo",
+              "from": "Primary School Belwa"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "is": {
+            "added": 1,
+            "refused": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-same-list-again",
+      "hidden": true,
+      "title": {
+        "en": "The clerk sends the list once more",
+        "hg": "Clerk wahi list ek baar aur bhejte hain"
+      },
+      "seed": {
+        "register": [
+          {
+            "admissionNo": "S-10",
+            "name": "Mohan Kerketta",
+            "from": "Primary School Belwa"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "S-61",
+              "name": "Nungshi Devi",
+              "from": "Primary School Karanji"
+            },
+            {
+              "admissionNo": "S-60",
+              "name": "Sameera Begum",
+              "from": "Primary School Motipur"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 2
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/register/list",
+          "json": [
+            {
+              "admissionNo": "S-61",
+              "name": "Nungshi Devi",
+              "from": "Primary School Karanji"
+            },
+            {
+              "admissionNo": "S-62",
+              "name": "Lalit Baghel",
+              "from": "Primary School Belwa"
+            },
+            {
+              "admissionNo": "S-60",
+              "name": "Sameera Begum",
+              "from": "Primary School Motipur"
+            }
+          ]
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "at": "$.added",
+          "is": 1
+        },
+        {
+          "expect": "json",
+          "at": "$.refused",
+          "is": [
+            {
+              "row": 1,
+              "why": "taken"
+            },
+            {
+              "row": 3,
+              "why": "taken"
+            }
+          ],
+          "anyOrder": true
+        },
+        {
+          "expect": "db",
+          "in": "register",
+          "find": {},
+          "count": 4,
+          "say": {
+            "en": "One was there, two came with the first list and one with the second: the register should hold four.",
+            "hg": "Ek pehle se tha, do pehli list se aaye aur ek doosri se: register me chaar hone chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi list, kuch galat rows",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do tarah ki rows mana hoti hain. Kaun si aapka apna code dekh sakta hai, aur kiske baare me sirf database ko pata hai?",
+        "`insertMany` pehle mana kiye gaye document par ruk jaata hai, jab tak aap mana na karo. Jo error wo throw karta hai wo ek report hai: dekho ki usme `code` ke alawa aur kya hai.",
+        "Error me `insertedCount` aur `writeErrors` hote hain, aur har entry me ek `index`. Wo index us list ka hai jo aapne `insertMany` ko di, isliye usme daale gaye har student ke saath row number rakho. Us case ko bhi socho jab wo list khaali ho."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}

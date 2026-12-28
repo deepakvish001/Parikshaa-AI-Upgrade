@@ -1,0 +1,856 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-marks-entry-rules",
+  "version": 1,
+  "title": "140 marks out of 100",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb"
+    ],
+    "patterns": [
+      "json-schema-validator",
+      "validation-error-121"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Unique, and other rules",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Two programs write. Where can a rule stand so that both of them meet it?",
+    "A collection can carry a validator: a description of a good document. `db.command` with `collMod` gives one to a collection that is there already. Which code does the error have when it says no?",
+    "In `$jsonSchema`, `properties` says what a field looks like when it is there, and `required` that it must be there. Whole numbers have a `bsonType` of their own. The error of the validator is number 121."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "marks": [
+        {
+          "roll": 14,
+          "subject": "Maths",
+          "marks": 35,
+          "max": 50
+        },
+        {
+          "roll": 15,
+          "subject": "Science",
+          "marks": 90,
+          "max": 100
+        },
+        {
+          "roll": 16,
+          "subject": "Hindi",
+          "marks": 140,
+          "max": 100
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "rules.js",
+        "content": {
+          "$file": "start/rules.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "rules.js",
+      "content": {
+        "$file": "reference/rules.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "rules-in-the-page-only",
+      "why": "Checks everything in the program, so the import still writes what it likes.",
+      "files": [
+        {
+          "path": "rules.js",
+          "content": {
+            "$file": "wrong/rules-in-the-page-only/rules.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nothing-is-required",
+      "why": "Says what each field looks like, but not that it must be there.",
+      "files": [
+        {
+          "path": "rules.js",
+          "content": {
+            "$file": "wrong/nothing-is-required/rules.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "any-number-will-do",
+      "why": "Asks for a number, so half marks get in.",
+      "files": [
+        {
+          "path": "rules.js",
+          "content": {
+            "$file": "wrong/any-number-will-do/rules.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-error-is-422",
+      "why": "Takes every error of the database for a broken rule.",
+      "files": [
+        {
+          "path": "rules.js",
+          "content": {
+            "$file": "wrong/every-error-is-422/rules.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "good-entries",
+      "hidden": false,
+      "title": {
+        "en": "Good entries from both programs",
+        "hg": "Dono programs se sahi entries"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/marks",
+          "json": {
+            "roll": 21,
+            "subject": "Hindi",
+            "marks": 41,
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 22,
+            "subject": "English",
+            "marks": 0,
+            "max": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/marks",
+          "json": {
+            "roll": 23,
+            "subject": "Science",
+            "marks": 100,
+            "max": 100
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {
+            "roll": 22,
+            "subject": "English",
+            "marks": 0,
+            "max": 25
+          },
+          "count": 1,
+          "say": {
+            "en": "0 marks are allowed: the entry of roll 22 should be saved.",
+            "hg": "0 marks chal sakte hain: roll 22 ki entry save honi chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {},
+          "count": 6,
+          "say": {
+            "en": "Three were there and three came: there should be six entries.",
+            "hg": "Teen pehle se thi aur teen aayi: chhe entries honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "above-the-paper",
+      "hidden": false,
+      "title": {
+        "en": "The page: more marks than the paper has",
+        "hg": "Page: paper se zyada marks"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/marks",
+          "json": {
+            "roll": 21,
+            "subject": "Maths",
+            "marks": 53,
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 400
+        },
+        {
+          "expect": "json",
+          "at": "$.field",
+          "is": "marks"
+        },
+        {
+          "expect": "json",
+          "at": "$.error",
+          "type": "string"
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {
+            "roll": 21
+          },
+          "count": 0,
+          "say": {
+            "en": "Roll 21 should not be saved.",
+            "hg": "Roll 21 save nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/marks",
+          "json": {
+            "roll": 21,
+            "subject": "Maths",
+            "marks": 50,
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201,
+          "say": {
+            "en": "50 out of 50 is a good entry.",
+            "hg": "50 me se 50 sahi entry hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-old-import",
+      "hidden": false,
+      "title": {
+        "en": "The import sends wrong entries",
+        "hg": "Import galat entries bhejta hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 31,
+            "subject": "Maths",
+            "marks": 140,
+            "max": 100
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent 140 marks: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne 140 marks bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 31,
+            "subject": "Maths",
+            "marks": 35.5,
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent 35.5 marks: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne 35.5 marks bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 31,
+            "subject": "Maths",
+            "marks": "35",
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent marks as a text: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne marks text me bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 31,
+            "subject": "Kabaddi",
+            "marks": 35,
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent a subject that is not in the list: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne aisa subject jo list me nahi hai bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {
+            "roll": 31
+          },
+          "count": 0,
+          "say": {
+            "en": "Nothing of roll 31 should be saved.",
+            "hg": "Roll 31 ka kuch save nahi hona chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 31,
+            "subject": "Maths",
+            "marks": 35,
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "a-few-more-marks",
+      "hidden": false,
+      "title": {
+        "en": "An update meets the rules too",
+        "hg": "Update par bhi rules lagte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/marks/14/Maths",
+          "json": {
+            "add": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {
+            "roll": 14,
+            "subject": "Maths",
+            "marks": 37,
+            "max": 50
+          },
+          "count": 1,
+          "say": {
+            "en": "Roll 14 had 35 and got 2 more: 37.",
+            "hg": "Roll 14 ke 35 the aur 2 aur mile: 37."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/marks/15/Science",
+          "json": {
+            "add": 20
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "90 and 20 more would be 110: the collection should refuse it.",
+            "hg": "90 me 20 aur jodne par 110 hoga: collection ko mana karna chahiye."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {
+            "roll": 15,
+            "subject": "Science",
+            "marks": 90,
+            "max": 100
+          },
+          "count": 1,
+          "say": {
+            "en": "Roll 15 should still have 90.",
+            "hg": "Roll 15 ke ab bhi 90 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "something-is-missing",
+      "hidden": true,
+      "title": {
+        "en": "Entries with a field missing",
+        "hg": "Entries jinme koi field nahi hai"
+      },
+      "seed": {
+        "marks": [
+          {
+            "roll": 7,
+            "subject": "English",
+            "marks": 19,
+            "max": 25
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 41,
+            "subject": "English",
+            "max": 50
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent an entry without marks: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne bina marks ki entry bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "subject": "English",
+            "marks": 12,
+            "max": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent an entry without a roll number: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne bina roll number ki entry bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 41,
+            "marks": 12,
+            "max": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent an entry without a subject: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne bina subject ki entry bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 41,
+            "subject": "English",
+            "marks": 12
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent an entry without max: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne bina max ki entry bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 0,
+            "subject": "English",
+            "marks": 12,
+            "max": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent roll number 0: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne roll number 0 bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 41,
+            "subject": "English",
+            "marks": -1,
+            "max": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent -1 marks: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne -1 marks bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 41,
+            "subject": "English",
+            "marks": 0,
+            "max": 0
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent a paper of 0 marks: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne 0 marks ka paper bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 41,
+            "subject": "English",
+            "marks": 12,
+            "max": 120
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent a paper of 120 marks: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne 120 marks ka paper bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {},
+          "count": 1,
+          "say": {
+            "en": "Only the entry that was there should be in the collection.",
+            "hg": "Collection me sirf wahi entry honi chahiye jo pehle se thi."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/marks",
+          "json": {
+            "roll": 41,
+            "subject": "English",
+            "marks": 12,
+            "max": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        }
+      ]
+    },
+    {
+      "id": "another-error",
+      "hidden": true,
+      "title": {
+        "en": "An error that is not about the rules",
+        "hg": "Aisa error jo rules ka nahi hai"
+      },
+      "seed": {
+        "marks": [
+          {
+            "roll": 9,
+            "subject": "Hindi",
+            "marks": 48,
+            "max": 50
+          },
+          {
+            "roll": 8,
+            "subject": "Hindi",
+            "marks": "absent",
+            "max": 50
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/marks/8/Hindi",
+          "json": {
+            "add": 2
+          }
+        },
+        {
+          "expect": "status",
+          "is": 500,
+          "say": {
+            "en": "This old entry has a text in `marks`, so nothing can be added to it. No rule refused it: the answer is 500.",
+            "hg": "Is purani entry ke `marks` me text hai, isliye usme kuch joda nahi ja sakta. Kisi rule ne mana nahi kiya: jawab 500 hai."
+          }
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {
+            "roll": 8,
+            "marks": "absent"
+          },
+          "count": 1,
+          "say": {
+            "en": "The old entry of roll 8 should stay as it is.",
+            "hg": "Roll 8 ki purani entry waisi hi rehni chahiye."
+          }
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/marks/9/Hindi",
+          "json": {
+            "add": 99
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422
+        },
+        {
+          "do": "request",
+          "method": "PATCH",
+          "path": "/marks/9/Hindi",
+          "json": {
+            "add": 1
+          }
+        },
+        {
+          "expect": "status",
+          "is": 200
+        }
+      ]
+    },
+    {
+      "id": "after-a-restart",
+      "hidden": true,
+      "title": {
+        "en": "The rules after a new start",
+        "hg": "Nayi shuruaat ke baad rules"
+      },
+      "seed": {
+        "marks": [
+          {
+            "roll": 3,
+            "subject": "Science",
+            "marks": 130,
+            "max": 100
+          },
+          {
+            "roll": 4,
+            "subject": "Maths",
+            "marks": 22,
+            "max": 25
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 51,
+            "subject": "Science",
+            "marks": 17,
+            "max": 25
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "do": "restart"
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 52,
+            "subject": "Science",
+            "marks": 101,
+            "max": 100
+          }
+        },
+        {
+          "expect": "status",
+          "is": 422,
+          "say": {
+            "en": "The import sent 101 marks: the collection should refuse it, so the answer is 422.",
+            "hg": "Import ne 101 marks bheja: collection ko ise mana karna chahiye, yaani jawab 422."
+          }
+        },
+        {
+          "do": "request",
+          "method": "POST",
+          "path": "/old-import",
+          "json": {
+            "roll": 52,
+            "subject": "Science",
+            "marks": 100,
+            "max": 100
+          }
+        },
+        {
+          "expect": "status",
+          "is": 201
+        },
+        {
+          "expect": "db",
+          "in": "marks",
+          "find": {},
+          "count": 4,
+          "say": {
+            "en": "Two were there, one of them wrong, and two came: there should be four.",
+            "hg": "Do pehle se thi, unme se ek galat, aur do aayi: chaar honi chahiye."
+          }
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "100 me se 140 marks",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Do programs likhte hain. Rule kahan ho ki dono ko uska saamna karna pade?",
+        "Collection ke paas ek validator ho sakta hai: sahi document ka varnan. `db.command` me `collMod` use us collection ko deta hai jo pehle se hai. Jab wo mana karta hai to error ka code kya hota hai?",
+        "`$jsonSchema` me `properties` batata hai ki field ho to kaisa ho, aur `required` ki wo hona hi chahiye. Poore numbers ka apna `bsonType` hota hai. Validator ka error number 121 hai."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      }
+    }
+  }
+}
