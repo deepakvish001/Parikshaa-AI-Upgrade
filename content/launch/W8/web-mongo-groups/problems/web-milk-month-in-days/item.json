@@ -1,0 +1,653 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-milk-month-in-days",
+  "version": 1,
+  "title": "The month, day by day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "mongodb",
+      "aggregation",
+      "dates"
+    ],
+    "patterns": [
+      "group-by-local-day"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w8",
+      "module": "Reports, stage by stage",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Take the pour of 05:15 on 1 December and write its moment in UTC. Which date do you see there?",
+    "India's clock is needed twice: when a pour gets its day, and when you decide where a month begins and ends.",
+    "`$dateToString` takes a format and a time zone. For the end of the month use the start of the next one, and do not count that moment itself."
+  ],
+  "setup": {
+    "runs": "server",
+    "entry": "server.js",
+    "start": "node server.js",
+    "packages": [
+      "express",
+      "mongodb"
+    ],
+    "seed": {
+      "pours": [
+        {
+          "member": 33,
+          "centre": "Murgud",
+          "at": {
+            "$date": "2026-12-31T13:20:00Z"
+          },
+          "litres": 4.5
+        },
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "at": {
+            "$date": "2026-11-30T23:45:00Z"
+          },
+          "litres": 6.5
+        },
+        {
+          "member": 21,
+          "centre": "Kagal",
+          "at": {
+            "$date": "2026-12-01T00:10:00Z"
+          },
+          "litres": 3
+        },
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "at": {
+            "$date": "2026-12-01T23:50:00Z"
+          },
+          "litres": 7
+        },
+        {
+          "member": 27,
+          "centre": "Kagal",
+          "at": {
+            "$date": "2026-12-01T13:10:00Z"
+          },
+          "litres": 5
+        },
+        {
+          "member": 14,
+          "centre": "Kagal",
+          "at": {
+            "$date": "2026-12-31T23:45:00Z"
+          },
+          "litres": 8
+        },
+        {
+          "member": 33,
+          "centre": "Murgud",
+          "at": {
+            "$date": "2026-11-30T13:00:00Z"
+          },
+          "litres": 9
+        },
+        {
+          "member": 40,
+          "centre": "Bidri",
+          "at": {
+            "$date": "2026-11-15T00:00:00Z"
+          },
+          "litres": 2
+        },
+        {
+          "member": 40,
+          "centre": "Bidri",
+          "at": {
+            "$date": "2026-10-20T13:00:00Z"
+          },
+          "litres": 1.5
+        },
+        {
+          "member": 40,
+          "centre": "Bidri",
+          "at": {
+            "$date": "2026-10-10T13:15:00Z"
+          },
+          "litres": 2.5
+        }
+      ]
+    },
+    "allow_new": false,
+    "files": [
+      {
+        "path": "reports.js",
+        "content": {
+          "$file": "start/reports.js"
+        }
+      },
+      {
+        "path": "server.js",
+        "content": {
+          "$file": "start/server.js"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "reports.js",
+      "content": {
+        "$file": "reference/reports.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "utc-days",
+      "why": "Knows no time zone: milk poured before 05:30 falls on the day before.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/utc-days/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "utc-bounds",
+      "why": "Names the days as in India, but cuts out the month and the year in UTC.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/utc-bounds/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-year",
+      "why": "Groups by the month alone, so the same months of all years are added together.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/every-year/reports.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "always-31-days",
+      "why": "Takes every month up to the 31st: after a shorter month the next one's first days come along.",
+      "files": [
+        {
+          "path": "reports.js",
+          "content": {
+            "$file": "wrong/always-31-days/reports.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "december",
+      "hidden": false,
+      "title": {
+        "en": "December day by day, as in the example",
+        "hg": "December din-ba-din, jaise example me"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/days?month=2026-12"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-12-01",
+              "litres": 14.5,
+              "pours": 3
+            },
+            {
+              "day": "2026-12-02",
+              "litres": 7,
+              "pours": 1
+            },
+            {
+              "day": "2026-12-31",
+              "litres": 4.5,
+              "pours": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "year",
+      "hidden": false,
+      "title": {
+        "en": "The year 2026, month by month",
+        "hg": "Saal 2026, mahina-dar-mahina"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/months?year=2026"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "month": "2026-10",
+              "litres": 4,
+              "pours": 2
+            },
+            {
+              "month": "2026-11",
+              "litres": 11,
+              "pours": 2
+            },
+            {
+              "month": "2026-12",
+              "litres": 26,
+              "pours": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiet-month",
+      "hidden": false,
+      "title": {
+        "en": "A month with two pours, then one with none",
+        "hg": "Do pours wala mahina, phir bina pour wala"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/days?month=2026-10"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2026-10-10",
+              "litres": 2.5,
+              "pours": 1
+            },
+            {
+              "day": "2026-10-20",
+              "litres": 1.5,
+              "pours": 1
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/days?month=2026-09"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        },
+        {
+          "do": "request",
+          "path": "/reports/months?year=2025"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": []
+        }
+      ]
+    },
+    {
+      "id": "new-year",
+      "hidden": true,
+      "title": {
+        "en": "The first morning of a year, and the last evening before it",
+        "hg": "Saal ki pehli subah, aur usse pehle ki aakhri shaam"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 5,
+            "centre": "Anand",
+            "at": {
+              "$date": "2027-01-01T12:40:00Z"
+            },
+            "litres": 2.5
+          },
+          {
+            "member": 5,
+            "centre": "Anand",
+            "at": {
+              "$date": "2026-12-31T23:45:00Z"
+            },
+            "litres": 5
+          },
+          {
+            "member": 6,
+            "centre": "Anand",
+            "at": {
+              "$date": "2026-12-31T13:30:00Z"
+            },
+            "litres": 20
+          },
+          {
+            "member": 6,
+            "centre": "Borsad",
+            "at": {
+              "$date": "2027-01-30T23:35:00Z"
+            },
+            "litres": 3
+          },
+          {
+            "member": 6,
+            "centre": "Borsad",
+            "at": {
+              "$date": "2027-12-30T23:35:00Z"
+            },
+            "litres": 2
+          },
+          {
+            "member": 5,
+            "centre": "Anand",
+            "at": {
+              "$date": "2027-12-31T23:45:00Z"
+            },
+            "litres": 40
+          },
+          {
+            "member": 5,
+            "centre": "Anand",
+            "at": {
+              "$date": "2025-12-31T23:45:00Z"
+            },
+            "litres": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/days?month=2027-01"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2027-01-01",
+              "litres": 7.5,
+              "pours": 2
+            },
+            {
+              "day": "2027-01-31",
+              "litres": 3,
+              "pours": 1
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/months?year=2027"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "month": "2027-01",
+              "litres": 10.5,
+              "pours": 3
+            },
+            {
+              "month": "2027-12",
+              "litres": 2,
+              "pours": 1
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/months?year=2026"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "month": "2026-01",
+              "litres": 1,
+              "pours": 1
+            },
+            {
+              "month": "2026-12",
+              "litres": 20,
+              "pours": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-months",
+      "hidden": true,
+      "title": {
+        "en": "Months of 28, 29 and 30 days",
+        "hg": "28, 29 aur 30 din wale mahine"
+      },
+      "seed": {
+        "pours": [
+          {
+            "member": 9,
+            "centre": "Kini",
+            "at": {
+              "$date": "2027-02-28T12:50:00Z"
+            },
+            "litres": 2.5
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "at": {
+              "$date": "2027-02-28T23:45:00Z"
+            },
+            "litres": 10
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "at": {
+              "$date": "2027-02-27T23:45:00Z"
+            },
+            "litres": 2
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "at": {
+              "$date": "2027-01-31T23:40:00Z"
+            },
+            "litres": 1
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "at": {
+              "$date": "2028-02-28T23:45:00Z"
+            },
+            "litres": 6
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "at": {
+              "$date": "2028-02-29T23:45:00Z"
+            },
+            "litres": 12
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "at": {
+              "$date": "2027-04-29T23:45:00Z"
+            },
+            "litres": 8
+          },
+          {
+            "member": 9,
+            "centre": "Kini",
+            "at": {
+              "$date": "2027-04-30T23:45:00Z"
+            },
+            "litres": 16
+          }
+        ]
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/reports/days?month=2027-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2027-02-01",
+              "litres": 1,
+              "pours": 1
+            },
+            {
+              "day": "2027-02-28",
+              "litres": 4.5,
+              "pours": 2
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/days?month=2028-02"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2028-02-29",
+              "litres": 6,
+              "pours": 1
+            }
+          ]
+        },
+        {
+          "do": "request",
+          "path": "/reports/days?month=2027-04"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "json",
+          "is": [
+            {
+              "day": "2027-04-30",
+              "litres": 8,
+              "pours": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "You group pours by day for India. In which two places does the time zone matter?",
+    "back": "In the label of the day (`timezone` in `$dateToString`) and in the bounds of the `$match`: 1 December in India begins at 18:30 UTC on 30 November."
+  },
+  "related": [
+    "web-milk-centre-litres",
+    "web-milk-tanker-trips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mahina, din-ba-din",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "1 December 05:15 wala pour lo aur uska pal UTC me likho. Wahan kaunsi tareekh dikhti hai?",
+        "India ki ghadi do baar chahiye: jab pour ko uska din milta hai, aur jab aap tay karte ho ki mahina kahan shuru aur kahan khatam hota hai.",
+        "`$dateToString` ek format aur ek time zone leta hai. Mahine ke ant ke liye agle mahine ki shuruaat lo, aur us pal ko khud mat gino."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Aap India ke din ke hisaab se pours ka group banate ho. Time zone kin do jagah maayne rakhta hai?",
+        "back": "Din ke label me (`$dateToString` ka `timezone`) aur `$match` ke siron me: India ka 1 December UTC me 30 November ke 18:30 par shuru hota hai."
+      }
+    }
+  }
+}
