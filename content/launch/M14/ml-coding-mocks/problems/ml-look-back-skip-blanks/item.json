@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-look-back-skip-blanks",
+  "version": 1,
+  "title": "Look back, and skip the blanks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "numerical-stability"
+    ],
+    "patterns": [
+      "masked-softmax",
+      "vectorisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea is one causal attention head with a padding mask.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `h`, `v`. Then come `n` rows of `x`, `d` rows of `wq`, `d` rows of `wk`, `d` rows of `wv`, and one line with the `n` values of `real`.",
+  "output_format": "For every case `n` lines. Line `i` holds the `v` numbers of the output of place `i` and then the largest weight in its row, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1500, the sum of n over all cases ≤ 1500`\n- `1 ≤ d, h, v ≤ 32`\n- `-50 ≤ every number of x ≤ 50, at most 2 decimals`\n- `-10 ≤ every number of wq, wk, wv ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1500,
+      "note": "the sum over all cases is at most 1500"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "real",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A place that may look at nothing gets an output of zeros and a largest weight of 0.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the scores as they are, so scores in the thousands become infinity and the shares are not numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shifts-by-a-hidden-score.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the largest score of the whole row, so a large score of a later word or a blank pushes all visible weights to zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-width-of-x.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the root of the length of x and not of the key, which is hidden while both are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-gets-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Also hides the rows of blank places, though a blank still gets an output from the words before it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1 1\n1 0\n1 1\n0 5\n1\n0\n0\n1\n0\n10\n1 1 1\n",
+          "expected": "0.000000 1.000000\n7.310586 0.731059\n20.000000 0.333333\n",
+          "explanation": "The queries are 1, 1, 0, the keys 0, 1, 5 and the values 0, 10, 50. Place 1 has scores 0 and 1, so its weights are 0.268941 and 0.731059. Place 2 has three scores of 0, so it takes the plain mean, 20."
+        },
+        {
+          "input": "1\n4 1 1 2\n5\n30\n2\n40\n1\n1\n1 -1\n0 1 0 1\n",
+          "expected": "0.000000 0.000000 0.000000\n30.000000 -30.000000 1.000000\n30.000000 -30.000000 1.000000\n40.000000 -40.000000 1.000000\n",
+          "explanation": "Place 0 is a blank with nothing before it: zeros. Place 2 is a blank but sees word 1. Place 3 has scores 1200 and 1600, so word 3 takes everything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2\n1\n1\n3\n1\n",
+          "note": "one word"
+        },
+        {
+          "input": "1\n1 2 1 3\n1 1\n1\n1\n1\n1\n1 2 3\n1 2 3\n0\n",
+          "note": "one blank"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 1 1\n50\n-50\n50\n10\n10\n10\n1 1 1\n",
+          "note": "the largest scores of one number"
+        },
+        {
+          "input": "1\n3 2 2 1\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0\n0\n1 1 1\n",
+          "note": "everything zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 1 1\n1\n2\n3\n4\n1\n1\n1\n0 0 0 0\n",
+          "note": "every place is a blank"
+        },
+        {
+          "input": "1\n3 1 1 1\n1\n2\n50\n3\n3\n1\n1 1 1\n",
+          "note": "a later word has a huge score that must not matter"
+        },
+        {
+          "input": "1\n3 1 1 2\n50\n1\n-1\n3\n3\n1 2\n0 1 1\n",
+          "note": "an earlier blank has a huge score that must not matter"
+        },
+        {
+          "input": "1\n3 2 1 1\n40 0\n0 -40\n40 -40\n3\n0\n0\n3\n1\n1\n1 1 1\n",
+          "note": "very negative scores only"
+        },
+        {
+          "input": "1\n4 1 4 2\n1\n2\n1.5\n0.5\n1 0.5 -0.5 1\n1 1 0.5 0.25\n1 -2\n1 1 0 1\n",
+          "note": "the key is longer than the word vector"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          7,
+          4,
+          "blanks"
+        ],
+        [
+          13,
+          30,
+          6,
+          3,
+          "late"
+        ],
+        [
+          14,
+          30,
+          6,
+          3,
+          "copies"
+        ],
+        [
+          15,
+          40,
+          8,
+          4,
+          "huge"
+        ],
+        [
+          16,
+          20,
+          5,
+          5,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1500,
+          32,
+          "full"
+        ],
+        [
+          22,
+          3,
+          500,
+          24,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          25,
+          5,
+          "huge"
+        ],
+        [
+          32,
+          50,
+          25,
+          6,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First build one table of yes and no: may place `i` look at place `j`? Two simple rules joined together give the whole table.",
+    "Adding the same number to all scores of a row does not change the shares. Use this to keep `exp` from growing too large.",
+    "Take the largest score only over the places that may be seen, and subtract it. A row with no such place has no largest score, so it needs its own care before the division."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 * (h + v) + n * d * (h + v))",
+      "space": "O(n * (h + v))",
+      "summary": "For each place walk over the earlier words, collect their scores, turn them into shares and add up the values."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 * (h + v))",
+      "space": "O(n^2)",
+      "summary": "Make all scores with one matrix product, put minus infinity where a place may not look, subtract each row's largest visible score, and divide by the row sums, with empty rows guarded."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two tables for a sentence of five places: the scores on the left and the weights on the right. The row being worked on lights up, places it may not see stay empty, and you choose which place is a blank.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"blank","kind":"choice","label":{"en":"Which place is a blank","hi-Latn":"Kaunsi jagah blank hai"},"values":["none","1st","3rd"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Place 1, aaj, may look at 1 place: the lit scores.","hi-Latn":"Jagah 1, aaj, 1 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. aaj gets the most: 1.00.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. aaj ko sabse zyada milta hai: 1.00."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","mute","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"1.00","tone":"good"}]},{"caption":{"en":"Place 2, chai, may look at 2 places: the lit scores.","hi-Latn":"Jagah 2, chai, 2 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],["main","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 0.79.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 0.79."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],["main","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","good","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.79","tone":"good"}]},{"caption":{"en":"Place 3, bahut, may look at 3 places: the lit scores.","hi-Latn":"Jagah 3, bahut, 3 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 0.58.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 0.58."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main","main",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.26","0.58","0.16","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","good","main","mute","mute"],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.58","tone":"good"}]},{"caption":{"en":"Place 4, garam, may look at 4 places: the lit scores.","hi-Latn":"Jagah 4, garam, 4 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main",null],[null,null,null,null,null]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.26","0.58","0.16","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 0.56.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 0.56."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main",null],[null,null,null,null,null]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.26","0.58","0.16","0.00","0.00"],["0.07","0.56","0.25","0.11","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","good","main","main","mute"],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.56","tone":"good"}]},{"caption":{"en":"Place 5, hai, may look at 5 places: the lit scores.","hi-Latn":"Jagah 5, hai, 5 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.26","0.58","0.16","0.00","0.00"],["0.07","0.56","0.25","0.11","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. garam gets the most: 0.46.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. garam ko sabse zyada milta hai: 0.46."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9","0.6",null,null],["0.3","2.4","1.6","0.8",null],["0.9","1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","main","main"]],"rowNames":["aaj","chai","bahut","garam","hai"],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.26","0.58","0.16","0.00","0.00"],["0.07","0.56","0.25","0.11","0.00"],["0.15","0.21","0.07","0.46","0.10"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","main","good","main"]],"colNames":["aaj","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.46","tone":"good"}]}]},{"frames":[{"caption":{"en":"Place 1, (blank), may look at 0 places: the lit scores.","hi-Latn":"Jagah 1, (blank), 0 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"It may look at nothing, so there is nothing to share: the whole row is 0.","hi-Latn":"Wo kuch nahi dekh sakti, isliye baantne ko kuch nahi: poori row 0 hai."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0","tone":"good"}]},{"caption":{"en":"Place 2, chai, may look at 1 place: the lit scores.","hi-Latn":"Jagah 2, chai, 1 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 1.00.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 1.00."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["mute","good","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"1.00","tone":"good"}]},{"caption":{"en":"Place 3, bahut, may look at 2 places: the lit scores.","hi-Latn":"Jagah 3, bahut, 2 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"main","main",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 0.79.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 0.79."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,"main","main",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.79","0.21","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["mute","good","main","mute","mute"],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.79","tone":"good"}]},{"caption":{"en":"Place 4, garam, may look at 3 places: the lit scores.","hi-Latn":"Jagah 4, garam, 3 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"main","main","main",null],[null,null,null,null,null]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.79","0.21","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 0.61.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 0.61."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"main","main","main",null],[null,null,null,null,null]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.79","0.21","0.00","0.00"],["0.00","0.61","0.27","0.12","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["mute","good","main","main","mute"],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.61","tone":"good"}]},{"caption":{"en":"Place 5, hai, may look at 4 places: the lit scores.","hi-Latn":"Jagah 5, hai, 4 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"main","main","main","main"]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.79","0.21","0.00","0.00"],["0.00","0.61","0.27","0.12","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. garam gets the most: 0.55.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. garam ko sabse zyada milta hai: 0.55."},"panels":[{"type":"cells","rows":[[null,null,null,null,null],[null,"1.5",null,null,null],[null,"1.9","0.6",null,null],[null,"2.4","1.6","0.8",null],[null,"1.2","0.1","2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,"main","main","main","main"]],"rowNames":["(blank)","chai","bahut","garam","hai"],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["0.00","0.00","0.00","0.00","0.00"],["0.00","1.00","0.00","0.00","0.00"],["0.00","0.79","0.21","0.00","0.00"],["0.00","0.61","0.27","0.12","0.00"],["0.00","0.25","0.08","0.55","0.12"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["mute","main","main","good","main"]],"colNames":["(blank)","chai","bahut","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.55","tone":"good"}]}]},{"frames":[{"caption":{"en":"Place 1, aaj, may look at 1 place: the lit scores.","hi-Latn":"Jagah 1, aaj, 1 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. aaj gets the most: 1.00.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. aaj ko sabse zyada milta hai: 1.00."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[["main",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","mute","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"1.00","tone":"good"}]},{"caption":{"en":"Place 2, chai, may look at 2 places: the lit scores.","hi-Latn":"Jagah 2, chai, 2 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[[null,null,null,null,null],["main","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 0.79.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 0.79."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[[null,null,null,null,null],["main","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],["main","good","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.79","tone":"good"}]},{"caption":{"en":"Place 3, (blank), may look at 2 places: the lit scores.","hi-Latn":"Jagah 3, (blank), 2 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 0.69.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 0.69."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","main",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.31","0.69","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],["main","good","mute","mute","mute"],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.69","tone":"good"}]},{"caption":{"en":"Place 4, garam, may look at 3 places: the lit scores.","hi-Latn":"Jagah 4, garam, 3 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main",null,"main",null],[null,null,null,null,null]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.31","0.69","0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. chai gets the most: 0.76.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. chai ko sabse zyada milta hai: 0.76."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main",null,"main",null],[null,null,null,null,null]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.31","0.69","0.00","0.00","0.00"],["0.09","0.76","0.00","0.15","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","good","mute","main","mute"],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.76","tone":"good"}]},{"caption":{"en":"Place 5, hai, may look at 4 places: the lit scores.","hi-Latn":"Jagah 5, hai, 4 jagah dekh sakti hai: chamakte hue scores."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main",null,"main","main"]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.31","0.69","0.00","0.00","0.00"],["0.09","0.76","0.00","0.15","0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"-","tone":"good"}]},{"caption":{"en":"The scores become shares that add up to 1. garam gets the most: 0.50.","hi-Latn":"Scores hisse ban jaate hain jinka jod 1 hai. garam ko sabse zyada milta hai: 0.50."},"panels":[{"type":"cells","rows":[["1.0",null,null,null,null],["0.2","1.5",null,null,null],["1.1","1.9",null,null,null],["0.3","2.4",null,"0.8",null],["0.9","1.2",null,"2.0","0.5"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main",null,"main","main"]],"rowNames":["aaj","chai","(blank)","garam","hai"],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Scores","hi-Latn":"Scores"}},{"type":"cells","rows":[["1.00","0.00","0.00","0.00","0.00"],["0.21","0.79","0.00","0.00","0.00"],["0.31","0.69","0.00","0.00","0.00"],["0.09","0.76","0.00","0.15","0.00"],["0.17","0.22","0.00","0.50","0.11"]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],["main","main","mute","good","main"]],"colNames":["aaj","chai","(blank)","garam","hai"],"title":{"en":"Weights","hi-Latn":"Weights"}}],"readouts":[{"label":"Largest weight","value":"0.50","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are the two dangers in a masked softmax?",
+    "back": "Large scores overflow, so subtract the row's largest score first, taken only over visible places. A row with no visible place has sum 0, so give it zeros instead of dividing."
+  },
+  "related": [
+    "ml-readers-peek-other-columns",
+    "ml-tea-cart-spread-climbs",
+    "ml-recipe-ranking-per-user"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Peeche dekho, khaali jagah chhodo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `h`, `v` hain. Phir `x` ki `n` rows, `wq` ki `d` rows, `wk` ki `d` rows, `wv` ki `d` rows, aur ek line mein `real` ki `n` values.",
+      "output_format": "Har case ke liye `n` lines. Line `i` mein jagah `i` ke output ke `v` numbers aur phir uski row ka sabse bada weight, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1500, the sum of n over all cases ≤ 1500`\n- `1 ≤ d, h, v ≤ 32`\n- `-50 ≤ every number of x ≤ 50, at most 2 decimals`\n- `-10 ≤ every number of wq, wk, wv ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Jo jagah kuch nahi dekh sakti uska output zeros hai aur sabse bada weight 0.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle haan aur na ki ek table banao: kya jagah `i` jagah `j` ko dekh sakti hai? Do seedhe niyam jod kar poori table ban jaati hai.",
+        "Row ke saare scores mein ek hi number jodne se hisse nahi badalte. Isse `exp` ko bahut bada hone se roko.",
+        "Sabse bada score sirf un jagah par lo jo dekhi ja sakti hain, aur use ghatao. Jis row mein aisi koi jagah nahi, uska sabse bada score bhi nahi, isliye divide se pehle use alag sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah ke liye pehle ke words par chalo, unke scores jodo, unhe hisson mein badlo aur values ka jod nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product se saare scores banao, jahan dekhna mana hai wahan minus infinity rakho, har row ka sabse bada dikhne wala score ghatao, aur row ke sum se divide karo, khaali rows ko bachakar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Queries 1, 1, 0 hain, keys 0, 1, 5 aur values 0, 10, 50. Jagah 1 ke scores 0 aur 1 hain, isliye weights 0.268941 aur 0.731059. Jagah 2 ke teeno scores 0 hain, isliye seedha mean milta hai, 20."
+            },
+            {
+              "explanation": "Jagah 0 blank hai aur uske pehle kuch nahi: zeros. Jagah 2 blank hai par word 1 ko dekhti hai. Jagah 3 ke scores 1200 aur 1600 hain, isliye word 3 sab le jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch jagah wale sentence ki do tables: baayein scores aur daayein weights. Jis row par kaam ho raha hai wo chamakti hai, jo jagah nahi dikhti wo khaali rehti hai, aur blank kaunsi jagah hai ye tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Masked softmax mein do khatre kaunse hain?",
+        "back": "Bade scores overflow karte hain, isliye pehle row ka sabse bada score ghatao, sirf dikhne wali jagah par liya hua. Jis row mein koi jagah nahi dikhti uska sum 0 hai, isliye divide ke bajaye zeros do."
+      }
+    }
+  }
+}

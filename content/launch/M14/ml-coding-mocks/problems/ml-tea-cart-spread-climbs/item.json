@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-tea-cart-spread-climbs",
+  "version": 1,
+  "title": "The spread that climbs back up",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1375,
+  "tags": {
+    "topics": [
+      "numpy",
+      "clustering",
+      "debugging"
+    ],
+    "patterns": [
+      "alternating-minimisation",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, broken program, numbers and tests; the classic idea is one full round of k-means.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `k`, `d`, `rounds`. Then come `n` lines with the `d` whole numbers of a bench, and `k` lines with the `d` whole numbers of a cart's first place.",
+  "output_format": "For every case: one line with the `n` picks of the last round (carts are numbered from 0), then `k` lines with the final places, then one line with the `rounds` spreads. Places and spreads have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ k ≤ 10`\n- `1 ≤ d ≤ 5`\n- `1 ≤ rounds ≤ 20`\n- `-100 ≤ every coordinate ≤ 100, whole numbers`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases is at most 20000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "rounds",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "coordinate",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bench and one cart; a cart picked by nobody keeps its place.",
+    "ties": "Squared distances within 1e-9 are equal and the smaller cart number wins.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-order-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Uses the fresh picks but still keeps the places in an array of whole numbers, so every mean loses its decimals."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-decimals-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the decimals but still moves the carts with the picks of the round before."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lonely-cart-goes-to-zero.py"
+      },
+      "expect": "WA",
+      "why": "Sends a cart that nobody picked to the origin instead of leaving it where it is."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 2 1 2\n0\n1\n6\n7\n0\n1\n",
+          "expected": "0 0 1 1\n0.500000\n6.500000\n5.166667 0.250000\n",
+          "explanation": "In round 1 the benches at 1, 6 and 7 pick cart 1, which moves to 14/3; the spread is 5.166667. In round 2 bench 1 changes to cart 0, the carts go to 0.5 and 6.5, and the spread is 0.25."
+        },
+        {
+          "input": "1\n3 3 2 1\n0 0\n2 0\n2 1\n1 0\n1 0\n9 9\n",
+          "expected": "0 0 0\n1.333333 0.333333\n1.000000 0.000000\n9.000000 9.000000\n1.111111\n",
+          "explanation": "Carts 0 and 1 stand at the same place, so all three benches pick cart 0. It moves to (4/3, 1/3); carts 1 and 2 are picked by nobody and stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n5\n-3\n",
+          "note": "one bench, one cart, one round"
+        },
+        {
+          "input": "1\n1 2 1 1\n0\n-2\n2\n",
+          "note": "one bench between two carts, a tie"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 1\n-100 -100\n100 100\n-100 100\n100 -100\n-100 -100\n100 100\n",
+          "note": "the corners of the map and a single round"
+        },
+        {
+          "input": "1\n5 2 1 20\n-100\n-99\n0\n99\n100\n-100\n100\n",
+          "note": "many rounds after everything has settled"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 3 2 3\n7 7\n7 7\n7 7\n7 7\n7 7\n7 7\n7 7\n",
+          "note": "every bench on the same place, every cart too"
+        },
+        {
+          "input": "1\n4 3 2 4\n1 2\n2 2\n8 9\n9 9\n0 0\n10 10\n-90 -90\n",
+          "note": "a cart far away is never picked"
+        },
+        {
+          "input": "1\n5 2 1 3\n-1\n-2\n-4\n-9\n-10\n-1\n-10\n",
+          "note": "negative means, where cutting the decimals goes the other way"
+        },
+        {
+          "input": "1\n4 2 2 3\n0 1\n1 1\n2 2\n3 5\n100 100\n0 0\n",
+          "note": "cart 0 loses its only benches at once"
+        },
+        {
+          "input": "1\n2 5 3 2\n1 2 3\n4 5 7\n0 0 0\n1 2 3\n1 2 3\n4 4 4\n-5 -5 -5\n",
+          "note": "more carts than benches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          3,
+          2,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          30,
+          9,
+          4,
+          2,
+          5,
+          "blobs"
+        ],
+        [
+          13,
+          30,
+          8,
+          5,
+          3,
+          4,
+          "lonely"
+        ],
+        [
+          14,
+          30,
+          10,
+          3,
+          1,
+          6,
+          "close"
+        ],
+        [
+          15,
+          20,
+          6,
+          4,
+          3,
+          3,
+          "same"
+        ],
+        [
+          16,
+          40,
+          12,
+          5,
+          5,
+          8,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          10,
+          5,
+          20,
+          "full"
+        ],
+        [
+          22,
+          10,
+          2000,
+          8,
+          3,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          25,
+          4,
+          2,
+          10,
+          "close"
+        ],
+        [
+          32,
+          60,
+          25,
+          9,
+          2,
+          6,
+          "lonely"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take four benches on a line and do two rounds on paper. Then print the picks and the places inside the program after each step, and look for the first number that differs.",
+    "Look at which picks are used when the carts move. Are they the picks made a moment ago?",
+    "Now look at the final places. Can any of them ever have a part after the decimal point? Ask what kind of numbers that array is able to hold."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(rounds * n * k * d)",
+      "space": "O(n + k * d)",
+      "summary": "Follow the three steps of the round literally with plain lists and one loop inside another."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rounds * n * k * d)",
+      "space": "O(n * k * d)",
+      "summary": "Keep the places in a float array, store the new picks before the carts move, and measure the spread with those same picks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A map with fourteen benches and three carts, and beside it the spread after every step. Benches take the colour of their cart, then the carts move, and the spread only goes down. You choose where the carts begin.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Where the carts begin","hi-Latn":"Thele kahan se shuru"},"values":["left corner","one line","right corner"],"start":0}],"marks":[{"type":"dots","points":[[3,2],[4,0],[4,2],[4,9],[5,3],[5,10],[6,3],[6,7],[8,6],[9,0],[9,1],[9,8],[10,2],[10,10]],"tone":"mute"},{"type":"dots","points":[[1,1]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[2,3]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[1,4]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"words","at":[7,0.575],"text":{"en":"nothing measured yet","hi-Latn":"abhi kuch naapa nahi"},"tone":"mute"},{"type":"segments","pairs":[[4,0,1,1]],"tone":"mute"},{"type":"dots","points":[[4,0]],"tone":"main"},{"type":"segments","pairs":[[3,2,2,3],[4,2,2,3],[5,3,2,3],[6,3,2,3],[6,7,2,3],[8,6,2,3],[9,0,2,3],[9,1,2,3],[9,8,2,3],[10,2,2,3],[10,10,2,3]],"tone":"mute"},{"type":"dots","points":[[3,2],[4,2],[5,3],[6,3],[6,7],[8,6],[9,0],[9,1],[9,8],[10,2],[10,10]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[4,9,1,4],[5,10,1,4]],"tone":"mute"},{"type":"dots","points":[[4,9],[5,10]],"tone":"third","shape":"cross"},{"type":"dots","points":[[1,40.57]],"tone":"good","big":true},{"type":"segments","pairs":[[4,0,4,0]],"tone":"mute"},{"type":"segments","pairs":[[3,2,7.182,4],[4,2,7.182,4],[5,3,7.182,4],[6,3,7.182,4],[6,7,7.182,4],[8,6,7.182,4],[9,0,7.182,4],[9,1,7.182,4],[9,8,7.182,4],[10,2,7.182,4],[10,10,7.182,4]],"tone":"mute"},{"type":"segments","pairs":[[4,9,4.5,9.5],[5,10,4.5,9.5]],"tone":"mute"},{"type":"arrows","pairs":[[1,1,4,0],[2,3,7.182,4],[1,4,4.5,9.5]],"tone":"good"},{"type":"dots","points":[[4,0]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[7.182,4]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[4.5,9.5]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,40.57],[2,11.9]],"tone":"main"},{"type":"dots","points":[[2,11.9]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,4,0],[4,0,4,0],[4,2,4,0]],"tone":"mute"},{"type":"dots","points":[[3,2],[4,0],[4,2]],"tone":"main"},{"type":"segments","pairs":[[5,3,7.182,4],[6,3,7.182,4],[8,6,7.182,4],[9,0,7.182,4],[9,1,7.182,4],[9,8,7.182,4],[10,2,7.182,4]],"tone":"mute"},{"type":"dots","points":[[5,3],[6,3],[8,6],[9,0],[9,1],[9,8],[10,2]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[4,9,4.5,9.5],[5,10,4.5,9.5],[6,7,4.5,9.5],[10,10,4.5,9.5]],"tone":"mute"},{"type":"dots","points":[[4,9],[5,10],[6,7],[10,10]],"tone":"third","shape":"cross"},{"type":"line","points":[[1,40.57],[2,11.9],[3,8.906]],"tone":"main"},{"type":"dots","points":[[3,8.906]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,3.667,1.333],[4,0,3.667,1.333],[4,2,3.667,1.333]],"tone":"mute"},{"type":"segments","pairs":[[5,3,8,3.286],[6,3,8,3.286],[8,6,8,3.286],[9,0,8,3.286],[9,1,8,3.286],[9,8,8,3.286],[10,2,8,3.286]],"tone":"mute"},{"type":"segments","pairs":[[4,9,6.25,9],[5,10,6.25,9],[6,7,6.25,9],[10,10,6.25,9]],"tone":"mute"},{"type":"arrows","pairs":[[4,0,3.667,1.333],[7.182,4,8,3.286],[4.5,9.5,6.25,9]],"tone":"good"},{"type":"dots","points":[[3.667,1.333]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[8,3.286]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[6.25,9]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,40.57],[2,11.9],[3,8.906],[4,6.965]],"tone":"main"},{"type":"dots","points":[[4,6.965]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,3.667,1.333],[4,0,3.667,1.333],[4,2,3.667,1.333],[5,3,3.667,1.333]],"tone":"mute"},{"type":"dots","points":[[3,2],[4,0],[4,2],[5,3]],"tone":"main"},{"type":"segments","pairs":[[6,3,8,3.286],[8,6,8,3.286],[9,0,8,3.286],[9,1,8,3.286],[10,2,8,3.286]],"tone":"mute"},{"type":"dots","points":[[6,3],[8,6],[9,0],[9,1],[10,2]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[4,9,6.25,9],[5,10,6.25,9],[6,7,6.25,9],[9,8,6.25,9],[10,10,6.25,9]],"tone":"mute"},{"type":"dots","points":[[4,9],[5,10],[6,7],[9,8],[10,10]],"tone":"third","shape":"cross"},{"type":"line","points":[[1,40.57],[2,11.9],[3,8.906],[4,6.965],[5,5.595]],"tone":"main"},{"type":"dots","points":[[5,5.595]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,4,1.75],[4,0,4,1.75],[4,2,4,1.75],[5,3,4,1.75]],"tone":"mute"},{"type":"segments","pairs":[[6,3,8.4,2.4],[8,6,8.4,2.4],[9,0,8.4,2.4],[9,1,8.4,2.4],[10,2,8.4,2.4]],"tone":"mute"},{"type":"segments","pairs":[[4,9,6.8,8.8],[5,10,6.8,8.8],[6,7,6.8,8.8],[9,8,6.8,8.8],[10,10,6.8,8.8]],"tone":"mute"},{"type":"arrows","pairs":[[3.667,1.333,4,1.75],[8,3.286,8.4,2.4],[6.25,9,6.8,8.8]],"tone":"good"},{"type":"dots","points":[[4,1.75]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[8.4,2.4]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[6.8,8.8]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,40.57],[2,11.9],[3,8.906],[4,6.965],[5,5.595],[6,5.054]],"tone":"main"},{"type":"dots","points":[[6,5.054]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,4,1.75],[4,0,4,1.75],[4,2,4,1.75],[5,3,4,1.75],[6,3,4,1.75]],"tone":"mute"},{"type":"dots","points":[[3,2],[4,0],[4,2],[5,3],[6,3]],"tone":"main"},{"type":"segments","pairs":[[9,0,8.4,2.4],[9,1,8.4,2.4],[10,2,8.4,2.4]],"tone":"mute"},{"type":"dots","points":[[9,0],[9,1],[10,2]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[4,9,6.8,8.8],[5,10,6.8,8.8],[6,7,6.8,8.8],[8,6,6.8,8.8],[9,8,6.8,8.8],[10,10,6.8,8.8]],"tone":"mute"},{"type":"dots","points":[[4,9],[5,10],[6,7],[8,6],[9,8],[10,10]],"tone":"third","shape":"cross"},{"type":"line","points":[[1,40.57],[2,11.9],[3,8.906],[4,6.965],[5,5.595],[6,5.054],[7,4.739]],"tone":"main"},{"type":"dots","points":[[7,4.739]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,4.4,2],[4,0,4.4,2],[4,2,4.4,2],[5,3,4.4,2],[6,3,4.4,2]],"tone":"mute"},{"type":"segments","pairs":[[9,0,9.333,1],[9,1,9.333,1],[10,2,9.333,1]],"tone":"mute"},{"type":"segments","pairs":[[4,9,7,8.333],[5,10,7,8.333],[6,7,7,8.333],[8,6,7,8.333],[9,8,7,8.333],[10,10,7,8.333]],"tone":"mute"},{"type":"arrows","pairs":[[4,1.75,4.4,2],[8.4,2.4,9.333,1],[6.8,8.8,7,8.333]],"tone":"good"},{"type":"dots","points":[[4.4,2]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[9.333,1]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[7,8.333]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,40.57],[2,11.9],[3,8.906],[4,6.965],[5,5.595],[6,5.054],[7,4.739],[8,3.943]],"tone":"main"},{"type":"dots","points":[[8,3.943]],"tone":"good","big":true},{"type":"dots","points":[[2,5]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[5,5]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[9,5]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"segments","pairs":[[3,2,2,5]],"tone":"mute"},{"type":"dots","points":[[3,2]],"tone":"main"},{"type":"segments","pairs":[[4,0,5,5],[4,2,5,5],[4,9,5,5],[5,3,5,5],[5,10,5,5],[6,3,5,5],[6,7,5,5]],"tone":"mute"},{"type":"dots","points":[[4,0],[4,2],[4,9],[5,3],[5,10],[6,3],[6,7]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[8,6,9,5],[9,0,9,5],[9,1,9,5],[9,8,9,5],[10,2,9,5],[10,10,9,5]],"tone":"mute"},{"type":"dots","points":[[8,6],[9,0],[9,1],[9,8],[10,2],[10,10]],"tone":"third","shape":"cross"},{"type":"dots","points":[[1,13.57]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,3,2]],"tone":"mute"},{"type":"segments","pairs":[[4,0,4.857,4.857],[4,2,4.857,4.857],[4,9,4.857,4.857],[5,3,4.857,4.857],[5,10,4.857,4.857],[6,3,4.857,4.857],[6,7,4.857,4.857]],"tone":"mute"},{"type":"segments","pairs":[[8,6,9.167,4.5],[9,0,9.167,4.5],[9,1,9.167,4.5],[9,8,9.167,4.5],[10,2,9.167,4.5],[10,10,9.167,4.5]],"tone":"mute"},{"type":"arrows","pairs":[[2,5,3,2],[5,5,4.857,4.857],[9,5,9.167,4.5]],"tone":"good"},{"type":"dots","points":[[3,2]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[4.857,4.857]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[9.167,4.5]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,13.57],[2,12.72]],"tone":"main"},{"type":"dots","points":[[2,12.72]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,3,2],[4,0,3,2],[4,2,3,2]],"tone":"mute"},{"type":"segments","pairs":[[4,9,4.857,4.857],[5,3,4.857,4.857],[5,10,4.857,4.857],[6,3,4.857,4.857],[6,7,4.857,4.857]],"tone":"mute"},{"type":"dots","points":[[4,9],[5,3],[5,10],[6,3],[6,7]],"tone":"second","shape":"square"},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77]],"tone":"main"},{"type":"dots","points":[[3,10.77]],"tone":"good","big":true},{"type":"segments","pairs":[[4,9,5.2,6.4],[5,3,5.2,6.4],[5,10,5.2,6.4],[6,3,5.2,6.4],[6,7,5.2,6.4]],"tone":"mute"},{"type":"arrows","pairs":[[3,2,3.667,1.333],[4.857,4.857,5.2,6.4]],"tone":"good"},{"type":"dots","points":[[5.2,6.4]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69]],"tone":"main"},{"type":"dots","points":[[4,9.69]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,3.667,1.333],[4,0,3.667,1.333],[4,2,3.667,1.333],[5,3,3.667,1.333],[6,3,3.667,1.333]],"tone":"mute"},{"type":"segments","pairs":[[4,9,5.2,6.4],[5,10,5.2,6.4],[6,7,5.2,6.4]],"tone":"mute"},{"type":"dots","points":[[4,9],[5,10],[6,7]],"tone":"second","shape":"square"},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69],[5,8.903]],"tone":"main"},{"type":"dots","points":[[5,8.903]],"tone":"good","big":true},{"type":"segments","pairs":[[4,9,5,8.667],[5,10,5,8.667],[6,7,5,8.667]],"tone":"mute"},{"type":"arrows","pairs":[[3.667,1.333,4.4,2],[5.2,6.4,5,8.667]],"tone":"good"},{"type":"dots","points":[[5,8.667]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69],[5,8.903],[6,7.443]],"tone":"main"},{"type":"dots","points":[[6,7.443]],"tone":"good","big":true},{"type":"segments","pairs":[[4,9,5,8.667],[5,10,5,8.667],[6,7,5,8.667],[10,10,5,8.667]],"tone":"mute"},{"type":"dots","points":[[4,9],[5,10],[6,7],[10,10]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[8,6,9.167,4.5],[9,0,9.167,4.5],[9,1,9.167,4.5],[9,8,9.167,4.5],[10,2,9.167,4.5]],"tone":"mute"},{"type":"dots","points":[[8,6],[9,0],[9,1],[9,8],[10,2]],"tone":"third","shape":"cross"},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69],[5,8.903],[6,7.443],[7,7.145]],"tone":"main"},{"type":"dots","points":[[7,7.145]],"tone":"good","big":true},{"type":"segments","pairs":[[8,6,9,3.4],[9,0,9,3.4],[9,1,9,3.4],[9,8,9,3.4],[10,2,9,3.4]],"tone":"mute"},{"type":"arrows","pairs":[[5,8.667,6.25,9],[9.167,4.5,9,3.4]],"tone":"good"},{"type":"dots","points":[[6.25,9]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[9,3.4]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69],[5,8.903],[6,7.443],[7,7.145],[8,6.225]],"tone":"main"},{"type":"dots","points":[[8,6.225]],"tone":"good","big":true},{"type":"dots","points":[[4,9],[5,10],[6,7],[9,8],[10,10]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[8,6,9,3.4],[9,0,9,3.4],[9,1,9,3.4],[10,2,9,3.4]],"tone":"mute"},{"type":"dots","points":[[8,6],[9,0],[9,1],[10,2]],"tone":"third","shape":"cross"},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69],[5,8.903],[6,7.443],[7,7.145],[8,6.225],[9,5.325]],"tone":"main"},{"type":"dots","points":[[9,5.325]],"tone":"good","big":true},{"type":"segments","pairs":[[8,6,9,2.25],[9,0,9,2.25],[9,1,9,2.25],[10,2,9,2.25]],"tone":"mute"},{"type":"arrows","pairs":[[6.25,9,6.8,8.8],[9,3.4,9,2.25]],"tone":"good"},{"type":"dots","points":[[6.8,8.8]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[9,2.25]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69],[5,8.903],[6,7.443],[7,7.145],[8,6.225],[9,5.325],[10,4.825]],"tone":"main"},{"type":"dots","points":[[10,4.825]],"tone":"good","big":true},{"type":"dots","points":[[4,9],[5,10],[6,7],[8,6],[9,8],[10,10]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[9,0,9,2.25],[9,1,9,2.25],[10,2,9,2.25]],"tone":"mute"},{"type":"dots","points":[[9,0],[9,1],[10,2]],"tone":"third","shape":"cross"},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69],[5,8.903],[6,7.443],[7,7.145],[8,6.225],[9,5.325],[10,4.825],[11,4.412]],"tone":"main"},{"type":"dots","points":[[11,4.412]],"tone":"good","big":true},{"type":"arrows","pairs":[[6.8,8.8,7,8.333],[9,2.25,9.333,1]],"tone":"good"},{"type":"dots","points":[[7,8.333]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[9.333,1]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,13.57],[2,12.72],[3,10.77],[4,9.69],[5,8.903],[6,7.443],[7,7.145],[8,6.225],[9,5.325],[10,4.825],[11,4.412],[12,3.943]],"tone":"main"},{"type":"dots","points":[[12,3.943]],"tone":"good","big":true},{"type":"dots","points":[[9,10]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[10,9]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[10,10]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"segments","pairs":[[4,9,9,10],[5,10,9,10],[6,7,9,10]],"tone":"mute"},{"type":"dots","points":[[4,9],[5,10],[6,7]],"tone":"main"},{"type":"segments","pairs":[[3,2,10,9],[4,0,10,9],[4,2,10,9],[5,3,10,9],[6,3,10,9],[8,6,10,9],[9,0,10,9],[9,1,10,9],[9,8,10,9],[10,2,10,9]],"tone":"mute"},{"type":"dots","points":[[3,2],[4,0],[4,2],[5,3],[6,3],[8,6],[9,0],[9,1],[9,8],[10,2]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[10,10,10,10]],"tone":"mute"},{"type":"dots","points":[[10,10]],"tone":"third","shape":"cross"},{"type":"dots","points":[[1,48.86]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,6.7,2.7],[4,0,6.7,2.7],[4,2,6.7,2.7],[5,3,6.7,2.7],[6,3,6.7,2.7],[8,6,6.7,2.7],[9,0,6.7,2.7],[9,1,6.7,2.7],[9,8,6.7,2.7],[10,2,6.7,2.7]],"tone":"mute"},{"type":"arrows","pairs":[[9,10,5,8.667],[10,9,6.7,2.7]],"tone":"good"},{"type":"dots","points":[[5,8.667]],"tone":"main","big":true,"labels":["cart 0"]},{"type":"dots","points":[[6.7,2.7]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"line","points":[[1,48.86],[2,8.919]],"tone":"main"},{"type":"dots","points":[[2,8.919]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,6.7,2.7],[4,0,6.7,2.7],[4,2,6.7,2.7],[5,3,6.7,2.7],[6,3,6.7,2.7],[8,6,6.7,2.7],[9,0,6.7,2.7],[9,1,6.7,2.7],[10,2,6.7,2.7]],"tone":"mute"},{"type":"dots","points":[[3,2],[4,0],[4,2],[5,3],[6,3],[8,6],[9,0],[9,1],[10,2]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[9,8,10,10],[10,10,10,10]],"tone":"mute"},{"type":"dots","points":[[9,8],[10,10]],"tone":"third","shape":"cross"},{"type":"line","points":[[1,48.86],[2,8.919],[3,6.892]],"tone":"main"},{"type":"dots","points":[[3,6.892]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,6.444,2.111],[4,0,6.444,2.111],[4,2,6.444,2.111],[5,3,6.444,2.111],[6,3,6.444,2.111],[8,6,6.444,2.111],[9,0,6.444,2.111],[9,1,6.444,2.111],[10,2,6.444,2.111]],"tone":"mute"},{"type":"segments","pairs":[[9,8,9.5,9],[10,10,9.5,9]],"tone":"mute"},{"type":"arrows","pairs":[[6.7,2.7,6.444,2.111],[10,10,9.5,9]],"tone":"good"},{"type":"dots","points":[[6.444,2.111]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[9.5,9]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,48.86],[2,8.919],[3,6.892],[4,6.448]],"tone":"main"},{"type":"dots","points":[[4,6.448]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,6.444,2.111],[4,0,6.444,2.111],[4,2,6.444,2.111],[5,3,6.444,2.111],[6,3,6.444,2.111],[9,0,6.444,2.111],[9,1,6.444,2.111],[10,2,6.444,2.111]],"tone":"mute"},{"type":"dots","points":[[3,2],[4,0],[4,2],[5,3],[6,3],[9,0],[9,1],[10,2]],"tone":"second","shape":"square"},{"type":"segments","pairs":[[8,6,9.5,9],[9,8,9.5,9],[10,10,9.5,9]],"tone":"mute"},{"type":"dots","points":[[8,6],[9,8],[10,10]],"tone":"third","shape":"cross"},{"type":"line","points":[[1,48.86],[2,8.919],[3,6.892],[4,6.448],[5,5.999]],"tone":"main"},{"type":"dots","points":[[5,5.999]],"tone":"good","big":true},{"type":"segments","pairs":[[3,2,6.25,1.625],[4,0,6.25,1.625],[4,2,6.25,1.625],[5,3,6.25,1.625],[6,3,6.25,1.625],[9,0,6.25,1.625],[9,1,6.25,1.625],[10,2,6.25,1.625]],"tone":"mute"},{"type":"segments","pairs":[[8,6,9,8],[9,8,9,8],[10,10,9,8]],"tone":"mute"},{"type":"arrows","pairs":[[6.444,2.111,6.25,1.625],[9.5,9,9,8]],"tone":"good"},{"type":"dots","points":[[6.25,1.625]],"tone":"second","shape":"square","big":true,"labels":["cart 1"]},{"type":"dots","points":[[9,8]],"tone":"third","shape":"cross","big":true,"labels":["cart 2"]},{"type":"line","points":[[1,48.86],[2,8.919],[3,6.892],[4,6.448],[5,5.999],[6,5.574]],"tone":"main"},{"type":"dots","points":[[6,5.574]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"Three carts stand at their first places. No bench has picked yet.","hi-Latn":"Teen thele apni pehli jagah par hain. Abhi kisi bench ne chuna nahi hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[0,1,2,3],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,1.15],"marks":[4],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"-"}]},{"caption":{"en":"Round 1, picking: 14 benches take a new cart. The spread is 40.57.","hi-Latn":"Round 1, chunna: 14 bench naya thela leti hain. Spread 40.57 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[5,6,7,8,9,10,1,2,3],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[11],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"40.57","tone":"good"}]},{"caption":{"en":"Round 1, moving: 3 carts go to the middle of the benches. The spread falls to 11.90.","hi-Latn":"Round 1, chalna: 3 thele apni benches ke beech jaate hain. Spread gir kar 11.90 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[12,6,13,8,14,10,15,16,17,18],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[19,20],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"11.90","tone":"good"}]},{"caption":{"en":"Round 2, picking: 4 benches take a new cart. The spread is 8.91.","hi-Latn":"Round 2, chunna: 4 bench naya thela leti hain. Spread 8.91 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[21,22,23,24,25,26,16,17,18],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[27,28],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"8.91","tone":"good"}]},{"caption":{"en":"Round 2, moving: 3 carts go to the middle of the benches. The spread falls to 6.97.","hi-Latn":"Round 2, chalna: 3 thele apni benches ke beech jaate hain. Spread gir kar 6.97 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[29,22,30,24,31,26,32,33,34,35],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[36,37],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"6.97","tone":"good"}]},{"caption":{"en":"Round 3, picking: 2 benches take a new cart. The spread is 5.59.","hi-Latn":"Round 3, chunna: 2 bench naya thela leti hain. Spread 5.59 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[38,39,40,41,42,43,33,34,35],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[44,45],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"5.59","tone":"good"}]},{"caption":{"en":"Round 3, moving: 3 carts go to the middle of the benches. The spread falls to 5.05.","hi-Latn":"Round 3, chalna: 3 thele apni benches ke beech jaate hain. Spread gir kar 5.05 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[46,39,47,41,48,43,49,50,51,52],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[53,54],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"5.05","tone":"good"}]},{"caption":{"en":"Round 4, picking: 2 benches take a new cart. The spread is 4.74.","hi-Latn":"Round 4, chunna: 2 bench naya thela leti hain. Spread 4.74 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[55,56,57,58,59,60,50,51,52],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[61,62],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"4.74","tone":"good"}]},{"caption":{"en":"Round 4, moving: 3 carts go to the middle of the benches. The spread falls to 3.94.","hi-Latn":"Round 4, chalna: 3 thele apni benches ke beech jaate hain. Spread gir kar 3.94 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,64,58,65,60,66,67,68,69],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[70,71],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"3.94","tone":"good"}]},{"caption":{"en":"Round 5: no bench changes its cart, so nothing moves any more. The spread stays 3.94.","hi-Latn":"Round 5: koi bench thela nahi badalti, isliye ab kuch nahi hilta. Spread 3.94 hi rehta hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,64,58,65,60,67,68,69],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,46.66],"marks":[70,71],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"3.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"Three carts stand at their first places. No bench has picked yet.","hi-Latn":"Teen thele apni pehli jagah par hain. Abhi kisi bench ne chuna nahi hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[0,72,73,74],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,1.15],"marks":[4],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"-"}]},{"caption":{"en":"Round 1, picking: 14 benches take a new cart. The spread is 13.57.","hi-Latn":"Round 1, chunna: 14 bench naya thela leti hain. Spread 13.57 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[75,76,77,78,79,80,72,73,74],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[81],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"13.57","tone":"good"}]},{"caption":{"en":"Round 1, moving: 3 carts go to the middle of the benches. The spread falls to 12.72.","hi-Latn":"Round 1, chalna: 3 thele apni benches ke beech jaate hain. Spread gir kar 12.72 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[82,76,83,78,84,80,85,86,87,88],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[89,90],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"12.72","tone":"good"}]},{"caption":{"en":"Round 2, picking: 2 benches take a new cart. The spread is 10.77.","hi-Latn":"Round 2, chunna: 2 bench naya thela leti hain. Spread 10.77 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[91,22,92,93,84,80,86,87,88],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[94,95],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"10.77","tone":"good"}]},{"caption":{"en":"Round 2, moving: 2 carts go to the middle of the benches. The spread falls to 9.69.","hi-Latn":"Round 2, chalna: 2 thele apni benches ke beech jaate hain. Spread gir kar 9.69 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[29,22,96,93,84,80,97,33,98,88],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[99,100],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"9.69","tone":"good"}]},{"caption":{"en":"Round 3, picking: 2 benches take a new cart. The spread is 8.90.","hi-Latn":"Round 3, chunna: 2 bench naya thela leti hain. Spread 8.90 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[101,56,102,103,84,80,33,98,88],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[104,105],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"8.90","tone":"good"}]},{"caption":{"en":"Round 3, moving: 2 carts go to the middle of the benches. The spread falls to 7.44.","hi-Latn":"Round 3, chalna: 2 thele apni benches ke beech jaate hain. Spread gir kar 7.44 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,106,103,84,80,107,67,108,88],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[109,110],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"7.44","tone":"good"}]},{"caption":{"en":"Round 4, picking: 1 bench takes a new cart. The spread is 7.15.","hi-Latn":"Round 4, chunna: 1 bench naya thela leti hain. Spread 7.15 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,111,112,113,114,67,108,88],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[115,116],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"7.15","tone":"good"}]},{"caption":{"en":"Round 4, moving: 2 carts go to the middle of the benches. The spread falls to 6.22.","hi-Latn":"Round 4, chalna: 2 thele apni benches ke beech jaate hain. Spread gir kar 6.22 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,31,112,117,114,118,67,119,120],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[121,122],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"6.22","tone":"good"}]},{"caption":{"en":"Round 5, picking: 1 bench takes a new cart. The spread is 5.33.","hi-Latn":"Round 5, chunna: 1 bench naya thela leti hain. Spread 5.33 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,42,123,124,125,67,119,120],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[126,127],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"5.33","tone":"good"}]},{"caption":{"en":"Round 5, moving: 2 carts go to the middle of the benches. The spread falls to 4.83.","hi-Latn":"Round 5, chalna: 2 thele apni benches ke beech jaate hain. Spread gir kar 4.83 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,48,123,128,125,129,67,130,131],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[132,133],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"4.83","tone":"good"}]},{"caption":{"en":"Round 6, picking: 1 bench takes a new cart. The spread is 4.41.","hi-Latn":"Round 6, chunna: 1 bench naya thela leti hain. Spread 4.41 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,59,134,135,136,67,130,131],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[137,138],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"4.41","tone":"good"}]},{"caption":{"en":"Round 6, moving: 2 carts go to the middle of the benches. The spread falls to 3.94.","hi-Latn":"Round 6, chalna: 2 thele apni benches ke beech jaate hain. Spread gir kar 3.94 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,65,134,64,136,139,67,140,141],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[142,143],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"3.94","tone":"good"}]},{"caption":{"en":"Round 7: no bench changes its cart, so nothing moves any more. The spread stays 3.94.","hi-Latn":"Round 7: koi bench thela nahi badalti, isliye ab kuch nahi hilta. Spread 3.94 hi rehta hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[63,56,65,134,64,136,67,140,141],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,15.61],"marks":[142,143],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"3.94","tone":"good"}]}]},{"frames":[{"caption":{"en":"Three carts stand at their first places. No bench has picked yet.","hi-Latn":"Teen thele apni pehli jagah par hain. Abhi kisi bench ne chuna nahi hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[0,144,145,146],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,1.15],"marks":[4],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"-"}]},{"caption":{"en":"Round 1, picking: 14 benches take a new cart. The spread is 48.86.","hi-Latn":"Round 1, chunna: 14 bench naya thela leti hain. Spread 48.86 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[147,148,149,150,151,152,144,145,146],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,56.19],"marks":[153],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"48.86","tone":"good"}]},{"caption":{"en":"Round 1, moving: 2 carts go to the middle of the benches. The spread falls to 8.92.","hi-Latn":"Round 1, chalna: 2 thele apni benches ke beech jaate hain. Spread gir kar 8.92 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[106,148,154,150,151,152,155,156,157,146],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,56.19],"marks":[158,159],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"8.92","tone":"good"}]},{"caption":{"en":"Round 2, picking: 1 bench takes a new cart. The spread is 6.89.","hi-Latn":"Round 2, chunna: 1 bench naya thela leti hain. Spread 6.89 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[106,148,160,161,162,163,156,157,146],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,56.19],"marks":[164,165],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"6.89","tone":"good"}]},{"caption":{"en":"Round 2, moving: 2 carts go to the middle of the benches. The spread falls to 6.45.","hi-Latn":"Round 2, chalna: 2 thele apni benches ke beech jaate hain. Spread gir kar 6.45 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[106,148,166,161,167,163,168,156,169,170],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,56.19],"marks":[171,172],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"6.45","tone":"good"}]},{"caption":{"en":"Round 3, picking: 1 bench takes a new cart. The spread is 6.00.","hi-Latn":"Round 3, chunna: 1 bench naya thela leti hain. Spread 6.00 hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[106,148,173,174,175,176,156,169,170],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,56.19],"marks":[177,178],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"6.00","tone":"good"}]},{"caption":{"en":"Round 3, moving: 2 carts go to the middle of the benches. The spread falls to 5.57.","hi-Latn":"Round 3, chalna: 2 thele apni benches ke beech jaate hain. Spread gir kar 5.57 hota hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[106,148,179,174,180,176,181,156,182,183],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,56.19],"marks":[184,185],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"5.57","tone":"good"}]},{"caption":{"en":"Round 4: no bench changes its cart, so nothing moves any more. The spread stays 5.57.","hi-Latn":"Round 4: koi bench thela nahi badalti, isliye ab kuch nahi hilta. Spread 5.57 hi rehta hai."},"panels":[{"type":"plot","x":[-1,12.5],"y":[-1,11],"marks":[106,148,179,174,180,176,156,182,183],"xLabel":"metres east","yLabel":"metres north","equal":true},{"type":"plot","x":[0,14],"y":[0,56.19],"marks":[184,185],"xLabel":"step","yLabel":"spread"}],"readouts":[{"label":"Spread","value":"5.57","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "The spread of a grouping loop goes up between rounds. What do you check first?",
+    "back": "Each half step must use the newest result of the other half: fresh picks, then the move. Then check that the array of centres is a float array, because a whole-number array cuts every mean without a word."
+  },
+  "related": [
+    "ml-look-back-skip-blanks",
+    "ml-readers-peek-other-columns",
+    "ml-gradient-check-first-layer-fails"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wapas upar chadhta spread",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `k`, `d`, `rounds` hain. Phir `n` lines, har ek mein bench ke `d` poore numbers, aur `k` lines, har ek mein thele ki pehli jagah ke `d` poore numbers.",
+      "output_format": "Har case ke liye: ek line mein aakhri round ki `n` pasand (thelon ke number 0 se), phir `k` lines mein aakhri jagah, phir ek line mein `rounds` spreads. Jagah aur spread 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 20000, the sum of n over all cases ≤ 20000`\n- `1 ≤ k ≤ 10`\n- `1 ≤ d ≤ 5`\n- `1 ≤ rounds ≤ 20`\n- `-100 ≤ every coordinate ≤ 100, whole numbers`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bench aur ek thela hamesha hota hai; jise kisi ne nahi chuna wo thela wahin rehta hai.",
+        "ties": "1e-9 ke andar ki squared distances barabar hain aur chhota thela number jeetta hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek line par chaar bench lo aur do round kaagaz par karo. Phir program mein har step ke baad pasand aur jagah print karo, aur pehla alag number dhoondho.",
+        "Dekho ki thele chalte samay kaunsi pasand kaam aati hai. Kya wahi jo abhi abhi chuni gayi?",
+        "Ab aakhri jagah dekho. Kya unmein kabhi decimal ke baad kuch aa sakta hai? Socho ki wo array kis tarah ke numbers rakh sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Round ke teeno steps ko seedhe lists aur loop ke andar loop se waise hi chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jagah float array mein rakho, thele chalne se pehle nayi pasand store karo, aur usi pasand se spread naapo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1 mein 1, 6 aur 7 wali bench thela 1 chunti hain, jo 14/3 par jaata hai; spread 5.166667 hai. Round 2 mein bench 1 thela 0 par aati hai, thele 0.5 aur 6.5 par jaate hain, aur spread 0.25 hai."
+            },
+            {
+              "explanation": "Thele 0 aur 1 ek hi jagah hain, isliye teeno bench thela 0 chunti hain. Wo (4/3, 1/3) par jaata hai; thele 1 aur 2 ko kisi ne nahi chuna, wo wahin rehte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaudah bench aur teen thelon ka map, aur saath mein har step ke baad ka spread. Benches apne thele ka rang leti hain, phir thele chalte hain, aur spread sirf neeche jaata hai. Shuru ki jagah tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Grouping loop ka spread rounds ke beech badh jaata hai. Pehle kya dekhoge?",
+        "back": "Har aadha step doosre aadhe ka sabse naya nateeja le: taazi pasand, phir chalna. Phir dekho ki centres ka array float hai, kyunki poore numbers wala array har mean ko chupchaap kaat deta hai."
+      }
+    }
+  }
+}

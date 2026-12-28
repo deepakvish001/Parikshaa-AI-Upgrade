@@ -1,0 +1,425 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-readers-peek-other-columns",
+  "version": 1,
+  "title": "Readers who peek at each other's columns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1425,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "debugging"
+    ],
+    "patterns": [
+      "reshape-and-transpose",
+      "find-the-bug"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, broken program, numbers and tests; the classic idea is splitting attention into several heads.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`, `d`, `heads`. Then come `n` rows of `x`, and `d` rows each of `wq`, `wk`, `wv` and `wo`, in that order.",
+  "output_format": "For every case the `n` rows of the answer, each number with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000, the sum of n over all cases ≤ 1000`\n- `1 ≤ heads ≤ d ≤ 32, and heads divides d`\n- `-10 ≤ every number ≤ 10, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the sum over all cases is at most 1000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "heads",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one word and one head.",
+    "floating": "All numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-split-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Gives each head its own columns but joins the results without bringing the words back to the front."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-join-repaired.py"
+      },
+      "expect": "WA",
+      "why": "Joins in the right order but still pours the rows into the heads in reading order, so a head gets whole words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-the-full-width.py"
+      },
+      "expect": "WA",
+      "why": "Splits and joins well but divides the scores by the root of all d columns and not of the head's own columns."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\n0 1\n2 3\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n",
+          "expected": "1.000000 2.761594\n1.964028 2.995055\n",
+          "explanation": "Head 0 owns the column 0, 2. For word 0 both scores are 0, so it gives the mean 1; for word 1 the scores are 0 and 4. Head 1 owns 1, 3: word 0 has scores 1 and 3, which give 2.761594."
+        },
+        {
+          "input": "2\n1 1 1\n2\n1\n1\n3\n1\n3 2 2\n3 1\n0 4\n6 7\n0 0\n0 0\n1 0\n0 1\n1 0\n0 1\n0 1\n1 0\n",
+          "expected": "6.000000\n4.000000 3.000000\n4.000000 3.000000\n4.000000 3.000000\n",
+          "explanation": "In case 2 all queries are 0, so each head gives the plain mean of its column: 3 and 4. The last matrix swaps the two columns."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n-2\n1\n1\n1\n1\n",
+          "note": "one word, one column"
+        },
+        {
+          "input": "1\n1 2 2\n1 5\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n",
+          "note": "one word, two heads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\n10\n-10\n10\n10\n10\n10\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n3 2 1\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "all zeros"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 2\n0 1\n0 5\n0 9\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n",
+          "note": "only a column of head 1 is not zero"
+        },
+        {
+          "input": "1\n2 4 2\n1 2 3 4\n5 6 7 8\n0.1 0 0 0\n0 0.1 0 0\n0 0 0.1 0\n0 0 0 0.1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n",
+          "note": "as many words as heads, so a wrong shape order is hidden"
+        },
+        {
+          "input": "1\n4 2 2\n1 2\n1 2\n1 2\n1 2\n1 1\n0 1\n1 0\n1 1\n2 0\n0 3\n1 1\n1 0\n",
+          "note": "all words alike"
+        },
+        {
+          "input": "1\n3 3 1\n1 0 2\n0 1 1\n2 2 0\n0.5 0 0\n0 0.5 0\n0 0 0.5\n1 0 0\n0 1 0\n0 0 1\n1 2 3\n4 5 6\n7 8 9\n1 0 0\n0 1 0\n0 0 1\n",
+          "note": "one head with more than one column"
+        },
+        {
+          "input": "1\n5 3 3\n1 0 2\n0 1 1\n2 2 0\n-1 3 1\n1 1 1\n1 0 0\n0 1 0\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n",
+          "note": "words cut into three heads, five words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          8,
+          "plain"
+        ],
+        [
+          13,
+          30,
+          4,
+          6,
+          "each"
+        ],
+        [
+          14,
+          20,
+          5,
+          5,
+          "one"
+        ],
+        [
+          15,
+          40,
+          6,
+          8,
+          "huge"
+        ],
+        [
+          16,
+          40,
+          6,
+          8,
+          "square"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1000,
+          32,
+          "full"
+        ],
+        [
+          22,
+          4,
+          250,
+          32,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          20,
+          12,
+          "mix"
+        ],
+        [
+          32,
+          30,
+          8,
+          12,
+          "square"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take 3 words, 4 columns and 2 heads, and fill the table with 0, 1, 2, ... Print what head 0 gets. Are these the first two columns?",
+    "Changing the shape of an array never moves a number: they are read row by row and poured in again. Ask in which order the words, the heads and the columns must stand for that to be right.",
+    "Cut each word's row into heads first, with the words still in front, and only then bring the heads to the front. At the end the same thing has to be undone, in the opposite order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 * d)",
+      "space": "O(n * d)",
+      "summary": "Loop over heads and words, read only the columns the head owns, and write its result into the same columns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 * d + n * d^2)",
+      "space": "O(n^2 * heads)",
+      "summary": "Cut the last axis into heads and columns, swap the word axis with the head axis, and swap back before the heads are joined."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of three words and four columns. A head takes its own columns, one word at a time, and its small table on the right fills up. You choose how many heads share the four columns.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"heads","kind":"choice","label":{"en":"Number of heads","hi-Latn":"Heads ki ginti"},"values":["2","4"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"4 columns are shared by 2 heads: 2 for each. Every head reads all 3 words.","hi-Latn":"4 columns 2 head mein bante hain: har ek ko 2. Har head teeno words padhta hai."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}}],"readouts":[{"label":"Heads","value":"2"},{"label":"Columns each","value":"2"}]},{"caption":{"en":"Head 0 takes 3 and 7 from the word bus, out of its own columns 0 to 1.","hi-Latn":"Head 0 word bus se 3 aur 7 leta hai, apne columns 0 se 1 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["main","main","mute","mute"],["second","second","mute","mute"],["second","second","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[3,7],[null,null],[null,null]],"tones":[["main","main"],[null,null],[null,null]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1"],"title":{"en":"What head 0 reads","hi-Latn":"Head 0 kya padhta hai"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Words read","value":"1 of 3"},{"label":"Numbers held","value":"2"}]},{"caption":{"en":"Head 0 takes 8 and 2 from the word late, out of its own columns 0 to 1.","hi-Latn":"Head 0 word late se 8 aur 2 leta hai, apne columns 0 se 1 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["second","second","mute","mute"],["main","main","mute","mute"],["second","second","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[3,7],[8,2],[null,null]],"tones":[[null,null],["main","main"],[null,null]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1"],"title":{"en":"What head 0 reads","hi-Latn":"Head 0 kya padhta hai"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Words read","value":"2 of 3"},{"label":"Numbers held","value":"4"}]},{"caption":{"en":"Head 0 takes 9 and 1 from the word hai, out of its own columns 0 to 1.","hi-Latn":"Head 0 word hai se 9 aur 1 leta hai, apne columns 0 se 1 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["second","second","mute","mute"],["second","second","mute","mute"],["main","main","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[3,7],[8,2],[9,1]],"tones":[[null,null],[null,null],["main","main"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1"],"title":{"en":"What head 0 reads","hi-Latn":"Head 0 kya padhta hai"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"6"}]},{"caption":{"en":"Head 0 now holds its whole table: 3 words by 2 columns. It works with this table alone.","hi-Latn":"Head 0 ke paas ab apni poori table hai: 3 words aur 2 column. Wo sirf isi table se kaam karta hai."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["second","second","mute","mute"],["second","second","mute","mute"],["second","second","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[3,7],[8,2],[9,1]],"tones":[["good","good"],["good","good"],["good","good"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1"],"title":{"en":"What head 0 reads","hi-Latn":"Head 0 kya padhta hai"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"6"}]},{"caption":{"en":"Head 1 takes 1 and 4 from the word bus, out of its own columns 2 to 3.","hi-Latn":"Head 1 word bus se 1 aur 4 leta hai, apne columns 2 se 3 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","main","main"],["mute","mute","second","second"],["mute","mute","second","second"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[1,4],[null,null],[null,null]],"tones":[["main","main"],[null,null],[null,null]],"rowNames":["bus","late","hai"],"colNames":["col 2","col 3"],"title":{"en":"What head 1 reads","hi-Latn":"Head 1 kya padhta hai"}}],"readouts":[{"label":"Head","value":"1","tone":"main"},{"label":"Words read","value":"1 of 3"},{"label":"Numbers held","value":"2"}]},{"caption":{"en":"Head 1 takes 6 and 5 from the word late, out of its own columns 2 to 3.","hi-Latn":"Head 1 word late se 6 aur 5 leta hai, apne columns 2 se 3 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","second","second"],["mute","mute","main","main"],["mute","mute","second","second"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[1,4],[6,5],[null,null]],"tones":[[null,null],["main","main"],[null,null]],"rowNames":["bus","late","hai"],"colNames":["col 2","col 3"],"title":{"en":"What head 1 reads","hi-Latn":"Head 1 kya padhta hai"}}],"readouts":[{"label":"Head","value":"1","tone":"main"},{"label":"Words read","value":"2 of 3"},{"label":"Numbers held","value":"4"}]},{"caption":{"en":"Head 1 takes 2 and 8 from the word hai, out of its own columns 2 to 3.","hi-Latn":"Head 1 word hai se 2 aur 8 leta hai, apne columns 2 se 3 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","second","second"],["mute","mute","second","second"],["mute","mute","main","main"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[1,4],[6,5],[2,8]],"tones":[[null,null],[null,null],["main","main"]],"rowNames":["bus","late","hai"],"colNames":["col 2","col 3"],"title":{"en":"What head 1 reads","hi-Latn":"Head 1 kya padhta hai"}}],"readouts":[{"label":"Head","value":"1","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"6"}]},{"caption":{"en":"Head 1 now holds its whole table: 3 words by 2 columns. It works with this table alone.","hi-Latn":"Head 1 ke paas ab apni poori table hai: 3 words aur 2 column. Wo sirf isi table se kaam karta hai."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","second","second"],["mute","mute","second","second"],["mute","mute","second","second"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[1,4],[6,5],[2,8]],"tones":[["good","good"],["good","good"],["good","good"]],"rowNames":["bus","late","hai"],"colNames":["col 2","col 3"],"title":{"en":"What head 1 reads","hi-Latn":"Head 1 kya padhta hai"}}],"readouts":[{"label":"Head","value":"1","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"6"}]}]},{"frames":[{"caption":{"en":"4 columns are shared by 4 heads: 1 for each. Every head reads all 3 words.","hi-Latn":"4 columns 4 head mein bante hain: har ek ko 1. Har head teeno words padhta hai."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}}],"readouts":[{"label":"Heads","value":"4"},{"label":"Columns each","value":"1"}]},{"caption":{"en":"Head 0 takes 3 from the word bus, out of its own column 0.","hi-Latn":"Head 0 word bus se 3 leta hai, apne column 0 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["main","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[3],[null],[null]],"tones":[["main"],[null],[null]],"rowNames":["bus","late","hai"],"colNames":["col 0"],"title":{"en":"What head 0 reads","hi-Latn":"Head 0 kya padhta hai"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Words read","value":"1 of 3"},{"label":"Numbers held","value":"1"}]},{"caption":{"en":"Head 0 takes 8 from the word late, out of its own column 0.","hi-Latn":"Head 0 word late se 8 leta hai, apne column 0 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["second","mute","mute","mute"],["main","mute","mute","mute"],["second","mute","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[3],[8],[null]],"tones":[[null],["main"],[null]],"rowNames":["bus","late","hai"],"colNames":["col 0"],"title":{"en":"What head 0 reads","hi-Latn":"Head 0 kya padhta hai"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Words read","value":"2 of 3"},{"label":"Numbers held","value":"2"}]},{"caption":{"en":"Head 0 takes 9 from the word hai, out of its own column 0.","hi-Latn":"Head 0 word hai se 9 leta hai, apne column 0 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["second","mute","mute","mute"],["second","mute","mute","mute"],["main","mute","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[3],[8],[9]],"tones":[[null],[null],["main"]],"rowNames":["bus","late","hai"],"colNames":["col 0"],"title":{"en":"What head 0 reads","hi-Latn":"Head 0 kya padhta hai"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"3"}]},{"caption":{"en":"Head 0 now holds its whole table: 3 words by 1 column. It works with this table alone.","hi-Latn":"Head 0 ke paas ab apni poori table hai: 3 words aur 1 column. Wo sirf isi table se kaam karta hai."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["second","mute","mute","mute"],["second","mute","mute","mute"],["second","mute","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[3],[8],[9]],"tones":[["good"],["good"],["good"]],"rowNames":["bus","late","hai"],"colNames":["col 0"],"title":{"en":"What head 0 reads","hi-Latn":"Head 0 kya padhta hai"}}],"readouts":[{"label":"Head","value":"0","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"3"}]},{"caption":{"en":"Head 1 takes 7 from the word bus, out of its own column 1.","hi-Latn":"Head 1 word bus se 7 leta hai, apne column 1 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","main","mute","mute"],["mute","second","mute","mute"],["mute","second","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[7],[null],[null]],"tones":[["main"],[null],[null]],"rowNames":["bus","late","hai"],"colNames":["col 1"],"title":{"en":"What head 1 reads","hi-Latn":"Head 1 kya padhta hai"}}],"readouts":[{"label":"Head","value":"1","tone":"main"},{"label":"Words read","value":"1 of 3"},{"label":"Numbers held","value":"1"}]},{"caption":{"en":"Head 1 takes 2 from the word late, out of its own column 1.","hi-Latn":"Head 1 word late se 2 leta hai, apne column 1 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","second","mute","mute"],["mute","main","mute","mute"],["mute","second","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[7],[2],[null]],"tones":[[null],["main"],[null]],"rowNames":["bus","late","hai"],"colNames":["col 1"],"title":{"en":"What head 1 reads","hi-Latn":"Head 1 kya padhta hai"}}],"readouts":[{"label":"Head","value":"1","tone":"main"},{"label":"Words read","value":"2 of 3"},{"label":"Numbers held","value":"2"}]},{"caption":{"en":"Head 1 takes 1 from the word hai, out of its own column 1.","hi-Latn":"Head 1 word hai se 1 leta hai, apne column 1 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","second","mute","mute"],["mute","second","mute","mute"],["mute","main","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[7],[2],[1]],"tones":[[null],[null],["main"]],"rowNames":["bus","late","hai"],"colNames":["col 1"],"title":{"en":"What head 1 reads","hi-Latn":"Head 1 kya padhta hai"}}],"readouts":[{"label":"Head","value":"1","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"3"}]},{"caption":{"en":"Head 1 now holds its whole table: 3 words by 1 column. It works with this table alone.","hi-Latn":"Head 1 ke paas ab apni poori table hai: 3 words aur 1 column. Wo sirf isi table se kaam karta hai."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","second","mute","mute"],["mute","second","mute","mute"],["mute","second","mute","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[7],[2],[1]],"tones":[["good"],["good"],["good"]],"rowNames":["bus","late","hai"],"colNames":["col 1"],"title":{"en":"What head 1 reads","hi-Latn":"Head 1 kya padhta hai"}}],"readouts":[{"label":"Head","value":"1","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"3"}]},{"caption":{"en":"Head 2 takes 1 from the word bus, out of its own column 2.","hi-Latn":"Head 2 word bus se 1 leta hai, apne column 2 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","main","mute"],["mute","mute","second","mute"],["mute","mute","second","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[1],[null],[null]],"tones":[["main"],[null],[null]],"rowNames":["bus","late","hai"],"colNames":["col 2"],"title":{"en":"What head 2 reads","hi-Latn":"Head 2 kya padhta hai"}}],"readouts":[{"label":"Head","value":"2","tone":"main"},{"label":"Words read","value":"1 of 3"},{"label":"Numbers held","value":"1"}]},{"caption":{"en":"Head 2 takes 6 from the word late, out of its own column 2.","hi-Latn":"Head 2 word late se 6 leta hai, apne column 2 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","second","mute"],["mute","mute","main","mute"],["mute","mute","second","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[1],[6],[null]],"tones":[[null],["main"],[null]],"rowNames":["bus","late","hai"],"colNames":["col 2"],"title":{"en":"What head 2 reads","hi-Latn":"Head 2 kya padhta hai"}}],"readouts":[{"label":"Head","value":"2","tone":"main"},{"label":"Words read","value":"2 of 3"},{"label":"Numbers held","value":"2"}]},{"caption":{"en":"Head 2 takes 2 from the word hai, out of its own column 2.","hi-Latn":"Head 2 word hai se 2 leta hai, apne column 2 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","second","mute"],["mute","mute","second","mute"],["mute","mute","main","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[1],[6],[2]],"tones":[[null],[null],["main"]],"rowNames":["bus","late","hai"],"colNames":["col 2"],"title":{"en":"What head 2 reads","hi-Latn":"Head 2 kya padhta hai"}}],"readouts":[{"label":"Head","value":"2","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"3"}]},{"caption":{"en":"Head 2 now holds its whole table: 3 words by 1 column. It works with this table alone.","hi-Latn":"Head 2 ke paas ab apni poori table hai: 3 words aur 1 column. Wo sirf isi table se kaam karta hai."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","second","mute"],["mute","mute","second","mute"],["mute","mute","second","mute"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[1],[6],[2]],"tones":[["good"],["good"],["good"]],"rowNames":["bus","late","hai"],"colNames":["col 2"],"title":{"en":"What head 2 reads","hi-Latn":"Head 2 kya padhta hai"}}],"readouts":[{"label":"Head","value":"2","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"3"}]},{"caption":{"en":"Head 3 takes 4 from the word bus, out of its own column 3.","hi-Latn":"Head 3 word bus se 4 leta hai, apne column 3 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","mute","main"],["mute","mute","mute","second"],["mute","mute","mute","second"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[4],[null],[null]],"tones":[["main"],[null],[null]],"rowNames":["bus","late","hai"],"colNames":["col 3"],"title":{"en":"What head 3 reads","hi-Latn":"Head 3 kya padhta hai"}}],"readouts":[{"label":"Head","value":"3","tone":"main"},{"label":"Words read","value":"1 of 3"},{"label":"Numbers held","value":"1"}]},{"caption":{"en":"Head 3 takes 5 from the word late, out of its own column 3.","hi-Latn":"Head 3 word late se 5 leta hai, apne column 3 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","mute","second"],["mute","mute","mute","main"],["mute","mute","mute","second"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[4],[5],[null]],"tones":[[null],["main"],[null]],"rowNames":["bus","late","hai"],"colNames":["col 3"],"title":{"en":"What head 3 reads","hi-Latn":"Head 3 kya padhta hai"}}],"readouts":[{"label":"Head","value":"3","tone":"main"},{"label":"Words read","value":"2 of 3"},{"label":"Numbers held","value":"2"}]},{"caption":{"en":"Head 3 takes 8 from the word hai, out of its own column 3.","hi-Latn":"Head 3 word hai se 8 leta hai, apne column 3 mein se."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","mute","second"],["mute","mute","mute","second"],["mute","mute","mute","main"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[4],[5],[8]],"tones":[[null],[null],["main"]],"rowNames":["bus","late","hai"],"colNames":["col 3"],"title":{"en":"What head 3 reads","hi-Latn":"Head 3 kya padhta hai"}}],"readouts":[{"label":"Head","value":"3","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"3"}]},{"caption":{"en":"Head 3 now holds its whole table: 3 words by 1 column. It works with this table alone.","hi-Latn":"Head 3 ke paas ab apni poori table hai: 3 words aur 1 column. Wo sirf isi table se kaam karta hai."},"panels":[{"type":"cells","rows":[[3,7,1,4],[8,2,6,5],[9,1,2,8]],"tones":[["mute","mute","mute","second"],["mute","mute","mute","second"],["mute","mute","mute","second"]],"rowNames":["bus","late","hai"],"colNames":["col 0","col 1","col 2","col 3"],"title":{"en":"All the columns","hi-Latn":"Saare columns"}},{"type":"cells","rows":[[4],[5],[8]],"tones":[["good"],["good"],["good"]],"rowNames":["bus","late","hai"],"colNames":["col 3"],"title":{"en":"What head 3 reads","hi-Latn":"Head 3 kya padhta hai"}}],"readouts":[{"label":"Head","value":"3","tone":"main"},{"label":"Words read","value":"3 of 3"},{"label":"Numbers held","value":"3"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Why does cutting (n, d) straight into (heads, n, size) go wrong?",
+    "back": "A reshape keeps the reading order, so head 0 gets the first words whole and not the first columns. Cut into (n, heads, size), then swap the first two axes, and swap back before joining."
+  },
+  "related": [
+    "ml-look-back-skip-blanks",
+    "ml-tea-cart-spread-climbs",
+    "ml-gradient-check-first-layer-fails"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek doosre ke column mein jhaankte readers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `d`, `heads` hain. Phir `x` ki `n` rows, aur `wq`, `wk`, `wv` aur `wo`, har ek ki `d` rows, isi kram mein.",
+      "output_format": "Har case ke liye jawab ki `n` rows, har number 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1000, the sum of n over all cases ≤ 1000`\n- `1 ≤ heads ≤ d ≤ 32, and heads divides d`\n- `-10 ≤ every number ≤ 10, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek word aur ek head hamesha hota hai.",
+        "floating": "Saare numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "3 words, 4 columns aur 2 heads lo, aur table mein 0, 1, 2, ... bharo. Head 0 ko kya milta hai, print karo. Kya ye pehle do columns hain?",
+        "Array ka shape badalne se koi number hilta nahi: wo row by row padhe jaate hain aur phir se bhar diye jaate hain. Socho ki words, heads aur columns kis kram mein hon to ye sahi hoga.",
+        "Pehle har word ki row ko heads mein kaato, words aage hi rahen, aur uske baad heads ko aage laao. Ant mein yahi kaam ulte kram mein wapas karna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Heads aur words par loop chalao, sirf head ke apne columns padho, aur nateeja unhi columns mein likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri axis ko heads aur columns mein kaato, word axis aur head axis ki jagah badlo, aur heads jodne se pehle wapas badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Head 0 ke paas column 0, 2 hai. Word 0 ke dono scores 0 hain, isliye mean 1 milta hai; word 1 ke scores 0 aur 4 hain. Head 1 ke paas 1, 3 hai: word 0 ke scores 1 aur 3 hain, jo 2.761594 dete hain."
+            },
+            {
+              "explanation": "Case 2 mein saari queries 0 hain, isliye har head apne column ka seedha mean deta hai: 3 aur 4. Aakhri matrix dono columns ki adla badli karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen words aur chaar columns ki table. Head apne columns leta hai, ek ek word karke, aur daayein uski chhoti table bharti hai. Chaar columns kitne heads mein bantenge, ye tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "(n, d) ko seedhe (heads, n, size) mein kaatna galat kyun hai?",
+        "back": "Reshape padhne ka kram nahi badalta, isliye head 0 ko pehle words poore milte hain, pehle columns nahi. (n, heads, size) mein kaato, phir pehle do axes badlo, aur jodne se pehle wapas badlo."
+      }
+    }
+  }
+}

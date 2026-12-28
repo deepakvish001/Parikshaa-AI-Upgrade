@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-ranking-per-user",
+  "version": 1,
+  "title": "Good for all together, good for each one?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "ranking"
+    ],
+    "patterns": [
+      "ranks-with-ties",
+      "group-by-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic ideas are the area under the ROC curve by ranks and its grouped version.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has four lines: `n`; then the `n` scores; then the `n` labels; then the `n` person numbers.",
+  "output_format": "For every case one line: the order quality of all rows and the weighted one, both with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `label is 0 or 1`\n- `0 ≤ person ≤ 99999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "score",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "person",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Without a single pair the answer is -1.",
+    "ties": "Two equal scores make a pair worth 0.5.",
+    "floating": "Both numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-places-without-sharing.py"
+      },
+      "expect": "WA",
+      "why": "Gives equal scores different places by their order in the input, so a tie counts as a win or a loss."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-person-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Takes the plain mean over the persons and forgets the weight by their number of rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-out-only-above.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a person without a pair out of the upper sum but still counts the rows in the lower one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6\n0.9000 0.5000 0.5000 0.2000 0.8000 0.6000\n1 0 1 1 0 1\n7 7 7 3 3 5\n",
+          "expected": "0.437500 0.450000\n",
+          "explanation": "Over all rows the 4 opened ones win 2, 0.5, 0 and 1 of their pairs: 3.5 of 8. Person 7 has 1.5 of 2 pairs and 3 rows, person 3 has 0 and 2 rows, person 5 has no pair: 2.25 / 5 = 0.45."
+        },
+        {
+          "input": "2\n2\n0.4000 0.6000\n1 1\n8 9\n3\n0.3000 0.3000 0.1000\n1 0 0\n1 2 2\n",
+          "expected": "-1.000000 -1.000000\n0.750000 -1.000000\n",
+          "explanation": "Case 1 has only opened rows. In case 2 the opened row ties once and wins once, 1.5 of 2, but no person has both labels."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0.5000\n1\n0\n",
+          "note": "one row"
+        },
+        {
+          "input": "1\n2\n0.2000 0.7000\n1 0\n4 4\n",
+          "note": "one pair in the wrong order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0.0000 1.0000 1.0000 0.0000\n0 1 0 1\n0 0 99999 99999\n",
+          "note": "scores and person numbers at both ends"
+        },
+        {
+          "input": "1\n3\n0.0000 0.0000 1.0000\n0 0 0\n1 1 2\n",
+          "note": "all rows not opened"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n0.5000 0.5000 0.5000 0.5000 0.5000\n1 0 1 0 0\n1 1 2 2 2\n",
+          "note": "every score equal"
+        },
+        {
+          "input": "1\n6\n0.9000 0.8000 0.8500 0.2000 0.1000 0.1500\n1 0 0 1 0 0\n1 1 1 2 2 2\n",
+          "note": "perfect inside each person, poor over all rows"
+        },
+        {
+          "input": "1\n8\n0.1000 0.2000 0.3000 0.4000 0.5000 0.6000 0.9000 0.8000\n1 0 0 0 0 0 1 0\n5 5 5 5 5 5 6 6\n",
+          "note": "one large person and one small one"
+        },
+        {
+          "input": "1\n4\n0.4000 0.4000 0.6000 0.4000\n1 0 0 1\n2 3 2 3\n",
+          "note": "the same score in two persons must not be tied together"
+        },
+        {
+          "input": "1\n7\n0.3000 0.6000 0.7000 0.2000 0.9000 0.1000 0.5000\n1 0 0 0 0 0 0\n40 3 3 40 3 3 3\n",
+          "note": "person numbers mixed, a person with one label holds most rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          4,
+          "real"
+        ],
+        [
+          13,
+          40,
+          10,
+          2,
+          "level"
+        ],
+        [
+          14,
+          40,
+          15,
+          6,
+          "rare"
+        ],
+        [
+          15,
+          40,
+          15,
+          6,
+          "most"
+        ],
+        [
+          16,
+          40,
+          12,
+          5,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          10000,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          800,
+          40,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          800,
+          400,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Put the rows in rising order of score. How many rows stand below an opened row, and how many of those are opened ones themselves?",
+    "Give each row its place in the order, counted from 1. Rows with equal scores share the mean of their places. The sum of the places of the opened rows holds all you need, once you take away what they count among themselves.",
+    "For the follow-up, sort by person first and by score inside a person. Places then start again at 1 for each person, and sums per person come from counting with weights."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Compare every opened row with every other row, once for all rows and once inside each person."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by person and score, give shared mean places to equal scores inside a person, and turn the sum of the opened rows' places into the count of won pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Rows on a line by score, opened ones as squares and others as circles, over a table with every opened row against every other row. The table fills pair by pair with 1, 0.5 or 0. You choose all rows together or each person apart.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rows","kind":"choice","label":{"en":"Which pairs count","hi-Latn":"Kaunse jode gine"},"values":["all together","person by person"],"start":0}],"marks":[{"type":"dots","points":[[0.8,1],[0.7,1],[0.3,1],[0.2,1],[0.1,1]],"tone":"mute"},{"type":"dots","points":[[0.9,2],[0.8,2],[0.4,2],[0.3,2]],"tone":"mute","shape":"square"},{"type":"segments","pairs":[[0.9,2,0.8,1]],"tone":"good"},{"type":"dots","points":[[0.8,1]],"tone":"second","big":true},{"type":"dots","points":[[0.9,2]],"tone":"main","shape":"square","big":true},{"type":"words","at":[0.12,2.55],"text":{"en":"opened","hi-Latn":"kholi gayi"},"tone":"mute"},{"type":"words","at":[0.12,0.45],"text":{"en":"not opened","hi-Latn":"nahi kholi"},"tone":"mute"},{"type":"segments","pairs":[[0.9,2,0.7,1]],"tone":"good"},{"type":"dots","points":[[0.7,1]],"tone":"second","big":true},{"type":"segments","pairs":[[0.9,2,0.3,1]],"tone":"good"},{"type":"dots","points":[[0.3,1]],"tone":"second","big":true},{"type":"segments","pairs":[[0.9,2,0.2,1]],"tone":"good"},{"type":"dots","points":[[0.2,1]],"tone":"second","big":true},{"type":"segments","pairs":[[0.9,2,0.1,1]],"tone":"good"},{"type":"dots","points":[[0.1,1]],"tone":"second","big":true},{"type":"segments","pairs":[[0.8,2,0.8,1]],"tone":"second"},{"type":"dots","points":[[0.8,2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.8,2,0.7,1]],"tone":"good"},{"type":"segments","pairs":[[0.8,2,0.3,1]],"tone":"good"},{"type":"segments","pairs":[[0.8,2,0.2,1]],"tone":"good"},{"type":"segments","pairs":[[0.8,2,0.1,1]],"tone":"good"},{"type":"segments","pairs":[[0.4,2,0.8,1]],"tone":"bad"},{"type":"dots","points":[[0.4,2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.4,2,0.7,1]],"tone":"bad"},{"type":"segments","pairs":[[0.4,2,0.3,1]],"tone":"good"},{"type":"segments","pairs":[[0.4,2,0.2,1]],"tone":"good"},{"type":"segments","pairs":[[0.4,2,0.1,1]],"tone":"good"},{"type":"segments","pairs":[[0.3,2,0.8,1]],"tone":"bad"},{"type":"dots","points":[[0.3,2]],"tone":"main","shape":"square","big":true},{"type":"segments","pairs":[[0.3,2,0.7,1]],"tone":"bad"},{"type":"segments","pairs":[[0.3,2,0.3,1]],"tone":"second"},{"type":"segments","pairs":[[0.3,2,0.2,1]],"tone":"good"},{"type":"segments","pairs":[[0.3,2,0.1,1]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"Opened 0.9 (Asha) against 0.8 (Asha): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.9 (Asha) ke saamne 0.8 (Asha): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,2,3,4,5,6],"xLabel":"score"},{"type":"cells","rows":[["1",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"1"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.9 (Asha) against 0.7 (Asha): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.9 (Asha) ke saamne 0.7 (Asha): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,7,8,4,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"2"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.9 (Asha) against 0.3 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.9 (Asha) ke saamne 0.3 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,9,10,4,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"3"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.9 (Asha) against 0.2 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.9 (Asha) ke saamne 0.2 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,11,12,4,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"4"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.9 (Asha) against 0.1 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.9 (Asha) ke saamne 0.1 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,13,14,4,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"5"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.8 (Asha) against 0.8 (Asha): it is equal, so the pair is worth 0.5.","hi-Latn":"Kholi gayi 0.8 (Asha) ke saamne 0.8 (Asha): barabar hai, isliye jode ki value 0.5."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,15,3,16,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"6"},{"label":"Mean so far","value":"0.917","tone":"good"}]},{"caption":{"en":"Opened 0.8 (Asha) against 0.7 (Asha): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.8 (Asha) ke saamne 0.7 (Asha): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,17,8,16,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"7"},{"label":"Mean so far","value":"0.929","tone":"good"}]},{"caption":{"en":"Opened 0.8 (Asha) against 0.3 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.8 (Asha) ke saamne 0.3 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,18,10,16,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1",null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good",null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"8"},{"label":"Mean so far","value":"0.938","tone":"good"}]},{"caption":{"en":"Opened 0.8 (Asha) against 0.2 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.8 (Asha) ke saamne 0.2 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,19,12,16,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1",null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"9"},{"label":"Mean so far","value":"0.944","tone":"good"}]},{"caption":{"en":"Opened 0.8 (Asha) against 0.1 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.8 (Asha) ke saamne 0.1 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,20,14,16,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"10"},{"label":"Mean so far","value":"0.950","tone":"good"}]},{"caption":{"en":"Opened 0.4 (Bela) against 0.8 (Asha): it is lower, so the pair is worth 0.","hi-Latn":"Kholi gayi 0.4 (Bela) ke saamne 0.8 (Asha): kam hai, isliye jode ki value 0."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,21,3,22,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0",null,null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad",null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"11"},{"label":"Mean so far","value":"0.864","tone":"good"}]},{"caption":{"en":"Opened 0.4 (Bela) against 0.7 (Asha): it is lower, so the pair is worth 0.","hi-Latn":"Kholi gayi 0.4 (Bela) ke saamne 0.7 (Asha): kam hai, isliye jode ki value 0."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,23,8,22,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0",null,null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad",null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"12"},{"label":"Mean so far","value":"0.792","tone":"good"}]},{"caption":{"en":"Opened 0.4 (Bela) against 0.3 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.4 (Bela) ke saamne 0.3 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,24,10,22,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0","1",null,null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad","good",null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"13"},{"label":"Mean so far","value":"0.808","tone":"good"}]},{"caption":{"en":"Opened 0.4 (Bela) against 0.2 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.4 (Bela) ke saamne 0.2 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,25,12,22,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0","1","1",null],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad","good","good",null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"14"},{"label":"Mean so far","value":"0.821","tone":"good"}]},{"caption":{"en":"Opened 0.4 (Bela) against 0.1 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.4 (Bela) ke saamne 0.1 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,26,14,22,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0","1","1","1"],[null,null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad","good","good","good"],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"15"},{"label":"Mean so far","value":"0.833","tone":"good"}]},{"caption":{"en":"Opened 0.3 (Bela) against 0.8 (Asha): it is lower, so the pair is worth 0.","hi-Latn":"Kholi gayi 0.3 (Bela) ke saamne 0.8 (Asha): kam hai, isliye jode ki value 0."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,27,3,28,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0","1","1","1"],["0",null,null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad","good","good","good"],["bad",null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"16"},{"label":"Mean so far","value":"0.781","tone":"good"}]},{"caption":{"en":"Opened 0.3 (Bela) against 0.7 (Asha): it is lower, so the pair is worth 0.","hi-Latn":"Kholi gayi 0.3 (Bela) ke saamne 0.7 (Asha): kam hai, isliye jode ki value 0."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,29,8,28,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0","1","1","1"],["0","0",null,null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad","good","good","good"],["bad","bad",null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"17"},{"label":"Mean so far","value":"0.735","tone":"good"}]},{"caption":{"en":"Opened 0.3 (Bela) against 0.3 (Bela): it is equal, so the pair is worth 0.5.","hi-Latn":"Kholi gayi 0.3 (Bela) ke saamne 0.3 (Bela): barabar hai, isliye jode ki value 0.5."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,30,10,28,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0","1","1","1"],["0","0","0.5",null,null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad","good","good","good"],["bad","bad","second",null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"18"},{"label":"Mean so far","value":"0.722","tone":"good"}]},{"caption":{"en":"Opened 0.3 (Bela) against 0.2 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.3 (Bela) ke saamne 0.2 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,31,12,28,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0","1","1","1"],["0","0","0.5","1",null]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad","good","good","good"],["bad","bad","second","good",null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"19"},{"label":"Mean so far","value":"0.737","tone":"good"}]},{"caption":{"en":"Opened 0.3 (Bela) against 0.1 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.3 (Bela) ke saamne 0.1 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,32,14,28,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1","1","1","1"],["0.5","1","1","1","1"],["0","0","1","1","1"],["0","0","0.5","1","1"]],"tones":[["good","good","good","good","good"],["second","good","good","good","good"],["bad","bad","good","good","good"],["bad","bad","second","good","good"]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"all"},{"label":"Pairs done","value":"20"},{"label":"Mean so far","value":"0.750","tone":"good"}]}]},{"frames":[{"caption":{"en":"Opened 0.9 (Asha) against 0.8 (Asha): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.9 (Asha) ke saamne 0.8 (Asha): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,2,3,4,5,6],"xLabel":"score"},{"type":"cells","rows":[["1",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Asha"},{"label":"Pairs done","value":"1"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.9 (Asha) against 0.7 (Asha): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.9 (Asha) ke saamne 0.7 (Asha): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,7,8,4,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Asha"},{"label":"Pairs done","value":"2"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.8 (Asha) against 0.8 (Asha): it is equal, so the pair is worth 0.5.","hi-Latn":"Kholi gayi 0.8 (Asha) ke saamne 0.8 (Asha): barabar hai, isliye jode ki value 0.5."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,15,3,16,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],["0.5",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good",null,null,null],["second",null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Asha"},{"label":"Pairs done","value":"3"},{"label":"Mean so far","value":"0.833","tone":"good"}]},{"caption":{"en":"Opened 0.8 (Asha) against 0.7 (Asha): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.8 (Asha) ke saamne 0.7 (Asha): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,17,8,16,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],["0.5","1",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[["good","good",null,null,null],["second","good",null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Asha"},{"label":"Pairs done","value":"4"},{"label":"Mean so far","value":"0.875","tone":"good"}]},{"caption":{"en":"Opened 0.4 (Bela) against 0.3 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.4 (Bela) ke saamne 0.3 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,24,10,22,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],["0.5","1",null,null,null],[null,null,"1",null,null],[null,null,null,null,null]],"tones":[["good","good",null,null,null],["second","good",null,null,null],[null,null,"good",null,null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Bela"},{"label":"Pairs done","value":"1"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.4 (Bela) against 0.2 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.4 (Bela) ke saamne 0.2 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,25,12,22,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],["0.5","1",null,null,null],[null,null,"1","1",null],[null,null,null,null,null]],"tones":[["good","good",null,null,null],["second","good",null,null,null],[null,null,"good","good",null],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Bela"},{"label":"Pairs done","value":"2"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.4 (Bela) against 0.1 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.4 (Bela) ke saamne 0.1 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,26,14,22,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],["0.5","1",null,null,null],[null,null,"1","1","1"],[null,null,null,null,null]],"tones":[["good","good",null,null,null],["second","good",null,null,null],[null,null,"good","good","good"],[null,null,null,null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Bela"},{"label":"Pairs done","value":"3"},{"label":"Mean so far","value":"1.000","tone":"good"}]},{"caption":{"en":"Opened 0.3 (Bela) against 0.3 (Bela): it is equal, so the pair is worth 0.5.","hi-Latn":"Kholi gayi 0.3 (Bela) ke saamne 0.3 (Bela): barabar hai, isliye jode ki value 0.5."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,30,10,28,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],["0.5","1",null,null,null],[null,null,"1","1","1"],[null,null,"0.5",null,null]],"tones":[["good","good",null,null,null],["second","good",null,null,null],[null,null,"good","good","good"],[null,null,"second",null,null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Bela"},{"label":"Pairs done","value":"4"},{"label":"Mean so far","value":"0.875","tone":"good"}]},{"caption":{"en":"Opened 0.3 (Bela) against 0.2 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.3 (Bela) ke saamne 0.2 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,31,12,28,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],["0.5","1",null,null,null],[null,null,"1","1","1"],[null,null,"0.5","1",null]],"tones":[["good","good",null,null,null],["second","good",null,null,null],[null,null,"good","good","good"],[null,null,"second","good",null]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Bela"},{"label":"Pairs done","value":"5"},{"label":"Mean so far","value":"0.900","tone":"good"}]},{"caption":{"en":"Opened 0.3 (Bela) against 0.1 (Bela): it is higher, so the pair is worth 1.","hi-Latn":"Kholi gayi 0.3 (Bela) ke saamne 0.1 (Bela): zyada hai, isliye jode ki value 1."},"panels":[{"type":"plot","x":[0,1],"y":[0,3],"marks":[0,1,32,14,28,5,6],"xLabel":"score"},{"type":"cells","rows":[["1","1",null,null,null],["0.5","1",null,null,null],[null,null,"1","1","1"],[null,null,"0.5","1","1"]],"tones":[["good","good",null,null,null],["second","good",null,null,null],[null,null,"good","good","good"],[null,null,"second","good","good"]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Rows of","value":"Bela"},{"label":"Pairs done","value":"6"},{"label":"Mean so far","value":"0.917","tone":"good"}]},{"caption":{"en":"Asha has 0.875 with 4 rows, Bela 0.917 with 5 rows. Weighted by rows: 0.898.","hi-Latn":"Asha ka 0.875 hai, 4 rows; Bela ka 0.917, 5 rows. Rows ke weight se: 0.898."},"panels":[{"type":"bars","names":["Asha","Bela","joined"],"values":[0.875,0.9167,0.8981],"range":[0,1],"tones":["main","second","good"]},{"type":"cells","rows":[["1","1",null,null,null],["0.5","1",null,null,null],[null,null,"1","1","1"],[null,null,"0.5","1","1"]],"tones":[["good","good",null,null,null],["second","good",null,null,null],[null,null,"good","good","good"],[null,null,"second","good","good"]],"rowNames":["0.9 A","0.8 A","0.4 B","0.3 B"],"colNames":["0.8 A","0.7 A","0.3 B","0.2 B","0.1 B"],"title":{"en":"Opened rows against the others","hi-Latn":"Kholi gayi rows baaki ke saamne"}}],"readouts":[{"label":"Joined","value":"0.898","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the share of well-ordered pairs without looking at the pairs?",
+    "back": "Rank by score, equal scores share their mean rank. Take the rank sum of the ones, subtract P(P+1)/2, divide by P times N. Per person: sort by person first, leave out persons with one label, weight by rows."
+  },
+  "related": [
+    "ml-look-back-skip-blanks",
+    "ml-tea-cart-spread-climbs",
+    "ml-readers-peek-other-columns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sab milakar achha, har ek ke liye bhi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chaar lines hain: `n`; phir `n` scores; phir `n` labels; phir `n` person numbers.",
+      "output_format": "Har case ke liye ek line: saari rows ki order quality aur weight wali, dono 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 50000, the sum of n over all cases ≤ 50000`\n- `0 ≤ score ≤ 1, at most 4 decimals`\n- `label is 0 or 1`\n- `0 ≤ person ≤ 99999`",
+      "statement_rules": {
+        "output_when_empty": "Ek bhi joda na ho to jawab -1 hai.",
+        "ties": "Do barabar scores ka joda 0.5 ka hai.",
+        "floating": "Dono numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Rows ko score ke badhte kram mein lagao. Ek kholi gayi row ke neeche kitni rows hain, aur unmein se kitni khud kholi gayi hain?",
+        "Har row ko kram mein uski jagah do, 1 se ginkar. Barabar score wali rows apni jagahon ka mean baantti hain. Kholi gayi rows ki jagahon ke jod mein sab kuch hai, bas jo wo aapas mein ginti hain use ghata do.",
+        "Follow-up ke liye pehle person se aur person ke andar score se sort karo. Phir har person par jagah 1 se shuru hoti hai, aur har person ke sums weight wali ginti se milte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kholi gayi row ko har baaki row se milao, ek baar saari rows mein aur ek baar har person ke andar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Person aur score se sort karo, person ke andar barabar scores ko jagahon ka mean do, aur kholi gayi rows ki jagahon ke jod ko jeete hue jodon ki ginti mein badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saari rows mein 4 kholi gayi rows apne jodon mein 2, 0.5, 0 aur 1 paati hain: 8 mein se 3.5. Person 7 ke paas 2 mein se 1.5 aur 3 rows, person 3 ke paas 0 aur 2 rows, person 5 ka joda nahi: 2.25 / 5 = 0.45."
+            },
+            {
+              "explanation": "Case 1 mein sirf kholi gayi rows hain. Case 2 mein kholi gayi row ek baar barabar hai aur ek baar jeetti hai, 2 mein se 1.5, par kisi person ke paas dono labels nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Score ki line par rows, kholi gayi square hain aur baaki gol, aur neeche table jisme har kholi gayi row har baaki row ke saamne hai. Table joda joda karke 1, 0.5 ya 0 se bharti hai. Saari rows saath ya har person alag, ye tum chunte ho."
+        }
+      ],
+      "revision_card": {
+        "front": "Jodon ko dekhe bina sahi kram wale jodon ka hissa kaise milta hai?",
+        "back": "Score se rank do, barabar scores mean rank baantte hain. Ones ke ranks ka jod lo, P(P+1)/2 ghatao, P guna N se divide karo. Har person ke liye: pehle person se sort karo, ek label wale persons chhodo, rows se weight do."
+      }
+    }
+  }
+}
