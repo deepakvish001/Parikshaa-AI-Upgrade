@@ -32,6 +32,8 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
+import numpy as np
+
 t = ints(1, 1, 60)[0]
 cells_, answers = 0, 0
 for _ in range(t):
@@ -39,11 +41,22 @@ for _ in range(t):
     need(n <= 60, "n is at most 60")
     cells_ += n * n
     answers += n * q
+    rows = []
     for _ in range(n + 1):
         row = [float(v) for v in line().split()]
+        rows.append(row)
         need(len(row) == n and all(-1000 <= v <= 1000 for v in row), "n numbers from -1000 to 1000")
     need(any(row), "the first season is not empty")
     ints(q, 0, 10000000)
+    lam, vec = np.linalg.eig(np.array(rows[:n]))
+    need(np.all(np.isreal(lam)), "every eigenvalue is real")
+    lam, vec = lam.real, vec.real
+    order = np.argsort(-np.abs(lam))
+    top = abs(lam[order[0]])
+    need(top > 0 and (n == 1 or abs(lam[order[1]]) <= 0.9 * top), "one eigenvalue is the largest in size by far")
+    need(n == 1 or np.diff(np.sort(lam)).min() > 1e-6 * top, "the eigenvalues are different")
+    part = abs(np.linalg.solve(vec, np.array(row))[order[0]])
+    need(part >= 0.05 * np.linalg.norm(row), "x has a clear part along the strongest eigenvector")
 need(cells_ <= 10000 and answers <= 30000, "a sum is too large")
 
 need(AT == len(DATA), "extra lines at the end")

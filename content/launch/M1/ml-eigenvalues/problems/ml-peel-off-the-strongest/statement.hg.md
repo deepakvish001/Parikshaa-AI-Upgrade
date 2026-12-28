@@ -16,6 +16,6 @@ Program ek tune dhoondhta hai, use table se nikaalta hai aur phir dhoondhta hai.
 - "Doosri se aage wo zyadatar galat hain, aur `left` shuru se hi galat hai. Aksar wo badh bhi jaata hai."
 - "Call ke baad meri apni table `S` waisi nahi rehti."
 
-**`strongest_tunes(S, k)` ko theek karo.** `S` ek `(n, n)` float array hai. `k` numbers return karo, ek `(k, n)` table jiski har row mein ek tune ho, aur `left` ki `k` values. Uske upar ke do helpers, `loudest` aur `tidy`, sahi hain. `S` badal gaya to program `the inputs were changed` print karta hai.
+**`strongest_tunes(S, k)` ko theek karo.** `S` ek `(n, n)` float array hai. `k` numbers return karo, ek `(k, n)` table jiski har row mein ek tune ho, aur `left` ki `k` values. Uske upar ke do helpers, `loudest` aur `tidy`, sahi hain. `S` badal gaya to program `the inputs were changed` print karta hai. Kaise theek karna hai ye tum par hai: `np.linalg.eigh` jaisi taiyaar call bhi chalegi.
 
 Tests ka vaada: pehle `k` numbers mein se har ek size mein pehle number ka kam se kam 0.0005 guna hai, aur uske baad wala number size mein uska zyada se zyada 0.9 guna hai.

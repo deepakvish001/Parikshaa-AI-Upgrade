@@ -32,6 +32,8 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
+import numpy as np
+
 t = ints(1, 1, 60)[0]
 size, tunes = 0, 0
 for _ in range(t):
@@ -44,6 +46,9 @@ for _ in range(t):
         S.append([float(v) for v in line().split()])
         need(len(S[-1]) == n and all(-1000 <= v <= 1000 for v in S[-1]), "n numbers from -1000 to 1000")
     need(all(S[i][j] == S[j][i] for i in range(n) for j in range(i)), "S is symmetric")
+    lam = np.sort(np.abs(np.linalg.eigvalsh(np.array(S))))[::-1]
+    need(lam[k - 1] > 0 and lam[k - 1] >= 0.0005 * lam[0], "a number asked for is too small beside the first")
+    need(all(lam[i + 1] <= 0.9 * lam[i] for i in range(min(k, n - 1))), "two numbers are too close in size")
 need(size <= 40000 and tunes <= 150, "a sum is too large")
 
 need(AT == len(DATA), "extra lines at the end")

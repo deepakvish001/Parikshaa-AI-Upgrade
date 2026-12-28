@@ -16,6 +16,6 @@ The program finds one tune, takes it out of the table and looks again. It is rea
 - "From the second on they are mostly wrong, and `left` is wrong from the start. Often it even grows."
 - "After the call my own table `S` is not what it was."
 
-**Repair `strongest_tunes(S, k)`.** `S` is an `(n, n)` float array. Return the `k` numbers, a `(k, n)` table with one tune in each row, and the `k` values of `left`. The two helpers above it, `loudest` and `tidy`, are correct. If `S` is changed, the program prints `the inputs were changed`.
+**Repair `strongest_tunes(S, k)`.** `S` is an `(n, n)` float array. Return the `k` numbers, a `(k, n)` table with one tune in each row, and the `k` values of `left`. The two helpers above it, `loudest` and `tidy`, are correct. If `S` is changed, the program prints `the inputs were changed`. How you repair it is up to you: a ready call such as `np.linalg.eigh` is allowed too.
 
 What the tests promise: each of the first `k` numbers is at least 0.0005 times the first in size, and the number after it is at most 0.9 times its size.
