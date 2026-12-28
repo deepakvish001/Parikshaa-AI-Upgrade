@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-rain-mark-three-monsoons",
+  "version": 1,
+  "title": "The rain mark over three kinds of monsoon",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "numpy",
+      "distributions",
+      "quantiles"
+    ],
+    "patterns": [
+      "bisection",
+      "mixture-distribution",
+      "vectorisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic problem of a quantile that has no formula, here of a weighted mix of bell curves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Distributions",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `k` and `m`; the `k` weights; the `k` means; the `k` sds; the `m` chances.",
+  "output_format": "For every case one line with the `m` rain marks, each with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 8, 1 ≤ m ≤ 20000`\n- `the sum of k · m over all cases ≤ 60000`\n- `1 ≤ weight ≤ 100, whole numbers`\n- `0 ≤ mean ≤ 100, 10 ≤ sd ≤ 50, at most 1 decimal`\n- `0.0001 ≤ q ≤ 0.9999, at most 6 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum of k times m over all cases is at most 60000"
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "mean",
+      "type": "float",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "sd",
+      "type": "float",
+      "min": 10,
+      "max": 50
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "from 0.0001 to 0.9999"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one kind of monsoon and one chance.",
+    "floating": "All marks are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-the-separate-marks.py"
+      },
+      "expect": "WA",
+      "why": "Finds the mark of each kind alone and takes their weighted average; the mark of a mix is not the mix of the marks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-range-too-short.py"
+      },
+      "expect": "WA",
+      "why": "Starts from three sd around the means, so the marks of very small and very large chances lie outside and the search stops at an end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-kind-counts-the-same.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the weights and gives each kind of monsoon the same chance."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1\n1 1\n20.0 60.0\n10.0 10.0\n0.500000\n1 3\n7\n40.0\n10.0\n0.500000 0.841345 0.158655\n",
+          "expected": "40.000000000\n40.000000000 50.000010494 29.999989506\n",
+          "explanation": "In case 1 the two kinds mirror each other around 40, so half of the chance lies below 40. Case 2 has one kind only: the mean, one sd above it and one sd below."
+        },
+        {
+          "input": "1\n3 3\n5 3 2\n30.0 60.0 90.0\n10.0 12.0 15.0\n0.900000 0.250000 0.500000\n",
+          "expected": "90.324406168 29.908292853 45.129962431\n",
+          "explanation": "The dry kind has half of all the weight, so the mark for 0.25 lies near its middle at 30 cm, and the mark for 0.5 lies at 45 cm, in the valley between the dry and the usual kind. The marks come in the order of the chances."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n0.0\n10.0\n0.500000\n",
+          "note": "one kind, one chance"
+        },
+        {
+          "input": "1\n2 1\n2 5\n10.0 80.0\n12.0 20.0\n0.300000\n",
+          "note": "two kinds, one chance"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1 100\n0.0 100.0\n50.0 50.0\n0.000100 0.999900\n",
+          "note": "smallest and largest chance, widest kinds"
+        },
+        {
+          "input": "1\n8 4\n100 1 1 1 1 1 1 100\n0.0 100.0 0.0 100.0 0.0 100.0 0.0 100.0\n10.0 10.0 10.0 10.0 10.0 10.0 10.0 10.0\n0.500000 0.250000 0.999900 0.000100\n",
+          "note": "eight kinds, far apart and narrow"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5\n4 9\n25.0 75.0\n11.0 13.0\n0.900000 0.900000 0.500000 0.100000 0.100000\n",
+          "note": "chances repeated and falling"
+        },
+        {
+          "input": "1\n3 3\n1 50 100\n45.0 45.0 45.0\n15.0 15.0 15.0\n0.050000 0.500000 0.950000\n",
+          "note": "three kinds that are all the same"
+        },
+        {
+          "input": "1\n2 4\n90 10\n50.0 50.0\n10.0 50.0\n0.000100 0.010000 0.990000 0.999900\n",
+          "note": "one narrow and one wide kind with the same mean"
+        },
+        {
+          "input": "1\n2 3\n30 70\n0.0 100.0\n10.0 10.0\n0.299999 0.300000 0.300001\n",
+          "note": "a chance in the valley between two kinds"
+        },
+        {
+          "input": "1\n2 3\n3 1\n0.0 5.0\n50.0 10.0\n0.000100 0.001000 0.100000\n",
+          "note": "marks below 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          25,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          4,
+          5,
+          "uneven"
+        ],
+        [
+          13,
+          25,
+          3,
+          5,
+          "apart"
+        ],
+        [
+          14,
+          25,
+          4,
+          5,
+          "tails"
+        ],
+        [
+          15,
+          25,
+          3,
+          5,
+          "same"
+        ],
+        [
+          16,
+          30,
+          8,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          3,
+          20000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          8,
+          1500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          5,
+          300,
+          "tails"
+        ],
+        [
+          32,
+          40,
+          5,
+          300,
+          "apart"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "No formula gives $x$ from $q$ here. But for any $x$ you can work out $F(x)$, and $F$ only goes up. What does $F(x) < q$ tell you about the mark?",
+    "Keep a low and a high end around the mark and test the middle: every test removes half of the range. How far out must the first ends be so that no mark lies outside?",
+    "Keep one low and one high end for each chance, as two arrays. Put all the middles against all the kinds as a table of `m` rows and `k` columns, call `bell_cdf` once a round, and use about 45 rounds."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · k · 100)",
+      "space": "O(m)",
+      "summary": "For each chance walk to the right in steps of 100 while the chance stays below q, then in steps of 10, 1, 0.1 and so on, always one kind of monsoon at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · k · 45)",
+      "space": "O(m · k)",
+      "summary": "Hold a low and a high end for every chance and halve all ranges together about 45 times, comparing F at the middles with the wanted chances."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The curve of three mixed monsoons with a mark that moves right as the wanted chance grows; the area left of it is shaded. Bars show how much of each kind of monsoon lies below the mark.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"mix","kind":"choice","label":{"en":"The past years were","hi-Latn":"Purane saal the"},"values":["mostly dry","mostly usual","mostly wet"],"start":1}],"marks":[{"type":"line","points":[[0,0.000003512],[2.5,0.00001523],[5,0.00005811],[7.5,0.0001952],[10,0.0005772],[12.5,0.001502],[15,0.003442],[17.5,0.006943],[20,0.01233],[22.5,0.01926],[25,0.0265],[27.5,0.03208],[30,0.0342],[32.5,0.03208],[35,0.0265],[37.5,0.01927],[40,0.01234],[42.5,0.006984],[45,0.003556],[47.5,0.00179],[50,0.001237],[52.5,0.001569],[55,0.00265],[57.5,0.004454],[60,0.0069],[62.5,0.009726],[65,0.01245],[67.5,0.01449],[70,0.01534],[72.5,0.01482],[75,0.01314],[77.5,0.01079],[80,0.008371],[82.5,0.006346],[85,0.004929],[87.5,0.004102],[90,0.003705],[92.5,0.00354],[95,0.003438],[97.5,0.003294],[100,0.003061],[102.5,0.002739],[105,0.00235],[107.5,0.001933],[110,0.001522],[112.5,0.001148],[115,0.000829],[117.5,0.0005732],[120,0.0003795],[122.5,0.0002406],[125,0.0001461],[127.5,0.00008491],[130,0.00004726],[132.5,0.00002519],[135,0.00001285],[137.5,0.00000628],[140,0.000002938]],"tone":"mute"},{"type":"area","points":[[0,0.000003512],[0.8466,0.000005854],[1.693,0.000009618],[2.54,0.00001557],[3.387,0.00002484],[4.233,0.00003906],[5.08,0.00006052],[5.926,0.0000924],[6.773,0.000139],[7.62,0.0002062],[8.466,0.0003013],[9.313,0.000434],[10.16,0.0006159],[11.01,0.0008614],[11.85,0.001187],[12.7,0.001613],[13.55,0.002159],[14.39,0.002848],[15.24,0.003702],[16.09,0.004742],[16.93,0.005987],[17.78,0.007449],[18.63,0.009134],[19.47,0.01104],[20.32,0.01314]],"tone":"main"},{"type":"segments","pairs":[[20.32,0,20.32,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000003512],[1.053,0.000006617],[2.107,0.00001219],[3.16,0.00002195],[4.213,0.00003865],[5.266,0.00006652],[6.32,0.0001119],[7.373,0.0001841],[8.426,0.0002961],[9.479,0.0004654],[10.53,0.0007153],[11.59,0.001075],[12.64,0.001579],[13.69,0.002267],[14.75,0.003183],[15.8,0.004368],[16.85,0.00586],[17.91,0.007687],[18.96,0.009857],[20.01,0.01236],[21.07,0.01514],[22.12,0.01814],[23.17,0.02125],[24.23,0.02433],[25.28,0.02724]],"tone":"main"},{"type":"segments","pairs":[[25.28,0,25.28,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000003512],[1.25,0.00000743],[2.5,0.00001523],[3.75,0.00003022],[5,0.00005811],[6.25,0.0001082],[7.5,0.0001952],[8.75,0.0003411],[10,0.0005772],[11.25,0.0009462],[12.5,0.001502],[13.75,0.002311],[15,0.003442],[16.25,0.004967],[17.5,0.006943],[18.75,0.009399],[20,0.01233],[21.25,0.01566],[22.5,0.01926],[23.75,0.02295],[25,0.0265],[26.25,0.02962],[27.5,0.03208],[28.75,0.03365],[30,0.0342]],"tone":"main"},{"type":"segments","pairs":[[30,0,30,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000003512],[1.447,0.000008336],[2.893,0.00001896],[4.34,0.00004131],[5.787,0.00008627],[7.234,0.0001726],[8.68,0.0003309],[10.13,0.0006078],[11.57,0.00107],[13.02,0.001804],[14.47,0.002916],[15.91,0.004515],[17.36,0.006699],[18.81,0.009524],[20.25,0.01297],[21.7,0.01693],[23.15,0.02118],[24.59,0.02538],[26.04,0.02914],[27.49,0.03206],[28.93,0.0338],[30.38,0.03414],[31.83,0.03305],[33.27,0.03065],[34.72,0.02724]],"tone":"main"},{"type":"segments","pairs":[[34.72,0,34.72,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000003512],[2.064,0.0000119],[4.127,0.00003694],[6.191,0.0001052],[8.255,0.0002744],[10.32,0.0006566],[12.38,0.00144],[14.45,0.002896],[16.51,0.005339],[18.57,0.009022],[20.64,0.01398],[22.7,0.01985],[24.76,0.02585],[26.83,0.03086],[28.89,0.03377],[30.96,0.03388],[33.02,0.03116],[35.08,0.02627],[37.15,0.02031],[39.21,0.0144],[41.27,0.009372],[43.34,0.005626],[45.4,0.003173],[47.46,0.001806],[49.53,0.001267]],"tone":"main"},{"type":"segments","pairs":[[49.53,0,49.53,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000003512],[2.912,0.00001915],[5.823,0.00008783],[8.735,0.0003388],[11.65,0.001099],[14.56,0.003001],[17.47,0.006889],[20.38,0.0133],[23.29,0.02161],[26.2,0.02952],[29.12,0.03392],[32.03,0.03279],[34.94,0.02666],[37.85,0.01824],[40.76,0.01051],[43.67,0.005141],[46.59,0.002272],[49.5,0.00127],[52.41,0.001543],[55.32,0.002842],[58.23,0.005111],[61.14,0.00817],[64.06,0.01147],[66.97,0.01414],[69.88,0.01533]],"tone":"main"},{"type":"segments","pairs":[[69.88,0,69.88,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000003512],[3.21,0.00002257],[6.421,0.0001175],[9.631,0.0004958],[12.84,0.001695],[16.05,0.004697],[19.26,0.01054],[22.47,0.01918],[25.68,0.02827],[28.89,0.03377],[32.1,0.03269],[35.31,0.02563],[38.52,0.0163],[41.74,0.008418],[44.95,0.003612],[48.16,0.001545],[51.37,0.001322],[54.58,0.002416],[57.79,0.004705],[61,0.008004],[64.21,0.01163],[67.42,0.01444],[70.63,0.01534],[73.84,0.01404],[77.05,0.01123]],"tone":"main"},{"type":"segments","pairs":[[77.05,0,77.05,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000003512],[3.962,0.00003383],[7.923,0.0002366],[11.88,0.001201],[15.85,0.004428],[19.81,0.01185],[23.77,0.02301],[27.73,0.03244],[31.69,0.03321],[35.65,0.02468],[39.62,0.01332],[43.58,0.005277],[47.54,0.001774],[51.5,0.001343],[55.46,0.00293],[59.42,0.006289],[63.39,0.01073],[67.35,0.01439],[71.31,0.01524],[75.27,0.0129],[79.23,0.00909],[83.19,0.005889],[87.15,0.004186],[91.12,0.003614],[95.08,0.003434]],"tone":"main"},{"type":"segments","pairs":[[95.08,0,95.08,0.038]],"tone":"good"},{"type":"line","points":[[0,0.000001171],[2.5,0.000005075],[5,0.00001937],[7.5,0.00006507],[10,0.0001924],[12.5,0.0005008],[15,0.001147],[17.5,0.002314],[20,0.004109],[22.5,0.00642],[25,0.008832],[27.5,0.01069],[30,0.0114],[32.5,0.01069],[35,0.008834],[37.5,0.006428],[40,0.004135],[42.5,0.002396],[45,0.001375],[47.5,0.001077],[50,0.001513],[52.5,0.002812],[55,0.005204],[57.5,0.008883],[60,0.01379],[62.5,0.01945],[65,0.0249],[67.5,0.02898],[70,0.03068],[72.5,0.02964],[75,0.02627],[77.5,0.02158],[80,0.01674],[82.5,0.01269],[85,0.009858],[87.5,0.008204],[90,0.007411],[92.5,0.007079],[95,0.006876],[97.5,0.006588],[100,0.006123],[102.5,0.005477],[105,0.004701],[107.5,0.003865],[110,0.003044],[112.5,0.002296],[115,0.001658],[117.5,0.001146],[120,0.0007591],[122.5,0.0004812],[125,0.0002921],[127.5,0.0001698],[130,0.00009451],[132.5,0.00005037],[135,0.0000257],[137.5,0.00001256],[140,0.000005877]],"tone":"mute"},{"type":"area","points":[[0,0.000001171],[1.053,0.000002206],[2.107,0.000004063],[3.16,0.000007317],[4.213,0.00001288],[5.266,0.00002217],[6.32,0.00003731],[7.373,0.00006137],[8.426,0.00009869],[9.479,0.0001551],[10.53,0.0002384],[11.59,0.0003583],[12.64,0.0005262],[13.69,0.0007557],[14.75,0.001061],[15.8,0.001456],[16.85,0.001953],[17.91,0.002562],[18.96,0.003286],[20.01,0.004119],[21.07,0.005048],[22.12,0.006048],[23.17,0.007083],[24.23,0.008111],[25.28,0.009079]],"tone":"main"},{"type":"area","points":[[0,0.000001171],[1.447,0.000002779],[2.893,0.000006319],[4.34,0.00001377],[5.787,0.00002875],[7.234,0.00005753],[8.68,0.0001103],[10.13,0.0002026],[11.57,0.0003566],[13.02,0.0006014],[14.47,0.0009719],[15.91,0.001505],[17.36,0.002233],[18.81,0.003174],[20.25,0.004324],[21.7,0.005644],[23.15,0.007059],[24.59,0.008459],[26.04,0.009714],[27.49,0.01069],[28.93,0.01127],[30.38,0.01138],[31.83,0.01102],[33.27,0.01022],[34.72,0.009081]],"tone":"main"},{"type":"area","points":[[0,0.000001171],[2.593,0.000005346],[5.186,0.00002128],[7.778,0.00007388],[10.37,0.0002236],[12.96,0.0005898],[15.56,0.001356],[18.15,0.00272],[20.74,0.004754],[23.34,0.007244],[25.93,0.009624],[28.52,0.01115],[31.11,0.01126],[33.71,0.009909],[36.3,0.007608],[38.89,0.005103],[41.48,0.00302],[44.08,0.001667],[46.67,0.001097],[49.26,0.001303],[51.86,0.002383],[54.45,0.00457],[57.04,0.008109],[59.63,0.01301],[62.23,0.01882]],"tone":"main"},{"type":"segments","pairs":[[62.23,0,62.23,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000001171],[2.843,0.000006145],[5.686,0.00002735],[8.529,0.0001032],[11.37,0.0003304],[14.21,0.0008965],[17.06,0.002063],[19.9,0.004025],[22.74,0.00666],[25.59,0.009343],[28.43,0.01111],[31.27,0.01121],[34.11,0.009591],[36.96,0.006962],[39.8,0.004302],[42.64,0.002318],[45.49,0.001261],[48.33,0.001136],[51.17,0.002002],[54.01,0.004115],[56.86,0.007811],[59.7,0.01315],[62.54,0.01955],[65.39,0.02565],[68.23,0.02975]],"tone":"main"},{"type":"segments","pairs":[[68.23,0,68.23,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000001171],[3.05,0.000006888],[6.099,0.00003353],[9.149,0.000135],[12.2,0.0004493],[15.25,0.001237],[18.3,0.002819],[21.35,0.00531],[24.4,0.008275],[27.45,0.01067],[30.5,0.01137],[33.55,0.01003],[36.6,0.007316],[39.65,0.004433],[42.7,0.002289],[45.75,0.001211],[48.8,0.001206],[51.85,0.002377],[54.9,0.005079],[57.95,0.009675],[60.99,0.016],[64.04,0.02292],[67.09,0.02846],[70.14,0.03069],[73.19,0.0289]],"tone":"main"},{"type":"segments","pairs":[[73.19,0,73.19,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000001171],[3.315,0.000007963],[6.629,0.00004328],[9.944,0.000188],[13.26,0.0006527],[16.57,0.001811],[19.89,0.004015],[23.2,0.007113],[26.52,0.01007],[29.83,0.0114],[33.15,0.0103],[36.46,0.00745],[39.77,0.004324],[43.09,0.002089],[46.4,0.00112],[49.72,0.001424],[53.03,0.003222],[56.35,0.007021],[59.66,0.01307],[62.98,0.02054],[66.29,0.02725],[69.61,0.03059],[72.92,0.02922],[76.23,0.02404],[79.55,0.01758]],"tone":"main"},{"type":"segments","pairs":[[79.55,0,79.55,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000001171],[3.674,0.000009671],[7.348,0.00006066],[11.02,0.0002888],[14.7,0.001044],[18.37,0.002867],[22.04,0.005974],[25.72,0.009452],[29.39,0.01136],[33.06,0.01036],[36.74,0.007177],[40.41,0.003803],[44.09,0.001663],[47.76,0.001087],[51.43,0.002139],[55.11,0.005335],[58.78,0.01127],[62.46,0.01935],[66.13,0.02698],[69.8,0.03064],[73.48,0.02856],[77.15,0.02227],[80.82,0.01529],[84.5,0.01033],[88.17,0.007923]],"tone":"main"},{"type":"segments","pairs":[[88.17,0,88.17,0.038]],"tone":"good"},{"type":"area","points":[[0,0.000001171],[4.296,0.00001345],[8.591,0.0001061],[12.89,0.0005742],[17.18,0.002132],[21.48,0.005433],[25.77,0.009499],[30.07,0.0114],[34.37,0.009386],[38.66,0.005316],[42.96,0.002155],[47.25,0.001074],[51.55,0.002202],[55.84,0.006297],[60.14,0.0141],[64.43,0.02375],[68.73,0.03015],[73.03,0.0291],[77.32,0.02193],[81.62,0.01399],[85.91,0.00913],[90.21,0.007371],[94.5,0.006918],[98.8,0.00637],[103.1,0.005301]],"tone":"main"},{"type":"segments","pairs":[[103.1,0,103.1,0.038]],"tone":"good"},{"type":"line","points":[[0,5.853e-7],[2.5,0.000002538],[5,0.000009684],[7.5,0.00003253],[10,0.0000962],[12.5,0.0002504],[15,0.0005737],[17.5,0.001157],[20,0.002054],[22.5,0.00321],[25,0.004416],[27.5,0.005347],[30,0.005699],[32.5,0.005347],[35,0.004417],[37.5,0.003214],[40,0.002068],[42.5,0.001199],[45,0.0006905],[47.5,0.0005449],[50,0.0007711],[52.5,0.001437],[55,0.002666],[57.5,0.004567],[60,0.007133],[62.5,0.01015],[65,0.01318],[67.5,0.01569],[70,0.01724],[72.5,0.01769],[75,0.01728],[77.5,0.01653],[80,0.01598],[82.5,0.01601],[85,0.01668],[87.5,0.01778],[90,0.01895],[92.5,0.01981],[95,0.02006],[97.5,0.01956],[100,0.0183],[102.5,0.01641],[105,0.0141],[107.5,0.01159],[110,0.009133],[112.5,0.006888],[115,0.004974],[117.5,0.003439],[120,0.002277],[122.5,0.001444],[125,0.0008764],[127.5,0.0005094],[130,0.0002835],[132.5,0.0001511],[135,0.00007711],[137.5,0.00003768],[140,0.00001763]],"tone":"mute"},{"type":"area","points":[[0,5.853e-7],[1.25,0.000001238],[2.5,0.000002538],[3.75,0.000005037],[5,0.000009684],[6.25,0.00001804],[7.5,0.00003253],[8.75,0.00005684],[10,0.0000962],[11.25,0.0001577],[12.5,0.0002504],[13.75,0.0003851],[15,0.0005737],[16.25,0.0008279],[17.5,0.001157],[18.75,0.001567],[20,0.002054],[21.25,0.002609],[22.5,0.00321],[23.75,0.003826],[25,0.004416],[26.25,0.004937],[27.5,0.005347],[28.75,0.005609],[30,0.005699]],"tone":"main"},{"type":"area","points":[[0,5.853e-7],[2.586,0.000002663],[5.172,0.00001057],[7.758,0.0000366],[10.34,0.0001106],[12.93,0.0002914],[15.52,0.0006701],[18.1,0.001344],[20.69,0.002353],[23.27,0.003592],[25.86,0.004785],[28.45,0.005561],[31.03,0.005638],[33.62,0.004987],[36.2,0.00385],[38.79,0.002598],[41.38,0.001547],[43.96,0.0008569],[46.55,0.0005579],[49.13,0.0006479],[51.72,0.001176],[54.31,0.002261],[56.89,0.004041],[59.48,0.00655],[62.06,0.009608]],"tone":"main"},{"type":"segments","pairs":[[62.06,0,62.06,0.038]],"tone":"good"},{"type":"area","points":[[0,5.853e-7],[3.009,0.000003368],[6.018,0.00001611],[9.027,0.00006405],[12.04,0.0002117],[15.04,0.0005816],[18.05,0.001329],[21.06,0.002523],[24.07,0.003982],[27.08,0.005225],[30.09,0.005699],[33.1,0.005168],[36.11,0.003897],[39.12,0.00245],[42.13,0.001307],[45.13,0.0006735],[48.14,0.0005661],[51.15,0.001017],[54.16,0.002183],[57.17,0.004277],[60.18,0.007339],[63.19,0.01101],[66.2,0.01448],[69.21,0.01687],[72.22,0.01769]],"tone":"main"},{"type":"segments","pairs":[[72.22,0,72.22,0.038]],"tone":"good"},{"type":"area","points":[[0,5.853e-7],[3.381,0.000004128],[6.762,0.00002306],[10.14,0.000102],[13.52,0.0003572],[16.91,0.0009908],[20.29,0.002176],[23.67,0.003786],[27.05,0.005215],[30.43,0.005688],[33.81,0.004914],[37.19,0.003365],[40.57,0.001839],[43.96,0.0008582],[47.34,0.0005434],[50.72,0.0009127],[54.1,0.00215],[57.48,0.00455],[60.86,0.00814],[64.24,0.01229],[67.62,0.01579],[71.01,0.01754],[74.39,0.01743],[77.77,0.01645],[81.15,0.01591]],"tone":"main"},{"type":"segments","pairs":[[81.15,0,81.15,0.038]],"tone":"good"},{"type":"area","points":[[0,5.853e-7],[3.747,0.00000503],[7.495,0.00003245],[11.24,0.0001572],[14.99,0.0005719],[18.74,0.001562],[22.48,0.003202],[26.23,0.00493],[29.98,0.005699],[33.73,0.004947],[37.47,0.003227],[41.22,0.001601],[44.97,0.0006947],[48.72,0.0006059],[52.46,0.001424],[56.21,0.003499],[59.96,0.007085],[63.7,0.01164],[67.45,0.01565],[71.2,0.01758],[74.95,0.01729],[78.69,0.01621],[82.44,0.016],[86.19,0.01716],[89.94,0.01892]],"tone":"main"},{"type":"segments","pairs":[[89.94,0,89.94,0.038]],"tone":"good"},{"type":"area","points":[[0,5.853e-7],[4.064,0.000005953],[8.127,0.00004322],[12.19,0.000224],[16.25,0.000829],[20.32,0.00219],[24.38,0.00413],[28.45,0.005561],[32.51,0.005345],[36.57,0.00367],[40.64,0.001815],[44.7,0.000732],[48.76,0.0006103],[52.83,0.001564],[56.89,0.004041],[60.96,0.008253],[65.02,0.01321],[69.08,0.0168],[73.15,0.01765],[77.21,0.01661],[81.27,0.01591],[85.34,0.01681],[89.4,0.01868],[93.47,0.01999],[97.53,0.01955]],"tone":"main"},{"type":"segments","pairs":[[97.53,0,97.53,0.038]],"tone":"good"},{"type":"area","points":[[0,5.853e-7],[4.296,0.000006727],[8.591,0.00005305],[12.89,0.0002871],[17.18,0.001066],[21.48,0.002716],[25.77,0.00475],[30.07,0.005699],[34.36,0.004693],[38.66,0.002658],[42.96,0.001079],[47.25,0.0005432],[51.55,0.001124],[55.84,0.003229],[60.14,0.007292],[64.43,0.01252],[68.73,0.01659],[73.03,0.01766],[77.32,0.01658],[81.62,0.01592],[85.91,0.01704],[90.21,0.01903],[94.5,0.02007],[98.8,0.019],[103.1,0.01589]],"tone":"main"},{"type":"area","points":[[0,5.853e-7],[4.65,0.00000809],[9.3,0.00007192],[13.95,0.0004113],[18.6,0.001513],[23.25,0.00358],[27.9,0.005448],[32.55,0.005334],[37.2,0.003362],[41.85,0.001392],[46.5,0.0005601],[51.15,0.001016],[55.8,0.003197],[60.45,0.007651],[65.1,0.01329],[69.75,0.01713],[74.4,0.01743],[79.05,0.01614],[83.7,0.01626],[88.35,0.01818],[93,0.01991],[97.65,0.01951],[102.3,0.01659],[106.9,0.01215],[111.6,0.007666]],"tone":"main"},{"type":"segments","pairs":[[111.6,0,111.6,0.038]],"tone":"good"}],"scenes":[{"frames":[{"caption":{"en":"For chance 0.05 the mark is 20.3 cm. Below it lie 8% of dry, 0% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.05 ke liye mark 20.3 cm hai. Uske neeche 8% sookhe, 0% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[1,0,2],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[0.08333,2.647e-10,2.432e-10],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.05","tone":"main"},{"label":"Rain mark","value":"20.3 cm","tone":"good"}]},{"caption":{"en":"For chance 0.15 the mark is 25.3 cm, 5.0 cm further. Below it lie 25% of dry, 0% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.15 ke liye mark 25.3 cm hai, 5.0 cm aage. Uske neeche 25% sookhe, 0% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[3,0,4],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[0.25,1.134e-8,3.121e-9],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.15","tone":"main"},{"label":"Rain mark","value":"25.3 cm","tone":"good"}]},{"caption":{"en":"For chance 0.30 the mark is 30.0 cm, 4.7 cm further. Below it lie 50% of dry, 0% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.30 ke liye mark 30.0 cm hai, 4.7 cm aage. Uske neeche 50% sookhe, 0% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[5,0,6],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[0.5,2.867e-7,3.036e-8],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.30","tone":"main"},{"label":"Rain mark","value":"30.0 cm","tone":"good"}]},{"caption":{"en":"For chance 0.45 the mark is 34.7 cm, 4.7 cm further. Below it lie 75% of dry, 0% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.45 ke liye mark 34.7 cm hai, 4.7 cm aage. Uske neeche 75% sookhe, 0% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[7,0,8],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[0.75,0.000005173,2.541e-7],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.45","tone":"main"},{"label":"Rain mark","value":"34.7 cm","tone":"good"}]},{"caption":{"en":"For chance 0.60 the mark is 49.5 cm, 14.8 cm further. Below it lie 100% of dry, 1% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.60 ke liye mark 49.5 cm hai, 14.8 cm aage. Uske neeche 100% sookhe, 1% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[9,0,10],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[0.9974,0.005249,0.00007554],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.60","tone":"main"},{"label":"Rain mark","value":"49.5 cm","tone":"good"}]},{"caption":{"en":"For chance 0.75 the mark is 69.9 cm, 20.4 cm further. Below it lie 100% of dry, 49% of usual and 2% of wet seasons.","hi-Latn":"Chance 0.75 ke liye mark 69.9 cm hai, 20.4 cm aage. Uske neeche 100% sookhe, 49% aam aur 2% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[11,0,12],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.4939,0.01815],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.75","tone":"main"},{"label":"Rain mark","value":"69.9 cm","tone":"good"}]},{"caption":{"en":"For chance 0.85 the mark is 77.0 cm, 7.2 cm further. Below it lie 100% of dry, 81% of usual and 7% of wet seasons.","hi-Latn":"Chance 0.85 ke liye mark 77.0 cm hai, 7.2 cm aage. Uske neeche 100% sookhe, 81% aam aur 7% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[13,0,14],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.8109,0.06734],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.85","tone":"main"},{"label":"Rain mark","value":"77.0 cm","tone":"good"}]},{"caption":{"en":"For chance 0.95 the mark is 95.1 cm, 18.0 cm further. Below it lie 100% of dry, 100% of usual and 50% of wet seasons.","hi-Latn":"Chance 0.95 ke liye mark 95.1 cm hai, 18.0 cm aage. Uske neeche 100% sookhe, 100% aam aur 50% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[15,0,16],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.9991,0.5026],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.95","tone":"main"},{"label":"Rain mark","value":"95.1 cm","tone":"good"}]}]},{"frames":[{"caption":{"en":"For chance 0.05 the mark is 25.3 cm. Below it lie 25% of dry, 0% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.05 ke liye mark 25.3 cm hai. Uske neeche 25% sookhe, 0% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[18,17,4],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[0.25,1.134e-8,3.121e-9],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.05","tone":"main"},{"label":"Rain mark","value":"25.3 cm","tone":"good"}]},{"caption":{"en":"For chance 0.15 the mark is 34.7 cm, 9.4 cm further. Below it lie 75% of dry, 0% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.15 ke liye mark 34.7 cm hai, 9.4 cm aage. Uske neeche 75% sookhe, 0% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[19,17,8],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[0.75,0.000005172,2.54e-7],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.15","tone":"main"},{"label":"Rain mark","value":"34.7 cm","tone":"good"}]},{"caption":{"en":"For chance 0.30 the mark is 62.2 cm, 27.5 cm further. Below it lie 100% of dry, 17% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.30 ke liye mark 62.2 cm hai, 27.5 cm aage. Uske neeche 100% sookhe, 17% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[20,17,21],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.1656,0.003156],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.30","tone":"main"},{"label":"Rain mark","value":"62.2 cm","tone":"good"}]},{"caption":{"en":"For chance 0.45 the mark is 68.2 cm, 6.0 cm further. Below it lie 100% of dry, 41% of usual and 1% of wet seasons.","hi-Latn":"Chance 0.45 ke liye mark 68.2 cm hai, 6.0 cm aage. Uske neeche 100% sookhe, 41% aam aur 1% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[22,17,23],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.4124,0.01284],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.45","tone":"main"},{"label":"Rain mark","value":"68.2 cm","tone":"good"}]},{"caption":{"en":"For chance 0.60 the mark is 73.2 cm, 5.0 cm further. Below it lie 100% of dry, 66% of usual and 3% of wet seasons.","hi-Latn":"Chance 0.60 ke liye mark 73.2 cm hai, 5.0 cm aage. Uske neeche 100% sookhe, 66% aam aur 3% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[24,17,25],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.6551,0.03459],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.60","tone":"main"},{"label":"Rain mark","value":"73.2 cm","tone":"good"}]},{"caption":{"en":"For chance 0.75 the mark is 79.5 cm, 6.4 cm further. Below it lie 100% of dry, 88% of usual and 10% of wet seasons.","hi-Latn":"Chance 0.75 ke liye mark 79.5 cm hai, 6.4 cm aage. Uske neeche 100% sookhe, 88% aam aur 10% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[26,17,27],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.8837,0.09894],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.75","tone":"main"},{"label":"Rain mark","value":"79.5 cm","tone":"good"}]},{"caption":{"en":"For chance 0.85 the mark is 88.2 cm, 8.6 cm further. Below it lie 100% of dry, 99% of usual and 28% of wet seasons.","hi-Latn":"Chance 0.85 ke liye mark 88.2 cm hai, 8.6 cm aage. Uske neeche 100% sookhe, 99% aam aur 28% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[28,17,29],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.9884,0.2847],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.85","tone":"main"},{"label":"Rain mark","value":"88.2 cm","tone":"good"}]},{"caption":{"en":"For chance 0.95 the mark is 103.1 cm, 14.9 cm further. Below it lie 100% of dry, 100% of usual and 75% of wet seasons.","hi-Latn":"Chance 0.95 ke liye mark 103.1 cm hai, 14.9 cm aage. Uske neeche 100% sookhe, 100% aam aur 75% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[30,17,31],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,1,0.7501],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.95","tone":"main"},{"label":"Rain mark","value":"103.1 cm","tone":"good"}]}]},{"frames":[{"caption":{"en":"For chance 0.05 the mark is 30.0 cm. Below it lie 50% of dry, 0% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.05 ke liye mark 30.0 cm hai. Uske neeche 50% sookhe, 0% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[33,32,6],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[0.5,2.866e-7,3.036e-8],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.05","tone":"main"},{"label":"Rain mark","value":"30.0 cm","tone":"good"}]},{"caption":{"en":"For chance 0.15 the mark is 62.1 cm, 32.1 cm further. Below it lie 100% of dry, 16% of usual and 0% of wet seasons.","hi-Latn":"Chance 0.15 ke liye mark 62.1 cm hai, 32.1 cm aage. Uske neeche 100% sookhe, 16% aam aur 0% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[34,32,35],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.1606,0.003029],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.15","tone":"main"},{"label":"Rain mark","value":"62.1 cm","tone":"good"}]},{"caption":{"en":"For chance 0.30 the mark is 72.2 cm, 10.2 cm further. Below it lie 100% of dry, 61% of usual and 3% of wet seasons.","hi-Latn":"Chance 0.30 ke liye mark 72.2 cm hai, 10.2 cm aage. Uske neeche 100% sookhe, 61% aam aur 3% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[36,32,37],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.6091,0.0288],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.30","tone":"main"},{"label":"Rain mark","value":"72.2 cm","tone":"good"}]},{"caption":{"en":"For chance 0.45 the mark is 81.1 cm, 8.9 cm further. Below it lie 100% of dry, 92% of usual and 12% of wet seasons.","hi-Latn":"Chance 0.45 ke liye mark 81.1 cm hai, 8.9 cm aage. Uske neeche 100% sookhe, 92% aam aur 12% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[38,32,39],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.9183,0.1242],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.45","tone":"main"},{"label":"Rain mark","value":"81.1 cm","tone":"good"}]},{"caption":{"en":"For chance 0.60 the mark is 89.9 cm, 8.8 cm further. Below it lie 100% of dry, 99% of usual and 34% of wet seasons.","hi-Latn":"Chance 0.60 ke liye mark 89.9 cm hai, 8.8 cm aage. Uske neeche 100% sookhe, 99% aam aur 34% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[40,32,41],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.9936,0.3365],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.60","tone":"main"},{"label":"Rain mark","value":"89.9 cm","tone":"good"}]},{"caption":{"en":"For chance 0.75 the mark is 97.5 cm, 7.6 cm further. Below it lie 100% of dry, 100% of usual and 58% of wet seasons.","hi-Latn":"Chance 0.75 ke liye mark 97.5 cm hai, 7.6 cm aage. Uske neeche 100% sookhe, 100% aam aur 58% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[42,32,43],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,0.9997,0.5835],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.75","tone":"main"},{"label":"Rain mark","value":"97.5 cm","tone":"good"}]},{"caption":{"en":"For chance 0.85 the mark is 103.1 cm, 5.6 cm further. Below it lie 100% of dry, 100% of usual and 75% of wet seasons.","hi-Latn":"Chance 0.85 ke liye mark 103.1 cm hai, 5.6 cm aage. Uske neeche 100% sookhe, 100% aam aur 75% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[44,32,31],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,1,0.75],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.85","tone":"main"},{"label":"Rain mark","value":"103.1 cm","tone":"good"}]},{"caption":{"en":"For chance 0.95 the mark is 111.6 cm, 8.5 cm further. Below it lie 100% of dry, 100% of usual and 92% of wet seasons.","hi-Latn":"Chance 0.95 ke liye mark 111.6 cm hai, 8.5 cm aage. Uske neeche 100% sookhe, 100% aam aur 92% geele season hain."},"panels":[{"type":"plot","x":[0,140],"y":[0,0.04],"marks":[45,32,46],"xLabel":"rain in cm","yLabel":"density","title":{"en":"Shaded: the wanted chance","hi-Latn":"Rangeen: chahiye wala chance"}},{"type":"bars","names":["dry","usual","wet"],"values":[1,1,0.9167],"range":[0,1],"tones":["second","main","third"],"title":{"en":"Part of each kind below the mark","hi-Latn":"Har kism ka mark se neeche hissa"}}],"readouts":[{"label":"Wanted chance","value":"0.95","tone":"main"},{"label":"Rain mark","value":"111.6 cm","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find a quantile of a distribution whose cdf cannot be solved for x?",
+    "back": "The cdf only goes up, so keep a low and a high end around the answer and halve the range. With arrays of ends, all chances are found together in about 45 rounds."
+  },
+  "related": [
+    "ml-delay-from-a-plain-draw",
+    "ml-thermometer-between-two-marks",
+    "ml-innings-total-meets-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen tarah ke monsoon ka baarish mark",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `k` aur `m`; `k` weights; `k` means; `k` sds; `m` chances.",
+      "output_format": "Har case ke liye ek line mein `m` rain marks, har ek 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 8, 1 ≤ m ≤ 20000`\n- `the sum of k · m over all cases ≤ 60000`\n- `1 ≤ weight ≤ 100, whole numbers`\n- `0 ≤ mean ≤ 100, 10 ≤ sd ≤ 50, at most 1 decimal`\n- `0.0001 ≤ q ≤ 0.9999, at most 6 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek kism ka monsoon aur ek chance hamesha hota hai.",
+        "floating": "Saare marks 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Yahan koi formula $q$ se $x$ nahi deta. Par kisi bhi $x$ ke liye $F(x)$ nikaal sakte ho, aur $F$ sirf upar jaata hai. $F(x) < q$ mark ke baare mein kya batata hai?",
+        "Mark ke dono taraf ek neecha aur ek ooncha sira rakho aur beech ko jaancho: har jaanch range ka aadha hissa hata deti hai. Pehle sire kitne door hon ki koi mark bahar na rahe?",
+        "Har chance ke liye ek neecha aur ek ooncha sira rakho, do arrays ki tarah. Saare beech aur saari kism ko `m` rows aur `k` columns ki table banao, har round mein `bell_cdf` ek baar bulao, aur lagbhag 45 rounds chalao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har chance ke liye daayein taraf 100 ke kadam se chalo jab tak chance q se kam rahe, phir 10, 1, 0.1 ke kadam se aur aage, hamesha ek ek kism ka monsoon lekar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har chance ke liye ek neecha aur ek ooncha sira rakho aur saari ranges ko ek saath lagbhag 45 baar aadha karo, beech ke F ko chahiye wale chances se milate hue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein dono kism 40 ke aas paas ek doosre ki parchhai hain, isliye aadha chance 40 se neeche hai. Case 2 mein ek hi kism hai: mean, usse ek sd upar aur ek sd neeche."
+            },
+            {
+              "explanation": "Sookhi kism ke paas kul weight ka aadha hai, isliye 0.25 ka mark uske beech 30 cm ke paas hai, aur 0.5 ka mark 45 cm par, sookhi aur aam kism ke beech ki ghaati mein. Marks chances ke kram mein aate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen mile hue monsoon ka curve aur ek mark jo chahiye wale chance ke saath daayein badhta hai; uske left ka area rangeen hai. Bars dikhate hain ki har kism ka kitna hissa mark ke neeche hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jis distribution ke cdf ko x ke liye solve nahi kar sakte, uska quantile kaise dhoondhte hain?",
+        "back": "Cdf sirf upar jaata hai, isliye jawab ke dono taraf ek sira rakho aur range aadhi karte jao. Siron ke arrays se saare chances lagbhag 45 rounds mein ek saath mil jaate hain."
+      }
+    }
+  }
+}

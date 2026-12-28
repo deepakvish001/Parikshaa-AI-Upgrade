@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-whole-number-product",
+  "version": 1,
+  "title": "A product made only of whole numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quantisation",
+      "matrices"
+    ],
+    "patterns": [
+      "zero-point-correction",
+      "fixed-point-rounding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic int8 matrix product with zero points and a fixed-point multiplier.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Quantisation",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`, `k`, `m`, `za`, `zb`, `zo`, `mult` and `shift`. Then come `n` lines with the `k` codes of each row of `A`, `k` lines with the `m` codes of each row of `B`, and a line with the `m` numbers of `bias`.",
+  "output_format": "For every case: a line with `row`, a line with `col`, and then `Q`. When `n * m` is at most 400, `Q` is printed as `n` lines. When it is larger, the program prints one line with the sum of each row of `Q` and one line with the sum of each column. The given program does all the printing.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k, m ≤ 4000`\n- `the sum of (n + m) * k over all cases ≤ 150000`\n- `the sum of n * k * m over all cases ≤ 120000000`\n- `-128 ≤ A, B, za, zb, zo ≤ 127`\n- `-1000000000 ≤ bias ≤ 1000000000`\n- `1 ≤ mult < 2^31, 1 ≤ shift ≤ 46`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum of (n + m) * k is at most 150000"
+    },
+    {
+      "name": "za",
+      "type": "int",
+      "min": -128,
+      "max": 127
+    },
+    {
+      "name": "zb",
+      "type": "int",
+      "min": -128,
+      "max": 127
+    },
+    {
+      "name": "zo",
+      "type": "int",
+      "min": -128,
+      "max": 127
+    },
+    {
+      "name": "mult",
+      "type": "int64",
+      "min": 1,
+      "max": 2147483647
+    },
+    {
+      "name": "shift",
+      "type": "int",
+      "min": 1,
+      "max": 46
+    },
+    {
+      "name": "bias",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every matrix has at least one row and one column.",
+    "ties": "An exact half goes up, to the larger number, because of the floor."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raw-product-in-eight-bits.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the int8 arrays as they are, so the raw sums wrap round as soon as they pass 127."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scales-in-32-bits.py"
+      },
+      "expect": "WA",
+      "why": "Keeps acc times mult in 32 bits, where the product of two large numbers does not fit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halves-away-from-zero.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the size and puts the sign back, so an exact negative half goes down instead of up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-before-the-shift-of-zero.py"
+      },
+      "expect": "WA",
+      "why": "Cuts to the range of a code first and adds the zero point after, so codes outside the range come out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1 -2 10 3 3\n3 -1\n0 2\n4 1\n-3 5\n5 -2\n",
+          "expected": "4 4\n0 -12\n17 6\n9 11\n",
+          "explanation": "The row sums of A are 2 and 2, so `row` is 2 * 2 = 4 twice. The column sums of B are 1 and 6, and k * za * zb = -4, so `col` is 5 - 1 - 4 = 0 and -2 - 6 - 4 = -12. Top left: the raw product is 15, so acc = 19, and (19 * 3 + 4) / 8 = 7.6 has the floor 7; with zo = 10 that is 17."
+        },
+        {
+          "input": "1\n1 3 2 -3 0 -20 5 3\n5 -6 2\n7 0\n1 -4\n3 2\n0 -40\n",
+          "expected": "0\n33 -46\n23 -31\n",
+          "explanation": "Here zb is 0, so `row` is 0. The raw products are 35 and 28, so acc is 68 and -18. (-18 * 5 + 4) / 8 = -10.75 has the floor -11, and -11 - 20 = -31."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 0 0 1 1\n3\n5\n0\n",
+          "note": "one number each"
+        },
+        {
+          "input": "1\n1 1 1 2 -3 4 7 2\n-5\n6\n1\n",
+          "note": "one number each, all zero points in use"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 127 127 -128 2147483647 46\n-128 -128\n127 -128\n-128 127\n-128 -128\n1000000000 -1000000000\n",
+          "note": "the largest numbers everywhere"
+        },
+        {
+          "input": "1\n1 2 2 -128 -128 0 2147483647 1\n127 127\n127 -128\n127 -127\n0 -1000000000\n",
+          "note": "the smallest shift, and answers cut on both sides"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 3 0 0 0 1 1\n1\n-1\n1 3 -5\n0 0 0\n",
+          "note": "exact halves, negative and positive"
+        },
+        {
+          "input": "1\n2 3 2 5 7 1 3 4\n0 0 0\n0 0 0\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "zero points alone make the answer"
+        },
+        {
+          "input": "1\n1 4 1 90 90 0 1 4\n100 100 100 100\n100\n100\n100\n100\n0\n",
+          "note": "the raw sum passes 127, the true one does not"
+        },
+        {
+          "input": "1\n1 2 5 0 -9 3 1500000000 34\n-128 77\n1 2 3 4 5\n-5 -4 -3 -2 -1\n10 20 30 40 50\n",
+          "note": "more columns than rows, no zero point of A"
+        },
+        {
+          "input": "1\n1 1 6 0 0 100 1 1\n2\n-128 -110 -20 20 40 127\n0 0 0 0 0 0\n",
+          "note": "the zero point of the answer pulls codes out of the range and into it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          60,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          60,
+          "half"
+        ],
+        [
+          13,
+          40,
+          100,
+          "low"
+        ],
+        [
+          14,
+          60,
+          200,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          40,
+          "half"
+        ],
+        [
+          16,
+          40,
+          3000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          150000,
+          "wide"
+        ],
+        [
+          22,
+          5,
+          150000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          30000,
+          "deep"
+        ],
+        [
+          32,
+          60,
+          2400,
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Multiply out one bracket pair by hand. You get four products; which of them need `A`, which need `B`, and which need neither?",
+    "The part with both zero points is the same number in every place, once for each of the `k` terms. It goes into `col` together with the bias and the column sums of `B`.",
+    "An `int8` sum wraps round at 127, and `acc * mult` does not fit in 32 bits. Widen the arrays before the first product, and use a right shift for the floor."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k * m)",
+      "space": "O(n * m)",
+      "summary": "For every place of the answer, add the products of (code - zero point) one by one with Python's whole numbers, then round and cut."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * k * m)",
+      "space": "O(n * m)",
+      "summary": "Widen the codes to 64 bits, take one raw matrix product, add the row list and the column list by broadcasting, then add half, shift right and clip."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Two small code matrices and the table of their product. Play goes from place to place; the row of A and the column of B in use light up, and bars show the raw product, the row part, the column part and their sum.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"za","kind":"slider","label":{"en":"Zero point of A","hi-Latn":"A ka zero point"},"values":["-3","0","1","3"],"start":2}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Row 1, column 1: raw 29, row part -14, column part -2. Together 13.","hi-Latn":"Row 1, column 1: seedha product 29, row wala hissa -14, column wala hissa -2. Milkar 13."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"13",null],["0","4","-1","6",null,null,null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[29,-14,-2,13],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"-3"},{"label":"zb","value":"2"},{"label":"sum","value":"13","tone":"good"}]},{"caption":{"en":"Row 1, column 2: raw -5, row part -14, column part -24. Together -43.","hi-Latn":"Row 1, column 2: seedha product -5, row wala hissa -14, column wala hissa -24. Milkar -43."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"13","-43"],["0","4","-1","6",null,null,null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[-5,-14,-24,-43],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"-3"},{"label":"zb","value":"2"},{"label":"sum","value":"-43","tone":"good"}]},{"caption":{"en":"Row 2, column 1: raw -2, row part -18, column part -2. Together -22.","hi-Latn":"Row 2, column 1: seedha product -2, row wala hissa -18, column wala hissa -2. Milkar -22."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"13","-43"],["0","4","-1","6",null,"-22",null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[-2,-18,-2,-22],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"-3"},{"label":"zb","value":"2"},{"label":"sum","value":"-22","tone":"good"}]},{"caption":{"en":"Row 2, column 2: raw 0, row part -18, column part -24. Together -42.","hi-Latn":"Row 2, column 2: seedha product 0, row wala hissa -18, column wala hissa -24. Milkar -42."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"13","-43"],["0","4","-1","6",null,"-22","-42"],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[0,-18,-24,-42],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"-3"},{"label":"zb","value":"2"},{"label":"sum","value":"-42","tone":"good"}]},{"caption":{"en":"Row 3, column 1: raw 0, row part -2, column part -2. Together -4.","hi-Latn":"Row 3, column 1: seedha product 0, row wala hissa -2, column wala hissa -2. Milkar -4."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"13","-43"],["0","4","-1","6",null,"-22","-42"],["-3","2","2","0",null,"-4",null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[0,-2,-2,-4],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"-3"},{"label":"zb","value":"2"},{"label":"sum","value":"-4","tone":"good"}]},{"caption":{"en":"Row 3, column 2: raw 3, row part -2, column part -24. Together -23.","hi-Latn":"Row 3, column 2: seedha product 3, row wala hissa -2, column wala hissa -24. Milkar -23."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"13","-43"],["0","4","-1","6",null,"-22","-42"],["-3","2","2","0",null,"-4","-23"],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[3,-2,-24,-23],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"-3"},{"label":"zb","value":"2"},{"label":"sum","value":"-23","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row 1, column 1: raw 29, row part -14, column part 4. Together 19.","hi-Latn":"Row 1, column 1: seedha product 29, row wala hissa -14, column wala hissa 4. Milkar 19."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"19",null],["0","4","-1","6",null,null,null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[29,-14,4,19],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"0"},{"label":"zb","value":"2"},{"label":"sum","value":"19","tone":"good"}]},{"caption":{"en":"Row 1, column 2: raw -5, row part -14, column part -6. Together -25.","hi-Latn":"Row 1, column 2: seedha product -5, row wala hissa -14, column wala hissa -6. Milkar -25."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"19","-25"],["0","4","-1","6",null,null,null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[-5,-14,-6,-25],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"0"},{"label":"zb","value":"2"},{"label":"sum","value":"-25","tone":"good"}]},{"caption":{"en":"Row 2, column 1: raw -2, row part -18, column part 4. Together -16.","hi-Latn":"Row 2, column 1: seedha product -2, row wala hissa -18, column wala hissa 4. Milkar -16."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"19","-25"],["0","4","-1","6",null,"-16",null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[-2,-18,4,-16],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"0"},{"label":"zb","value":"2"},{"label":"sum","value":"-16","tone":"good"}]},{"caption":{"en":"Row 2, column 2: raw 0, row part -18, column part -6. Together -24.","hi-Latn":"Row 2, column 2: seedha product 0, row wala hissa -18, column wala hissa -6. Milkar -24."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"19","-25"],["0","4","-1","6",null,"-16","-24"],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[0,-18,-6,-24],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"0"},{"label":"zb","value":"2"},{"label":"sum","value":"-24","tone":"good"}]},{"caption":{"en":"Row 3, column 1: raw 0, row part -2, column part 4. Together 2.","hi-Latn":"Row 3, column 1: seedha product 0, row wala hissa -2, column wala hissa 4. Milkar 2."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"19","-25"],["0","4","-1","6",null,"-16","-24"],["-3","2","2","0",null,"2",null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[0,-2,4,2],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"0"},{"label":"zb","value":"2"},{"label":"sum","value":"2","tone":"good"}]},{"caption":{"en":"Row 3, column 2: raw 3, row part -2, column part -6. Together -5.","hi-Latn":"Row 3, column 2: seedha product 3, row wala hissa -2, column wala hissa -6. Milkar -5."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"19","-25"],["0","4","-1","6",null,"-16","-24"],["-3","2","2","0",null,"2","-5"],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[3,-2,-6,-5],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"0"},{"label":"zb","value":"2"},{"label":"sum","value":"-5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row 1, column 1: raw 29, row part -14, column part 6. Together 21.","hi-Latn":"Row 1, column 1: seedha product 29, row wala hissa -14, column wala hissa 6. Milkar 21."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"21",null],["0","4","-1","6",null,null,null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[29,-14,6,21],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"1"},{"label":"zb","value":"2"},{"label":"sum","value":"21","tone":"good"}]},{"caption":{"en":"Row 1, column 2: raw -5, row part -14, column part 0. Together -19.","hi-Latn":"Row 1, column 2: seedha product -5, row wala hissa -14, column wala hissa 0. Milkar -19."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"21","-19"],["0","4","-1","6",null,null,null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[-5,-14,0,-19],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"1"},{"label":"zb","value":"2"},{"label":"sum","value":"-19","tone":"good"}]},{"caption":{"en":"Row 2, column 1: raw -2, row part -18, column part 6. Together -14.","hi-Latn":"Row 2, column 1: seedha product -2, row wala hissa -18, column wala hissa 6. Milkar -14."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"21","-19"],["0","4","-1","6",null,"-14",null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[-2,-18,6,-14],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"1"},{"label":"zb","value":"2"},{"label":"sum","value":"-14","tone":"good"}]},{"caption":{"en":"Row 2, column 2: raw 0, row part -18, column part 0. Together -18.","hi-Latn":"Row 2, column 2: seedha product 0, row wala hissa -18, column wala hissa 0. Milkar -18."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"21","-19"],["0","4","-1","6",null,"-14","-18"],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[0,-18,0,-18],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"1"},{"label":"zb","value":"2"},{"label":"sum","value":"-18","tone":"good"}]},{"caption":{"en":"Row 3, column 1: raw 0, row part -2, column part 6. Together 4.","hi-Latn":"Row 3, column 1: seedha product 0, row wala hissa -2, column wala hissa 6. Milkar 4."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"21","-19"],["0","4","-1","6",null,"-14","-18"],["-3","2","2","0",null,"4",null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[0,-2,6,4],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"1"},{"label":"zb","value":"2"},{"label":"sum","value":"4","tone":"good"}]},{"caption":{"en":"Row 3, column 2: raw 3, row part -2, column part 0. Together 1.","hi-Latn":"Row 3, column 2: seedha product 3, row wala hissa -2, column wala hissa 0. Milkar 1."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"21","-19"],["0","4","-1","6",null,"-14","-18"],["-3","2","2","0",null,"4","1"],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[3,-2,0,1],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"1"},{"label":"zb","value":"2"},{"label":"sum","value":"1","tone":"good"}]}]},{"frames":[{"caption":{"en":"Row 1, column 1: raw 29, row part -14, column part 10. Together 25.","hi-Latn":"Row 1, column 1: seedha product 29, row wala hissa -14, column wala hissa 10. Milkar 25."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"25",null],["0","4","-1","6",null,null,null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[29,-14,10,25],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"3"},{"label":"zb","value":"2"},{"label":"sum","value":"25","tone":"good"}]},{"caption":{"en":"Row 1, column 2: raw -5, row part -14, column part 12. Together -7.","hi-Latn":"Row 1, column 2: seedha product -5, row wala hissa -14, column wala hissa 12. Milkar -7."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"25","-7"],["0","4","-1","6",null,null,null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[-5,-14,12,-7],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"3"},{"label":"zb","value":"2"},{"label":"sum","value":"-7","tone":"good"}]},{"caption":{"en":"Row 2, column 1: raw -2, row part -18, column part 10. Together -10.","hi-Latn":"Row 2, column 1: seedha product -2, row wala hissa -18, column wala hissa 10. Milkar -10."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"25","-7"],["0","4","-1","6",null,"-10",null],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[-2,-18,10,-10],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"3"},{"label":"zb","value":"2"},{"label":"sum","value":"-10","tone":"good"}]},{"caption":{"en":"Row 2, column 2: raw 0, row part -18, column part 12. Together -6.","hi-Latn":"Row 2, column 2: seedha product 0, row wala hissa -18, column wala hissa 12. Milkar -6."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"25","-7"],["0","4","-1","6",null,"-10","-6"],["-3","2","2","0",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[0,-18,12,-6],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"3"},{"label":"zb","value":"2"},{"label":"sum","value":"-6","tone":"good"}]},{"caption":{"en":"Row 3, column 1: raw 0, row part -2, column part 10. Together 8.","hi-Latn":"Row 3, column 1: seedha product 0, row wala hissa -2, column wala hissa 10. Milkar 8."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"25","-7"],["0","4","-1","6",null,"-10","-6"],["-3","2","2","0",null,"8",null],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"good",null],[null,null,null,null,null,null,null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null],[null,null,null,null,null,"second",null]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[0,-2,10,8],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"3"},{"label":"zb","value":"2"},{"label":"sum","value":"8","tone":"good"}]},{"caption":{"en":"Row 3, column 2: raw 3, row part -2, column part 12. Together 13.","hi-Latn":"Row 3, column 2: seedha product 3, row wala hissa -2, column wala hissa 12. Milkar 13."},"panels":[{"type":"cells","rows":[["3","-2","5","1",null,"25","-7"],["0","4","-1","6",null,"-10","-6"],["-3","2","2","0",null,"8","13"],[null,null,null,null,null,null,null],[null,null,null,null,null,"2","1"],[null,null,null,null,null,"-1","3"],[null,null,null,null,null,"4","0"],[null,null,null,null,null,"1","-2"]],"tones":[[null,null,null,null,null,"mute","mute"],[null,null,null,null,null,"mute","mute"],["main","main","main","main",null,"mute","good"],[null,null,null,null,null,null,null],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"],[null,null,null,null,null,null,"second"]],"title":{"en":"A top left, B below, sums top right","hi-Latn":"A upar baayein, B neeche, sums daayein"}},{"type":"bars","names":["raw","row","col","sum"],"values":[3,-2,12,13],"range":[-60,60],"tones":["mute","main","second","good"],"title":{"en":"The parts of this place","hi-Latn":"Is jagah ke hisse"}}],"readouts":[{"label":"za","value":"3"},{"label":"zb","value":"2"},{"label":"sum","value":"13","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does an int8 matrix product deal with zero points without touching the fast raw product?",
+    "back": "Open the brackets. The raw product stays, minus zb times the row sums of A, minus za times the column sums of B, plus k times za times zb. The last two do not need A, so they are ready in advance."
+  },
+  "related": [
+    "ml-ruler-of-256-marks",
+    "ml-own-scale-for-each-strip",
+    "ml-two-numbers-in-one-byte"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf poore numbers se bana product",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `n`, `k`, `m`, `za`, `zb`, `zo`, `mult` aur `shift` hain. Phir `n` lines mein `A` ki har row ke `k` codes, `k` lines mein `B` ki har row ke `m` codes, aur ek line mein `bias` ke `m` numbers aate hain.",
+      "output_format": "Har case ke liye: ek line mein `row`, ek line mein `col`, aur phir `Q`. Jab `n * m` 400 ya kam ho, `Q` `n` lines mein print hota hai. Jab zyada ho, program ek line mein `Q` ki har row ka sum aur ek line mein har column ka sum print karta hai. Saara print diya hua program karta hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, k, m ≤ 4000`\n- `the sum of (n + m) * k over all cases ≤ 150000`\n- `the sum of n * k * m over all cases ≤ 120000000`\n- `-128 ≤ A, B, za, zb, zo ≤ 127`\n- `-1000000000 ≤ bias ≤ 1000000000`\n- `1 ≤ mult < 2^31, 1 ≤ shift ≤ 46`",
+      "statement_rules": {
+        "output_when_empty": "Har matrix mein kam se kam ek row aur ek column hota hai.",
+        "ties": "Theek aadha upar, bade number par jaata hai, floor ki wajah se."
+      },
+      "hints": [
+        "Brackets ka ek pair haath se kholo. Chaar products milte hain; kaunse `A` maangte hain, kaunse `B`, aur kaunsa dono nahi?",
+        "Dono zero points wala hissa har jagah ek hi number hai, `k` terms mein se har ek ke liye ek baar. Wo bias aur `B` ke column sums ke saath `col` mein jaata hai.",
+        "`int8` ka sum 127 par ghoom jaata hai, aur `acc * mult` 32 bits mein nahi aata. Pehle product se pehle arrays ko bade type mein badlo, aur floor ke liye right shift use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jawab ki har jagah ke liye (code - zero point) ke products Python ke poore numbers se ek ek karke jodo, phir round karo aur kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "Codes ko 64 bits mein badlo, ek seedha matrix product lo, row list aur column list ko broadcasting se jodo, phir aadha jodo, right shift karo aur clip karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "A ke row sums 2 aur 2 hain, isliye `row` dono baar 2 * 2 = 4 hai. B ke column sums 1 aur 6 hain, aur k * za * zb = -4, isliye `col` 5 - 1 - 4 = 0 aur -2 - 6 - 4 = -12 hai. Upar baayein: seedha product 15 hai, isliye acc = 19, aur (19 * 3 + 4) / 8 = 7.6 ka floor 7 hai; zo = 10 ke saath 17."
+            },
+            {
+              "explanation": "Yahan zb 0 hai, isliye `row` 0 hai. Seedhe products 35 aur 28 hain, isliye acc 68 aur -18 hai. (-18 * 5 + 4) / 8 = -10.75 ka floor -11 hai, aur -11 - 20 = -31."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Codes ki do chhoti matrices aur unke product ki table. Play ek jagah se doosri jagah jaata hai; A ki jo row aur B ka jo column lag raha hai wo ubhar aate hain, aur bars seedha product, row wala hissa, column wala hissa aur unka sum dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "int8 matrix product zero points ko tez seedhe product ko chhede bina kaise sambhalta hai?",
+        "back": "Brackets kholo. Seedha product waisa hi rehta hai, usme se zb guna A ke row sums aur za guna B ke column sums ghatte hain, aur k guna za guna zb judta hai. Aakhri do ko A nahi chahiye, isliye pehle se taiyaar rehte hain."
+      }
+    }
+  }
+}

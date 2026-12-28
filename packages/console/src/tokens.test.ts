@@ -13,8 +13,9 @@ const read = (file: string) => readFileSync(new URL(`../../brand/src/${file}`, i
 const css = read("tokens.css");
 /** Learn's names (learn.css), laid over the brand's: aliases of them, or values of their own. */
 const learnCss = read("learn.css");
-/** Learn's look, v6 (learn-look.css), over both while Learn is on the page. */
-const lookCss = read("learn-look.css");
+/** The v7 look (look.css), over both on Learn, the exam app and the contests; learn-look.css has the shades of its tones. */
+const lookCss = read("look.css");
+const toneCss = read("learn-look.css");
 
 /** The declarations inside the block that starts at `opener`. */
 function block(opener: string, source = css): Map<string, string> {
@@ -31,8 +32,8 @@ const learnLight = block(":root {", learnCss);
 const learnDarkMedia = block(':root:not([data-theme="light"])', learnCss);
 const learnDarkAttr = block(':root[data-theme="dark"],', learnCss);
 
-const lookLight = block(':root[data-look="v7"] {', lookCss);
-const lookDark = block(':root[data-look="v7"][data-theme="dark"],', lookCss);
+const lookLight = new Map([...block(':root:root[data-look="v7"] {', lookCss), ...block(':root:root[data-look="v7"] {', toneCss)]);
+const lookDark = new Map([...block(':root:root[data-look="v7"][data-theme="dark"],', lookCss), ...block(':root:root[data-look="v7"][data-theme="dark"],', toneCss)]);
 
 /** A token's colour in a theme: its own value, following var() back to the light palette. */
 function colour(theme: Map<string, string>, name: string, base = light): string {
@@ -160,7 +161,7 @@ describe("design tokens", () => {
     });
 
     it(`meet WCAG AA on every section's tile in Learn's look, ${name}`, () => {
-      const shades = new Map([...block(".ln-tone {", lookCss), ...(name === "dark" ? block('[data-theme="dark"] .ln-tone {', lookCss) : [])]);
+      const shades = new Map([...block(".ln-tone {", toneCss), ...(name === "dark" ? block('[data-theme="dark"] .ln-tone {', toneCss) : [])]);
       const tones = [...lookLight.keys()].filter((k) => k.startsWith("--tone-"));
       expect(tones.length).toBe(11);
       const failing = tones.flatMap((tone) => {

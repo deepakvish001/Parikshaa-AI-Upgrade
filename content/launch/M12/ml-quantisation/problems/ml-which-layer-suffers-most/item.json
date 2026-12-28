@@ -1,0 +1,441 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-which-layer-suffers-most",
+  "version": 1,
+  "title": "Which layer suffers most",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "quantisation",
+      "neural-networks"
+    ],
+    "patterns": [
+      "one-at-a-time-ablation",
+      "forward-pass"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic per-layer sensitivity check for mixed precision.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Quantisation",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `L`, `n`, `b` and `m`, and a line with the `L + 1` sizes $d_0, d_1, \\dots, d_L$. Then come `n` rows of `X` with $d_0$ numbers. Then, for each layer $l$, come $d_{l-1}$ rows of its weights with $d_l$ numbers, and one line with its $d_l$ biases.",
+  "output_format": "For every case three lines: the `L` errors with 9 decimals; the chosen layers, or `none` when `m` is 0; the error of the mix with 9 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 8, 0 ≤ m ≤ L`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 64`\n- `2 ≤ b ≤ 8`\n- at most `110000` numbers in X, weights and biases of all cases together\n- every number is from `-5` to `5` with at most 3 decimals\n- no `W / scale` is an exact half, and every error is below `10000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With m = 0 no layer is kept exact and the second line says none.",
+    "ties": "Errors less than 0.000000001 below the largest count as equal; the layer nearest to the input is taken.",
+    "floating": "The errors are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ranks-by-weight-error.py"
+      },
+      "expect": "WA",
+      "why": "Ranks the layers by how far their weights moved, but a small change early in the network can grow on its way to the output."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-single-errors.py"
+      },
+      "expect": "WA",
+      "why": "Takes the sum of the single errors as the error of the mix, but the changes of several layers act on each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relu-after-the-last-layer.py"
+      },
+      "expect": "WA",
+      "why": "Puts a ReLU after the last layer too, so differences between negative answers vanish."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-wrong-end.py"
+      },
+      "expect": "WA",
+      "why": "Quantises the chosen layers and keeps the others exact, the opposite of what was asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-layer-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes the later layer when two errors are the same."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1\n2 2 1\n1 2\n-1 1\n1 0.4\n-0.3 1\n0 0.5\n2\n0.9\n1\n",
+          "expected": "0.417600000 3.896100000\n2\n0.417600000\n",
+          "explanation": "With 2 bits layer 1 becomes (1, 0), (0, 1), and layer 2 becomes 2 and 0. The exact answers are 4.41 and 1.99. Rounding only layer 1 gives 5.25 and 2.35, only layer 2 gives 1.8 and 1. Layer 2 is worse, so it stays exact, and only layer 1 is rounded in the mix."
+        },
+        {
+          "input": "1\n1 1 2 0\n2 2\n2 -1\n1 -0.3\n0.2 0.9\n0 3\n",
+          "expected": "0.145000000\nnone\n0.145000000\n",
+          "explanation": "The exact answer is 1.8 and 1.5. The rounded weights are (1, 0) and (0, 1), which give 2 and 2: (0.04 + 0.25) / 2 = 0.145. No layer may stay exact, so the mix is the same."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1\n1 1\n3\n0.5\n0.1\n",
+          "note": "one layer, one number"
+        },
+        {
+          "input": "1\n1 1 3 0\n3 1\n1 1 1\n0.997\n0.4\n-0.2\n0\n",
+          "note": "one layer of three weights, nothing kept"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 2 1\n2 2 1\n5 5\n-5 5\n5 -2\n1.5 4.999\n5 -5\n4.999\n-2\n5\n",
+          "note": "the largest numbers and the fewest bits"
+        },
+        {
+          "input": "1\n8 1 8 3\n1 1 1 1 1 1 1 1 1\n2\n1\n0\n-1\n3\n0.5\n0\n2\n0\n1\n0.1\n1\n0\n-1\n0\n3\n0\n",
+          "note": "eight layers of one number, all errors are 0, so the first layers are kept"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 3 2\n2 3 2\n1 -1\n0.5 2\n0.499 0.1 -0.2\n0.3 0.2 0.12\n0.1 0 0\n1.499 0.2\n0.4 -0.3\n-0.9 0.7\n0 0\n",
+          "note": "all layers are kept: the mix has no error"
+        },
+        {
+          "input": "1\n3 1 3 1\n2 2 2 1\n1 2\n0.997 0.2\n0.3 -0.4\n0.1 0.2\n0 0\n0 0\n0.5 -0.5\n0.997\n0.3\n0.4\n",
+          "note": "a matrix of zeros in the middle"
+        },
+        {
+          "input": "1\n2 3 3 1\n2 2 2\n2 1\n1 -1\n0.5 2\n0.007 0.0016\n0.002 0.006\n0.1 0.1\n4.999 1.1\n-2.2 4.4\n0 0\n",
+          "note": "small weights change little by themselves, but the next layer makes them large"
+        },
+        {
+          "input": "1\n2 2 2 1\n1 2 2\n1\n2\n0.997 0.3\n0 0\n-1.999 -0.6\n-0.4 -1.2\n-1 -1\n",
+          "note": "the exact answers are all negative"
+        },
+        {
+          "input": "2\n3 2 3 1\n1 2 2 1\n1\n-2\n1.999 -0.7\n0.2 1\n0.997 0.3\n-0.2 0.6\n0 0.1\n1.499\n-0.4\n0\n3 2 3 2\n1 2 2 1\n1\n-2\n1.999 -0.7\n0.2 1\n0.997 0.3\n-0.2 0.6\n0 0.1\n1.499\n-0.4\n0\n",
+          "note": "the same network twice, with one layer kept and with two"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          8,
+          "spike"
+        ],
+        [
+          14,
+          40,
+          8,
+          "exact"
+        ],
+        [
+          15,
+          60,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1950,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1950,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          60,
+          "exact"
+        ],
+        [
+          32,
+          60,
+          60,
+          "spike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one function that runs the network for any list of weight matrices. All three steps use it.",
+    "Prepare the quantised copy of every layer once. A changed network is then a list that takes some matrices from the exact list and the rest from the copies.",
+    "Every error is measured at the output, against the exact answer, and never at the layer itself. The mix is one more run: do not add up the single errors."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L * n * weights)",
+      "space": "O(n * d)",
+      "summary": "Run every example through every changed network with plain loops and compare the answers number by number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L * n * weights)",
+      "space": "O(n * d)",
+      "summary": "Keep exact and quantised copies of all matrices, run the whole batch through each mixed list with matrix products, and rank the layers by the error at the output."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A network of three layers drawn as columns of circles. In each step one layer's lines light up because only that layer is rounded, and a bar shows how far the output moves. The last step rounds all layers but the worst one.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"bits","kind":"slider","label":{"en":"Bits","hi-Latn":"Bits"},"values":["3","4","5"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Only layer 1 is rounded to 3 bits. The output moves by a mean squared error of 1.1000.","hi-Latn":"Sirf layer 1 ko 3 bits mein round kiya. Output 1.1000 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"bad"},{"from":"0_0","to":"1_1","tone":"bad"},{"from":"0_0","to":"1_2","tone":"bad"},{"from":"0_1","to":"1_0","tone":"bad"},{"from":"0_1","to":"1_1","tone":"bad"},{"from":"0_1","to":"1_2","tone":"bad"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_2","tone":"mute"},{"from":"1_2","to":"2_0","tone":"mute"},{"from":"1_2","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[1.1,0,0,0,0],"range":[0,1.615],"tones":["bad","mute","mute","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"3"},{"label":"error","value":"1.1000","tone":"bad"}]},{"caption":{"en":"Only layer 2 is rounded to 3 bits. The output moves by a mean squared error of 0.1398.","hi-Latn":"Sirf layer 2 ko 3 bits mein round kiya. Output 0.1398 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"bad"},{"from":"1_0","to":"2_1","tone":"bad"},{"from":"1_0","to":"2_2","tone":"bad"},{"from":"1_1","to":"2_0","tone":"bad"},{"from":"1_1","to":"2_1","tone":"bad"},{"from":"1_1","to":"2_2","tone":"bad"},{"from":"1_2","to":"2_0","tone":"bad"},{"from":"1_2","to":"2_1","tone":"bad"},{"from":"1_2","to":"2_2","tone":"bad"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[1.1,0.1398,0,0,0],"range":[0,1.615],"tones":["mute","bad","mute","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"3"},{"label":"error","value":"0.1398","tone":"bad"}]},{"caption":{"en":"Only layer 3 is rounded to 3 bits. The output moves by a mean squared error of 0.0605.","hi-Latn":"Sirf layer 3 ko 3 bits mein round kiya. Output 0.0605 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_2","tone":"mute"},{"from":"1_2","to":"2_0","tone":"mute"},{"from":"1_2","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[1.1,0.1398,0.06051,0,0],"range":[0,1.615],"tones":["mute","mute","bad","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"3"},{"label":"error","value":"0.0605","tone":"bad"}]},{"caption":{"en":"All three layers are rounded: 1.4678. The single errors add up to 1.3003, which is another number.","hi-Latn":"Teeno layers round hui: 1.4678. Alag alag errors ka jod 1.3003 hai, jo doosra number hai."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"bad"},{"from":"0_0","to":"1_1","tone":"bad"},{"from":"0_0","to":"1_2","tone":"bad"},{"from":"0_1","to":"1_0","tone":"bad"},{"from":"0_1","to":"1_1","tone":"bad"},{"from":"0_1","to":"1_2","tone":"bad"},{"from":"1_0","to":"2_0","tone":"bad"},{"from":"1_0","to":"2_1","tone":"bad"},{"from":"1_0","to":"2_2","tone":"bad"},{"from":"1_1","to":"2_0","tone":"bad"},{"from":"1_1","to":"2_1","tone":"bad"},{"from":"1_1","to":"2_2","tone":"bad"},{"from":"1_2","to":"2_0","tone":"bad"},{"from":"1_2","to":"2_1","tone":"bad"},{"from":"1_2","to":"2_2","tone":"bad"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[1.1,0.1398,0.06051,1.468,0],"range":[0,1.615],"tones":["mute","mute","mute","bad","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"3"},{"label":"error","value":"1.4678","tone":"bad"}]},{"caption":{"en":"Layer 1 had the largest error alone, so it stays exact. The error of this mix is 0.2730.","hi-Latn":"Layer 1 ka akela error sabse bada tha, isliye wo exact rehti hai. Is mix ka error 0.2730 hai."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"bad"},{"from":"1_0","to":"2_1","tone":"bad"},{"from":"1_0","to":"2_2","tone":"bad"},{"from":"1_1","to":"2_0","tone":"bad"},{"from":"1_1","to":"2_1","tone":"bad"},{"from":"1_1","to":"2_2","tone":"bad"},{"from":"1_2","to":"2_0","tone":"bad"},{"from":"1_2","to":"2_1","tone":"bad"},{"from":"1_2","to":"2_2","tone":"bad"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[1.1,0.1398,0.06051,1.468,0.273],"range":[0,1.615],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"3"},{"label":"error","value":"0.2730","tone":"good"}]}]},{"frames":[{"caption":{"en":"Only layer 1 is rounded to 4 bits. The output moves by a mean squared error of 0.0071.","hi-Latn":"Sirf layer 1 ko 4 bits mein round kiya. Output 0.0071 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"bad"},{"from":"0_0","to":"1_1","tone":"bad"},{"from":"0_0","to":"1_2","tone":"bad"},{"from":"0_1","to":"1_0","tone":"bad"},{"from":"0_1","to":"1_1","tone":"bad"},{"from":"0_1","to":"1_2","tone":"bad"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_2","tone":"mute"},{"from":"1_2","to":"2_0","tone":"mute"},{"from":"1_2","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.007103,0,0,0,0],"range":[0,0.03927],"tones":["bad","mute","mute","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"4"},{"label":"error","value":"0.0071","tone":"bad"}]},{"caption":{"en":"Only layer 2 is rounded to 4 bits. The output moves by a mean squared error of 0.0151.","hi-Latn":"Sirf layer 2 ko 4 bits mein round kiya. Output 0.0151 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"bad"},{"from":"1_0","to":"2_1","tone":"bad"},{"from":"1_0","to":"2_2","tone":"bad"},{"from":"1_1","to":"2_0","tone":"bad"},{"from":"1_1","to":"2_1","tone":"bad"},{"from":"1_1","to":"2_2","tone":"bad"},{"from":"1_2","to":"2_0","tone":"bad"},{"from":"1_2","to":"2_1","tone":"bad"},{"from":"1_2","to":"2_2","tone":"bad"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.007103,0.01511,0,0,0],"range":[0,0.03927],"tones":["mute","bad","mute","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"4"},{"label":"error","value":"0.0151","tone":"bad"}]},{"caption":{"en":"Only layer 3 is rounded to 4 bits. The output moves by a mean squared error of 0.0119.","hi-Latn":"Sirf layer 3 ko 4 bits mein round kiya. Output 0.0119 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_2","tone":"mute"},{"from":"1_2","to":"2_0","tone":"mute"},{"from":"1_2","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.007103,0.01511,0.01188,0,0],"range":[0,0.03927],"tones":["mute","mute","bad","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"4"},{"label":"error","value":"0.0119","tone":"bad"}]},{"caption":{"en":"All three layers are rounded: 0.0357. The single errors add up to 0.0341, which is another number.","hi-Latn":"Teeno layers round hui: 0.0357. Alag alag errors ka jod 0.0341 hai, jo doosra number hai."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"bad"},{"from":"0_0","to":"1_1","tone":"bad"},{"from":"0_0","to":"1_2","tone":"bad"},{"from":"0_1","to":"1_0","tone":"bad"},{"from":"0_1","to":"1_1","tone":"bad"},{"from":"0_1","to":"1_2","tone":"bad"},{"from":"1_0","to":"2_0","tone":"bad"},{"from":"1_0","to":"2_1","tone":"bad"},{"from":"1_0","to":"2_2","tone":"bad"},{"from":"1_1","to":"2_0","tone":"bad"},{"from":"1_1","to":"2_1","tone":"bad"},{"from":"1_1","to":"2_2","tone":"bad"},{"from":"1_2","to":"2_0","tone":"bad"},{"from":"1_2","to":"2_1","tone":"bad"},{"from":"1_2","to":"2_2","tone":"bad"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.007103,0.01511,0.01188,0.0357,0],"range":[0,0.03927],"tones":["mute","mute","mute","bad","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"4"},{"label":"error","value":"0.0357","tone":"bad"}]},{"caption":{"en":"Layer 2 had the largest error alone, so it stays exact. The error of this mix is 0.0126.","hi-Latn":"Layer 2 ka akela error sabse bada tha, isliye wo exact rehti hai. Is mix ka error 0.0126 hai."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"bad"},{"from":"0_0","to":"1_1","tone":"bad"},{"from":"0_0","to":"1_2","tone":"bad"},{"from":"0_1","to":"1_0","tone":"bad"},{"from":"0_1","to":"1_1","tone":"bad"},{"from":"0_1","to":"1_2","tone":"bad"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_2","tone":"mute"},{"from":"1_2","to":"2_0","tone":"mute"},{"from":"1_2","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.007103,0.01511,0.01188,0.0357,0.01256],"range":[0,0.03927],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"4"},{"label":"error","value":"0.0126","tone":"good"}]}]},{"frames":[{"caption":{"en":"Only layer 1 is rounded to 5 bits. The output moves by a mean squared error of 0.0144.","hi-Latn":"Sirf layer 1 ko 5 bits mein round kiya. Output 0.0144 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"bad"},{"from":"0_0","to":"1_1","tone":"bad"},{"from":"0_0","to":"1_2","tone":"bad"},{"from":"0_1","to":"1_0","tone":"bad"},{"from":"0_1","to":"1_1","tone":"bad"},{"from":"0_1","to":"1_2","tone":"bad"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_2","tone":"mute"},{"from":"1_2","to":"2_0","tone":"mute"},{"from":"1_2","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.0144,0,0,0,0],"range":[0,0.01912],"tones":["bad","mute","mute","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"5"},{"label":"error","value":"0.0144","tone":"bad"}]},{"caption":{"en":"Only layer 2 is rounded to 5 bits. The output moves by a mean squared error of 0.0008.","hi-Latn":"Sirf layer 2 ko 5 bits mein round kiya. Output 0.0008 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"bad"},{"from":"1_0","to":"2_1","tone":"bad"},{"from":"1_0","to":"2_2","tone":"bad"},{"from":"1_1","to":"2_0","tone":"bad"},{"from":"1_1","to":"2_1","tone":"bad"},{"from":"1_1","to":"2_2","tone":"bad"},{"from":"1_2","to":"2_0","tone":"bad"},{"from":"1_2","to":"2_1","tone":"bad"},{"from":"1_2","to":"2_2","tone":"bad"},{"from":"2_0","to":"3_0","tone":"mute"},{"from":"2_1","to":"3_0","tone":"mute"},{"from":"2_2","to":"3_0","tone":"mute"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.0144,0.0007862,0,0,0],"range":[0,0.01912],"tones":["mute","bad","mute","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"5"},{"label":"error","value":"0.0008","tone":"bad"}]},{"caption":{"en":"Only layer 3 is rounded to 5 bits. The output moves by a mean squared error of 0.0021.","hi-Latn":"Sirf layer 3 ko 5 bits mein round kiya. Output 0.0021 ke mean squared error se hila."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"mute"},{"from":"1_0","to":"2_1","tone":"mute"},{"from":"1_0","to":"2_2","tone":"mute"},{"from":"1_1","to":"2_0","tone":"mute"},{"from":"1_1","to":"2_1","tone":"mute"},{"from":"1_1","to":"2_2","tone":"mute"},{"from":"1_2","to":"2_0","tone":"mute"},{"from":"1_2","to":"2_1","tone":"mute"},{"from":"1_2","to":"2_2","tone":"mute"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.0144,0.0007862,0.002076,0,0],"range":[0,0.01912],"tones":["mute","mute","bad","mute","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"5"},{"label":"error","value":"0.0021","tone":"bad"}]},{"caption":{"en":"All three layers are rounded: 0.0174. The single errors add up to 0.0173, which is another number.","hi-Latn":"Teeno layers round hui: 0.0174. Alag alag errors ka jod 0.0173 hai, jo doosra number hai."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"bad"},{"from":"0_0","to":"1_1","tone":"bad"},{"from":"0_0","to":"1_2","tone":"bad"},{"from":"0_1","to":"1_0","tone":"bad"},{"from":"0_1","to":"1_1","tone":"bad"},{"from":"0_1","to":"1_2","tone":"bad"},{"from":"1_0","to":"2_0","tone":"bad"},{"from":"1_0","to":"2_1","tone":"bad"},{"from":"1_0","to":"2_2","tone":"bad"},{"from":"1_1","to":"2_0","tone":"bad"},{"from":"1_1","to":"2_1","tone":"bad"},{"from":"1_1","to":"2_2","tone":"bad"},{"from":"1_2","to":"2_0","tone":"bad"},{"from":"1_2","to":"2_1","tone":"bad"},{"from":"1_2","to":"2_2","tone":"bad"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.0144,0.0007862,0.002076,0.01738,0],"range":[0,0.01912],"tones":["mute","mute","mute","bad","mute"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"5"},{"label":"error","value":"0.0174","tone":"bad"}]},{"caption":{"en":"Layer 1 had the largest error alone, so it stays exact. The error of this mix is 0.0006.","hi-Latn":"Layer 1 ka akela error sabse bada tha, isliye wo exact rehti hai. Is mix ka error 0.0006 hai."},"panels":[{"type":"net","nodes":[{"id":"0_0","x":0.05,"y":0.25,"text":"x1","tone":"mute"},{"id":"0_1","x":0.05,"y":0.75,"text":"x2","tone":"mute"},{"id":"1_0","x":0.35,"y":0.1667,"text":"p1","tone":"mute"},{"id":"1_1","x":0.35,"y":0.5,"text":"p2","tone":"mute"},{"id":"1_2","x":0.35,"y":0.8333,"text":"p3","tone":"mute"},{"id":"2_0","x":0.65,"y":0.1667,"text":"q1","tone":"mute"},{"id":"2_1","x":0.65,"y":0.5,"text":"q2","tone":"mute"},{"id":"2_2","x":0.65,"y":0.8333,"text":"q3","tone":"mute"},{"id":"3_0","x":0.95,"y":0.5,"text":"y1","tone":"mute"}],"edges":[{"from":"0_0","to":"1_0","tone":"mute"},{"from":"0_0","to":"1_1","tone":"mute"},{"from":"0_0","to":"1_2","tone":"mute"},{"from":"0_1","to":"1_0","tone":"mute"},{"from":"0_1","to":"1_1","tone":"mute"},{"from":"0_1","to":"1_2","tone":"mute"},{"from":"1_0","to":"2_0","tone":"bad"},{"from":"1_0","to":"2_1","tone":"bad"},{"from":"1_0","to":"2_2","tone":"bad"},{"from":"1_1","to":"2_0","tone":"bad"},{"from":"1_1","to":"2_1","tone":"bad"},{"from":"1_1","to":"2_2","tone":"bad"},{"from":"1_2","to":"2_0","tone":"bad"},{"from":"1_2","to":"2_1","tone":"bad"},{"from":"1_2","to":"2_2","tone":"bad"},{"from":"2_0","to":"3_0","tone":"bad"},{"from":"2_1","to":"3_0","tone":"bad"},{"from":"2_2","to":"3_0","tone":"bad"}],"title":{"en":"Marked lines are the rounded layers","hi-Latn":"Ubhri lines round hui layers hain"}},{"type":"bars","names":["only 1","only 2","only 3","all","mix"],"values":[0.0144,0.0007862,0.002076,0.01738,0.0006194],"range":[0,0.01912],"tones":["mute","mute","mute","mute","good"],"title":{"en":"Error at the output","hi-Latn":"Output par error"}}],"readouts":[{"label":"bits","value":"5"},{"label":"error","value":"0.0006","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you decide which layers of a network stay exact when the rest is quantised?",
+    "back": "Quantise one layer at a time and measure the error at the output of the network. Keep the layers with the largest error exact, then measure the mix with one more run, because single errors do not simply add up."
+  },
+  "related": [
+    "ml-own-scale-for-each-strip",
+    "ml-cut-tails-or-lose-detail",
+    "ml-centred-or-shifted-ruler"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse zyada nuksaan kis layer ko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line mein `L`, `n`, `b` aur `m` hain, aur doosri mein `L + 1` sizes $d_0, d_1, \\dots, d_L$. Phir `X` ki `n` rows aati hain, $d_0$ numbers wali. Phir har layer $l$ ke liye uske weights ki $d_{l-1}$ rows, $d_l$ numbers wali, aur ek line mein uske $d_l$ biases.",
+      "output_format": "Har case ke liye teen lines: `L` errors 9 decimals ke saath; chuni hui layers, ya `m` 0 ho to `none`; mix ka error 9 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ L ≤ 8, 0 ≤ m ≤ L`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ d ≤ 64`\n- `2 ≤ b ≤ 8`\n- saare cases ke X, weights aur biases mein milkar zyada se zyada `110000` numbers\n- har number `-5` se `5` tak hai, zyada se zyada 3 decimals ke saath\n- koi `W / scale` theek aadha nahi hai, aur har error `10000` se neeche hai",
+      "statement_rules": {
+        "output_when_empty": "m = 0 ho to koi layer exact nahi rehti aur doosri line none kehti hai.",
+        "ties": "Sabse bade error se 0.000000001 se kam neeche wale errors barabar hain; input ke sabse paas wali layer li jaati hai.",
+        "floating": "Errors 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek function likho jo weight matrices ki kisi bhi list ke liye network chalaye. Teeno steps usi ko use karte hain.",
+        "Har layer ki quantised copy ek hi baar banao. Badla hua network tab ek list hai jo kuch matrices exact list se leta hai aur baaki copies se.",
+        "Har error output par, exact jawab ke saamne naapa jaata hai, layer par kabhi nahi. Mix ek aur run hai: alag alag errors ko mat jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har example ko har badle hue network se simple loops mein guzaro aur jawab ek ek number karke compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari matrices ki exact aur quantised copies rakho, poore batch ko har mili juli list se matrix products ke saath guzaro, aur layers ko output ke error se rank karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 bits mein layer 1 ban jaati hai (1, 0), (0, 1), aur layer 2 ban jaati hai 2 aur 0. Exact jawab 4.41 aur 1.99 hain. Sirf layer 1 round karne par 5.25 aur 2.35 milte hain, sirf layer 2 par 1.8 aur 1. Layer 2 zyada bigaadti hai, isliye wo exact rehti hai, aur mix mein sirf layer 1 round hoti hai."
+            },
+            {
+              "explanation": "Exact jawab 1.8 aur 1.5 hai. Round kiye weights (1, 0) aur (0, 1) hain, jinse 2 aur 2 milta hai: (0.04 + 0.25) / 2 = 0.145. Koi layer exact nahi reh sakti, isliye mix wahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen layers ka network, circles ke columns ki tarah. Har step mein ek layer ki lines ubharti hain kyunki sirf wahi layer round hui hai, aur ek bar dikhata hai ki output kitna hila. Aakhri step sabse buri layer ko chhod kar sab ko round karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jab baaki network quantise ho, to kaunsi layers exact rahen, ye kaise tay karte hain?",
+        "back": "Ek baar mein ek layer quantise karo aur network ke output par error naapo. Sabse bade error wali layers exact rakho, phir mix ko ek aur run se naapo, kyunki alag alag errors seedhe nahi judte."
+      }
+    }
+  }
+}

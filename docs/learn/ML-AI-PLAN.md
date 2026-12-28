@@ -1,6 +1,6 @@
 # ML aur AI: zero se research level tak (plan, 28 Dec 2026)
 
-**Status: prastaav.** Owner ki haan baaki; abhi koi sawaal nahi likha. Tracker row 171 (170 PR #209 me hai).
+**Status: prastaav.** Owner ki haan baaki; abhi koi sawaal nahi likha. Tracker row 172.
 
 Owner ne kaha: jaise DSA zero se ICPC level tak bana (S0–S13), waisa ML/AI ka poora raasta, sab apna.
 Ye raasta M0–M14 hai: **15 stage, 111 chapter, 1,163 naye sawaal**.

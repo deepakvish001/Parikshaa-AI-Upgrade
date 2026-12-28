@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-divisor-with-least-error",
+  "version": 1,
+  "title": "The divisor with the least error",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1820,
+  "tags": {
+    "topics": [
+      "numpy",
+      "estimation",
+      "bias-variance"
+    ],
+    "patterns": [
+      "closed-form",
+      "fourth-moment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of trading bias for variance in the estimate of a variance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Estimating from data",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `m` and `n`; then the `m` values of the list.",
+  "output_format": "For every case one line with the four numbers, with 9 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 50000`\n- `the sum of m over all cases ≤ 50000`\n- `2 ≤ n ≤ 1000000`\n- `-1000000 ≤ value ≤ 1000000, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all cases is at most 50000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 1000000
+    },
+    {
+      "name": "value",
+      "type": "float",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With all values equal the answer is `n - 1` and three zeros.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-believes-every-list-is-a-bell.py"
+      },
+      "expect": "WA",
+      "why": "Takes the fourth moment of a bell curve, three times the squared variance, so c is always n + 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-bias-matters.py"
+      },
+      "expect": "WA",
+      "why": "Picks the divisor without bias, n - 1, and forgets that a little bias can buy a smaller variance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-list-treated-as-a-sample.py"
+      },
+      "expect": "WA",
+      "why": "Divides by m - 1 for the true variance, although the list is everything there is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-powers-before-gaps.py"
+      },
+      "expect": "WA",
+      "why": "Builds the central moments from raw powers, which lose all their digits when the values are far from zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-list-not-handled.py"
+      },
+      "expect": "WA",
+      "why": "Divides zero by zero when all values of the list are equal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2\n0.000 2.000\n3 4\n5.500 5.500 5.500\n",
+          "expected": "2.000000000 -0.500000000 0.250000000 0.500000000\n3.000000000 0.000000000 0.000000000 0.000000000\n",
+          "explanation": "Case 1: the true variance is 1, and S is 0 or 2, half the time each. With c = 2 the estimate is 0 or 1: mean 0.5, bias -0.5, variance 0.25, error 0.5. Case 2: all values are equal."
+        },
+        {
+          "input": "1\n3 3\n0.000 0.000 3.000\n",
+          "expected": "3.000000000 -0.666666667 0.888888889 1.333333333\n",
+          "explanation": "The true variance is 2. Over the 27 draws S has mean 4 and variance 8, so c = (8 + 16) / (4 · 2) = 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n7.000\n",
+          "note": "a list of one value"
+        },
+        {
+          "input": "1\n2 2\n-1.000 4.000\n",
+          "note": "two values, two days"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1000000\n-1000000.000 1000000.000\n",
+          "note": "the most days with the ends of the value range"
+        },
+        {
+          "input": "1\n4 2\n999999.000 999999.500 1000000.000 999999.250\n",
+          "note": "two days, a list far from zero with small gaps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 9\n0.100 0.100 0.100 0.100 0.100 0.100 0.100\n",
+          "note": "equal values whose mean does not come out exact"
+        },
+        {
+          "input": "1\n8 5\n0.000 0.000 0.000 0.000 0.000 0.000 0.000 10.000\n",
+          "note": "one rare wild value: the best divisor is far above n + 1"
+        },
+        {
+          "input": "1\n6 5\n1.000 1.000 1.000 9.000 9.000 9.000\n",
+          "note": "two equal heaps: the best divisor is below n"
+        },
+        {
+          "input": "1\n3 4\n-0.001 -0.002 -0.004\n",
+          "note": "very small gaps, negative values"
+        },
+        {
+          "input": "3\n5 2\n3.000 8.000 1.000 1.000 20.000\n5 3\n3.000 8.000 1.000 1.000 20.000\n5 6\n3.000 8.000 1.000 1.000 20.000\n",
+          "note": "the same list for two, three and six days"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          4,
+          4,
+          "whole"
+        ],
+        [
+          12,
+          30,
+          4,
+          4,
+          "rain"
+        ],
+        [
+          13,
+          30,
+          3,
+          5,
+          "wild"
+        ],
+        [
+          14,
+          30,
+          4,
+          4,
+          "shift"
+        ],
+        [
+          15,
+          10,
+          2,
+          9,
+          "rain"
+        ],
+        [
+          16,
+          40,
+          5,
+          3,
+          "wild"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50000,
+          1000000,
+          "full"
+        ],
+        [
+          22,
+          25,
+          2000,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          50000,
+          1000,
+          "far"
+        ],
+        [
+          32,
+          60,
+          800,
+          12,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write u for 1 / c. The error is then a parabola in u, and only two facts about S decide it: its mean and the mean of its square.",
+    "The mean of S is $(n - 1)\\sigma^2$. For its variance write S with pair products: gaps from the true mean, squared, minus the products of different days. Different kinds of terms do not correlate.",
+    "The variance of S needs one more number of the list, the mean fourth power of the gaps from its mean. Take the gaps first and the powers after, or large values eat up the digits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m^n)",
+      "space": "O(n)",
+      "summary": "Go through every one of the m^n possible draws, collect S, and halve an interval for 1 / c until the slope of the error is zero."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "With E and W the mean and variance of S, the error W/c² + (E/c - σ²)² is smallest at c = (W + E²) / (E σ²); W comes from the second and fourth central moments of the list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three curves over the divisor c for five days of rain: squared bias, variance, and their sum, the error. Play moves c from left to right and shows the three values. The choice changes the list of readings from two equal heaps to one with a rare wild value, and the lowest point moves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"list","kind":"choice","label":{"en":"The list of readings","hi-Latn":"Readings ki list"},"values":["0 and 10 equally","0 to 9 equally","one 10 in eight"],"start":1}],"marks":[{"type":"line","points":[[3,0.1111],[3.147,0.07339],[3.302,0.04469],[3.464,0.02393],[3.634,0.01012],[3.813,0.002409],[4,1.23e-9],[4.197,0.002195],[4.403,0.008369],[4.619,0.01796],[4.846,0.03047],[5.084,0.04546],[5.334,0.06253],[5.596,0.08132],[5.871,0.1015],[6.159,0.1229],[6.461,0.1451],[6.779,0.168],[7.112,0.1915],[7.461,0.2152],[7.828,0.2391],[8.212,0.2631],[8.616,0.287],[9.039,0.3108],[9.483,0.3343],[9.949,0.3575],[10.44,0.3804],[10.95,0.4028]],"tone":"second"},{"type":"line","points":[[3,0.1778],[3.147,0.1615],[3.302,0.1467],[3.464,0.1333],[3.634,0.1211],[3.813,0.1101],[4,0.09999],[4.197,0.09085],[4.403,0.08254],[4.619,0.07499],[4.846,0.06813],[5.084,0.0619],[5.334,0.05624],[5.596,0.0511],[5.871,0.04643],[6.159,0.04218],[6.461,0.03832],[6.779,0.03482],[7.112,0.03163],[7.461,0.02874],[7.828,0.02611],[8.212,0.02372],[8.616,0.02156],[9.039,0.01958],[9.483,0.01779],[9.949,0.01617],[10.44,0.01469],[10.95,0.01334]],"tone":"third"},{"type":"line","points":[[3,0.2889],[3.147,0.2349],[3.302,0.1914],[3.464,0.1573],[3.634,0.1313],[3.813,0.1125],[4,0.09999],[4.197,0.09304],[4.403,0.09091],[4.619,0.09295],[4.846,0.09861],[5.084,0.1074],[5.334,0.1188],[5.596,0.1324],[5.871,0.148],[6.159,0.1651],[6.461,0.1834],[6.779,0.2029],[7.112,0.2231],[7.461,0.2439],[7.828,0.2652],[8.212,0.2868],[8.616,0.3086],[9.039,0.3304],[9.483,0.3521],[9.949,0.3737],[10.44,0.3951],[10.95,0.4162]],"tone":"main"},{"type":"segments","pairs":[[3,0,3,0.2889]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,0.1111]],"tone":"second"},{"type":"dots","points":[[3,0.1778]],"tone":"third"},{"type":"dots","points":[[3,0.2889]],"tone":"main","big":true},{"type":"words","at":[9.6,0.3358],"text":{"en":"error = sum of both","hi-Latn":"error = dono ka jod"},"tone":"main"},{"type":"words","at":[9.6,0.2997],"text":{"en":"variance","hi-Latn":"variance"},"tone":"third"},{"type":"words","at":[9.6,0.2636],"text":{"en":"bias squared","hi-Latn":"bias ka square"},"tone":"second"},{"type":"segments","pairs":[[3.75,0,3.75,0.1182]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.75,0.004444]],"tone":"second"},{"type":"dots","points":[[3.75,0.1138]],"tone":"third"},{"type":"dots","points":[[3.75,0.1182]],"tone":"main","big":true},{"type":"segments","pairs":[[4.5,0,4.5,0.09136]],"tone":"mute","dashed":true},{"type":"dots","points":[[4.5,0.01235]],"tone":"second"},{"type":"dots","points":[[4.5,0.07901]],"tone":"third"},{"type":"dots","points":[[4.5,0.09136]],"tone":"good","big":true},{"type":"segments","pairs":[[5.25,0,5.25,0.1147]],"tone":"mute","dashed":true},{"type":"dots","points":[[5.25,0.05669]],"tone":"second"},{"type":"dots","points":[[5.25,0.05805]],"tone":"third"},{"type":"dots","points":[[5.25,0.1147]],"tone":"main","big":true},{"type":"segments","pairs":[[6,0,6,0.1556]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,0.1111]],"tone":"second"},{"type":"dots","points":[[6,0.04444]],"tone":"third"},{"type":"dots","points":[[6,0.1556]],"tone":"main","big":true},{"type":"segments","pairs":[[6.75,0,6.75,0.2011]],"tone":"mute","dashed":true},{"type":"dots","points":[[6.75,0.166]],"tone":"second"},{"type":"dots","points":[[6.75,0.03512]],"tone":"third"},{"type":"dots","points":[[6.75,0.2011]],"tone":"main","big":true},{"type":"segments","pairs":[[7.5,0,7.5,0.2462]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.5,0.2178]],"tone":"second"},{"type":"dots","points":[[7.5,0.02844]],"tone":"third"},{"type":"dots","points":[[7.5,0.2462]],"tone":"main","big":true},{"type":"segments","pairs":[[8.25,0,8.25,0.2889]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.25,0.2654]],"tone":"second"},{"type":"dots","points":[[8.25,0.02351]],"tone":"third"},{"type":"dots","points":[[8.25,0.2889]],"tone":"main","big":true},{"type":"segments","pairs":[[9,0,9,0.3284]],"tone":"mute","dashed":true},{"type":"dots","points":[[9,0.3086]],"tone":"second"},{"type":"dots","points":[[9,0.01975]],"tone":"third"},{"type":"dots","points":[[9,0.3284]],"tone":"main","big":true},{"type":"segments","pairs":[[9.75,0,9.75,0.3646]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.75,0.3478]],"tone":"second"},{"type":"dots","points":[[9.75,0.01683]],"tone":"third"},{"type":"dots","points":[[9.75,0.3646]],"tone":"main","big":true},{"type":"segments","pairs":[[10.5,0,10.5,0.3977]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.5,0.3832]],"tone":"second"},{"type":"dots","points":[[10.5,0.01451]],"tone":"third"},{"type":"dots","points":[[10.5,0.3977]],"tone":"main","big":true},{"type":"line","points":[[3,0.4536],[3.147,0.4121],[3.302,0.3744],[3.464,0.3402],[3.634,0.3091],[3.813,0.2808],[4,0.2551],[4.197,0.2318],[4.403,0.2106],[4.619,0.1913],[4.846,0.1738],[5.084,0.1579],[5.334,0.1435],[5.596,0.1304],[5.871,0.1185],[6.159,0.1076],[6.461,0.09778],[6.779,0.08884],[7.112,0.08071],[7.461,0.07333],[7.828,0.06663],[8.212,0.06053],[8.616,0.055],[9.039,0.04997],[9.483,0.0454],[9.949,0.04125],[10.44,0.03747],[10.95,0.03405]],"tone":"third"},{"type":"line","points":[[3,0.5647],[3.147,0.4855],[3.302,0.4191],[3.464,0.3641],[3.634,0.3192],[3.813,0.2832],[4,0.2551],[4.197,0.234],[4.403,0.219],[4.619,0.2093],[4.846,0.2043],[5.084,0.2034],[5.334,0.206],[5.596,0.2117],[5.871,0.22],[6.159,0.2305],[6.461,0.2429],[6.779,0.2569],[7.112,0.2722],[7.461,0.2885],[7.828,0.3057],[8.212,0.3236],[8.616,0.342],[9.039,0.3607],[9.483,0.3797],[9.949,0.3988],[10.44,0.4179],[10.95,0.4369]],"tone":"main"},{"type":"segments","pairs":[[3,0,3,0.5647]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,0.4536]],"tone":"third"},{"type":"dots","points":[[3,0.5647]],"tone":"main","big":true},{"type":"words","at":[9.6,0.6565],"text":{"en":"error = sum of both","hi-Latn":"error = dono ka jod"},"tone":"main"},{"type":"words","at":[9.6,0.5859],"text":{"en":"variance","hi-Latn":"variance"},"tone":"third"},{"type":"words","at":[9.6,0.5153],"text":{"en":"bias squared","hi-Latn":"bias ka square"},"tone":"second"},{"type":"segments","pairs":[[3.75,0,3.75,0.2948]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.75,0.2903]],"tone":"third"},{"type":"dots","points":[[3.75,0.2948]],"tone":"main","big":true},{"type":"segments","pairs":[[4.5,0,4.5,0.2139]],"tone":"mute","dashed":true},{"type":"dots","points":[[4.5,0.2016]],"tone":"third"},{"type":"dots","points":[[4.5,0.2139]],"tone":"main","big":true},{"type":"segments","pairs":[[5.25,0,5.25,0.2048]],"tone":"mute","dashed":true},{"type":"dots","points":[[5.25,0.1481]],"tone":"third"},{"type":"dots","points":[[5.25,0.2048]],"tone":"good","big":true},{"type":"segments","pairs":[[6,0,6,0.2245]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,0.1134]],"tone":"third"},{"type":"dots","points":[[6,0.2245]],"tone":"main","big":true},{"type":"segments","pairs":[[6.75,0,6.75,0.2556]],"tone":"mute","dashed":true},{"type":"dots","points":[[6.75,0.0896]],"tone":"third"},{"type":"dots","points":[[6.75,0.2556]],"tone":"main","big":true},{"type":"segments","pairs":[[7.5,0,7.5,0.2904]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.5,0.07258]],"tone":"third"},{"type":"dots","points":[[7.5,0.2904]],"tone":"main","big":true},{"type":"segments","pairs":[[8.25,0,8.25,0.3254]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.25,0.05998]],"tone":"third"},{"type":"dots","points":[[8.25,0.3254]],"tone":"main","big":true},{"type":"segments","pairs":[[9,0,9,0.359]],"tone":"mute","dashed":true},{"type":"dots","points":[[9,0.0504]],"tone":"third"},{"type":"dots","points":[[9,0.359]],"tone":"main","big":true},{"type":"segments","pairs":[[9.75,0,9.75,0.3907]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.75,0.04294]],"tone":"third"},{"type":"dots","points":[[9.75,0.3907]],"tone":"main","big":true},{"type":"segments","pairs":[[10.5,0,10.5,0.4202]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.5,0.03703]],"tone":"third"},{"type":"dots","points":[[10.5,0.4202]],"tone":"main","big":true},{"type":"line","points":[[3,2.006],[3.147,1.823],[3.302,1.656],[3.464,1.505],[3.634,1.367],[3.813,1.242],[4,1.128],[4.197,1.025],[4.403,0.9315],[4.619,0.8463],[4.846,0.7689],[5.084,0.6986],[5.334,0.6347],[5.596,0.5767],[5.871,0.5239],[6.159,0.476],[6.461,0.4325],[6.779,0.3929],[7.112,0.357],[7.461,0.3244],[7.828,0.2947],[8.212,0.2677],[8.616,0.2433],[9.039,0.221],[9.483,0.2008],[9.949,0.1824],[10.44,0.1658],[10.95,0.1506]],"tone":"third"},{"type":"line","points":[[3,2.117],[3.147,1.896],[3.302,1.701],[3.464,1.529],[3.634,1.377],[3.813,1.244],[4,1.128],[4.197,1.027],[4.403,0.9399],[4.619,0.8643],[4.846,0.7994],[5.084,0.7441],[5.334,0.6973],[5.596,0.658],[5.871,0.6255],[6.159,0.5989],[6.461,0.5776],[6.779,0.561],[7.112,0.5485],[7.461,0.5396],[7.828,0.5338],[8.212,0.5308],[8.616,0.5303],[9.039,0.5318],[9.483,0.5351],[9.949,0.54],[10.44,0.5461],[10.95,0.5534]],"tone":"main"},{"type":"segments","pairs":[[3,0,3,2.117]],"tone":"mute","dashed":true},{"type":"dots","points":[[3,2.006]],"tone":"third"},{"type":"dots","points":[[3,2.117]],"tone":"main","big":true},{"type":"words","at":[9.6,2.462],"text":{"en":"error = sum of both","hi-Latn":"error = dono ka jod"},"tone":"main"},{"type":"words","at":[9.6,2.197],"text":{"en":"variance","hi-Latn":"variance"},"tone":"third"},{"type":"words","at":[9.6,1.932],"text":{"en":"bias squared","hi-Latn":"bias ka square"},"tone":"second"},{"type":"segments","pairs":[[3.75,0,3.75,1.289]],"tone":"mute","dashed":true},{"type":"dots","points":[[3.75,1.284]],"tone":"third"},{"type":"dots","points":[[3.75,1.289]],"tone":"main","big":true},{"type":"segments","pairs":[[4.5,0,4.5,0.9041]],"tone":"mute","dashed":true},{"type":"dots","points":[[4.5,0.8917]],"tone":"third"},{"type":"dots","points":[[4.5,0.9041]],"tone":"main","big":true},{"type":"segments","pairs":[[5.25,0,5.25,0.7118]],"tone":"mute","dashed":true},{"type":"dots","points":[[5.25,0.6551]],"tone":"third"},{"type":"dots","points":[[5.25,0.7118]],"tone":"main","big":true},{"type":"segments","pairs":[[6,0,6,0.6127]],"tone":"mute","dashed":true},{"type":"dots","points":[[6,0.5016]],"tone":"third"},{"type":"dots","points":[[6,0.6127]],"tone":"main","big":true},{"type":"segments","pairs":[[6.75,0,6.75,0.5623]],"tone":"mute","dashed":true},{"type":"dots","points":[[6.75,0.3963]],"tone":"third"},{"type":"dots","points":[[6.75,0.5623]],"tone":"main","big":true},{"type":"segments","pairs":[[7.5,0,7.5,0.5388]],"tone":"mute","dashed":true},{"type":"dots","points":[[7.5,0.321]],"tone":"third"},{"type":"dots","points":[[7.5,0.5388]],"tone":"main","big":true},{"type":"segments","pairs":[[8.25,0,8.25,0.5307]],"tone":"mute","dashed":true},{"type":"dots","points":[[8.25,0.2653]],"tone":"third"},{"type":"dots","points":[[8.25,0.5307]],"tone":"good","big":true},{"type":"segments","pairs":[[9,0,9,0.5316]],"tone":"mute","dashed":true},{"type":"dots","points":[[9,0.2229]],"tone":"third"},{"type":"dots","points":[[9,0.5316]],"tone":"main","big":true},{"type":"segments","pairs":[[9.75,0,9.75,0.5377]],"tone":"mute","dashed":true},{"type":"dots","points":[[9.75,0.19]],"tone":"third"},{"type":"dots","points":[[9.75,0.5377]],"tone":"main","big":true},{"type":"segments","pairs":[[10.5,0,10.5,0.547]],"tone":"mute","dashed":true},{"type":"dots","points":[[10.5,0.1638]],"tone":"third"},{"type":"dots","points":[[10.5,0.547]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"Dividing by 3.00: guesses are too large on average; bias part 0.11, variance part 0.18, error 0.29.","hi-Latn":"3.00 se divide: andaze average mein zyada hain; bias hissa 0.11, variance hissa 0.18, error 0.29."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,3,4,5,6,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"3.00","tone":"main"},{"label":"Bias squared","value":"0.111","tone":"second"},{"label":"Variance","value":"0.178","tone":"third"},{"label":"Error","value":"0.289","tone":"main"}]},{"caption":{"en":"Dividing by 3.75: guesses are too large on average; bias part 0.00, variance part 0.11, error 0.12.","hi-Latn":"3.75 se divide: andaze average mein zyada hain; bias hissa 0.00, variance hissa 0.11, error 0.12."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,10,11,12,13,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"3.75","tone":"main"},{"label":"Bias squared","value":"0.004","tone":"second"},{"label":"Variance","value":"0.114","tone":"third"},{"label":"Error","value":"0.118","tone":"main"}]},{"caption":{"en":"Dividing by 4.50: guesses are too small on average; bias part 0.01, variance part 0.08, error 0.09. Nearly the lowest.","hi-Latn":"4.50 se divide: andaze average mein kam hain; bias hissa 0.01, variance hissa 0.08, error 0.09. Lagbhag sabse neeche."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,14,15,16,17,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"4.50","tone":"main"},{"label":"Bias squared","value":"0.012","tone":"second"},{"label":"Variance","value":"0.079","tone":"third"},{"label":"Error","value":"0.091","tone":"good"}]},{"caption":{"en":"Dividing by 5.25: guesses are too small on average; bias part 0.06, variance part 0.06, error 0.11.","hi-Latn":"5.25 se divide: andaze average mein kam hain; bias hissa 0.06, variance hissa 0.06, error 0.11."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,18,19,20,21,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"5.25","tone":"main"},{"label":"Bias squared","value":"0.057","tone":"second"},{"label":"Variance","value":"0.058","tone":"third"},{"label":"Error","value":"0.115","tone":"main"}]},{"caption":{"en":"Dividing by 6.00: guesses are too small on average; bias part 0.11, variance part 0.04, error 0.16.","hi-Latn":"6.00 se divide: andaze average mein kam hain; bias hissa 0.11, variance hissa 0.04, error 0.16."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,22,23,24,25,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"6.00","tone":"main"},{"label":"Bias squared","value":"0.111","tone":"second"},{"label":"Variance","value":"0.044","tone":"third"},{"label":"Error","value":"0.156","tone":"main"}]},{"caption":{"en":"Dividing by 6.75: guesses are too small on average; bias part 0.17, variance part 0.04, error 0.20.","hi-Latn":"6.75 se divide: andaze average mein kam hain; bias hissa 0.17, variance hissa 0.04, error 0.20."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,26,27,28,29,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"6.75","tone":"main"},{"label":"Bias squared","value":"0.166","tone":"second"},{"label":"Variance","value":"0.035","tone":"third"},{"label":"Error","value":"0.201","tone":"main"}]},{"caption":{"en":"Dividing by 7.50: guesses are too small on average; bias part 0.22, variance part 0.03, error 0.25.","hi-Latn":"7.50 se divide: andaze average mein kam hain; bias hissa 0.22, variance hissa 0.03, error 0.25."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,30,31,32,33,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"7.50","tone":"main"},{"label":"Bias squared","value":"0.218","tone":"second"},{"label":"Variance","value":"0.028","tone":"third"},{"label":"Error","value":"0.246","tone":"main"}]},{"caption":{"en":"Dividing by 8.25: guesses are too small on average; bias part 0.27, variance part 0.02, error 0.29.","hi-Latn":"8.25 se divide: andaze average mein kam hain; bias hissa 0.27, variance hissa 0.02, error 0.29."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,34,35,36,37,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"8.25","tone":"main"},{"label":"Bias squared","value":"0.265","tone":"second"},{"label":"Variance","value":"0.024","tone":"third"},{"label":"Error","value":"0.289","tone":"main"}]},{"caption":{"en":"Dividing by 9.00: guesses are too small on average; bias part 0.31, variance part 0.02, error 0.33.","hi-Latn":"9.00 se divide: andaze average mein kam hain; bias hissa 0.31, variance hissa 0.02, error 0.33."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,38,39,40,41,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"9.00","tone":"main"},{"label":"Bias squared","value":"0.309","tone":"second"},{"label":"Variance","value":"0.020","tone":"third"},{"label":"Error","value":"0.328","tone":"main"}]},{"caption":{"en":"Dividing by 9.75: guesses are too small on average; bias part 0.35, variance part 0.02, error 0.36.","hi-Latn":"9.75 se divide: andaze average mein kam hain; bias hissa 0.35, variance hissa 0.02, error 0.36."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,42,43,44,45,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"9.75","tone":"main"},{"label":"Bias squared","value":"0.348","tone":"second"},{"label":"Variance","value":"0.017","tone":"third"},{"label":"Error","value":"0.365","tone":"main"}]},{"caption":{"en":"Dividing by 10.50: guesses are too small on average; bias part 0.38, variance part 0.01, error 0.40.","hi-Latn":"10.50 se divide: andaze average mein kam hain; bias hissa 0.38, variance hissa 0.01, error 0.40."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.3611],"marks":[0,1,2,46,47,48,49,7,8,9],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"10.50","tone":"main"},{"label":"Bias squared","value":"0.383","tone":"second"},{"label":"Variance","value":"0.015","tone":"third"},{"label":"Error","value":"0.398","tone":"main"}]}]},{"frames":[{"caption":{"en":"Dividing by 3.00: guesses are too large on average; bias part 0.11, variance part 0.45, error 0.56.","hi-Latn":"3.00 se divide: andaze average mein zyada hain; bias hissa 0.11, variance hissa 0.45, error 0.56."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,52,4,53,54,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"3.00","tone":"main"},{"label":"Bias squared","value":"0.111","tone":"second"},{"label":"Variance","value":"0.454","tone":"third"},{"label":"Error","value":"0.565","tone":"main"}]},{"caption":{"en":"Dividing by 3.75: guesses are too large on average; bias part 0.00, variance part 0.29, error 0.29.","hi-Latn":"3.75 se divide: andaze average mein zyada hain; bias hissa 0.00, variance hissa 0.29, error 0.29."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,58,11,59,60,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"3.75","tone":"main"},{"label":"Bias squared","value":"0.004","tone":"second"},{"label":"Variance","value":"0.290","tone":"third"},{"label":"Error","value":"0.295","tone":"main"}]},{"caption":{"en":"Dividing by 4.50: guesses are too small on average; bias part 0.01, variance part 0.20, error 0.21.","hi-Latn":"4.50 se divide: andaze average mein kam hain; bias hissa 0.01, variance hissa 0.20, error 0.21."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,61,15,62,63,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"4.50","tone":"main"},{"label":"Bias squared","value":"0.012","tone":"second"},{"label":"Variance","value":"0.202","tone":"third"},{"label":"Error","value":"0.214","tone":"main"}]},{"caption":{"en":"Dividing by 5.25: guesses are too small on average; bias part 0.06, variance part 0.15, error 0.20. Nearly the lowest.","hi-Latn":"5.25 se divide: andaze average mein kam hain; bias hissa 0.06, variance hissa 0.15, error 0.20. Lagbhag sabse neeche."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,64,19,65,66,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"5.25","tone":"main"},{"label":"Bias squared","value":"0.057","tone":"second"},{"label":"Variance","value":"0.148","tone":"third"},{"label":"Error","value":"0.205","tone":"good"}]},{"caption":{"en":"Dividing by 6.00: guesses are too small on average; bias part 0.11, variance part 0.11, error 0.22.","hi-Latn":"6.00 se divide: andaze average mein kam hain; bias hissa 0.11, variance hissa 0.11, error 0.22."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,67,23,68,69,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"6.00","tone":"main"},{"label":"Bias squared","value":"0.111","tone":"second"},{"label":"Variance","value":"0.113","tone":"third"},{"label":"Error","value":"0.225","tone":"main"}]},{"caption":{"en":"Dividing by 6.75: guesses are too small on average; bias part 0.17, variance part 0.09, error 0.26.","hi-Latn":"6.75 se divide: andaze average mein kam hain; bias hissa 0.17, variance hissa 0.09, error 0.26."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,70,27,71,72,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"6.75","tone":"main"},{"label":"Bias squared","value":"0.166","tone":"second"},{"label":"Variance","value":"0.090","tone":"third"},{"label":"Error","value":"0.256","tone":"main"}]},{"caption":{"en":"Dividing by 7.50: guesses are too small on average; bias part 0.22, variance part 0.07, error 0.29.","hi-Latn":"7.50 se divide: andaze average mein kam hain; bias hissa 0.22, variance hissa 0.07, error 0.29."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,73,31,74,75,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"7.50","tone":"main"},{"label":"Bias squared","value":"0.218","tone":"second"},{"label":"Variance","value":"0.073","tone":"third"},{"label":"Error","value":"0.290","tone":"main"}]},{"caption":{"en":"Dividing by 8.25: guesses are too small on average; bias part 0.27, variance part 0.06, error 0.33.","hi-Latn":"8.25 se divide: andaze average mein kam hain; bias hissa 0.27, variance hissa 0.06, error 0.33."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,76,35,77,78,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"8.25","tone":"main"},{"label":"Bias squared","value":"0.265","tone":"second"},{"label":"Variance","value":"0.060","tone":"third"},{"label":"Error","value":"0.325","tone":"main"}]},{"caption":{"en":"Dividing by 9.00: guesses are too small on average; bias part 0.31, variance part 0.05, error 0.36.","hi-Latn":"9.00 se divide: andaze average mein kam hain; bias hissa 0.31, variance hissa 0.05, error 0.36."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,79,39,80,81,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"9.00","tone":"main"},{"label":"Bias squared","value":"0.309","tone":"second"},{"label":"Variance","value":"0.050","tone":"third"},{"label":"Error","value":"0.359","tone":"main"}]},{"caption":{"en":"Dividing by 9.75: guesses are too small on average; bias part 0.35, variance part 0.04, error 0.39.","hi-Latn":"9.75 se divide: andaze average mein kam hain; bias hissa 0.35, variance hissa 0.04, error 0.39."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,82,43,83,84,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"9.75","tone":"main"},{"label":"Bias squared","value":"0.348","tone":"second"},{"label":"Variance","value":"0.043","tone":"third"},{"label":"Error","value":"0.391","tone":"main"}]},{"caption":{"en":"Dividing by 10.50: guesses are too small on average; bias part 0.38, variance part 0.04, error 0.42.","hi-Latn":"10.50 se divide: andaze average mein kam hain; bias hissa 0.38, variance hissa 0.04, error 0.42."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,0.7059],"marks":[0,50,51,85,47,86,87,55,56,57],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"10.50","tone":"main"},{"label":"Bias squared","value":"0.383","tone":"second"},{"label":"Variance","value":"0.037","tone":"third"},{"label":"Error","value":"0.420","tone":"main"}]}]},{"frames":[{"caption":{"en":"Dividing by 3.00: guesses are too large on average; bias part 0.11, variance part 2.01, error 2.12.","hi-Latn":"3.00 se divide: andaze average mein zyada hain; bias hissa 0.11, variance hissa 2.01, error 2.12."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,90,4,91,92,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"3.00","tone":"main"},{"label":"Bias squared","value":"0.111","tone":"second"},{"label":"Variance","value":"2.006","tone":"third"},{"label":"Error","value":"2.117","tone":"main"}]},{"caption":{"en":"Dividing by 3.75: guesses are too large on average; bias part 0.00, variance part 1.28, error 1.29.","hi-Latn":"3.75 se divide: andaze average mein zyada hain; bias hissa 0.00, variance hissa 1.28, error 1.29."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,96,11,97,98,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"3.75","tone":"main"},{"label":"Bias squared","value":"0.004","tone":"second"},{"label":"Variance","value":"1.284","tone":"third"},{"label":"Error","value":"1.289","tone":"main"}]},{"caption":{"en":"Dividing by 4.50: guesses are too small on average; bias part 0.01, variance part 0.89, error 0.90.","hi-Latn":"4.50 se divide: andaze average mein kam hain; bias hissa 0.01, variance hissa 0.89, error 0.90."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,99,15,100,101,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"4.50","tone":"main"},{"label":"Bias squared","value":"0.012","tone":"second"},{"label":"Variance","value":"0.892","tone":"third"},{"label":"Error","value":"0.904","tone":"main"}]},{"caption":{"en":"Dividing by 5.25: guesses are too small on average; bias part 0.06, variance part 0.66, error 0.71.","hi-Latn":"5.25 se divide: andaze average mein kam hain; bias hissa 0.06, variance hissa 0.66, error 0.71."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,102,19,103,104,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"5.25","tone":"main"},{"label":"Bias squared","value":"0.057","tone":"second"},{"label":"Variance","value":"0.655","tone":"third"},{"label":"Error","value":"0.712","tone":"main"}]},{"caption":{"en":"Dividing by 6.00: guesses are too small on average; bias part 0.11, variance part 0.50, error 0.61.","hi-Latn":"6.00 se divide: andaze average mein kam hain; bias hissa 0.11, variance hissa 0.50, error 0.61."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,105,23,106,107,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"6.00","tone":"main"},{"label":"Bias squared","value":"0.111","tone":"second"},{"label":"Variance","value":"0.502","tone":"third"},{"label":"Error","value":"0.613","tone":"main"}]},{"caption":{"en":"Dividing by 6.75: guesses are too small on average; bias part 0.17, variance part 0.40, error 0.56.","hi-Latn":"6.75 se divide: andaze average mein kam hain; bias hissa 0.17, variance hissa 0.40, error 0.56."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,108,27,109,110,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"6.75","tone":"main"},{"label":"Bias squared","value":"0.166","tone":"second"},{"label":"Variance","value":"0.396","tone":"third"},{"label":"Error","value":"0.562","tone":"main"}]},{"caption":{"en":"Dividing by 7.50: guesses are too small on average; bias part 0.22, variance part 0.32, error 0.54.","hi-Latn":"7.50 se divide: andaze average mein kam hain; bias hissa 0.22, variance hissa 0.32, error 0.54."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,111,31,112,113,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"7.50","tone":"main"},{"label":"Bias squared","value":"0.218","tone":"second"},{"label":"Variance","value":"0.321","tone":"third"},{"label":"Error","value":"0.539","tone":"main"}]},{"caption":{"en":"Dividing by 8.25: guesses are too small on average; bias part 0.27, variance part 0.27, error 0.53. Nearly the lowest.","hi-Latn":"8.25 se divide: andaze average mein kam hain; bias hissa 0.27, variance hissa 0.27, error 0.53. Lagbhag sabse neeche."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,114,35,115,116,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"8.25","tone":"main"},{"label":"Bias squared","value":"0.265","tone":"second"},{"label":"Variance","value":"0.265","tone":"third"},{"label":"Error","value":"0.531","tone":"good"}]},{"caption":{"en":"Dividing by 9.00: guesses are too small on average; bias part 0.31, variance part 0.22, error 0.53.","hi-Latn":"9.00 se divide: andaze average mein kam hain; bias hissa 0.31, variance hissa 0.22, error 0.53."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,117,39,118,119,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"9.00","tone":"main"},{"label":"Bias squared","value":"0.309","tone":"second"},{"label":"Variance","value":"0.223","tone":"third"},{"label":"Error","value":"0.532","tone":"main"}]},{"caption":{"en":"Dividing by 9.75: guesses are too small on average; bias part 0.35, variance part 0.19, error 0.54.","hi-Latn":"9.75 se divide: andaze average mein kam hain; bias hissa 0.35, variance hissa 0.19, error 0.54."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,120,43,121,122,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"9.75","tone":"main"},{"label":"Bias squared","value":"0.348","tone":"second"},{"label":"Variance","value":"0.190","tone":"third"},{"label":"Error","value":"0.538","tone":"main"}]},{"caption":{"en":"Dividing by 10.50: guesses are too small on average; bias part 0.38, variance part 0.16, error 0.55.","hi-Latn":"10.50 se divide: andaze average mein kam hain; bias hissa 0.38, variance hissa 0.16, error 0.55."},"panels":[{"type":"plot","x":[2.8,11.5],"y":[0,2.647],"marks":[0,88,89,123,47,124,125,93,94,95],"xLabel":"divisor c","yLabel":"in units of true variance squared"}],"readouts":[{"label":"c","value":"10.50","tone":"main"},{"label":"Bias squared","value":"0.383","tone":"second"},{"label":"Variance","value":"0.164","tone":"third"},{"label":"Error","value":"0.547","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which divisor gives the variance estimate with the least mean squared error?",
+    "back": "Not n - 1. The error is variance / c² plus squared bias, a parabola in 1 / c, so c = E[S²] / (E[S] σ²). For a bell curve that is n + 1; heavy tails push it higher."
+  },
+  "related": [
+    "ml-divide-by-one-less",
+    "ml-ball-by-ball-spread",
+    "ml-days-nobody-came-lost"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse kam galti wala divisor",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `m` aur `n`; phir list ki `m` values.",
+      "output_format": "Har case ke liye ek line mein chaaron numbers, 9 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m ≤ 50000`\n- `the sum of m over all cases ≤ 50000`\n- `2 ≤ n ≤ 1000000`\n- `-1000000 ≤ value ≤ 1000000, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Saari values barabar hon to jawab `n - 1` aur teen zero hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "1 / c ko u likho. Tab error u mein ek parabola hai, aur S ki sirf do baatein use tay karti hain: uska mean aur uske square ka mean.",
+        "S ka mean $(n - 1)\\sigma^2$ hai. Uske variance ke liye S ko pair products se likho: asli mean se gaps ke square, minus alag dinon ke products. Alag kism ke terms mein correlation nahi hota.",
+        "S ke variance ko list ka ek aur number chahiye: mean se gaps ki fourth power ka mean. Pehle gaps lo, power baad mein, warna badi values digits kha jaati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare m^n possible draws dekho, S ikattha karo, aur 1 / c ka interval aadha karte jao jab tak error ka slope zero na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "E aur W agar S ke mean aur variance hain, to error W/c² + (E/c - σ²)² sabse kam c = (W + E²) / (E σ²) par hai; W list ke second aur fourth central moments se aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: asli variance 1 hai, aur S aadhi baar 0 aur aadhi baar 2 hota hai. c = 2 par estimate 0 ya 1 hai: mean 0.5, bias -0.5, variance 0.25, error 0.5. Case 2: saari values barabar hain."
+            },
+            {
+              "explanation": "Asli variance 2 hai. 27 draws par S ka mean 4 aur variance 8 hai, isliye c = (8 + 16) / (4 · 2) = 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch din ki baarish ke liye divisor c par teen curves: bias ka square, variance, aur unka jod yaani error. Play c ko baayein se daayein le jaata hai aur teeno values dikhata hai. Choice readings ki list badalti hai, do barabar dher se lekar ek rare wild value tak, aur sabse neecha point khisakta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa divisor variance ka sabse kam mean squared error wala estimate deta hai?",
+        "back": "n - 1 nahi. Error variance / c² plus bias ka square hai, 1 / c mein parabola, isliye c = E[S²] / (E[S] σ²). Bell curve ke liye ye n + 1 hai; heavy tails ise aur upar le jaate hain."
+      }
+    }
+  }
+}

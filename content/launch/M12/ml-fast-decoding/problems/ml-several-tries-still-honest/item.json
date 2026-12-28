@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-several-tries-still-honest",
+  "version": 1,
+  "title": "Many tries, and the answer stays honest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "speculative-decoding",
+      "probability"
+    ],
+    "patterns": [
+      "rejection-sampling",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic idea is speculative sampling with several independent draft candidates for one token.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Faster decoding",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `V m`, then the `V` numbers of `p_count`, then the `V` numbers of `q_count`.",
+  "output_format": "For every case two lines: the chance to keep a guess and the error of the hasty way; then the `V` chances of the array. All with 7 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V, the sum of V over all cases ≤ 40000`\n- `1 ≤ m, the sum of m over all cases ≤ 200000`\n- `0 ≤ p_count[y], q_count[y] ≤ 1000000`\n- `each of the two arrays has a sum of at least 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all cases is at most 40000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "the sum over all cases is at most 200000"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one token and one guess.",
+    "no_answer": "If p and q share no token, no guess is ever kept: the first number is 0 and the hasty way is right too.",
+    "floating": "All numbers are chances, compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-test-every-time.py"
+      },
+      "expect": "WA",
+      "why": "Uses the hasty way's chance for the honest one, as if each new guess had the same chance to be kept as the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-target-not-made-whole.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts q from the missing part each time without counting that later guesses happen only if the earlier ones failed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-draw-from-the-rest.py"
+      },
+      "expect": "WA",
+      "why": "Lets the hasty way draw its last token from what is missing of p after one guess, but it draws from p itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-draw-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Gives the chances of the final answer, which are always p, and not the part that came from a kept guess."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n5 3 2\n2 3 5\n",
+          "expected": "0.7600000 0.1950000\n0.2600000 0.3000000 0.2000000\n",
+          "explanation": "The first guess is kept as token 0, 1 or 2 with chances 0.2, 0.3 and 0.2. The missing 0.3 is all token 0, and the second guess offers it with chance 0.2: 0.06 more. The hasty way ends with (0.305, 0.417, 0.278)."
+        },
+        {
+          "input": "2\n2 5\n1 1\n1 1\n2 4\n1 0\n0 1\n",
+          "expected": "1.0000000 0.0000000\n0.5000000 0.5000000\n0.0000000 0.0000000\n0.0000000 0.0000000\n",
+          "explanation": "In case 1 p and q are equal, so the first guess is always kept. In case 2 q only offers the token that p never wants, so every guess is refused and the answer is drawn at the end in both ways."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n7\n3\n",
+          "note": "one token"
+        },
+        {
+          "input": "1\n2 1\n3 1\n1 3\n",
+          "note": "one guess, two tokens"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 200000\n1 1\n1 999999\n",
+          "note": "a token that is wanted by half and offered once in a million, the most guesses"
+        },
+        {
+          "input": "1\n3 1000\n1000000 1000000 1000000\n1000000 0 1000000\n",
+          "note": "the largest counts, one token never offered"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 9\n1 2 3 4\n10 20 30 40\n",
+          "note": "p and q are the same chances from different counts: the first guess is always kept"
+        },
+        {
+          "input": "1\n5 3\n0 4 0 1 5\n0 1 0 4 5\n",
+          "note": "tokens with 0 in both arrays"
+        },
+        {
+          "input": "1\n3 6\n1 1 0\n1 1 8\n",
+          "note": "q offers a token that p never wants"
+        },
+        {
+          "input": "1\n4 4\n4 4 1 1\n1 1 4 4\n",
+          "note": "equal ratios: several tokens fill up at the same moment"
+        },
+        {
+          "input": "1\n2 50\n3 2\n2 3\n",
+          "note": "the missing part reaches zero in the middle of the tries"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          4,
+          "small"
+        ],
+        [
+          12,
+          40,
+          5,
+          6,
+          "same"
+        ],
+        [
+          13,
+          40,
+          5,
+          5,
+          "apart"
+        ],
+        [
+          14,
+          30,
+          8,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          8,
+          40,
+          "rare"
+        ],
+        [
+          16,
+          40,
+          4,
+          20,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          40000,
+          200000,
+          "fullslow"
+        ],
+        [
+          22,
+          1,
+          40000,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          35000,
+          200000,
+          "fullslow"
+        ],
+        [
+          32,
+          50,
+          700,
+          3000,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Do not divide the target by its sum each time. Let R be the missing part, starting at p, whose sum is the chance that we are still trying. What does one more guess take away from it?",
+    "With the undivided R, a guess takes `min(R, s · q)` away, where `s` is the sum of R. So after any number of guesses R is `max(0, p - L · q)` for a single number L that grows by `s` each time. What was taken from p is what was kept.",
+    "Sort the tokens by `p / q`. A token drops out of the sum when L passes its ratio, and it never returns. With the sums of p and q over the tokens still in, one guess costs a constant number of steps. The hasty way repeats the same first try, so its sum is a geometric series."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * V)",
+      "space": "O(V)",
+      "summary": "Follow both ways guess by guess with plain lists, exactly as the statement tells them, carrying the chance that no guess was kept yet."
+    },
+    {
+      "name": "optimal",
+      "time": "O(V log V + m)",
+      "space": "O(V)",
+      "summary": "The missing part after any number of guesses is max(0, p - L q) for one growing number L; sorted by p / q, its sum comes from two running sums and a pointer that only moves forward."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five columns show how much each token is wanted. Try by try, kept guesses fill the columns from below and the missing part shrinks. A second plot follows the chance to have kept a guess and the error of the hasty way.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"draft","kind":"choice","label":{"en":"Draft model","hi-Latn":"Draft model"},"values":["close","skewed","far"],"start":1}],"marks":[{"type":"rects","boxes":[[0.6,0,1.4,0.4],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"mute"},{"type":"line","points":[[0,1],[7,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0]],"tone":"good","big":true},{"type":"dots","points":[[0,0]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.9]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.06]],"tone":"bad"},{"type":"dots","points":[[1,0.9]],"tone":"good","big":true},{"type":"dots","points":[[1,0.06]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.3],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.3,1.4,0.33]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.9],[2,0.93]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.06],[2,0.066]],"tone":"bad"},{"type":"dots","points":[[2,0.93]],"tone":"good","big":true},{"type":"dots","points":[[2,0.066]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.33],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.33,1.4,0.351]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.9],[2,0.93],[3,0.951]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.06],[2,0.066],[3,0.0666]],"tone":"bad"},{"type":"dots","points":[[3,0.951]],"tone":"good","big":true},{"type":"dots","points":[[3,0.0666]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.351],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.351,1.4,0.3657]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.9],[2,0.93],[3,0.951],[4,0.9657]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.06],[2,0.066],[3,0.0666],[4,0.06666]],"tone":"bad"},{"type":"dots","points":[[4,0.9657]],"tone":"good","big":true},{"type":"dots","points":[[4,0.06666]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.3657],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.3657,1.4,0.376]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.9],[2,0.93],[3,0.951],[4,0.9657],[5,0.976]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.06],[2,0.066],[3,0.0666],[4,0.06666],[5,0.06667]],"tone":"bad"},{"type":"dots","points":[[5,0.976]],"tone":"good","big":true},{"type":"dots","points":[[5,0.06667]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.376],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.376,1.4,0.3832]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.9],[2,0.93],[3,0.951],[4,0.9657],[5,0.976],[6,0.9832]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.06],[2,0.066],[3,0.0666],[4,0.06666],[5,0.06667],[6,0.06667]],"tone":"bad"},{"type":"dots","points":[[6,0.9832]],"tone":"good","big":true},{"type":"dots","points":[[6,0.06667]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.3832],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.3832,1.4,0.3882]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.9],[2,0.93],[3,0.951],[4,0.9657],[5,0.976],[6,0.9832],[7,0.9882]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.06],[2,0.066],[3,0.0666],[4,0.06666],[5,0.06667],[6,0.06667],[7,0.06667]],"tone":"bad"},{"type":"dots","points":[[7,0.9882]],"tone":"good","big":true},{"type":"dots","points":[[7,0.06667]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.1],[1.6,0,2.4,0.1],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.55]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1575]],"tone":"bad"},{"type":"dots","points":[[1,0.55]],"tone":"good","big":true},{"type":"dots","points":[[1,0.1575]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.1],[1.6,0,2.4,0.1],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.1,1.4,0.145],[1.6,0.1,2.4,0.145]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.55],[2,0.64]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1575],[2,0.2284]],"tone":"bad"},{"type":"dots","points":[[2,0.64]],"tone":"good","big":true},{"type":"dots","points":[[2,0.2284]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.145],[1.6,0,2.4,0.145],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.145,1.4,0.181],[1.6,0.145,2.4,0.181]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.55],[2,0.64],[3,0.712]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1575],[2,0.2284],[3,0.2603]],"tone":"bad"},{"type":"dots","points":[[3,0.712]],"tone":"good","big":true},{"type":"dots","points":[[3,0.2603]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.181],[1.6,0,2.4,0.181],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.181,1.4,0.2098],[1.6,0.181,2.4,0.2098]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.55],[2,0.64],[3,0.712],[4,0.7696]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1575],[2,0.2284],[3,0.2603],[4,0.2746]],"tone":"bad"},{"type":"dots","points":[[4,0.7696]],"tone":"good","big":true},{"type":"dots","points":[[4,0.2746]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.2098],[1.6,0,2.4,0.2098],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.2098,1.4,0.2328],[1.6,0.2098,2.4,0.2328]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.55],[2,0.64],[3,0.712],[4,0.7696],[5,0.8157]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1575],[2,0.2284],[3,0.2603],[4,0.2746],[5,0.2811]],"tone":"bad"},{"type":"dots","points":[[5,0.8157]],"tone":"good","big":true},{"type":"dots","points":[[5,0.2811]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.2328],[1.6,0,2.4,0.2328],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.2328,1.4,0.2513],[1.6,0.2328,2.4,0.25]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.55],[2,0.64],[3,0.712],[4,0.7696],[5,0.8157],[6,0.8513]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1575],[2,0.2284],[3,0.2603],[4,0.2746],[5,0.2811],[6,0.284]],"tone":"bad"},{"type":"dots","points":[[6,0.8513]],"tone":"good","big":true},{"type":"dots","points":[[6,0.284]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.2513],[1.6,0,2.4,0.25],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.2513,1.4,0.2661]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.55],[2,0.64],[3,0.712],[4,0.7696],[5,0.8157],[6,0.8513],[7,0.8661]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1575],[2,0.2284],[3,0.2603],[4,0.2746],[5,0.2811],[6,0.284],[7,0.2853]],"tone":"bad"},{"type":"dots","points":[[7,0.8661]],"tone":"good","big":true},{"type":"dots","points":[[7,0.2853]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.03],[1.6,0,2.4,0.05],[2.6,0,3.4,0.12],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.35]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1475]],"tone":"bad"},{"type":"dots","points":[[1,0.35]],"tone":"good","big":true},{"type":"dots","points":[[1,0.1475]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.03],[1.6,0,2.4,0.05],[2.6,0,3.4,0.12],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.03,1.4,0.0495],[1.6,0.05,2.4,0.0825],[2.6,0.12,3.4,0.198]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.35],[2,0.48]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1475],[2,0.2434]],"tone":"bad"},{"type":"dots","points":[[2,0.48]],"tone":"good","big":true},{"type":"dots","points":[[2,0.2434]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.0495],[1.6,0,2.4,0.0825],[2.6,0,3.4,0.198],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.0495,1.4,0.0651],[1.6,0.0825,2.4,0.1085],[2.6,0.198,3.4,0.2]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.35],[2,0.48],[3,0.5236]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1475],[2,0.2434],[3,0.3057]],"tone":"bad"},{"type":"dots","points":[[3,0.5236]],"tone":"good","big":true},{"type":"dots","points":[[3,0.3057]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.0651],[1.6,0,2.4,0.1085],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.0651,1.4,0.07939],[1.6,0.1085,2.4,0.1323]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.35],[2,0.48],[3,0.5236],[4,0.5617]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1475],[2,0.2434],[3,0.3057],[4,0.3462]],"tone":"bad"},{"type":"dots","points":[[4,0.5617]],"tone":"good","big":true},{"type":"dots","points":[[4,0.3462]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.07939],[1.6,0,2.4,0.1323],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.07939,1.4,0.09254],[1.6,0.1323,2.4,0.1542]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.35],[2,0.48],[3,0.5236],[4,0.5617],[5,0.5968]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1475],[2,0.2434],[3,0.3057],[4,0.3462],[5,0.3725]],"tone":"bad"},{"type":"dots","points":[[5,0.5968]],"tone":"good","big":true},{"type":"dots","points":[[5,0.3725]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.09254],[1.6,0,2.4,0.1542],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.09254,1.4,0.1046],[1.6,0.1542,2.4,0.1744]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.35],[2,0.48],[3,0.5236],[4,0.5617],[5,0.5968],[6,0.629]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1475],[2,0.2434],[3,0.3057],[4,0.3462],[5,0.3725],[6,0.3896]],"tone":"bad"},{"type":"dots","points":[[6,0.629]],"tone":"good","big":true},{"type":"dots","points":[[6,0.3896]],"tone":"bad","shape":"cross","big":true},{"type":"rects","boxes":[[0.6,0,1.4,0.1046],[1.6,0,2.4,0.1744],[2.6,0,3.4,0.2],[3.6,0,4.4,0.1],[4.6,0,5.4,0.05]],"tone":"good"},{"type":"rects","boxes":[[0.6,0.1046,1.4,0.1158],[1.6,0.1744,2.4,0.1929]],"tone":"main"},{"type":"line","points":[[0,0],[1,0.35],[2,0.48],[3,0.5236],[4,0.5617],[5,0.5968],[6,0.629],[7,0.6587]],"tone":"good"},{"type":"line","points":[[0,0],[1,0.1475],[2,0.2434],[3,0.3057],[4,0.3462],[5,0.3725],[6,0.3896],[7,0.4008]],"tone":"bad"},{"type":"dots","points":[[7,0.6587]],"tone":"good","big":true},{"type":"dots","points":[[7,0.4008]],"tone":"bad","shape":"cross","big":true}],"scenes":[{"frames":[{"caption":{"en":"Nothing tried yet: the whole of p is missing. The draft offers 0.30, 0.25, 0.25, 0.10, 0.10.","hi-Latn":"Abhi koi koshish nahi: poora p baaki hai. Draft deta hai 0.30, 0.25, 0.25, 0.10, 0.10."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,2,3],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.000","tone":"good"},{"label":"Missing","value":"1.000","tone":"mute"},{"label":"Hasty error","value":"0.000","tone":"bad"}]},{"caption":{"en":"Try 1 keeps a guess with chance 0.900 more. 4 of 5 columns are full; 0.100 is still missing.","hi-Latn":"Koshish 1 se andaza rakhne ka chance 0.900 aur badha. 5 mein se 4 columns bhare; 0.100 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,4],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,5,6,7,8],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.900","tone":"good"},{"label":"Missing","value":"0.100","tone":"mute"},{"label":"Hasty error","value":"0.060","tone":"bad"}]},{"caption":{"en":"Try 2 keeps a guess with chance 0.030 more. 4 of 5 columns are full; 0.070 is still missing.","hi-Latn":"Koshish 2 se andaza rakhne ka chance 0.030 aur badha. 5 mein se 4 columns bhare; 0.070 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,9,10],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,11,12,13,14],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.930","tone":"good"},{"label":"Missing","value":"0.070","tone":"mute"},{"label":"Hasty error","value":"0.066","tone":"bad"}]},{"caption":{"en":"Try 3 keeps a guess with chance 0.021 more. 4 of 5 columns are full; 0.049 is still missing.","hi-Latn":"Koshish 3 se andaza rakhne ka chance 0.021 aur badha. 5 mein se 4 columns bhare; 0.049 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,15,16],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,17,18,19,20],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.951","tone":"good"},{"label":"Missing","value":"0.049","tone":"mute"},{"label":"Hasty error","value":"0.067","tone":"bad"}]},{"caption":{"en":"Try 4 keeps a guess with chance 0.015 more. 4 of 5 columns are full; 0.034 is still missing.","hi-Latn":"Koshish 4 se andaza rakhne ka chance 0.015 aur badha. 5 mein se 4 columns bhare; 0.034 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,21,22],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,23,24,25,26],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.966","tone":"good"},{"label":"Missing","value":"0.034","tone":"mute"},{"label":"Hasty error","value":"0.067","tone":"bad"}]},{"caption":{"en":"Try 5 keeps a guess with chance 0.010 more. 4 of 5 columns are full; 0.024 is still missing.","hi-Latn":"Koshish 5 se andaza rakhne ka chance 0.010 aur badha. 5 mein se 4 columns bhare; 0.024 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,27,28],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,29,30,31,32],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.976","tone":"good"},{"label":"Missing","value":"0.024","tone":"mute"},{"label":"Hasty error","value":"0.067","tone":"bad"}]},{"caption":{"en":"Try 6 keeps a guess with chance 0.007 more. 4 of 5 columns are full; 0.017 is still missing.","hi-Latn":"Koshish 6 se andaza rakhne ka chance 0.007 aur badha. 5 mein se 4 columns bhare; 0.017 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,33,34],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,35,36,37,38],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.983","tone":"good"},{"label":"Missing","value":"0.017","tone":"mute"},{"label":"Hasty error","value":"0.067","tone":"bad"}]},{"caption":{"en":"Try 7 keeps a guess with chance 0.005 more. 4 of 5 columns are full; 0.012 is still missing.","hi-Latn":"Koshish 7 se andaza rakhne ka chance 0.005 aur badha. 5 mein se 4 columns bhare; 0.012 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,39,40],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,41,42,43,44],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.988","tone":"good"},{"label":"Missing","value":"0.012","tone":"mute"},{"label":"Hasty error","value":"0.067","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Nothing tried yet: the whole of p is missing. The draft offers 0.10, 0.10, 0.20, 0.25, 0.35.","hi-Latn":"Abhi koi koshish nahi: poora p baaki hai. Draft deta hai 0.10, 0.10, 0.20, 0.25, 0.35."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,2,3],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.000","tone":"good"},{"label":"Missing","value":"1.000","tone":"mute"},{"label":"Hasty error","value":"0.000","tone":"bad"}]},{"caption":{"en":"Try 1 keeps a guess with chance 0.550 more. 3 of 5 columns are full; 0.450 is still missing.","hi-Latn":"Koshish 1 se andaza rakhne ka chance 0.550 aur badha. 5 mein se 3 columns bhare; 0.450 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,45],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,46,47,48,49],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.550","tone":"good"},{"label":"Missing","value":"0.450","tone":"mute"},{"label":"Hasty error","value":"0.158","tone":"bad"}]},{"caption":{"en":"Try 2 keeps a guess with chance 0.090 more. 3 of 5 columns are full; 0.360 is still missing.","hi-Latn":"Koshish 2 se andaza rakhne ka chance 0.090 aur badha. 5 mein se 3 columns bhare; 0.360 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,50,51],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,52,53,54,55],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.640","tone":"good"},{"label":"Missing","value":"0.360","tone":"mute"},{"label":"Hasty error","value":"0.228","tone":"bad"}]},{"caption":{"en":"Try 3 keeps a guess with chance 0.072 more. 3 of 5 columns are full; 0.288 is still missing.","hi-Latn":"Koshish 3 se andaza rakhne ka chance 0.072 aur badha. 5 mein se 3 columns bhare; 0.288 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,56,57],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,58,59,60,61],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.712","tone":"good"},{"label":"Missing","value":"0.288","tone":"mute"},{"label":"Hasty error","value":"0.260","tone":"bad"}]},{"caption":{"en":"Try 4 keeps a guess with chance 0.058 more. 3 of 5 columns are full; 0.230 is still missing.","hi-Latn":"Koshish 4 se andaza rakhne ka chance 0.058 aur badha. 5 mein se 3 columns bhare; 0.230 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,62,63],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,64,65,66,67],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.770","tone":"good"},{"label":"Missing","value":"0.230","tone":"mute"},{"label":"Hasty error","value":"0.275","tone":"bad"}]},{"caption":{"en":"Try 5 keeps a guess with chance 0.046 more. 3 of 5 columns are full; 0.184 is still missing.","hi-Latn":"Koshish 5 se andaza rakhne ka chance 0.046 aur badha. 5 mein se 3 columns bhare; 0.184 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,68,69],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,70,71,72,73],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.816","tone":"good"},{"label":"Missing","value":"0.184","tone":"mute"},{"label":"Hasty error","value":"0.281","tone":"bad"}]},{"caption":{"en":"Try 6 keeps a guess with chance 0.036 more. 4 of 5 columns are full; 0.149 is still missing.","hi-Latn":"Koshish 6 se andaza rakhne ka chance 0.036 aur badha. 5 mein se 4 columns bhare; 0.149 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,74,75],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,76,77,78,79],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.851","tone":"good"},{"label":"Missing","value":"0.149","tone":"mute"},{"label":"Hasty error","value":"0.284","tone":"bad"}]},{"caption":{"en":"Try 7 keeps a guess with chance 0.015 more. 4 of 5 columns are full; 0.134 is still missing.","hi-Latn":"Koshish 7 se andaza rakhne ka chance 0.015 aur badha. 5 mein se 4 columns bhare; 0.134 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,80,81],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,82,83,84,85],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.866","tone":"good"},{"label":"Missing","value":"0.134","tone":"mute"},{"label":"Hasty error","value":"0.285","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Nothing tried yet: the whole of p is missing. The draft offers 0.03, 0.05, 0.12, 0.30, 0.50.","hi-Latn":"Abhi koi koshish nahi: poora p baaki hai. Draft deta hai 0.03, 0.05, 0.12, 0.30, 0.50."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,2,3],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.000","tone":"good"},{"label":"Missing","value":"1.000","tone":"mute"},{"label":"Hasty error","value":"0.000","tone":"bad"}]},{"caption":{"en":"Try 1 keeps a guess with chance 0.350 more. 2 of 5 columns are full; 0.650 is still missing.","hi-Latn":"Koshish 1 se andaza rakhne ka chance 0.350 aur badha. 5 mein se 2 columns bhare; 0.650 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,86],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,87,88,89,90],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.350","tone":"good"},{"label":"Missing","value":"0.650","tone":"mute"},{"label":"Hasty error","value":"0.148","tone":"bad"}]},{"caption":{"en":"Try 2 keeps a guess with chance 0.130 more. 2 of 5 columns are full; 0.520 is still missing.","hi-Latn":"Koshish 2 se andaza rakhne ka chance 0.130 aur badha. 5 mein se 2 columns bhare; 0.520 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,91,92],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,93,94,95,96],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.480","tone":"good"},{"label":"Missing","value":"0.520","tone":"mute"},{"label":"Hasty error","value":"0.243","tone":"bad"}]},{"caption":{"en":"Try 3 keeps a guess with chance 0.044 more. 3 of 5 columns are full; 0.476 is still missing.","hi-Latn":"Koshish 3 se andaza rakhne ka chance 0.044 aur badha. 5 mein se 3 columns bhare; 0.476 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,97,98],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,99,100,101,102],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.524","tone":"good"},{"label":"Missing","value":"0.476","tone":"mute"},{"label":"Hasty error","value":"0.306","tone":"bad"}]},{"caption":{"en":"Try 4 keeps a guess with chance 0.038 more. 3 of 5 columns are full; 0.438 is still missing.","hi-Latn":"Koshish 4 se andaza rakhne ka chance 0.038 aur badha. 5 mein se 3 columns bhare; 0.438 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,103,104],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,105,106,107,108],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.562","tone":"good"},{"label":"Missing","value":"0.438","tone":"mute"},{"label":"Hasty error","value":"0.346","tone":"bad"}]},{"caption":{"en":"Try 5 keeps a guess with chance 0.035 more. 3 of 5 columns are full; 0.403 is still missing.","hi-Latn":"Koshish 5 se andaza rakhne ka chance 0.035 aur badha. 5 mein se 3 columns bhare; 0.403 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,109,110],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,111,112,113,114],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.597","tone":"good"},{"label":"Missing","value":"0.403","tone":"mute"},{"label":"Hasty error","value":"0.373","tone":"bad"}]},{"caption":{"en":"Try 6 keeps a guess with chance 0.032 more. 3 of 5 columns are full; 0.371 is still missing.","hi-Latn":"Koshish 6 se andaza rakhne ka chance 0.032 aur badha. 5 mein se 3 columns bhare; 0.371 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,115,116],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,117,118,119,120],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.629","tone":"good"},{"label":"Missing","value":"0.371","tone":"mute"},{"label":"Hasty error","value":"0.390","tone":"bad"}]},{"caption":{"en":"Try 7 keeps a guess with chance 0.030 more. 3 of 5 columns are full; 0.341 is still missing.","hi-Latn":"Koshish 7 se andaza rakhne ka chance 0.030 aur badha. 5 mein se 3 columns bhare; 0.341 abhi baaki hai."},"panels":[{"type":"plot","x":[0.4,5.6],"y":[0,0.45],"marks":[0,121,122],"xLabel":"token","yLabel":"chance","title":{"en":"Full column: wanted chance p","hi-Latn":"Poora column: chahiye chance p"}},{"type":"plot","x":[-0.2,7.2],"y":[0,1.05],"marks":[1,123,124,125,126],"xLabel":"tries","title":{"en":"Circle: kept. Cross: hasty error","hi-Latn":"Circle: rakha. Cross: jaldbaaz galti"}}],"readouts":[{"label":"Kept","value":"0.659","tone":"good"},{"label":"Missing","value":"0.341","tone":"mute"},{"label":"Hasty error","value":"0.401","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Several draft guesses are tried in turn against a target. What is still missing after all of them?",
+    "back": "max(0, p - L q) for one number L, which grows at each guess by the sum of what is missing. What was kept is min(p, L q). Testing every guess against p itself changes the law of the answer."
+  },
+  "related": [
+    "ml-keep-or-replace-the-guess",
+    "ml-best-tree-of-guesses",
+    "ml-how-many-guesses-pay"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai koshishen, phir bhi jawab imaandaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `V m`, phir `p_count` ke `V` numbers, phir `q_count` ke `V` numbers.",
+      "output_format": "Har case ke liye do lines: andaza rakhne ka chance aur jaldbaaz tareeke ki galti; phir array ke `V` chances. Sab 7 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V, the sum of V over all cases ≤ 40000`\n- `1 ≤ m, the sum of m over all cases ≤ 200000`\n- `0 ≤ p_count[y], q_count[y] ≤ 1000000`\n- `each of the two arrays has a sum of at least 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek token aur ek andaza hamesha hota hai.",
+        "no_answer": "Agar p aur q mein koi token common nahi, to koi andaza nahi rakha jaata: pehla number 0 hai aur jaldbaaz tareeka bhi sahi hai.",
+        "floating": "Saare numbers chances hain aur 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har baar target ko uske jod se bhaag mat do. R ko baaki hissa maano, jo p se shuru hota hai aur jiska jod iska chance hai ki hum abhi bhi koshish kar rahe hain. Ek aur andaza usmein se kya le jaata hai?",
+        "Bina bhaag wale R se ek andaza `min(R, s · q)` le jaata hai, jahan `s` R ka jod hai. Isliye kitne bhi andazon ke baad R `max(0, p - L · q)` hai, sirf ek number L ke liye, jo har baar `s` se badhta hai. p se jo gaya, wahi rakha gaya.",
+        "Tokens ko `p / q` se sort karo. L jab kisi token ka ratio paar karta hai to wo jod se nikal jaata hai aur kabhi nahi lautta. Bache tokens ke p aur q ke jod rakho to ek andaza ginti ke steps leta hai. Jaldbaaz tareeka wahi pehli koshish dohrata hai, isliye uska jod geometric series hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono tareekon ko plain lists se andaza dar andaza chalao, bilkul statement ki tarah, aur ye chance saath rakho ki abhi tak kuch nahi rakha gaya."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kitne bhi andazon ke baad baaki hissa max(0, p - L q) hai, ek badhte number L ke liye; p / q se sort karne par uska jod do running sums aur aage badhte pointer se milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla andaza token 0, 1 ya 2 ke roop mein chance 0.2, 0.3 aur 0.2 se rakha jaata hai. Baaki 0.3 poora token 0 ka hai, aur doosra andaza use chance 0.2 se deta hai: 0.06 aur. Jaldbaaz tareeka (0.305, 0.417, 0.278) par pahunchta hai."
+            },
+            {
+              "explanation": "Case 1 mein p aur q barabar hain, isliye pehla andaza hamesha rakha jaata hai. Case 2 mein q sirf wahi token deta hai jo p ko kabhi nahi chahiye, isliye har andaza refuse hota hai aur dono tareekon mein jawab ant mein chuna jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch columns dikhate hain ki har token kitna chahiye. Har koshish par rakhe gaye andaze columns ko neeche se bharte hain aur baaki hissa ghatta hai. Doosra plot andaza rakhne ka chance aur jaldbaaz tareeke ki galti dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Kai draft andaze ek target par baari baari aazmaye jaate hain. Sabke baad kya baaki rehta hai?",
+        "back": "max(0, p - L q), sirf ek number L ke liye, jo har andaze par baaki ke jod se badhta hai. Jo rakha gaya wo min(p, L q) hai. Har andaze ko p se hi parakhna jawab ke chances badal deta hai."
+      }
+    }
+  }
+}

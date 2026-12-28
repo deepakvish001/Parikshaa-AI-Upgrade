@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadToken, PracticeClient, saveToken, type Learner } from "../practice/client.ts";
 import { ContestClient } from "./client.ts";
+import { useLook } from "../look.ts";
 import { contestHref, takeHandOff } from "./routes.ts";
 
 /**
@@ -81,8 +82,9 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, onGo
   });
   const [theme, setThemeState] = useState(storedTheme);
   const { pathname, search } = useAddress();
+  useLook();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (embedded) return;
     const root = document.documentElement;
     root.setAttribute("data-theme", theme);

@@ -8,7 +8,8 @@ import { ConsoleError, type ConsoleClient, type ContentUpload } from "../api.ts"
 import type { ContentItemRow } from "../learn-admin-api.ts";
 import { Content } from "./Content.tsx";
 import { ContentEditor, joinItem, splitItem } from "./ContentEditor.tsx";
-import { ContentItem, previewOf } from "./ContentItem.tsx";
+import { SCENE_FIXTURES } from "@parikshaa/brand/scene-fixtures";
+import { ContentItem, previewOf, sceneOf } from "./ContentItem.tsx";
 import type { ContentCan } from "./content-kit.tsx";
 import type { ItemPage } from "./content-shared.tsx";
 
@@ -289,6 +290,16 @@ describe("an item's page", () => {
 
     show(<ContentItem client={asClient(s)} can={READER} item={{ ns: "lesson", slug: "gone" }} onEdit={vi.fn()} onBack={vi.fn()} />);
     expect(await screen.findByText(/No item at this address/)).toBeInTheDocument();
+  });
+
+  it("shows a problem's interactive picture under its texts, in the language of the preview", async () => {
+    const item = { slug: "two-piles", title: "Two piles", statement: "Move them.", visuals: [{ id: "scene", kind: "scene", alt: "The line moves.", data: SCENE_FIXTURES.sweep }], translations: { "hi-Latn": { title: "Do dher", statement: "Hatao.", visuals: [{ id: "scene", alt: "Line chalti hai." }] } } };
+    const s = stub({ "GET /practice-admin/content/items/problem/two-piles": () => ({ ...PAGE, item }) });
+    show(<ContentItem client={asClient(s)} can={READER} item={{ ns: "problem", slug: "two-piles" }} onEdit={vi.fn()} onBack={vi.fn()} />);
+    const picture = await screen.findByRole("figure", {}, { timeout: 4000 });
+    expect(picture).toHaveAccessibleDescription("The line moves.");
+    expect(sceneOf(item, "hi-Latn")).toEqual({ doc: SCENE_FIXTURES.sweep, alt: "Line chalti hai." });
+    expect(sceneOf({ visuals: [{ id: "run", kind: "dry-run" }] }, "en")).toBeNull();
   });
 
   it("says why the editor cannot save an item, and keeps Edit off", async () => {

@@ -287,11 +287,10 @@ export class LearnStageTests implements LaneService {
     return this.base.practice.testProblem(site, learner, problem, { over: attempt.finishedAt !== null, mine: mine.filter((s) => s.status !== STAGE_TEST_PENDING).map((s) => asSubmission(learner, s)) }, reading);
   }
 
-  /** One of its editorial's dry runs: once the attempt is over. */
+  /** One of its visuals: its statement's scene, and its editorial's dry runs once the attempt is over. */
   async visual(site: PracticeSite, learner: Learner, id: string, slug: string, key: string, ifNoneMatch?: string): Promise<VisualAnswer> {
     const { attempt, problem } = await this.#problem(site, learner, id, slug);
-    if (attempt.finishedAt === null) return { kind: "locked" };
-    return this.base.practice.editorialVisual(site.orgId, problem.id, key, ifNoneMatch);
+    return this.base.practice.visualOf(site.orgId, problem.id, key, attempt.finishedAt !== null, ifNoneMatch);
   }
 
   /** My judged submissions of it in this attempt, newest first, with their code. */

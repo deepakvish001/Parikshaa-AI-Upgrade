@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-weigh-model-before-buying",
+  "version": 1,
+  "title": "Weigh the model before you pay for it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1360,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scaling-laws",
+      "transformers",
+      "memory"
+    ],
+    "patterns": [
+      "counting",
+      "closed-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the well-known counts of parameters, flops and memory of a decoder.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Scaling laws",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with 11 whole numbers: `V d L h g f tied s D p b`.",
+  "output_format": "For every case one line with four whole numbers: parameters, training flops, training memory in bytes, cache in bytes.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 300000`\n- `1 ≤ d ≤ 20000`\n- `1 ≤ L ≤ 200`\n- `1 ≤ g ≤ h ≤ d, h divides d, g divides h`\n- `1 ≤ f ≤ 100000`\n- `tied is 0 or 1`\n- `1 ≤ s ≤ 1000000`\n- `1 ≤ D ≤ 100000000000000`\n- `p is 1, 2 or 4`\n- `1 ≤ b ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 300000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "tied",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "D",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one layer and one token.",
+    "no_answer": "Every case has an answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fits-in-64-bits.py"
+      },
+      "expect": "WA",
+      "why": "Works with NumPy's 64-bit integers, which wrap around silently when the flops pass nine quintillion."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tied-head-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Leaves a tied output head out of the flops, though each token is still multiplied by that table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cache-for-all-heads.py"
+      },
+      "expect": "WA",
+      "why": "Sizes the cache by the query heads, so shared key-value heads save nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n10 4 1 2 1 8 0 3 5 2 1\n",
+          "expected": "236 6240 2832 24\n",
+          "explanation": "Attention has 16 + 8 + 8 + 16 = 48 numbers and feed-forward 96. With two tables of 40 and three norms of 4, that is 236. A token is multiplied by 48 + 96 + 40 = 184, so the flops are 15 × (368 + 48) = 6240. Memory is 236 × 12."
+        },
+        {
+          "input": "2\n100 8 2 4 4 16 1 10 100 4 2\n100 8 2 4 1 16 0 10 100 4 2\n",
+          "expected": "2120 1440000 33920 2560\n2728 1324800 43648 640\n",
+          "explanation": "The first model shares its table with the head, so the 800 numbers are stored once but still multiplied. The second has one key-value head instead of four, so its cache is a quarter."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 0 1 1 1 1\n",
+          "note": "everything is 1, own head"
+        },
+        {
+          "input": "1\n1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "everything is 1, tied head"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n300000 20000 200 20000 20000 100000 0 1000000 100000000000000 4 1000\n",
+          "note": "every size at its largest"
+        },
+        {
+          "input": "1\n300000 20000 200 20000 1 100000 1 1000000 100000000000000 1 1000\n",
+          "note": "largest and tied, one key-value head"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n50 12 3 1 1 7 0 4 9 2 3\n",
+          "note": "one head as wide as the model"
+        },
+        {
+          "input": "1\n50 12 3 12 1 7 1 4 9 2 3\n",
+          "note": "heads of width 1, one of them for keys and values"
+        },
+        {
+          "input": "1\n5 4 2 2 2 3 1 1000000 1 1 1\n",
+          "note": "a very long row, few tokens"
+        },
+        {
+          "input": "1\n300000 2 1 2 1 1 1 1 7 4 1\n",
+          "note": "the table is far larger than the layers"
+        },
+        {
+          "input": "3\n64 16 2 4 2 40 0 8 1000 1 2\n64 16 2 4 2 40 0 8 1000 2 2\n64 16 2 4 2 40 0 8 1000 4 2\n",
+          "note": "the same model stored with 1, 2 and 4 bytes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "small"
+        ],
+        [
+          12,
+          40,
+          "small"
+        ],
+        [
+          13,
+          60,
+          "small"
+        ],
+        [
+          14,
+          60,
+          "small"
+        ],
+        [
+          15,
+          60,
+          "small"
+        ],
+        [
+          16,
+          40,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "real"
+        ],
+        [
+          22,
+          60,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "tied"
+        ],
+        [
+          32,
+          60,
+          "tied"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down the shape of each matrix once. Which of them become narrower when there are fewer key-value heads than query heads?",
+    "Keep two totals. One counts what is stored, the other counts what a token is multiplied by. The embedding, the norms and a tied head go into them differently.",
+    "The flops of a large model pass $10^{25}$. That does not fit in a 64-bit integer, and a float loses its last digits: use plain Python integers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Make a list of every stored piece, layer by layer, with a mark for the ones a token is multiplied by, and add the list up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1)",
+      "space": "O(1)",
+      "summary": "All layers are equal, so count one layer, multiply by the number of layers, and add the embedding, the last norm and the head by their own rules."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small decoder is counted piece by piece. A table lists each piece, and bars show the parameters found so far. The control changes how many key-value heads share the work.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kv","kind":"choice","label":{"en":"Key-value heads of 8","hi-Latn":"8 mein key-value heads"},"values":["8","4","2","1"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"embedding: 32000 numbers, 1 time(s), adds 32000. The total is now 32000.","hi-Latn":"embedding: 32000 numbers, 1 baar, 32000 jude. Total ab 32000 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4",null],["64x64","4",null],["64x64","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,0,0,0,0,0,0,0],"range":[0,135200],"tones":["main","second","second","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"32000","tone":"main"},{"label":"Cache, 1 row of 256","value":"256 KB","tone":"third"}]},{"caption":{"en":"queries: 4096 numbers, 4 time(s), adds 16384. The total is now 48384.","hi-Latn":"queries: 4096 numbers, 4 baar, 16384 jude. Total ab 48384 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x64","4",null],["64x64","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,0,0,0,0,0,0],"range":[0,135200],"tones":["second","main","second","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"48384","tone":"main"},{"label":"Cache, 1 row of 256","value":"256 KB","tone":"third"}]},{"caption":{"en":"keys: 4096 numbers, 4 time(s), adds 16384. The total is now 64768.","hi-Latn":"keys: 4096 numbers, 4 baar, 16384 jude. Total ab 64768 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,16380,0,0,0,0,0],"range":[0,135200],"tones":["second","second","main","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"64768","tone":"main"},{"label":"Cache, 1 row of 256","value":"256 KB","tone":"third"}]},{"caption":{"en":"values: 4096 numbers, 4 time(s), adds 16384. The total is now 81152.","hi-Latn":"values: 4096 numbers, 4 baar, 16384 jude. Total ab 81152 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,16380,16380,0,0,0,0],"range":[0,135200],"tones":["second","second","second","main","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"81152","tone":"main"},{"label":"Cache, 1 row of 256","value":"256 KB","tone":"third"}]},{"caption":{"en":"output: 4096 numbers, 4 time(s), adds 16384. The total is now 97536.","hi-Latn":"output: 4096 numbers, 4 baar, 16384 jude. Total ab 97536 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,16380,16380,16380,0,0,0],"range":[0,135200],"tones":["second","second","second","second","main","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"97536","tone":"main"},{"label":"Cache, 1 row of 256","value":"256 KB","tone":"third"}]},{"caption":{"en":"feed-fwd: 30720 numbers, 4 time(s), adds 122880. The total is now 220416.","hi-Latn":"feed-fwd: 30720 numbers, 4 baar, 122880 jude. Total ab 220416 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,16380,16380,16380,122900,0,0],"range":[0,135200],"tones":["second","second","second","second","second","main","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"220416","tone":"main"},{"label":"Cache, 1 row of 256","value":"256 KB","tone":"third"}]},{"caption":{"en":"norms: 64 numbers, 9 time(s), adds 576. The total is now 220992.","hi-Latn":"norms: 64 numbers, 9 baar, 576 jude. Total ab 220992 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9","576"],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,16380,16380,16380,122900,576,0],"range":[0,135200],"tones":["second","second","second","second","second","second","main","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"220992","tone":"main"},{"label":"Cache, 1 row of 256","value":"256 KB","tone":"third"}]},{"caption":{"en":"head: 32000 numbers, 1 time(s), adds 32000. The total is now 252992.","hi-Latn":"head: 32000 numbers, 1 baar, 32000 jude. Total ab 252992 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9","576"],["64x500","1","32000"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,16380,16380,16380,122900,576,32000],"range":[0,135200],"tones":["second","second","second","second","second","second","second","main"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"252992","tone":"main"},{"label":"Cache, 1 row of 256","value":"256 KB","tone":"third"}]}]},{"frames":[{"caption":{"en":"embedding: 32000 numbers, 1 time(s), adds 32000. The total is now 32000.","hi-Latn":"embedding: 32000 numbers, 1 baar, 32000 jude. Total ab 32000 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4",null],["64x32","4",null],["64x32","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,0,0,0,0,0,0,0],"range":[0,135200],"tones":["main","second","second","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"32000","tone":"main"},{"label":"Cache, 1 row of 256","value":"128 KB","tone":"third"}]},{"caption":{"en":"queries: 4096 numbers, 4 time(s), adds 16384. The total is now 48384.","hi-Latn":"queries: 4096 numbers, 4 baar, 16384 jude. Total ab 48384 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x32","4",null],["64x32","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,0,0,0,0,0,0],"range":[0,135200],"tones":["second","main","second","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"48384","tone":"main"},{"label":"Cache, 1 row of 256","value":"128 KB","tone":"third"}]},{"caption":{"en":"keys: 2048 numbers, 4 time(s), adds 8192. The total is now 56576.","hi-Latn":"keys: 2048 numbers, 4 baar, 8192 jude. Total ab 56576 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x32","4","8192"],["64x32","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,8192,0,0,0,0,0],"range":[0,135200],"tones":["second","second","main","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"56576","tone":"main"},{"label":"Cache, 1 row of 256","value":"128 KB","tone":"third"}]},{"caption":{"en":"values: 2048 numbers, 4 time(s), adds 8192. The total is now 64768.","hi-Latn":"values: 2048 numbers, 4 baar, 8192 jude. Total ab 64768 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x32","4","8192"],["64x32","4","8192"],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,8192,8192,0,0,0,0],"range":[0,135200],"tones":["second","second","second","main","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"64768","tone":"main"},{"label":"Cache, 1 row of 256","value":"128 KB","tone":"third"}]},{"caption":{"en":"output: 4096 numbers, 4 time(s), adds 16384. The total is now 81152.","hi-Latn":"output: 4096 numbers, 4 baar, 16384 jude. Total ab 81152 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x32","4","8192"],["64x32","4","8192"],["64x64","4","16384"],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,8192,8192,16380,0,0,0],"range":[0,135200],"tones":["second","second","second","second","main","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"81152","tone":"main"},{"label":"Cache, 1 row of 256","value":"128 KB","tone":"third"}]},{"caption":{"en":"feed-fwd: 30720 numbers, 4 time(s), adds 122880. The total is now 204032.","hi-Latn":"feed-fwd: 30720 numbers, 4 baar, 122880 jude. Total ab 204032 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x32","4","8192"],["64x32","4","8192"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,8192,8192,16380,122900,0,0],"range":[0,135200],"tones":["second","second","second","second","second","main","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"204032","tone":"main"},{"label":"Cache, 1 row of 256","value":"128 KB","tone":"third"}]},{"caption":{"en":"norms: 64 numbers, 9 time(s), adds 576. The total is now 204608.","hi-Latn":"norms: 64 numbers, 9 baar, 576 jude. Total ab 204608 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x32","4","8192"],["64x32","4","8192"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9","576"],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,8192,8192,16380,122900,576,0],"range":[0,135200],"tones":["second","second","second","second","second","second","main","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"204608","tone":"main"},{"label":"Cache, 1 row of 256","value":"128 KB","tone":"third"}]},{"caption":{"en":"head: 32000 numbers, 1 time(s), adds 32000. The total is now 236608.","hi-Latn":"head: 32000 numbers, 1 baar, 32000 jude. Total ab 236608 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x32","4","8192"],["64x32","4","8192"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9","576"],["64x500","1","32000"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,8192,8192,16380,122900,576,32000],"range":[0,135200],"tones":["second","second","second","second","second","second","second","main"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"236608","tone":"main"},{"label":"Cache, 1 row of 256","value":"128 KB","tone":"third"}]}]},{"frames":[{"caption":{"en":"embedding: 32000 numbers, 1 time(s), adds 32000. The total is now 32000.","hi-Latn":"embedding: 32000 numbers, 1 baar, 32000 jude. Total ab 32000 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4",null],["64x16","4",null],["64x16","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,0,0,0,0,0,0,0],"range":[0,135200],"tones":["main","second","second","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"32000","tone":"main"},{"label":"Cache, 1 row of 256","value":"64 KB","tone":"third"}]},{"caption":{"en":"queries: 4096 numbers, 4 time(s), adds 16384. The total is now 48384.","hi-Latn":"queries: 4096 numbers, 4 baar, 16384 jude. Total ab 48384 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x16","4",null],["64x16","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,0,0,0,0,0,0],"range":[0,135200],"tones":["second","main","second","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"48384","tone":"main"},{"label":"Cache, 1 row of 256","value":"64 KB","tone":"third"}]},{"caption":{"en":"keys: 1024 numbers, 4 time(s), adds 4096. The total is now 52480.","hi-Latn":"keys: 1024 numbers, 4 baar, 4096 jude. Total ab 52480 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x16","4","4096"],["64x16","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,4096,0,0,0,0,0],"range":[0,135200],"tones":["second","second","main","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"52480","tone":"main"},{"label":"Cache, 1 row of 256","value":"64 KB","tone":"third"}]},{"caption":{"en":"values: 1024 numbers, 4 time(s), adds 4096. The total is now 56576.","hi-Latn":"values: 1024 numbers, 4 baar, 4096 jude. Total ab 56576 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x16","4","4096"],["64x16","4","4096"],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,4096,4096,0,0,0,0],"range":[0,135200],"tones":["second","second","second","main","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"56576","tone":"main"},{"label":"Cache, 1 row of 256","value":"64 KB","tone":"third"}]},{"caption":{"en":"output: 4096 numbers, 4 time(s), adds 16384. The total is now 72960.","hi-Latn":"output: 4096 numbers, 4 baar, 16384 jude. Total ab 72960 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x16","4","4096"],["64x16","4","4096"],["64x64","4","16384"],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,4096,4096,16380,0,0,0],"range":[0,135200],"tones":["second","second","second","second","main","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"72960","tone":"main"},{"label":"Cache, 1 row of 256","value":"64 KB","tone":"third"}]},{"caption":{"en":"feed-fwd: 30720 numbers, 4 time(s), adds 122880. The total is now 195840.","hi-Latn":"feed-fwd: 30720 numbers, 4 baar, 122880 jude. Total ab 195840 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x16","4","4096"],["64x16","4","4096"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,4096,4096,16380,122900,0,0],"range":[0,135200],"tones":["second","second","second","second","second","main","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"195840","tone":"main"},{"label":"Cache, 1 row of 256","value":"64 KB","tone":"third"}]},{"caption":{"en":"norms: 64 numbers, 9 time(s), adds 576. The total is now 196416.","hi-Latn":"norms: 64 numbers, 9 baar, 576 jude. Total ab 196416 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x16","4","4096"],["64x16","4","4096"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9","576"],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,4096,4096,16380,122900,576,0],"range":[0,135200],"tones":["second","second","second","second","second","second","main","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"196416","tone":"main"},{"label":"Cache, 1 row of 256","value":"64 KB","tone":"third"}]},{"caption":{"en":"head: 32000 numbers, 1 time(s), adds 32000. The total is now 228416.","hi-Latn":"head: 32000 numbers, 1 baar, 32000 jude. Total ab 228416 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x16","4","4096"],["64x16","4","4096"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9","576"],["64x500","1","32000"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,4096,4096,16380,122900,576,32000],"range":[0,135200],"tones":["second","second","second","second","second","second","second","main"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"228416","tone":"main"},{"label":"Cache, 1 row of 256","value":"64 KB","tone":"third"}]}]},{"frames":[{"caption":{"en":"embedding: 32000 numbers, 1 time(s), adds 32000. The total is now 32000.","hi-Latn":"embedding: 32000 numbers, 1 baar, 32000 jude. Total ab 32000 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4",null],["64x8","4",null],["64x8","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,0,0,0,0,0,0,0],"range":[0,135200],"tones":["main","second","second","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"32000","tone":"main"},{"label":"Cache, 1 row of 256","value":"32 KB","tone":"third"}]},{"caption":{"en":"queries: 4096 numbers, 4 time(s), adds 16384. The total is now 48384.","hi-Latn":"queries: 4096 numbers, 4 baar, 16384 jude. Total ab 48384 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x8","4",null],["64x8","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,0,0,0,0,0,0],"range":[0,135200],"tones":["second","main","second","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"48384","tone":"main"},{"label":"Cache, 1 row of 256","value":"32 KB","tone":"third"}]},{"caption":{"en":"keys: 512 numbers, 4 time(s), adds 2048. The total is now 50432.","hi-Latn":"keys: 512 numbers, 4 baar, 2048 jude. Total ab 50432 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x8","4","2048"],["64x8","4",null],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,2048,0,0,0,0,0],"range":[0,135200],"tones":["second","second","main","second","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"50432","tone":"main"},{"label":"Cache, 1 row of 256","value":"32 KB","tone":"third"}]},{"caption":{"en":"values: 512 numbers, 4 time(s), adds 2048. The total is now 52480.","hi-Latn":"values: 512 numbers, 4 baar, 2048 jude. Total ab 52480 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x8","4","2048"],["64x8","4","2048"],["64x64","4",null],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,2048,2048,0,0,0,0],"range":[0,135200],"tones":["second","second","second","main","second","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"52480","tone":"main"},{"label":"Cache, 1 row of 256","value":"32 KB","tone":"third"}]},{"caption":{"en":"output: 4096 numbers, 4 time(s), adds 16384. The total is now 68864.","hi-Latn":"output: 4096 numbers, 4 baar, 16384 jude. Total ab 68864 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x8","4","2048"],["64x8","4","2048"],["64x64","4","16384"],["3x64x160","4",null],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,2048,2048,16380,0,0,0],"range":[0,135200],"tones":["second","second","second","second","main","second","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"68864","tone":"main"},{"label":"Cache, 1 row of 256","value":"32 KB","tone":"third"}]},{"caption":{"en":"feed-fwd: 30720 numbers, 4 time(s), adds 122880. The total is now 191744.","hi-Latn":"feed-fwd: 30720 numbers, 4 baar, 122880 jude. Total ab 191744 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x8","4","2048"],["64x8","4","2048"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9",null],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,2048,2048,16380,122900,0,0],"range":[0,135200],"tones":["second","second","second","second","second","main","second","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"191744","tone":"main"},{"label":"Cache, 1 row of 256","value":"32 KB","tone":"third"}]},{"caption":{"en":"norms: 64 numbers, 9 time(s), adds 576. The total is now 192320.","hi-Latn":"norms: 64 numbers, 9 baar, 576 jude. Total ab 192320 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x8","4","2048"],["64x8","4","2048"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9","576"],["64x500","1",null]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"],[null,null,null]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,2048,2048,16380,122900,576,0],"range":[0,135200],"tones":["second","second","second","second","second","second","main","second"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"192320","tone":"main"},{"label":"Cache, 1 row of 256","value":"32 KB","tone":"third"}]},{"caption":{"en":"head: 32000 numbers, 1 time(s), adds 32000. The total is now 224320.","hi-Latn":"head: 32000 numbers, 1 baar, 32000 jude. Total ab 224320 hai."},"panels":[{"type":"cells","rows":[["500x64","1","32000"],["64x64","4","16384"],["64x8","4","2048"],["64x8","4","2048"],["64x64","4","16384"],["3x64x160","4","122880"],["64","9","576"],["64x500","1","32000"]],"tones":[[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["main","main","main"]],"rowNames":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"colNames":["shape","times","numbers"],"title":{"en":"Pieces of the model","hi-Latn":"Model ke hisse"}},{"type":"bars","names":["embedding","queries","keys","values","output","feed-fwd","norms","head"],"values":[32000,16380,2048,2048,16380,122900,576,32000],"range":[0,135200],"tones":["second","second","second","second","second","second","second","main"],"title":{"en":"Numbers in each piece","hi-Latn":"Har hisse ke numbers"}}],"readouts":[{"label":"Parameters","value":"224320","tone":"main"},{"label":"Cache, 1 row of 256","value":"32 KB","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Which parts of a decoder count for its flops but not for its stored parameters, and the other way round?",
+    "back": "A tied output head is multiplied but not stored again. The embedding lookup and the norms are stored but do almost no work. Training flops are three times the forward pass: one forward, two for the way back."
+  },
+  "related": [
+    "ml-straight-line-on-log-paper",
+    "ml-size-and-data-for-one-budget",
+    "ml-plan-budget-from-small-runs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paise dene se pehle model ka wazan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme 11 whole numbers hain: `V d L h g f tied s D p b`.",
+      "output_format": "Har case ke liye ek line mein chaar whole numbers: parameters, training flops, training memory bytes mein, cache bytes mein.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ V ≤ 300000`\n- `1 ≤ d ≤ 20000`\n- `1 ≤ L ≤ 200`\n- `1 ≤ g ≤ h ≤ d, h divides d, g divides h`\n- `1 ≤ f ≤ 100000`\n- `tied is 0 or 1`\n- `1 ≤ s ≤ 1000000`\n- `1 ≤ D ≤ 100000000000000`\n- `p is 1, 2 or 4`\n- `1 ≤ b ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek layer aur ek token hota hai.",
+        "no_answer": "Har case ka jawab hota hai."
+      },
+      "hints": [
+        "Har matrix ka shape ek baar likh lo. Query heads se kam key-value heads hone par kaunsi matrices patli ho jaati hain?",
+        "Do totals rakho. Ek wo ginta hai jo store hota hai, doosra wo jisse token multiply hota hai. Embedding, norms aur tied head inme alag tarah se jaate hain.",
+        "Bade model ke flops $10^{25}$ se upar jaate hain. Ye 64-bit integer mein nahi aata, aur float aakhri digits kho deta hai: seedhe Python integers lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har store hone wale hisse ki list banao, layer by layer, jinse token multiply hota hai un par nishaan lagao, aur list jod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari layers ek jaisi hain, isliye ek layer gino, layers ki ginti se multiply karo, aur embedding, aakhri norm aur head ko unke apne niyam se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Attention mein 16 + 8 + 8 + 16 = 48 numbers hain aur feed-forward mein 96. 40 ki do tables aur 4 ke teen norms jodkar 236. Token 48 + 96 + 40 = 184 se multiply hota hai, isliye flops 15 × (368 + 48) = 6240. Memory 236 × 12 hai."
+            },
+            {
+              "explanation": "Pehla model table ko head ke saath baantta hai, isliye 800 numbers ek baar store hote hain par multiply phir bhi hota hai. Doosre mein chaar ki jagah ek key-value head hai, isliye cache ek chauthai hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chhota decoder hissa by hissa gina jaata hai. Table har hissa dikhati hai, aur bars ab tak mile parameters dikhate hain. Control badalta hai ki kitne key-value heads kaam baantte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Decoder ke kaunse hisse flops mein gine jaate hain par stored parameters mein nahi, aur ulta?",
+        "back": "Tied output head multiply hota hai par dobara store nahi hota. Embedding lookup aur norms store hote hain par lagbhag kaam nahi karte. Training flops forward pass ke teen guna hain: ek forward, do wapsi ke."
+      }
+    }
+  }
+}

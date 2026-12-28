@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-let-in-by-future-room",
+  "version": 1,
+  "title": "Let in by tomorrow's room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "scheduling",
+      "memory"
+    ],
+    "patterns": [
+      "sort-and-prefix-sum",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own rules, numbers and tests; the classic idea is admission control of a language model server by its future cache memory.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "Batching and scheduling",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line with `k`, `q` and `limit`. Then come `k` lines with `held` and `left` of the running requests, then `q` lines with `prompt` and `need` of the waiting ones, in the order of the queue.",
+  "output_format": "For every case one line with three whole numbers: how many enter, the peak, and the earliest step of the peak.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k, 1 ≤ q, the sum of k + q over all cases ≤ 60000`\n- `1 ≤ held, prompt ≤ 100000`\n- `1 ≤ left, need ≤ 100000`\n- `1 ≤ limit ≤ 10^10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 59999,
+      "note": "the sum of k + q over all cases is at most 60000"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "limit",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    },
+    {
+      "name": "held",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "left",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nobody is inside at the end, print 0 0 0.",
+    "ties": "If several steps reach the peak, the earliest one.",
+    "no_answer": "If the running requests alone pass the limit, nobody enters and their own peak and step are printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nobody-ever-leaves.py"
+      },
+      "expect": "WA",
+      "why": "Adds up the final size of all requests, as if nobody gave the memory back before the last one ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-the-one-that-fails.py"
+      },
+      "expect": "WA",
+      "why": "Passes over a request that does not fit and lets in later ones that do."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-only-at-now.py"
+      },
+      "expect": "WA",
+      "why": "Checks only whether the next step fits and forgets that everybody inside keeps growing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-token-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Lets a request give its memory back before its last token, so every ending step is counted one token too small for each request."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 3 14\n5 2\n3 4\n2 6\n4 1\n0 1 5\n3 3\n",
+          "expected": "1 12 2\n0 0 0\n",
+          "explanation": "In case 1 the first waiting request makes step 2 the fullest: 7 + 5 = 12. With the second, step 2 would hold 7 + 5 + 4 = 16, more than 14, so the door closes. In case 2 the only request would reach 6, more than 5: nobody is inside."
+        },
+        {
+          "input": "1\n2 2 20\n6 1\n2 5\n4 3\n1 9\n",
+          "expected": "2 17 1\n",
+          "explanation": "With all four inside, step 1 holds 7 + 3 + 5 + 2 = 17 and no later step holds more: step 3 has 5 + 7 + 4 = 16. Both waiting requests enter."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1 2\n1 1\n",
+          "note": "one waiting request that fits exactly"
+        },
+        {
+          "input": "1\n0 1 1\n1 1\n",
+          "note": "one waiting request, one token too much"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1 200000\n100000 100000\n",
+          "note": "largest sizes of one request, fits exactly"
+        },
+        {
+          "input": "1\n2 1 9\n4 3\n5 1\n1 1\n",
+          "note": "the running ones already pass the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 8\n3 1\n3 5\n1 1\n",
+          "note": "two steps reach the same peak: the earlier one"
+        },
+        {
+          "input": "1\n1 1 7\n3 4\n2 1\n",
+          "note": "with the new one, steps 1 and 4 are equally full"
+        },
+        {
+          "input": "1\n1 3 10\n2 4\n9 9\n1 1\n1 2\n",
+          "note": "the first one does not fit, the later ones would"
+        },
+        {
+          "input": "1\n3 3 40\n1 5\n1 5\n1 5\n1 5\n1 5\n1 5\n",
+          "note": "all end in the same step"
+        },
+        {
+          "input": "1\n1 5 30\n2 20\n3 1\n3 1\n3 1\n3 1\n3 1\n",
+          "note": "many short ones fit beside one long one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          8,
+          "flat"
+        ],
+        [
+          14,
+          50,
+          6,
+          "none"
+        ],
+        [
+          15,
+          50,
+          8,
+          "over"
+        ],
+        [
+          16,
+          40,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          60000,
+          "full"
+        ],
+        [
+          22,
+          12,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          60000,
+          "short"
+        ],
+        [
+          32,
+          1,
+          60000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Between two steps in which somebody leaves, does the memory grow or fall? So which steps can hold the peak at all?",
+    "Put the requests in falling order of tokens left. In the step in which the j-th of them ends, exactly the first j are still inside: a running sum of what they hold, plus j times the step, is the memory.",
+    "One more request never makes the memory of any step smaller. So if the first m fit, fewer fit too, and you need not try m = 1, 2, 3, … one after the other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · steps · (k + q))",
+      "space": "O(k + q)",
+      "summary": "Let the requests in one by one, and each time add up the memory of every single future step."
+    },
+    {
+      "name": "optimal",
+      "time": "O((k + q) log² (k + q))",
+      "space": "O(k + q)",
+      "summary": "The peak falls on a step in which somebody ends, so one sort by tokens left and a running sum give it; the number let in is found by halving, because the peak never falls when one more enters."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Memory in each future step as a pile of blocks, one colour for the running requests and one for those let in. Waiting requests are tried one by one on top of the pile, against a line for the limit that the control moves.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"limit","kind":"slider","label":{"en":"Memory limit","hi-Latn":"Memory ki limit"},"values":["18","22","24","28","30"],"start":2}],"marks":[{"type":"rects","boxes":[[0.55,0,1.45,6],[1.55,0,2.45,7],[2.55,0,3.45,8]],"tone":"second"},{"type":"words","at":[1,3],"text":{"en":"A"},"tone":"mute"},{"type":"rects","boxes":[[0.55,6,1.45,9],[1.55,7,2.45,11],[2.55,8,3.45,13],[3.55,0,4.45,6],[4.55,0,5.45,7],[5.55,0,6.45,8],[6.55,0,7.45,9],[7.55,0,8.45,10]],"tone":"second"},{"type":"words","at":[1,7.5],"text":{"en":"B"},"tone":"mute"},{"type":"segments","pairs":[[0.4,18,10.6,18]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0.55,9,1.45,13],[1.55,11,2.45,16],[2.55,13,3.45,19],[3.55,6,4.45,13],[4.55,7,5.45,15]],"tone":"bad"},{"type":"words","at":[1,11],"text":{"en":"C"},"tone":"mute"},{"type":"segments","pairs":[[0.4,22,10.6,22]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0.55,9,1.45,13],[1.55,11,2.45,16],[2.55,13,3.45,19],[3.55,6,4.45,13],[4.55,7,5.45,15]],"tone":"good"},{"type":"rects","boxes":[[0.55,9,1.45,13],[1.55,11,2.45,16],[2.55,13,3.45,19],[3.55,6,4.45,13],[4.55,7,5.45,15]],"tone":"main"},{"type":"rects","boxes":[[0.55,13,1.45,15],[1.55,16,2.45,19],[2.55,19,3.45,23],[3.55,13,4.45,18],[4.55,15,5.45,21],[5.55,8,6.45,15],[6.55,9,7.45,17],[7.55,10,8.45,19],[8.55,0,9.45,10],[9.55,0,10.45,11]],"tone":"bad"},{"type":"words","at":[1,14],"text":{"en":"D"},"tone":"mute"},{"type":"segments","pairs":[[0.4,24,10.6,24]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0.55,13,1.45,15],[1.55,16,2.45,19],[2.55,19,3.45,23],[3.55,13,4.45,18],[4.55,15,5.45,21],[5.55,8,6.45,15],[6.55,9,7.45,17],[7.55,10,8.45,19],[8.55,0,9.45,10],[9.55,0,10.45,11]],"tone":"good"},{"type":"rects","boxes":[[0.55,13,1.45,15],[1.55,16,2.45,19],[2.55,19,3.45,23],[3.55,13,4.45,18],[4.55,15,5.45,21],[5.55,8,6.45,15],[6.55,9,7.45,17],[7.55,10,8.45,19],[8.55,0,9.45,10],[9.55,0,10.45,11]],"tone":"main"},{"type":"rects","boxes":[[0.55,15,1.45,20],[1.55,19,2.45,25]],"tone":"bad"},{"type":"words","at":[1,17.5],"text":{"en":"E"},"tone":"mute"},{"type":"segments","pairs":[[0.4,28,10.6,28]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0.55,15,1.45,20],[1.55,19,2.45,25]],"tone":"good"},{"type":"rects","boxes":[[0.55,15,1.45,20],[1.55,19,2.45,25]],"tone":"main"},{"type":"rects","boxes":[[0.55,20,1.45,23],[1.55,25,2.45,29],[2.55,23,3.45,28],[3.55,18,4.45,24],[4.55,21,5.45,28],[5.55,15,6.45,23]],"tone":"bad"},{"type":"words","at":[1,21.5],"text":{"en":"F"},"tone":"mute"},{"type":"segments","pairs":[[0.4,30,10.6,30]],"tone":"bad","dashed":true},{"type":"rects","boxes":[[0.55,20,1.45,23],[1.55,25,2.45,29],[2.55,23,3.45,28],[3.55,18,4.45,24],[4.55,21,5.45,28],[5.55,15,6.45,23]],"tone":"good"},{"type":"rects","boxes":[[0.55,20,1.45,23],[1.55,25,2.45,29],[2.55,23,3.45,28],[3.55,18,4.45,24],[4.55,21,5.45,28],[5.55,15,6.45,23]],"tone":"main"},{"type":"rects","boxes":[[0.55,23,1.45,25]],"tone":"good"},{"type":"words","at":[1,24],"text":{"en":"G"},"tone":"mute"}],"scenes":[{"frames":[{"caption":{"en":"A and B are running. Their memory climbs, falls when A ends after step 3, and climbs again. Peak 13.","hi-Latn":"A aur B chal rahi hain. Memory chadhti hai, step 3 ke baad A ke jaane par girti hai, phir chadhti hai. Peak 13."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,4],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"18"},{"label":"Peak","value":"13","tone":"main"},{"label":"Let in","value":"0"}]},{"caption":{"en":"C would push step 3 to 19, above 18. The door closes, also for those behind it.","hi-Latn":"C se step 3 mein 19 ho jaata, 18 se upar. Darwaza band, peeche walon ke liye bhi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,5,6,4],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"18"},{"label":"Peak","value":"19","tone":"bad"},{"label":"Let in","value":"0"}]}]},{"frames":[{"caption":{"en":"A and B are running. Their memory climbs, falls when A ends after step 3, and climbs again. Peak 13.","hi-Latn":"A aur B chal rahi hain. Memory chadhti hai, step 3 ke baad A ke jaane par girti hai, phir chadhti hai. Peak 13."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,7],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"22"},{"label":"Peak","value":"13","tone":"main"},{"label":"Let in","value":"0"}]},{"caption":{"en":"C enters: with it the peak is 19 in step 3, not above 22.","hi-Latn":"C andar aati hai: uske saath peak step 3 mein 19 hai, 22 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,8,6,7],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"22"},{"label":"Peak","value":"19","tone":"good"},{"label":"Let in","value":"1"}]},{"caption":{"en":"D would push step 3 to 23, above 22. The door closes, also for those behind it.","hi-Latn":"D se step 3 mein 23 ho jaata, 22 se upar. Darwaza band, peeche walon ke liye bhi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,10,11,7],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"22"},{"label":"Peak","value":"23","tone":"bad"},{"label":"Let in","value":"1"}]}]},{"frames":[{"caption":{"en":"A and B are running. Their memory climbs, falls when A ends after step 3, and climbs again. Peak 13.","hi-Latn":"A aur B chal rahi hain. Memory chadhti hai, step 3 ke baad A ke jaane par girti hai, phir chadhti hai. Peak 13."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,12],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"24"},{"label":"Peak","value":"13","tone":"main"},{"label":"Let in","value":"0"}]},{"caption":{"en":"C enters: with it the peak is 19 in step 3, not above 24.","hi-Latn":"C andar aati hai: uske saath peak step 3 mein 19 hai, 24 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,8,6,12],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"24"},{"label":"Peak","value":"19","tone":"good"},{"label":"Let in","value":"1"}]},{"caption":{"en":"D enters: with it the peak is 23 in step 3, not above 24.","hi-Latn":"D andar aati hai: uske saath peak step 3 mein 23 hai, 24 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,13,11,12],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"24"},{"label":"Peak","value":"23","tone":"good"},{"label":"Let in","value":"2"}]},{"caption":{"en":"E would push step 2 to 25, above 24. The door closes, also for those behind it.","hi-Latn":"E se step 2 mein 25 ho jaata, 24 se upar. Darwaza band, peeche walon ke liye bhi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,14,11,15,16,12],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"24"},{"label":"Peak","value":"25","tone":"bad"},{"label":"Let in","value":"2"}]}]},{"frames":[{"caption":{"en":"A and B are running. Their memory climbs, falls when A ends after step 3, and climbs again. Peak 13.","hi-Latn":"A aur B chal rahi hain. Memory chadhti hai, step 3 ke baad A ke jaane par girti hai, phir chadhti hai. Peak 13."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,17],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"28"},{"label":"Peak","value":"13","tone":"main"},{"label":"Let in","value":"0"}]},{"caption":{"en":"C enters: with it the peak is 19 in step 3, not above 28.","hi-Latn":"C andar aati hai: uske saath peak step 3 mein 19 hai, 28 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,8,6,17],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"28"},{"label":"Peak","value":"19","tone":"good"},{"label":"Let in","value":"1"}]},{"caption":{"en":"D enters: with it the peak is 23 in step 3, not above 28.","hi-Latn":"D andar aati hai: uske saath peak step 3 mein 23 hai, 28 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,13,11,17],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"28"},{"label":"Peak","value":"23","tone":"good"},{"label":"Let in","value":"2"}]},{"caption":{"en":"E enters: with it the peak is 25 in step 2, not above 28.","hi-Latn":"E andar aati hai: uske saath peak step 2 mein 25 hai, 28 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,14,11,18,16,17],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"28"},{"label":"Peak","value":"25","tone":"good"},{"label":"Let in","value":"3"}]},{"caption":{"en":"F would push step 2 to 29, above 28. The door closes, also for those behind it.","hi-Latn":"F se step 2 mein 29 ho jaata, 28 se upar. Darwaza band, peeche walon ke liye bhi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,14,11,19,16,20,21,17],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"28"},{"label":"Peak","value":"29","tone":"bad"},{"label":"Let in","value":"3"}]}]},{"frames":[{"caption":{"en":"A and B are running. Their memory climbs, falls when A ends after step 3, and climbs again. Peak 13.","hi-Latn":"A aur B chal rahi hain. Memory chadhti hai, step 3 ke baad A ke jaane par girti hai, phir chadhti hai. Peak 13."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,22],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"30"},{"label":"Peak","value":"13","tone":"main"},{"label":"Let in","value":"0"}]},{"caption":{"en":"C enters: with it the peak is 19 in step 3, not above 30.","hi-Latn":"C andar aati hai: uske saath peak step 3 mein 19 hai, 30 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,8,6,22],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"30"},{"label":"Peak","value":"19","tone":"good"},{"label":"Let in","value":"1"}]},{"caption":{"en":"D enters: with it the peak is 23 in step 3, not above 30.","hi-Latn":"D andar aati hai: uske saath peak step 3 mein 23 hai, 30 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,13,11,22],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"30"},{"label":"Peak","value":"23","tone":"good"},{"label":"Let in","value":"2"}]},{"caption":{"en":"E enters: with it the peak is 25 in step 2, not above 30.","hi-Latn":"E andar aati hai: uske saath peak step 2 mein 25 hai, 30 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,14,11,18,16,22],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"30"},{"label":"Peak","value":"25","tone":"good"},{"label":"Let in","value":"3"}]},{"caption":{"en":"F enters: with it the peak is 29 in step 2, not above 30.","hi-Latn":"F andar aati hai: uske saath peak step 2 mein 29 hai, 30 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,14,11,19,16,23,21,22],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"30"},{"label":"Peak","value":"29","tone":"good"},{"label":"Let in","value":"4"}]},{"caption":{"en":"G enters: with it the peak is 29 in step 2, not above 30.","hi-Latn":"G andar aati hai: uske saath peak step 2 mein 29 hai, 30 se upar nahi."},"panels":[{"type":"plot","x":[0.4,10.6],"y":[0,34],"marks":[0,1,2,3,9,6,14,11,19,16,24,21,25,26,22],"xLabel":"step","yLabel":"tokens in memory"}],"readouts":[{"label":"Limit","value":"30"},{"label":"Peak","value":"29","tone":"good"},{"label":"Let in","value":"5"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "Running requests grow by one token a step and give everything back at the end. In which steps can the memory peak be?",
+    "back": "Only in a step in which some request ends. Sort by tokens left, falling: held tokens as a running sum, plus j times the step, is the memory when the j-th ends."
+  },
+  "related": [
+    "ml-seat-freed-seat-filled",
+    "ml-cache-shelf-in-megabytes",
+    "ml-counter-waits-a-little"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kal ki jagah dekh kar andar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `k`, `q` aur `limit` hain. Phir `k` lines mein chal rahi requests ke `held` aur `left`, phir `q` lines mein wait kar rahi requests ke `prompt` aur `need`, queue ke order mein.",
+      "output_format": "Har case ke liye ek line mein teen whole numbers: kitni andar aayi, peak, aur peak ka sabse pehla step.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `0 ≤ k, 1 ≤ q, the sum of k + q over all cases ≤ 60000`\n- `1 ≤ held, prompt ≤ 100000`\n- `1 ≤ left, need ≤ 100000`\n- `1 ≤ limit ≤ 10^10`",
+      "statement_rules": {
+        "output_when_empty": "Agar ant mein andar koi nahi hai, to 0 0 0 print karo.",
+        "ties": "Agar kai steps mein peak aata hai, to sabse pehla.",
+        "no_answer": "Agar chal rahi requests akele hi limit paar karti hain, to koi andar nahi aata aur unka apna peak aur step print hota hai."
+      },
+      "hints": [
+        "Do aise steps ke beech, jinme koi nikalta hai, memory badhti hai ya ghatti hai? To peak kin steps mein ho sakta hai?",
+        "Requests ko bache hue tokens ke ghatte order mein rakho. Jis step mein unmein se j-vi khatam hoti hai, theek pehli j andar hain: unke tokens ka running sum, plus j guna step, wahi memory hai.",
+        "Ek aur request kisi bhi step ki memory kam nahi karti. Isliye agar pehli m fit hain to kam bhi fit hain, aur m = 1, 2, 3, … ek ek karke try karna zaroori nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Requests ko ek ek karke andar lo, aur har baar aage ke har step ki memory jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Peak usi step par aata hai jisme koi khatam hota hai, isliye bache tokens par ek sort aur running sum se mil jaata hai; kitni andar aayi, ye aadha-aadha karke milta hai, kyunki ek aur ke aane se peak kabhi nahi ghatta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein pehli wait kar rahi request ke saath step 2 sabse bhara hai: 7 + 5 = 12. Doosri ke saath step 2 mein 7 + 5 + 4 = 16 hota, 14 se zyada, isliye darwaza band. Case 2 mein akeli request 6 tak jaati, 5 se zyada: andar koi nahi."
+            },
+            {
+              "explanation": "Chaaron andar hon to step 1 mein 7 + 3 + 5 + 2 = 17 hai aur baad mein kisi step mein isse zyada nahi: step 3 mein 5 + 7 + 4 = 16. Dono wait kar rahi requests andar aati hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Aage ke har step ki memory blocks ke dher ki tarah, chal rahi requests ek rang mein aur andar li gayi doosre mein. Wait kar rahi requests ek ek karke dher par rakhi jaati hain; limit ki line control se hilti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Chal rahi requests har step ek token badhti hain aur ant mein sab lauta deti hain. Memory ka peak kin steps mein ho sakta hai?",
+        "back": "Sirf us step mein jisme koi request khatam hoti hai. Bache tokens par ghatte order mein sort karo: held ka running sum, plus j guna step, j-vi ke khatam hone par ki memory hai."
+      }
+    }
+  }
+}
