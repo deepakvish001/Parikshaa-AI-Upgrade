@@ -1,0 +1,24 @@
+import sys
+import numpy as np
+
+
+def search_book(recipes, questions, k):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        N, V, Q, k = (int(x) for x in data[at:at + 4])
+        at += 4
+        recipes = np.array(data[at:at + N * V], dtype=np.int64).reshape(N, V)
+        at += N * V
+        questions = np.array(data[at:at + Q * V], dtype=np.int64).reshape(Q, V)
+        at += Q * V
+        ids, matches = search_book(recipes, questions, k)
+        for row, values in zip(ids.tolist(), matches.tolist()):
+            print(" ".join("%d %.6f" % (d, x) for d, x in zip(row, values)))
+
+
+main()

@@ -5,7 +5,7 @@ import type { HubView } from "@parikshaa/core/browser";
 import { useCoreCs, type CoreCsView } from "./api-tools.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { SignedOutLine } from "./course-parts.tsx";
-import { Failed, isNotFound, Loading, Offline, useCatalog, useHub, useLearnData, useOnline, useProblems, waitingForNetwork } from "./data.tsx";
+import { Failed, isNotFound, Loading, Offline, useCatalog, useHub, useLearnData, useOnline, useProblemSet, waitingForNetwork } from "./data.tsx";
 import type { LanePageProps } from "./lane-pages.tsx";
 import type { SetHome } from "./LearnAptitude.tsx";
 import { PageHead } from "./page-head.tsx";
@@ -49,8 +49,8 @@ export function CoreCs({ sub }: LanePageProps) {
   const { signedIn } = useLearnData();
   const { textLang } = useTextLang();
   const online = useOnline();
-  const problems = useProblems();
-  const sections = useMemo(() => aptitudeOf(problems.data ?? []), [problems.data]);
+  const problems = useProblemSet("dsa");
+  const sections = useMemo(() => aptitudeOf(problems.data?.problems ?? []), [problems.data]);
   const view = useCoreCs();
   // Forced on for a look (`?learn_full=1`) while the API has it off, or a server before it: the default hub.
   const off = view.isError && !waitingForNetwork(view);

@@ -1,0 +1,819 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-school-bag-weight",
+  "version": 1,
+  "title": "The school bag on the scale",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dom",
+      "events"
+    ],
+    "patterns": [
+      "check-before-change",
+      "running-total"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a sum that may not pass a limit is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Clicks and state",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "All buttons share one bag, so one number outside the listeners can remember its weight.",
+    "Before you change anything, work out what the bag would weigh after this click. Remember that data attributes give you text.",
+    "If that weight is more than the limit, write the message and leave. Otherwise make it the new total, turn aria-pressed round, write the weight and empty the message."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "scale.js",
+        "content": {
+          "$file": "start/scale.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "text-is-joined",
+      "why": "Adds the text of `data-grams`, so the weights are written one after the other.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/text-is-joined/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-still-counted",
+      "why": "Adds the weight before the test, so a refused thing still counts.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/refused-still-counted/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact-limit-refused",
+      "why": "Tests with `>=`, so a bag of exactly 4000 g is refused.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/exact-limit-refused/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "message-stays",
+      "why": "Never empties the message after a click that is allowed.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/message-stays/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "in-and-out",
+      "hidden": false,
+      "title": {
+        "en": "In with one click, out with the next",
+        "hg": "Ek click me andar, agle me bahar"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "The Maths book must be in the bag now, with `aria-pressed=\"true\"`.",
+            "hg": "Maths book ab bag me hona chahiye, `aria-pressed=\"true\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "900 g in the bag"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "The Maths book must not be in the bag now, with `aria-pressed=\"false\"`.",
+            "hg": "Maths book ab bag me nahi hona chahiye, `aria-pressed=\"false\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "0 g in the bag"
+        }
+      ]
+    },
+    {
+      "id": "adds-up",
+      "hidden": false,
+      "title": {
+        "en": "Two things weigh 1700 g",
+        "hg": "Do cheezein 1700 g ki hain"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"800\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "1700 g in the bag"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "",
+          "say": {
+            "en": "`#message` must be empty now.",
+            "hg": "`#message` ab khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "The Atlas must not be in the bag now, with `aria-pressed=\"false\"`.",
+            "hg": "Atlas ab bag me nahi hona chahiye, `aria-pressed=\"false\"` ke saath."
+          }
+        }
+      ]
+    },
+    {
+      "id": "too-heavy",
+      "hidden": false,
+      "title": {
+        "en": "The lunch box is refused",
+        "hg": "Lunch box mana ho jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"800\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "3750 g in the bag"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"600\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Too heavy: that makes 4350 g"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"600\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "The Lunch box must not be in the bag now, with `aria-pressed=\"false\"`.",
+            "hg": "Lunch box ab bag me nahi hona chahiye, `aria-pressed=\"false\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "3750 g in the bag"
+        }
+      ]
+    },
+    {
+      "id": "message-goes",
+      "hidden": false,
+      "title": {
+        "en": "The message goes when something is taken out",
+        "hg": "Kuch nikaalne par message hat jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"800\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"600\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Too heavy: that makes 4350 g"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "",
+          "say": {
+            "en": "`#message` must be empty now.",
+            "hg": "`#message` ab khaali hona chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "exactly-full",
+      "hidden": true,
+      "title": {
+        "en": "A lighter thing still fits, up to exactly 4000 g",
+        "hg": "Halki cheez phir bhi aati hai, theek 4000 g tak"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"800\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"600\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"250\"]"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"250\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "The Geometry box must be in the bag now, with `aria-pressed=\"true\"`.",
+            "hg": "Geometry box ab bag me hona chahiye, `aria-pressed=\"true\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "4000 g in the bag"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "",
+          "say": {
+            "en": "`#message` must be empty now.",
+            "hg": "`#message` ab khaali hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"160\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Too heavy: that makes 4160 g"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"160\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "The Cricket ball must not be in the bag now, with `aria-pressed=\"false\"`.",
+            "hg": "Cricket ball ab bag me nahi hona chahiye, `aria-pressed=\"false\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "4000 g in the bag"
+        }
+      ]
+    },
+    {
+      "id": "after-a-refusal",
+      "hidden": true,
+      "title": {
+        "en": "The weight is right after a refusal",
+        "hg": "Mana hone ke baad bhi wazan sahi hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"800\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"600\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "3600 g in the bag"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "Too heavy: that makes 4350 g"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "3600 g in the bag"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "The Atlas must not be in the bag now, with `aria-pressed=\"false\"`.",
+            "hg": "Atlas ab bag me nahi hona chahiye, `aria-pressed=\"false\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "2300 g in the bag"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "",
+          "say": {
+            "en": "`#message` must be empty now.",
+            "hg": "`#message` ab khaali hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "The Water bottle must be in the bag now, with `aria-pressed=\"true\"`.",
+            "hg": "Water bottle ab bag me hona chahiye, `aria-pressed=\"true\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "3050 g in the bag"
+        }
+      ]
+    },
+    {
+      "id": "empty-again",
+      "hidden": true,
+      "title": {
+        "en": "A full bag can be emptied",
+        "hg": "Bhara bag khaali ho sakta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"250\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"800\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "4000 g in the bag"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"900\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"1300\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"250\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"800\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": ".thing[data-grams=\"750\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "0 g in the bag"
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#message"
+          },
+          "is": "",
+          "say": {
+            "en": "`#message` must be empty now.",
+            "hg": "`#message` ab khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": ".thing[aria-pressed=\"true\"]"
+          },
+          "is": 0
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "hidden": true,
+      "title": {
+        "en": "Space and Enter work too",
+        "hg": "Space aur Enter se bhi chalta hai"
+      },
+      "steps": [
+        {
+          "do": "focus",
+          "on": {
+            "css": ".thing[data-grams=\"160\"]"
+          }
+        },
+        {
+          "do": "press",
+          "key": "Space"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"160\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "The Cricket ball must be in the bag now, with `aria-pressed=\"true\"`.",
+            "hg": "Cricket ball ab bag me hona chahiye, `aria-pressed=\"true\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "160 g in the bag"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": ".thing[data-grams=\"160\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "The Cricket ball must not be in the bag now, with `aria-pressed=\"false\"`.",
+            "hg": "Cricket ball ab bag me nahi hona chahiye, `aria-pressed=\"false\"` ke saath."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#weight"
+          },
+          "is": "0 g in the bag"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A click may be refused. How do you write it so that nothing has to be undone?",
+    "back": "Work out the new value in its own variable, test it, and return if it is not allowed. Change the total and the page only below that test."
+  },
+  "related": [
+    "web-night-bus-seat-picker"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School bag scale par",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Saare buttons ka bag ek hi hai, isliye listeners ke bahar ek number uska wazan yaad rakh sakta hai.",
+        "Kuch bhi badalne se pehle nikaalo ki is click ke baad bag kitne ka hoga. Yaad rakho ki data attributes se text milta hai.",
+        "Wo wazan limit se zyada ho to message likho aur laut jao. Warna use naya total banao, aria-pressed ulta karo, wazan likho aur message khaali karo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Click mana bhi ho sakta hai. Use kaise likhoge ki kuch wapas na karna pade?",
+        "back": "Nayi value alag variable me nikaalo, use jaancho, aur na chale to return karo. Total aur page ko us jaanch ke neeche hi badlo."
+      }
+    }
+  }
+}

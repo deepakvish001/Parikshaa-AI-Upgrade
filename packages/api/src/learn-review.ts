@@ -32,6 +32,7 @@ export const REVIEW_LEFT_OUT: Readonly<Partial<Record<LearnScreenId | LearnFeatu
   termsPage: "the owner publishes the legal pages later",
   privacyPage: "the owner publishes the legal pages later",
   refundPage: "the owner publishes the legal pages later",
+  webStudio: "web problems open by their own switch, once the web judge runs on the server (docs/learn/ML-WEB-BUILD.md)",
   oneDevice: "it would sign the reviewers' other devices out",
 };
 

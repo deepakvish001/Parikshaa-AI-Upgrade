@@ -1,0 +1,851 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-clinic-queue",
+  "version": 1,
+  "title": "The queue at the clinic",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dom"
+    ],
+    "patterns": [
+      "create-element",
+      "append-and-remove"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of a queue shown as a list is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Finding and changing",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Start with callNext: no new element is needed, only the first token, its number and the sign. Then think about how a new token comes into being.",
+    "document.createElement makes an element that is not on the page yet. append puts something at the end inside an element, prepend at the front, and remove takes an element away.",
+    "Write one helper that makes a finished li with its two spans and returns it. addToken appends it, addUrgent adds the class and prepends it, and both hide the text. callNext first checks that there is a token at all, and at the end whether one is left."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "page.js",
+        "content": {
+          "$file": "start/page.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "one-element-for-all",
+      "why": "Makes the `li` once, outside the function, so a second token moves the first new one instead of joining it.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/one-element-for-all/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-child-is-a-space",
+      "why": "Takes `firstChild`, which is the line break in the HTML, so the first press calls nobody.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/first-child-is-a-space/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "note-stays",
+      "why": "Shows the text for an empty queue but never hides it when someone joins.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/note-stays/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-queue-error",
+      "why": "Does not check that a token is there, so calling with an empty queue gives an error.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/empty-queue-error/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "at-the-end",
+      "hidden": false,
+      "title": {
+        "en": "A new token joins at the end",
+        "hg": "Naya token end me lagta hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give a token"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "say": {
+            "en": "The tokens in the queue should be 4, 5, 6, 7, in this order.",
+            "hg": "Queue me tokens 4, 5, 6, 7 hone chahiye, isi kram me."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": [
+            "Meena",
+            "Farid",
+            "Gurpreet",
+            "Tara"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "at-the-front",
+      "hidden": false,
+      "title": {
+        "en": "An urgent patient goes to the front",
+        "hg": "Urgent patient sabse aage jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Urgent patient"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [
+            "U1",
+            "4",
+            "5",
+            "6"
+          ],
+          "say": {
+            "en": "The tokens in the queue should be U1, 4, 5, 6, in this order.",
+            "hg": "Queue me tokens U1, 4, 5, 6 hone chahiye, isi kram me."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": [
+            "Baby Ishaan",
+            "Meena",
+            "Farid",
+            "Gurpreet"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#queue > li.token.urgent"
+          },
+          "is": 1,
+          "say": {
+            "en": "Tokens with the class urgent in the queue: 1 expected.",
+            "hg": "Queue me class urgent wale tokens: 1 hone chahiye."
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#queue > li:first-child.urgent"
+          },
+          "is": 1,
+          "say": {
+            "en": "The first token should have the classes token and urgent.",
+            "hg": "Pehle token par class token aur urgent honi chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "call-one",
+      "hidden": false,
+      "title": {
+        "en": "The first token is called",
+        "hg": "Pehla token bulaya jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#now"
+          },
+          "is": "Token 4, please come in"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [
+            "5",
+            "6"
+          ],
+          "say": {
+            "en": "The tokens in the queue should be 5, 6, in this order.",
+            "hg": "Queue me tokens 5, 6 hone chahiye, isi kram me."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": [
+            "Farid",
+            "Gurpreet"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "Someone is waiting, so the text Nobody is waiting should be hidden.",
+            "hg": "Koi intezaar kar raha hai, isliye text Nobody is waiting chhupa hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "all-called",
+      "hidden": false,
+      "title": {
+        "en": "After the last one nobody is waiting",
+        "hg": "Aakhri ke baad koi intezaar me nahi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "Someone is waiting, so the text Nobody is waiting should be hidden.",
+            "hg": "Koi intezaar kar raha hai, isliye text Nobody is waiting chhupa hona chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#now"
+          },
+          "is": "Token 6, please come in"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [],
+          "say": {
+            "en": "The tokens in the queue should be none, in this order.",
+            "hg": "Queue me tokens nahi hone chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": []
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "The queue is empty, so Nobody is waiting should be shown.",
+            "hg": "Queue khaali hai, isliye Nobody is waiting dikhna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "several-new",
+      "hidden": true,
+      "title": {
+        "en": "Several new tokens",
+        "hg": "Kai naye tokens"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give a token"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give a token"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Urgent patient"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give a token"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Urgent patient"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [
+            "U2",
+            "U1",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "say": {
+            "en": "The tokens in the queue should be U2, U1, 4, 5, 6, 7, 8, 9, in this order.",
+            "hg": "Queue me tokens U2, U1, 4, 5, 6, 7, 8, 9 hone chahiye, isi kram me."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": [
+            "Dadi Shanta",
+            "Baby Ishaan",
+            "Meena",
+            "Farid",
+            "Gurpreet",
+            "Tara",
+            "Joseph",
+            "Nasreen"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#queue > li.token.urgent"
+          },
+          "is": 2,
+          "say": {
+            "en": "Tokens with the class urgent in the queue: 2 expected.",
+            "hg": "Queue me class urgent wale tokens: 2 hone chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#now"
+          },
+          "is": "Token U2, please come in"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#now"
+          },
+          "is": "Token U1, please come in"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#now"
+          },
+          "is": "Token 4, please come in"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [
+            "5",
+            "6",
+            "7",
+            "8",
+            "9"
+          ],
+          "say": {
+            "en": "The tokens in the queue should be 5, 6, 7, 8, 9, in this order.",
+            "hg": "Queue me tokens 5, 6, 7, 8, 9 hone chahiye, isi kram me."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": [
+            "Farid",
+            "Gurpreet",
+            "Tara",
+            "Joseph",
+            "Nasreen"
+          ]
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#queue > li.token.urgent"
+          },
+          "is": 0,
+          "say": {
+            "en": "Tokens with the class urgent in the queue: 0 expected.",
+            "hg": "Queue me class urgent wale tokens: 0 hone chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-and-again",
+      "hidden": true,
+      "title": {
+        "en": "Someone joins an empty queue",
+        "hg": "Khaali queue me koi aata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "The queue is empty, so Nobody is waiting should be shown.",
+            "hg": "Queue khaali hai, isliye Nobody is waiting dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give a token"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "Someone is waiting, so the text Nobody is waiting should be hidden.",
+            "hg": "Koi intezaar kar raha hai, isliye text Nobody is waiting chhupa hona chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [
+            "7"
+          ],
+          "say": {
+            "en": "The tokens in the queue should be 7, in this order.",
+            "hg": "Queue me tokens 7 hone chahiye, isi kram me."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": [
+            "Tara"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#now"
+          },
+          "is": "Token 7, please come in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "The queue is empty, so Nobody is waiting should be shown.",
+            "hg": "Queue khaali hai, isliye Nobody is waiting dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Urgent patient"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "Someone is waiting, so the text Nobody is waiting should be hidden.",
+            "hg": "Koi intezaar kar raha hai, isliye text Nobody is waiting chhupa hona chahiye."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [
+            "U1"
+          ],
+          "say": {
+            "en": "The tokens in the queue should be U1, in this order.",
+            "hg": "Queue me tokens U1 hone chahiye, isi kram me."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": [
+            "Baby Ishaan"
+          ]
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#now"
+          },
+          "is": "Token U1, please come in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "The queue is empty, so Nobody is waiting should be shown.",
+            "hg": "Queue khaali hai, isliye Nobody is waiting dikhna chahiye."
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-press-more",
+      "hidden": true,
+      "title": {
+        "en": "Calling with an empty queue",
+        "hg": "Khaali queue me bulana"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Call next"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#now"
+          },
+          "is": "Token 6, please come in"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "css": "#empty"
+          },
+          "say": {
+            "en": "The queue is empty, so Nobody is waiting should be shown.",
+            "hg": "Queue khaali hai, isliye Nobody is waiting dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Give a token"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .number"
+          },
+          "are": [
+            "7"
+          ],
+          "say": {
+            "en": "The tokens in the queue should be 7, in this order.",
+            "hg": "Queue me tokens 7 hone chahiye, isi kram me."
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#queue > li.token > .name"
+          },
+          "are": [
+            "Tara"
+          ]
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "You `append` the same element twice. How many are on the page?",
+    "back": "One. An element has one place, so the second `append` moves it. Call `createElement` for each new one."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Clinic ki queue",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "callNext se shuru karo: naya element nahi chahiye, bas pehla token, uska number aur board. Phir socho ki naya token banta kaise hai.",
+        "document.createElement aisa element banata hai jo abhi page par nahi hai. append kisi element ke andar end me lagata hai, prepend sabse aage, aur remove element ko hata deta hai.",
+        "Ek helper likho jo dono spans ke saath poora li banaye aur return kare. addToken use append karta hai, addUrgent class jodkar prepend karta hai, aur dono text chhupate hain. callNext pehle dekhta hai ki koi token hai bhi, aur aakhir me ki koi bacha ya nahi."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Tum ek hi element ko do baar `append` karte ho. Page par kitne hain?",
+        "back": "Ek. Element ki jagah ek hi hoti hai, isliye doosra `append` use bas hata kar lagata hai. Har naye ke liye `createElement` bulao."
+      }
+    }
+  }
+}

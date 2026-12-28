@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-learn-from-hidden-patches",
+  "version": 1,
+  "title": "Learning from the patches nobody showed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vision",
+      "self-supervision",
+      "gradients"
+    ],
+    "patterns": [
+      "patchify",
+      "gather-scatter",
+      "manual-backprop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own method section, numbers and tests, with the gradients worked out for this task; the published idea is \"Masked Autoencoders Are Scalable Vision Learners\" (Kaiming He and others, 2021).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `B H W C p percent d`. Then come, each block on its own lines:\n\n- the images: `B * H` lines, one for each pixel row, with `W * C` numbers (the channels of a pixel stand together);\n- `noise`: `B` lines of `N` numbers;\n- `Z`: `B * K` lines of `d` numbers, image after image;\n- `e`: one line of `d` numbers;\n- `P`: `N` lines of `d` numbers; `S`: `N` lines of `N` numbers; `A`: `d` lines of `D` numbers.",
+  "output_format": "For every case: `B` lines with the `N` values of `mask`; a line with the loss; `B * K` lines with the `d` numbers of the gradient for `Z`; a line with the gradient for `e`. All but the mask with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ B ≤ 8`, `1 ≤ H, W ≤ 96`, `1 ≤ C ≤ 3`, `1 ≤ p ≤ 16`\n- `N ≤ 144`, `2 ≤ D ≤ 768`, `1 ≤ d ≤ 16`\n- `0 ≤ percent ≤ 99`, a whole number\n- Every other number lies between `-10` and `10`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 96
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 96
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "percent",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one patch is always kept. If no patch is hidden, the loss and all gradients are 0.",
+    "ties": "With equal noise the smaller patch number comes first.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-encoder-rows-in-patch-order.py"
+      },
+      "expect": "WA",
+      "why": "Fills the kept places from left to right, as if the encoder's rows stood in patch order and not in the order of rising noise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sends-error-back-through-s-itself.py"
+      },
+      "expect": "WA",
+      "why": "Carries the error back with S and not with its transpose; the shapes agree because S is square, so nothing crashes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-variance-divides-by-d.py"
+      },
+      "expect": "WA",
+      "why": "Uses NumPy's default variance, which divides by D and not by D - 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 2 4 1 2 50 1\n1 2 5 5\n3 4 5 5\n0.9 0.2\n2\n1\n0\n0\n1 0.5\n0 1\n1 0 0 -1\n",
+          "expected": "1 0\n5.07378886\n1.58094733\n3.16189466\n",
+          "explanation": "Patch 1 has the smaller noise and is kept, so F has the rows 1 (that is e) and 2. The guess for patch 0 is (1 + 0.5 * 2) * A = 2 0 0 -2. Its target is -1.1619 -0.3873 0.3873 1.1619, so L = (2 * 3.1619^2 + 2 * 0.3873^2) / 4 = 5.0738. The slope for the mixed number of patch 0 is 2 / 4 * (3.1619 + 3.1619) = 3.1619: all of it goes to e and half of it to Z."
+        },
+        {
+          "input": "1\n1 3 1 2 1 34 1\n0 2\n1 1\n4 0\n0.5 0.1 0.3\n1\n-1\n0\n0\n0.5\n1 0 1\n0 1 0\n2 0 1\n1 -1\n",
+          "expected": "1 0 1\n5.45710678\n0.00000000\n-11.20710700\n",
+          "explanation": "N = 3 and floor(3 * 66 / 100) = 1, so only patch 1 is kept. Patches 0 and 2 are guessed without it (its column in S is 0 for both), so the gradient for Z is 0, while e is used by both hidden patches."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 1 99 1\n1 2\n0.5\n3\n4\n1\n1\n1 1\n",
+          "note": "one patch, always kept: loss and gradients are 0"
+        },
+        {
+          "input": "1\n1 2 4 1 2 50 1\n0 1 2 0\n1 0 0 2\n0.1 0.2\n1\n1\n0\n1\n1 1\n1 1\n1 0 0 1\n",
+          "note": "one channel, two patches side by side"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 2 1 0 2\n1 2 3 4\n4 3 2 1\n0.4 0.3\n0.1 0.9\n1 2\n3 4\n5 6\n7 8\n1 1\n0 0\n1 1\n1 2\n3 4\n1 0\n0 1\n",
+          "note": "nothing is hidden at 0 percent"
+        },
+        {
+          "input": "1\n1 2 2 2 1 99 1\n10 -10 10 10\n-10 10 -10 -10\n4 3 2 1\n10\n-10\n10\n-10\n10\n-10\n1 2 3 4\n-1 0 1 2\n10 -10 10 -10\n0 1 0 1\n10 -10\n",
+          "note": "99 percent hidden, still one patch kept; largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2 2 2 1 50 1\n1 2 3 5\n2 0 1 7\n0.5 0.5 0.5 0.5\n1\n-2\n3\n0\n1\n2\n3\n1 2 0 1\n0 1 1 0\n2 1 1 0\n1 0 3 1\n1 2\n",
+          "note": "all noise numbers equal: the first patches are kept"
+        },
+        {
+          "input": "1\n1 2 4 1 2 50 1\n5 5 -3 -3\n5 5 -3 -3\n0.3 0.6\n2\n1\n0\n0\n1 2\n3 4\n1 2 3 4\n",
+          "note": "flat patches: the target is all zeros"
+        },
+        {
+          "input": "1\n1 1 3 2 1 40 2\n1 0 2 5 3 3\n0.9 0.5 0.1\n1 2\n-1 1\n0 0\n0 1\n1 0\n0 5 0\n0 0 7\n1 0 0\n1 0\n0 1\n",
+          "note": "a mixing table that is far from symmetric"
+        },
+        {
+          "input": "1\n2 1 3 2 1 60 1\n0 1 1 0 2 2\n1 3 0 5 4 1\n0.1 0.2 0.3\n0.3 0.2 0.1\n2\n-1\n1\n0\n1\n0\n1 2 1\n0 1 3\n1 1 0\n1 1\n",
+          "note": "two images hide different patches but share one row e"
+        },
+        {
+          "input": "1\n1 4 2 2 2 50 1\n1 2 3 4\n5 6 7 8\n9 1 8 2\n7 3 6 4\n0.8 0.1\n1\n1\n0\n1\n1 1\n2 1\n1 0 0 0 1 0 0 1\n",
+          "note": "a tall image with two rows of patches and two channels"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "tie"
+        ],
+        [
+          13,
+          10,
+          "half"
+        ],
+        [
+          14,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          12,
+          "tie"
+        ],
+        [
+          16,
+          12,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          22,
+          1,
+          "full"
+        ],
+        [
+          23,
+          1,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          "many"
+        ],
+        [
+          32,
+          25,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Check each part alone. Does `patchify` give the right first patch when the image has more than one row of patches? Which patch does the first row of `Z` belong to?",
+    "Go backwards one product at a time: from the guess to the mixed rows, from there to the table `F`. Every patch may have helped to guess a hidden one.",
+    "The gradient for `F` is the transpose of `S` times the error table (zero on kept patches, scaled by 2 over the count) times the transpose of `A`. Read it at the kept numbers for `Z`, and add up its hidden rows over the whole batch for `e`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K d) times the cost of one loss",
+      "space": "O(N^2)",
+      "summary": "Compute the loss with plain loops, then move each number of Z and e one step up and one step down. The loss is quadratic in them, so half the difference of the two losses is the exact slope."
+    },
+    {
+      "name": "optimal",
+      "time": "O(B N (N d + D d))",
+      "space": "O(B N D)",
+      "summary": "Cut, sort, scatter the encoder rows into patch order and compare on hidden patches; then carry the error back through the three products, gather it at the kept numbers for Z and sum it over the hidden ones for e."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A small picture of 6 by 6 pixels in nine patches. Patches are uncovered one after another in the order of their noise numbers, and beside it a table shows which row the encoder gives to which patch.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"hide","kind":"choice","label":{"en":"Hidden, percent","hi-Latn":"Chhupe, percent"},"values":["40","60","75"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Nine patches, each with a noise number. With 40 percent hidden, 5 will be kept.","hi-Latn":"Nau patches, har ek ka noise number. 40 percent chhupane par 5 rakhe jaayenge."},"panels":[{"type":"cells","rows":[["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18",""],["0.91",""],["0.47",""],["0.75",""],["0.09",""],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"0 of 5"}]},{"caption":{"en":"Patch 5 has the next smallest noise, 0.09. It is kept and becomes row 0 of the encoder.","hi-Latn":"Patch 5 ka noise agla sabse kam hai, 0.09. Ye rakha jaata hai aur encoder ki row 0 banta hai."},"panels":[{"type":"cells","rows":[["","","","","",""],["","","","","",""],["","","","","8","5"],["","","","","7","5"],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","main","main"],["mute","mute","mute","mute","main","main"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18",""],["0.91",""],["0.47",""],["0.75",""],["0.09","row 0"],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"1 of 5","tone":"main"}]},{"caption":{"en":"Patch 1 has the next smallest noise, 0.18. It is kept and becomes row 1 of the encoder.","hi-Latn":"Patch 1 ka noise agla sabse kam hai, 0.18. Ye rakha jaata hai aur encoder ki row 1 banta hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["","","","","8","5"],["","","","","7","5"],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","main","main","mute","mute"],["mute","mute","main","main","mute","mute"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18","row 1"],["0.91",""],["0.47",""],["0.75",""],["0.09","row 0"],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],["main","main"],[null,null],[null,null],[null,null],["second","second"],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"2 of 5","tone":"main"}]},{"caption":{"en":"Patch 6 has the next smallest noise, 0.33. It is kept and becomes row 2 of the encoder.","hi-Latn":"Patch 6 ka noise agla sabse kam hai, 0.33. Ye rakha jaata hai aur encoder ki row 2 banta hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["","","","","8","5"],["","","","","7","5"],["0","1","","","",""],["0","1","","","",""]],"tones":[["mute","mute","second","second","mute","mute"],["mute","mute","second","second","mute","mute"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","second","second"],["main","main","mute","mute","mute","mute"],["main","main","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18","row 1"],["0.91",""],["0.47",""],["0.75",""],["0.09","row 0"],["0.33","row 2"],["0.84",""],["0.56",""]],"tones":[[null,null],["second","second"],[null,null],[null,null],[null,null],["second","second"],["main","main"],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"3 of 5","tone":"main"}]},{"caption":{"en":"Patch 3 has the next smallest noise, 0.47. It is kept and becomes row 3 of the encoder.","hi-Latn":"Patch 3 ka noise agla sabse kam hai, 0.47. Ye rakha jaata hai aur encoder ki row 3 banta hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["1","3","","","8","5"],["1","3","","","7","5"],["0","1","","","",""],["0","1","","","",""]],"tones":[["mute","mute","second","second","mute","mute"],["mute","mute","second","second","mute","mute"],["main","main","mute","mute","second","second"],["main","main","mute","mute","second","second"],["second","second","mute","mute","mute","mute"],["second","second","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18","row 1"],["0.91",""],["0.47","row 3"],["0.75",""],["0.09","row 0"],["0.33","row 2"],["0.84",""],["0.56",""]],"tones":[[null,null],["second","second"],[null,null],["main","main"],[null,null],["second","second"],["second","second"],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"4 of 5","tone":"main"}]},{"caption":{"en":"Patch 8 has the next smallest noise, 0.56. It is kept and becomes row 4 of the encoder.","hi-Latn":"Patch 8 ka noise agla sabse kam hai, 0.56. Ye rakha jaata hai aur encoder ki row 4 banta hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["1","3","","","8","5"],["1","3","","","7","5"],["0","1","","","4","3"],["0","1","","","2","1"]],"tones":[["mute","mute","second","second","mute","mute"],["mute","mute","second","second","mute","mute"],["second","second","mute","mute","second","second"],["second","second","mute","mute","second","second"],["second","second","mute","mute","main","main"],["second","second","mute","mute","main","main"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18","row 1"],["0.91",""],["0.47","row 3"],["0.75",""],["0.09","row 0"],["0.33","row 2"],["0.84",""],["0.56","row 4"]],"tones":[[null,null],["second","second"],[null,null],["second","second"],[null,null],["second","second"],["second","second"],[null,null],["main","main"]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"5 of 5","tone":"main"}]},{"caption":{"en":"The other 4 patches are hidden. In F each of them gets the same learned row e, and only they are graded.","hi-Latn":"Baaki 4 patches chhupe hain. F mein har ek ko wahi seekhi hui row e milti hai, aur loss sirf inhi par hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["1","3","","","8","5"],["1","3","","","7","5"],["0","1","","","4","3"],["0","1","","","2","1"]],"tones":[["mute","mute","second","second","mute","mute"],["mute","mute","second","second","mute","mute"],["second","second","mute","mute","second","second"],["second","second","mute","mute","second","second"],["second","second","mute","mute","second","second"],["second","second","mute","mute","second","second"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62","e"],["0.18","row 1"],["0.91","e"],["0.47","row 3"],["0.75","e"],["0.09","row 0"],["0.33","row 2"],["0.84","e"],["0.56","row 4"]],"tones":[["bad","bad"],["second","second"],["bad","bad"],["second","second"],["bad","bad"],["second","second"],["second","second"],["bad","bad"],["second","second"]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":"Hidden","value":"4","tone":"bad"}]},{"caption":{"en":"Hidden patch 0 has mean 1.00 and spread 0.82. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 0 ka mean 1.00 aur spread 0.82 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[0,1,1,2],"range":[0,9],"title":{"en":"Hidden patch 0: 4 pixels","hi-Latn":"Chhupa patch 0: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-1.225,0,0,1.225],"range":[-2,2],"tones":["bad","good","good","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"1.00","tone":"second"},{"label":"Spread","value":"0.82","tone":"second"}]},{"caption":{"en":"Hidden patch 4 has mean 7.00 and spread 1.83. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 4 ka mean 7.00 aur spread 1.83 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[6,9,5,8],"range":[0,9],"title":{"en":"Hidden patch 4: 4 pixels","hi-Latn":"Chhupa patch 4: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.5477,1.095,-1.095,0.5477],"range":[-2,2],"tones":["bad","good","bad","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"7.00","tone":"second"},{"label":"Spread","value":"1.83","tone":"second"}]},{"caption":{"en":"Hidden patch 7 has mean 2.75 and spread 1.71. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 7 ka mean 2.75 aur spread 1.71 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[3,5,1,2],"range":[0,9],"title":{"en":"Hidden patch 7: 4 pixels","hi-Latn":"Chhupa patch 7: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[0.1464,1.317,-1.025,-0.4392],"range":[-2,2],"tones":["good","good","bad","bad"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"2.75","tone":"second"},{"label":"Spread","value":"1.71","tone":"second"}]},{"caption":{"en":"Hidden patch 2 has mean 3.75 and spread 1.71. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 2 ka mean 3.75 aur spread 1.71 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[3,2,6,4],"range":[0,9],"title":{"en":"Hidden patch 2: 4 pixels","hi-Latn":"Chhupa patch 2: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.4392,-1.025,1.317,0.1464],"range":[-2,2],"tones":["bad","bad","good","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"3.75","tone":"second"},{"label":"Spread","value":"1.71","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nine patches, each with a noise number. With 60 percent hidden, 3 will be kept.","hi-Latn":"Nau patches, har ek ka noise number. 60 percent chhupane par 3 rakhe jaayenge."},"panels":[{"type":"cells","rows":[["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18",""],["0.91",""],["0.47",""],["0.75",""],["0.09",""],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"0 of 3"}]},{"caption":{"en":"Patch 5 has the next smallest noise, 0.09. It is kept and becomes row 0 of the encoder.","hi-Latn":"Patch 5 ka noise agla sabse kam hai, 0.09. Ye rakha jaata hai aur encoder ki row 0 banta hai."},"panels":[{"type":"cells","rows":[["","","","","",""],["","","","","",""],["","","","","8","5"],["","","","","7","5"],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","main","main"],["mute","mute","mute","mute","main","main"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18",""],["0.91",""],["0.47",""],["0.75",""],["0.09","row 0"],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"1 of 3","tone":"main"}]},{"caption":{"en":"Patch 1 has the next smallest noise, 0.18. It is kept and becomes row 1 of the encoder.","hi-Latn":"Patch 1 ka noise agla sabse kam hai, 0.18. Ye rakha jaata hai aur encoder ki row 1 banta hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["","","","","8","5"],["","","","","7","5"],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","main","main","mute","mute"],["mute","mute","main","main","mute","mute"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18","row 1"],["0.91",""],["0.47",""],["0.75",""],["0.09","row 0"],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],["main","main"],[null,null],[null,null],[null,null],["second","second"],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"2 of 3","tone":"main"}]},{"caption":{"en":"Patch 6 has the next smallest noise, 0.33. It is kept and becomes row 2 of the encoder.","hi-Latn":"Patch 6 ka noise agla sabse kam hai, 0.33. Ye rakha jaata hai aur encoder ki row 2 banta hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["","","","","8","5"],["","","","","7","5"],["0","1","","","",""],["0","1","","","",""]],"tones":[["mute","mute","second","second","mute","mute"],["mute","mute","second","second","mute","mute"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","second","second"],["main","main","mute","mute","mute","mute"],["main","main","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18","row 1"],["0.91",""],["0.47",""],["0.75",""],["0.09","row 0"],["0.33","row 2"],["0.84",""],["0.56",""]],"tones":[[null,null],["second","second"],[null,null],[null,null],[null,null],["second","second"],["main","main"],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"3 of 3","tone":"main"}]},{"caption":{"en":"The other 6 patches are hidden. In F each of them gets the same learned row e, and only they are graded.","hi-Latn":"Baaki 6 patches chhupe hain. F mein har ek ko wahi seekhi hui row e milti hai, aur loss sirf inhi par hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["","","","","8","5"],["","","","","7","5"],["0","1","","","",""],["0","1","","","",""]],"tones":[["mute","mute","second","second","mute","mute"],["mute","mute","second","second","mute","mute"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","second","second"],["second","second","mute","mute","mute","mute"],["second","second","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62","e"],["0.18","row 1"],["0.91","e"],["0.47","e"],["0.75","e"],["0.09","row 0"],["0.33","row 2"],["0.84","e"],["0.56","e"]],"tones":[["bad","bad"],["second","second"],["bad","bad"],["bad","bad"],["bad","bad"],["second","second"],["second","second"],["bad","bad"],["bad","bad"]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":"Hidden","value":"6","tone":"bad"}]},{"caption":{"en":"Hidden patch 3 has mean 2.00 and spread 1.15. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 3 ka mean 2.00 aur spread 1.15 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[1,3,1,3],"range":[0,9],"title":{"en":"Hidden patch 3: 4 pixels","hi-Latn":"Chhupa patch 3: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.866,0.866,-0.866,0.866],"range":[-2,2],"tones":["bad","good","bad","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"2.00","tone":"second"},{"label":"Spread","value":"1.15","tone":"second"}]},{"caption":{"en":"Hidden patch 8 has mean 2.50 and spread 1.29. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 8 ka mean 2.50 aur spread 1.29 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[4,3,2,1],"range":[0,9],"title":{"en":"Hidden patch 8: 4 pixels","hi-Latn":"Chhupa patch 8: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[1.162,0.3873,-0.3873,-1.162],"range":[-2,2],"tones":["good","good","bad","bad"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"2.50","tone":"second"},{"label":"Spread","value":"1.29","tone":"second"}]},{"caption":{"en":"Hidden patch 0 has mean 1.00 and spread 0.82. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 0 ka mean 1.00 aur spread 0.82 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[0,1,1,2],"range":[0,9],"title":{"en":"Hidden patch 0: 4 pixels","hi-Latn":"Chhupa patch 0: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-1.225,0,0,1.225],"range":[-2,2],"tones":["bad","good","good","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"1.00","tone":"second"},{"label":"Spread","value":"0.82","tone":"second"}]},{"caption":{"en":"Hidden patch 4 has mean 7.00 and spread 1.83. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 4 ka mean 7.00 aur spread 1.83 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[6,9,5,8],"range":[0,9],"title":{"en":"Hidden patch 4: 4 pixels","hi-Latn":"Chhupa patch 4: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.5477,1.095,-1.095,0.5477],"range":[-2,2],"tones":["bad","good","bad","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"7.00","tone":"second"},{"label":"Spread","value":"1.83","tone":"second"}]},{"caption":{"en":"Hidden patch 7 has mean 2.75 and spread 1.71. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 7 ka mean 2.75 aur spread 1.71 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[3,5,1,2],"range":[0,9],"title":{"en":"Hidden patch 7: 4 pixels","hi-Latn":"Chhupa patch 7: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[0.1464,1.317,-1.025,-0.4392],"range":[-2,2],"tones":["good","good","bad","bad"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"2.75","tone":"second"},{"label":"Spread","value":"1.71","tone":"second"}]},{"caption":{"en":"Hidden patch 2 has mean 3.75 and spread 1.71. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 2 ka mean 3.75 aur spread 1.71 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[3,2,6,4],"range":[0,9],"title":{"en":"Hidden patch 2: 4 pixels","hi-Latn":"Chhupa patch 2: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.4392,-1.025,1.317,0.1464],"range":[-2,2],"tones":["bad","bad","good","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"3.75","tone":"second"},{"label":"Spread","value":"1.71","tone":"second"}]}]},{"frames":[{"caption":{"en":"Nine patches, each with a noise number. With 75 percent hidden, 2 will be kept.","hi-Latn":"Nau patches, har ek ka noise number. 75 percent chhupane par 2 rakhe jaayenge."},"panels":[{"type":"cells","rows":[["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18",""],["0.91",""],["0.47",""],["0.75",""],["0.09",""],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"0 of 2"}]},{"caption":{"en":"Patch 5 has the next smallest noise, 0.09. It is kept and becomes row 0 of the encoder.","hi-Latn":"Patch 5 ka noise agla sabse kam hai, 0.09. Ye rakha jaata hai aur encoder ki row 0 banta hai."},"panels":[{"type":"cells","rows":[["","","","","",""],["","","","","",""],["","","","","8","5"],["","","","","7","5"],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","main","main"],["mute","mute","mute","mute","main","main"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18",""],["0.91",""],["0.47",""],["0.75",""],["0.09","row 0"],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],[null,null],[null,null],[null,null],[null,null],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"1 of 2","tone":"main"}]},{"caption":{"en":"Patch 1 has the next smallest noise, 0.18. It is kept and becomes row 1 of the encoder.","hi-Latn":"Patch 1 ka noise agla sabse kam hai, 0.18. Ye rakha jaata hai aur encoder ki row 1 banta hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["","","","","8","5"],["","","","","7","5"],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","main","main","mute","mute"],["mute","mute","main","main","mute","mute"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62",""],["0.18","row 1"],["0.91",""],["0.47",""],["0.75",""],["0.09","row 0"],["0.33",""],["0.84",""],["0.56",""]],"tones":[[null,null],["main","main"],[null,null],[null,null],[null,null],["second","second"],[null,null],[null,null],[null,null]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":{"en":"Kept so far","hi-Latn":"Ab tak rakhe"},"value":"2 of 2","tone":"main"}]},{"caption":{"en":"The other 7 patches are hidden. In F each of them gets the same learned row e, and only they are graded.","hi-Latn":"Baaki 7 patches chhupe hain. F mein har ek ko wahi seekhi hui row e milti hai, aur loss sirf inhi par hai."},"panels":[{"type":"cells","rows":[["","","2","3","",""],["","","5","7","",""],["","","","","8","5"],["","","","","7","5"],["","","","","",""],["","","","","",""]],"tones":[["mute","mute","second","second","mute","mute"],["mute","mute","second","second","mute","mute"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","second","second"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"]],"title":{"en":"Image: patches 0 to 8, row by row","hi-Latn":"Image: patch 0 se 8, row by row"}},{"type":"cells","rows":[["0.62","e"],["0.18","row 1"],["0.91","e"],["0.47","e"],["0.75","e"],["0.09","row 0"],["0.33","e"],["0.84","e"],["0.56","e"]],"tones":[["bad","bad"],["second","second"],["bad","bad"],["bad","bad"],["bad","bad"],["second","second"],["bad","bad"],["bad","bad"],["bad","bad"]],"rowNames":["patch 0","patch 1","patch 2","patch 3","patch 4","patch 5","patch 6","patch 7","patch 8"],"colNames":["noise","row in F"],"title":{"en":"Who gets which row","hi-Latn":"Kise kaunsi row"}}],"readouts":[{"label":"Hidden","value":"7","tone":"bad"}]},{"caption":{"en":"Hidden patch 6 has mean 0.50 and spread 0.58. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 6 ka mean 0.50 aur spread 0.58 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[0,1,0,1],"range":[0,9],"title":{"en":"Hidden patch 6: 4 pixels","hi-Latn":"Chhupa patch 6: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.866,0.866,-0.866,0.866],"range":[-2,2],"tones":["bad","good","bad","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"0.50","tone":"second"},{"label":"Spread","value":"0.58","tone":"second"}]},{"caption":{"en":"Hidden patch 3 has mean 2.00 and spread 1.15. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 3 ka mean 2.00 aur spread 1.15 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[1,3,1,3],"range":[0,9],"title":{"en":"Hidden patch 3: 4 pixels","hi-Latn":"Chhupa patch 3: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.866,0.866,-0.866,0.866],"range":[-2,2],"tones":["bad","good","bad","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"2.00","tone":"second"},{"label":"Spread","value":"1.15","tone":"second"}]},{"caption":{"en":"Hidden patch 8 has mean 2.50 and spread 1.29. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 8 ka mean 2.50 aur spread 1.29 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[4,3,2,1],"range":[0,9],"title":{"en":"Hidden patch 8: 4 pixels","hi-Latn":"Chhupa patch 8: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[1.162,0.3873,-0.3873,-1.162],"range":[-2,2],"tones":["good","good","bad","bad"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"2.50","tone":"second"},{"label":"Spread","value":"1.29","tone":"second"}]},{"caption":{"en":"Hidden patch 0 has mean 1.00 and spread 0.82. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 0 ka mean 1.00 aur spread 0.82 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[0,1,1,2],"range":[0,9],"title":{"en":"Hidden patch 0: 4 pixels","hi-Latn":"Chhupa patch 0: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-1.225,0,0,1.225],"range":[-2,2],"tones":["bad","good","good","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"1.00","tone":"second"},{"label":"Spread","value":"0.82","tone":"second"}]},{"caption":{"en":"Hidden patch 4 has mean 7.00 and spread 1.83. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 4 ka mean 7.00 aur spread 1.83 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[6,9,5,8],"range":[0,9],"title":{"en":"Hidden patch 4: 4 pixels","hi-Latn":"Chhupa patch 4: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.5477,1.095,-1.095,0.5477],"range":[-2,2],"tones":["bad","good","bad","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"7.00","tone":"second"},{"label":"Spread","value":"1.83","tone":"second"}]},{"caption":{"en":"Hidden patch 7 has mean 2.75 and spread 1.71. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 7 ka mean 2.75 aur spread 1.71 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[3,5,1,2],"range":[0,9],"title":{"en":"Hidden patch 7: 4 pixels","hi-Latn":"Chhupa patch 7: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[0.1464,1.317,-1.025,-0.4392],"range":[-2,2],"tones":["good","good","bad","bad"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"2.75","tone":"second"},{"label":"Spread","value":"1.71","tone":"second"}]},{"caption":{"en":"Hidden patch 2 has mean 3.75 and spread 1.71. The target keeps its pattern and drops its brightness.","hi-Latn":"Chhupe patch 2 ka mean 3.75 aur spread 1.71 hai. Target mein pattern bachta hai, chamak nahi."},"panels":[{"type":"bars","names":["0","1","2","3"],"values":[3,2,6,4],"range":[0,9],"title":{"en":"Hidden patch 2: 4 pixels","hi-Latn":"Chhupa patch 2: 4 pixels"}},{"type":"bars","names":["0","1","2","3"],"values":[-0.4392,-1.025,1.317,0.1464],"range":[-2,2],"tones":["bad","bad","good","good"],"title":{"en":"Its target after normalising","hi-Latn":"Normalise ke baad target"}}],"readouts":[{"label":"Mean","value":"3.75","tone":"second"},{"label":"Spread","value":"1.71","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a masked autoencoder, which tokens get a gradient, although the loss looks at hidden patches only?",
+    "back": "The loss is taken on hidden patches, but the decoder mixes all rows. So the error goes back to the kept rows through the mixing, is read at the kept numbers in noise order, and the one mask row gets the sum over all hidden places."
+  },
+  "related": [
+    "ml-hide-most-tiles-loss",
+    "ml-patches-as-columns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Un patches se seekhna jo dikhaye hi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `B H W C p percent d` hai. Phir ye blocks aate hain, har ek apni lines par:\n\n- images: `B * H` lines, har pixel row ki ek, `W * C` numbers (ek pixel ke channels saath hain);\n- `noise`: `N` numbers ki `B` lines;\n- `Z`: `d` numbers ki `B * K` lines, image ke baad image;\n- `e`: `d` numbers ki ek line;\n- `P`: `d` numbers ki `N` lines; `S`: `N` numbers ki `N` lines; `A`: `D` numbers ki `d` lines.",
+      "output_format": "Har case ke liye: `mask` ki `N` values wali `B` lines; loss ki ek line; `Z` ke gradient ke `d` numbers wali `B * K` lines; `e` ke gradient ki ek line. Mask ke alawa sab 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ B ≤ 8`, `1 ≤ H, W ≤ 96`, `1 ≤ C ≤ 3`, `1 ≤ p ≤ 16`\n- `N ≤ 144`, `2 ≤ D ≤ 768`, `1 ≤ d ≤ 16`\n- `0 ≤ percent ≤ 99`, whole number\n- Baaki har number `-10` aur `10` ke beech hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patch hamesha rakha jaata hai. Koi patch chhupa na ho to loss aur saare gradients 0 hain.",
+        "ties": "Noise barabar ho to chhota patch number pehle aata hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Har part ko alag check karo. Image mein patches ki ek se zyada row ho to kya `patchify` pehla patch sahi deta hai? `Z` ki pehli row kis patch ki hai?",
+        "Ek ek product peeche jao: andaaze se mixed rows tak, wahan se table `F` tak. Chhupe patch ka andaaza lagane mein har patch ne madad ki ho sakti hai.",
+        "`F` ka gradient hai `S` ka transpose, guna error table (rakhe patches par zero, 2 bata ginti se scale), guna `A` ka transpose. `Z` ke liye use rakhe numbers par padho, aur `e` ke liye poore batch ki chhupi rows jod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loss ko seedhe loops se nikalo, phir Z aur e ke har number ko ek kadam upar aur ek kadam neeche karo. Loss inmein quadratic hai, isliye dono losses ke farq ka aadha exact slope hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kaato, sort karo, encoder ki rows ko patch ke kram mein rakho aur chhupe patches par compare karo; phir error ko teeno products se peeche le jao, Z ke liye rakhe numbers par padho aur e ke liye chhupi rows ka sum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patch 1 ka noise chhota hai, wo rakha jaata hai, isliye F ki rows 1 (yaani e) aur 2 hain. Patch 0 ka andaaza (1 + 0.5 * 2) * A = 2 0 0 -2 hai. Uska target -1.1619 -0.3873 0.3873 1.1619 hai, isliye L = (2 * 3.1619^2 + 2 * 0.3873^2) / 4 = 5.0738. Patch 0 ke mixed number ka slope 2 / 4 * (3.1619 + 3.1619) = 3.1619 hai: poora e ko jaata hai aur aadha Z ko."
+            },
+            {
+              "explanation": "N = 3 aur floor(3 * 66 / 100) = 1, isliye sirf patch 1 rakha jaata hai. Patch 0 aur 2 ka andaaza uske bina lagta hai (S mein uska column dono ke liye 0 hai), isliye Z ka gradient 0 hai, jabki e dono chhupe patches mein kaam aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "6 x 6 pixels ki ek chhoti image nau patches mein. Patches apne noise numbers ke kram mein ek ek karke khulte hain, aur saath ki table dikhati hai ki encoder ki kaunsi row kis patch ki hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Masked autoencoder mein loss sirf chhupe patches par hai, phir bhi kin tokens ko gradient milta hai?",
+        "back": "Loss chhupe patches par hai, par decoder saari rows ko milata hai. Isliye error mixing se hokar rakhi rows tak jaata hai, noise ke kram mein rakhe numbers par padha jaata hai, aur ek mask row ko saari chhupi jagahon ka sum milta hai."
+      }
+    }
+  }
+}

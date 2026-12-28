@@ -1,0 +1,27 @@
+import sys
+import numpy as np
+
+
+def cross_the_line(w, b, q, x):
+    # TODO: your code here
+    return np.zeros(len(x)), 0, np.zeros(len(x))
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        n, d = int(data[at]), int(data[at + 1])
+        b, q = float(data[at + 2]), float(data[at + 3])
+        at += 4
+        w = np.array(data[at:at + d], dtype=np.float64)
+        at += d
+        x = np.array(data[at:at + n * d], dtype=np.float64).reshape(n, d)
+        at += n * d
+        far, j, add = cross_the_line(w, b, q, x)
+        print(int(j))
+        for u, v in zip(far, add):
+            print("%.9f %.9f" % (u, v))
+
+
+main()

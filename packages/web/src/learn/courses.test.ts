@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COVER_TONES, LAUNCH_CATALOG } from "@parikshaa/core/browser";
 import type { TrackItem, TrackView } from "../practice/client.ts";
-import { lineOf, lookOf } from "./catalog-look.ts";
+import { lineOf, lookOf, ML_PATH, mlPart, partsOf } from "./catalog-look.ts";
 import { spansTrack } from "./catalog.ts";
 import {
   chapterPlaces,
@@ -36,6 +36,9 @@ import { courseFromAddress, LAUNCH_TRACK, langOfCourse } from "./launch.ts";
  * language, and the course a device follows. The courses are the built-in launch catalog's eight, as the API serves
  * them to a site with no catalog of its own (fixtures-courses.ts).
  */
+
+/** The parts of Machine Learning and AI. */
+const ML = Array.from({ length: 15 }, (_, i) => `ml-m${i}`);
 
 const FIVE = ["c", "cpp", "java", "javascript", "python"];
 
@@ -117,7 +120,7 @@ describe("a course from the catalog", () => {
   });
 
   it("spans its track when every other course of the track starts and ends on one of its stages: only the tracks, and a course of a track of its own", () => {
-    expect(COURSE_SLUGS.filter((slug) => def(slug).everyStage)).toEqual(["track-cpp", "track-java", "learn-c", "learn-cpp", "learn-java", "learn-python", "learn-javascript", "interview-patterns", "interview-classics", "sql", "maths-for-cp", "learn-numpy", "learn-pandas", "concurrency", "learn-shell"]);
+    expect(COURSE_SLUGS.filter((slug) => def(slug).everyStage)).toEqual(["track-cpp", "track-java", "learn-c", "learn-cpp", "learn-java", "learn-python", "learn-javascript", "interview-patterns", "interview-classics", "sql", "maths-for-cp", "learn-numpy", "learn-pandas", "concurrency", "learn-shell", ...ML]);
     // With the track's only course, or one filled by hand, it is its own whole.
     expect(spansTrack(DETAILS[2]!, [DETAILS[2]!])).toBe(true);
     expect(spansTrack({ ...DETAILS[2]!, from: null, to: null }, DETAILS)).toBe(true);
@@ -130,8 +133,8 @@ describe("a course from the catalog", () => {
   it("is named in an address by a slug of its shape, its language read from it until the catalog is read", () => {
     for (const slug of COURSE_SLUGS) expect(courseFromAddress(`?course=${slug}`), slug).toBe(slug);
     for (const bad of ["?course=", "?course=../x", "?course=Cpp", "?course=a%20b", "", "?track=dsa-cp"]) expect(courseFromAddress(bad), bad).toBeNull();
-    // NumPy and pandas are read in Python, which their slugs do not say: the built-in list does (catalog-id.ts).
-    const told = COURSE_SLUGS.filter((slug) => slug !== "learn-numpy" && slug !== "learn-pandas");
+    // NumPy, pandas and the ML parts are read in Python, which their slugs do not say: the built-in list does (catalog-id.ts).
+    const told = COURSE_SLUGS.filter((slug) => slug !== "learn-numpy" && slug !== "learn-pandas" && !ML.includes(slug));
     expect(told.map(langOfCourse)).toEqual(told.map((slug) => def(slug).lang));
     expect(["python", "c", "rust"].map(langOfCourse)).toEqual(["python", null, null]);
     expect(langOfCourse(null)).toBeNull();
@@ -149,6 +152,15 @@ describe("a course from the catalog", () => {
     const tones = COVER_TONES.map((tone) => lookOf({ slug: "rust", group: "Rust", codeLang: null, tone }));
     expect(new Set(tones.map((l) => l.picture))).toEqual(new Set(["book"]));
     expect(new Set(tones.map((l) => l.tone)).size).toBe(COVER_TONES.length);
+  });
+
+  it("lists the ML tracks as one path: its parts numbered in order, each with a look of its own, under one heading", () => {
+    expect(ML.map(mlPart)).toEqual(Array.from({ length: ML_PATH.parts }, (_, i) => i + 1));
+    expect(["ml-m15", "ml-m", "learn-numpy", "track-cpp"].map(mlPart)).toEqual([null, null, null, null]);
+    expect(new Set(ML.map((slug) => lookOf({ slug, group: "ml", codeLang: "python" }).picture)).size).toBe(ML.length);
+    const path = partsOf(COURSE_SLUGS.map((slug) => courseCard(slug))).find((p) => p.part.id === "ml")!;
+    expect(path.part.title).toBe("Machine Learning and AI");
+    expect(path.cards.map((c) => c.slug)).toEqual(ML);
   });
 
   it("says a card's line without the count it opens with", () => {

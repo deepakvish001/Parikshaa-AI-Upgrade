@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-when-all-stations-look-far",
+  "version": 1,
+  "title": "When every day looks equally far",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "numpy",
+      "nearest-neighbours",
+      "high-dimensions"
+    ],
+    "patterns": [
+      "distance-concentration",
+      "cumulative-sum",
+      "broadcasting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own weather story, numbers and tests; the classic fact that distances lose their contrast when there are many features.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m5",
+      "module": "Nearest neighbours",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n m D f`. Then come `n` lines with the past days and `m` lines with the new days, each with `D` numbers.",
+  "output_format": "For every case `D` lines, one for each `d` from 1: the contrast and the box side, both with 6 decimals. A difference up to `0.000002` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ m ≤ 200`\n- `1 ≤ D ≤ 200`\n- the sum of `n · m · D` over all cases is at most `12000000`\n- `0 ≤ reading ≤ 1`, at most `3` decimals\n- `0.0001 ≤ f ≤ 1`, at most `4` decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 200,
+      "note": "the sum of n * m * D over all cases is at most 12000000"
+    },
+    {
+      "name": "reading",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "f",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at least 0.0001"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one past day, one new day and one reading. If every new day is left out, the contrast is -1.",
+    "floating": "Both numbers are compared with a tolerance of 0.000002."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-root.py"
+      },
+      "expect": "WA",
+      "why": "Compares squared distances, which makes the contrast much larger than it is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-all-days.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of all new days, also when some were left out because a past day is the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-side-is-share-over-d.py"
+      },
+      "expect": "WA",
+      "why": "Divides the share by the number of readings, as if the sides added up; volumes multiply."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 1 2 0.2500\n0.100 0.600\n0.400 0.300\n0.800 0.600\n0.000 0.000\n2 1 1 1.0000\n0.500\n0.700\n0.500\n",
+          "expected": "7.000000 0.250000\n1.000000 0.500000\n-1.000000 1.000000\n",
+          "explanation": "With one reading the distances are 0.1, 0.4 and 0.8, so the contrast is 0.7/0.1 = 7. With two they are 0.608, 0.5 and 1.0: 0.5/0.5 = 1. A square with a quarter of the area has side 0.5. In case 2 the new day equals a past day, so nothing is left to average."
+        },
+        {
+          "input": "1\n2 2 2 0.0100\n0.200 0.000\n0.600 0.000\n0.200 0.300\n0.000 0.000\n",
+          "expected": "2.000000 0.010000\n1.333333 0.100000\n",
+          "explanation": "For d = 1 the first new day matches a past day and is left out; the second has distances 0.2 and 0.6, contrast 2. For d = 2 the first has 0.3 and 0.5, contrast 0.666667, so the mean is 1.333333."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.5000\n0.250\n0.750\n",
+          "note": "one past day: nearest and farthest are the same"
+        },
+        {
+          "input": "1\n1 1 1 0.0001\n0.000\n0.000\n",
+          "note": "one past day equal to the new one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2 0.0001\n0.000 0.000\n1.000 0.000\n0.000 1.000\n1.000 1.000\n0.001 0.000\n",
+          "note": "corners of the square and the smallest share"
+        },
+        {
+          "input": "1\n2 1 3 1.0000\n0.000 0.500 1.000\n1.000 0.500 0.000\n0.250 0.500 0.250\n",
+          "note": "the whole share: the side stays 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1 4 0.1000\n0.300 0.700 0.100 0.000\n0.900 0.700 0.500 0.500\n0.300 0.200 0.900 1.000\n0.300 0.700 0.400 0.200\n",
+          "note": "a match that ends after two readings"
+        },
+        {
+          "input": "1\n2 3 2 0.2000\n0.100 0.200\n0.800 0.900\n0.100 0.200\n0.800 0.900\n0.100 0.200\n",
+          "note": "every new day matches, for every d"
+        },
+        {
+          "input": "1\n3 2 2 0.0200\n0.500 0.500\n0.999 0.000\n0.000 0.001\n0.501 0.500\n0.000 0.000\n",
+          "note": "a tiny nearest distance gives a very large contrast"
+        },
+        {
+          "input": "1\n3 2 3 0.3000\n0.400 0.400 0.400\n0.400 0.400 0.400\n0.400 0.400 0.400\n0.100 0.900 0.300\n0.400 0.400 0.500\n",
+          "note": "all past days are the same day"
+        },
+        {
+          "input": "1\n2 4 1 0.0500\n0.000\n1.000\n0.000\n0.250\n0.500\n1.000\n",
+          "note": "one new day is left out, others stay"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          6,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          5,
+          6,
+          "same"
+        ],
+        [
+          13,
+          30,
+          8,
+          3,
+          8,
+          "same"
+        ],
+        [
+          14,
+          30,
+          8,
+          4,
+          10,
+          "real"
+        ],
+        [
+          15,
+          40,
+          4,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          15,
+          5,
+          12,
+          "real"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          200,
+          200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          2000,
+          30,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          60,
+          100,
+          "full"
+        ],
+        [
+          32,
+          60,
+          60,
+          20,
+          20,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose you know the squared distance over the first 7 readings. What is missing to get it over the first 8?",
+    "Keep all three axes of the squared differences: new day, past day, reading. A running sum along the last one holds the answer for every `d` at once.",
+    "Take the smallest and largest root over the past days, which leaves a table of new days by `d`. Average each column over the days whose smallest distance is above 0, and solve $s^d = f$ for $s$."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n m D^2)",
+      "space": "O(n)",
+      "summary": "For each d and each new day, add up the first d squared differences to every past day from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n m D)",
+      "space": "O(n m D)",
+      "summary": "Make all squared differences, take their running sum along the readings so that every d is ready, then reduce over the past days and average over the new days that count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Forty past days as dots, one above another from the nearest to the farthest, by their distance from one new day divided by the farthest distance. As the number of readings grows, the dots crowd together near 1. A second plot shows the side of a box that holds a fixed share of the days climbing towards 1.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"share","kind":"choice","label":{"en":"Share of days in the box","hi-Latn":"Box mein dinon ka hissa"},"values":["0.01","0.1"],"start":0}],"marks":[{"type":"dots","points":[[1,40]],"tone":"bad","shape":"square","big":true},{"type":"dots","points":[[0.03686,2],[0.05114,3],[0.06487,4],[0.1191,5],[0.1359,6],[0.1747,7],[0.185,8],[0.1959,9],[0.1976,10],[0.207,11],[0.2138,12],[0.2225,13],[0.235,14],[0.2468,15],[0.2583,16],[0.2633,17],[0.2908,18],[0.3173,19],[0.3691,20],[0.3766,21],[0.3821,22],[0.3895,23],[0.3898,24],[0.4398,25],[0.4548,26],[0.5697,27],[0.5903,28],[0.5977,29],[0.6005,30],[0.6596,31],[0.7683,32],[0.8366,33],[0.8833,34],[0.9282,35],[0.9364,36],[0.9887,37],[0.9904,38],[0.9935,39]],"tone":"second"},{"type":"dots","points":[[0.03212,1]],"tone":"good","big":true},{"type":"dots","points":[[0.1785,2],[0.2041,3],[0.2266,4],[0.2421,5],[0.2863,6],[0.3249,7],[0.3376,8],[0.3796,9],[0.3883,10],[0.402,11],[0.4114,12],[0.4469,13],[0.4509,14],[0.4736,15],[0.5203,16],[0.5475,17],[0.574,18],[0.5788,19],[0.5809,20],[0.5855,21],[0.5916,22],[0.5944,23],[0.6087,24],[0.6332,25],[0.6581,26],[0.6687,27],[0.7223,28],[0.7647,29],[0.7696,30],[0.8012,31],[0.8108,32],[0.8173,33],[0.8335,34],[0.8462,35],[0.8477,36],[0.8604,37],[0.8664,38],[0.9185,39]],"tone":"second"},{"type":"dots","points":[[0.1342,1]],"tone":"good","big":true},{"type":"dots","points":[[0.1598,2],[0.193,3],[0.2296,4],[0.3064,5],[0.3097,6],[0.3158,7],[0.3719,8],[0.375,9],[0.3766,10],[0.3816,11],[0.4122,12],[0.4405,13],[0.4483,14],[0.4502,15],[0.4527,16],[0.4927,17],[0.498,18],[0.5622,19],[0.5709,20],[0.6005,21],[0.6224,22],[0.6553,23],[0.6572,24],[0.6751,25],[0.6794,26],[0.6811,27],[0.6934,28],[0.7248,29],[0.7327,30],[0.7835,31],[0.7903,32],[0.7906,33],[0.8074,34],[0.8115,35],[0.8342,36],[0.8499,37],[0.8574,38],[0.8912,39]],"tone":"second"},{"type":"dots","points":[[0.1582,1]],"tone":"good","big":true},{"type":"dots","points":[[0.3945,2],[0.4368,3],[0.4494,4],[0.462,5],[0.4787,6],[0.4869,7],[0.4907,8],[0.5058,9],[0.5067,10],[0.5243,11],[0.5358,12],[0.5567,13],[0.5632,14],[0.5662,15],[0.5868,16],[0.5954,17],[0.5975,18],[0.6025,19],[0.6431,20],[0.646,21],[0.6591,22],[0.6594,23],[0.676,24],[0.6833,25],[0.6925,26],[0.6986,27],[0.7053,28],[0.7326,29],[0.7518,30],[0.7586,31],[0.7694,32],[0.775,33],[0.7819,34],[0.7946,35],[0.8213,36],[0.8422,37],[0.8566,38],[0.9024,39]],"tone":"second"},{"type":"dots","points":[[0.3667,1]],"tone":"good","big":true},{"type":"dots","points":[[0.4653,2],[0.4943,3],[0.5062,4],[0.5115,5],[0.5122,6],[0.5131,7],[0.5274,8],[0.5411,9],[0.5596,10],[0.5653,11],[0.5909,12],[0.5941,13],[0.5972,14],[0.617,15],[0.6236,16],[0.6262,17],[0.6298,18],[0.6417,19],[0.65,20],[0.6529,21],[0.6599,22],[0.6731,23],[0.6808,24],[0.6962,25],[0.7081,26],[0.7116,27],[0.7213,28],[0.7482,29],[0.7489,30],[0.7531,31],[0.7798,32],[0.791,33],[0.7932,34],[0.7957,35],[0.7993,36],[0.8194,37],[0.8617,38],[0.9612,39]],"tone":"second"},{"type":"dots","points":[[0.4273,1]],"tone":"good","big":true},{"type":"dots","points":[[0.6059,2],[0.6065,3],[0.6243,4],[0.6335,5],[0.667,6],[0.6746,7],[0.6788,8],[0.695,9],[0.7079,10],[0.7138,11],[0.7248,12],[0.7303,13],[0.7523,14],[0.7684,15],[0.7685,16],[0.789,17],[0.8096,18],[0.8214,19],[0.8295,20],[0.8354,21],[0.8481,22],[0.8524,23],[0.8572,24],[0.8579,25],[0.8645,26],[0.8722,27],[0.8789,28],[0.8795,29],[0.8802,30],[0.8948,31],[0.9179,32],[0.9591,33],[0.9641,34],[0.9715,35],[0.9763,36],[0.9779,37],[0.9823,38],[0.9946,39]],"tone":"second"},{"type":"dots","points":[[0.5485,1]],"tone":"good","big":true},{"type":"dots","points":[[0.6339,2],[0.6592,3],[0.6849,4],[0.7119,5],[0.722,6],[0.7283,7],[0.7354,8],[0.7359,9],[0.7363,10],[0.7375,11],[0.7579,12],[0.7601,13],[0.7791,14],[0.7825,15],[0.7881,16],[0.7915,17],[0.7965,18],[0.7993,19],[0.8094,20],[0.814,21],[0.8316,22],[0.8325,23],[0.858,24],[0.8608,25],[0.8719,26],[0.8728,27],[0.8737,28],[0.8738,29],[0.8753,30],[0.8798,31],[0.8856,32],[0.9018,33],[0.9022,34],[0.9114,35],[0.9208,36],[0.9377,37],[0.9701,38],[0.9873,39]],"tone":"second"},{"type":"dots","points":[[0.6297,1]],"tone":"good","big":true},{"type":"dots","points":[[0.7264,2],[0.7472,3],[0.75,4],[0.763,5],[0.781,6],[0.7995,7],[0.8014,8],[0.8119,9],[0.8235,10],[0.8293,11],[0.8332,12],[0.838,13],[0.8462,14],[0.8596,15],[0.8598,16],[0.8634,17],[0.8694,18],[0.8712,19],[0.8795,20],[0.8869,21],[0.8896,22],[0.8927,23],[0.8944,24],[0.8966,25],[0.898,26],[0.9075,27],[0.9138,28],[0.915,29],[0.9211,30],[0.9286,31],[0.9415,32],[0.9673,33],[0.9711,34],[0.9729,35],[0.9787,36],[0.9825,37],[0.9871,38],[0.9883,39]],"tone":"second"},{"type":"dots","points":[[0.6502,1]],"tone":"good","big":true},{"type":"dots","points":[[0.8119,2],[0.816,3],[0.8253,4],[0.8387,5],[0.8397,6],[0.8441,7],[0.8508,8],[0.8558,9],[0.8574,10],[0.8662,11],[0.8681,12],[0.8689,13],[0.8713,14],[0.8798,15],[0.8806,16],[0.8841,17],[0.8843,18],[0.8872,19],[0.8932,20],[0.8989,21],[0.9037,22],[0.9117,23],[0.9148,24],[0.9253,25],[0.9304,26],[0.9305,27],[0.941,28],[0.9419,29],[0.9501,30],[0.9536,31],[0.9604,32],[0.9646,33],[0.9647,34],[0.9739,35],[0.9743,36],[0.9806,37],[0.9821,38],[0.9837,39]],"tone":"second"},{"type":"dots","points":[[0.7342,1]],"tone":"good","big":true},{"type":"dots","points":[[0.8072,2],[0.8206,3],[0.8299,4],[0.8346,5],[0.8435,6],[0.848,7],[0.8539,8],[0.871,9],[0.8774,10],[0.8804,11],[0.8813,12],[0.8869,13],[0.8881,14],[0.8892,15],[0.9023,16],[0.9029,17],[0.9049,18],[0.9058,19],[0.9064,20],[0.9082,21],[0.9225,22],[0.9324,23],[0.9325,24],[0.9356,25],[0.937,26],[0.9387,27],[0.9435,28],[0.9439,29],[0.9444,30],[0.9454,31],[0.9469,32],[0.9512,33],[0.9526,34],[0.9556,35],[0.9563,36],[0.9584,37],[0.975,38],[0.979,39]],"tone":"second"},{"type":"dots","points":[[0.8013,1]],"tone":"good","big":true},{"type":"line","points":[[1,0.01],[2,0.1],[3,0.2154],[5,0.3981],[8,0.5623],[13,0.7017],[22,0.8111],[36,0.8799],[60,0.9261],[100,0.955]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,0.01]],"tone":"main","big":true},{"type":"dots","points":[[2,0.1]],"tone":"main","big":true},{"type":"dots","points":[[3,0.2154]],"tone":"main","big":true},{"type":"dots","points":[[5,0.3981]],"tone":"main","big":true},{"type":"dots","points":[[8,0.5623]],"tone":"main","big":true},{"type":"dots","points":[[13,0.7017]],"tone":"main","big":true},{"type":"dots","points":[[22,0.8111]],"tone":"main","big":true},{"type":"dots","points":[[36,0.8799]],"tone":"main","big":true},{"type":"dots","points":[[60,0.9261]],"tone":"main","big":true},{"type":"dots","points":[[100,0.955]],"tone":"main","big":true},{"type":"line","points":[[1,0.1],[2,0.3162],[3,0.4642],[5,0.631],[8,0.7499],[13,0.8377],[22,0.9006],[36,0.938],[60,0.9624],[100,0.9772]],"tone":"mute","dashed":true},{"type":"dots","points":[[1,0.1]],"tone":"main","big":true},{"type":"dots","points":[[2,0.3162]],"tone":"main","big":true},{"type":"dots","points":[[3,0.4642]],"tone":"main","big":true},{"type":"dots","points":[[5,0.631]],"tone":"main","big":true},{"type":"dots","points":[[8,0.7499]],"tone":"main","big":true},{"type":"dots","points":[[13,0.8377]],"tone":"main","big":true},{"type":"dots","points":[[22,0.9006]],"tone":"main","big":true},{"type":"dots","points":[[36,0.938]],"tone":"main","big":true},{"type":"dots","points":[[60,0.9624]],"tone":"main","big":true},{"type":"dots","points":[[100,0.9772]],"tone":"main","big":true}],"scenes":[{"frames":[{"caption":{"en":"1 reading: nearest day 0.02, farthest 0.69, contrast 30.14. The box needs side 0.01.","hi-Latn":"1 reading: sabse paas ka din 0.02, sabse door 0.69, contrast 30.14. Box ko side 0.01 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[1,2,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,22],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"30.14","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.01","tone":"main"}]},{"caption":{"en":"2 readings: nearest day 0.11, farthest 0.79, contrast 6.45. The box needs side 0.10.","hi-Latn":"2 reading: sabse paas ka din 0.11, sabse door 0.79, contrast 6.45. Box ko side 0.10 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[3,4,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,23],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"6.45","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.10","tone":"main"}]},{"caption":{"en":"3 readings: nearest day 0.16, farthest 1.03, contrast 5.32. The box needs side 0.22.","hi-Latn":"3 reading: sabse paas ka din 0.16, sabse door 1.03, contrast 5.32. Box ko side 0.22 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[5,6,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,24],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"5.32","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.22","tone":"main"}]},{"caption":{"en":"5 readings: nearest day 0.44, farthest 1.19, contrast 1.73. The box needs side 0.40.","hi-Latn":"5 reading: sabse paas ka din 0.44, sabse door 1.19, contrast 1.73. Box ko side 0.40 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[7,8,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,25],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"1.73","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.40","tone":"main"}]},{"caption":{"en":"8 readings: nearest day 0.66, farthest 1.54, contrast 1.34. The box needs side 0.56.","hi-Latn":"8 reading: sabse paas ka din 0.66, sabse door 1.54, contrast 1.34. Box ko side 0.56 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[9,10,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,26],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"1.34","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.56","tone":"main"}]},{"caption":{"en":"13 readings: nearest day 0.96, farthest 1.75, contrast 0.82. The box needs side 0.70.","hi-Latn":"13 reading: sabse paas ka din 0.96, sabse door 1.75, contrast 0.82. Box ko side 0.70 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[11,12,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,27],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.82","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.70","tone":"main"}]},{"caption":{"en":"22 readings: nearest day 1.47, farthest 2.34, contrast 0.59. The box needs side 0.81.","hi-Latn":"22 reading: sabse paas ka din 1.47, sabse door 2.34, contrast 0.59. Box ko side 0.81 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[13,14,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,28],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.59","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.81","tone":"main"}]},{"caption":{"en":"36 readings: nearest day 1.80, farthest 2.77, contrast 0.54. The box needs side 0.88.","hi-Latn":"36 reading: sabse paas ka din 1.80, sabse door 2.77, contrast 0.54. Box ko side 0.88 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[15,16,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,29],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.54","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.88","tone":"main"}]},{"caption":{"en":"60 readings: nearest day 2.46, farthest 3.35, contrast 0.36. The box needs side 0.93.","hi-Latn":"60 reading: sabse paas ka din 2.46, sabse door 3.35, contrast 0.36. Box ko side 0.93 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[17,18,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,30],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.36","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.93","tone":"main"}]},{"caption":{"en":"100 readings: nearest day 3.50, farthest 4.37, contrast 0.25. The box needs side 0.95.","hi-Latn":"100 reading: sabse paas ka din 3.50, sabse door 4.37, contrast 0.25. Box ko side 0.95 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[19,20,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[21,31],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.25","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.95","tone":"main"}]}]},{"frames":[{"caption":{"en":"1 reading: nearest day 0.02, farthest 0.69, contrast 30.14. The box needs side 0.10.","hi-Latn":"1 reading: sabse paas ka din 0.02, sabse door 0.69, contrast 30.14. Box ko side 0.10 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[1,2,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,33],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"30.14","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.10","tone":"main"}]},{"caption":{"en":"2 readings: nearest day 0.11, farthest 0.79, contrast 6.45. The box needs side 0.32.","hi-Latn":"2 reading: sabse paas ka din 0.11, sabse door 0.79, contrast 6.45. Box ko side 0.32 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[3,4,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,34],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"6.45","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.32","tone":"main"}]},{"caption":{"en":"3 readings: nearest day 0.16, farthest 1.03, contrast 5.32. The box needs side 0.46.","hi-Latn":"3 reading: sabse paas ka din 0.16, sabse door 1.03, contrast 5.32. Box ko side 0.46 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[5,6,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,35],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"5.32","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.46","tone":"main"}]},{"caption":{"en":"5 readings: nearest day 0.44, farthest 1.19, contrast 1.73. The box needs side 0.63.","hi-Latn":"5 reading: sabse paas ka din 0.44, sabse door 1.19, contrast 1.73. Box ko side 0.63 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[7,8,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,36],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"1.73","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.63","tone":"main"}]},{"caption":{"en":"8 readings: nearest day 0.66, farthest 1.54, contrast 1.34. The box needs side 0.75.","hi-Latn":"8 reading: sabse paas ka din 0.66, sabse door 1.54, contrast 1.34. Box ko side 0.75 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[9,10,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,37],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"1.34","tone":"good"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.75","tone":"main"}]},{"caption":{"en":"13 readings: nearest day 0.96, farthest 1.75, contrast 0.82. The box needs side 0.84.","hi-Latn":"13 reading: sabse paas ka din 0.96, sabse door 1.75, contrast 0.82. Box ko side 0.84 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[11,12,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,38],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.82","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.84","tone":"main"}]},{"caption":{"en":"22 readings: nearest day 1.47, farthest 2.34, contrast 0.59. The box needs side 0.90.","hi-Latn":"22 reading: sabse paas ka din 1.47, sabse door 2.34, contrast 0.59. Box ko side 0.90 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[13,14,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,39],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.59","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.90","tone":"main"}]},{"caption":{"en":"36 readings: nearest day 1.80, farthest 2.77, contrast 0.54. The box needs side 0.94.","hi-Latn":"36 reading: sabse paas ka din 1.80, sabse door 2.77, contrast 0.54. Box ko side 0.94 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[15,16,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,40],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.54","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.94","tone":"main"}]},{"caption":{"en":"60 readings: nearest day 2.46, farthest 3.35, contrast 0.36. The box needs side 0.96.","hi-Latn":"60 reading: sabse paas ka din 2.46, sabse door 3.35, contrast 0.36. Box ko side 0.96 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[17,18,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,41],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.36","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.96","tone":"main"}]},{"caption":{"en":"100 readings: nearest day 3.50, farthest 4.37, contrast 0.25. The box needs side 0.98.","hi-Latn":"100 reading: sabse paas ka din 3.50, sabse door 4.37, contrast 0.25. Box ko side 0.98 chahiye."},"panels":[{"type":"plot","x":[0,1.05],"y":[0,42],"marks":[19,20,0],"xLabel":{"en":"distance / farthest distance","hi-Latn":"distance / sabse door ki distance"},"yLabel":{"en":"day, nearest is 1","hi-Latn":"din, sabse paas wala 1"},"title":{"en":"Forty days, nearest to farthest","hi-Latn":"Chaalis din, paas se door tak"}},{"type":"plot","x":[0,100],"y":[0,1.05],"marks":[32,42],"xLabel":"readings d","yLabel":"side","title":{"en":"Side of the box","hi-Latn":"Box ki side"}}],"readouts":[{"label":"Contrast","value":"0.25","tone":"bad"},{"label":{"en":"Box side","hi-Latn":"Box ki side"},"value":"0.98","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What happens to nearest neighbours when there are very many features?",
+    "back": "The nearest and the farthest row get almost the same distance, so the contrast falls towards 0. A box that holds a share f of the rows needs the side f to the power 1/d, which climbs towards 1: it is no longer a small neighbourhood."
+  },
+  "related": [
+    "ml-village-rain-from-stations",
+    "ml-plant-checked-alone"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jab har din barabar door lage",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n m D f` wali line se shuru hota hai. Phir `n` lines purane dinon ki aur `m` lines naye dinon ki, har ek mein `D` numbers.",
+      "output_format": "Har case ke liye `D` lines, 1 se har `d` ke liye ek: contrast aur box side, dono 6 decimals ke saath. `0.000002` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`\n- `1 ≤ m ≤ 200`\n- `1 ≤ D ≤ 200`\n- sab cases milakar `n · m · D` ka jod zyada se zyada `12000000`\n- `0 ≤ reading ≤ 1`, zyada se zyada `3` decimals\n- `0.0001 ≤ f ≤ 1`, zyada se zyada `4` decimals",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek purana din, ek naya din aur ek reading hamesha hoti hai. Saare naye din bahar ho jaayein to contrast -1 hai.",
+        "floating": "Dono numbers 0.000002 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Maan lo pehli 7 readings par squared distance pata hai. Pehli 8 par paane ke liye kya kam hai?",
+        "Squared differences ke teeno axis rakho: naya din, purana din, reading. Aakhri axis par running sum mein har `d` ka jawab ek saath hota hai.",
+        "Purane dinon par sabse chhota aur sabse bada root lo; naye din aur `d` ki table bachti hai. Har column ka average un dinon par lo jinki sabse chhoti distance 0 se badi hai, aur $s^d = f$ se $s$ nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har d aur har naye din ke liye, har purane din tak pehle d squared differences shuru se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare squared differences banao, readings ke saath running sum lo taaki har d taiyaar ho, phir purane dinon par min aur max lo aur ginti wale naye dinon par average."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek reading par distances 0.1, 0.4 aur 0.8 hain, isliye contrast 0.7/0.1 = 7. Do par wo 0.608, 0.5 aur 1.0 hain: 0.5/0.5 = 1. Chauthai area wale square ki side 0.5 hai. Case 2 mein naya din ek purane din ke barabar hai, isliye average ke liye kuch nahi bachta."
+            },
+            {
+              "explanation": "d = 1 par pehla naya din ek purane din se mil jaata hai aur bahar rehta hai; doosre ki distances 0.2 aur 0.6 hain, contrast 2. d = 2 par pehle ki 0.3 aur 0.5 hain, contrast 0.666667, isliye mean 1.333333 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chaalis purane din dots hain, sabse paas se sabse door tak ek ke upar ek, naye din se unki distance ke hisaab se, sabse door wali distance se divide karke. Readings badhne par dots 1 ke paas bheed banate hain. Doosre plot mein us box ki side 1 ki taraf chadhti hai jo dinon ka tay hissa rakhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Features bahut zyada hon to nearest neighbours ka kya hota hai?",
+        "back": "Sabse paas aur sabse door ki row ki distance lagbhag ek jaisi ho jaati hai, isliye contrast 0 ki taraf girta hai. Rows ka f hissa rakhne wale box ki side f ki power 1/d hai, jo 1 ki taraf chadhti hai: wo ab chhota padosi ilaaka nahi raha."
+      }
+    }
+  }
+}

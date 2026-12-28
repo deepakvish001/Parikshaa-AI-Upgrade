@@ -1,0 +1,459 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-crowded-boxes-keep-a-chance",
+  "version": 1,
+  "title": "A crowd cleaned in one pass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vision",
+      "segmentation",
+      "paper-to-code"
+    ],
+    "patterns": [
+      "matrix-nms",
+      "pairwise-iou-matrix-product",
+      "column-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The published idea is Matrix NMS from \"SOLOv2: Dynamic and Fast Instance Segmentation\" (Xinlong Wang and others, 2020), told in our own words; the maps of digits, the rule for copies, the numbers and the tests are our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has:\n\n- a line `n P cut kernel sigma floor keep`, where `kernel` is `linear` or `gauss` (`linear` does not use `sigma`);\n- `n` lines, one for each candidate: its class number, its confidence `p`, and its map as `P` digits without spaces.",
+  "output_format": "For every case, first a line with four values: the number of masks that are not empty, and over these masks the sum of the scores $s$, the sum of the $c$ and the sum of the $d$. Then a line with the number of reported candidates, and one line for each of them in the order of the report: the candidate number and its new score. All sums and scores have 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1500`, `1 ≤ P ≤ 2000`, and the sum of `n · P` over all cases is at most `870000`\n- `1 ≤ cut ≤ 9`, `0 ≤ class ≤ 20`, `0 < p ≤ 1`\n- `0.05 ≤ sigma ≤ 2`, `0.001 ≤ floor ≤ 1`, `1 ≤ keep ≤ 200`\n- Two scores or two new scores of one case are exactly equal or differ by more than `1e-10`; so are a new score and `floor`. Equal scores come from equal `p`, equal digit sums and equal mask sizes.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1500
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "cut",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "p",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "sigma",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "floor",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every mask is empty, the first line is 0 and three zeros, and the second line is 0.",
+    "ties": "Equal scores and equal new scores: the smaller candidate number first.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-loops.py"
+      },
+      "expect": "TLE",
+      "why": "Counts the shared pixels of every pair in a plain Python loop over the pixels."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-vote-counts-fully.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest f(overlap) and forgets the divisor, so a doubtful mask pushes as hard as a sure one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-by-its-own-largest.py"
+      },
+      "expect": "WA",
+      "why": "Divides by f of the later mask's own largest overlap instead of the earlier mask's."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-vote-with-divisor-one.py"
+      },
+      "expect": "WA",
+      "why": "Avoids the division by zero by putting 1 in its place, so an exact copy votes harder than the mask it copies."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-all-votes.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the factors of all earlier masks, as a method that lowers a score round after round would do."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-classes-meet.py"
+      },
+      "expect": "WA",
+      "why": "Lets masks of different classes lower each other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 8 5 linear 1 0.2 10\n0 0.9 99990000\n0 0.8 04999000\n0 0.7 00019999\n1 0.6 99900000\n",
+          "expected": "4 3.00000000 0.56666667 3.60000000\n4\n0 0.90000000\n2 0.70000000\n3 0.60000000\n1 0.48000000\n",
+          "explanation": "Every digit inside a mask is 9, so each score is just p. Candidate 1 has the pixels 2, 3, 4 (its digit 4 is below the cut) and shares 2 of 5 pixels with candidate 0: c = 0.4, decay 0.6, new score 0.48. Candidate 2 shares 1 of 6 pixels with candidate 1 and none with candidate 0: c = 0.1667. Its votes are 1 / 1 = 1 and 0.8333 / 0.6 = 1.389, the smallest is 1. Candidate 3 is alone in its class."
+        },
+        {
+          "input": "2\n3 4 5 gauss 0.5 0.1 5\n0 0.5 9900\n0 1 9900\n0 0.8 1234\n3 4 3 linear 0.5 0.1 1\n2 0.5 3699\n2 0.5 9963\n2 0.25 9999\n",
+          "expected": "2 1.50000000 1.00000000 1.13533528\n1\n1 1.00000000\n3 1.00000000 2.00000000 1.00000000\n1\n0 0.37500000\n",
+          "explanation": "In case 1 no digit of candidate 2 reaches the cut, so it leaves. Candidate 1 comes first with the score 1; candidate 0 has the same mask, its decay is exp(-1 / 0.5) = 0.1353 and its new score 0.0677 is below the floor. In case 2 all masks are equal. Candidates 0 and 1 have the digit sum 27, so both score 0.5 * 27 / 36 = 0.375, and number 0 goes first. The other two get the decay 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 linear 0.5 0.01 1\n0 0.7 4\n",
+          "note": "one candidate, one pixel"
+        },
+        {
+          "input": "2\n1 1 9 gauss 0.5 0.5 1\n3 1 8\n2 3 5 linear 0.5 0.5 3\n0 0.9 444\n1 0.8 000\n",
+          "note": "every mask is empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 9 linear 1 0.25 5\n0 0.25 90\n0 0.24999 09\n1 1 99\n",
+          "note": "a new score equal to the floor stays, just under it goes"
+        },
+        {
+          "input": "1\n5 5 6 gauss 0.05 0.001 2\n0 0.5 60000\n0 0.9 06000\n0 0.7 00600\n0 0.8 00060\n0 0.6 00006\n",
+          "note": "more candidates than keep, all apart, the digit equal to cut counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 8 5 linear 1 0.001 10\n0 0.9 99990000\n0 0.8 00999900\n0 0.7 00999900\n0 0.6 00999900\n0 0.5 00009999\n5 8 5 gauss 0.3 0.001 10\n0 0.9 99990000\n0 0.8 00999900\n0 0.7 00999900\n0 0.6 00999900\n0 0.5 00009999\n",
+          "note": "exact copies behind a mask that is itself doubtful"
+        },
+        {
+          "input": "2\n4 10 5 linear 1 0.001 10\n0 0.9 9999000000\n0 0.8 0099990000\n0 0.7 0000999900\n0 0.6 0000009999\n4 10 5 gauss 0.2 0.001 10\n0 0.9 9999000000\n0 0.8 0099990000\n0 0.7 0000999900\n0 0.6 0000009999\n",
+          "note": "a chain: each mask overlaps only its neighbours"
+        },
+        {
+          "input": "1\n4 3 5 linear 1 0.001 10\n0 0.9 999\n1 0.8 999\n2 0.7 999\n1 0.6 990\n",
+          "note": "the same mask in three classes, no class meets another"
+        },
+        {
+          "input": "1\n6 6 5 gauss 0.5 0.01 6\n1 0.5 990000\n0 0.5 000099\n0 0.5 009900\n1 0.5 009900\n0 0.8 555555\n0 0.5 990000\n",
+          "note": "equal scores and equal new scores, given in mixed order"
+        },
+        {
+          "input": "1\n3 6 3 linear 1 0.01 6\n0 1 333300\n0 0.6 099990\n0 0.5 009999\n",
+          "note": "a high confidence with weak digits falls behind"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          "small"
+        ],
+        [
+          12,
+          60,
+          "small"
+        ],
+        [
+          13,
+          40,
+          "crowd"
+        ],
+        [
+          14,
+          60,
+          "small"
+        ],
+        [
+          15,
+          60,
+          "small"
+        ],
+        [
+          16,
+          40,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "full",
+          "linear",
+          40,
+          1
+        ],
+        [
+          22,
+          1,
+          "full",
+          "gauss",
+          12,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "full",
+          "gauss",
+          6,
+          1
+        ],
+        [
+          32,
+          1,
+          "full",
+          "linear",
+          90,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take three masks in a chain: the second overlaps the first, the third overlaps only the second. Work out both votes on the third by hand and see which one is weakened.",
+    "Write the masks as rows of zeros and ones. What does the dot product of two rows count? And how do you get the size of the union from three counts?",
+    "One matrix product gives all shared counts. Keep only the pairs above the diagonal with equal classes. The largest value of each column is c. Divide every row i of f(overlap) by f of its own c, put infinity where there is no vote, and take the smallest value of each column, at most 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · P)",
+      "space": "O(n · P)",
+      "summary": "Keep every mask as a set of pixel numbers and follow the section one pair at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 · P), inside one matrix product",
+      "space": "O(n^2 + n · P)",
+      "summary": "One matrix product counts the shared pixels of all pairs; column maxima give the largest overlaps and column minima of the divided table give all decays at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five masks on a row of twelve pixels, best score first. Each mask in turn is compared with all earlier ones: a table shows the overlap, the earlier mask's own largest overlap and its vote. The last step compares old and new scores.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"kernel","kind":"choice","label":{"en":"Kernel","hi-Latn":"Kernel"},"values":["linear","gauss"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Five masks of one class, already in order. B and C are the same mask. No score has changed yet.","hi-Latn":"Ek class ke paanch masks, pehle se kram mein. B aur C ek hi mask hain. Abhi koi score nahi badla."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["third","third","third","third",null,null,null,null,null,null,null,null],[null,null,"third","third","third","third","third",null,null,null,null,null],[null,null,"third","third","third","third","third",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"bars","names":["A","B","C","D","E"],"values":[0.95,0.85,0.8,0.7,0.6],"range":[0,1],"tones":["second","second","second","second","second"],"title":{"en":"Score","hi-Latn":"Score"}}],"readouts":[{"label":"Kernel","value":"linear"}]},{"caption":{"en":"Mask B looks at the one before it. Its largest overlap is 0.29, with A.","hi-Latn":"Mask B apne se pehle ke 1 ko dekhta hai. Uska sabse bada overlap 0.29 hai, A ke saath."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null,null,null,null],[null,null,"third","third","third","third","third",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.29","0.00","?"]],"tones":[["main","second",null]],"rowNames":["A"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Mask","value":"B","tone":"main"},{"label":{"en":"Largest","hi-Latn":"Sabse bada"},"value":"0.29","tone":"main"}]},{"caption":{"en":"The smallest vote is 0.71, from A. The score of B goes from 0.85 to 0.61.","hi-Latn":"Sabse chhota vote 0.71 hai, A ka. B ka score 0.85 se 0.61 hota hai."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null,null,null,null],[null,null,"third","third","third","third","third",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.29","0.00","0.71"]],"tones":[["main","second","good"]],"rowNames":["A"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Decay","value":"0.71","tone":"good"},{"label":{"en":"New score","hi-Latn":"Naya score"},"value":"0.61","tone":"main"}]},{"caption":{"en":"Mask C looks at the 2 before it. Its largest overlap is 1.00, with B.","hi-Latn":"Mask C apne se pehle ke 2 ko dekhta hai. Uska sabse bada overlap 1.00 hai, B ke saath."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"main","main","main","main","main",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.29","0.00","?"],["1.00","0.29","?"]],"tones":[["main","second",null],["main","second",null]],"rowNames":["A","B"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Mask","value":"C","tone":"main"},{"label":{"en":"Largest","hi-Latn":"Sabse bada"},"value":"1.00","tone":"main"}]},{"caption":{"en":"The smallest vote is 0.00, from B. The score of C goes from 0.80 to 0.00.","hi-Latn":"Sabse chhota vote 0.00 hai, B ka. C ka score 0.80 se 0.00 hota hai."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"main","main","main","main","main",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.29","0.00","0.71"],["1.00","0.29","0.00"]],"tones":[["main","second",null],["main","second","good"]],"rowNames":["A","B"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Decay","value":"0.00","tone":"good"},{"label":{"en":"New score","hi-Latn":"Naya score"},"value":"0.00","tone":"main"}]},{"caption":{"en":"Mask D looks at the 3 before it. Its largest overlap is 0.43, with B.","hi-Latn":"Mask D apne se pehle ke 3 ko dekhta hai. Uska sabse bada overlap 0.43 hai, B ke saath."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,null,null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.00","0.00","?"],["0.43","0.29","?"],["0.43","1.00","?"]],"tones":[["main","second",null],["main","second",null],["main","second",null]],"rowNames":["A","B","C"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Mask","value":"D","tone":"main"},{"label":{"en":"Largest","hi-Latn":"Sabse bada"},"value":"0.43","tone":"main"}]},{"caption":{"en":"The smallest vote is 0.80, from B. The score of D goes from 0.70 to 0.56. C is a copy, so it has no vote.","hi-Latn":"Sabse chhota vote 0.80 hai, B ka. D ka score 0.70 se 0.56 hota hai. C copy hai, isliye uska vote nahi."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,null,null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.00","0.00","1.00"],["0.43","0.29","0.80"],["0.43","1.00","none"]],"tones":[["main","second",null],["main","second","good"],["main","second","mute"]],"rowNames":["A","B","C"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Decay","value":"0.80","tone":"good"},{"label":{"en":"New score","hi-Latn":"Naya score"},"value":"0.56","tone":"main"}]},{"caption":{"en":"Mask E looks at the 4 before it. It touches nobody.","hi-Latn":"Mask E apne se pehle ke 4 ko dekhta hai. Wo kisi ko nahi chhoota."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,null,null,"second","second","second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null,null,"main","main"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.00","0.00","?"],["0.00","0.29","?"],["0.00","1.00","?"],["0.00","0.43","?"]],"tones":[["main","second",null],["main","second",null],["main","second",null],["main","second",null]],"rowNames":["A","B","C","D"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Mask","value":"E","tone":"main"},{"label":{"en":"Largest","hi-Latn":"Sabse bada"},"value":"0.00","tone":"main"}]},{"caption":{"en":"The smallest vote is 1.00, from A. The score of E goes from 0.60 to 0.60. C is a copy, so it has no vote.","hi-Latn":"Sabse chhota vote 1.00 hai, A ka. E ka score 0.60 se 0.60 hota hai. C copy hai, isliye uska vote nahi."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,null,null,"second","second","second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null,null,"main","main"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.00","0.00","1.00"],["0.00","0.29","1.40"],["0.00","1.00","none"],["0.00","0.43","1.75"]],"tones":[["main","second","good"],["main","second",null],["main","second","mute"],["main","second",null]],"rowNames":["A","B","C","D"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Decay","value":"1.00","tone":"good"},{"label":{"en":"New score","hi-Latn":"Naya score"},"value":"0.60","tone":"main"}]},{"caption":{"en":"All votes used the same old overlaps. The new scores: A 0.95, B 0.61, C 0.00, D 0.56, E 0.60.","hi-Latn":"Saare votes ne wahi purane overlaps liye. Naye scores: A 0.95, B 0.61, C 0.00, D 0.56, E 0.60."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[0.95,0.85,0.8,0.7,0.6],"range":[0,1],"tones":["second","second","second","second","second"],"title":{"en":"Score","hi-Latn":"Score"}},{"type":"bars","names":["A","B","C","D","E"],"values":[0.95,0.6071,0,0.56,0.6],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"New score","hi-Latn":"Naya score"}}],"readouts":[{"label":"Kernel","value":"linear"}]}]},{"frames":[{"caption":{"en":"Five masks of one class, already in order. B and C are the same mask. No score has changed yet.","hi-Latn":"Ek class ke paanch masks, pehle se kram mein. B aur C ek hi mask hain. Abhi koi score nahi badla."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["third","third","third","third",null,null,null,null,null,null,null,null],[null,null,"third","third","third","third","third",null,null,null,null,null],[null,null,"third","third","third","third","third",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"bars","names":["A","B","C","D","E"],"values":[0.95,0.85,0.8,0.7,0.6],"range":[0,1],"tones":["second","second","second","second","second"],"title":{"en":"Score","hi-Latn":"Score"}}],"readouts":[{"label":"Kernel","value":"gauss"}]},{"caption":{"en":"Mask B looks at the one before it. Its largest overlap is 0.29, with A.","hi-Latn":"Mask B apne se pehle ke 1 ko dekhta hai. Uska sabse bada overlap 0.29 hai, A ke saath."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null,null,null,null],[null,null,"third","third","third","third","third",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.29","0.00","?"]],"tones":[["main","second",null]],"rowNames":["A"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Mask","value":"B","tone":"main"},{"label":{"en":"Largest","hi-Latn":"Sabse bada"},"value":"0.29","tone":"main"}]},{"caption":{"en":"The smallest vote is 0.85, from A. The score of B goes from 0.85 to 0.72.","hi-Latn":"Sabse chhota vote 0.85 hai, A ka. B ka score 0.85 se 0.72 hota hai."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"main","main","main","main","main",null,null,null,null,null],[null,null,"third","third","third","third","third",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.29","0.00","0.85"]],"tones":[["main","second","good"]],"rowNames":["A"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Decay","value":"0.85","tone":"good"},{"label":{"en":"New score","hi-Latn":"Naya score"},"value":"0.72","tone":"main"}]},{"caption":{"en":"Mask C looks at the 2 before it. Its largest overlap is 1.00, with B.","hi-Latn":"Mask C apne se pehle ke 2 ko dekhta hai. Uska sabse bada overlap 1.00 hai, B ke saath."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"main","main","main","main","main",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.29","0.00","?"],["1.00","0.29","?"]],"tones":[["main","second",null],["main","second",null]],"rowNames":["A","B"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Mask","value":"C","tone":"main"},{"label":{"en":"Largest","hi-Latn":"Sabse bada"},"value":"1.00","tone":"main"}]},{"caption":{"en":"The smallest vote is 0.16, from B. The score of C goes from 0.80 to 0.13.","hi-Latn":"Sabse chhota vote 0.16 hai, B ka. C ka score 0.80 se 0.13 hota hai."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"main","main","main","main","main",null,null,null,null,null],[null,null,null,null,"third","third","third","third","third",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.29","0.00","0.85"],["1.00","0.29","0.16"]],"tones":[["main","second",null],["main","second","good"]],"rowNames":["A","B"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Decay","value":"0.16","tone":"good"},{"label":{"en":"New score","hi-Latn":"Naya score"},"value":"0.13","tone":"main"}]},{"caption":{"en":"Mask D looks at the 3 before it. Its largest overlap is 0.43, with B.","hi-Latn":"Mask D apne se pehle ke 3 ko dekhta hai. Uska sabse bada overlap 0.43 hai, B ke saath."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,null,null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.00","0.00","?"],["0.43","0.29","?"],["0.43","1.00","?"]],"tones":[["main","second",null],["main","second",null],["main","second",null]],"rowNames":["A","B","C"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Mask","value":"D","tone":"main"},{"label":{"en":"Largest","hi-Latn":"Sabse bada"},"value":"0.43","tone":"main"}]},{"caption":{"en":"The smallest vote is 0.82, from B. The score of D goes from 0.70 to 0.57. C is a copy, so it has no vote.","hi-Latn":"Sabse chhota vote 0.82 hai, B ka. D ka score 0.70 se 0.57 hota hai. C copy hai, isliye uska vote nahi."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,null,null,"main","main","main","main","main",null,null,null],[null,null,null,null,null,null,null,null,null,null,"third","third"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.00","0.00","1.00"],["0.43","0.29","0.82"],["0.43","1.00","none"]],"tones":[["main","second",null],["main","second","good"],["main","second","mute"]],"rowNames":["A","B","C"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Decay","value":"0.82","tone":"good"},{"label":{"en":"New score","hi-Latn":"Naya score"},"value":"0.57","tone":"main"}]},{"caption":{"en":"Mask E looks at the 4 before it. It touches nobody.","hi-Latn":"Mask E apne se pehle ke 4 ko dekhta hai. Wo kisi ko nahi chhoota."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,null,null,"second","second","second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null,null,"main","main"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.00","0.00","?"],["0.00","0.29","?"],["0.00","1.00","?"],["0.00","0.43","?"]],"tones":[["main","second",null],["main","second",null],["main","second",null],["main","second",null]],"rowNames":["A","B","C","D"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Mask","value":"E","tone":"main"},{"label":{"en":"Largest","hi-Latn":"Sabse bada"},"value":"0.00","tone":"main"}]},{"caption":{"en":"The smallest vote is 1.00, from A. The score of E goes from 0.60 to 0.60. C is a copy, so it has no vote.","hi-Latn":"Sabse chhota vote 1.00 hai, A ka. E ka score 0.60 se 0.60 hota hai. C copy hai, isliye uska vote nahi."},"panels":[{"type":"cells","rows":[["1","1","1","1","0","0","0","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","1","1","1","1","1","0","0","0","0","0"],["0","0","0","0","1","1","1","1","1","0","0","0"],["0","0","0","0","0","0","0","0","0","0","1","1"]],"tones":[["second","second","second","second",null,null,null,null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,"second","second","second","second","second",null,null,null,null,null],[null,null,null,null,"second","second","second","second","second",null,null,null],[null,null,null,null,null,null,null,null,null,null,"main","main"]],"rowNames":["A","B","C","D","E"],"title":{"en":"Masks, best score first","hi-Latn":"Masks, sabse achha score pehle"}},{"type":"cells","rows":[["0.00","0.00","1.00"],["0.00","0.29","1.18"],["0.00","1.00","none"],["0.00","0.43","1.44"]],"tones":[["main","second","good"],["main","second",null],["main","second","mute"],["main","second",null]],"rowNames":["A","B","C","D"],"colNames":["overlap","its largest","vote"],"title":{"en":"What the earlier masks say","hi-Latn":"Pehle ke masks kya kehte hain"}}],"readouts":[{"label":"Decay","value":"1.00","tone":"good"},{"label":{"en":"New score","hi-Latn":"Naya score"},"value":"0.60","tone":"main"}]},{"caption":{"en":"All votes used the same old overlaps. The new scores: A 0.95, B 0.72, C 0.13, D 0.57, E 0.60.","hi-Latn":"Saare votes ne wahi purane overlaps liye. Naye scores: A 0.95, B 0.72, C 0.13, D 0.57, E 0.60."},"panels":[{"type":"bars","names":["A","B","C","D","E"],"values":[0.95,0.85,0.8,0.7,0.6],"range":[0,1],"tones":["second","second","second","second","second"],"title":{"en":"Score","hi-Latn":"Score"}},{"type":"bars","names":["A","B","C","D","E"],"values":[0.95,0.722,0.1275,0.5708,0.6],"range":[0,1],"tones":["main","main","main","main","main"],"title":{"en":"New score","hi-Latn":"Naya score"}}],"readouts":[{"label":"Kernel","value":"gauss"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does Matrix NMS lower the scores of overlapping masks without a loop, and what is the divisor for?",
+    "back": "All overlaps come from one matrix product. Mask j is multiplied by the smallest f(o_ij) / f(c_i) over the earlier masks i, where c_i is the largest overlap of i with masks before it. The divisor weakens the vote of a mask that is itself likely a repeat."
+  },
+  "related": [
+    "ml-scooter-boxes-scores-fade",
+    "ml-keep-one-box-per-car"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bheed ek hi baar mein saaf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein:\n\n- line `n P cut kernel sigma floor keep`, jahan `kernel` ya to `linear` hai ya `gauss` (`linear` mein `sigma` kaam nahi aata);\n- `n` lines, har candidate ki ek: uska class number, uska confidence `p`, aur uska map, yaani bina space ke `P` digits.",
+      "output_format": "Har case ke liye pehle ek line mein chaar values: un masks ki ginti jo khaali nahi hain, aur inhi masks par scores $s$ ka sum, $c$ ka sum aur $d$ ka sum. Phir ek line mein report hue candidates ki ginti, aur report ke kram mein har ek ki ek line: candidate number aur uska naya score. Saare sums aur scores 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1500`, `1 ≤ P ≤ 2000`, aur saare cases me `n · P` ka jod zyada se zyada `870000`\n- `1 ≤ cut ≤ 9`, `0 ≤ class ≤ 20`, `0 < p ≤ 1`\n- `0.05 ≤ sigma ≤ 2`, `0.001 ≤ floor ≤ 1`, `1 ≤ keep ≤ 200`\n- Ek case ke do scores ya do naye scores bilkul barabar hain ya unmein `1e-10` se zyada farq hai; naye score aur `floor` ke saath bhi yahi. Barabar scores tab aate hain jab `p`, digits ka sum aur mask ka size teeno barabar hon.",
+      "statement_rules": {
+        "output_when_empty": "Har mask khaali ho to pehli line 0 aur teen zeros hai, aur doosri line 0.",
+        "ties": "Scores barabar ya naye scores barabar: chhota candidate number pehle.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teen masks ki chain lo: doosra pehle se overlap karta hai, teesra sirf doosre se. Teesre par dono votes haath se nikalo aur dekho kaun sa vote kamzor hota hai.",
+        "Masks ko zeros aur ones ki rows ki tarah likho. Do rows ka dot product kya ginta hai? Aur teen gintiyon se union ka size kaise milega?",
+        "Ek matrix product saari saajhi gintiyan de deta hai. Sirf diagonal ke upar ki barabar class wali jodiyan rakho. Har column ki sabse badi value c hai. f(overlap) ki har row i ko uske apne c ke f se divide karo, jahan vote nahi wahan infinity rakho, aur har column ki sabse chhoti value lo, zyada se zyada 1."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har mask ko pixel numbers ke set ki tarah rakho aur section ko ek ek jodi karke chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek matrix product saari jodiyon ke saajhe pixels ginta hai; columns ke maximum se sabse bade overlaps milte hain, aur divide ki hui table ke columns ke minimum se saare decays ek saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har mask ke andar har digit 9 hai, isliye har score bas p hai. Candidate 1 ke pixels 2, 3, 4 hain (uska digit 4 cut se kam hai) aur candidate 0 ke saath 5 mein se 2 pixels saajhe hain: c = 0.4, decay 0.6, naya score 0.48. Candidate 2 ka candidate 1 ke saath 6 mein se 1 pixel saajha hai aur candidate 0 ke saath koi nahi: c = 0.1667. Uske votes 1 / 1 = 1 aur 0.8333 / 0.6 = 1.389 hain, sabse chhota 1 hai. Candidate 3 apni class mein akela hai."
+            },
+            {
+              "explanation": "Case 1 mein candidate 2 ka koi digit cut tak nahi pahunchta, isliye wo bahar hai. Candidate 1 score 1 ke saath pehle aata hai; candidate 0 ka mask wahi hai, uska decay exp(-1 / 0.5) = 0.1353 hai aur naya score 0.0677 floor se kam hai. Case 2 mein saare masks barabar hain. Candidates 0 aur 1 ke digits ka sum 27 hai, isliye dono ka score 0.5 * 27 / 36 = 0.375 hai, aur number 0 pehle jaata hai. Baaki do ka decay 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Barah pixels ki ek row par paanch masks, sabse achha score pehle. Har mask baari baari saare pehle masks se milaya jaata hai: table mein overlap, pehle mask ka apna sabse bada overlap aur uska vote hai. Aakhri step purane aur naye scores ki tulna karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Matrix NMS bina loop ke overlap karne wale masks ke scores kaise kam karta hai, aur divisor kis liye hai?",
+        "back": "Saare overlaps ek matrix product se aate hain. Mask j pehle ke masks i par sabse chhote f(o_ij) / f(c_i) se guna hota hai, jahan c_i apne se pehle ke masks ke saath i ka sabse bada overlap hai. Divisor us mask ka vote kamzor karta hai jo khud shayad dobara bana hua hai."
+      }
+    }
+  }
+}

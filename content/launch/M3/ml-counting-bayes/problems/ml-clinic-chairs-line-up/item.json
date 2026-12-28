@@ -1,0 +1,386 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-clinic-chairs-line-up",
+  "version": 1,
+  "title": "Three chairs outside the clinic",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 870,
+  "tags": {
+    "topics": [
+      "numpy",
+      "counting",
+      "combinatorics"
+    ],
+    "patterns": [
+      "ordered-and-unordered-counts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is counting choices with and without order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m3",
+      "module": "Counting and Bayes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case is one line with `n` and `k`.",
+  "output_format": "For every case one line: the number of line-ups and the number of groups, as whole numbers with all their digits.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`\n- `0 ≤ k ≤ 400`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With 0 chairs both counts are 1.",
+    "no_answer": "With more chairs than patients both counts are 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-as-floats.py"
+      },
+      "expect": "WA",
+      "why": "Divides with / and turns the float back into an int, so a count with more than about 16 digits loses its last digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-numpy-product-overflows.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies with a NumPy integer of 64 bits, which wraps around without a word once the count passes about 9.2 times 10 to the 18."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5 3\n4 1\n2 3\n",
+          "expected": "60 10\n4 4\n0 0\n",
+          "explanation": "In case 1 there are 5 choices for chair 1, 4 for chair 2 and 3 for chair 3: 60 line-ups. Each group of 3 can sit in 6 orders, so there are 10 groups. With one chair order means nothing. In case 3 two patients cannot fill three chairs."
+        },
+        {
+          "input": "2\n6 0\n7 7\n",
+          "expected": "1 1\n5040 1\n",
+          "explanation": "With no chair there is one way, to seat nobody. With 7 patients and 7 chairs everybody sits, so there is one group, in 7 * 6 * 5 * 4 * 3 * 2 * 1 = 5040 orders."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one patient, one chair"
+        },
+        {
+          "input": "1\n1 0\n",
+          "note": "one patient, no chair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n400 400\n400 200\n400 399\n400 1\n400 0\n",
+          "note": "largest sizes"
+        },
+        {
+          "input": "3\n1 400\n399 400\n200 400\n",
+          "note": "largest number of chairs with too few patients"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 4\n3 3\n1 2\n10 11\n",
+          "note": "one chair more than patients, and exactly enough"
+        },
+        {
+          "input": "3\n5 4\n12 11\n30 29\n",
+          "note": "all but one patient sit"
+        },
+        {
+          "input": "4\n20 20\n21 21\n21 20\n22 20\n",
+          "note": "around the largest 64 bit whole number"
+        },
+        {
+          "input": "4\n60 30\n64 32\n70 35\n100 50\n",
+          "note": "groups too large for a float to hold exactly"
+        },
+        {
+          "input": "4\n9 2\n9 7\n50 3\n50 47\n",
+          "note": "the same patients with k chairs and with n - k chairs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          "more"
+        ],
+        [
+          12,
+          40,
+          8,
+          "more"
+        ],
+        [
+          13,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          15,
+          "ends"
+        ],
+        [
+          15,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          60,
+          "more"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          400,
+          "full"
+        ],
+        [
+          22,
+          60,
+          400,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          120,
+          "half"
+        ],
+        [
+          32,
+          60,
+          400,
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fill the chairs one by one. How many people can take chair 1? After that, how many are left for chair 2?",
+    "The number of line-ups is a product of `k` numbers that go down by one: `n`, then `n - 1`, and so on. Now take one group of `k` people: in how many line-ups does the same group appear?",
+    "Each group is counted once for every order of its `k` people, and there are `k * (k - 1) * ... * 1` orders. Divide the line-ups by that number with `//`, which keeps whole numbers exact."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(k)",
+      "summary": "Let the patients come one at a time; the new one either stays out or takes a place, so each count for one more patient is a sum of two counts for fewer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(1)",
+      "summary": "Multiply the choices left for each chair to get the line-ups, then divide by the number of orders of k people to get the groups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Five patients A to E and one, two or three chairs. Each step adds one row: a group of people, with every order in which that same group can sit. Two counters show line-ups and groups growing.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"chairs","kind":"choice","label":{"en":"Chairs","hi-Latn":"Kursiyan"},"values":["1","2","3"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Group 1 is A. The same people can sit in 1 order, so now 1 line-up and 1 group.","hi-Latn":"Group 1 hai A. Yahi log 1 order mein baith sakte hain, isliye ab 1 line-up aur 1 group."},"panels":[{"type":"cells","rows":[["A"],[null],[null],[null],[null]],"tones":[["main"],[null],[null],[null],[null]],"rowNames":["group 1","group 2","group 3","group 4","group 5"],"colNames":["order 1"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"1","tone":"main"},{"label":"Groups","value":"1","tone":"second"}]},{"caption":{"en":"Group 2 is B. The same people can sit in 1 order, so now 2 line-ups and 2 groups.","hi-Latn":"Group 2 hai B. Yahi log 1 order mein baith sakte hain, isliye ab 2 line-ups aur 2 group."},"panels":[{"type":"cells","rows":[["A"],["B"],[null],[null],[null]],"tones":[["mute"],["main"],[null],[null],[null]],"rowNames":["group 1","group 2","group 3","group 4","group 5"],"colNames":["order 1"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"2","tone":"main"},{"label":"Groups","value":"2","tone":"second"}]},{"caption":{"en":"Group 3 is C. The same people can sit in 1 order, so now 3 line-ups and 3 groups.","hi-Latn":"Group 3 hai C. Yahi log 1 order mein baith sakte hain, isliye ab 3 line-ups aur 3 group."},"panels":[{"type":"cells","rows":[["A"],["B"],["C"],[null],[null]],"tones":[["mute"],["mute"],["main"],[null],[null]],"rowNames":["group 1","group 2","group 3","group 4","group 5"],"colNames":["order 1"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"3","tone":"main"},{"label":"Groups","value":"3","tone":"second"}]},{"caption":{"en":"Group 4 is D. The same people can sit in 1 order, so now 4 line-ups and 4 groups.","hi-Latn":"Group 4 hai D. Yahi log 1 order mein baith sakte hain, isliye ab 4 line-ups aur 4 group."},"panels":[{"type":"cells","rows":[["A"],["B"],["C"],["D"],[null]],"tones":[["mute"],["mute"],["mute"],["main"],[null]],"rowNames":["group 1","group 2","group 3","group 4","group 5"],"colNames":["order 1"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"4","tone":"main"},{"label":"Groups","value":"4","tone":"second"}]},{"caption":{"en":"Group 5 is E. The same people can sit in 1 order, so now 5 line-ups and 5 groups.","hi-Latn":"Group 5 hai E. Yahi log 1 order mein baith sakte hain, isliye ab 5 line-ups aur 5 group."},"panels":[{"type":"cells","rows":[["A"],["B"],["C"],["D"],["E"]],"tones":[["mute"],["mute"],["mute"],["mute"],["main"]],"rowNames":["group 1","group 2","group 3","group 4","group 5"],"colNames":["order 1"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"5","tone":"main"},{"label":"Groups","value":"5","tone":"second"}]}]},{"frames":[{"caption":{"en":"Group 1 is A B. The same people can sit in 2 orders, so now 2 line-ups and 1 group.","hi-Latn":"Group 1 hai A B. Yahi log 2 order mein baith sakte hain, isliye ab 2 line-ups aur 1 group."},"panels":[{"type":"cells","rows":[["AB","BA"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"2","tone":"main"},{"label":"Groups","value":"1","tone":"second"}]},{"caption":{"en":"Group 2 is A C. The same people can sit in 2 orders, so now 4 line-ups and 2 groups.","hi-Latn":"Group 2 hai A C. Yahi log 2 order mein baith sakte hain, isliye ab 4 line-ups aur 2 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["mute","mute"],["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"4","tone":"main"},{"label":"Groups","value":"2","tone":"second"}]},{"caption":{"en":"Group 3 is A D. The same people can sit in 2 orders, so now 6 line-ups and 3 groups.","hi-Latn":"Group 3 hai A D. Yahi log 2 order mein baith sakte hain, isliye ab 6 line-ups aur 3 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],["AD","DA"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["mute","mute"],["mute","mute"],["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"6","tone":"main"},{"label":"Groups","value":"3","tone":"second"}]},{"caption":{"en":"Group 4 is A E. The same people can sit in 2 orders, so now 8 line-ups and 4 groups.","hi-Latn":"Group 4 hai A E. Yahi log 2 order mein baith sakte hain, isliye ab 8 line-ups aur 4 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],["AD","DA"],["AE","EA"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"8","tone":"main"},{"label":"Groups","value":"4","tone":"second"}]},{"caption":{"en":"Group 5 is B C. The same people can sit in 2 orders, so now 10 line-ups and 5 groups.","hi-Latn":"Group 5 hai B C. Yahi log 2 order mein baith sakte hain, isliye ab 10 line-ups aur 5 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],["AD","DA"],["AE","EA"],["BC","CB"],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"10","tone":"main"},{"label":"Groups","value":"5","tone":"second"}]},{"caption":{"en":"Group 6 is B D. The same people can sit in 2 orders, so now 12 line-ups and 6 groups.","hi-Latn":"Group 6 hai B D. Yahi log 2 order mein baith sakte hain, isliye ab 12 line-ups aur 6 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],["AD","DA"],["AE","EA"],["BC","CB"],["BD","DB"],[null,null],[null,null],[null,null],[null,null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"12","tone":"main"},{"label":"Groups","value":"6","tone":"second"}]},{"caption":{"en":"Group 7 is B E. The same people can sit in 2 orders, so now 14 line-ups and 7 groups.","hi-Latn":"Group 7 hai B E. Yahi log 2 order mein baith sakte hain, isliye ab 14 line-ups aur 7 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],["AD","DA"],["AE","EA"],["BC","CB"],["BD","DB"],["BE","EB"],[null,null],[null,null],[null,null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"14","tone":"main"},{"label":"Groups","value":"7","tone":"second"}]},{"caption":{"en":"Group 8 is C D. The same people can sit in 2 orders, so now 16 line-ups and 8 groups.","hi-Latn":"Group 8 hai C D. Yahi log 2 order mein baith sakte hain, isliye ab 16 line-ups aur 8 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],["AD","DA"],["AE","EA"],["BC","CB"],["BD","DB"],["BE","EB"],["CD","DC"],[null,null],[null,null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["main","main"],[null,null],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"16","tone":"main"},{"label":"Groups","value":"8","tone":"second"}]},{"caption":{"en":"Group 9 is C E. The same people can sit in 2 orders, so now 18 line-ups and 9 groups.","hi-Latn":"Group 9 hai C E. Yahi log 2 order mein baith sakte hain, isliye ab 18 line-ups aur 9 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],["AD","DA"],["AE","EA"],["BC","CB"],["BD","DB"],["BE","EB"],["CD","DC"],["CE","EC"],[null,null]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["main","main"],[null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"18","tone":"main"},{"label":"Groups","value":"9","tone":"second"}]},{"caption":{"en":"Group 10 is D E. The same people can sit in 2 orders, so now 20 line-ups and 10 groups.","hi-Latn":"Group 10 hai D E. Yahi log 2 order mein baith sakte hain, isliye ab 20 line-ups aur 10 group."},"panels":[{"type":"cells","rows":[["AB","BA"],["AC","CA"],["AD","DA"],["AE","EA"],["BC","CB"],["BD","DB"],["BE","EB"],["CD","DC"],["CE","EC"],["DE","ED"]],"tones":[["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["mute","mute"],["main","main"]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"20","tone":"main"},{"label":"Groups","value":"10","tone":"second"}]}]},{"frames":[{"caption":{"en":"Group 1 is A B C. The same people can sit in 6 orders, so now 6 line-ups and 1 group.","hi-Latn":"Group 1 hai A B C. Yahi log 6 order mein baith sakte hain, isliye ab 6 line-ups aur 1 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"6","tone":"main"},{"label":"Groups","value":"1","tone":"second"}]},{"caption":{"en":"Group 2 is A B D. The same people can sit in 6 orders, so now 12 line-ups and 2 groups.","hi-Latn":"Group 2 hai A B D. Yahi log 6 order mein baith sakte hain, isliye ab 12 line-ups aur 2 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"12","tone":"main"},{"label":"Groups","value":"2","tone":"second"}]},{"caption":{"en":"Group 3 is A B E. The same people can sit in 6 orders, so now 18 line-ups and 3 groups.","hi-Latn":"Group 3 hai A B E. Yahi log 6 order mein baith sakte hain, isliye ab 18 line-ups aur 3 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],["ABE","AEB","BAE","BEA","EAB","EBA"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"18","tone":"main"},{"label":"Groups","value":"3","tone":"second"}]},{"caption":{"en":"Group 4 is A C D. The same people can sit in 6 orders, so now 24 line-ups and 4 groups.","hi-Latn":"Group 4 hai A C D. Yahi log 6 order mein baith sakte hain, isliye ab 24 line-ups aur 4 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],["ABE","AEB","BAE","BEA","EAB","EBA"],["ACD","ADC","CAD","CDA","DAC","DCA"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"24","tone":"main"},{"label":"Groups","value":"4","tone":"second"}]},{"caption":{"en":"Group 5 is A C E. The same people can sit in 6 orders, so now 30 line-ups and 5 groups.","hi-Latn":"Group 5 hai A C E. Yahi log 6 order mein baith sakte hain, isliye ab 30 line-ups aur 5 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],["ABE","AEB","BAE","BEA","EAB","EBA"],["ACD","ADC","CAD","CDA","DAC","DCA"],["ACE","AEC","CAE","CEA","EAC","ECA"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"30","tone":"main"},{"label":"Groups","value":"5","tone":"second"}]},{"caption":{"en":"Group 6 is A D E. The same people can sit in 6 orders, so now 36 line-ups and 6 groups.","hi-Latn":"Group 6 hai A D E. Yahi log 6 order mein baith sakte hain, isliye ab 36 line-ups aur 6 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],["ABE","AEB","BAE","BEA","EAB","EBA"],["ACD","ADC","CAD","CDA","DAC","DCA"],["ACE","AEC","CAE","CEA","EAC","ECA"],["ADE","AED","DAE","DEA","EAD","EDA"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"36","tone":"main"},{"label":"Groups","value":"6","tone":"second"}]},{"caption":{"en":"Group 7 is B C D. The same people can sit in 6 orders, so now 42 line-ups and 7 groups.","hi-Latn":"Group 7 hai B C D. Yahi log 6 order mein baith sakte hain, isliye ab 42 line-ups aur 7 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],["ABE","AEB","BAE","BEA","EAB","EBA"],["ACD","ADC","CAD","CDA","DAC","DCA"],["ACE","AEC","CAE","CEA","EAC","ECA"],["ADE","AED","DAE","DEA","EAD","EDA"],["BCD","BDC","CBD","CDB","DBC","DCB"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"42","tone":"main"},{"label":"Groups","value":"7","tone":"second"}]},{"caption":{"en":"Group 8 is B C E. The same people can sit in 6 orders, so now 48 line-ups and 8 groups.","hi-Latn":"Group 8 hai B C E. Yahi log 6 order mein baith sakte hain, isliye ab 48 line-ups aur 8 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],["ABE","AEB","BAE","BEA","EAB","EBA"],["ACD","ADC","CAD","CDA","DAC","DCA"],["ACE","AEC","CAE","CEA","EAC","ECA"],["ADE","AED","DAE","DEA","EAD","EDA"],["BCD","BDC","CBD","CDB","DBC","DCB"],["BCE","BEC","CBE","CEB","EBC","ECB"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"48","tone":"main"},{"label":"Groups","value":"8","tone":"second"}]},{"caption":{"en":"Group 9 is B D E. The same people can sit in 6 orders, so now 54 line-ups and 9 groups.","hi-Latn":"Group 9 hai B D E. Yahi log 6 order mein baith sakte hain, isliye ab 54 line-ups aur 9 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],["ABE","AEB","BAE","BEA","EAB","EBA"],["ACD","ADC","CAD","CDA","DAC","DCA"],["ACE","AEC","CAE","CEA","EAC","ECA"],["ADE","AED","DAE","DEA","EAD","EDA"],["BCD","BDC","CBD","CDB","DBC","DCB"],["BCE","BEC","CBE","CEB","EBC","ECB"],["BDE","BED","DBE","DEB","EBD","EDB"],[null,null,null,null,null,null]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"],[null,null,null,null,null,null]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"54","tone":"main"},{"label":"Groups","value":"9","tone":"second"}]},{"caption":{"en":"Group 10 is C D E. The same people can sit in 6 orders, so now 60 line-ups and 10 groups.","hi-Latn":"Group 10 hai C D E. Yahi log 6 order mein baith sakte hain, isliye ab 60 line-ups aur 10 group."},"panels":[{"type":"cells","rows":[["ABC","ACB","BAC","BCA","CAB","CBA"],["ABD","ADB","BAD","BDA","DAB","DBA"],["ABE","AEB","BAE","BEA","EAB","EBA"],["ACD","ADC","CAD","CDA","DAC","DCA"],["ACE","AEC","CAE","CEA","EAC","ECA"],["ADE","AED","DAE","DEA","EAD","EDA"],["BCD","BDC","CBD","CDB","DBC","DCB"],["BCE","BEC","CBE","CEB","EBC","ECB"],["BDE","BED","DBE","DEB","EBD","EDB"],["CDE","CED","DCE","DEC","ECD","EDC"]],"tones":[["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["mute","mute","mute","mute","mute","mute"],["main","main","main","main","main","main"]],"rowNames":["group 1","group 2","group 3","group 4","group 5","group 6","group 7","group 8","group 9","group 10"],"colNames":["order 1","order 2","order 3","order 4","order 5","order 6"],"title":{"en":"One row is one group","hi-Latn":"Ek row ek group hai"}}],"readouts":[{"label":"Line-ups","value":"60","tone":"main"},{"label":"Groups","value":"10","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count groups of k people from n if you know the number of line-ups?",
+    "back": "Line-ups are n * (n - 1) * ... with k factors. Each group appears once for every order of its k people, so divide by k * (k - 1) * ... * 1."
+  },
+  "related": [
+    "ml-two-dice-sum-chance",
+    "ml-same-jersey-number-match",
+    "ml-squad-with-enough-bowlers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Clinic ke bahar teen kursiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line hai jisme `n` aur `k` hain.",
+      "output_format": "Har case ke liye ek line: line-ups ki ginti aur groups ki ginti, poore digits wale whole numbers.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 400`\n- `0 ≤ k ≤ 400`",
+      "statement_rules": {
+        "output_when_empty": "0 kursiyon ke saath dono ginti 1 hain.",
+        "no_answer": "Kursiyan patients se zyada hon to dono ginti 0 hain."
+      },
+      "hints": [
+        "Kursiyan ek ek karke bharo. Kursi 1 par kitne log baith sakte hain? Uske baad kursi 2 ke liye kitne bachte hain?",
+        "Line-ups ki ginti `k` numbers ka product hai jo ek ek ghatte hain: `n`, phir `n - 1`, aur aage. Ab `k` logon ka ek group lo: wahi group kitne line-ups mein aata hai?",
+        "Har group apne `k` logon ke har order ke liye ek baar gina jaata hai, aur `k * (k - 1) * ... * 1` orders hote hain. Line-ups ko us number se `//` se divide karo, jo whole numbers ko exact rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Patients ko ek ek karke aane do; naya patient ya bahar rehta hai ya jagah leta hai, isliye ek zyada patient ki har ginti kam patients ki do gintiyon ka sum hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har kursi ke liye bachi choices ko multiply karke line-ups nikaalo, phir k logon ke orders ki ginti se divide karke groups nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein kursi 1 ke liye 5 choices, kursi 2 ke liye 4 aur kursi 3 ke liye 3 hain: 60 line-ups. 3 logon ka har group 6 orders mein baith sakta hai, isliye 10 groups hain. Ek kursi ho to order ka koi matlab nahi. Case 3 mein do patients teen kursiyan nahi bhar sakte."
+            },
+            {
+              "explanation": "Koi kursi na ho to ek hi tareeka hai, kisi ko na bithana. 7 patients aur 7 kursiyon mein sab baithte hain, isliye group ek hai, aur orders 7 * 6 * 5 * 4 * 3 * 2 * 1 = 5040 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Paanch patients A se E aur ek, do ya teen kursiyan. Har step mein ek row judti hai: logon ka ek group, aur wo saare orders jinmein wahi group baith sakta hai. Do counters line-ups aur groups ko badhte dikhate hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Line-ups ki ginti pata ho to n mein se k logon ke groups kaise ginoge?",
+        "back": "Line-ups n * (n - 1) * ... hain, k factors ke saath. Har group apne k logon ke har order ke liye ek baar aata hai, isliye k * (k - 1) * ... * 1 se divide karo."
+      }
+    }
+  }
+}

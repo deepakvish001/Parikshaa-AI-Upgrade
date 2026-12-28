@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-read-rule-behind-smooth-plot",
+  "version": 1,
+  "title": "The rule behind a smooth plot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2080,
+  "tags": {
+    "topics": [
+      "numpy",
+      "reproducing-a-plot",
+      "smoothing"
+    ],
+    "patterns": [
+      "hypothesis-elimination",
+      "exponential-average",
+      "linear-recurrence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The exponential moving average and its start correction are well-known tools; the question, the logs, the plots and the tests are invented by us.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "A researcher's eye",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has five lines: `n`, `r` and `q`; the `n` rows of the log, each a number or `nan`; the `r` row numbers in `steps`, rising; the `r` values in `points`; the `q` row numbers in `asked`, rising.",
+  "output_format": "Three lines for every case: the smallest gaps of the starts 0, 1 and 2; the true start and the true factor; the `q` asked values. Gaps and values have 6 decimals, the factor has 3. A difference up to `0.000002` is accepted, relative to the value when it is over 1.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ n ≤ 60000`, and the sum of `n` over all cases is at most `60000`\n- `1 ≤ r, q ≤ 12`\n- `-1000 ≤ y ≤ 1000`, at most 3 decimals",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 60000,
+      "note": "the sum over all cases is at most 60000"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Row 1 always has a loss, and there is always at least one point and one asked row.",
+    "ties": "Exactly one rule has a gap of at most 0.0005; all others have at least 0.001.",
+    "floating": "Numbers are compared with a tolerance of 0.000002, relative to the value when it is over 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-failed-rows.py"
+      },
+      "expect": "WA",
+      "why": "Uses the row number in the correction, so every nan row makes the correction too weak."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-two-decimals.py"
+      },
+      "expect": "WA",
+      "why": "Tries only the factors 0.10, 0.11 and so on, and takes the nearest one although its gap is far too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-last-point.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the last point that was read off, where many rules look the same after rounding."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-feeds-the-last-loss-again.py"
+      },
+      "expect": "WA",
+      "why": "Fills a nan row with the loss before it and averages that loss a second time instead of skipping the row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-rule-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Draws the 2700 curves one after another with a loop over the rows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 2 4\n8.500 6.100 nan 7.200 3.900 4.400\n2 5\n7.116 5.934\n1 3 4 6\n",
+          "expected": "1.109356 0.000227 0.249130\n1 0.734\n8.500000 7.115917 7.152913 5.415337\n",
+          "explanation": "The points 7.116 and 5.934 fit start 1 with factor 0.734 to within 0.000227. The nearest rule of another start misses a point by 0.249130. Row 3 is `nan`, so the curve there repeats its value of row 2, 7.115917."
+        },
+        {
+          "input": "2\n4 2 1\n12.000 7.000 9.500 4.000\n2 4\n10.000 7.480\n3\n4 2 1\n12.000 7.000 9.500 4.000\n2 4\n5.680 5.925\n3\n",
+          "expected": "2.479168 0.546410 0.000000\n2 0.600\n9.800000\n0.000200 1.774545 1.820000\n0 0.600\n7.208000\n",
+          "explanation": "The same log and the same factor 0.6 with two different starts. In case 1 the curve begins at the first loss, so row 2 is 0.6 · 12 + 0.4 · 7 = 10. In case 2 it begins at 0, so row 1 is 4.8 and row 2 is 5.68."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2\n10 2\n2\n6.000\n1 2\n",
+          "note": "two rows, one point at the second"
+        },
+        {
+          "input": "1\n2 1 1\n20 -5\n1\n15.000\n2\n",
+          "note": "two rows, zero start, one point at row 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 2 2\n900 -400 35.5 -20\n2 3\n-281.818 4.054\n1 4\n4 2 2\n900 -400 35.5 -20\n1 4\n0.900 0.514\n2 3\n",
+          "note": "the smallest and the largest factor"
+        },
+        {
+          "input": "1\n5 5 5\n1000 -1000 1000 -1000 1000\n1 2 3 4 5\n1000.000 998.000 998.002 996.004 996.008\n1 2 3 4 5\n",
+          "note": "the largest losses, every row read off and asked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 3 2\n40 nan nan nan 10 nan 25\n4 5 7\n40.000 23.333 24.016\n2 6\n",
+          "note": "nan rows right after the first loss"
+        },
+        {
+          "input": "1\n6 2 3\n15 30 nan 8 nan nan\n2 4\n24.063 16.356\n3 5 6\n",
+          "note": "asked only on nan rows, and the log ends with nan"
+        },
+        {
+          "input": "1\n5 2 2\n0 18 6 11 40\n2 3\n12.414 8.533\n1 5\n",
+          "note": "the first loss is 0: starts 0 and 2 would be the same, so the start is corrected"
+        },
+        {
+          "input": "2\n6 2 2\n50 50 50 50 90 50\n1 5\n12.500 48.135\n3 6\n6 2 1\n50 50 50 50 90 50\n5 6\n60.000 57.500\n4\n",
+          "note": "equal losses, then a jump"
+        },
+        {
+          "input": "1\n6 1 3\n-300 -20 -150 nan -80 -10\n6\n-227.154\n1 4 5\n",
+          "note": "negative losses and a point at a late row only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          "mix",
+          6,
+          12
+        ],
+        [
+          12,
+          "gaps",
+          6,
+          14
+        ],
+        [
+          13,
+          "minus",
+          6,
+          12
+        ],
+        [
+          14,
+          "quick",
+          6,
+          10
+        ],
+        [
+          15,
+          "slow",
+          6,
+          14
+        ],
+        [
+          16,
+          "zerofirst",
+          6,
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "full",
+          1,
+          60000
+        ],
+        [
+          22,
+          "slow",
+          40,
+          1500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "late",
+          1,
+          60000
+        ],
+        [
+          32,
+          "gaps",
+          30,
+          2000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The list of possible rules is finite. How much work is one rule, and how much of that work do two rules share?",
+    "All 900 factors can walk down the log together: keep one `s` for each factor in an array and update the array once per row. Only the rows that were read off need to be kept.",
+    "One walk with $s = 0$ is enough for all three starts. The corrected curve divides it by $1 - w^{c}$, and the first-value curve adds $w^{c} \\cdot y_1$ to it, where $c$ counts only the losses so far."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2700 n)",
+      "space": "O(n)",
+      "summary": "Draw the curve of each of the 2700 rules with a plain loop and compare it with the points."
+    },
+    {
+      "name": "optimal",
+      "time": "O(900 n)",
+      "space": "O(900 r + n)",
+      "summary": "Walk down the log once with an array of 900 averages that start at zero, keep them at the rows that were read off, and get the other two starts from the same numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Raw losses as small grey dots with four points read off a smooth curve. Choose how the average starts; the factor then moves through its range, the curve bends, and a second plot shows the largest miss for each factor tried.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"start","kind":"choice","label":{"en":"Start","hi-Latn":"Start"},"values":["zero",{"en":"corrected","hi-Latn":"sudhara hua"},{"en":"first","hi-Latn":"pehla"}],"start":0}],"marks":[{"type":"dots","points":[[1,7.278],[2,6.009],[3,6.285],[4,6.287],[5,6.411],[6,5.036],[7,4.049],[8,3.501],[9,4.587],[10,5.13],[11,3.683],[12,2.136],[13,2.218],[14,4.377],[15,2.995],[16,1.145],[17,2.535],[18,1.482],[19,1.892],[20,1.958],[21,1.703],[22,2.797],[23,2.202],[24,1.694]],"tone":"mute"},{"type":"line","points":[[1,5.095],[2,5.735],[3,6.12],[4,6.237],[5,6.359],[6,5.433],[7,4.464],[8,3.79],[9,4.348],[10,4.895],[11,4.047],[12,2.71],[13,2.366],[14,3.773],[15,3.228],[16,1.77],[17,2.305],[18,1.729],[19,1.843],[20,1.924],[21,1.769],[22,2.488],[23,2.288],[24,1.872]],"tone":"main"},{"type":"segments","pairs":[[2,5.735,2,6.573],[6,5.433,6,6.032],[13,2.366,13,3.739],[22,2.488,22,2.388]],"tone":"bad"},{"type":"dots","points":[[2,6.573],[6,6.032],[13,3.739],[22,2.388]],"tone":"second","shape":"square","big":true},{"type":"dots","points":[[0.3,1.373]],"tone":"bad","big":true},{"type":"line","points":[[1,4.003],[2,5.107],[3,5.755],[4,6.048],[5,6.247],[6,5.581],[7,4.738],[8,4.058],[9,4.349],[10,4.779],[11,4.176],[12,3.054],[13,2.594],[14,3.575],[15,3.256],[16,2.095],[17,2.337],[18,1.867],[19,1.881],[20,1.923],[21,1.802],[22,2.349],[23,2.268],[24,1.952]],"tone":"main"},{"type":"segments","pairs":[[2,5.107,2,6.573],[6,5.581,6,6.032],[13,2.594,13,3.739],[22,2.349,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.466]],"tone":"mute"},{"type":"dots","points":[[0.45,1.466]],"tone":"bad","big":true},{"type":"line","points":[[1,2.911],[2,4.151],[3,5.004],[4,5.517],[5,5.875],[6,5.539],[7,4.943],[8,4.366],[9,4.455],[10,4.725],[11,4.308],[12,3.44],[13,2.951],[14,3.521],[15,3.311],[16,2.444],[17,2.481],[18,2.081],[19,2.006],[20,1.987],[21,1.873],[22,2.243],[23,2.226],[24,2.013]],"tone":"main"},{"type":"segments","pairs":[[2,4.151,2,6.573],[6,5.539,6,6.032],[13,2.951,13,3.739],[22,2.243,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.466],[0.6,2.422]],"tone":"mute"},{"type":"dots","points":[[0.6,2.422]],"tone":"bad","big":true},{"type":"line","points":[[1,2.183],[2,3.331],[3,4.217],[4,4.838],[5,5.31],[6,5.228],[7,4.874],[8,4.462],[9,4.5],[10,4.689],[11,4.387],[12,3.712],[13,3.264],[14,3.598],[15,3.417],[16,2.735],[17,2.675],[18,2.317],[19,2.19],[20,2.12],[21,1.995],[22,2.236],[23,2.226],[24,2.066]],"tone":"main"},{"type":"segments","pairs":[[2,3.331,2,6.573],[6,5.228,6,6.032],[13,3.264,13,3.739],[22,2.236,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.466],[0.6,2.422],[0.7,3.242]],"tone":"mute"},{"type":"dots","points":[[0.7,3.242]],"tone":"bad","big":true},{"type":"line","points":[[1,1.82],[2,2.867],[3,3.722],[4,4.363],[5,4.875],[6,4.915],[7,4.699],[8,4.399],[9,4.446],[10,4.617],[11,4.384],[12,3.822],[13,3.421],[14,3.66],[15,3.494],[16,2.906],[17,2.814],[18,2.481],[19,2.334],[20,2.24],[21,2.105],[22,2.278],[23,2.259],[24,2.118]],"tone":"main"},{"type":"segments","pairs":[[2,2.867,2,6.573],[6,4.915,6,6.032],[13,3.421,13,3.739],[22,2.278,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.466],[0.6,2.422],[0.7,3.242],[0.75,3.706]],"tone":"mute"},{"type":"dots","points":[[0.75,3.706]],"tone":"bad","big":true},{"type":"line","points":[[1,1.456],[2,2.366],[3,3.15],[4,3.778],[5,4.304],[6,4.451],[7,4.37],[8,4.196],[9,4.275],[10,4.446],[11,4.293],[12,3.862],[13,3.533],[14,3.702],[15,3.56],[16,3.077],[17,2.969],[18,2.671],[19,2.516],[20,2.404],[21,2.264],[22,2.37],[23,2.337],[24,2.208]],"tone":"main"},{"type":"segments","pairs":[[2,2.366,2,6.573],[6,4.451,6,6.032],[13,3.533,13,3.739],[22,2.37,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.466],[0.6,2.422],[0.7,3.242],[0.75,3.706],[0.8,4.207]],"tone":"mute"},{"type":"dots","points":[[0.8,4.207]],"tone":"bad","big":true},{"type":"line","points":[[1,1.092],[2,1.829],[3,2.498],[4,3.066],[5,3.568],[6,3.788],[7,3.827],[8,3.778],[9,3.9],[10,4.084],[11,4.024],[12,3.741],[13,3.513],[14,3.642],[15,3.545],[16,3.185],[17,3.087],[18,2.847],[19,2.704],[20,2.592],[21,2.458],[22,2.509],[23,2.463],[24,2.348]],"tone":"main"},{"type":"segments","pairs":[[2,1.829,2,6.573],[6,3.788,6,6.032],[13,3.513,13,3.739],[22,2.509,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.466],[0.6,2.422],[0.7,3.242],[0.75,3.706],[0.8,4.207],[0.85,4.744]],"tone":"mute"},{"type":"dots","points":[[0.85,4.744]],"tone":"bad","big":true},{"type":"line","points":[[1,0.7278],[2,1.256],[3,1.759],[4,2.212],[5,2.632],[6,2.872],[7,2.99],[8,3.041],[9,3.196],[10,3.389],[11,3.418],[12,3.29],[13,3.183],[14,3.302],[15,3.272],[16,3.059],[17,3.007],[18,2.854],[19,2.758],[20,2.678],[21,2.58],[22,2.602],[23,2.562],[24,2.475]],"tone":"main"},{"type":"segments","pairs":[[2,1.256,2,6.573],[6,2.872,6,6.032],[13,3.183,13,3.739],[22,2.602,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.466],[0.6,2.422],[0.7,3.242],[0.75,3.706],[0.8,4.207],[0.85,4.744],[0.9,5.317]],"tone":"mute"},{"type":"dots","points":[[0.9,5.317]],"tone":"bad","big":true},{"type":"line","points":[[1,0.3639],[2,0.6462],[3,0.9281],[4,1.196],[5,1.457],[6,1.636],[7,1.756],[8,1.844],[9,1.981],[10,2.138],[11,2.216],[12,2.212],[13,2.212],[14,2.32],[15,2.354],[16,2.293],[17,2.306],[18,2.264],[19,2.246],[20,2.231],[21,2.205],[22,2.235],[23,2.233],[24,2.206]],"tone":"main"},{"type":"segments","pairs":[[2,0.6462,2,6.573],[6,1.636,6,6.032],[13,2.212,13,3.739],[22,2.235,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.466],[0.6,2.422],[0.7,3.242],[0.75,3.706],[0.8,4.207],[0.85,4.744],[0.9,5.317],[0.95,5.927]],"tone":"mute"},{"type":"dots","points":[[0.95,5.927]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.302],[3,6.29],[4,6.288],[5,6.374],[6,5.437],[7,4.465],[8,3.79],[9,4.348],[10,4.895],[11,4.047],[12,2.71],[13,2.366],[14,3.773],[15,3.228],[16,1.77],[17,2.305],[18,1.729],[19,1.843],[20,1.924],[21,1.769],[22,2.488],[23,2.288],[24,1.872]],"tone":"main"},{"type":"segments","pairs":[[2,6.302,2,6.573],[6,5.437,6,6.032],[13,2.366,13,3.739],[22,2.488,22,2.388]],"tone":"bad"},{"type":"line","points":[[1,7.278],[2,6.403],[3,6.332],[4,6.306],[5,6.365],[6,5.628],[7,4.756],[8,4.065],[9,4.352],[10,4.78],[11,4.177],[12,3.055],[13,2.595],[14,3.575],[15,3.256],[16,2.095],[17,2.337],[18,1.867],[19,1.881],[20,1.923],[21,1.802],[22,2.349],[23,2.268],[24,1.952]],"tone":"main"},{"type":"segments","pairs":[[2,6.403,2,6.573],[6,5.628,6,6.032],[13,2.595,13,3.739],[22,2.349,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144]],"tone":"mute"},{"type":"dots","points":[[0.45,1.144]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.485],[3,6.383],[4,6.339],[5,6.37],[6,5.81],[7,5.085],[8,4.441],[9,4.5],[10,4.754],[11,4.324],[12,3.447],[13,2.955],[14,3.524],[15,3.312],[16,2.445],[17,2.481],[18,2.081],[19,2.006],[20,1.987],[21,1.873],[22,2.243],[23,2.226],[24,2.013]],"tone":"main"},{"type":"segments","pairs":[[2,6.485,2,6.573],[6,5.81,6,6.032],[13,2.955,13,3.739],[22,2.243,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7842]],"tone":"mute"},{"type":"dots","points":[[0.6,0.7842]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.532],[3,6.419],[4,6.367],[5,6.383],[6,5.925],[7,5.312],[8,4.735],[9,4.689],[10,4.825],[11,4.476],[12,3.764],[13,3.296],[14,3.622],[15,3.433],[16,2.744],[17,2.681],[18,2.321],[19,2.192],[20,2.122],[21,1.996],[22,2.236],[23,2.226],[24,2.066]],"tone":"main"},{"type":"segments","pairs":[[2,6.532,2,6.573],[6,5.925,6,6.032],[13,3.296,13,3.739],[22,2.236,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7842],[0.7,0.4432]],"tone":"mute"},{"type":"dots","points":[[0.7,0.4432]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.553],[3,6.437],[4,6.382],[5,6.392],[6,5.979],[7,5.422],[8,4.889],[9,4.807],[10,4.893],[11,4.577],[12,3.947],[13,3.504],[14,3.726],[15,3.541],[16,2.936],[17,2.835],[18,2.495],[19,2.343],[20,2.247],[21,2.11],[22,2.282],[23,2.262],[24,2.12]],"tone":"main"},{"type":"segments","pairs":[[2,6.553,2,6.573],[6,5.979,6,6.032],[13,3.504,13,3.739],[22,2.282,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7842],[0.7,0.4432],[0.75,0.2348]],"tone":"mute"},{"type":"dots","points":[[0.75,0.2348]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.573],[3,6.455],[4,6.398],[5,6.402],[6,6.032],[7,5.53],[8,5.042],[9,4.937],[10,4.98],[11,4.697],[12,4.147],[13,3.739],[14,3.872],[15,3.69],[16,3.166],[17,3.037],[18,2.72],[19,2.552],[20,2.432],[21,2.285],[22,2.388],[23,2.351],[24,2.219]],"tone":"good"},{"type":"segments","pairs":[[2,6.573,2,6.573],[6,6.032,6,6.032],[13,3.739,13,3.739],[22,2.388,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7842],[0.7,0.4432],[0.75,0.2348],[0.8,0.0003578]],"tone":"mute"},{"type":"dots","points":[[0.8,0.0003578]],"tone":"good","big":true},{"type":"line","points":[[1,7.278],[2,6.592],[3,6.473],[4,6.415],[5,6.414],[6,6.082],[7,5.633],[8,5.193],[9,5.075],[10,5.085],[11,4.833],[12,4.361],[13,3.996],[14,4.059],[15,3.884],[16,3.44],[17,3.295],[18,3.008],[19,2.833],[20,2.696],[21,2.542],[22,2.581],[23,2.523],[24,2.396]],"tone":"main"},{"type":"segments","pairs":[[2,6.592,2,6.573],[6,6.082,6,6.032],[13,3.996,13,3.739],[22,2.581,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7842],[0.7,0.4432],[0.75,0.2348],[0.8,0.0003578],[0.85,0.2566]],"tone":"mute"},{"type":"dots","points":[[0.85,0.2566]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.61],[3,6.49],[4,6.431],[5,6.426],[6,6.13],[7,5.731],[8,5.339],[9,5.216],[10,5.203],[11,4.982],[12,4.585],[13,4.268],[14,4.282],[15,4.12],[16,3.755],[17,3.608],[18,3.358],[19,3.189],[20,3.049],[21,2.897],[22,2.886],[23,2.811],[24,2.69]],"tone":"main"},{"type":"segments","pairs":[[2,6.61,2,6.573],[6,6.13,6,6.032],[13,4.268,13,3.739],[22,2.886,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7842],[0.7,0.4432],[0.75,0.2348],[0.8,0.0003578],[0.85,0.2566],[0.9,0.5288]],"tone":"mute"},{"type":"dots","points":[[0.9,0.5288]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.628],[3,6.508],[4,6.448],[5,6.44],[6,6.175],[7,5.823],[8,5.478],[9,5.357],[10,5.329],[11,5.138],[12,4.812],[13,4.545],[14,4.529],[15,4.386],[16,4.096],[17,3.962],[18,3.756],[19,3.607],[20,3.478],[21,3.344],[22,3.303],[23,3.224],[24,3.116]],"tone":"main"},{"type":"segments","pairs":[[2,6.628,2,6.573],[6,6.175,6,6.032],[13,4.545,13,3.739],[22,3.303,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7842],[0.7,0.4432],[0.75,0.2348],[0.8,0.0003578],[0.85,0.2566],[0.9,0.5288],[0.95,0.9152]],"tone":"mute"},{"type":"dots","points":[[0.95,0.9152]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.39],[3,6.317],[4,6.296],[5,6.376],[6,5.438],[7,4.466],[8,3.79],[9,4.348],[10,4.895],[11,4.047],[12,2.71],[13,2.366],[14,3.773],[15,3.228],[16,1.77],[17,2.305],[18,1.729],[19,1.843],[20,1.924],[21,1.769],[22,2.488],[23,2.288],[24,1.872]],"tone":"main"},{"type":"segments","pairs":[[2,6.39,2,6.573],[6,5.438,6,6.032],[13,2.366,13,3.739],[22,2.488,22,2.388]],"tone":"bad"},{"type":"line","points":[[1,7.278],[2,6.58],[3,6.418],[4,6.346],[5,6.382],[6,5.642],[7,4.766],[8,4.07],[9,4.355],[10,4.781],[11,4.177],[12,3.055],[13,2.595],[14,3.575],[15,3.256],[16,2.095],[17,2.337],[18,1.867],[19,1.881],[20,1.923],[21,1.802],[22,2.349],[23,2.268],[24,1.952]],"tone":"main"},{"type":"segments","pairs":[[2,6.58,2,6.573],[6,5.642,6,6.032],[13,2.595,13,3.739],[22,2.349,22,2.388]],"tone":"bad"},{"type":"line","points":[[1,7.278],[2,6.771],[3,6.577],[4,6.461],[5,6.441],[6,5.879],[7,5.147],[8,4.488],[9,4.528],[10,4.769],[11,4.335],[12,3.455],[13,2.96],[14,3.527],[15,3.314],[16,2.446],[17,2.482],[18,2.082],[19,2.006],[20,1.987],[21,1.873],[22,2.243],[23,2.226],[24,2.013]],"tone":"main"},{"type":"segments","pairs":[[2,6.771,2,6.573],[6,5.879,6,6.032],[13,2.96,13,3.739],[22,2.243,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7785]],"tone":"mute"},{"type":"dots","points":[[0.6,0.7785]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.898],[3,6.714],[4,6.586],[5,6.533],[6,6.084],[7,5.474],[8,4.882],[9,4.793],[10,4.894],[11,4.531],[12,3.813],[13,3.334],[14,3.647],[15,3.451],[16,2.759],[17,2.692],[18,2.329],[19,2.198],[20,2.126],[21,1.999],[22,2.238],[23,2.228],[24,2.067]],"tone":"main"},{"type":"segments","pairs":[[2,6.898,2,6.573],[6,6.084,6,6.032],[13,3.334,13,3.739],[22,2.238,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7785],[0.7,0.4047]],"tone":"mute"},{"type":"dots","points":[[0.7,0.4047]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,6.961],[3,6.792],[4,6.666],[5,6.602],[6,6.211],[7,5.67],[8,5.128],[9,4.993],[10,5.027],[11,4.691],[12,4.052],[13,3.594],[14,3.79],[15,3.591],[16,2.979],[17,2.868],[18,2.522],[19,2.364],[20,2.263],[21,2.123],[22,2.291],[23,2.269],[24,2.125]],"tone":"main"},{"type":"segments","pairs":[[2,6.961,2,6.573],[6,6.211,6,6.032],[13,3.594,13,3.739],[22,2.291,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7785],[0.7,0.4047],[0.75,0.388]],"tone":"mute"},{"type":"dots","points":[[0.75,0.388]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,7.024],[3,6.877],[4,6.759],[5,6.689],[6,6.359],[7,5.897],[8,5.417],[9,5.251],[10,5.227],[11,4.918],[12,4.362],[13,3.933],[14,4.022],[15,3.816],[16,3.282],[17,3.133],[18,2.803],[19,2.621],[20,2.488],[21,2.331],[22,2.424],[23,2.38],[24,2.243]],"tone":"main"},{"type":"segments","pairs":[[2,7.024,2,6.573],[6,6.359,6,6.032],[13,3.933,13,3.739],[22,2.424,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7785],[0.7,0.4047],[0.75,0.388],[0.8,0.4515]],"tone":"mute"},{"type":"dots","points":[[0.8,0.4515]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,7.088],[3,6.968],[4,6.865],[5,6.797],[6,6.533],[7,6.16],[8,5.762],[9,5.585],[10,5.517],[11,5.242],[12,4.776],[13,4.392],[14,4.39],[15,4.181],[16,3.725],[17,3.547],[18,3.237],[19,3.035],[20,2.874],[21,2.698],[22,2.713],[23,2.636],[24,2.495]],"tone":"main"},{"type":"segments","pairs":[[2,7.088,2,6.573],[6,6.533,6,6.032],[13,4.392,13,3.739],[22,2.713,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7785],[0.7,0.4047],[0.75,0.388],[0.8,0.4515],[0.85,0.6535]],"tone":"mute"},{"type":"dots","points":[[0.85,0.6535]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,7.151],[3,7.065],[4,6.987],[5,6.929],[6,6.74],[7,6.471],[8,6.174],[9,6.015],[10,5.927],[11,5.702],[12,5.346],[13,5.033],[14,4.967],[15,4.77],[16,4.408],[17,4.22],[18,3.947],[19,3.741],[20,3.563],[21,3.377],[22,3.319],[23,3.207],[24,3.056]],"tone":"main"},{"type":"segments","pairs":[[2,7.151,2,6.573],[6,6.74,6,6.032],[13,5.033,13,3.739],[22,3.319,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7785],[0.7,0.4047],[0.75,0.388],[0.8,0.4515],[0.85,0.6535],[0.9,1.294]],"tone":"mute"},{"type":"dots","points":[[0.9,1.294]],"tone":"bad","big":true},{"type":"line","points":[[1,7.278],[2,7.215],[3,7.168],[4,7.124],[5,7.089],[6,6.986],[7,6.839],[8,6.672],[9,6.568],[10,6.496],[11,6.355],[12,6.144],[13,5.948],[14,5.87],[15,5.726],[16,5.497],[17,5.349],[18,5.155],[19,4.992],[20,4.841],[21,4.684],[22,4.589],[23,4.47],[24,4.331]],"tone":"main"},{"type":"segments","pairs":[[2,7.215,2,6.573],[6,6.986,6,6.032],[13,5.948,13,3.739],[22,4.589,22,2.388]],"tone":"bad"},{"type":"line","points":[[0.3,1.373],[0.45,1.144],[0.6,0.7785],[0.7,0.4047],[0.75,0.388],[0.8,0.4515],[0.85,0.6535],[0.9,1.294],[0.95,2.209]],"tone":"mute"},{"type":"dots","points":[[0.95,2.209]],"tone":"bad","big":true}],"scenes":[{"frames":[{"caption":{"en":"Start zero, factor 0.30: the worst miss is 1.373, at row 13.","hi-Latn":"Start zero, factor 0.30: sabse badi chook 1.373 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,1,2,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[4],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.30","tone":"main"},{"label":"Gap","value":"1.3734","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start zero, factor 0.45: the worst miss is 1.466, at row 2.","hi-Latn":"Start zero, factor 0.45: sabse badi chook 1.466 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,5,6,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[7,8],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.45","tone":"main"},{"label":"Gap","value":"1.4665","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start zero, factor 0.60: the worst miss is 2.422, at row 2.","hi-Latn":"Start zero, factor 0.60: sabse badi chook 2.422 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,9,10,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[11,12],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.60","tone":"main"},{"label":"Gap","value":"2.4225","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start zero, factor 0.70: the worst miss is 3.242, at row 2.","hi-Latn":"Start zero, factor 0.70: sabse badi chook 3.242 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,13,14,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[15,16],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.70","tone":"main"},{"label":"Gap","value":"3.2418","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start zero, factor 0.75: the worst miss is 3.706, at row 2.","hi-Latn":"Start zero, factor 0.75: sabse badi chook 3.706 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,17,18,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[19,20],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.75","tone":"main"},{"label":"Gap","value":"3.7060","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start zero, factor 0.80: the worst miss is 4.207, at row 2.","hi-Latn":"Start zero, factor 0.80: sabse badi chook 4.207 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,21,22,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[23,24],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.80","tone":"main"},{"label":"Gap","value":"4.2066","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start zero, factor 0.85: the worst miss is 4.744, at row 2.","hi-Latn":"Start zero, factor 0.85: sabse badi chook 4.744 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,25,26,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[27,28],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.85","tone":"main"},{"label":"Gap","value":"4.7436","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start zero, factor 0.90: the worst miss is 5.317, at row 2.","hi-Latn":"Start zero, factor 0.90: sabse badi chook 5.317 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,29,30,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[31,32],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.90","tone":"main"},{"label":"Gap","value":"5.3170","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start zero, factor 0.95: the worst miss is 5.927, at row 2.","hi-Latn":"Start zero, factor 0.95: sabse badi chook 5.927 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,33,34,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[35,36],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.95","tone":"main"},{"label":"Gap","value":"5.9268","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]}]},{"frames":[{"caption":{"en":"Start corrected, factor 0.30: the worst miss is 1.373, at row 13.","hi-Latn":"Start corrected, factor 0.30: sabse badi chook 1.373 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,37,38,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[4],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.30","tone":"main"},{"label":"Gap","value":"1.3734","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start corrected, factor 0.45: the worst miss is 1.144, at row 13.","hi-Latn":"Start corrected, factor 0.45: sabse badi chook 1.144 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,39,40,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[41,42],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.45","tone":"main"},{"label":"Gap","value":"1.1445","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.1445","tone":"second"}]},{"caption":{"en":"Start corrected, factor 0.60: the worst miss is 0.784, at row 13.","hi-Latn":"Start corrected, factor 0.60: sabse badi chook 0.784 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,43,44,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[45,46],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.60","tone":"main"},{"label":"Gap","value":"0.7842","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.7842","tone":"second"}]},{"caption":{"en":"Start corrected, factor 0.70: the worst miss is 0.443, at row 13.","hi-Latn":"Start corrected, factor 0.70: sabse badi chook 0.443 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,47,48,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[49,50],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.70","tone":"main"},{"label":"Gap","value":"0.4432","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.4432","tone":"second"}]},{"caption":{"en":"Start corrected, factor 0.75: the worst miss is 0.235, at row 13.","hi-Latn":"Start corrected, factor 0.75: sabse badi chook 0.235 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,51,52,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[53,54],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.75","tone":"main"},{"label":"Gap","value":"0.2348","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.2348","tone":"second"}]},{"caption":{"en":"Start corrected, factor 0.80: the curve passes through all four points, up to rounding.","hi-Latn":"Start corrected, factor 0.80: curve chaaron points se guzarti hai, rounding tak."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,55,56,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[57,58],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.80","tone":"main"},{"label":"Gap","value":"0.0004","tone":"good"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.0004","tone":"second"}]},{"caption":{"en":"Start corrected, factor 0.85: the worst miss is 0.257, at row 13.","hi-Latn":"Start corrected, factor 0.85: sabse badi chook 0.257 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,59,60,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[61,62],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.85","tone":"main"},{"label":"Gap","value":"0.2566","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.0004","tone":"second"}]},{"caption":{"en":"Start corrected, factor 0.90: the worst miss is 0.529, at row 13.","hi-Latn":"Start corrected, factor 0.90: sabse badi chook 0.529 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,63,64,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[65,66],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.90","tone":"main"},{"label":"Gap","value":"0.5288","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.0004","tone":"second"}]},{"caption":{"en":"Start corrected, factor 0.95: the worst miss is 0.915, at row 22.","hi-Latn":"Start corrected, factor 0.95: sabse badi chook 0.915 hai, row 22 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,67,68,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[69,70],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.95","tone":"main"},{"label":"Gap","value":"0.9152","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.0004","tone":"second"}]}]},{"frames":[{"caption":{"en":"Start first, factor 0.30: the worst miss is 1.373, at row 13.","hi-Latn":"Start first, factor 0.30: sabse badi chook 1.373 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,71,72,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[4],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.30","tone":"main"},{"label":"Gap","value":"1.3734","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.3734","tone":"second"}]},{"caption":{"en":"Start first, factor 0.45: the worst miss is 1.144, at row 13.","hi-Latn":"Start first, factor 0.45: sabse badi chook 1.144 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,73,74,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[41,42],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.45","tone":"main"},{"label":"Gap","value":"1.1443","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"1.1443","tone":"second"}]},{"caption":{"en":"Start first, factor 0.60: the worst miss is 0.779, at row 13.","hi-Latn":"Start first, factor 0.60: sabse badi chook 0.779 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,75,76,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[77,78],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.60","tone":"main"},{"label":"Gap","value":"0.7785","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.7785","tone":"second"}]},{"caption":{"en":"Start first, factor 0.70: the worst miss is 0.405, at row 13.","hi-Latn":"Start first, factor 0.70: sabse badi chook 0.405 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,79,80,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[81,82],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.70","tone":"main"},{"label":"Gap","value":"0.4047","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.4047","tone":"second"}]},{"caption":{"en":"Start first, factor 0.75: the worst miss is 0.388, at row 2.","hi-Latn":"Start first, factor 0.75: sabse badi chook 0.388 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,83,84,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[85,86],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.75","tone":"main"},{"label":"Gap","value":"0.3880","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.3880","tone":"second"}]},{"caption":{"en":"Start first, factor 0.80: the worst miss is 0.451, at row 2.","hi-Latn":"Start first, factor 0.80: sabse badi chook 0.451 hai, row 2 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,87,88,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[89,90],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.80","tone":"main"},{"label":"Gap","value":"0.4515","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.3880","tone":"second"}]},{"caption":{"en":"Start first, factor 0.85: the worst miss is 0.653, at row 13.","hi-Latn":"Start first, factor 0.85: sabse badi chook 0.653 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,91,92,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[93,94],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.85","tone":"main"},{"label":"Gap","value":"0.6535","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.3880","tone":"second"}]},{"caption":{"en":"Start first, factor 0.90: the worst miss is 1.294, at row 13.","hi-Latn":"Start first, factor 0.90: sabse badi chook 1.294 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,95,96,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[97,98],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.90","tone":"main"},{"label":"Gap","value":"1.2940","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.3880","tone":"second"}]},{"caption":{"en":"Start first, factor 0.95: the worst miss is 2.209, at row 13.","hi-Latn":"Start first, factor 0.95: sabse badi chook 2.209 hai, row 13 par."},"panels":[{"type":"plot","x":[0,25],"y":[0,10],"marks":[0,99,100,3],"xLabel":"row","yLabel":"loss","title":{"en":"Curve and the points read off","hi-Latn":"Curve aur padhe hue points"}},{"type":"plot","x":[0.25,1],"y":[0,6.5],"marks":[101,102],"xLabel":"factor","yLabel":"gap","title":{"en":"Largest miss per factor","hi-Latn":"Har factor ki sabse badi chook"}}],"readouts":[{"label":"Factor","value":"0.95","tone":"main"},{"label":"Gap","value":"2.2092","tone":"bad"},{"label":{"en":"Best so far","hi-Latn":"Ab tak ka best"},"value":"0.3880","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A plot shows a smoothed curve but not its rule. You have the raw log and a few points with 3 decimals. How do you find the rule?",
+    "back": "List every start and factor, draw all curves at the rows that were read off, and keep the rule whose largest miss is within the rounding. Early points tell the starts apart; late points alone cannot."
+  },
+  "related": [
+    "ml-optimiser-three-missing-details",
+    "ml-from-smooth-to-steps",
+    "ml-slow-weights-trail-fast-ones"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Smooth plot ke peeche ka rule",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein paanch lines hain: `n`, `r` aur `q`; log ki `n` rows, har ek number ya `nan`; `steps` ke `r` row numbers, badhte kram mein; `points` ki `r` values; `asked` ke `q` row numbers, badhte kram mein.",
+      "output_format": "Har case ke liye teen lines: start 0, 1 aur 2 ke sabse chhote gap; sahi start aur sahi factor; pooche gaye `q` values. Gap aur values 6 decimals ke saath, factor 3 ke saath. `0.000002` tak ka farq chalega, value 1 se badi ho to uske anupaat mein.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ n ≤ 60000`, aur saare cases mein `n` ka jod zyada se zyada `60000`\n- `1 ≤ r, q ≤ 12`\n- `-1000 ≤ y ≤ 1000`, zyada se zyada 3 decimals",
+      "statement_rules": {
+        "output_when_empty": "Row 1 mein hamesha loss hota hai, aur kam se kam ek point aur ek poochi gayi row hamesha hoti hai.",
+        "ties": "Sirf ek rule ka gap zyada se zyada 0.0005 hai; baaki sab ka kam se kam 0.001.",
+        "floating": "Numbers 0.000002 ki chhoot ke saath dekhe jaate hain, value 1 se badi ho to uske anupaat mein."
+      },
+      "hints": [
+        "Possible rules ki list seemit hai. Ek rule mein kitna kaam hai, aur do rules us kaam mein se kitna baant sakte hain?",
+        "Saare 900 factors log mein ek saath neeche ja sakte hain: har factor ka ek `s` array mein rakho aur har row par array ko ek baar update karo. Sirf padhi gayi rows ko rakhna hai.",
+        "$s = 0$ wali ek hi chaal teeno starts ke liye kaafi hai. Corrected curve use $1 - w^{c}$ se bhaag deti hai, aur first wali curve usme $w^{c} \\cdot y_1$ jodti hai, jahan $c$ sirf ab tak ke loss ginta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "2700 rules mein se har ek ki curve seedhe loop se banao aur points se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zero se shuru hone wale 900 averages ke array ke saath log mein ek baar neeche jao, padhi gayi rows par unhe rakho, aur baaki do starts unhi numbers se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Points 7.116 aur 5.934 start 1 aur factor 0.734 se 0.000227 ke andar milte hain. Kisi doosre start ka sabse paas wala rule bhi ek point se 0.249130 chookta hai. Row 3 `nan` hai, isliye curve wahan row 2 ki value 7.115917 dohrati hai."
+            },
+            {
+              "explanation": "Wahi log aur wahi factor 0.6, par do alag starts. Case 1 mein curve pehle loss se shuru hoti hai, isliye row 2 par 0.6 · 12 + 0.4 · 7 = 10 hai. Case 2 mein 0 se shuru hoti hai, isliye row 1 par 4.8 aur row 2 par 5.68."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Raw loss chhote grey dots hain, saath mein smooth curve se padhe chaar points. Chuno ki average kaise shuru hota hai; phir factor apni range mein chalta hai, curve mudti hai, aur doosra plot har try kiye factor ki sabse badi chook dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Plot mein smooth curve hai par uska rule nahi. Raw log aur 3 decimals wale kuch points hain. Rule kaise milega?",
+        "back": "Har start aur factor ki list banao, padhi gayi rows par saari curves nikalo, aur wo rule rakho jiski sabse badi chook rounding ke andar hai. Shuru ke points starts ko alag karte hain; sirf baad ke points nahi kar sakte."
+      }
+    }
+  }
+}

@@ -176,7 +176,8 @@ export function readRepo(root = ROOT): Repo {
           editorialWords: { en: words(join(pdir, "editorial.md")), hg: words(join(pdir, "editorial.hg.md")) },
           editorialForm: str(length?.["form"]) || "standard",
           editorialTarget: typeof length?.["target_words"] === "number" ? length["target_words"] : 0,
-          visuals: array(item["visuals"]).length,
+          // Not its scene: that comes with the statement, and no marker names it.
+          visuals: list(item["visuals"]).filter((v) => v["kind"] !== "scene").length,
           tests: list(item["test_plan"]).reduce((n, group) => n + array(group["tests"]).length + array(group["args"]).length, 0),
         });
         title(item["title"], hinglish(item)["title"]);

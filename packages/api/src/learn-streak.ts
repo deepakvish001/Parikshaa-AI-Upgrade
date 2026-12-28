@@ -17,6 +17,7 @@ import {
   type StreakDay,
   type StreakSummary,
   type StreakWay,
+  familyOf,
 } from "@parikshaa/core";
 import { LearnCatalogStore, PracticeStore, practiceStaff, type BadgeRow, type BadgesTx, type LearnBadgesStore, type Learner, type PracticeSite, type StreakDayRow } from "@parikshaa/store";
 import { LearnCatalog } from "./learn-catalog.js";
@@ -345,7 +346,7 @@ export class StreakEngine {
     const briefs = new Map(solves.length === 0 ? [] : (await this.#practice.problemBriefsByIds(practiceStaff(orgId), solves.map((s) => s.problemId))).map((p) => [p.id, p]));
     const solved = solves.flatMap((s) => {
       const p = briefs.get(s.problemId);
-      return p === undefined || p.kind !== "code" ? [] : [{ difficulty: p.difficulty, sql: p.languages.includes("sql"), tags: p.tags, at: s.at }];
+      return p === undefined || p.kind !== "code" ? [] : [{ difficulty: p.difficulty, sql: p.languages.includes("sql"), family: familyOf(p.slug), tags: p.tags, at: s.at }];
     });
     let courses: BadgeFacts["courses"] = [];
     if (has(TYPES_COURSE)) {

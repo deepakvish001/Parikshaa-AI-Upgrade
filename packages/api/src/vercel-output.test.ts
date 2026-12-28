@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { baseHeaders, pagePolicy } from "./page-headers.js";
+import { baseHeaders, pagePolicy, previewHeaders } from "./page-headers.js";
 import { EDGE_HEADER, EDGE_SECRET_ENV, NOINDEX_HEADERS, rootFunction, vercelConfig, writeVercelOutput, type VercelRoute } from "./vercel-output.js";
 
 /**
@@ -88,6 +88,13 @@ describe("the Vercel routes", () => {
     expect(route(routes, "/practice/nit", FILES).headers["content-security-policy"]).toContain("https://*.razorpay.com");
     expect(route(routes, "/console/assets/console-9f.js", FILES).headers["cache-control"]).toBe("public, max-age=31536000, immutable");
     expect(route(routes, "/index.html", FILES).headers["cache-control"]).toBeUndefined();
+  });
+
+  it("send Code Studio's preview page with its own policy, as the API does", () => {
+    const { headers, dest } = route(routes, "/studio-preview.html", new Set([...FILES, "/studio-preview.html"]));
+    expect(dest).toBe("/studio-preview.html");
+    expect(headers).toMatchObject(previewHeaders({}));
+    expect(route(routes, "/studio-previewxhtml", FILES).headers["x-frame-options"]).toBe("DENY");
   });
 
   it("serve the face check's model as files kept a year, and a missing one as a 404, never the page's shell", () => {

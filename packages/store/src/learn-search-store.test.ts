@@ -115,10 +115,10 @@ describe("learn search store", () => {
     await problem("p-c", "C", { tags: ["dp"], published: false });
     await problem("p-d", "D", { tags: ["dp"] });
     expect(await search.tags(A, words("dynamic"), 8)).toEqual([
-      { tag: "Dynamic Programming", problems: 1 },
-      { tag: "dynamic programming", problems: 1 },
+      { tag: "Dynamic Programming", family: "dsa", problems: 1 },
+      { tag: "dynamic programming", family: "dsa", problems: 1 },
     ]);
-    expect(await search.tags(A, words("arrays"), 8)).toEqual([{ tag: "arrays", problems: 1 }]);
+    expect(await search.tags(A, words("arrays"), 8)).toEqual([{ tag: "arrays", family: "dsa", problems: 1 }]);
     expect(await search.patternProblems(A, ["dynamic-programming", "dp"])).toBe(3);
     expect(await search.patternProblems(A, [])).toBe(0);
   });

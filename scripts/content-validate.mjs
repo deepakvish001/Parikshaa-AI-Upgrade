@@ -5,7 +5,7 @@
  *   node scripts/content-validate.mjs <folder | bundle.json | bundle.zip | item.json>... [options]
  *
  *   --no-run           schema and rule gates only: nothing in the bundle runs
- *   --only a,b         only these types (dsa-problem, sql-problem, mcq, lesson, project, system-design)
+ *   --only a,b         only these types (dsa-problem, sql-problem, web-problem, mcq, lesson, project, system-design)
  *   --references       of a DSA problem, run the reference solutions only: a quick look at their times
  *   --mutate           also mutate each DSA item's Python reference and report how many mutants the tests kill
  *   --json             print the report as JSON
@@ -15,6 +15,9 @@
  *   --unsafe-local     run it on this machine, without a sandbox: a runner from packages/runner/dist/main.js with
  *                      RUNNER_ISOLATION=unsafe-none, and the local python3 for answer solvers. Only in a disposable
  *                      container, on your own bundle (plan O39); it prints a warning.
+ *
+ * A web problem's checks run on the web judge (packages/webjudge): one that is up at WEB_RUNNER_URL (its token in
+ * WEB_RUNNER_TOKEN, else RUNNER_TOKEN), or with --unsafe-local one started here from its dist/main.js.
  *
  * Gate 1 (the JSON Schemas, with ajv) and gate 2 (the rules) are the upload's own code, from packages/api/dist/
  * (content-bundle.js, content-rules.js and the rule modules it calls), so an item that passes here passes the upload's
@@ -50,6 +53,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const API_DIST = join(ROOT, "packages", "api", "dist");
 const RUNNER_MAIN = join(ROOT, "packages", "runner", "dist", "main.js");
+const WEBJUDGE_MAIN = join(ROOT, "packages", "webjudge", "dist", "main.js");
 const MIB = 1024 * 1024;
 /** A test over the runner's limit, in the upload's words (content-gates.ts, overRunnerLimit; plan P02b). */
 const overRunnerLimit = (what, bytes) => {
@@ -68,13 +72,13 @@ let gates = null;
 
 export async function loadGates() {
   if (gates !== null) return gates;
-  const need = ["content-bundle.js", "content-rules.js", "content-text.js", "content-media-refs.js"];
+  const need = ["content-bundle.js", "content-rules.js", "content-text.js", "content-media-refs.js", "content-gates.js"];
   for (const f of need) if (!existsSync(join(API_DIST, f))) throw new SetupError(`${relative(ROOT, join(API_DIST, f))} is missing: run "npm run build" first`);
   // Before the import: a build older than its sources may also lack a module the new code imports.
   const stale = staleBuild();
-  let bundle, rules, text, media;
+  let bundle, rules, text, media, runner;
   try {
-    [bundle, rules, text, media] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
+    [bundle, rules, text, media, runner] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
   } catch (e) {
     if (e?.code === "ERR_MODULE_NOT_FOUND") throw new SetupError(`packages/api/dist is incomplete (${e.message.split("\n")[0]}): run "npm run build"`);
     throw e;
@@ -87,6 +91,7 @@ export async function loadGates() {
     chapterMediaProblems: media.chapterMediaProblems,
     pictureFileBytes: media.pictureFileBytes,
     REPO_IMPORT_MAX_PICTURE_BYTES: media.REPO_IMPORT_MAX_PICTURE_BYTES,
+    runGates: runner.runGates,
     stale,
   };
   return gates;
@@ -376,12 +381,12 @@ export class Runner {
   }
 
   /** --unsafe-local: packages/runner/dist/main.js on this machine, with RUNNER_ISOLATION=unsafe-none. */
-  static async local() {
-    if (!existsSync(RUNNER_MAIN)) throw new SetupError(`${relative(ROOT, RUNNER_MAIN)} is missing: run "npm run build" first`);
+  static async local(main = RUNNER_MAIN) {
+    if (!existsSync(main)) throw new SetupError(`${relative(ROOT, main)} is missing: run "npm run build"${main === WEBJUDGE_MAIN ? ' and "npx tsc -b packages/webjudge"' : ""} first`);
     const token = randomBytes(24).toString("hex");
     const port = await freePort();
     const workdir = mkdtempSync(join(tmpdir(), "content-runner-"));
-    const child = spawn(process.execPath, [RUNNER_MAIN], {
+    const child = spawn(process.execPath, [main], {
       env: { ...process.env, RUNNER_ISOLATION: "unsafe-none", RUNNER_TOKEN: token, PORT: String(port), RUNNER_WORKDIR: workdir, RUNNER_FIRST_UID: String(100_000 + port * 64) },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -1114,6 +1119,24 @@ async function runDesign(item, runner, report, options) {
   report.stats.tests = k.tests.length + change.length;
 }
 
+/** A web problem on the web judge: the upload's own gate (content-gates.ts), whose Run is the judge given. */
+async function runWeb(item, judge, report, g) {
+  const run = ({ language, source, tests, limits }) => judge.run({ language, source, tests, timeMs: limits.timeMs, memoryMb: limits.memoryMb });
+  const out = await g.runGates("web-problem", item, run);
+  report.errors.push(...out.problems.map((p) => `${p.gate}: ${p.message}`));
+  report.warnings.push(...out.warnings);
+  report.stats.checks = item.checks.length;
+}
+
+/** The web judge, for a bundle with web problems. */
+async function startWebJudge(options, log) {
+  const url = process.env.WEB_RUNNER_URL ?? "";
+  if (url !== "") return Runner.http(url, process.env.WEB_RUNNER_TOKEN ?? process.env.RUNNER_TOKEN ?? "");
+  if (!options.unsafeLocal) throw new SetupError("web problems need the web judge: set WEB_RUNNER_URL (and WEB_RUNNER_TOKEN), or give --unsafe-local in a disposable container; --no-run checks the schema and rules alone");
+  log("WARNING: --unsafe-local: the bundle's pages open in a browser on this machine, without a sandbox.");
+  return Runner.local(WEBJUDGE_MAIN);
+}
+
 /** Whether the item has anything to run once its gates 1 and 2 pass (an MCQ without a solver has not). */
 function hasCode(type, item) {
   if (type === "mcq") return item.solver !== undefined;
@@ -1139,7 +1162,7 @@ export async function validate(paths, options = {}) {
   const tracks = new Set(manifests.flatMap((m) => (Array.isArray(m.data?.manifest?.tracks) ? m.data.manifest.tracks : []).map((t) => t?.slug)));
   // v1.1 (D20): each slug a checkpoint names is a problem or MCQ of the bundle. The upload also takes one the site has
   // already, which this run cannot see: here that is a warning, not an error.
-  const problemSlugs = new Set(items.flatMap(({ item }) => (["dsa-problem", "sql-problem", "mcq"].includes(g.contentTypeOf(item)) && typeof item?.slug === "string" ? [item.slug] : [])));
+  const problemSlugs = new Set(items.flatMap(({ item }) => (["dsa-problem", "sql-problem", "web-problem", "mcq"].includes(g.contentTypeOf(item)) && typeof item?.slug === "string" ? [item.slug] : [])));
   for (const m of manifests) {
     for (const s of g.checkpointSlugs(m.data?.manifest)) if (!problemSlugs.has(s.slug)) log(`warning: ${relative(ROOT, m.file) || m.file}: ${g.unknownCheckpointSlug(s, false)}; the upload refuses the bundle unless an earlier upload brought it`);
   }
@@ -1230,18 +1253,22 @@ export async function validate(paths, options = {}) {
   const runnable = global.length > 0 ? [] : reports.filter((r) => !r.skipped && r.errors.length === 0);
   if (!options.noRun && global.length > 0 && reports.some((r) => !r.skipped && r.errors.length === 0)) log(`not running the bundle's code: the bundle has ${global.length} bundle errors, and the upload stops every item on one`);
   if (!options.noRun && runnable.length > 0) {
-    const withCode = runnable.filter((r) => hasCode(r.type, items[reports.indexOf(r)].item));
+    const webItems = runnable.filter((r) => r.type === "web-problem");
+    const withCode = runnable.filter((r) => r.type !== "web-problem" && hasCode(r.type, items[reports.indexOf(r)].item));
     // With --unsafe-local an MCQ's solver runs on the local python3, so an MCQ-only bundle needs no runner.
     const needsRunner = options.unsafeLocal ? withCode.some((r) => r.type !== "mcq" && !(r.type === "system-design" && items[reports.indexOf(r)].item.kata === undefined)) : withCode.length > 0;
     if (options.unsafeLocal && !needsRunner && withCode.length > 0) log("WARNING: --unsafe-local: the answer solvers run on this machine's python3, without a sandbox.");
     const runner = needsRunner ? await startRunner(options, withCode.length, log) : null;
     if (runner !== null) log(`running the bundle's code ${runner.where}`);
+    let webJudge = null;
     try {
+      if (webItems.length > 0) webJudge = await startWebJudge(options, log);
       for (const report of runnable) {
         const item = items[reports.indexOf(report)].item;
         const started = Date.now();
         if (report.type === "dsa-problem") await runDsa(item, runner, report, options);
         else if (report.type === "sql-problem") await runSql(item, runner, report);
+        else if (report.type === "web-problem") await runWeb(item, webJudge, report, g);
         else if (report.type === "mcq") await runMcq(item, runner, report, options);
         else if (report.type === "lesson") await runLesson(item, runner, report);
         else if (report.type === "project") await runProject(item, runner, report);
@@ -1251,6 +1278,7 @@ export async function validate(paths, options = {}) {
       }
     } finally {
       runner?.stop();
+      webJudge?.stop();
     }
   }
   return { reports, global, items, manifests };

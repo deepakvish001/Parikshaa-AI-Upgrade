@@ -14,6 +14,7 @@ import type {
   SearchType,
   SheetView,
   NoticeKind,
+  ProblemFamily,
 } from "@parikshaa/core/browser";
 import { ApiError, stoppedByHost, type RunOutcome, type SubmitOutcome } from "../api.ts";
 import type { ContestCard } from "../contest/client.ts";
@@ -78,6 +79,16 @@ export interface CoursePart {
   /** Its stage's name; null for a module outside the course's stages. */
   readonly stage: string | null;
   readonly lang: TextLanguage;
+  /** On ML and Web Problems: its stage's short name (`M4`). */
+  readonly id?: string;
+  /** On ML and Web Problems: the track its stage is. */
+  readonly track?: string;
+}
+
+/** A page's problems with the headings of their order, those that hold no problem yet too. */
+export interface ProblemSet {
+  readonly problems: readonly ProblemSummary[];
+  readonly parts: readonly CoursePart[];
 }
 
 export interface ProblemSummary {
@@ -113,7 +124,10 @@ export interface Problem {
   readonly question: CandidateQuestion;
   readonly editorial: string | null;
   readonly editorialLocked: boolean;
-  /** The editorial's dry runs and other visuals: only while the editorial is open. Absent from a server that predates them. */
+  /**
+   * Its `scene`, the interactive picture under the statement, always; the editorial's dry runs and other visuals only
+   * while the editorial is open. Absent from a server that predates them.
+   */
   readonly visuals?: readonly VisualSummary[];
   /** Its pictures: the statement's (and its MCQ figures), and the editorial's while that is open. Absent from a server that predates them. */
   readonly media?: readonly LearnMedia[];
@@ -241,8 +255,11 @@ const runClock = (problem: Problem): Problem => {
   return { ...problem, run: { ...problem.run, ahead: lastAhead } };
 };
 
-/** What a visual was made as: `table` is a one-frame doc made from a table's data, drawn as a grid. */
-export type VisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table";
+/**
+ * What a visual was made as: `table` is a one-frame doc made from a table's data, drawn as a grid; `scene` the
+ * interactive picture under a problem's statement (key `scene`), which no marker names.
+ */
+export type VisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table" | "scene";
 
 /**
  * A dry run or other visual as its page lists it (`[[visual:<key>]]` in the Markdown), without its doc: fetch that
@@ -280,7 +297,10 @@ export interface LearnMedia {
   readonly caption: string | null;
 }
 
-/** A visual's doc: `parikshaa.visual/frames@1`, for the player (whose guard checks it). */
+/**
+ * A visual's doc: `parikshaa.visual/frames@1`, for the player (whose guard checks it); a `scene`'s is
+ * `parikshaa.visual/scene@1` (`guardScene` of `@parikshaa/core/scene` reads it as a `SceneDoc`).
+ */
 export interface VisualDoc {
   readonly key: string;
   readonly kind: VisualKind;
@@ -324,6 +344,12 @@ export interface Verdict {
   readonly reward?: Reward;
 }
 
+export interface WebDraft {
+  /** `encodeWebFiles`'s text (`@parikshaa/core/web`). */
+  readonly source: string | null;
+  readonly updatedAt: string | null;
+}
+
 export interface Submission {
   readonly id: string;
   readonly language: string | null;
@@ -358,14 +384,14 @@ interface Counts {
   readonly total: number;
 }
 
-/** Problems by subject: code but SQL, SQL, and the rest (multiple choice, short and numeric answers). */
-export type ProgressSubject = "dsa" | "sql" | "mcq";
+/** Problems by subject: code but SQL, SQL, the rest (multiple choice, short and numeric answers), and those of ML Problems and Web Problems. */
+export type ProgressSubject = "dsa" | "sql" | "mcq" | "ml" | "web";
 
 export interface Progress {
   readonly solved: Counts;
   readonly available: Counts;
   /** The same split by subject (the dashboard's donut shows DSA alone). Absent from a server before TP1. */
-  readonly bySubject?: { readonly [S in ProgressSubject]: { readonly solved: Counts; readonly available: Counts } };
+  readonly bySubject?: { readonly [S in ProgressSubject as S extends "ml" | "web" ? never : S]: { readonly solved: Counts; readonly available: Counts } } & { readonly [S in "ml" | "web"]?: { readonly solved: Counts; readonly available: Counts } };
   readonly streak: number;
   readonly longestStreak: number;
   readonly activeDays: number;
@@ -582,18 +608,26 @@ export class PracticeClient {
     await this.#request("/me", { method: "DELETE" });
   }
 
-  async problems(options: ReadingOptions = {}): Promise<readonly ProblemSummary[]> {
+  async problems(options: ReadingOptions & { readonly family?: ProblemFamily | undefined } = {}): Promise<readonly ProblemSummary[]> {
+    return (await this.problemSet(options)).problems;
+  }
+
+  /** `family`: one page's problems alone (DSA, ML or Web Problems); without, every problem of the site. */
+  async problemSet(options: ReadingOptions & { readonly family?: ProblemFamily | undefined } = {}): Promise<ProblemSet> {
     const { problems, course } = await this.#request<{
       problems: (Omit<ProblemSummary, "part"> & { module?: number })[];
       course?: { modules: Omit<CoursePart, "index">[] };
-    }>(`/problems${query({ textLang: options.textLang })}`);
-    if (course === undefined) return problems;
+    }>(`/problems${query({ family: options.family, textLang: options.textLang })}`);
+    if (course === undefined) return { problems, parts: [] };
     // Each heading comes once, beside the list; a problem names it by its place.
     const parts = course.modules.map((m, index): CoursePart => ({ ...m, index }));
-    return problems.map(({ module, ...p }) => {
-      const part = module === undefined ? undefined : parts[module];
-      return part === undefined ? p : { ...p, part };
-    });
+    return {
+      parts,
+      problems: problems.map(({ module, ...p }) => {
+        const part = module === undefined ? undefined : parts[module];
+        return part === undefined ? p : { ...p, part };
+      }),
+    };
   }
 
   problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {
@@ -630,6 +664,17 @@ export class PracticeClient {
       keepQueued(this.slug, [...queuedAnswers(this.slug), { slug, answer, ...(language === undefined ? {} : { language }), owner: ownerOf(this.#token), at: Date.now() }]);
       throw queuedOffline();
     }
+  }
+
+  /** A web problem's files as last saved to my account (Code Studio), from any device; nulls when never. */
+  webDraft(slug: string): Promise<WebDraft> {
+    return this.#request(`/problems/${encodeURIComponent(slug)}/draft`);
+  }
+
+  /** Save them. `leaving`: the page is going away, and the browser finishes the call without it (64 KB at most, so a larger one is an ordinary call). */
+  saveWebDraft(slug: string, source: string, leaving = false): Promise<{ readonly updatedAt: string }> {
+    const body = JSON.stringify({ source });
+    return this.#request(`/problems/${encodeURIComponent(slug)}/draft`, { method: "PUT", body, ...(leaving && body.length < 60_000 ? { keepalive: true } : {}) });
   }
 
   /** Submit what was kept while offline, this session's only; how many went. */

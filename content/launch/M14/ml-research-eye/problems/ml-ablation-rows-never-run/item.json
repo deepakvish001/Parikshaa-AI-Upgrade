@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-ablation-rows-never-run",
+  "version": 1,
+  "title": "The ablation rows nobody ran",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ablation",
+      "experiments",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "exact-rank",
+      "null-space",
+      "meet-in-the-middle"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "A known question from the design of experiments, which effects of a partly run on/off design can be estimated and which are aliased. The setting, the search for the fewest extra runs, the numbers and the tests are our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "A researcher's eye",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has two lines: `k`, `m`, `a`, `b`; then the `m` different runs of the table.",
+  "output_format": "For every case three lines: the number of independent blind changes; the labels of all effects; the smallest number of extra runs.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ k ≤ 8`\n- `1 ≤ m ≤ 2^k`, all runs of a table different\n- the sum of `2^k` over all cases is at most `1024`\n- `1 ≤ a ≤ k`, and `b = 0` or `a < b ≤ k`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 256
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no blind change, the first line is 0 and all labels are 0.",
+    "ties": "Only the number of extra runs is asked, not which runs."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-square.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at runs that differ in the named parts and nothing else, and counts what is missing from the best such comparison; runs that help together are never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-what-is-new.py"
+      },
+      "expect": "WA",
+      "why": "Adds the first run that tells something new, again and again until the effect is free, and never looks for a better set."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-column-means-mixed.py"
+      },
+      "expect": "WA",
+      "why": "Calls two effects mixed only when they are on in exactly the same runs, so mixtures of three or more effects are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-two.py"
+      },
+      "expect": "WA",
+      "why": "Tests one and two extra runs and then says four, though three can be enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-sets-of-runs.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every set of up to four extra runs and all sets of effects, hopeless with 256 settings."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 1 2\n00 11\n3 5 1 0\n111 011 101 110 000\n",
+          "expected": "2\n0 1 1 1\n2\n2\n0 1 1 1 1 1 1\n1\n",
+          "explanation": "In case 1 only the bare and the full model were run. The gain between them can be shared among part 1, part 2 and their pair in any way. That makes two independent blind changes and one group, and the pair needs both missing runs. In case 2 removing part 1 from the full model shows its effect together with its pairs, never alone. One run with only part 1 on frees it."
+        },
+        {
+          "input": "1\n3 5 2 3\n000 100 010 110 001\n",
+          "expected": "2\n0 0 0 0 0 1 2\n1\n",
+          "explanation": "The first four runs fix the base, parts 1 and 2 and their pair; the fifth fixes part 3. Pairs (1,3) and (2,3) were never on, so each can change alone: two groups. The run 011 frees pair (2,3)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 2\n00\n",
+          "note": "one run of the bare model"
+        },
+        {
+          "input": "1\n2 4 1 2\n00 01 10 11\n",
+          "note": "all four runs of two parts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 2 0\n11\n",
+          "note": "two parts, the full model only, asked for one part"
+        },
+        {
+          "input": "2\n8 1 7 8\n11111111\n8 1 1 0\n00000000\n",
+          "note": "eight parts, one run, and all eight on"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 1 0\n100 110 101 111\n",
+          "note": "part 1 is always on: its effect hides in the base"
+        },
+        {
+          "input": "1\n3 4 1 2\n001 011 101 111\n",
+          "note": "only comparisons in a corner where part 3 is on"
+        },
+        {
+          "input": "2\n4 5 1 2\n1111 0111 1011 1101 1110\n4 6 3 0\n1111 0111 1011 1101 1110 0000\n",
+          "note": "leave one out, four parts"
+        },
+        {
+          "input": "1\n3 7 1 3\n000 001 010 011 100 101 110\n",
+          "note": "exactly as many runs as effects, and still not all are free"
+        },
+        {
+          "input": "1\n4 11 1 4\n0000 0001 0010 0011 0100 0101 0110 0111 1000 1001 1010\n",
+          "note": "exactly as many runs as effects, with settings where they do not suffice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          3,
+          "fix"
+        ],
+        [
+          13,
+          20,
+          3,
+          "leave"
+        ],
+        [
+          14,
+          20,
+          3,
+          "half"
+        ],
+        [
+          15,
+          4,
+          4,
+          "many"
+        ],
+        [
+          16,
+          6,
+          4,
+          "trap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          8,
+          "few"
+        ],
+        [
+          22,
+          4,
+          8,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          8,
+          "many"
+        ],
+        [
+          32,
+          12,
+          6,
+          "trap"
+        ],
+        [
+          33,
+          4,
+          7,
+          "trap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write each run as a row of zeros and ones, one column for each effect. What does a blind change mean for these rows?",
+    "An effect is free exactly when its unit row is a sum of multiples of the rows in the table. Take the reduced form of the table. It shows the free effects and which effects hang together. For the extra runs, look only at what is left of each row after the table's rows have been taken out of it.",
+    "Four runs always free a pair, two always free a part, so test 1, 2 and 3. After taking out the table, two rows free the target if, with the target taken out too, they become multiples of each other without having been so before. For three, take out one row and do the test for two. Count exactly: modulo a large prime or with fractions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N^3 p^3) for N = 2^k settings and p effects, and 2^p column sets",
+      "space": "O(N p)",
+      "summary": "Find every smallest set of effects that a blind change can touch by trying all sets of effects, and find the extra runs by trying all sets of 1, 2, 3 and 4 settings, with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N^2 p) for N = 2^k settings and p effects",
+      "space": "O(N p)",
+      "summary": "Reduce the table once modulo a large prime. Its reduced form gives rank, free effects and groups; the rows left over from all other settings are then tested for 1, 2 or 3 extra runs by comparing rows up to a factor."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The eight on/off settings of three parts as the corners of a cube. Runs are done one by one, and a table beside the cube shows which effects are already fixed and one change that nobody would notice. Two orders of running can be compared.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"Order of the runs","hi-Latn":"Runs ka kram"},"values":[{"en":"add one","hi-Latn":"ek jodo"},{"en":"remove one","hi-Latn":"ek hatao"}],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Runs done: 1, the last one 000. Now 1 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 1, aakhri 000. Ab 7 mein se 1 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"good"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"mute"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"mute"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"mute"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"mute"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"mute"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"mute"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","0"],["open","+1"],["open","0"],["open","0"],["open","0"],["open","0"],["open","0"]],"tones":[["good",null],["bad","second"],["bad",null],["bad",null],["bad",null],["bad",null],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"1","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 2, the last one 100. Now 2 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 2, aakhri 100. Ab 7 mein se 2 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"mute"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"mute"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"good"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"mute"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"mute"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"mute"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","0"],["fixed","0"],["open","+1"],["open","0"],["open","0"],["open","0"],["open","0"]],"tones":[["good",null],["good",null],["bad","second"],["bad",null],["bad",null],["bad",null],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"2","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"2 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 3, the last one 010. Now 3 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 3, aakhri 010. Ab 7 mein se 3 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"good"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"mute"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"main"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"mute"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"mute"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"mute"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","0"],["fixed","0"],["fixed","0"],["open","+1"],["open","0"],["open","0"],["open","0"]],"tones":[["good",null],["good",null],["good",null],["bad","second"],["bad",null],["bad",null],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"3","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 4, the last one 001. Now 4 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 4, aakhri 001. Ab 7 mein se 4 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"good"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"main"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"mute"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"main"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"mute"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"mute"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"mute"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","0"],["fixed","0"],["fixed","0"],["fixed","0"],["open","+1"],["open","0"],["open","0"]],"tones":[["good",null],["good",null],["good",null],["good",null],["bad","second"],["bad",null],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"4","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"4 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 5, the last one 110. Now 5 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 5, aakhri 110. Ab 7 mein se 5 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"main"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"main"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"mute"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"main"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"mute"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"good"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"mute"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","0"],["fixed","0"],["fixed","0"],["fixed","0"],["fixed","0"],["open","+1"],["open","0"]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["bad","second"],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"5","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"5 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 6, the last one 101. Now 6 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 6, aakhri 101. Ab 7 mein se 6 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"main"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"main"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"mute"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"main"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"good"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"main"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"mute"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","0"],["fixed","0"],["fixed","0"],["fixed","0"],["fixed","0"],["fixed","0"],["open","+1"]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["good",null],["bad","second"]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"6","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"6 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 7, the last one 011. Now all 7 effects are fixed. No change can stay unseen.","hi-Latn":"Ho chuke runs: 7, aakhri 011. Ab saare 7 effects tay hain. Ab koi badlaav chhup nahi sakta."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"main"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"main"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"good"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"main"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"main"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"main"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"mute"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["good",null],["good",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"7","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"7 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 8, the last one 111. Now all 7 effects are fixed. No change can stay unseen.","hi-Latn":"Ho chuke runs: 8, aakhri 111. Ab saare 7 effects tay hain. Ab koi badlaav chhup nahi sakta."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"main"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"main"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"main"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"main"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"main"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"main"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"good"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["good",null],["good",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"8","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"7 of 7","tone":"good"}]}]},{"frames":[{"caption":{"en":"Runs done: 1, the last one 111. Now 0 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 1, aakhri 111. Ab 7 mein se 0 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"mute"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"mute"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"mute"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"mute"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"mute"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"mute"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"good"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["open","-1"],["open","+1"],["open","0"],["open","0"],["open","0"],["open","0"],["open","0"]],"tones":[["bad","second"],["bad","second"],["bad",null],["bad",null],["bad",null],["bad",null],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"1","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 2, the last one 011. Now 0 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 2, aakhri 011. Ab 7 mein se 0 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"mute"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"mute"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"good"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"mute"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"mute"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"mute"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"main"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["open","-1"],["open","0"],["open","+1"],["open","0"],["open","0"],["open","0"],["open","0"]],"tones":[["bad","second"],["bad",null],["bad","second"],["bad",null],["bad",null],["bad",null],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"2","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 3, the last one 101. Now 0 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 3, aakhri 101. Ab 7 mein se 0 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"mute"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"mute"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"main"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"mute"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"good"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"mute"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"main"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["open","-1"],["open","0"],["open","0"],["open","+1"],["open","0"],["open","0"],["open","0"]],"tones":[["bad","second"],["bad",null],["bad",null],["bad","second"],["bad",null],["bad",null],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"3","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 4, the last one 110. Now 0 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 4, aakhri 110. Ab 7 mein se 0 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"mute"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"mute"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"main"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"mute"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"main"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"good"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"main"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["open","+1"],["open","-1"],["open","-1"],["open","0"],["open","+1"],["open","0"],["open","0"]],"tones":[["bad","second"],["bad","second"],["bad","second"],["bad",null],["bad","second"],["bad",null],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"4","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"0 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 5, the last one 000. Now 1 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 5, aakhri 000. Ab 7 mein se 1 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"good"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"mute"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"main"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"mute"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"main"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"main"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"main"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","0"],["open","0"],["open","+1"],["open","-1"],["open","-1"],["open","+1"],["open","0"]],"tones":[["good",null],["bad",null],["bad","second"],["bad","second"],["bad","second"],["bad","second"],["bad",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"5","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"1 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 6, the last one 100. Now 3 of 7 effects are fixed. The changes in the table leave every score as it was.","hi-Latn":"Ho chuke runs: 6, aakhri 100. Ab 7 mein se 3 effects tay hain. Table ke badlaav se har score waisa hi rehta hai."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"mute"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"main"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"good"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"main"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"main"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"main"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","0"],["fixed","0"],["open","+1"],["open","-1"],["open","-1"],["open","+1"],["fixed","0"]],"tones":[["good",null],["good",null],["bad","second"],["bad","second"],["bad","second"],["bad","second"],["good",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"6","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"3 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 7, the last one 010. Now all 7 effects are fixed. No change can stay unseen.","hi-Latn":"Ho chuke runs: 7, aakhri 010. Ab saare 7 effects tay hain. Ab koi badlaav chhup nahi sakta."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"mute"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"good"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"main"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"main"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"main"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"main"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"main"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["good",null],["good",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"7","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"7 of 7","tone":"good"}]},{"caption":{"en":"Runs done: 8, the last one 001. Now all 7 effects are fixed. No change can stay unseen.","hi-Latn":"Ho chuke runs: 8, aakhri 001. Ab saare 7 effects tay hain. Ab koi badlaav chhup nahi sakta."},"panels":[{"type":"net","nodes":[{"id":"000","x":0.12,"y":0.88,"text":"000","tone":"main"},{"id":"001","x":0.38,"y":0.62,"text":"001","tone":"good"},{"id":"010","x":0.12,"y":0.38,"text":"010","tone":"main"},{"id":"011","x":0.38,"y":0.12,"text":"011","tone":"main"},{"id":"100","x":0.62,"y":0.88,"text":"100","tone":"main"},{"id":"101","x":0.88,"y":0.62,"text":"101","tone":"main"},{"id":"110","x":0.62,"y":0.38,"text":"110","tone":"main"},{"id":"111","x":0.88,"y":0.12,"text":"111","tone":"main"}],"edges":[{"from":"000","to":"001"},{"from":"000","to":"010"},{"from":"000","to":"100"},{"from":"001","to":"011"},{"from":"001","to":"101"},{"from":"010","to":"011"},{"from":"010","to":"110"},{"from":"011","to":"111"},{"from":"100","to":"101"},{"from":"100","to":"110"},{"from":"101","to":"111"},{"from":"110","to":"111"}],"title":{"en":"Settings: green is the newest run","hi-Latn":"Settings: hara sabse naya run"}},{"type":"cells","rows":[["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"],["fixed","-"]],"tones":[["good",null],["good",null],["good",null],["good",null],["good",null],["good",null],["good",null]],"rowNames":["base","part 1","part 2","part 3","pair 1,2","pair 1,3","pair 2,3"],"colNames":["value","unseen change"],"title":{"en":"What the runs fix","hi-Latn":"Runs kya tay karte hain"}}],"readouts":[{"label":"Runs","value":"8","tone":"main"},{"label":{"en":"Fixed effects","hi-Latn":"Tay effects"},"value":"7 of 7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "When does a partly run on/off table fix one effect?",
+    "back": "When the unit row of that effect lies in the span of the rows that were run. The reduced form of the table shows the free effects, and which other effects each fixed column hangs on."
+  },
+  "related": [
+    "ml-parts-switched-on-and-off",
+    "ml-guards-in-the-cheapest-order",
+    "ml-rebuild-the-scaled-net-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ablation ki wo rows jo kisi ne chalayi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein do lines hain: `k`, `m`, `a`, `b`; phir table ke `m` alag alag runs.",
+      "output_format": "Har case ke liye teen lines: independent blind changes ki ginti; saare effects ke labels; extra runs ki sabse chhoti ginti.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ k ≤ 8`\n- `1 ≤ m ≤ 2^k`, table ke saare runs alag\n- saare cases me `2^k` ka jod zyada se zyada `1024`\n- `1 ≤ a ≤ k`, aur `b = 0` ya `a < b ≤ k`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi blind change nahi hai to pehli line 0 hai aur saare labels 0 hain.",
+        "ties": "Sirf extra runs ki ginti poochhi gayi hai, kaunse runs ye nahi."
+      },
+      "hints": [
+        "Har run ko zero aur one ki row ki tarah likho, har effect ka ek column. In rows ke liye blind change ka kya matlab hai?",
+        "Effect theek tab free hai jab uski unit row table ki rows ke multiples ka sum ho. Table ka reduced form lo. Wo free effects dikhata hai aur ye bhi ki kaunse effects ek doosre se jude hain. Extra runs ke liye sirf ye dekho ki table ki rows nikaal dene ke baad har row mein kya bachta hai.",
+        "Chaar runs hamesha ek jodi ko free kar dete hain, do hamesha ek part ko, isliye 1, 2 aur 3 jaancho. Table nikaalne ke baad do rows target ko free karti hain agar target bhi nikaal dene par wo ek doosre ka multiple ban jaayein, jo pehle nahi thi. Teen ke liye ek row nikaalo aur do wali jaanch karo. Exact gino: ek bade prime ke modulo ya fractions se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Effects ke saare sets aazma kar wo sabse chhote sets dhoondho jinhe blind change chhoo sakta hai, aur 1, 2, 3 aur 4 settings ke saare sets aazma kar extra runs dhoondho, exact fractions ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table ko ek baar bade prime ke modulo reduce karo. Reduced form se rank, free effects aur groups milte hain; baaki settings ki bachi rows ko factor tak barabar dekh kar 1, 2 ya 3 extra runs jaanche jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1 mein sirf khaali aur poora model chala. Unke beech ka fayda part 1, part 2 aur unki jodi mein kaise bhi baant sakte hain: do independent blind changes, ek group, aur jodi ke liye dono bache runs chahiye. Case 2 mein poore model se part 1 hatane par uska effect uski jodiyon ke saath dikhta hai, akela kabhi nahi; sirf part 1 on wala ek run use free kar deta hai."
+            },
+            {
+              "explanation": "Pehle chaar runs base, part 1 aur 2 aur unki jodi tay karte hain; paanchva part 3 tay karta hai. Jodiyan (1,3) aur (2,3) kabhi on hui hi nahi, isliye har ek akeli badal sakti hai: do groups. Run 011 jodi (2,3) ko free karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen parts ki aath on/off settings ek cube ke konon ki tarah. Runs ek ek karke hote hain, aur paas ki table dikhati hai ki kaunse effects tay ho chuke hain aur ek badlaav jo kisi ko dikhega nahi. Runs ke do kram compare kiye ja sakte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Aadhi chali on/off table ek effect ko kab tay karti hai?",
+        "back": "Jab us effect ki unit row chalayi gayi rows ke span mein ho. Table ka reduced form free effects dikhata hai, aur ye bhi ki har tay column kin doosre effects par tika hai."
+      }
+    }
+  }
+}

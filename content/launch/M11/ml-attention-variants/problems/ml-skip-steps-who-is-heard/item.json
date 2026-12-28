@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-skip-steps-who-is-heard",
+  "version": 1,
+  "title": "Skipping steps: who is still heard?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "dilated-window",
+      "backward-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own statement, numbers and tests; the classic idea is the reach of stacked dilated attention layers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m11",
+      "module": "Attention variants",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `L`, the number of layers; then the `L` values of `seats`; then the `L` values of `gaps`.",
+  "output_format": "For every case two lines: the number of tokens that are heard, then the `n` shares in percent with 8 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`, the sum of `n` over all cases is at most `5000`\n- `1 ≤ L ≤ 12`\n- `1 ≤ seats ≤ 64`\n- `1 ≤ gap ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 1,
+      "max": 64
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one token, and the last token always hears itself.",
+    "floating": "The shares are compared with a tolerance of 0.000001; the count must be exact."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-at-the-bottom-layer.py"
+      },
+      "expect": "WA",
+      "why": "Passes the shares through layer 0 first, although the last token's vector comes out of the top layer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-divides-by-all-seats.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of seats even near the start of the text, so a part of the share is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-the-whole-reach.py"
+      },
+      "expect": "WA",
+      "why": "Counts every token from the farthest one heard to the last, although skipped tokens in between may not be heard at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiplies-whole-tables.py"
+      },
+      "expect": "FAIL",
+      "why": "Builds an n by n table for each layer and multiplies them all, which is far too much work and memory for 5000 tokens."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 2\n2 2\n1 2\n5 1\n2\n3\n",
+          "expected": "4\n25.00000000 25.00000000 25.00000000 25.00000000\n2\n0.00000000 50.00000000 0.00000000 0.00000000 50.00000000\n",
+          "explanation": "Case 1: in layer 1 token 3 listens to 3 and 1, half each. In layer 0 token 3 listens to 3 and 2, and token 1 to 1 and 0. Every token gets a quarter. Case 2: token 4 hears itself and token 1; the tokens in between are skipped."
+        },
+        {
+          "input": "1\n3 2\n2 2\n1 2\n",
+          "expected": "3\n50.00000000 25.00000000 25.00000000\n",
+          "explanation": "In layer 1 token 2 listens to 2 and 0. In layer 0 token 2 splits its half over 2 and 1, but token 0 has nobody before it and keeps its whole half."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n1\n",
+          "note": "one token"
+        },
+        {
+          "input": "1\n2 1\n2\n1\n",
+          "note": "two tokens, one layer that sees both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3\n1 1 1\n1 2 5000\n",
+          "note": "all layers have one seat: only the last token is heard"
+        },
+        {
+          "input": "2\n5 2\n64 64\n5000 5\n5 1\n2\n4\n",
+          "note": "gaps larger than the text, and a gap that just reaches token 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 2\n2 3\n2 1\n4 2\n3 2\n1 2\n",
+          "note": "the order of the layers matters near the start"
+        },
+        {
+          "input": "1\n9 3\n2 2 2\n2 2 2\n",
+          "note": "equal gaps leave holes"
+        },
+        {
+          "input": "1\n7 1\n64\n3\n",
+          "note": "many seats, few places"
+        },
+        {
+          "input": "1\n8 4\n2 2 2 2\n1 1 1 1\n",
+          "note": "many paths meet at the same token"
+        },
+        {
+          "input": "1\n16 4\n2 2 2 2\n1 2 4 8\n",
+          "note": "doubling gaps hear every token once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          16,
+          "holes"
+        ],
+        [
+          14,
+          40,
+          14,
+          "cut"
+        ],
+        [
+          15,
+          40,
+          25,
+          "cut"
+        ],
+        [
+          16,
+          50,
+          30,
+          "holes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          1000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          "double"
+        ],
+        [
+          32,
+          60,
+          80,
+          "cut"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only the last token matters at the end. Which outputs of the layer below does it read, and how much of each?",
+    "Hold one array of shares, one for each token. Above the top layer it is 1 at the last token and 0 elsewhere. What does going down through one layer do to it?",
+    "In one layer, token `i` splits its share equally over the places that exist, `min(k, i // g + 1)` of them. Divide the whole array by these counts, then add it to a new array once for each seat, moved by 0, g, 2g and so on. Go from the top layer to layer 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L * n^2 * seats)",
+      "space": "O(n^2)",
+      "summary": "Go upwards: for every token of every layer write down its full mix of the input tokens, as the mean of the mixes it listens to."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L * n * seats)",
+      "space": "O(n)",
+      "summary": "Start with the last token's whole share above the top layer and pass it down layer by layer, each token splitting what it holds among the places it listens to."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve tokens and three layers. Play follows, one layer a step, which places the last token listens to, and which places those listen to. The bars show how much of each input token is in the output. Change the gaps and the seats.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"gaps","kind":"choice","label":{"en":"Gaps, layer 0 first","hi-Latn":"Gaps, layer 0 pehle"},"values":["1,1,1","1,2,4","4,2,1","3,3,3"],"start":1},{"id":"seats","kind":"choice","label":{"en":"Seats","hi-Latn":"Seats"},"values":["2","3"],"start":0}],"marks":[{"type":"dots","points":[[11,3]],"tone":"main","big":true},{"type":"dots","points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],[11,1],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[11,3]],"tone":"mute"},{"type":"dots","points":[[10,2],[11,2]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,10,2]],"tone":"main"},{"type":"dots","points":[[9,1],[10,1],[11,1]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,10,2]],"tone":"second"},{"type":"segments","pairs":[[10,2,10,1],[10,2,9,1],[11,2,11,1],[11,2,10,1]],"tone":"main"},{"type":"dots","points":[[8,0],[9,0],[10,0],[11,0]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,10,2],[10,2,10,1],[10,2,9,1],[11,2,11,1],[11,2,10,1]],"tone":"second"},{"type":"segments","pairs":[[9,1,9,0],[9,1,8,0],[10,1,10,0],[10,1,9,0],[11,1,11,0],[11,1,10,0]],"tone":"main"},{"type":"dots","points":[[9,2],[10,2],[11,2]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,10,2],[11,3,9,2]],"tone":"main"},{"type":"dots","points":[[7,1],[8,1],[9,1],[10,1],[11,1]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,10,2],[11,3,9,2]],"tone":"second"},{"type":"segments","pairs":[[9,2,9,1],[9,2,8,1],[9,2,7,1],[10,2,10,1],[10,2,9,1],[10,2,8,1],[11,2,11,1],[11,2,10,1],[11,2,9,1]],"tone":"main"},{"type":"dots","points":[[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,10,2],[11,3,9,2],[9,2,9,1],[9,2,8,1],[9,2,7,1],[10,2,10,1],[10,2,9,1],[10,2,8,1],[11,2,11,1],[11,2,10,1],[11,2,9,1]],"tone":"second"},{"type":"segments","pairs":[[7,1,7,0],[7,1,6,0],[7,1,5,0],[8,1,8,0],[8,1,7,0],[8,1,6,0],[9,1,9,0],[9,1,8,0],[9,1,7,0],[10,1,10,0],[10,1,9,0],[10,1,8,0],[11,1,11,0],[11,1,10,0],[11,1,9,0]],"tone":"main"},{"type":"dots","points":[[7,2],[11,2]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,7,2]],"tone":"main"},{"type":"dots","points":[[5,1],[7,1],[9,1],[11,1]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,7,2]],"tone":"second"},{"type":"segments","pairs":[[7,2,7,1],[7,2,5,1],[11,2,11,1],[11,2,9,1]],"tone":"main"},{"type":"dots","points":[[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,7,2],[7,2,7,1],[7,2,5,1],[11,2,11,1],[11,2,9,1]],"tone":"second"},{"type":"segments","pairs":[[5,1,5,0],[5,1,4,0],[7,1,7,0],[7,1,6,0],[9,1,9,0],[9,1,8,0],[11,1,11,0],[11,1,10,0]],"tone":"main"},{"type":"dots","points":[[3,2],[7,2],[11,2]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,7,2],[11,3,3,2]],"tone":"main"},{"type":"dots","points":[[1,1],[3,1],[5,1],[7,1],[9,1],[11,1]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,7,2],[11,3,3,2]],"tone":"second"},{"type":"segments","pairs":[[3,2,3,1],[3,2,1,1],[7,2,7,1],[7,2,5,1],[7,2,3,1],[11,2,11,1],[11,2,9,1],[11,2,7,1]],"tone":"main"},{"type":"dots","points":[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],[9,0],[10,0],[11,0]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,7,2],[11,3,3,2],[3,2,3,1],[3,2,1,1],[7,2,7,1],[7,2,5,1],[7,2,3,1],[11,2,11,1],[11,2,9,1],[11,2,7,1]],"tone":"second"},{"type":"segments","pairs":[[1,1,1,0],[1,1,0,0],[3,1,3,0],[3,1,2,0],[3,1,1,0],[5,1,5,0],[5,1,4,0],[5,1,3,0],[7,1,7,0],[7,1,6,0],[7,1,5,0],[9,1,9,0],[9,1,8,0],[9,1,7,0],[11,1,11,0],[11,1,10,0],[11,1,9,0]],"tone":"main"},{"type":"dots","points":[[8,1],[9,1],[10,1],[11,1]],"tone":"main","big":true},{"type":"segments","pairs":[[10,2,10,1],[10,2,8,1],[11,2,11,1],[11,2,9,1]],"tone":"main"},{"type":"segments","pairs":[[11,3,11,2],[11,3,10,2],[10,2,10,1],[10,2,8,1],[11,2,11,1],[11,2,9,1]],"tone":"second"},{"type":"segments","pairs":[[8,1,8,0],[8,1,4,0],[9,1,9,0],[9,1,5,0],[10,1,10,0],[10,1,6,0],[11,1,11,0],[11,1,7,0]],"tone":"main"},{"type":"dots","points":[[5,1],[6,1],[7,1],[8,1],[9,1],[10,1],[11,1]],"tone":"main","big":true},{"type":"segments","pairs":[[9,2,9,1],[9,2,7,1],[9,2,5,1],[10,2,10,1],[10,2,8,1],[10,2,6,1],[11,2,11,1],[11,2,9,1],[11,2,7,1]],"tone":"main"},{"type":"segments","pairs":[[11,3,11,2],[11,3,10,2],[11,3,9,2],[9,2,9,1],[9,2,7,1],[9,2,5,1],[10,2,10,1],[10,2,8,1],[10,2,6,1],[11,2,11,1],[11,2,9,1],[11,2,7,1]],"tone":"second"},{"type":"segments","pairs":[[5,1,5,0],[5,1,1,0],[6,1,6,0],[6,1,2,0],[7,1,7,0],[7,1,3,0],[8,1,8,0],[8,1,4,0],[8,1,0,0],[9,1,9,0],[9,1,5,0],[9,1,1,0],[10,1,10,0],[10,1,6,0],[10,1,2,0],[11,1,11,0],[11,1,7,0],[11,1,3,0]],"tone":"main"},{"type":"dots","points":[[8,2],[11,2]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,8,2]],"tone":"main"},{"type":"dots","points":[[5,1],[8,1],[11,1]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,8,2]],"tone":"second"},{"type":"segments","pairs":[[8,2,8,1],[8,2,5,1],[11,2,11,1],[11,2,8,1]],"tone":"main"},{"type":"dots","points":[[2,0],[5,0],[8,0],[11,0]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,8,2],[8,2,8,1],[8,2,5,1],[11,2,11,1],[11,2,8,1]],"tone":"second"},{"type":"segments","pairs":[[5,1,5,0],[5,1,2,0],[8,1,8,0],[8,1,5,0],[11,1,11,0],[11,1,8,0]],"tone":"main"},{"type":"dots","points":[[5,2],[8,2],[11,2]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,8,2],[11,3,5,2]],"tone":"main"},{"type":"dots","points":[[2,1],[5,1],[8,1],[11,1]],"tone":"main","big":true},{"type":"segments","pairs":[[11,3,11,2],[11,3,8,2],[11,3,5,2]],"tone":"second"},{"type":"segments","pairs":[[5,2,5,1],[5,2,2,1],[8,2,8,1],[8,2,5,1],[8,2,2,1],[11,2,11,1],[11,2,8,1],[11,2,5,1]],"tone":"main"},{"type":"segments","pairs":[[11,3,11,2],[11,3,8,2],[11,3,5,2],[5,2,5,1],[5,2,2,1],[8,2,8,1],[8,2,5,1],[8,2,2,1],[11,2,11,1],[11,2,8,1],[11,2,5,1]],"tone":"second"},{"type":"segments","pairs":[[2,1,2,0],[5,1,5,0],[5,1,2,0],[8,1,8,0],[8,1,5,0],[8,1,2,0],[11,1,11,0],[11,1,8,0],[11,1,5,0]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"The output is the vector of the last token, 11, above the top layer.","hi-Latn":"Output aakhri token, 11, ka vector hai, sabse upar wali layer ke upar."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,0],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,0,0,0,0,12.5,37.5,37.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"1 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"37.5%"}]},{"caption":{"en":"Layer 2, gap 1: 1 place listens to 2 places below.","hi-Latn":"Layer 2, gap 1: 1 jagah neeche ki 2 jagah sunti hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,3,0,2],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,0,0,0,0,12.5,37.5,37.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"2 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"37.5%"}]},{"caption":{"en":"Layer 1, gap 1: 2 places listen to 3 places below.","hi-Latn":"Layer 1, gap 1: 2 jagah neeche ki 3 jagah sunti hain."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,5,6,0,2,4],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,0,0,0,0,12.5,37.5,37.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"3 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"37.5%"}]},{"caption":{"en":"Layer 0, gap 1: 3 places listen to 4 places below. So 4 of 12 input tokens are heard. The largest share is 37.5 percent.","hi-Latn":"Layer 0, gap 1: 3 jagah neeche ki 4 jagah sunti hain. Yaani 12 mein se 4 input tokens sunai dete hain. Sabse bada hissa 37.5 percent hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,8,9,0,2,4,7],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,0,0,0,0,12.5,37.5,37.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","mute","mute","mute","mute","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"4 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"37.5%"}]}]},{"frames":[{"caption":{"en":"The output is the vector of the last token, 11, above the top layer.","hi-Latn":"Output aakhri token, 11, ka vector hai, sabse upar wali layer ke upar."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,0],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,0,3.704,11.11,22.22,25.93,22.22,11.11,3.704],"range":[0,100],"tones":["mute","mute","mute","mute","mute","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"1 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"25.9%"}]},{"caption":{"en":"Layer 2, gap 1: 1 place listens to 3 places below.","hi-Latn":"Layer 2, gap 1: 1 jagah neeche ki 3 jagah sunti hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,11,0,10],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,0,3.704,11.11,22.22,25.93,22.22,11.11,3.704],"range":[0,100],"tones":["mute","mute","mute","mute","mute","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"3 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"25.9%"}]},{"caption":{"en":"Layer 1, gap 1: 3 places listen to 5 places below.","hi-Latn":"Layer 1, gap 1: 3 jagah neeche ki 5 jagah sunti hain."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,13,14,0,10,12],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,0,3.704,11.11,22.22,25.93,22.22,11.11,3.704],"range":[0,100],"tones":["mute","mute","mute","mute","mute","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"5 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"25.9%"}]},{"caption":{"en":"Layer 0, gap 1: 5 places listen to 7 places below. So 7 of 12 input tokens are heard. The largest share is 25.9 percent.","hi-Latn":"Layer 0, gap 1: 5 jagah neeche ki 7 jagah sunti hain. Yaani 12 mein se 7 input tokens sunai dete hain. Sabse bada hissa 25.9 percent hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,16,17,0,10,12,15],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,0,3.704,11.11,22.22,25.93,22.22,11.11,3.704],"range":[0,100],"tones":["mute","mute","mute","mute","mute","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"7 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"25.9%"}]}]},{"frames":[{"caption":{"en":"The output is the vector of the last token, 11, above the top layer.","hi-Latn":"Output aakhri token, 11, ka vector hai, sabse upar wali layer ke upar."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,0],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"1 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"12.5%"}]},{"caption":{"en":"Layer 2, gap 4: 1 place listens to 2 places below.","hi-Latn":"Layer 2, gap 4: 1 jagah neeche ki 2 jagah sunti hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,19,0,18],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"2 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"12.5%"}]},{"caption":{"en":"Layer 1, gap 2: 2 places listen to 4 places below.","hi-Latn":"Layer 1, gap 2: 2 jagah neeche ki 4 jagah sunti hain."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,21,22,0,18,20],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"4 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"12.5%"}]},{"caption":{"en":"Layer 0, gap 1: 4 places listen to 8 places below. So 8 of 12 input tokens are heard. The largest share is 12.5 percent.","hi-Latn":"Layer 0, gap 1: 4 jagah neeche ki 8 jagah sunti hain. Yaani 12 mein se 8 input tokens sunai dete hain. Sabse bada hissa 12.5 percent hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,24,25,0,18,20,23],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"8 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"12.5%"}]}]},{"frames":[{"caption":{"en":"The output is the vector of the last token, 11, above the top layer.","hi-Latn":"Output aakhri token, 11, ka vector hai, sabse upar wali layer ke upar."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,0],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[8.333,17.59,9.259,12.96,3.704,11.11,7.407,11.11,3.704,7.407,3.704,3.704],"range":[0,100],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"1 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"17.6%"}]},{"caption":{"en":"Layer 2, gap 4: 1 place listens to 3 places below.","hi-Latn":"Layer 2, gap 4: 1 jagah neeche ki 3 jagah sunti hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,27,0,26],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[8.333,17.59,9.259,12.96,3.704,11.11,7.407,11.11,3.704,7.407,3.704,3.704],"range":[0,100],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"3 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"17.6%"}]},{"caption":{"en":"Layer 1, gap 2: 3 places listen to 6 places below.","hi-Latn":"Layer 1, gap 2: 3 jagah neeche ki 6 jagah sunti hain."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,29,30,0,26,28],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[8.333,17.59,9.259,12.96,3.704,11.11,7.407,11.11,3.704,7.407,3.704,3.704],"range":[0,100],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"6 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"17.6%"}]},{"caption":{"en":"Layer 0, gap 1: 6 places listen to 12 places below. So 12 of 12 input tokens are heard. The largest share is 17.6 percent.","hi-Latn":"Layer 0, gap 1: 6 jagah neeche ki 12 jagah sunti hain. Yaani 12 mein se 12 input tokens sunai dete hain. Sabse bada hissa 17.6 percent hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,32,33,0,26,28,31],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[8.333,17.59,9.259,12.96,3.704,11.11,7.407,11.11,3.704,7.407,3.704,3.704],"range":[0,100],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"12 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"17.6%"}]}]},{"frames":[{"caption":{"en":"The output is the vector of the last token, 11, above the top layer.","hi-Latn":"Output aakhri token, 11, ka vector hai, sabse upar wali layer ke upar."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,0],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"1 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"12.5%"}]},{"caption":{"en":"Layer 2, gap 1: 1 place listens to 2 places below.","hi-Latn":"Layer 2, gap 1: 1 jagah neeche ki 2 jagah sunti hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,3,0,2],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"2 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"12.5%"}]},{"caption":{"en":"Layer 1, gap 2: 2 places listen to 4 places below.","hi-Latn":"Layer 1, gap 2: 2 jagah neeche ki 4 jagah sunti hain."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,5,35,0,2,34],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"4 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"12.5%"}]},{"caption":{"en":"Layer 0, gap 4: 4 places listen to 8 places below. So 8 of 12 input tokens are heard. The largest share is 12.5 percent.","hi-Latn":"Layer 0, gap 4: 4 jagah neeche ki 8 jagah sunti hain. Yaani 12 mein se 8 input tokens sunai dete hain. Sabse bada hissa 12.5 percent hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,36,37,0,2,34,23],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,0,0,12.5,12.5,12.5,12.5,12.5,12.5,12.5,12.5],"range":[0,100],"tones":["mute","mute","mute","mute","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"8 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"12.5%"}]}]},{"frames":[{"caption":{"en":"The output is the vector of the last token, 11, above the top layer.","hi-Latn":"Output aakhri token, 11, ka vector hai, sabse upar wali layer ke upar."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,0],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3.704,12.96,9.259,14.81,3.704,12.96,9.259,14.81,3.704,7.407,3.704,3.704],"range":[0,100],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"1 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"14.8%"}]},{"caption":{"en":"Layer 2, gap 1: 1 place listens to 3 places below.","hi-Latn":"Layer 2, gap 1: 1 jagah neeche ki 3 jagah sunti hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,11,0,10],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3.704,12.96,9.259,14.81,3.704,12.96,9.259,14.81,3.704,7.407,3.704,3.704],"range":[0,100],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"3 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"14.8%"}]},{"caption":{"en":"Layer 1, gap 2: 3 places listen to 7 places below.","hi-Latn":"Layer 1, gap 2: 3 jagah neeche ki 7 jagah sunti hain."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,13,39,0,10,38],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3.704,12.96,9.259,14.81,3.704,12.96,9.259,14.81,3.704,7.407,3.704,3.704],"range":[0,100],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"7 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"14.8%"}]},{"caption":{"en":"Layer 0, gap 4: 7 places listen to 12 places below. So 12 of 12 input tokens are heard. The largest share is 14.8 percent.","hi-Latn":"Layer 0, gap 4: 7 jagah neeche ki 12 jagah sunti hain. Yaani 12 mein se 12 input tokens sunai dete hain. Sabse bada hissa 14.8 percent hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,40,41,0,10,38,31],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[3.704,12.96,9.259,14.81,3.704,12.96,9.259,14.81,3.704,7.407,3.704,3.704],"range":[0,100],"tones":["main","main","main","main","main","main","main","main","main","main","main","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"12 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"14.8%"}]}]},{"frames":[{"caption":{"en":"The output is the vector of the last token, 11, above the top layer.","hi-Latn":"Output aakhri token, 11, ka vector hai, sabse upar wali layer ke upar."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,0],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,12.5,0,0,37.5,0,0,37.5,0,0,12.5],"range":[0,100],"tones":["mute","mute","main","mute","mute","main","mute","mute","main","mute","mute","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"1 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"37.5%"}]},{"caption":{"en":"Layer 2, gap 3: 1 place listens to 2 places below.","hi-Latn":"Layer 2, gap 3: 1 jagah neeche ki 2 jagah sunti hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,43,0,42],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,12.5,0,0,37.5,0,0,37.5,0,0,12.5],"range":[0,100],"tones":["mute","mute","main","mute","mute","main","mute","mute","main","mute","mute","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"2 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"37.5%"}]},{"caption":{"en":"Layer 1, gap 3: 2 places listen to 3 places below.","hi-Latn":"Layer 1, gap 3: 2 jagah neeche ki 3 jagah sunti hain."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,45,46,0,42,44],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,12.5,0,0,37.5,0,0,37.5,0,0,12.5],"range":[0,100],"tones":["mute","mute","main","mute","mute","main","mute","mute","main","mute","mute","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"3 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"37.5%"}]},{"caption":{"en":"Layer 0, gap 3: 3 places listen to 4 places below. So 4 of 12 input tokens are heard. The largest share is 37.5 percent.","hi-Latn":"Layer 0, gap 3: 3 jagah neeche ki 4 jagah sunti hain. Yaani 12 mein se 4 input tokens sunai dete hain. Sabse bada hissa 37.5 percent hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,48,49,0,42,44,47],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,12.5,0,0,37.5,0,0,37.5,0,0,12.5],"range":[0,100],"tones":["mute","mute","main","mute","mute","main","mute","mute","main","mute","mute","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"4 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"37.5%"}]}]},{"frames":[{"caption":{"en":"The output is the vector of the last token, 11, above the top layer.","hi-Latn":"Output aakhri token, 11, ka vector hai, sabse upar wali layer ke upar."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,0],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,54.63,0,0,30.56,0,0,11.11,0,0,3.704],"range":[0,100],"tones":["mute","mute","main","mute","mute","main","mute","mute","main","mute","mute","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"1 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"54.6%"}]},{"caption":{"en":"Layer 2, gap 3: 1 place listens to 3 places below.","hi-Latn":"Layer 2, gap 3: 1 jagah neeche ki 3 jagah sunti hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,51,0,50],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,54.63,0,0,30.56,0,0,11.11,0,0,3.704],"range":[0,100],"tones":["mute","mute","main","mute","mute","main","mute","mute","main","mute","mute","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"3 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"54.6%"}]},{"caption":{"en":"Layer 1, gap 3: 3 places listen to 4 places below.","hi-Latn":"Layer 1, gap 3: 3 jagah neeche ki 4 jagah sunti hain."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,53,54,0,50,52],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,54.63,0,0,30.56,0,0,11.11,0,0,3.704],"range":[0,100],"tones":["mute","mute","main","mute","mute","main","mute","mute","main","mute","mute","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"4 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"54.6%"}]},{"caption":{"en":"Layer 0, gap 3: 4 places listen to 4 places below. So 4 of 12 input tokens are heard. The largest share is 54.6 percent.","hi-Latn":"Layer 0, gap 3: 4 jagah neeche ki 4 jagah sunti hain. Yaani 12 mein se 4 input tokens sunai dete hain. Sabse bada hissa 54.6 percent hai."},"panels":[{"type":"plot","x":[-0.5,11.5],"y":[-0.4,3.4],"marks":[1,55,56,0,50,52,47],"xLabel":"token","yLabel":{"en":"layers below","hi-Latn":"neeche ki layers"},"title":{"en":"Who listens to whom","hi-Latn":"Kaun kisko sunta hai"}},{"type":"bars","names":["0","1","2","3","4","5","6","7","8","9","10","11"],"values":[0,0,54.63,0,0,30.56,0,0,11.11,0,0,3.704],"range":[0,100],"tones":["mute","mute","main","mute","mute","main","mute","mute","main","mute","mute","main"],"title":{"en":"Share of each input token, percent","hi-Latn":"Har input token ka hissa, percent"}}],"readouts":[{"label":{"en":"Places in use","hi-Latn":"Use mein jagahein"},"value":"4 of 12","tone":"main"},{"label":{"en":"Largest share in the end","hi-Latn":"Ant mein sabse bada"},"value":"54.6%"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find how much each input token reaches the last output of a stack of layers?",
+    "back": "Go backwards. Start with share 1 at the last output and pass it down through each layer's weights, from the top. One vector times each table, never table times table."
+  },
+  "related": [
+    "ml-look-back-few-tokens",
+    "ml-block-rows-chosen-blocks",
+    "ml-running-totals-attention"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kadam chhod kar: kaun ab bhi sunai deta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `L`, layers ki ginti; phir `seats` ki `L` values; phir `gaps` ki `L` values.",
+      "output_format": "Har case ke liye do lines: kitne tokens sunai dete hain, phir `n` hisse percent mein, 8 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`, saare cases ka `n` milakar zyada se zyada `5000`\n- `1 ≤ L ≤ 12`\n- `1 ≤ seats ≤ 64`\n- `1 ≤ gap ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek token hamesha hota hai, aur aakhri token khud ko hamesha sunta hai.",
+        "floating": "Hisse 0.000001 ki chhoot ke saath dekhe jaate hain; ginti bilkul sahi honi chahiye."
+      },
+      "hints": [
+        "Ant mein sirf aakhri token ka matlab hai. Wo neeche wali layer ke kaunse outputs padhta hai, aur har ek ka kitna?",
+        "Hisson ka ek array rakho, har token ka ek. Sabse upar wali layer ke upar wo aakhri token par 1 hai aur baaki sab par 0. Ek layer neeche jaane par uska kya hota hai?",
+        "Ek layer mein token `i` apna hissa un jagahon mein barabar baantta hai jo hoti hain, `min(k, i // g + 1)` jagah. Poore array ko in ginti se divide karo, phir har seat ke liye ek baar naye array mein jodo, 0, g, 2g aur aise hi khiska kar. Upar wali layer se layer 0 tak jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Neeche se upar jao: har layer ke har token ke liye input tokens ka poora mishran likho, jo un mishranon ka mean hai jinhe wo sunta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse upar aakhri token ke poore hisse se shuru karo aur use layer dar layer neeche bhejo; har token apna hissa un jagahon mein baantta hai jinhe wo sunta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: layer 1 mein token 3, 3 aur 1 ko sunta hai, aadha aadha. Layer 0 mein token 3, 3 aur 2 ko sunta hai, aur token 1, 1 aur 0 ko. Har token ko chauthai milta hai. Case 2: token 4 khud ko aur token 1 ko sunta hai; beech ke tokens chhoot jaate hain."
+            },
+            {
+              "explanation": "Layer 1 mein token 2, 2 aur 0 ko sunta hai. Layer 0 mein token 2 apna aadha 2 aur 1 mein baantta hai, par token 0 ke pehle koi nahi hai, isliye wo apna poora aadha rakhta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baarah tokens aur teen layers. Play par har step mein ek layer dikhti hai: aakhri token kin jagahon ko sunta hai, aur wo kinko. Bars dikhate hain ki output mein har input token ka kitna hissa hai. Gaps aur seats badlo."
+        }
+      ],
+      "revision_card": {
+        "front": "Layers ke dher mein har input token aakhri output tak kitna pahunchta hai, ye kaise nikaalte hain?",
+        "back": "Ulta chalo. Aakhri output par hissa 1 se shuru karo aur upar se har layer ke weights se neeche bhejo. Ek vector guna har table, table guna table kabhi nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+import sys
+import numpy as np
+from statistics import NormalDist
+
+
+def wave_predict(X, y, new, kind, gamma, lam, U):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    out = []
+    for _ in range(int(data[0])):
+        n, m, d, D = [int(x) for x in data[at:at + 4]]
+        kind, gamma, lam = data[at + 4], float(data[at + 5]), float(data[at + 6])
+        at += 7
+        rows = np.array(data[at:at + n * (d + 1)], dtype=np.float64).reshape(n, d + 1)
+        at += n * (d + 1)
+        new = np.array(data[at:at + m * d], dtype=np.float64).reshape(m, d)
+        at += m * d
+        U = np.array(data[at:at + D * d], dtype=np.float64).reshape(D, d)
+        at += D * d
+        out += ["%.8f" % x for x in wave_predict(rows[:, :d], rows[:, d], new, kind, gamma, lam, U)]
+    print("\n".join(out))
+
+
+main()

@@ -265,7 +265,7 @@ function Topics({ draft, setDraft }: { readonly draft: Draft; readonly setDraft:
         </span>
       </div>
       <p className="notice">
-        The topics Today lists, in this order, each opening the practice list on its tag. With none here, Learn lists the patterns (below) most practised in the last 30 days. A topic with no published problem
+        The topics Today lists, in this order, each opening DSA Problems on its tag. With none here, Learn lists the patterns (below) most practised in the last 30 days. A topic with no published problem
         is left out. Shown while Practice is on.
       </p>
       {topics.length === 0 ? null : (
@@ -335,7 +335,7 @@ function Patterns({ draft, setDraft }: { readonly draft: Draft; readonly setDraf
         </span>
       </div>
       <p className="notice">
-        The practice page groups problems by pattern: a problem is in a pattern when one of its tags is one of the pattern's words (a-z, 0-9 and -, comma between words). A pattern written in a problem
+        DSA Problems groups its problems by pattern: a problem is in a pattern when one of its tags is one of the pattern's words (a-z, 0-9 and -, comma between words). A pattern written in a problem
         itself comes first.
       </p>
       <div className="row">

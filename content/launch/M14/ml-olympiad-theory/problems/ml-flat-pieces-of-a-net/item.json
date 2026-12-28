@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-flat-pieces-of-a-net",
+  "version": 1,
+  "title": "How many flat pieces does the net have?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2440,
+  "tags": {
+    "topics": [
+      "numpy",
+      "relu-networks",
+      "capacity",
+      "geometry"
+    ],
+    "patterns": [
+      "line-arrangement",
+      "exact-integer-geometry",
+      "inclusion-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic idea is counting the linear regions of a ReLU layer as the cells of a line arrangement (G. Montufar and others, 2014), here exactly, for given weights and for the output of the net.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Olympiad theory",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n`; then `n` lines with the four whole numbers $u_j$, $v_j$, $b_j$, $c_j$ of a unit.",
+  "output_format": "For every case one line with the three counts: bend lines, corners, flat pieces.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1200`, the sum of `n` over all cases is at most `1200`\n- `-500 ≤ u, v, b, c ≤ 500`, whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1200,
+      "note": "the sum over all cases is at most 1200"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": -500,
+      "max": 500
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -500,
+      "max": 500
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": -500,
+      "max": 500
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": -500,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no bend at all the answer is 0 0 1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bends-never-cancel.py"
+      },
+      "expect": "WA",
+      "why": "Counts the line of every unit, although units on one line can cancel each other's bend, and a unit with output weight 0 bends nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jump-with-a-sign.py"
+      },
+      "expect": "WA",
+      "why": "Lets a unit that is awake on the other side count with a minus; the bend of max(0, z) and of max(0, -z) is the same, and only their flat parts differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-corner-counts-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds one piece for each corner; when three or more lines pass through one point the corner is worth more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-crossing-counts.py"
+      },
+      "expect": "WA",
+      "why": "Adds one piece for every pair of lines that meet, as if no three of them ever passed through one point."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-points-as-rounded-floats.py"
+      },
+      "expect": "WA",
+      "why": "Compares corners as rounded decimals, so different corners that lie close together melt into one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3\n1 0 0 1\n0 1 0 1\n1 1 -1 2\n3\n1 0 0 1\n0 1 0 1\n1 1 0 2\n",
+          "expected": "3 3 7\n3 1 6\n",
+          "explanation": "Case 1: the lines x = 0, y = 0 and x + y = 1 meet in three different points and cut the plane into 7 pieces, one of them a triangle. In case 2 the third line passes through the same corner as the others: 6 wedges."
+        },
+        {
+          "input": "2\n4\n1 -2 3 4\n-2 4 -6 -2\n1 0 5 1\n0 0 7 9\n3\n1 1 0 1\n-1 -1 0 1\n2 0 4 -3\n",
+          "expected": "1 0 2\n2 1 4\n",
+          "explanation": "Case 1: units 1 and 2 share a line; their bends are 4 * 1 and -2 * 2, which cancel. The last unit is a constant. Only x = -5 is left. In case 2 the first two units make |x + y|, which does bend, so two lines cross."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n2 3 -5 1\n",
+          "note": "one unit"
+        },
+        {
+          "input": "1\n1\n0 0 -4 6\n",
+          "note": "one unit that never bends"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n500 499 500 500\n499 498 499 -500\n-500 500 -500 1\n",
+          "note": "largest weights, two lines almost the same"
+        },
+        {
+          "input": "1\n3\n1 2 3 0\n4 5 6 0\n7 8 10 0\n",
+          "note": "output weight 0 for every unit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1 1 0 1\n2 2 5 1\n-1 -1 7 1\n3 3 3 -2\n",
+          "note": "parallel lines only"
+        },
+        {
+          "input": "1\n5\n1 0 -2 1\n0 1 -3 1\n1 1 -5 1\n2 -1 -1 1\n1 2 3 1\n",
+          "note": "four lines through one point and one that misses it"
+        },
+        {
+          "input": "1\n4\n3 0 0 2\n-1 0 0 -6\n0 5 0 1\n0 -5 0 1\n",
+          "note": "a line through the origin given with both signs, cancelling"
+        },
+        {
+          "input": "1\n4\n1 1 1 1\n1 1 1 -1\n2 -4 6 1\n-1 2 -3 -2\n",
+          "note": "everything cancels"
+        },
+        {
+          "input": "1\n4\n1 0 0 1\n0 1 0 1\n499 500 1 1\n500 499 1 1\n",
+          "note": "corners closer together than a rounding to five places"
+        },
+        {
+          "input": "1\n5\n1 0 0 1\n1 0 -1 1\n0 1 0 1\n0 1 -1 1\n1 -1 0 1\n",
+          "note": "two groups of parallel lines and a slanted one through two corners"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          "same"
+        ],
+        [
+          13,
+          40,
+          6,
+          "point"
+        ],
+        [
+          14,
+          40,
+          7,
+          "grid"
+        ],
+        [
+          15,
+          30,
+          8,
+          "same"
+        ],
+        [
+          16,
+          30,
+          8,
+          "point"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          1200,
+          "full"
+        ],
+        [
+          22,
+          1,
+          1200,
+          "fullgrid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1200,
+          "fullsame"
+        ],
+        [
+          32,
+          4,
+          300,
+          "fullpoint"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "tokens"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One unit bends along one line. How much does the gradient of `f` jump when you step across it, and does it matter which side the unit is awake on?",
+    "Several units can bend along the same line. Their jumps point the same way whatever side they are awake on, so only the sum of `c` times the length of the row decides whether the line is still there.",
+    "Add the bend lines one at a time: a new line makes one piece more than the number of different points where it meets the older ones. So a corner with `m` lines through it is worth `m - 1`. Compare lines and points as reduced whole numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4)",
+      "space": "O(n^3)",
+      "summary": "Test each line by stepping a little to both sides of it with exact fractions; then cut the plane into upright strips between the corners and collect the different sign patterns seen in them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 log n)",
+      "space": "O(n^2)",
+      "summary": "Reduce each row to its line and add up the jumps; keep the lines whose sum is not 0. Meet all pairs in reduced whole numbers, and read from how often a point appears how many lines pass through it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Bend lines are laid on a square of the plane one after another. Each new line lights up with the points where it meets the older ones, and the bars show how many pieces there are. In one mode two units cancel and a line disappears.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"set","kind":"choice","label":{"en":"Units","hi-Latn":"Units"},"values":[{"en":"no pattern","hi-Latn":"pattern nahi"},{"en":"some parallel","hi-Latn":"kuch parallel"},{"en":"through a point","hi-Latn":"ek point se"},{"en":"one cancels","hi-Latn":"ek cancel kare"}],"start":2}],"marks":[{"type":"words","at":[-3.5,4],"text":{"en":"one piece","hi-Latn":"ek piece"},"tone":"mute"},{"type":"segments","pairs":[[-8,4.5,8,-3.5]],"tone":"main"},{"type":"segments","pairs":[[-8,4.5,8,-3.5]],"tone":"second"},{"type":"segments","pairs":[[-4.5,-8,3.5,8]],"tone":"main"},{"type":"dots","points":[[-0.2,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[-8,4.5,8,-3.5],[-4.5,-8,3.5,8]],"tone":"second"},{"type":"segments","pairs":[[-8,6,6,-8]],"tone":"main"},{"type":"dots","points":[[-5,3],[-1,-1]],"tone":"good","big":true},{"type":"segments","pairs":[[-8,4.5,8,-3.5],[-4.5,-8,3.5,8],[-8,6,6,-8]],"tone":"second"},{"type":"segments","pairs":[[-8,-3.667,8,1.667]],"tone":"main"},{"type":"dots","points":[[-1.2,-1.4],[-0.75,-1.25],[1.8,-0.4]],"tone":"good","big":true},{"type":"segments","pairs":[[-8,4.5,8,-3.5],[-4.5,-8,3.5,8],[-8,6,6,-8],[-8,-3.667,8,1.667]],"tone":"second"},{"type":"segments","pairs":[[-1.333,8,4,-8]],"tone":"main"},{"type":"dots","points":[[0.6,2.2],[1.4,-0.2],[1.5,-0.5],[3,-5]],"tone":"good","big":true},{"type":"segments","pairs":[[-8,2.5,8,-5.5]],"tone":"main"},{"type":"segments","pairs":[[-8,4.5,8,-3.5],[-8,2.5,8,-5.5]],"tone":"second"},{"type":"dots","points":[[-1,-1],[-0.2,0.6]],"tone":"good","big":true},{"type":"segments","pairs":[[-8,4.5,8,-3.5],[-8,2.5,8,-5.5],[-4.5,-8,3.5,8]],"tone":"second"},{"type":"segments","pairs":[[-2.5,-8,5.5,8]],"tone":"main"},{"type":"dots","points":[[0.6,-1.8],[1.4,-0.2]],"tone":"good","big":true},{"type":"segments","pairs":[[-8,4.5,8,-3.5],[-8,2.5,8,-5.5],[-4.5,-8,3.5,8],[-2.5,-8,5.5,8]],"tone":"second"},{"type":"segments","pairs":[[-8,-8,8,8]],"tone":"main"},{"type":"dots","points":[[-1,-1],[0.3333,0.3333],[3,3]],"tone":"good","big":true},{"type":"segments","pairs":[[1,-8,1,8]],"tone":"main"},{"type":"segments","pairs":[[1,-8,1,8]],"tone":"second"},{"type":"segments","pairs":[[-8,1,8,1]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"good","big":true},{"type":"segments","pairs":[[1,-8,1,8],[-8,1,8,1]],"tone":"second"},{"type":"segments","pairs":[[-6,8,8,-6]],"tone":"main"},{"type":"segments","pairs":[[1,-8,1,8],[-8,1,8,1],[-6,8,8,-6]],"tone":"second"},{"type":"segments","pairs":[[1,-8,1,8],[-8,1,8,1],[-6,8,8,-6],[-8,-8,8,8]],"tone":"second"},{"type":"dots","points":[[-5,1],[-1,-1],[1,-2],[7,-5]],"tone":"good","big":true},{"type":"segments","pairs":[[-8,4.5,8,-3.5],[-8,6,6,-8]],"tone":"second"},{"type":"segments","pairs":[[-4.5,-8,3.5,8]],"tone":"bad","dashed":true},{"type":"dots","points":[[1.4,-0.2],[3,-5]],"tone":"good","big":true}],"scenes":[{"frames":[{"caption":{"en":"No unit yet: the whole plane is one flat piece.","hi-Latn":"Abhi koi unit nahi: poora plane ek flat piece hai."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[0],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[1,1],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"1","tone":"good"}]},{"caption":{"en":"Unit 1 draws a new bend line. Pieces: 1 before, 2 now.","hi-Latn":"Unit 1 ek nayi bend line banata hai. Pieces: pehle 1, ab 2."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[1,2],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"1","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"2","tone":"good"}]},{"caption":{"en":"Unit 2 draws a new bend line. Pieces: 2 before, 4 now.","hi-Latn":"Unit 2 ek nayi bend line banata hai. Pieces: pehle 2, ab 4."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[2,3,4],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[2,4],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"2","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"4","tone":"good"}]},{"caption":{"en":"Unit 3 draws a new bend line. Pieces: 4 before, 7 now.","hi-Latn":"Unit 3 ek nayi bend line banata hai. Pieces: pehle 4, ab 7."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[5,6,7],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[4,7],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"3","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"7","tone":"good"}]},{"caption":{"en":"Unit 4 draws a new bend line. Pieces: 7 before, 11 now.","hi-Latn":"Unit 4 ek nayi bend line banata hai. Pieces: pehle 7, ab 11."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[8,9,10],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[7,11],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"4","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"11","tone":"good"}]},{"caption":{"en":"Unit 5 draws a new bend line. Pieces: 11 before, 16 now.","hi-Latn":"Unit 5 ek nayi bend line banata hai. Pieces: pehle 11, ab 16."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[11,12,13],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[11,16],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"5","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"16","tone":"good"}]}]},{"frames":[{"caption":{"en":"No unit yet: the whole plane is one flat piece.","hi-Latn":"Abhi koi unit nahi: poora plane ek flat piece hai."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[0],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[1,1],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"1","tone":"good"}]},{"caption":{"en":"Unit 1 draws a new bend line. Pieces: 1 before, 2 now.","hi-Latn":"Unit 1 ek nayi bend line banata hai. Pieces: pehle 1, ab 2."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[1,2],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"1","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"2","tone":"good"}]},{"caption":{"en":"Unit 2 draws a new bend line. Pieces: 2 before, 3 now.","hi-Latn":"Unit 2 ek nayi bend line banata hai. Pieces: pehle 2, ab 3."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[2,14],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[2,3],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"2","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"3","tone":"good"}]},{"caption":{"en":"Unit 3 draws a new bend line. Pieces: 3 before, 6 now.","hi-Latn":"Unit 3 ek nayi bend line banata hai. Pieces: pehle 3, ab 6."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[15,3,16],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[3,6],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"3","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"6","tone":"good"}]},{"caption":{"en":"Unit 4 draws a new bend line. Pieces: 6 before, 9 now.","hi-Latn":"Unit 4 ek nayi bend line banata hai. Pieces: pehle 6, ab 9."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[17,18,19],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[6,9],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"4","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"9","tone":"good"}]},{"caption":{"en":"Unit 5 draws a new bend line. Pieces: 9 before, 13 now.","hi-Latn":"Unit 5 ek nayi bend line banata hai. Pieces: pehle 9, ab 13."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[20,21,22],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[9,13],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"5","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"13","tone":"good"}]}]},{"frames":[{"caption":{"en":"No unit yet: the whole plane is one flat piece.","hi-Latn":"Abhi koi unit nahi: poora plane ek flat piece hai."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[0],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[1,1],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"1","tone":"good"}]},{"caption":{"en":"Unit 1 draws a new bend line. Pieces: 1 before, 2 now.","hi-Latn":"Unit 1 ek nayi bend line banata hai. Pieces: pehle 1, ab 2."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[23],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[1,2],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"1","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"2","tone":"good"}]},{"caption":{"en":"Unit 2 draws a new bend line. Pieces: 2 before, 4 now.","hi-Latn":"Unit 2 ek nayi bend line banata hai. Pieces: pehle 2, ab 4."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[24,25,26],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[2,4],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"2","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"4","tone":"good"}]},{"caption":{"en":"Unit 3 draws a new bend line. Pieces: 4 before, 6 now.","hi-Latn":"Unit 3 ek nayi bend line banata hai. Pieces: pehle 4, ab 6."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[27,28,26],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[4,6],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"3","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"6","tone":"good"}]},{"caption":{"en":"Unit 4 draws a new bend line. Pieces: 6 before, 8 now.","hi-Latn":"Unit 4 ek nayi bend line banata hai. Pieces: pehle 6, ab 8."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[29,21,26],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[6,8],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"4","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"8","tone":"good"}]},{"caption":{"en":"Unit 5 draws a new bend line. Pieces: 8 before, 13 now.","hi-Latn":"Unit 5 ek nayi bend line banata hai. Pieces: pehle 8, ab 13."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[30,14,31],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[8,13],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"5","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"13","tone":"good"}]}]},{"frames":[{"caption":{"en":"No unit yet: the whole plane is one flat piece.","hi-Latn":"Abhi koi unit nahi: poora plane ek flat piece hai."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[0],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[1,1],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"1","tone":"good"}]},{"caption":{"en":"Unit 1 draws a new bend line. Pieces: 1 before, 2 now.","hi-Latn":"Unit 1 ek nayi bend line banata hai. Pieces: pehle 1, ab 2."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[1],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[1,2],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"1","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"2","tone":"good"}]},{"caption":{"en":"Unit 2 draws a new bend line. Pieces: 2 before, 4 now.","hi-Latn":"Unit 2 ek nayi bend line banata hai. Pieces: pehle 2, ab 4."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[2,3,4],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[2,4],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"2","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"4","tone":"good"}]},{"caption":{"en":"Unit 3 draws a new bend line. Pieces: 4 before, 7 now.","hi-Latn":"Unit 3 ek nayi bend line banata hai. Pieces: pehle 4, ab 7."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[5,6,7],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[4,7],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"3","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"7","tone":"good"}]},{"caption":{"en":"Unit 4 bends along the line of an older unit, and that bend line is gone. Pieces: 7 before, 4 now.","hi-Latn":"Unit 4 ek purane unit ki line par hi mudta hai, aur wo bend line gayab ho jaati hai. Pieces: pehle 7, ab 4."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[32,33],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[7,4],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"2","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"4","tone":"good"}]},{"caption":{"en":"Unit 5 draws a new bend line. Pieces: 4 before, 7 now.","hi-Latn":"Unit 5 ek nayi bend line banata hai. Pieces: pehle 4, ab 7."},"panels":[{"type":"plot","x":[-8,8],"y":[-8,8],"marks":[32,12,34],"xLabel":"x","yLabel":"y","equal":true,"title":{"en":"Bend lines","hi-Latn":"Bend lines"}},{"type":"bars","names":["before","now"],"values":[4,7],"range":[0,16],"tones":["mute","good"],"title":{"en":"Flat pieces","hi-Latn":"Flat pieces"}}],"readouts":[{"label":{"en":"bend lines","hi-Latn":"mod ki lines"},"value":"3","tone":"main"},{"label":{"en":"pieces","hi-Latn":"tukde"},"value":"7","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How many flat pieces does a one-layer ReLU net cut the plane into, exactly?",
+    "back": "1 + lines + the sum over corners of (lines through it - 1). Merge units on the same line first: their bends add as c times the size of the row, whatever side is awake, and a sum of 0 removes the line."
+  },
+  "related": [
+    "ml-kites-parted-by-a-string",
+    "ml-same-net-lightest-weights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Net ke kitne flat tukde hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `n` se shuru hota hai; phir `n` lines, har ek mein ek unit ke chaar whole numbers $u_j$, $v_j$, $b_j$, $c_j$.",
+      "output_format": "Har case ke liye ek line, teen ginti ke saath: bend lines, corners, flat pieces.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 1200`, sab cases milakar `n` ka jod zyada se zyada `1200`\n- `-500 ≤ u, v, b, c ≤ 500`, poore number",
+      "statement_rules": {
+        "output_when_empty": "Koi mod na ho to jawab 0 0 1 hai."
+      },
+      "hints": [
+        "Ek unit ek line par mudta hai. Use paar karte waqt `f` ka gradient kitna uchhalta hai, aur kya isse farq padta hai ki unit kis taraf jaaga hua hai?",
+        "Kai units ek hi line par mud sakte hain. Unke jumps ek hi disha mein hote hain, chahe wo kisi bhi taraf jaage hon, isliye `c` guna row ki length ka sum hi tay karta hai ki line bachi hai ya nahi.",
+        "Bend lines ko ek ek karke jodo: nayi line purani lines se jitne alag points par milti hai, usse ek zyada piece banati hai. Isliye jis corner se `m` lines guzarti hain uski keemat `m - 1` hai. Lines aur points ko reduced whole numbers ki tarah compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ko exact fractions ke saath uske dono taraf thoda sa hat kar jaancho; phir corners ke beech plane ko khadi pattiyon mein kaato aur unmein dikhe alag sign patterns jama karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ko uski line tak reduce karo aur jumps jodo; jin lines ka sum 0 nahi wo rakho. Saari jodiyon ko reduced whole numbers mein milao, aur koi point kitni baar aata hai usse pata karo ki usme se kitni lines guzarti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Case 1: lines x = 0, y = 0 aur x + y = 1 teen alag points par milti hain aur plane ke 7 pieces karti hain, unmein ek triangle hai. Case 2 mein teesri line usi corner se guzarti hai: 6 phaankein."
+            },
+            {
+              "explanation": "Case 1: unit 1 aur 2 ek hi line par hain; unke mod 4 * 1 aur -2 * 2 hain, jo kat jaate hain. Aakhri unit constant hai. Sirf x = -5 bachti hai. Case 2 mein pehle do units |x + y| banate hain, jo mudta hai, isliye do lines ek doosre ko kaatti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Plane ke ek square par bend lines ek ek karke rakhi jaati hain. Har nayi line un points ke saath jalti hai jahan wo purani lines se milti hai, aur bars dikhate hain ki kitne pieces hain. Ek mode mein do units ek doosre ko kaat dete hain aur ek line gayab ho jaati hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek layer wala ReLU net plane ke theek kitne flat pieces karta hai?",
+        "back": "1 + lines + har corner par (usme se guzarti lines - 1) ka sum. Pehle ek hi line wale units milao: unke mod c guna row ke size ki tarah judte hain, chahe koi bhi side jaagi ho, aur sum 0 ho to line hat jaati hai."
+      }
+    }
+  }
+}

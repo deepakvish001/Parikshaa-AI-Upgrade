@@ -16,6 +16,7 @@ import {
   type Track,
   type Translations,
   type VisualAlt,
+  type VisualLock,
   type VisualOwner,
   type VisualSize,
   type VisualSource,
@@ -180,7 +181,8 @@ export const seoOf = (row: { readonly seo?: PageSeo | null }): PageSeo | null =>
 
 /**
  * A visual as a page lists it: what it is, its alt text and the room to keep for it, without its doc. A page lists its
- * visuals only while their lock is open (a problem's editorial, a lesson the learner may read), so the doc route
+ * visuals only while their lock is open (a problem's editorial, a lesson the learner may read; a problem's scene comes
+ * with its statement, so it is always listed), so the doc route
  * answers each one listed, unless staff took it down since (`takenDown`: show the alt text, and do not ask for the doc).
  */
 export interface VisualView {
@@ -201,7 +203,7 @@ export interface VisualDocView {
   readonly kind: StoredVisualKind;
   readonly source: VisualSource;
   readonly hash: string;
-  /** `parikshaa.visual/frames@1`, checked at the upload's gate: the player's guard checks it again. */
+  /** `parikshaa.visual/frames@1` (a scene's: `parikshaa.visual/scene@1`), checked at the upload's gate: the player's guard checks it again. */
   readonly doc: unknown;
 }
 
@@ -216,16 +218,18 @@ export const visualViewOf = (v: VisualSummary): VisualView => ({
   takenDown: v.hidden !== null,
 });
 
-const visualKind = z.enum(STORED_VISUAL_KINDS as [StoredVisualKind, ...StoredVisualKind[]]);
+const visualKind = z
+  .enum(STORED_VISUAL_KINDS as [StoredVisualKind, ...StoredVisualKind[]])
+  .describe("scene: the interactive picture under a problem's statement (doc parikshaa.visual/scene@1). Every other kind is drawn by the dry-run player.");
 const visualSource = z.enum(["trace", "authored"]).describe("trace: from the reference solution's run. authored: written by hand.");
 
 export const visualSummarySchema = z.object({
-  key: z.string().describe("Its id in the Markdown: [[visual:<key>]]."),
+  key: z.string().describe("Its id in the Markdown: [[visual:<key>]]. A scene's is `scene`; no marker names it: it goes under the statement."),
   kind: visualKind,
   source: visualSource,
   alt: z.object({ en: z.string().optional(), "hi-Latn": z.string().optional() }).describe("The alt text in each language it has: shown in its place until the doc comes, and wherever it cannot be drawn."),
   size: z.object({ w: z.number(), h: z.number() }).describe("The stage's size, in its own units: the room to keep for it."),
-  frames: z.number(),
+  frames: z.number().describe("Its frames; a scene's, the most any of its control values has."),
   hash: z.string().describe("The doc's SHA-256: its ETag. A new hash is a new doc."),
   takenDown: z.boolean().describe("Staff took it down: show the alt text only; its doc route answers 404."),
 });
@@ -233,14 +237,14 @@ export const visualSummarySchema = z.object({
 export const visualListSchema = z
   .array(visualSummarySchema)
   .readonly()
-  .describe("Its dry runs and other visuals, each behind the same lock as the text it is in: empty while that is locked.");
+  .describe("Its dry runs and other visuals, each behind the same lock as the text it is in: an editorial's or a lesson's are left out while that is locked. A problem's scene comes with its statement: always listed.");
 
 export const visualDocSchema = z.object({
   key: z.string(),
   kind: visualKind,
   source: visualSource,
   hash: z.string(),
-  doc: z.unknown().describe("The player's doc: parikshaa.visual/frames@1."),
+  doc: z.unknown().describe("The player's doc: parikshaa.visual/frames@1, or for kind `scene` parikshaa.visual/scene@1."),
 });
 
 /** What a doc route answers. `locked`: a problem's editorial is shut to this learner (403 `editorial_locked`). */
@@ -296,17 +300,22 @@ export class VisualDocs {
     this.#maxBytes = options.maxBytes ?? KEPT_DOC_BYTES;
   }
 
-  /** The owner's visuals as its page lists them, hidden ones too (marked), by key. */
-  async list(orgId: OrgId, owner: VisualOwner): Promise<readonly VisualView[]> {
-    return (await this.#store.listFor(orgId, owner)).map(visualViewOf);
+  /**
+   * The owner's visuals as its page lists them, hidden ones too (marked), by key: of `locks` only, when given (a
+   * problem whose editorial is shut lists its statement's; an editorial's own page, the editorial's).
+   */
+  async list(orgId: OrgId, owner: VisualOwner, locks?: readonly VisualLock[]): Promise<readonly VisualView[]> {
+    return (await this.#store.listFor(orgId, owner)).filter((v) => locks === undefined || locks.includes(v.lockedWith)).map(visualViewOf);
   }
 
   /**
    * One visual's doc, or `unchanged` when `ifNoneMatch` names its hash; null when the owner has no such visual or
-   * staff hid it.
+   * staff hid it. With `editorialOpen` false, `locked` for anything but a statement's visual, one it does not have
+   * included: a shut editorial says nothing of what is in it.
    */
-  async answer(orgId: OrgId, owner: VisualOwner, key: string, ifNoneMatch?: string): Promise<VisualAnswer | null> {
+  async answer(orgId: OrgId, owner: VisualOwner, key: string, ifNoneMatch?: string, editorialOpen = true): Promise<VisualAnswer | null> {
     const summary = (await this.#store.listFor(orgId, owner)).find((v) => v.key === key);
+    if (!editorialOpen && summary?.lockedWith !== "statement") return { kind: "locked" };
     if (summary === undefined || summary.hidden !== null) return null;
     if (etagMatches(ifNoneMatch, summary.hash)) return { kind: "unchanged", hash: summary.hash };
     const kept = this.#take(this.#keyOf(orgId, owner, key, summary.hash));

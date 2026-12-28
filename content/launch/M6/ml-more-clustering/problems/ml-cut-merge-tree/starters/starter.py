@@ -1,0 +1,24 @@
+import sys
+import numpy as np
+
+
+def cut_tree(n, left, right, height, line, k):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        n, line, k = int(data[at]), float(data[at + 1]), int(data[at + 2])
+        at += 3
+        end = at + 3 * (n - 1)
+        left = np.array(data[at:end:3], dtype=np.int64)
+        right = np.array(data[at + 1:end:3], dtype=np.int64)
+        height = np.array(data[at + 2:end:3], dtype=np.float64)
+        at = end
+        for row in cut_tree(n, left, right, height, line, k):
+            print(*np.asarray(row).tolist())
+
+
+main()

@@ -1,0 +1,1084 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-bus-seats-late-answer",
+  "version": 1,
+  "title": "The late answer about the seats",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "dom",
+      "events",
+      "promises"
+    ],
+    "patterns": [
+      "stale-answer",
+      "timeout",
+      "focus-management"
+    ],
+    "extra": []
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, page, data, checks and editorial; the common idea of ignoring an answer that is no longer wanted is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w2",
+      "module": "Time and waiting",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "hints": [
+    "Press Pune and then Bhopal, and write down when each answer comes. What does the page need to know at the moment an answer arrives?",
+    "The name of the bus is not enough: the same bus can be asked twice. Tell the questions apart by something that is new at every press.",
+    "Count the presses. Each question remembers its own number, and after the wait it writes only if its number is still the latest. Let the answer and the 2 seconds end in the same place, so one test covers both. Before Try again goes away, take the focus to the bus."
+  ],
+  "setup": {
+    "entry": "index.html",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "index.html",
+        "content": {
+          "$file": "start/index.html"
+        },
+        "read_only": true
+      },
+      {
+        "path": "style.css",
+        "content": {
+          "$file": "start/style.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "seats.js",
+        "content": {
+          "$file": "start/seats.js"
+        },
+        "read_only": true
+      },
+      {
+        "path": "script.js",
+        "content": {
+          "$file": "start/script.js"
+        }
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "script.js",
+      "content": {
+        "$file": "reference/script.js"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "newest-answer-wins",
+      "why": "Writes every answer when it arrives, so a slow office replaces the bus chosen later.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/newest-answer-wins/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compares-the-name",
+      "why": "Compares the name of the bus, not the question: an old answer about the same bus brings back a sold seat.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/compares-the-name/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "old-wait-speaks",
+      "why": "The 2 seconds run in a timer of their own that is not stopped by a newer press, so \"No answer\" is written over another bus.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/old-wait-speaks/script.js"
+          }
+        }
+      ]
+    },
+    {
+      "id": "focus-is-lost",
+      "why": "Hides Try again while it has the focus, and the keyboard user is left nowhere.",
+      "files": [
+        {
+          "path": "script.js",
+          "content": {
+            "$file": "wrong/focus-is-lost/script.js"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "one-bus",
+      "hidden": false,
+      "title": {
+        "en": "One bus: asking, then its seats",
+        "hg": "Ek bus: pehle poochhna, phir seats"
+      },
+      "steps": [
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Asking the Pune bus…"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#seats li"
+          },
+          "is": 0,
+          "say": {
+            "en": "#seats should be empty now.",
+            "hg": "#seats abhi khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Surat\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          },
+          "say": {
+            "en": "The focus should be on the Pune button.",
+            "hg": "Focus Pune ke button par hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1800
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Pune: 4"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats li"
+          },
+          "are": [
+            "3A",
+            "3B",
+            "8C",
+            "11D"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "late-pune",
+      "hidden": false,
+      "title": {
+        "en": "Pune's late answer does not replace Bhopal",
+        "hg": "Pune ka der se aaya jawab Bhopal ki jagah nahi leta"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Bhopal: 3"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Surat\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Bhopal: 3",
+          "say": {
+            "en": "An older question must change nothing. #status should still say: Free seats to Bhopal: 3",
+            "hg": "Purane sawaal se kuch nahi badalna chahiye. #status par ab bhi ye hona chahiye: Free seats to Bhopal: 3"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats li"
+          },
+          "are": [
+            "1D",
+            "6A",
+            "6B"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "no-answer",
+      "hidden": false,
+      "title": {
+        "en": "No answer in 2 seconds, then Try again",
+        "hg": "2 seconds me jawab nahi, phir Try again"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Asking the Nagpur bus…"
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "No answer from the Nagpur bus"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#seats li"
+          },
+          "is": 0,
+          "say": {
+            "en": "#seats should be empty now.",
+            "hg": "#seats abhi khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          },
+          "say": {
+            "en": "After \"No answer\", Try again should be seen.",
+            "hg": "\"No answer\" ke baad Try again dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Nagpur: 4"
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats li"
+          },
+          "are": [
+            "2A",
+            "5C",
+            "9A",
+            "10B"
+          ]
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          },
+          "say": {
+            "en": "The focus should be on the Nagpur button.",
+            "hg": "Focus Nagpur ke button par hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "full-bus",
+      "hidden": false,
+      "title": {
+        "en": "A full bus empties the list",
+        "hg": "Bhari hui bus list khaali kar deti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Bhopal: 3"
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Surat\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Surat: 0"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#seats li"
+          },
+          "is": 0,
+          "say": {
+            "en": "#seats should be empty now.",
+            "hg": "#seats abhi khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Surat\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "same-bus-twice",
+      "hidden": true,
+      "title": {
+        "en": "The same bus chosen again",
+        "hg": "Wahi bus phir chuni gayi"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Pune: 3"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Pune: 3",
+          "say": {
+            "en": "An older question must change nothing. #status should still say: Free seats to Pune: 3",
+            "hg": "Purane sawaal se kuch nahi badalna chahiye. #status par ab bhi ye hona chahiye: Free seats to Pune: 3"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats li"
+          },
+          "are": [
+            "3A",
+            "8C",
+            "11D"
+          ]
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Surat\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "old-two-seconds",
+      "hidden": true,
+      "title": {
+        "en": "The 2 seconds of an older question say nothing",
+        "hg": "Purane sawaal ke 2 seconds kuch nahi kehte"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Surat\"]"
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Surat: 0"
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Surat: 0",
+          "say": {
+            "en": "An older question must change nothing. #status should still say: Free seats to Surat: 0",
+            "hg": "Purane sawaal se kuch nahi badalna chahiye. #status par ab bhi ye hona chahiye: Free seats to Surat: 0"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Surat: 0",
+          "say": {
+            "en": "An older question must change nothing. #status should still say: Free seats to Surat: 0",
+            "hg": "Purane sawaal se kuch nahi badalna chahiye. #status par ab bhi ye hona chahiye: Free seats to Surat: 0"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#seats li"
+          },
+          "is": 0,
+          "say": {
+            "en": "#seats should be empty now.",
+            "hg": "#seats abhi khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "after-giving-up",
+      "hidden": true,
+      "title": {
+        "en": "An answer after \"No answer\" is ignored",
+        "hg": "\"No answer\" ke baad ka jawab chhoot jaata hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "No answer from the Nagpur bus"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "No answer from the Nagpur bus",
+          "say": {
+            "en": "An older question must change nothing. #status should still say: No answer from the Nagpur bus",
+            "hg": "Purane sawaal se kuch nahi badalna chahiye. #status par ab bhi ye hona chahiye: No answer from the Nagpur bus"
+          }
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "#seats li"
+          },
+          "is": 0,
+          "say": {
+            "en": "#seats should be empty now.",
+            "hg": "#seats abhi khaali hona chahiye."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          },
+          "say": {
+            "en": "After \"No answer\", Try again should be seen.",
+            "hg": "\"No answer\" ke baad Try again dikhna chahiye."
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Bhopal: 3"
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Surat\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Pune\"]"
+          },
+          "name": "aria-pressed",
+          "is": "false",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "attr",
+          "on": {
+            "css": "[data-bus=\"Bhopal\"]"
+          },
+          "name": "aria-pressed",
+          "is": "true",
+          "say": {
+            "en": "Only the button of the bus chosen last should have aria-pressed=\"true\".",
+            "hg": "Sirf aakhir me chuni bus ke button par aria-pressed=\"true\" hona chahiye."
+          }
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "keyboard",
+      "hidden": true,
+      "title": {
+        "en": "With the keyboard alone",
+        "hg": "Sirf keyboard se"
+      },
+      "steps": [
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          },
+          "say": {
+            "en": "The focus should be on the Nagpur button.",
+            "hg": "Focus Nagpur ke button par hona chahiye."
+          }
+        },
+        {
+          "do": "wait",
+          "ms": 2000
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "No answer from the Nagpur bus"
+        },
+        {
+          "do": "press",
+          "key": "Enter",
+          "on": {
+            "role": "button",
+            "name": "Try again"
+          }
+        },
+        {
+          "expect": "focused",
+          "on": {
+            "css": "[data-bus=\"Nagpur\"]"
+          },
+          "say": {
+            "en": "The focus should be on the Nagpur button.",
+            "hg": "Focus Nagpur ke button par hona chahiye."
+          }
+        },
+        {
+          "expect": "hidden",
+          "on": {
+            "css": "#again"
+          },
+          "say": {
+            "en": "Try again should be seen only after \"No answer\".",
+            "hg": "Try again sirf \"No answer\" ke baad dikhna chahiye."
+          }
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Nagpur: 4"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "expect": "text",
+          "on": {
+            "css": "#status"
+          },
+          "is": "Free seats to Nagpur: 4",
+          "say": {
+            "en": "An older question must change nothing. #status should still say: Free seats to Nagpur: 4",
+            "hg": "Purane sawaal se kuch nahi badalna chahiye. #status par ab bhi ye hona chahiye: Free seats to Nagpur: 4"
+          }
+        },
+        {
+          "expect": "texts",
+          "on": {
+            "css": "#seats li"
+          },
+          "are": [
+            "2A",
+            "5C",
+            "9A",
+            "10B"
+          ]
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "Two questions to a server are on the way. How does an answer know that it is still wanted?",
+    "back": "Each call keeps its own number from a counter. After the `await` it goes on only if that number is still the latest."
+  },
+  "related": [
+    "web-gate-parcel-status",
+    "web-mandi-rate-calls",
+    "web-geyser-auto-off"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seats ka der se aaya jawab",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Pune aur phir Bhopal dabao, aur likho ki kaun sa jawab kab aata hai. Jawab aane ke pal page ko kya pata hona chahiye?",
+        "Bus ka naam kaafi nahi: ek hi bus se do baar poochha ja sakta hai. Sawaalon ko kisi aisi cheez se alag karo jo har press par nayi ho.",
+        "Presses gino. Har sawaal apna number yaad rakhta hai, aur intezaar ke baad tabhi likhta hai jab uska number ab bhi sabse naya ho. Jawab aur 2 seconds ko ek hi jagah khatam hone do, taaki ek test dono ke liye chale. Try again ke jaane se pehle focus bus par le jao."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Server se do sawaal chal rahe hain. Jawab ko kaise pata ki wo ab bhi chahiye?",
+        "back": "Har call ek counter se apna number rakhti hai. `await` ke baad wo tabhi aage badhti hai jab wahi number sabse naya ho."
+      }
+    }
+  }
+}

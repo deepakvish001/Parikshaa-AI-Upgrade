@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { createHash, randomBytes } from "node:crypto";
-import { candidateQuestion, DEFAULT_LEARN_CONFIG, isPlanTrack, plannerOn, scoreDeterministic, socialProof, topicToRead, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, familyOf, isPlanTrack, plannerOn, scoreDeterministic, socialProof, topicToRead, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -418,7 +418,8 @@ export class PrepService {
     const want = reading.textLang;
     const state = await this.#state(site, learner);
     // Study plans and the company mocks are the catalog's and the timed tests', never a course to pick.
-    return state.tracks.filter((t) => !isPlanTrack(t.slug)).map((t) => {
+    // ML's and web's tracks stand last: a page that opens the first one opens a DSA or language one.
+    return dsaFirst(state.tracks).filter((t) => !isPlanTrack(t.slug)).map((t) => {
       const items = this.#items(t, state).flatMap((m) => m.items);
       const shown = want === undefined ? null : localizeTrack(t, want);
       const track = shown?.value ?? t;
@@ -801,7 +802,7 @@ export class PrepService {
     // A module or a track whose wait has passed since its last item.
     const waited = merge(await this.#milestones(site, learner, state));
     const plan = await this.plan(site, learner, reading);
-    const continuing = state.tracks
+    const continuing = dsaFirst(state.tracks)
       .map((t) => {
         const items = this.#items(t, state).flatMap((m) => m.items);
         const next = items.find((i) => i.status !== "done");
@@ -821,7 +822,8 @@ export class PrepService {
       focusMinutesToday: Math.round((focus[0]?.seconds ?? 0) / 60),
       potd: potd.today,
       plan: plan === null ? null : { track: plan.track, startedAt: plan.startedAt, finishOn: plan.finishOn, deadline: plan.deadline, sprint: plan.sprint, sprints: plan.sprints, today: plan.today, moved: plan.moved },
-      continue: active ?? continuing[0] ?? null,
+      // An ML or web track is gone on with once begun, and never put in front of a learner who has not.
+      continue: active ?? continuing.find((t) => familyOf(t.slug) === "dsa" || t.done > 0) ?? null,
       solved: state.solved.size,
       frozenToday: state.frozen.has(today),
       todayKept: keptToday,
@@ -1074,9 +1076,9 @@ export class PrepService {
   async #withRole(site: PracticeSite, learner: Learner, state: State, role: string | null, tasks: readonly TaskDraft[]): Promise<readonly TaskDraft[]> {
     if (role === null || tasks.length === 0) return tasks;
     const order = { easy: 0, medium: 1, hard: 2 } as const;
-    // Any of the site's problems may be one: every one the learner may read, as a brief (no cap).
+    // Any problem of DSA Problems may be one, never an ML or web one: every one the learner may read, as a brief (no cap).
     const extras = state.briefs
-      .filter((p) => !tasks.some((t) => t.itemId === p.id) && !state.solved.has(p.id) && fitsRole(role, p))
+      .filter((p) => familyOf(p.slug) === "dsa" && !tasks.some((t) => t.itemId === p.id) && !state.solved.has(p.id) && fitsRole(role, p))
       .sort((a, b) => order[a.difficulty] - order[b.difficulty] || a.title.localeCompare(b.title))
       .slice(0, ROLE_EXTRAS);
     if (extras.length === 0) return tasks;
@@ -1795,6 +1797,8 @@ export class PrepService {
     if (missing !== undefined) throw new PracticeError("invalid", `The problem ${missing} is not one of the site's`);
     const draft = wanted.find((id) => !found.get(id)!.published);
     if (draft !== undefined) throw new PracticeError("invalid", `The problem of the day must be published: ${found.get(draft)!.title}`);
+    const other = wanted.find((id) => familyOf(found.get(id)!.slug) !== "dsa");
+    if (other !== undefined) throw new PracticeError("invalid", `Days are filled from DSA Problems: ${found.get(other)!.title} is not one of them. Set its day by hand`);
     const filled = new Set((await this.#store.potd(practiceStaff(orgId), from, to)).map((d) => d.day));
     const set: { day: string; problemId: string }[] = [];
     const skipped: string[] = [];
@@ -1817,6 +1821,9 @@ export class PrepService {
 export const POTD_WINDOW = { back: 30, ahead: 60 } as const;
 /** The most days one bulk fill covers. */
 export const POTD_FILL_MAX_DAYS = 60;
+
+/** The tracks as they stand, those of ML Problems and Web Problems after the rest. */
+const dsaFirst = <T extends { readonly slug: string }>(tracks: readonly T[]): readonly T[] => [...tracks.filter((t) => familyOf(t.slug) === "dsa"), ...tracks.filter((t) => familyOf(t.slug) !== "dsa")];
 
 function merge(rewards: readonly Reward[]): Reward {
   return { coins: rewards.reduce((sum, r) => sum + r.coins, 0), reasons: rewards.flatMap((r) => r.reasons) };

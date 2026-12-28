@@ -1,0 +1,479 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-every-pair-without-pairs",
+  "version": 1,
+  "title": "Rain matters more on a Sunday",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "numpy",
+      "recommenders",
+      "gradient-descent"
+    ],
+    "patterns": [
+      "factorisation-machine",
+      "square-of-sum-identity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea is the factorisation machine (Rendle, 2010).",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m6",
+      "module": "Recommenders",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `m`, `n`, `k`, `rate` and `reg`. Then `m` lines with the `n` numbers of a trip and its `y` at the end, then one line with `w0` and the `n` values of `w`, then `n` lines with the `k` values of each row of `V`.",
+  "output_format": "For every case: one line with the `m` guesses, one line with the new `w0` and the new `w`, then `n` lines with the new `V`. All numbers have 8 decimals; a difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 2000`\n- `m · n ≤ 100000`\n- `1 ≤ k ≤ 8`\n- `-10 ≤ x ≤ 10`\n- `-1000 ≤ y ≤ 1000`\n- `-10 ≤ w0, w ≤ 10`\n- `-3 ≤ V ≤ 3`\n- `0 ≤ rate ≤ 1`\n- `0 ≤ reg ≤ 1`\n- `n ≤ 2000` and `m · n ≤ 100000` also hold for the sums over all cases",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum of m * n over all cases is at most 100000"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000,
+      "note": "the sum over all cases is at most 2000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "y",
+      "type": "float",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "w",
+      "type": "float",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "name": "V",
+      "type": "float",
+      "min": -3,
+      "max": 3
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "reg",
+      "type": "float",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one trip and one column; with one column there is no pair and that part is 0.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-square-not-squared-in-x.py"
+      },
+      "expect": "WA",
+      "why": "Takes x and not its square in the sum of the squares, which is only right when every x is 0 or 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-column-is-its-own-partner.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the column's own part in the slope of V, as if a column could make a pair with itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-twice.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the half, so the pair i, j and the pair j, i are both in the guess."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slopes-from-half-new-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Changes w0 and w first and then measures the error again for V, but all slopes belong to the old numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-visits-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Has the right formulas but visits every pair of columns of every trip, which is nearly two million steps for one trip."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 0.1 0\n1 2 0 3\n1 0 1 4\n1 1 0 2\n1\n0.5\n2\n",
+          "expected": "3.00000000 6.00000000\n0.90000000 0.90000000 0.00000000 1.90000000\n0.80000000\n0.50000000\n1.90000000\n",
+          "explanation": "Trip 1 is 1 + 1 + 0 and the pair 1 · 0.5 · 1 · 2 = 1: guess 3, no error. Trip 2 is 1 + 1 + 2 and the pair 1 · 2 = 2: guess 6, error 2. The slope of column 0 in V is 2 · 1 · 2 / 2 = 2, so 1 becomes 0.8."
+        },
+        {
+          "input": "1\n3 2 2 0.5 0.1\n0.5 2 1\n-1 1.5 0\n3 0 2\n0.3 0.4 -0.3\n1 -0.5\n0.6 0.8\n",
+          "expected": "0.10000000 -0.85000000 1.50000000\n0.67500000 0.56333333 0.22750000\n0.91250000 -0.52500000\n0.50750000 0.79125000\n",
+          "explanation": "The weight of the only pair is 1 · 0.6 − 0.5 · 0.8 = 0.2, so trip 1 gets 0.2 · 0.5 · 2 = 0.2 from it and the third trip, where column 1 is 0, gets nothing. The penalty 0.1 also pulls `w` and `V` towards 0, but not `w0`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0.1 0\n2 5\n1 1\n3\n",
+          "note": "one trip, one column: no pair at all"
+        },
+        {
+          "input": "1\n1 2 1 0.5 0\n1 1 0\n0 0 0\n2\n3\n",
+          "note": "one trip, two columns"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 0.01 1\n10 -10 1000\n-10 10 -1000\n10 -10 10\n3\n-3\n",
+          "note": "values at their limits"
+        },
+        {
+          "input": "1\n2 2 2 1 0\n0.1 0.2 0\n0.3 -0.1 1\n0.5 0.5 0.5\n1 1\n1 -1\n",
+          "note": "rate 1 and no penalty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 2 0.05 0.1\n2 0.5 -1 3 2\n1 0.1 0.2 0.3 0.4\n1 0\n0.5 0.5\n-0.4 0.3\n0.2 -0.9\n",
+          "note": "one trip, numbers that are not 0 or 1"
+        },
+        {
+          "input": "1\n3 3 1 0.1 0.5\n1 0 2 1\n2 0 1 0\n1 0 1 3\n0 1 2 -1\n0.5\n2\n1\n",
+          "note": "a column of zeros moves only by the penalty"
+        },
+        {
+          "input": "1\n2 3 2 0.1 0.3\n1 2 3 1\n3 1 2 2\n0 1 1 1\n0 0\n0 0\n0 0\n",
+          "note": "V is all zero and stays so"
+        },
+        {
+          "input": "1\n2 2 1 0 0.7\n1 3 1\n2 1 5\n1 1 1\n0.5\n0.5\n",
+          "note": "rate 0 changes nothing"
+        },
+        {
+          "input": "1\n2 2 4 0.1 0\n1.5 2 4\n0.5 -1 1\n0 0.3 -0.2\n1 0.2 0.3 0.4\n0.5 -0.6 0.7 0.8\n",
+          "note": "more numbers per column than columns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          5,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          6,
+          6,
+          2,
+          "flags"
+        ],
+        [
+          13,
+          40,
+          6,
+          8,
+          4,
+          "rare"
+        ],
+        [
+          14,
+          30,
+          5,
+          5,
+          3,
+          "still"
+        ],
+        [
+          15,
+          20,
+          12,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          15,
+          3,
+          12,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          50,
+          2000,
+          8,
+          "wide"
+        ],
+        [
+          22,
+          1,
+          2000,
+          50,
+          8,
+          "tall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          100,
+          1000,
+          6,
+          "wide"
+        ],
+        [
+          32,
+          1,
+          40,
+          2000,
+          4,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take `k` = 1 and three columns, and call $a_i = v_i x_i$. You want $a_1 a_2 + a_1 a_3 + a_2 a_3$. What do you get when you square $a_1 + a_2 + a_3$?",
+    "The square of the sum holds every pair twice and every $a_i^2$ once. So the pairs are half of (square of the sum minus sum of the squares). Do this for each of the `k` places and add.",
+    "With $s = \\sum_j v_j x_j$ known for a trip, the slope of the guess for $v_i$ is $x_i (s - v_i x_i)$. Multiply by the trip's error, add over the trips, divide by `m` and add `reg` times the old value. All of it is two or three matrix products."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * n^2 * k)",
+      "space": "O(n k)",
+      "summary": "Visit every pair of columns for the guess, and for each slope add up the partners of the column one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m * n * k)",
+      "space": "O(m k + n k)",
+      "summary": "The square of a sum holds each pair twice and each own square once, so all pairs of a trip come from two sums per place; the same sum gives every slope after taking out the column's own part."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of the pairs of five things on one ferry trip. Play lights one pair after the other, shows its weight times the two numbers, and adds it to a running total. The slider makes it rain harder.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rain","kind":"slider","label":{"en":"How hard it rains","hi-Latn":"Baarish kitni tez hai"},"values":["0","1","2"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Sunday and rain: weight -0.50 times 1 times 0 adds 0.00. The pairs so far give 0.00.","hi-Latn":"Sunday aur rain: weight -0.50 guna 1 guna 0, yaani 0.00 juda. Ab tak ke pairs: 0.00."},"panels":[{"type":"cells","rows":[[null,"0.00",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.50","tone":"main"},{"label":"Numbers","value":"1 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.00","tone":"good"}]},{"caption":{"en":"Sunday and fair: weight 0.90 times 1 times 1 adds 0.90. The pairs so far give 0.90.","hi-Latn":"Sunday aur fair: weight 0.90 guna 1 guna 1, yaani 0.90 juda. Ab tak ke pairs: 0.90."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0.9,0.9],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.90","tone":"main"},{"label":"Numbers","value":"1 and 1"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.90","tone":"good"}]},{"caption":{"en":"Sunday and school: weight 0.05 times 1 times 0 adds 0.00. The pairs so far give 0.90.","hi-Latn":"Sunday aur school: weight 0.05 guna 1 guna 0, yaani 0.00 juda. Ab tak ke pairs: 0.90."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0.9],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.05","tone":"main"},{"label":"Numbers","value":"1 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.90","tone":"good"}]},{"caption":{"en":"Sunday and fog: weight -0.20 times 1 times 0.5 adds -0.10. The pairs so far give 0.80.","hi-Latn":"Sunday aur fog: weight -0.20 guna 1 guna 0.5, yaani -0.10 juda. Ab tak ke pairs: 0.80."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00","-0.10"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.1,0.8],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.20","tone":"main"},{"label":"Numbers","value":"1 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.80","tone":"good"}]},{"caption":{"en":"Rain and fair: weight -0.52 times 0 times 1 adds 0.00. The pairs so far give 0.80.","hi-Latn":"Rain aur fair: weight -0.52 guna 0 guna 1, yaani 0.00 juda. Ab tak ke pairs: 0.80."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00","-0.10"],[null,null,"0.00",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0.8],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.52","tone":"main"},{"label":"Numbers","value":"0 and 1"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.80","tone":"good"}]},{"caption":{"en":"Rain and school: weight 0.86 times 0 times 0 adds 0.00. The pairs so far give 0.80.","hi-Latn":"Rain aur school: weight 0.86 guna 0 guna 0, yaani 0.00 juda. Ab tak ke pairs: 0.80."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00","-0.10"],[null,null,"0.00","0.00",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0.8],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.86","tone":"main"},{"label":"Numbers","value":"0 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.80","tone":"good"}]},{"caption":{"en":"Rain and fog: weight -0.44 times 0 times 0.5 adds 0.00. The pairs so far give 0.80.","hi-Latn":"Rain aur fog: weight -0.44 guna 0 guna 0.5, yaani 0.00 juda. Ab tak ke pairs: 0.80."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00","-0.10"],[null,null,"0.00","0.00","0.00"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0.8],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.44","tone":"main"},{"label":"Numbers","value":"0 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.80","tone":"good"}]},{"caption":{"en":"Fair and school: weight -0.14 times 1 times 0 adds 0.00. The pairs so far give 0.80.","hi-Latn":"Fair aur school: weight -0.14 guna 1 guna 0, yaani 0.00 juda. Ab tak ke pairs: 0.80."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00","-0.10"],[null,null,"0.00","0.00","0.00"],[null,null,null,"0.00",null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0.8],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.14","tone":"main"},{"label":"Numbers","value":"1 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.80","tone":"good"}]},{"caption":{"en":"Fair and fog: weight -0.04 times 1 times 0.5 adds -0.02. The pairs so far give 0.78.","hi-Latn":"Fair aur fog: weight -0.04 guna 1 guna 0.5, yaani -0.02 juda. Ab tak ke pairs: 0.78."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00","-0.10"],[null,null,"0.00","0.00","0.00"],[null,null,null,"0.00","-0.02"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.02,0.78],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.04","tone":"main"},{"label":"Numbers","value":"1 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.78","tone":"good"}]},{"caption":{"en":"School and fog: weight -0.58 times 0 times 0.5 adds 0.00. The pairs so far give 0.78.","hi-Latn":"School aur fog: weight -0.58 guna 0 guna 0.5, yaani 0.00 juda. Ab tak ke pairs: 0.78."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00","-0.10"],[null,null,"0.00","0.00","0.00"],[null,null,null,"0.00","-0.02"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0.78],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.58","tone":"main"},{"label":"Numbers","value":"0 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.78","tone":"good"}]},{"caption":{"en":"All 10 pairs of 5 things are in, each once: 0.78. With 2000 columns there would be 1999000 pairs.","hi-Latn":"5 cheezon ke saare 10 pairs aa gaye, har ek ek baar: 0.78. 2000 columns hon to 1999000 pairs hote."},"panels":[{"type":"cells","rows":[[null,"0.00","0.90","0.00","-0.10"],[null,null,"0.00","0.00","0.00"],[null,null,null,"0.00","-0.02"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,"good","good","good","good"],[null,null,"good","good","good"],[null,null,null,"good","good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0.78],"range":[-2.4,1.4],"tones":["mute","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Pairs","value":"10"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.78","tone":"good"}]}]},{"frames":[{"caption":{"en":"Sunday and rain: weight -0.50 times 1 times 1 adds -0.50. The pairs so far give -0.50.","hi-Latn":"Sunday aur rain: weight -0.50 guna 1 guna 1, yaani -0.50 juda. Ab tak ke pairs: -0.50."},"panels":[{"type":"cells","rows":[[null,"-0.50",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.5,-0.5],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.50","tone":"main"},{"label":"Numbers","value":"1 and 1"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.50","tone":"good"}]},{"caption":{"en":"Sunday and fair: weight 0.90 times 1 times 1 adds 0.90. The pairs so far give 0.40.","hi-Latn":"Sunday aur fair: weight 0.90 guna 1 guna 1, yaani 0.90 juda. Ab tak ke pairs: 0.40."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0.9,0.4],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.90","tone":"main"},{"label":"Numbers","value":"1 and 1"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.40","tone":"good"}]},{"caption":{"en":"Sunday and school: weight 0.05 times 1 times 0 adds 0.00. The pairs so far give 0.40.","hi-Latn":"Sunday aur school: weight 0.05 guna 1 guna 0, yaani 0.00 juda. Ab tak ke pairs: 0.40."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,0.4],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.05","tone":"main"},{"label":"Numbers","value":"1 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.40","tone":"good"}]},{"caption":{"en":"Sunday and fog: weight -0.20 times 1 times 0.5 adds -0.10. The pairs so far give 0.30.","hi-Latn":"Sunday aur fog: weight -0.20 guna 1 guna 0.5, yaani -0.10 juda. Ab tak ke pairs: 0.30."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00","-0.10"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.1,0.3],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.20","tone":"main"},{"label":"Numbers","value":"1 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"0.30","tone":"good"}]},{"caption":{"en":"Rain and fair: weight -0.52 times 1 times 1 adds -0.52. The pairs so far give -0.22.","hi-Latn":"Rain aur fair: weight -0.52 guna 1 guna 1, yaani -0.52 juda. Ab tak ke pairs: -0.22."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00","-0.10"],[null,null,"-0.52",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.52,-0.22],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.52","tone":"main"},{"label":"Numbers","value":"1 and 1"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.22","tone":"good"}]},{"caption":{"en":"Rain and school: weight 0.86 times 1 times 0 adds 0.00. The pairs so far give -0.22.","hi-Latn":"Rain aur school: weight 0.86 guna 1 guna 0, yaani 0.00 juda. Ab tak ke pairs: -0.22."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00","-0.10"],[null,null,"-0.52","0.00",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-0.22],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.86","tone":"main"},{"label":"Numbers","value":"1 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.22","tone":"good"}]},{"caption":{"en":"Rain and fog: weight -0.44 times 1 times 0.5 adds -0.22. The pairs so far give -0.44.","hi-Latn":"Rain aur fog: weight -0.44 guna 1 guna 0.5, yaani -0.22 juda. Ab tak ke pairs: -0.44."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00","-0.10"],[null,null,"-0.52","0.00","-0.22"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.22,-0.44],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.44","tone":"main"},{"label":"Numbers","value":"1 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.44","tone":"good"}]},{"caption":{"en":"Fair and school: weight -0.14 times 1 times 0 adds 0.00. The pairs so far give -0.44.","hi-Latn":"Fair aur school: weight -0.14 guna 1 guna 0, yaani 0.00 juda. Ab tak ke pairs: -0.44."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00","-0.10"],[null,null,"-0.52","0.00","-0.22"],[null,null,null,"0.00",null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-0.44],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.14","tone":"main"},{"label":"Numbers","value":"1 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.44","tone":"good"}]},{"caption":{"en":"Fair and fog: weight -0.04 times 1 times 0.5 adds -0.02. The pairs so far give -0.46.","hi-Latn":"Fair aur fog: weight -0.04 guna 1 guna 0.5, yaani -0.02 juda. Ab tak ke pairs: -0.46."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00","-0.10"],[null,null,"-0.52","0.00","-0.22"],[null,null,null,"0.00","-0.02"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.02,-0.46],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.04","tone":"main"},{"label":"Numbers","value":"1 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.46","tone":"good"}]},{"caption":{"en":"School and fog: weight -0.58 times 0 times 0.5 adds 0.00. The pairs so far give -0.46.","hi-Latn":"School aur fog: weight -0.58 guna 0 guna 0.5, yaani 0.00 juda. Ab tak ke pairs: -0.46."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00","-0.10"],[null,null,"-0.52","0.00","-0.22"],[null,null,null,"0.00","-0.02"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-0.46],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.58","tone":"main"},{"label":"Numbers","value":"0 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.46","tone":"good"}]},{"caption":{"en":"All 10 pairs of 5 things are in, each once: -0.46. With 2000 columns there would be 1999000 pairs.","hi-Latn":"5 cheezon ke saare 10 pairs aa gaye, har ek ek baar: -0.46. 2000 columns hon to 1999000 pairs hote."},"panels":[{"type":"cells","rows":[[null,"-0.50","0.90","0.00","-0.10"],[null,null,"-0.52","0.00","-0.22"],[null,null,null,"0.00","-0.02"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,"good","good","good","good"],[null,null,"good","good","good"],[null,null,null,"good","good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-0.46],"range":[-2.4,1.4],"tones":["mute","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Pairs","value":"10"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.46","tone":"good"}]}]},{"frames":[{"caption":{"en":"Sunday and rain: weight -0.50 times 1 times 2 adds -1.00. The pairs so far give -1.00.","hi-Latn":"Sunday aur rain: weight -0.50 guna 1 guna 2, yaani -1.00 juda. Ab tak ke pairs: -1.00."},"panels":[{"type":"cells","rows":[[null,"-1.00",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,"main",null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-1,-1],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.50","tone":"main"},{"label":"Numbers","value":"1 and 2"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-1.00","tone":"good"}]},{"caption":{"en":"Sunday and fair: weight 0.90 times 1 times 1 adds 0.90. The pairs so far give -0.10.","hi-Latn":"Sunday aur fair: weight 0.90 guna 1 guna 1, yaani 0.90 juda. Ab tak ke pairs: -0.10."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0.9,-0.1],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.90","tone":"main"},{"label":"Numbers","value":"1 and 1"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.10","tone":"good"}]},{"caption":{"en":"Sunday and school: weight 0.05 times 1 times 0 adds 0.00. The pairs so far give -0.10.","hi-Latn":"Sunday aur school: weight 0.05 guna 1 guna 0, yaani 0.00 juda. Ab tak ke pairs: -0.10."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-0.1],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.05","tone":"main"},{"label":"Numbers","value":"1 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.10","tone":"good"}]},{"caption":{"en":"Sunday and fog: weight -0.20 times 1 times 0.5 adds -0.10. The pairs so far give -0.20.","hi-Latn":"Sunday aur fog: weight -0.20 guna 1 guna 0.5, yaani -0.10 juda. Ab tak ke pairs: -0.20."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00","-0.10"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.1,-0.2],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.20","tone":"main"},{"label":"Numbers","value":"1 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-0.20","tone":"good"}]},{"caption":{"en":"Rain and fair: weight -0.52 times 2 times 1 adds -1.04. The pairs so far give -1.24.","hi-Latn":"Rain aur fair: weight -0.52 guna 2 guna 1, yaani -1.04 juda. Ab tak ke pairs: -1.24."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00","-0.10"],[null,null,"-1.04",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,"main",null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-1.04,-1.24],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.52","tone":"main"},{"label":"Numbers","value":"2 and 1"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-1.24","tone":"good"}]},{"caption":{"en":"Rain and school: weight 0.86 times 2 times 0 adds 0.00. The pairs so far give -1.24.","hi-Latn":"Rain aur school: weight 0.86 guna 2 guna 0, yaani 0.00 juda. Ab tak ke pairs: -1.24."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00","-0.10"],[null,null,"-1.04","0.00",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-1.24],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"0.86","tone":"main"},{"label":"Numbers","value":"2 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-1.24","tone":"good"}]},{"caption":{"en":"Rain and fog: weight -0.44 times 2 times 0.5 adds -0.44. The pairs so far give -1.68.","hi-Latn":"Rain aur fog: weight -0.44 guna 2 guna 0.5, yaani -0.44 juda. Ab tak ke pairs: -1.68."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00","-0.10"],[null,null,"-1.04","0.00","-0.44"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.44,-1.68],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.44","tone":"main"},{"label":"Numbers","value":"2 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-1.68","tone":"good"}]},{"caption":{"en":"Fair and school: weight -0.14 times 1 times 0 adds 0.00. The pairs so far give -1.68.","hi-Latn":"Fair aur school: weight -0.14 guna 1 guna 0, yaani 0.00 juda. Ab tak ke pairs: -1.68."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00","-0.10"],[null,null,"-1.04","0.00","-0.44"],[null,null,null,"0.00",null],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,"main",null],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-1.68],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.14","tone":"main"},{"label":"Numbers","value":"1 and 0"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-1.68","tone":"good"}]},{"caption":{"en":"Fair and fog: weight -0.04 times 1 times 0.5 adds -0.02. The pairs so far give -1.70.","hi-Latn":"Fair aur fog: weight -0.04 guna 1 guna 0.5, yaani -0.02 juda. Ab tak ke pairs: -1.70."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00","-0.10"],[null,null,"-1.04","0.00","-0.44"],[null,null,null,"0.00","-0.02"],[null,null,null,null,null],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[-0.02,-1.7],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.04","tone":"main"},{"label":"Numbers","value":"1 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-1.70","tone":"good"}]},{"caption":{"en":"School and fog: weight -0.58 times 0 times 0.5 adds 0.00. The pairs so far give -1.70.","hi-Latn":"School aur fog: weight -0.58 guna 0 guna 0.5, yaani 0.00 juda. Ab tak ke pairs: -1.70."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00","-0.10"],[null,null,"-1.04","0.00","-0.44"],[null,null,null,"0.00","-0.02"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,null],[null,null,null,null,"main"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-1.7],"range":[-2.4,1.4],"tones":["main","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Weight","value":"-0.58","tone":"main"},{"label":"Numbers","value":"0 and 0.5"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-1.70","tone":"good"}]},{"caption":{"en":"All 10 pairs of 5 things are in, each once: -1.70. With 2000 columns there would be 1999000 pairs.","hi-Latn":"5 cheezon ke saare 10 pairs aa gaye, har ek ek baar: -1.70. 2000 columns hon to 1999000 pairs hote."},"panels":[{"type":"cells","rows":[[null,"-1.00","0.90","0.00","-0.10"],[null,null,"-1.04","0.00","-0.44"],[null,null,null,"0.00","-0.02"],[null,null,null,null,"0.00"],[null,null,null,null,null]],"tones":[[null,"good","good","good","good"],[null,null,"good","good","good"],[null,null,null,"good","good"],[null,null,null,null,"good"],[null,null,null,null,null]],"rowNames":["Sunday","rain","fair","school","fog"],"colNames":["Sunday","rain","fair","school","fog"],"title":{"en":"What each pair adds","hi-Latn":"Har pair kya jodta hai"}},{"type":"bars","names":["this pair","pairs so far"],"values":[0,-1.7],"range":[-2.4,1.4],"tones":["mute","good"],"title":{"en":"Hundreds of passengers","hi-Latn":"Sau passengers mein"}}],"readouts":[{"label":"Pairs","value":"10"},{"label":{"en":"Pairs so far","hi-Latn":"Ab tak ke pairs"},"value":"-1.70","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a factorisation machine add all pairs of n columns in O(nk) time?",
+    "back": "For each of the k places, half of (square of the sum of $v_i x_i$ minus the sum of their squares). The slope for $v_i$ is $x_i (s - v_i x_i)$ with the same sum $s$."
+  },
+  "related": [
+    "ml-taste-numbers-learning-wrong",
+    "ml-loans-count-as-trust",
+    "ml-guess-unseen-film-stars"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baarish Sunday ko zyada asar karti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m`, `n`, `k`, `rate` aur `reg` se shuru hota hai. Phir `m` lines mein trip ke `n` numbers aur ant mein uska `y`, phir ek line mein `w0` aur `w` ki `n` values, phir `n` lines mein `V` ki har row ki `k` values.",
+      "output_format": "Har case ke liye: ek line mein `m` guesses, ek line mein naya `w0` aur naya `w`, phir `n` lines mein naya `V`. Sab numbers 8 decimals ke saath; `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ m, n ≤ 2000`\n- `m · n ≤ 100000`\n- `1 ≤ k ≤ 8`\n- `-10 ≤ x ≤ 10`\n- `-1000 ≤ y ≤ 1000`\n- `-10 ≤ w0, w ≤ 10`\n- `-3 ≤ V ≤ 3`\n- `0 ≤ rate ≤ 1`\n- `0 ≤ reg ≤ 1`\n- `n ≤ 2000` aur `m · n ≤ 100000` saare cases ke sum par bhi lagte hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek trip aur ek column hamesha hota hai; ek hi column ho to koi pair nahi hai aur wo hissa 0 hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "`k` = 1 aur teen columns lo, aur $a_i = v_i x_i$ kaho. Tumhe $a_1 a_2 + a_1 a_3 + a_2 a_3$ chahiye. $a_1 + a_2 + a_3$ ka square karne par kya milta hai?",
+        "Sum ke square mein har pair do baar hota hai aur har $a_i^2$ ek baar. Isliye pairs = aadha (sum ka square minus squares ka sum). `k` mein se har jagah ke liye ye karo aur jodo.",
+        "Trip ka $s = \\sum_j v_j x_j$ pata ho to $v_i$ ke liye guess ki slope $x_i (s - v_i x_i)$ hai. Trip ke error se guna karo, trips par jodo, `m` se bhaag do aur `reg` guna purani value jodo. Ye sab do ya teen matrix products hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Guess ke liye columns ke har pair par jao, aur har slope ke liye us column ke saathi ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sum ke square mein har pair do baar aur har apna square ek baar hota hai, isliye trip ke saare pairs har jagah ke do sums se mil jaate hain; wahi sum column ka apna hissa hatakar har slope deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Trip 1 mein 1 + 1 + 0 aur pair 1 · 0.5 · 1 · 2 = 1: guess 3, koi error nahi. Trip 2 mein 1 + 1 + 2 aur pair 1 · 2 = 2: guess 6, error 2. V mein column 0 ki slope 2 · 1 · 2 / 2 = 2 hai, isliye 1 ban jaata hai 0.8."
+            },
+            {
+              "explanation": "Akele pair ka weight 1 · 0.6 − 0.5 · 0.8 = 0.2 hai, isliye trip 1 ko usse 0.2 · 0.5 · 2 = 0.2 milta hai aur teesri trip ko, jahan column 1 ka number 0 hai, kuch nahi. Penalty 0.1 `w` aur `V` ko 0 ki taraf bhi kheenchti hai, lekin `w0` ko nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek ferry trip ki paanch cheezon ke pairs ki table. Play ek ke baad ek pair dikhata hai, uska weight guna dono numbers, aur use chalte total mein jodta hai. Slider baarish tez karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Factorisation machine n columns ke saare pairs O(nk) time mein kaise jodti hai?",
+        "back": "k mein se har jagah ke liye aadha ($v_i x_i$ ke sum ka square minus unke squares ka sum). $v_i$ ki slope $x_i (s - v_i x_i)$ hai, usi sum $s$ ke saath."
+      }
+    }
+  }
+}

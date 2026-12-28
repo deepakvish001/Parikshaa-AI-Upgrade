@@ -211,13 +211,14 @@ function check(target: RenderPage, variant: Variant): void {
     const sum = (k: "tables" | "images" | "players" | "content") => parts.reduce((n, p) => n + p[k], 0);
     const seen: Seen = { rawPipes: all("rawPipes"), tables: sum("tables"), images: sum("images"), brokenImages: all("brokenImages"), players: sum("players"), fallbacks: all("fallbacks"), unplayed: all("unplayed"), content: sum("content") };
     // The visuals the page's API serves (the page asks with embeds=1; the list is the same without): a lesson's, or a
-    // problem's while its editorial is open (never here, signed out). One player for each, none left unplayed.
+    // problem's while its editorial is open (never here, signed out). One player for each, none left unplayed. A
+    // problem's scene, served with its statement, is not a dry-run player.
     const served =
       target.kind === "lesson" || target.kind === "problem"
         ? await page.evaluate(async (path) => {
             const r = await fetch(path, { cache: "no-store" }).catch(() => null);
             const body = (await r?.json().catch(() => null)) as { visuals?: unknown } | null;
-            return Array.isArray(body?.visuals) ? body.visuals.filter((v: { takenDown?: unknown }) => v?.takenDown !== true).length : 0;
+            return Array.isArray(body?.visuals) ? body.visuals.filter((v: { takenDown?: unknown; kind?: unknown }) => v?.takenDown !== true && v?.kind !== "scene").length : 0;
           }, api(`/${target.kind === "lesson" ? "lessons" : "problems"}/${encodeURIComponent(target.slug)}`))
         : 0;
     // Where the lesson has a dry run (repo), a player: once the API serves the lesson's dry runs (3A), or when asked.

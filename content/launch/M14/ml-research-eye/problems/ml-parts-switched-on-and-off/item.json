@@ -1,0 +1,407 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-parts-switched-on-and-off",
+  "version": 1,
+  "title": "Which part earns its place?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1730,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ablation",
+      "model-comparison"
+    ],
+    "patterns": [
+      "factorial-design",
+      "shapley-value"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own setting, numbers and tests; the classic ideas are main effects of a full factorial design and the Shapley value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "A researcher's eye",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `k`. Then come $2^k$ lines, each with a word of `k` digits 0 or 1 (digit `j` belongs to part `j`, counted from the left) and the score.",
+  "output_format": "For every case `k` lines, one for each part in order: alone, last, mean and share with 6 decimals, then both ways as `0` or `1`. A difference up to `0.000002` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 14`, and the sum of $2^k$ over all cases is at most `16384`\n- `0 ≤ score ≤ 100000`, whole numbers",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 14
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one part.",
+    "ties": "A gain of exactly 0 is neither above nor below 0.",
+    "floating": "The first four numbers are compared with a tolerance of 0.000002."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-is-plain-mean.py"
+      },
+      "expect": "WA",
+      "why": "Gives every setting the same weight in the share, though a random order passes through the empty and the full setting far more often than through one middle setting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sign-from-two-ends.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the gain alone and the gain at the end, and misses a part that hurts just in some middle settings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-row-order.py"
+      },
+      "expect": "WA",
+      "why": "Takes the rows as if they came in counting order instead of reading each row's setting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-over-sizes-only.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that many settings have the same number of parts on, so the weights of the share do not add up to 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2\n00 60\n10 64\n01 66\n11 63\n",
+          "expected": "4.000000 -3.000000 0.500000 0.500000 1\n6.000000 -1.000000 2.500000 2.500000 1\n",
+          "explanation": "Part 0 adds 4 to the empty model but takes 3 away when part 1 is already on, so it goes both ways. Part 1 gives 6 alone and -1 last. The shares 0.5 and 2.5 add up to 3, the whole way from 60 to 63."
+        },
+        {
+          "input": "1\n3\n111 61\n000 50\n011 60\n100 58\n010 52\n101 63\n001 53\n110 55\n",
+          "expected": "8.000000 1.000000 5.500000 5.166667 0\n2.000000 -2.000000 1.000000 0.666667 1\n3.000000 6.000000 5.500000 5.166667 0\n",
+          "explanation": "Part 0 gains 8, 3, 10 and 1: the mean is 5.5, but the share weighs them 1/3, 1/6, 1/6 and 1/3, which is 5.166667. Part 1 has gains 2, -3, 7 and -2, so only it goes both ways."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0 10\n1 25\n",
+          "note": "one part that helps"
+        },
+        {
+          "input": "1\n1\n1 10\n0 25\n",
+          "note": "one part that hurts, rows turned round"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\n00 0\n01 100000\n10 100000\n11 0\n1\n0 100000\n1 0\n",
+          "note": "scores at both ends"
+        },
+        {
+          "input": "1\n3\n000 0\n001 0\n010 0\n011 0\n100 0\n101 0\n110 0\n111 0\n",
+          "note": "nothing matters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n000 10\n100 20\n010 30\n001 30\n110 25\n101 25\n011 40\n111 50\n",
+          "note": "good alone and good last, but harmful in the middle"
+        },
+        {
+          "input": "1\n2\n11 7\n01 7\n10 5\n00 5\n",
+          "note": "gains of 0 and above: not both ways"
+        },
+        {
+          "input": "1\n4\n0000 5\n0001 5\n0010 5\n0011 5\n0100 5\n0101 5\n0110 5\n0111 5\n1000 5\n1001 5\n1010 5\n1011 5\n1100 5\n1101 5\n1110 5\n1111 65\n",
+          "note": "only the full model works"
+        },
+        {
+          "input": "1\n3\n000 50\n001 90\n010 90\n011 90\n100 90\n101 90\n110 90\n111 90\n",
+          "note": "any one part is enough"
+        },
+        {
+          "input": "1\n3\n110 80\n100 80\n010 80\n000 70\n111 77\n101 78\n011 78\n001 66\n",
+          "note": "two parts that do the same job, one that spoils"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          20,
+          5,
+          "tiny"
+        ],
+        [
+          13,
+          20,
+          5,
+          "clash"
+        ],
+        [
+          14,
+          20,
+          5,
+          "add"
+        ],
+        [
+          15,
+          20,
+          5,
+          "any"
+        ],
+        [
+          16,
+          20,
+          5,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          14,
+          "full"
+        ],
+        [
+          22,
+          4,
+          12,
+          "clash"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          12,
+          "ends"
+        ],
+        [
+          32,
+          60,
+          8,
+          "ends"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First put the scores where you can find them: a setting is a binary number, so it can be an index. Then two scores that differ in one part are easy to pair.",
+    "Alone, last, mean and share all use the same list of gains of a part. Only the weights differ. What does the gain's weight in the share depend on?",
+    "Suppose `s` other parts are already on when `j` comes. Count the orders in which exactly those `s` parts come before `j`: they can be arranged in $s!$ ways, the later ones in $(k-1-s)!$ ways."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k! k)",
+      "space": "O(2^k)",
+      "summary": "Go through every order of switching the parts on for the share, and through every setting of the other parts for the rest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k 2^k)",
+      "space": "O(2^k)",
+      "summary": "Index the scores by the setting's binary number, pair settings that differ in one part, and average the gains with equal weights for the mean and with weights by the number of parts already on for the share."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eight settings of three parts stand in columns by how many parts are on, joined by arrows. For the chosen part the four arrows that switch it on light up one after another, and bars below collect their gains.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"part","kind":"choice","label":{"en":"Part to switch on","hi-Latn":"Kaunsa part on karein"},"values":["A","B","C"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Every arrow switches on one part. Four of the twelve arrows switch on part A.","hi-Latn":"Har arrow ek part on karta hai. Baarah mein se chaar arrows part A ko on karte hain."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with B","with C","last"],"values":[0,0,0,0],"range":[-4,12],"tones":["mute","mute","mute","mute"],"title":{"en":"Gains of part A","hi-Latn":"Part A ke gains"}}],"readouts":[{"label":"Gain","value":"-","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"0 of 4","tone":"second"}]},{"caption":{"en":"From none (60) to A (68): part A gives +8 here.","hi-Latn":"none (60) se A (68): yahan part A se +8 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"second"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"main"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A","tone":"good"},{"from":"none","to":"B"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with B","with C","last"],"values":[8,0,0,0],"range":[-4,12],"tones":["good","mute","mute","mute"],"title":{"en":"Gains of part A","hi-Latn":"Part A ke gains"}}],"readouts":[{"label":"Gain","value":"+8","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"1 of 4","tone":"second"}]},{"caption":{"en":"From B (63) to AB (66): part A gives +3 here.","hi-Latn":"B (63) se AB (66): yahan part A se +3 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"second"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"main"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A","tone":"good"},{"from":"none","to":"B"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB","tone":"good"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with B","with C","last"],"values":[8,3,0,0],"range":[-4,12],"tones":["good","good","mute","mute"],"title":{"en":"Gains of part A","hi-Latn":"Part A ke gains"}}],"readouts":[{"label":"Gain","value":"+3","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"2 of 4","tone":"second"}]},{"caption":{"en":"From C (61) to AC (72): part A gives +11 here.","hi-Latn":"C (61) se AC (72): yahan part A se +11 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"second"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"main"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A","tone":"good"},{"from":"none","to":"B"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB","tone":"good"},{"from":"B","to":"BC"},{"from":"C","to":"AC","tone":"good"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with B","with C","last"],"values":[8,3,11,0],"range":[-4,12],"tones":["good","good","good","mute"],"title":{"en":"Gains of part A","hi-Latn":"Part A ke gains"}}],"readouts":[{"label":"Gain","value":"+11","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"3 of 4","tone":"second"}]},{"caption":{"en":"From BC (70) to ABC (71): part A gives +1 here.","hi-Latn":"BC (70) se ABC (71): yahan part A se +1 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"second"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"main"}],"edges":[{"from":"none","to":"A","tone":"good"},{"from":"none","to":"B"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB","tone":"good"},{"from":"B","to":"BC"},{"from":"C","to":"AC","tone":"good"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC","tone":"good"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with B","with C","last"],"values":[8,3,11,1],"range":[-4,12],"tones":["good","good","good","good"],"title":{"en":"Gains of part A","hi-Latn":"Part A ke gains"}}],"readouts":[{"label":"Gain","value":"+1","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"4 of 4","tone":"second"}]},{"caption":{"en":"One part, four gains from +1 to +11. Plain average 5.75, average over the six orders 5.33.","hi-Latn":"Ek part, chaar gains, +1 se +11 tak. Seedha average 5.75, chhe orders par average 5.33."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A","tone":"good"},{"from":"none","to":"B"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB","tone":"good"},{"from":"B","to":"BC"},{"from":"C","to":"AC","tone":"good"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC","tone":"good"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with B","with C","last"],"values":[8,3,11,1],"range":[-4,12],"tones":["good","good","good","good"],"title":{"en":"Gains of part A","hi-Latn":"Part A ke gains"}}],"readouts":[{"label":"Gain","value":"-","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"4 of 4","tone":"second"}]}]},{"frames":[{"caption":{"en":"Every arrow switches on one part. Four of the twelve arrows switch on part B.","hi-Latn":"Har arrow ek part on karta hai. Baarah mein se chaar arrows part B ko on karte hain."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with C","last"],"values":[0,0,0,0],"range":[-4,12],"tones":["mute","mute","mute","mute"],"title":{"en":"Gains of part B","hi-Latn":"Part B ke gains"}}],"readouts":[{"label":"Gain","value":"-","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"0 of 4","tone":"second"}]},{"caption":{"en":"From none (60) to B (63): part B gives +3 here.","hi-Latn":"none (60) se B (63): yahan part B se +3 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"second"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"main"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B","tone":"good"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with C","last"],"values":[3,0,0,0],"range":[-4,12],"tones":["good","mute","mute","mute"],"title":{"en":"Gains of part B","hi-Latn":"Part B ke gains"}}],"readouts":[{"label":"Gain","value":"+3","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"1 of 4","tone":"second"}]},{"caption":{"en":"From A (68) to AB (66): part B gives -2 here.","hi-Latn":"A (68) se AB (66): yahan part B se -2 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"second"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"main"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B","tone":"good"},{"from":"none","to":"C"},{"from":"A","to":"AB","tone":"bad"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with C","last"],"values":[3,-2,0,0],"range":[-4,12],"tones":["good","bad","mute","mute"],"title":{"en":"Gains of part B","hi-Latn":"Part B ke gains"}}],"readouts":[{"label":"Gain","value":"-2","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"2 of 4","tone":"second"}]},{"caption":{"en":"From C (61) to BC (70): part B gives +9 here.","hi-Latn":"C (61) se BC (70): yahan part B se +9 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"second"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"main"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B","tone":"good"},{"from":"none","to":"C"},{"from":"A","to":"AB","tone":"bad"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC","tone":"good"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with C","last"],"values":[3,-2,9,0],"range":[-4,12],"tones":["good","bad","good","mute"],"title":{"en":"Gains of part B","hi-Latn":"Part B ke gains"}}],"readouts":[{"label":"Gain","value":"+9","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"3 of 4","tone":"second"}]},{"caption":{"en":"From AC (72) to ABC (71): part B gives -1 here.","hi-Latn":"AC (72) se ABC (71): yahan part B se -1 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"second"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"main"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B","tone":"good"},{"from":"none","to":"C"},{"from":"A","to":"AB","tone":"bad"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC","tone":"good"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC","tone":"bad"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with C","last"],"values":[3,-2,9,-1],"range":[-4,12],"tones":["good","bad","good","bad"],"title":{"en":"Gains of part B","hi-Latn":"Part B ke gains"}}],"readouts":[{"label":"Gain","value":"-1","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"4 of 4","tone":"second"}]},{"caption":{"en":"One part, four gains from -2 to +9. Plain average 2.25, average over the six orders 1.83.","hi-Latn":"Ek part, chaar gains, -2 se +9 tak. Seedha average 2.25, chhe orders par average 1.83."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B","tone":"good"},{"from":"none","to":"C"},{"from":"A","to":"AB","tone":"bad"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC","tone":"good"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC","tone":"bad"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with C","last"],"values":[3,-2,9,-1],"range":[-4,12],"tones":["good","bad","good","bad"],"title":{"en":"Gains of part B","hi-Latn":"Part B ke gains"}}],"readouts":[{"label":"Gain","value":"-","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"4 of 4","tone":"second"}]}]},{"frames":[{"caption":{"en":"Every arrow switches on one part. Four of the twelve arrows switch on part C.","hi-Latn":"Har arrow ek part on karta hai. Baarah mein se chaar arrows part C ko on karte hain."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B"},{"from":"none","to":"C"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with B","last"],"values":[0,0,0,0],"range":[-4,12],"tones":["mute","mute","mute","mute"],"title":{"en":"Gains of part C","hi-Latn":"Part C ke gains"}}],"readouts":[{"label":"Gain","value":"-","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"0 of 4","tone":"second"}]},{"caption":{"en":"From none (60) to C (61): part C gives +1 here.","hi-Latn":"none (60) se C (61): yahan part C se +1 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"second"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"main"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B"},{"from":"none","to":"C","tone":"good"},{"from":"A","to":"AB"},{"from":"A","to":"AC"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with B","last"],"values":[1,0,0,0],"range":[-4,12],"tones":["good","mute","mute","mute"],"title":{"en":"Gains of part C","hi-Latn":"Part C ke gains"}}],"readouts":[{"label":"Gain","value":"+1","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"1 of 4","tone":"second"}]},{"caption":{"en":"From A (68) to AC (72): part C gives +4 here.","hi-Latn":"A (68) se AC (72): yahan part C se +4 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"second"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"main"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B"},{"from":"none","to":"C","tone":"good"},{"from":"A","to":"AB"},{"from":"A","to":"AC","tone":"good"},{"from":"B","to":"AB"},{"from":"B","to":"BC"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with B","last"],"values":[1,4,0,0],"range":[-4,12],"tones":["good","good","mute","mute"],"title":{"en":"Gains of part C","hi-Latn":"Part C ke gains"}}],"readouts":[{"label":"Gain","value":"+4","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"2 of 4","tone":"second"}]},{"caption":{"en":"From B (63) to BC (70): part C gives +7 here.","hi-Latn":"B (63) se BC (70): yahan part C se +7 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"second"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"main"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B"},{"from":"none","to":"C","tone":"good"},{"from":"A","to":"AB"},{"from":"A","to":"AC","tone":"good"},{"from":"B","to":"AB"},{"from":"B","to":"BC","tone":"good"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with B","last"],"values":[1,4,7,0],"range":[-4,12],"tones":["good","good","good","mute"],"title":{"en":"Gains of part C","hi-Latn":"Part C ke gains"}}],"readouts":[{"label":"Gain","value":"+7","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"3 of 4","tone":"second"}]},{"caption":{"en":"From AB (66) to ABC (71): part C gives +5 here.","hi-Latn":"AB (66) se ABC (71): yahan part C se +5 mila."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"second"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"main"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B"},{"from":"none","to":"C","tone":"good"},{"from":"A","to":"AB"},{"from":"A","to":"AC","tone":"good"},{"from":"B","to":"AB"},{"from":"B","to":"BC","tone":"good"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC","tone":"good"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with B","last"],"values":[1,4,7,5],"range":[-4,12],"tones":["good","good","good","good"],"title":{"en":"Gains of part C","hi-Latn":"Part C ke gains"}}],"readouts":[{"label":"Gain","value":"+5","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"4 of 4","tone":"second"}]},{"caption":{"en":"One part, four gains from +1 to +7. Plain average 4.25, average over the six orders 3.83.","hi-Latn":"Ek part, chaar gains, +1 se +7 tak. Seedha average 4.25, chhe orders par average 3.83."},"panels":[{"type":"net","nodes":[{"id":"none","x":0.07,"y":0.5,"text":"none 60","tone":"mute"},{"id":"A","x":0.35,"y":0.12,"text":"A 68","tone":"mute"},{"id":"B","x":0.35,"y":0.5,"text":"B 63","tone":"mute"},{"id":"C","x":0.35,"y":0.88,"text":"C 61","tone":"mute"},{"id":"AB","x":0.65,"y":0.12,"text":"AB 66","tone":"mute"},{"id":"AC","x":0.65,"y":0.5,"text":"AC 72","tone":"mute"},{"id":"BC","x":0.65,"y":0.88,"text":"BC 70","tone":"mute"},{"id":"ABC","x":0.93,"y":0.5,"text":"ABC 71","tone":"mute"}],"edges":[{"from":"none","to":"A"},{"from":"none","to":"B"},{"from":"none","to":"C","tone":"good"},{"from":"A","to":"AB"},{"from":"A","to":"AC","tone":"good"},{"from":"B","to":"AB"},{"from":"B","to":"BC","tone":"good"},{"from":"C","to":"AC"},{"from":"C","to":"BC"},{"from":"AB","to":"ABC","tone":"good"},{"from":"AC","to":"ABC"},{"from":"BC","to":"ABC"}],"title":{"en":"Settings and scores","hi-Latn":"Settings aur scores"}},{"type":"bars","names":["alone","with A","with B","last"],"values":[1,4,7,5],"range":[-4,12],"tones":["good","good","good","good"],"title":{"en":"Gains of part C","hi-Latn":"Part C ke gains"}}],"readouts":[{"label":"Gain","value":"-","tone":"main"},{"label":{"en":"Gains seen","hi-Latn":"Dekhe gaye gains"},"value":"4 of 4","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "An ablation table shows one gain for each part. Why can that mislead, and what is fairer?",
+    "back": "A part's gain depends on which others are on. Alone, last, the mean over all settings and the average over all orders can differ, even in sign. Order shares add up to the full model's total gain."
+  },
+  "related": [
+    "ml-claimed-wins-over-few-seeds",
+    "ml-fifty-tries-against-five"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa part apni jagah kamata hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `k` se shuru hota hai. Phir $2^k$ lines hain, har ek mein 0 ya 1 ke `k` digits ka ek word (baayein se digit `j`, part `j` ka hai) aur score.",
+      "output_format": "Har case ke liye `k` lines, har part ki ek, order mein: alone, last, mean aur share 6 decimals ke saath, phir both ways `0` ya `1`. `0.000002` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ k ≤ 14`, aur saare cases mein $2^k$ ka jod zyada se zyada `16384`\n- `0 ≤ score ≤ 100000`, poore numbers",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek part hamesha hota hai.",
+        "ties": "Theek 0 wala gain na 0 se upar hai na neeche.",
+        "floating": "Pehle chaar numbers 0.000002 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle scores ko aisi jagah rakho jahan wo turant milein: setting ek binary number hai, to wo index ban sakti hai. Phir sirf ek part ke farq wale do scores ko jodna aasaan hai.",
+        "Alone, last, mean aur share, sab part ke gains ki ek hi list se bante hain. Farq sirf weights ka hai. Share mein gain ka weight kis baat par depend karta hai?",
+        "Maan lo `j` ke aane par `s` doosre parts pehle se on hain. Aise orders gino jinme theek wahi `s` parts `j` se pehle aate hain: wo $s!$ tareekon se lag sakte hain, baad wale $(k-1-s)!$ tareekon se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Share ke liye parts on karne ka har order chalao, aur baaki numbers ke liye doosre parts ki har setting."
+        },
+        {
+          "name": "optimal",
+          "summary": "Scores ko setting ke binary number se index karo, ek part ke farq wali settings ke jode banao, aur gains ka average lo: mean ke liye barabar weights, share ke liye pehle se on parts ki ginti wale weights."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Part 0 khaali model mein 4 jodta hai par part 1 pehle se on ho to 3 ghatata hai, isliye wo dono taraf jaata hai. Part 1 akela 6 deta hai aur last mein -1. Shares 0.5 aur 2.5 ka jod 3 hai, yaani 60 se 63 tak ka poora raasta."
+            },
+            {
+              "explanation": "Part 0 ke gains 8, 3, 10 aur 1 hain: mean 5.5 hai, par share inhe 1/3, 1/6, 1/6 aur 1/3 weight deta hai, jo 5.166667 hai. Part 1 ke gains 2, -3, 7 aur -2 hain, isliye sirf wahi dono taraf jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Teen parts ki aath settings columns mein hain, on parts ki ginti ke hisaab se, aur arrows se judi hain. Chune hue part ko on karne wale chaar arrows ek ek karke chamakte hain, aur neeche bars unke gains jodte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Ablation table har part ka ek gain dikhati hai. Ye kaise bhatka sakta hai, aur zyada theek kya hai?",
+        "back": "Part ka gain is par depend karta hai ki doosre kaunse on hain. Alone, last, saari settings ka mean aur saare orders ka average alag ho sakte hain, sign mein bhi. Order wale shares ka jod full model ka poora gain hota hai."
+      }
+    }
+  }
+}

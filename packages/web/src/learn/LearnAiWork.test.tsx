@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AiDrillView, AiLabView } from "@parikshaa/core/ai-work";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { AI_DRILL, AI_HOME, AI_LAB, AI_REPORT } from "./fixtures-ai-work.ts";
+import { typed } from "./LearnAiLab.tsx";
 
 /** Work with AI's pages on a fake API; the whole walk on the real one and the judge is e2e learn-ai-work.spec.ts. */
 
@@ -117,6 +118,13 @@ describe("a drill", () => {
 });
 
 describe("a ticket lab", () => {
+  it("takes the server's own text for no edit, so an old text shown for a moment never stands over what was saved", () => {
+    expect(typed({}, "a.js", "one", "zero")).toEqual({ "a.js": "one" });
+    // The save is over and its edit gone, and the page still holds the text from before it: the editor says that text.
+    expect(typed({ "b.js": "two" }, "a.js", "zero", "zero")).toEqual({ "b.js": "two" });
+    expect(typed({ "a.js": "one" }, "a.js", "zero", "zero")).toEqual({});
+  });
+
   const url = `${W}/labs/canteen`;
   const lab = (change: Partial<AiLabView>) => {
     let now: AiLabView = { ...AI_LAB, ...change };

@@ -14,10 +14,11 @@ import { LEARN_NOTICES_DATA } from "./learn-notice-store.js";
 import { LEARN_STAGE_TESTS_DATA } from "./learn-stage-tests-store.js";
 import { LEARN_AI_WORK_DATA } from "./learn-ai-work-store.js";
 import { LEARNER_RESET_DATA } from "./learner-reset-store.js";
+import { LEARN_CODE_DRAFTS_DATA } from "./learn-code-drafts.js";
 import type { SqlExecutor } from "./sql.js";
 
 /**
- * What Learn's newer tables (migrations 0101 to 0121) keep of one learner, table owner by table owner
+ * What Learn's newer tables (migrations 0101 to 0124) keep of one learner, table owner by table owner
  * (docs/learn/launch/tp-all/SEAM.md). Deleting an account runs every part's `erase` inside `eraseLearner`'s transaction
  * (practice-store.ts), and the learner's download holds every part's `read` under its `key` (`readLearnerData`).
  *
@@ -47,6 +48,7 @@ export const learnerDataParts = (): readonly LearnerDataPart[] => [
   LEARNER_RESET_DATA,
   LEARN_ANSWERS_DATA,
   LEARN_STAGE_TESTS_DATA,
+  LEARN_CODE_DRAFTS_DATA,
   LEARN_AI_WORK_DATA,
 ];
 

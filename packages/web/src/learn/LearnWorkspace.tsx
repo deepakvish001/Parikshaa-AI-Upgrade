@@ -4,7 +4,7 @@ import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink, type PaneDef } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
-import { limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
+import { FAMILY_SCREEN, familyOf, limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome } from "../api.ts";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "../components/code-meta.ts";
 import type { CodeEditor as TheEditor } from "../components/CodeEditor.tsx";
@@ -23,7 +23,7 @@ import { courseFromAddress } from "./launch.ts";
 import { problemReturnPath, sequenceFromAddress } from "./sequence.ts";
 import { useProblemTabs, WorkTopSlot, type ProblemTab } from "./lane-slots.tsx";
 import { art } from "./page-head.tsx";
-import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
+import { PROBLEM_SCREEN, screenById, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
@@ -212,8 +212,7 @@ export const LW = {
   correct: ["Correct"],
   incorrect: ["Not correct"],
   notFoundTitle: ["No problem at this address"],
-  notFoundBody: ["It may have been moved or taken down. Practice has every problem."],
-  toProblems: ["Open Practice"],
+  notFoundBody: ["It may have been moved or taken down. The list has every problem."],
   // SQL (K2-7)
   query: ["Query"],
   queryEditor: ["Your query"],
@@ -311,6 +310,20 @@ const SqlSchema = lazy(() => sqlChunk().then((m) => ({ default: m.SqlSchema })))
 const SqlSetup = lazy(() => sqlChunk().then((m) => ({ default: m.SqlSetup })));
 const SqlRows = lazy(() => sqlChunk().then((m) => ({ default: m.SqlRows })));
 const SqlCompare = lazy(() => sqlChunk().then((m) => ({ default: m.SqlCompare })));
+/** Code Studio, for a web problem: loaded when one opens. */
+const Studio = lazy(() => import("./studio/Studio.tsx"));
+/** A web problem: a code problem in the language `web` (core web-project.ts, which only Studio's chunk loads). */
+const isWeb = (question: CandidateQuestion): boolean => question.kind === "code" && question.language === "web";
+/** A web submission as its files, one after another; the text as it is when it is not one. */
+function webFilesText(answer: string): string {
+  try {
+    return Object.entries((JSON.parse(answer) as { files: Record<string, string> }).files)
+      .map(([path, text]) => `/* ---- ${path} ---- */\n${text.trimEnd()}`)
+      .join("\n\n");
+  } catch {
+    return answer;
+  }
+}
 /** An SQL problem: a code problem in the language `sql`. */
 export const isSql = (question: CandidateQuestion): boolean => question.kind === "code" && question.language === "sql";
 
@@ -329,6 +342,8 @@ const ProblemCenter = lazy(() => extrasChunk().then((m) => ({ default: m.Problem
 const Solutions = lazy(() => extrasChunk().then((m) => ({ default: m.Solutions })));
 const EditorialExtras = lazy(() => extrasChunk().then((m) => ({ default: m.EditorialExtras })));
 
+/** The interactive picture under an ML problem's statement: a chunk of its own, for the problems that have one. */
+const ProblemScene = lazy(() => import("./problem-scene.tsx"));
 /** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 /** The editorial's short form, from the editorial page's chunk (LearnEditorial.tsx): fetched when the tab opens. */
@@ -412,8 +427,8 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
           title={t(LW.notFoundTitle)}
           body={t(LW.notFoundBody)}
           action={
-            <ScreenLink to="practice" className="ln-btn ln-btn-pri">
-              {t(LW.toProblems)}
+            <ScreenLink to={FAMILY_SCREEN[familyOf(slug)]} className="ln-btn ln-btn-pri">
+              {t(screenById(FAMILY_SCREEN[familyOf(slug)])!.title)}
             </ScreenLink>
           }
         />
@@ -426,7 +441,48 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
       </div>
     );
   }
+  if (isWeb(problem.data.question)) return <WebLoaded problem={problem.data} refetch={problem.refetch} bar={bar} />;
   return <Loaded problem={problem.data} refetch={problem.refetch} bar={bar} ai={ai} setAi={setAi} />;
+}
+
+/** A web problem: the statement's pane as every problem has it, in Code Studio (studio/Studio.tsx), a chunk of its own. */
+function WebLoaded({ problem, refetch, bar }: { readonly problem: Problem; readonly refetch: () => unknown; readonly bar: (title: string, sub?: string, right?: ReactNode, center?: ReactNode, after?: ReactNode) => ReactNode }) {
+  const test = useTestWork();
+  const { config } = useLearnConfig();
+  const noLevel = useDifficultyHidden();
+  const [side, setSide] = useState<Side>(() => (toDiscussion() && test === null ? "discussion" : "statement"));
+  const sources = useMemo(() => sourcesOf({ kind: "problem", slug: problem.slug, ...(test === null ? {} : { read: (client, key) => test.calls(client).visual(problem.slug, key) }) }, problem, { codeLang: null, refetch: () => void refetch() }), [problem, refetch, test]);
+  const sub = [...(noLevel ? [] : [config.levelNames[problem.difficulty]]), ...problem.tags.slice(0, 2)].join(" · ");
+  const head = (toggles?: ReactNode) =>
+    bar(
+      problem.title,
+      sub,
+      toggles,
+      test === null ? (
+        <Suspense fallback={null}>
+          <ProblemCenter slug={problem.slug} />
+        </Suspense>
+      ) : undefined,
+      test === null ? (
+        <Suspense fallback={null}>
+          <ProblemOrder slug={problem.slug} />
+        </Suspense>
+      ) : undefined,
+    );
+  return (
+    <RichSourcesProvider value={sources}>
+      <Suspense
+        fallback={
+          <div className="lw">
+            {head()}
+            <Loading shape="workspace" />
+          </div>
+        }
+      >
+        <Studio problem={problem} bar={head} statement={(onLoad) => <ProblemPane problem={problem} side={side} setSide={setSide} onLoad={(value) => onLoad(readCodeAnswer(value, problem.question as CandidateCodeQuestion, null).source)} />} onEditorial={() => setSide("editorial")} />
+      </Suspense>
+    </RichSourcesProvider>
+  );
 }
 
 function Loaded({
@@ -733,6 +789,11 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
         <QuestionFigures images={q.images} />
       </div>
+      {problem.visuals?.some((v) => v.kind === "scene" && !v.takenDown) === true ? (
+        <Suspense fallback={<div className="lw-scene-wait" />}>
+          <ProblemScene problem={problem} />
+        </Suspense>
+      ) : null}
       {q.kind === "code" ? <CodeSections question={q} /> : null}
       {test === null ? (
         <Suspense fallback={null}>
@@ -758,6 +819,8 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
 function CodeSections({ question }: { readonly question: CandidateCodeQuestion }) {
   const { t } = useLearn();
   const sql = isSql(question);
+  // A web problem's examples are its checks, which Studio's Tests panel shows.
+  const samples = isWeb(question) ? [] : question.samples;
   const parts: readonly [Tri, string | null][] = [
     [LW.inputFormat, question.inputFormat],
     [LW.outputFormat, question.outputFormat],
@@ -784,7 +847,7 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
           </Suspense>
         </section>
       ) : null}
-      {question.samples.map((sample, i) => (
+      {samples.map((sample, i) => (
         <section key={i} className="lw-part">
           <h3 className="lw-part-h">{fill(t(LW.example), { n: i + 1 })}</h3>
           <dl className={sql ? "lw-ex lw-ex-sql" : "lw-ex"}>
@@ -910,7 +973,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
           <li key={entry.id} className="lw-hint lw-open">
             <b className="lw-hint-h">{fill(t(LW.hintN), { n: entry.hintLevel ?? 0 })}</b>
             <div className="ln-md" data-content>
-              <Markdown source={entry.answer} />
+              <RichText source={entry.answer} />
             </div>
           </li>
         ))}
@@ -1030,7 +1093,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
             {open === s.id ? (
               <div className="lw-sub-code">
                 <pre tabIndex={0} aria-label={fill(t(LW.subN), { n })} data-content>
-                  {s.answer}
+                  {s.language === "web" ? webFilesText(s.answer) : s.answer}
                 </pre>
                 <button
                   type="button"

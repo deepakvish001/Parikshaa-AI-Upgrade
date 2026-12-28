@@ -1,0 +1,409 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-helpdesk-desk-report-card",
+  "version": 1,
+  "title": "A report card for every helpdesk desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numpy",
+      "metrics",
+      "evaluation"
+    ],
+    "patterns": [
+      "per-class-counts",
+      "safe-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of precision, recall and F1 per class with a macro average.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "ML coding mocks",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has three lines: `n` and `k`; then the `n` values of `real`; then the `n` values of `sent`.",
+  "output_format": "For every case `k` lines with `P R F` of desks `0` to `k - 1`, then one line with the macro F1. All with 6 decimals. A difference up to `0.000002` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- the sum of `n` over all cases is at most `100000`\n- `1 ≤ k ≤ 50`\n- `0 ≤ real, sent ≤ k - 1`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all cases is at most 100000"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "real",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    },
+    {
+      "name": "sent",
+      "type": "int",
+      "min": 0,
+      "max": 49
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A desk with no messages has 0 for all three values and is left out of the macro average.",
+    "floating": "Every number is compared with a tolerance of 0.000002."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-over-all-desks.py"
+      },
+      "expect": "WA",
+      "why": "Divides by k, so a desk that no message ever touched pulls the average down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-desks-only-in-sent.py"
+      },
+      "expect": "WA",
+      "why": "Averages only over the desks that appear in the true labels, so sending messages to a desk nobody needed costs nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-the-averages.py"
+      },
+      "expect": "WA",
+      "why": "Averages precision and recall first and joins them afterwards, which is another number than the average of the F1 scores."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 4\n0 0 0 1 1 2\n0 0 1 1 1 1\n",
+          "expected": "1.000000 0.666667 0.800000\n0.500000 1.000000 0.666667\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n0.488889\n",
+          "explanation": "Desk 2 has a message but was never chosen, so it counts as 0 in the average. Desk 3 appears nowhere and is left out: (0.8 + 0.666667 + 0) / 3."
+        },
+        {
+          "input": "2\n3 2\n0 0 0\n0 0 1\n2 3\n2 2\n2 2\n",
+          "expected": "1.000000 0.666667 0.800000\n0.000000 0.000000 0.000000\n0.400000\n0.000000 0.000000 0.000000\n0.000000 0.000000 0.000000\n1.000000 1.000000 1.000000\n1.000000\n",
+          "explanation": "In case 1 desk 1 got a message nobody meant for it, so it counts with 0: 0.8 / 2. In case 2 only desk 2 appears."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "one message, one desk"
+        },
+        {
+          "input": "1\n1 2\n0\n1\n",
+          "note": "one message, sent to the wrong desk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 50\n49 0 49\n49 49 0\n",
+          "note": "many desks, the last one used"
+        },
+        {
+          "input": "1\n5 1\n0 0 0 0 0\n0 0 0 0 0\n",
+          "note": "one desk, many messages"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4\n0 1 0 1\n2 3 3 2\n",
+          "note": "nothing right at all"
+        },
+        {
+          "input": "1\n5 3\n0 1 2 2 1\n0 0 0 0 0\n",
+          "note": "a desk that is never chosen"
+        },
+        {
+          "input": "1\n5 3\n0 0 0 0 0\n0 1 2 0 0\n",
+          "note": "a desk chosen without need"
+        },
+        {
+          "input": "1\n4 6\n1 3 3 1\n1 3 1 1\n",
+          "note": "unused desks at both ends and in the middle"
+        },
+        {
+          "input": "1\n6 3\n0 1 2 0 1 2\n0 1 2 0 1 2\n",
+          "note": "everything right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          10,
+          "lost"
+        ],
+        [
+          13,
+          30,
+          10,
+          "silent"
+        ],
+        [
+          14,
+          30,
+          8,
+          "apart"
+        ],
+        [
+          15,
+          30,
+          9,
+          "gaps"
+        ],
+        [
+          16,
+          20,
+          5,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          1000,
+          "gaps"
+        ],
+        [
+          32,
+          60,
+          1000,
+          "lost"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000002
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each desk you need only three counts. Which rows of the two arrays does each count look at?",
+    "Counting how often each number from `0` to `k - 1` comes in an array gives all desks at once. For the hits, first keep only the messages where both arrays agree.",
+    "Divide only where the bottom is above 0 and leave 0 elsewhere. For the average, keep the desks whose `sent + real` is above 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k)",
+      "space": "O(k)",
+      "summary": "For every desk walk over all messages again and count the three numbers one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k)",
+      "space": "O(n + k)",
+      "summary": "Count each desk number once in the sent list, once in the real list and once among the agreeing messages, then divide the three count arrays with a guard for zero."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A table of 24 messages, the right desk down the side and the chosen desk along the top. Pick a desk and press Play: its column gives the precision, its row the recall, then F1, and at the end the F1 of all four desks with their average.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"desk","kind":"choice","label":{"en":"Desk","hi-Latn":"Desk"},"values":["Refund","Login",{"en":"Late","hi-Latn":"Aakhir mein"},"Other"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"How to read it: 2 messages belonged to Login but went to Refund.","hi-Latn":"Aise padho: 2 messages Login ke the par Refund par gaye."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}]},{"caption":{"en":"The diagonal holds the messages that reached the right desk: 16 of 24. This one number hides how each desk did.","hi-Latn":"Diagonal mein wo messages hain jo sahi desk par pahunche: 24 mein 16. Ye ek number har desk ka haal chhupa leta hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}]},{"caption":{"en":"Look at Refund. Its column holds everything that was sent there: 10 in all.","hi-Latn":"Ab Refund dekho. Uske column mein wo sab hai jo wahan bheja gaya: kul 10."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["main","mute","mute","mute"],["main","mute","mute","mute"],["main","mute","mute","mute"],["main","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}],"readouts":[{"label":"Hits","value":"6","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"10","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"7","tone":"second"}]},{"caption":{"en":"6 of the 10 messages in the Refund column are right: precision 6 / 10 = 0.600.","hi-Latn":"Refund column ke 10 messages mein 6 sahi hain: precision 6 / 10 = 0.600."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good","mute","mute","mute"],["bad","mute","mute","mute"],["bad","mute","mute","mute"],["bad","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision"],"values":[0.6],"range":[0,1],"tones":["main"],"title":{"en":"Report card of Refund","hi-Latn":"Refund ka report card"}}],"readouts":[{"label":"Hits","value":"6","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"10","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"7","tone":"second"}]},{"caption":{"en":"Now the Refund row. It holds everything that belongs to this desk: 7 in all.","hi-Latn":"Ab Refund ki row. Usmein wo sab hai jo is desk ka hai: kul 7."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["second","second","second","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision"],"values":[0.6],"range":[0,1],"tones":["main"],"title":{"en":"Report card of Refund","hi-Latn":"Refund ka report card"}}],"readouts":[{"label":"Hits","value":"6","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"10","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"7","tone":"second"}]},{"caption":{"en":"6 of the 7 messages that belong to Refund arrived there: recall 6 / 7 = 0.857.","hi-Latn":"Refund ke 7 messages mein 6 wahan pahunche: recall 6 / 7 = 0.857."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good","second","second","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision","recall"],"values":[0.6,0.8571],"range":[0,1],"tones":["main","second"],"title":{"en":"Report card of Refund","hi-Latn":"Refund ka report card"}}],"readouts":[{"label":"Hits","value":"6","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"10","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"7","tone":"second"}]},{"caption":{"en":"Row and column together: 2 x 6 over 10 + 7 gives F1 = 0.706.","hi-Latn":"Row aur column saath: 2 x 6 ko 10 + 7 se divide karo, F1 = 0.706."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good","second","second","second"],["bad","mute","mute","mute"],["bad","mute","mute","mute"],["bad","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.6,0.8571,0.7059],"range":[0,1],"tones":["main","second","third"],"title":{"en":"Report card of Refund","hi-Latn":"Refund ka report card"}}],"readouts":[{"label":"Hits","value":"6","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"10","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"7","tone":"second"}]},{"caption":{"en":"Every desk gets its own F1 in the same way. Refund has 0.706.","hi-Latn":"Har desk ko isi tarah apna F1 milta hai. Refund ka 0.706 hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["Refund","Login","Late","Other"],"values":[0.7059,0.625,0.8333,0],"range":[0,1],"tones":["third","mute","mute","mute"],"title":{"en":"F1 of every desk","hi-Latn":"Har desk ka F1"}}]},{"caption":{"en":"The macro F1 is the plain average: (0.706 + 0.625 + 0.833 + 0.000) / 4 = 0.541. Other counts too: messages belong to it.","hi-Latn":"Macro F1 seedha average hai: (0.706 + 0.625 + 0.833 + 0.000) / 4 = 0.541. Other bhi ginti hai: uske messages hain."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["Refund","Login","Late","Other","average"],"values":[0.7059,0.625,0.8333,0,0.5411],"range":[0,1],"tones":["third","mute","mute","mute","main"],"title":{"en":"F1 of every desk","hi-Latn":"Har desk ka F1"}}]}]},{"frames":[{"caption":{"en":"How to read it: 2 messages belonged to Login but went to Refund.","hi-Latn":"Aise padho: 2 messages Login ke the par Refund par gaye."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[[null,null,null,null],["main",null,null,null],[null,null,null,null],[null,null,null,null]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}]},{"caption":{"en":"The diagonal holds the messages that reached the right desk: 16 of 24. This one number hides how each desk did.","hi-Latn":"Diagonal mein wo messages hain jo sahi desk par pahunche: 24 mein 16. Ye ek number har desk ka haal chhupa leta hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}]},{"caption":{"en":"Look at Login. Its column holds everything that was sent there: 8 in all.","hi-Latn":"Ab Login dekho. Uske column mein wo sab hai jo wahan bheja gaya: kul 8."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","main","mute","mute"],["mute","main","mute","mute"],["mute","main","mute","mute"],["mute","main","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"8","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"8","tone":"second"}]},{"caption":{"en":"5 of the 8 messages in the Login column are right: precision 5 / 8 = 0.625.","hi-Latn":"Login column ke 8 messages mein 5 sahi hain: precision 5 / 8 = 0.625."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","bad","mute","mute"],["mute","good","mute","mute"],["mute","bad","mute","mute"],["mute","bad","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision"],"values":[0.625],"range":[0,1],"tones":["main"],"title":{"en":"Report card of Login","hi-Latn":"Login ka report card"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"8","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"8","tone":"second"}]},{"caption":{"en":"Now the Login row. It holds everything that belongs to this desk: 8 in all.","hi-Latn":"Ab Login ki row. Usmein wo sab hai jo is desk ka hai: kul 8."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","mute"],["second","second","second","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision"],"values":[0.625],"range":[0,1],"tones":["main"],"title":{"en":"Report card of Login","hi-Latn":"Login ka report card"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"8","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"8","tone":"second"}]},{"caption":{"en":"5 of the 8 messages that belong to Login arrived there: recall 5 / 8 = 0.625.","hi-Latn":"Login ke 8 messages mein 5 wahan pahunche: recall 5 / 8 = 0.625."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","mute"],["second","good","second","second"],["mute","mute","mute","mute"],["mute","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision","recall"],"values":[0.625,0.625],"range":[0,1],"tones":["main","second"],"title":{"en":"Report card of Login","hi-Latn":"Login ka report card"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"8","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"8","tone":"second"}]},{"caption":{"en":"Row and column together: 2 x 5 over 8 + 8 gives F1 = 0.625.","hi-Latn":"Row aur column saath: 2 x 5 ko 8 + 8 se divide karo, F1 = 0.625."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","bad","mute","mute"],["second","good","second","second"],["mute","bad","mute","mute"],["mute","bad","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.625,0.625,0.625],"range":[0,1],"tones":["main","second","third"],"title":{"en":"Report card of Login","hi-Latn":"Login ka report card"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"8","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"8","tone":"second"}]},{"caption":{"en":"Every desk gets its own F1 in the same way. Login has 0.625.","hi-Latn":"Har desk ko isi tarah apna F1 milta hai. Login ka 0.625 hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["Refund","Login","Late","Other"],"values":[0.7059,0.625,0.8333,0],"range":[0,1],"tones":["mute","third","mute","mute"],"title":{"en":"F1 of every desk","hi-Latn":"Har desk ka F1"}}]},{"caption":{"en":"The macro F1 is the plain average: (0.706 + 0.625 + 0.833 + 0.000) / 4 = 0.541. Other counts too: messages belong to it.","hi-Latn":"Macro F1 seedha average hai: (0.706 + 0.625 + 0.833 + 0.000) / 4 = 0.541. Other bhi ginti hai: uske messages hain."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["Refund","Login","Late","Other","average"],"values":[0.7059,0.625,0.8333,0,0.5411],"range":[0,1],"tones":["mute","third","mute","mute","main"],"title":{"en":"F1 of every desk","hi-Latn":"Har desk ka F1"}}]}]},{"frames":[{"caption":{"en":"How to read it: 1 message belonged to Login but went to Late.","hi-Latn":"Aise padho: 1 message Login ka tha par Late par gaya."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[[null,null,null,null],[null,null,"main",null],[null,null,null,null],[null,null,null,null]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}]},{"caption":{"en":"The diagonal holds the messages that reached the right desk: 16 of 24. This one number hides how each desk did.","hi-Latn":"Diagonal mein wo messages hain jo sahi desk par pahunche: 24 mein 16. Ye ek number har desk ka haal chhupa leta hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}]},{"caption":{"en":"Look at Late. Its column holds everything that was sent there: 6 in all.","hi-Latn":"Ab Late dekho. Uske column mein wo sab hai jo wahan bheja gaya: kul 6."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","main","mute"],["mute","mute","main","mute"],["mute","mute","main","mute"],["mute","mute","main","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"6","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"6","tone":"second"}]},{"caption":{"en":"5 of the 6 messages in the Late column are right: precision 5 / 6 = 0.833.","hi-Latn":"Late column ke 6 messages mein 5 sahi hain: precision 5 / 6 = 0.833."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","bad","mute"],["mute","mute","bad","mute"],["mute","mute","good","mute"],["mute","mute","bad","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision"],"values":[0.8333],"range":[0,1],"tones":["main"],"title":{"en":"Report card of Late","hi-Latn":"Late ka report card"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"6","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"6","tone":"second"}]},{"caption":{"en":"Now the Late row. It holds everything that belongs to this desk: 6 in all.","hi-Latn":"Ab Late ki row. Usmein wo sab hai jo is desk ka hai: kul 6."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["second","second","second","second"],["mute","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision"],"values":[0.8333],"range":[0,1],"tones":["main"],"title":{"en":"Report card of Late","hi-Latn":"Late ka report card"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"6","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"6","tone":"second"}]},{"caption":{"en":"5 of the 6 messages that belong to Late arrived there: recall 5 / 6 = 0.833.","hi-Latn":"Late ke 6 messages mein 5 wahan pahunche: recall 5 / 6 = 0.833."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["second","second","good","second"],["mute","mute","mute","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision","recall"],"values":[0.8333,0.8333],"range":[0,1],"tones":["main","second"],"title":{"en":"Report card of Late","hi-Latn":"Late ka report card"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"6","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"6","tone":"second"}]},{"caption":{"en":"Row and column together: 2 x 5 over 6 + 6 gives F1 = 0.833.","hi-Latn":"Row aur column saath: 2 x 5 ko 6 + 6 se divide karo, F1 = 0.833."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","bad","mute"],["mute","mute","bad","mute"],["second","second","good","second"],["mute","mute","bad","mute"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision","recall","F1"],"values":[0.8333,0.8333,0.8333],"range":[0,1],"tones":["main","second","third"],"title":{"en":"Report card of Late","hi-Latn":"Late ka report card"}}],"readouts":[{"label":"Hits","value":"5","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"6","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"6","tone":"second"}]},{"caption":{"en":"Every desk gets its own F1 in the same way. Late has 0.833.","hi-Latn":"Har desk ko isi tarah apna F1 milta hai. Late ka 0.833 hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["Refund","Login","Late","Other"],"values":[0.7059,0.625,0.8333,0],"range":[0,1],"tones":["mute","mute","third","mute"],"title":{"en":"F1 of every desk","hi-Latn":"Har desk ka F1"}}]},{"caption":{"en":"The macro F1 is the plain average: (0.706 + 0.625 + 0.833 + 0.000) / 4 = 0.541. Other counts too: messages belong to it.","hi-Latn":"Macro F1 seedha average hai: (0.706 + 0.625 + 0.833 + 0.000) / 4 = 0.541. Other bhi ginti hai: uske messages hain."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["Refund","Login","Late","Other","average"],"values":[0.7059,0.625,0.8333,0,0.5411],"range":[0,1],"tones":["mute","mute","third","mute","main"],"title":{"en":"F1 of every desk","hi-Latn":"Har desk ka F1"}}]}]},{"frames":[{"caption":{"en":"How to read it: 2 messages belonged to Other but went to Login.","hi-Latn":"Aise padho: 2 messages Other ke the par Login par gaye."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[[null,null,null,null],[null,null,null,null],[null,null,null,null],[null,"main",null,null]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}]},{"caption":{"en":"The diagonal holds the messages that reached the right desk: 16 of 24. This one number hides how each desk did.","hi-Latn":"Diagonal mein wo messages hain jo sahi desk par pahunche: 24 mein 16. Ye ek number har desk ka haal chhupa leta hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}]},{"caption":{"en":"Look at Other. Its column holds everything that was sent there: 0 in all.","hi-Latn":"Ab Other dekho. Uske column mein wo sab hai jo wahan bheja gaya: kul 0."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","main"],["mute","mute","mute","main"],["mute","mute","mute","main"],["mute","mute","mute","main"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"0","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"3","tone":"second"}]},{"caption":{"en":"Nothing was sent to Other, so the bottom of the fraction is 0 and precision counts as 0.","hi-Latn":"Other par kuch nahi bheja gaya, isliye fraction ka neeche wala hissa 0 hai aur precision 0 maana jaata hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","bad"],["mute","mute","mute","bad"],["mute","mute","mute","bad"],["mute","mute","mute","good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision"],"values":[0],"range":[0,1],"tones":["main"],"title":{"en":"Report card of Other","hi-Latn":"Other ka report card"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"0","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"3","tone":"second"}]},{"caption":{"en":"Now the Other row. It holds everything that belongs to this desk: 3 in all.","hi-Latn":"Ab Other ki row. Usmein wo sab hai jo is desk ka hai: kul 3."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["second","second","second","second"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision"],"values":[0],"range":[0,1],"tones":["main"],"title":{"en":"Report card of Other","hi-Latn":"Other ka report card"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"0","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"3","tone":"second"}]},{"caption":{"en":"0 of the 3 messages that belong to Other arrived there: recall 0 / 3 = 0.000.","hi-Latn":"Other ke 3 messages mein 0 wahan pahunche: recall 0 / 3 = 0.000."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","mute"],["mute","mute","mute","mute"],["mute","mute","mute","mute"],["second","second","second","good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision","recall"],"values":[0,0],"range":[0,1],"tones":["main","second"],"title":{"en":"Report card of Other","hi-Latn":"Other ka report card"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"0","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"3","tone":"second"}]},{"caption":{"en":"Row and column together: 2 x 0 over 0 + 3 gives F1 = 0.000.","hi-Latn":"Row aur column saath: 2 x 0 ko 0 + 3 se divide karo, F1 = 0.000."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["mute","mute","mute","bad"],["mute","mute","mute","bad"],["mute","mute","mute","bad"],["second","second","second","good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["precision","recall","F1"],"values":[0,0,0],"range":[0,1],"tones":["main","second","third"],"title":{"en":"Report card of Other","hi-Latn":"Other ka report card"}}],"readouts":[{"label":"Hits","value":"0","tone":"good"},{"label":{"en":"Sent here","hi-Latn":"Yahan bheje"},"value":"0","tone":"main"},{"label":{"en":"Belong here","hi-Latn":"Yahan ke"},"value":"3","tone":"second"}]},{"caption":{"en":"Every desk gets its own F1 in the same way. Other has 0.000.","hi-Latn":"Har desk ko isi tarah apna F1 milta hai. Other ka 0.000 hai."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["Refund","Login","Late","Other"],"values":[0.7059,0.625,0.8333,0],"range":[0,1],"tones":["mute","mute","mute","third"],"title":{"en":"F1 of every desk","hi-Latn":"Har desk ka F1"}}]},{"caption":{"en":"The macro F1 is the plain average: (0.706 + 0.625 + 0.833 + 0.000) / 4 = 0.541. Other counts too: messages belong to it.","hi-Latn":"Macro F1 seedha average hai: (0.706 + 0.625 + 0.833 + 0.000) / 4 = 0.541. Other bhi ginti hai: uske messages hain."},"panels":[{"type":"cells","rows":[[6,1,0,0],[2,5,1,0],[1,0,5,0],[1,2,0,0]],"tones":[["good",null,null,null],[null,"good",null,null],[null,null,"good",null],[null,null,null,"good"]],"rowNames":["Refund","Login","Late","Other"],"colNames":["Refund","Login","Late","Other"],"title":{"en":"Row: right desk. Column: chosen desk","hi-Latn":"Row: sahi desk. Column: chuni desk"}},{"type":"bars","names":["Refund","Login","Late","Other","average"],"values":[0.7059,0.625,0.8333,0,0.5411],"range":[0,1],"tones":["mute","mute","mute","third","main"],"title":{"en":"F1 of every desk","hi-Latn":"Har desk ka F1"}}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What are precision, recall and macro F1, and what do you do with a class that has no rows?",
+    "back": "Precision is hits over what you sent to the class, recall is hits over what belongs to it. F1 is twice the hits over both sums. Macro F1 is the plain mean over classes; guard every zero bottom and say which classes count."
+  },
+  "related": [
+    "ml-crates-in-opposite-corners",
+    "ml-songs-closest-by-direction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Helpdesk ki har desk ka report card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein teen lines hain: `n` aur `k`; phir `real` ki `n` values; phir `sent` ki `n` values.",
+      "output_format": "Har case ke liye `k` lines, desk `0` se `k - 1` tak ke `P R F` ke saath, phir ek line mein macro F1. Sab 6 decimals ke saath. `0.000002` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 100000`\n- sab cases milakar `n` ka jod zyada se zyada `100000`\n- `1 ≤ k ≤ 50`\n- `0 ≤ real, sent ≤ k - 1`",
+      "statement_rules": {
+        "output_when_empty": "Jis desk ka koi message nahi, uski teeno values 0 hain aur wo macro average mein nahi ginti.",
+        "floating": "Har number 0.000002 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "Har desk ke liye sirf teen ginti chahiye. Har ginti dono arrays ki kaunsi rows dekhti hai?",
+        "Ek array mein `0` se `k - 1` tak ka har number kitni baar aaya, ye gin lo to saari desks ek saath ho jaati hain. Hits ke liye pehle sirf wo messages rakho jahan dono arrays ek jaise hain.",
+        "Sirf wahin divide karo jahan neeche 0 se bada ho, baaki jagah 0 rehne do. Average ke liye wo desks rakho jinka `sent + real` 0 se bada hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har desk ke liye saare messages dobara dekho aur teeno ginti ek ek karke karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har desk number ko ek baar sent list mein, ek baar real list mein aur ek baar ek jaise messages mein gino, phir teeno count arrays ko zero se bachkar divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Desk 2 ka ek message hai par use kabhi chuna nahi gaya, isliye average mein 0 ginti hai. Desk 3 kahin nahi hai, wo bahar hai: (0.8 + 0.666667 + 0) / 3."
+            },
+            {
+              "explanation": "Case 1 mein desk 1 ko ek aisa message mila jo uska nahi tha, isliye wo 0 ke saath ginti hai: 0.8 / 2. Case 2 mein sirf desk 2 aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "24 messages ki table, side mein sahi desk aur upar chuni gayi desk. Ek desk chuno aur Play dabao: uska column precision deta hai, uski row recall, phir F1, aur ant mein chaaron desks ke F1 aur unka average."
+        }
+      ],
+      "revision_card": {
+        "front": "Precision, recall aur macro F1 kya hain, aur jis class ki koi row nahi uska kya karein?",
+        "back": "Precision matlab hits bata class ko bheje gaye. Recall matlab hits bata class ke asli. F1 matlab hits ka dugna bata dono ka jod. Macro F1 classes ka seedha average hai; har zero se bacho aur batao kaunsi classes ginti hain."
+      }
+    }
+  }
+}

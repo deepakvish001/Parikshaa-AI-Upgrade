@@ -1,0 +1,24 @@
+import sys
+import numpy as np
+
+
+def train(w, grads, rho, a, b):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        d, R, rep = (int(x) for x in data[at:at + 3])
+        rho, a, b = (float(x) for x in data[at + 3:at + 6])
+        at += 6
+        w = np.array(data[at:at + d], dtype=np.float64)
+        at += d
+        rows = np.array(data[at:at + R * d], dtype=np.float64).reshape(R, d)
+        at += R * d
+        for part in train(w, np.tile(rows, (rep, 1)), rho, a, b):
+            print(" ".join("%.7f" % x for x in part))
+
+
+main()

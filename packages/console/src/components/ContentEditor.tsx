@@ -21,6 +21,7 @@ export const STARTERS: Readonly<Record<string, { readonly label: string; readonl
   lesson: { label: "Lesson", item: { schema: "parikshaa.content/lesson@1", slug: "", version: 1, title: "", tier: "public", text_language: "en" } },
   mcq: { label: "MCQ", item: { schema: "parikshaa.content/mcq@1", slug: "", version: 1, title: "", tier: "public", text_language: "en", kind: "mcq" } },
   dsa: { label: "DSA problem", item: { schema: "parikshaa.content/dsa-problem@1", slug: "", version: 1, title: "", tier: "public", text_language: "en" } },
+  web: { label: "Web problem", item: { schema: "parikshaa.content/web-problem@1", slug: "", version: 1, title: "", tier: "public", text_language: "en" } },
   sql: { label: "SQL problem", item: { schema: "parikshaa.content/sql-problem@1", slug: "", version: 1, title: "", tier: "public", text_language: "en" } },
 };
 

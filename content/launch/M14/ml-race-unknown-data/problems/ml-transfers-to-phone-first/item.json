@@ -1,0 +1,514 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-transfers-to-phone-first",
+  "version": 1,
+  "title": "Which transfers should the bank phone about first?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "numpy",
+      "imbalance",
+      "ranking"
+    ],
+    "patterns": [
+      "rank-transform",
+      "squared-features",
+      "regularised-least-squares"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data maker and bar; the classic ideas of the area under the ROC curve and of turning heavy-tailed columns into ranks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with seven whole numbers: two that are only a receipt number for the judge and carry no clue, then `d`, `n`, `m`, and the number of bad ones among the old and among the new transfers (the program around your function does not pass these two on). Then come `n` lines with `d` numbers and the mark, and `m` lines with `d` numbers.",
+  "output_format": "For every case one line with `m` scores, separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `3 ≤ d ≤ 8`\n- `40 ≤ n ≤ 9000`\n- `12 ≤ m ≤ 4000`\n- the sum of `n · d` is at most `72000` and the sum of `m · d` at most `32000`\n- at least `4` old and `3` new transfers of a case are bad\n- every number lies between `-1e18` and `1e18`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 3,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 40,
+      "max": 9000,
+      "note": "the sum of n times d is at most 72000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 12,
+      "max": 4000,
+      "note": "the sum of m times d is at most 32000"
+    },
+    {
+      "name": "number",
+      "type": "float",
+      "min": -1000000000000000000,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "bad",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has bad and fine transfers, old and new.",
+    "ties": "A bad and a fine transfer with equal scores count as half a pair.",
+    "multiple_answers": "Any finite scores that reach the bar are accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-straight-fit-on-raw-columns.py"
+      },
+      "expect": "WA",
+      "why": "Fits a weighted sum of the raw numbers, so a handful of giants decides every weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ranks-but-only-one-way.py"
+      },
+      "expect": "WA",
+      "why": "Uses ranks but only as larger or smaller; a column where both ends are bad looks useless to it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-giants-cut-at-one-percent.py"
+      },
+      "expect": "WA",
+      "why": "Cuts each column at its first and last percent; what is left is still so uneven that the many small numbers look alike."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-the-single-best-column.py"
+      },
+      "expect": "WA",
+      "why": "Orders by the one column that separates the old transfers best and ignores what the others add."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1 4 40 12 8 3\n-517 -554 39.24 -224 0\n-129 12.15 52.53 41.49 0\n20.48 34.92 60.69 27.49 0\n-317 -507 53.90 -291 0\n28.26 45.23 4.52 -457 1\n32.38 -346 44.43 45.88 0\n-127726 -385 54.88 -5.86 0\n16.01 -44415789 394 -46.70 0\n-4361 -502 31118 36.50 0\n-1262 -1622 57.25 24.69 0\n9.76 -154 7.76 -201 1\n-617 -503 261 -117 0\n30.29 -69.77 7.85 -1932 1\n-4642 -4433 55882 29.69 0\n-74.97 -2686 6546 -69.04 0\n-425 47.15 4866 21.12 1\n-358 -95.04 242 -1221 0\n44.35 -18.46 351 45.18 0\n-23.47 -13.24 15.09 27.89 0\n-332 -312 309 -12.18 0\n34.68 -235 1112 -189 0\n-315 -1411 12.87 -734 1\n36.49 -302 299 -539 0\n-101 -2687 605 -279 0\n19.94 -6576 316 -256 0\n2.22 -89.58 135 -278 0\n25.97 -171 976 -420 0\n-10222 -1182 1499 -10497 1\n-21.02 -904 84.44 -641 0\n-374 28.21 4430 -3036 1\n-224 -7907 1967 -1087 0\n18.60 -1936 331 34.68 0\n-780 -111 417 -6.62 0\n-779 -49.45 4.06 -447 1\n30.06 -218 735 -35.15 0\n-53.64 -1211 152 -76.11 0\n-77.43 -742 157 1.68 0\n-512 -184 60.63 46.54 0\n-1497 -951 564 -97.01 0\n-4.97 -7622 110 -1859 0\n28.85 -260 65.86 41.85\n21.62 -64.93 2311 -358\n32.25 -21.63 170 48.90\n-3790 -294 747 -949\n-1014 -100 3401 43.55\n-606 -57.90 1613 -1283\n-7667 -132 78.96 -49.53\n-160 36.01 2773 -4468\n-2040 -1629 273 -722\n-1607 -67.26 4.48 15.08\n-6898 -2426 48.81 23.43\n-330 -464 3.67 21.35\n",
+          "expected": "-0.380789 0.224969 -0.298336 0.184000 -0.035513 0.430901 -0.053330 0.632673 -0.032079 0.497815 -0.074119 0.281324\n",
+          "explanation": "One case with 40 old transfers, 8 of them bad, and 12 new ones, 3 of them bad: 27 pairs. The printed scores put enough bad ones above fine ones for 0.88; the size of the scores does not matter."
+        },
+        {
+          "input": "2\n2 1 3 40 12 8 3\n-1051 7579 49.61 0\n-18.93 133 32.57 0\n-1150 3511 -406 1\n-321 392 -5737 0\n-216 49.05 46.81 0\n-99.26 254 8.74 0\n-216 1064 34.93 0\n-58.57 21.75 47.64 0\n-72.73 44.55 -758 0\n-81.00 483 -229 0\n-2083 388 -189 1\n-89.68 268 -39.83 0\n-27.60 80.92 -25.66 0\n-281 117 41.89 0\n-23.84 1753 -92.58 0\n-959 159 28.16 0\n-885 13.95 22.74 0\n4.31 281 31.61 0\n-64.59 479 18.33 0\n-187 497 45.42 0\n-326 89.81 -77.05 0\n30.58 623 -3130 1\n-214 96.31 22.94 0\n-25.36 26.38 44.17 0\n-3113 181 -32.73 1\n-196 141 -133 0\n-1202 45.57 15.39 0\n30.16 831 -2027 1\n-2318 299 -1214 1\n22.98 2490 -400 0\n33.85 344 0.29 0\n24.77 8.42 -112 1\n21.88 516 -54.19 0\n-1177 4106251 37.21 0\n-53.13 445 -199 0\n4.60 47.62 -37.75 0\n34.93 290 10.61 0\n-172 15.73 -4.14 0\n-1468 3018 -220 1\n-168 20.56 16.74 0\n-2649 503 -64.00\n15.94 2.43 -86.53\n-1973 1258 -427\n-70.54 18.93 22.19\n-143 283 -237\n-153 125 1.87\n-1688 2011 -7.33\n-122 66.81 48.36\n-199 17.74 32.51\n22.94 31.22 49.93\n-280 4.15 39.87\n-2174 2036 -242\n12 1 3 40 12 8 3\n254 47407 23.17 1\n337 75.41 -85.84 0\n85.36 160 -2656 0\n21.35 1383 -152 0\n9.64 1.60 4.25 0\n1185 7528 29.48 0\n959 141010 13.86 1\n463 3.71 -68.64 1\n290 34955 -4399 0\n47.07 408 42.78 0\n241 376 -510 0\n1.03 61.68 33.96 0\n113 258 -250 0\n507 1568 -7402 0\n273 1261 -7900 0\n864 625 -192 0\n24.42 138 -487 0\n2893 3.90 49.44 1\n235 4.61 41.32 1\n144 39.92 -208 0\n262 16997 -137 1\n11.27 1114 -1603 0\n72.49 441 16.44 0\n34.83 7.98 48.33 1\n54.05 602 -35.84 0\n101 234260 -557 0\n149 280 -57.72 0\n15.13 24.14 37.37 0\n270 183 -489 0\n52.93 165 -41.84 0\n694 3487 -868 0\n212 6.36 47.47 1\n22.99 70176 -8058 0\n92.44 1295 -73.45 0\n253 99.14 -1358 0\n16.47 327 2.12 0\n44.80 644 46.47 0\n5.10 1241 -5125 0\n49.08 3176 -928 0\n244 6203 -1347 0\n1.50 57.74 24.02\n4.22 12006723 -31.93\n375 274 -213\n2.39 146920 -33.01\n246 2354 -1400\n431 325 -788\n40.18 3.04 49.26\n954 12.13 8.86\n5.41 10073 -517\n25.90 127 46.72\n2985 1.74 41.29\n19.05 42.14 -219\n",
+          "expected": "0.520913 0.156429 0.652859 -0.281254 -0.091649 -0.362744 0.320716 -0.360646 -0.237139 -0.050294 -0.104112 0.671431\n-0.097946 0.114765 -0.174498 0.058190 -0.132527 -0.225238 0.676214 0.291024 -0.337889 0.156051 0.676412 -0.240292\n",
+          "explanation": "Two cases: the file's score is the mean of the two AUC values."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 3 40 12 8 3\n279 245559 1441 0\n16.22 1192 5.37 0\n725 92.86 252 0\n3.56 148980 5041 1\n491 232 74.07 0\n84566 40.51 4.84 0\n126 444 218199 0\n1370 1010 52.84 0\n467 261 33.29 0\n87394 1359 96.95 0\n23.73 561 161228270 0\n494 2648 326 0\n1.92 11476 339 0\n48.77 86.22 18.80 0\n38.91 115 120 0\n12.11 17.15 571 1\n254 34447 2174 0\n92.77 1132 79.12 0\n48.22 271 185 0\n2.29 104599 9795 1\n17.09 529 228 0\n1198 604 629 0\n14.66 32048 2113 1\n2.47 88.75 1741 0\n105 2409 441 0\n105 1977 296 0\n6.33 2552 616 0\n83.64 121 33.02 0\n6397 31091 140 0\n1620 243 7892 0\n857 836 322 0\n404 82.01 216 0\n1.09 184 1999 0\n53241 23855 309 0\n103 28795 1245 1\n221 3435 190 0\n150 586 1332 0\n2.10 8.20 2821 1\n1.81 7.37 1244 1\n22.64 26.19 21762 1\n141 1196 20.62\n18.88 67.07 174\n884 28027 83.84\n330 6300 4995\n0.56 48728 1177\n61.39 428 929\n256 7890 465\n20.64 4592 364\n29.12 10.22 1910\n341 37483 491\n36.11 224 251\n2.81 26619 19617\n",
+          "note": "the smallest case"
+        },
+        {
+          "input": "1\n3 2 4 40 12 8 3\n315 16643857 1444 440 0\n365 88.86 679 213 0\n330 9.58 4741 50.80 1\n26.00 24165 784 70.60 0\n733 6252 11187 418 0\n1940 9404027 369 13.69 0\n416 5974 881 134 0\n153 9143 1924 36.27 0\n107 8291 639 1754 0\n72.06 11316 3297 69.09 0\n268 17.77 49.86 333 1\n542 191411 47.75 548 1\n51.48 189 4361 38.62 0\n485 12208 5298 48.12 0\n2197 849 13356788 102 0\n499 89.34 1707 168 0\n33.41 278507 160 319 0\n157 23190 3481 35.33 0\n304 1809 2248 183 0\n92.66 141 203 30.42 0\n15.76 19.89 53.07 99.73 0\n284 6730 942 270 0\n282 1190 940 95.63 0\n303 47156 4300 288 0\n218 456 974 407 0\n152 198 16083 51.00 0\n64.53 48.91 826 120 0\n895 28399 17386386 219 1\n261 2612 1087 47.46 0\n4106 100821 9217 527 1\n49.75 34.37 78.18 47.98 0\n263 7381 1065 20.78 0\n309 396 5453 159 0\n72.70 3911 353 466 0\n785 114185 4762 242 1\n137239442 108590 85.41 208 1\n95.00 19238879 1266 174 0\n2788 8.09 34.69 760 1\n202 124 1577 149 0\n7.98 205 466 71.30 0\n118 270 4260 279\n59.95 662 50.10 261\n1069 251 579 25.17\n358 99847 36.74 278\n16.26 908 1514 51.33\n74.00 3364 3285 72.28\n147 424 9.82 286\n41.76 10.25 366 54.31\n366 113 136138 239\n909 40.40 43.99 603\n2051 7.56 84.90 899\n448 1586 1397 69.28\n",
+          "note": "the smallest case, one column more"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          12,
+          2,
+          5,
+          200,
+          60,
+          12,
+          6
+        ],
+        [
+          42,
+          6,
+          3,
+          8,
+          1000,
+          500,
+          60,
+          15
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          8,
+          4,
+          6,
+          400,
+          200,
+          24,
+          12
+        ],
+        [
+          62,
+          8,
+          4,
+          8,
+          500,
+          200,
+          25,
+          12
+        ],
+        [
+          63,
+          10,
+          1,
+          3,
+          400,
+          200,
+          16,
+          12
+        ],
+        [
+          64,
+          8,
+          3,
+          5,
+          400,
+          200,
+          24,
+          12
+        ],
+        [
+          65,
+          12,
+          2,
+          6,
+          300,
+          40,
+          24,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          1,
+          5,
+          400,
+          200,
+          24,
+          12
+        ],
+        [
+          12,
+          8,
+          2,
+          6,
+          400,
+          200,
+          24,
+          12
+        ],
+        [
+          13,
+          8,
+          3,
+          6,
+          400,
+          200,
+          24,
+          12
+        ],
+        [
+          14,
+          6,
+          2,
+          8,
+          600,
+          300,
+          30,
+          15
+        ],
+        [
+          15,
+          6,
+          3,
+          8,
+          600,
+          300,
+          30,
+          15
+        ],
+        [
+          16,
+          8,
+          4,
+          6,
+          400,
+          200,
+          24,
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2,
+          8,
+          9000,
+          4000,
+          270,
+          120
+        ],
+        [
+          22,
+          1,
+          3,
+          8,
+          9000,
+          4000,
+          270,
+          120
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          3,
+          8,
+          4500,
+          2000,
+          135,
+          60
+        ],
+        [
+          32,
+          1,
+          4,
+          8,
+          9000,
+          4000,
+          270,
+          120
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print the largest values of one column beside its middle ones. What does one giant do to a mean, a spread or a fitted weight?",
+    "Only the place of a number within its column is worth trusting. Replace each number by its rank among the old ones, as a share from 0 to 1; new rows use the same ladder of old numbers.",
+    "A straight weight on a rank can say \"larger is worse\" but not \"both ends are bad\". Give each column a second feature that is large at both ends, such as the squared distance of the rank from the middle, and fit all of them together with a small penalty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m) d log n)",
+      "space": "O(n d)",
+      "summary": "Cut each column at the ranks of the old rows into 8 parts, count bad and fine rows in every part, and add up the logs of the ratios over the columns."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) d log n + n d^2 + d^3)",
+      "space": "O((n + m) d)",
+      "summary": "Replace every number by its centred rank u among the old ones, use u and u^2 of each column as features, and solve one penalised least-squares system."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Twelve transfers in the order of their scores, walked from the most suspicious down. A stair on the right climbs for every bad one and goes right for every fine one, and the area under it is the share of right pairs.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"order","kind":"choice","label":{"en":"The order comes from","hi-Latn":"Kram kahan se aaya"},"values":[{"en":"good","hi-Latn":"achha"},{"en":"spoilt by giants","hi-Latn":"bade se bigda"}],"start":0}],"marks":[{"type":"line","points":[[0,0],[1,1]],"tone":"mute","dashed":true},{"type":"dots","points":[[0,0]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25]],"tone":"main"},{"type":"dots","points":[[0,0.25]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5]],"tone":"main"},{"type":"dots","points":[[0,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5]],"tone":"main"},{"type":"dots","points":[[0.125,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75]],"tone":"main"},{"type":"dots","points":[[0.125,0.75]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75]],"tone":"main"},{"type":"dots","points":[[0.25,0.75]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75]],"tone":"main"},{"type":"dots","points":[[0.375,0.75]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1]],"tone":"main"},{"type":"dots","points":[[0.375,1]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1]],"tone":"main"},{"type":"dots","points":[[0.5,1]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1],[0.625,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1],[0.625,1]],"tone":"main"},{"type":"dots","points":[[0.625,1]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1],[0.625,1],[0.75,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1],[0.625,1],[0.75,1]],"tone":"main"},{"type":"dots","points":[[0.75,1]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1],[0.625,1],[0.75,1],[0.875,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1],[0.625,1],[0.75,1],[0.875,1]],"tone":"main"},{"type":"dots","points":[[0.875,1]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1],[0.625,1],[0.75,1],[0.875,1],[1,1]],"tone":"main"},{"type":"line","points":[[0,0],[0,0.25],[0,0.5],[0.125,0.5],[0.125,0.75],[0.25,0.75],[0.375,0.75],[0.375,1],[0.5,1],[0.625,1],[0.75,1],[0.875,1],[1,1]],"tone":"main"},{"type":"dots","points":[[1,1]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0]],"tone":"main"},{"type":"dots","points":[[0.125,0]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0]],"tone":"main"},{"type":"dots","points":[[0.25,0]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25]],"tone":"main"},{"type":"dots","points":[[0.25,0.25]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25]],"tone":"main"},{"type":"dots","points":[[0.375,0.25]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25]],"tone":"main"},{"type":"dots","points":[[0.5,0.25]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5]],"tone":"main"},{"type":"dots","points":[[0.5,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5]],"tone":"main"},{"type":"dots","points":[[0.625,0.5]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75]],"tone":"main"},{"type":"dots","points":[[0.625,0.75]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75],[0.75,0.75]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75],[0.75,0.75]],"tone":"main"},{"type":"dots","points":[[0.75,0.75]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75],[0.75,0.75],[0.875,0.75]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75],[0.75,0.75],[0.875,0.75]],"tone":"main"},{"type":"dots","points":[[0.875,0.75]],"tone":"main","big":true},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75],[0.75,0.75],[0.875,0.75],[0.875,1]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75],[0.75,0.75],[0.875,0.75],[0.875,1]],"tone":"main"},{"type":"area","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75],[0.75,0.75],[0.875,0.75],[0.875,1],[1,1]],"tone":"main"},{"type":"line","points":[[0,0],[0.125,0],[0.25,0],[0.25,0.25],[0.375,0.25],[0.5,0.25],[0.5,0.5],[0.625,0.5],[0.625,0.75],[0.75,0.75],[0.875,0.75],[0.875,1],[1,1]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"Nobody is phoned yet: 4 bad and 8 fine transfers wait.","hi-Latn":"Abhi kisi ko phone nahi hua: 4 kharab aur 8 theek transfers baaki hain."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["?","?","?","?","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[0,1],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"0 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.00","tone":"main"}]},{"caption":{"en":"Call 1 finds a bad one: the stair goes up.","hi-Latn":"Phone 1 par kharab mila: seedhi upar jaati hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","?","?","?","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad",null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[2,3,0,4],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"0 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.00","tone":"main"}]},{"caption":{"en":"Call 2 finds a bad one: the stair goes up.","hi-Latn":"Phone 2 par kharab mila: seedhi upar jaati hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","?","?","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad",null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[5,6,0,7],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"0 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.00","tone":"main"}]},{"caption":{"en":"Call 3 is a fine one: it stands behind 2 bad ones, so 2 more right pairs.","hi-Latn":"Phone 3 par theek nikla: uske aage 2 kharab hain, isliye 2 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","?","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second",null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[8,9,0,10],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"2 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.06","tone":"main"}]},{"caption":{"en":"Call 4 finds a bad one: the stair goes up.","hi-Latn":"Phone 4 par kharab mila: seedhi upar jaati hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad",null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[11,12,0,13],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"2 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.06","tone":"main"}]},{"caption":{"en":"Call 5 is a fine one: it stands behind 3 bad ones, so 3 more right pairs.","hi-Latn":"Phone 5 par theek nikla: uske aage 3 kharab hain, isliye 3 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","fine","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad","second",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[14,15,0,16],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"5 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.16","tone":"main"}]},{"caption":{"en":"Call 6 is a fine one: it stands behind 3 bad ones, so 3 more right pairs.","hi-Latn":"Phone 6 par theek nikla: uske aage 3 kharab hain, isliye 3 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","fine","fine"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad","second","second"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[17,18,0,19],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"8 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.25","tone":"main"}]},{"caption":{"en":"Call 7 finds a bad one: the stair goes up.","hi-Latn":"Phone 7 par kharab mila: seedhi upar jaati hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","fine","fine"],["7","8","9","10","11","12"],["bad","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad","second","second"],[null,null,null,null,null,null],["bad",null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[20,21,0,22],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"8 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.25","tone":"main"}]},{"caption":{"en":"Call 8 is a fine one: it stands behind 4 bad ones, so 4 more right pairs.","hi-Latn":"Phone 8 par theek nikla: uske aage 4 kharab hain, isliye 4 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","fine","fine"],["7","8","9","10","11","12"],["bad","fine","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad","second","second"],[null,null,null,null,null,null],["bad","second",null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[23,24,0,25],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"12 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.38","tone":"main"}]},{"caption":{"en":"Call 9 is a fine one: it stands behind 4 bad ones, so 4 more right pairs.","hi-Latn":"Phone 9 par theek nikla: uske aage 4 kharab hain, isliye 4 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","fine","fine"],["7","8","9","10","11","12"],["bad","fine","fine","?","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad","second","second"],[null,null,null,null,null,null],["bad","second","second",null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[26,27,0,28],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"16 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.50","tone":"main"}]},{"caption":{"en":"Call 10 is a fine one: it stands behind 4 bad ones, so 4 more right pairs.","hi-Latn":"Phone 10 par theek nikla: uske aage 4 kharab hain, isliye 4 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","fine","fine"],["7","8","9","10","11","12"],["bad","fine","fine","fine","?","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad","second","second"],[null,null,null,null,null,null],["bad","second","second","second",null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[29,30,0,31],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"20 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.62","tone":"main"}]},{"caption":{"en":"Call 11 is a fine one: it stands behind 4 bad ones, so 4 more right pairs.","hi-Latn":"Phone 11 par theek nikla: uske aage 4 kharab hain, isliye 4 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","fine","fine"],["7","8","9","10","11","12"],["bad","fine","fine","fine","fine","?"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad","second","second"],[null,null,null,null,null,null],["bad","second","second","second","second",null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[32,33,0,34],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"24 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.75","tone":"main"}]},{"caption":{"en":"Call 12 is a fine one: it stands behind 4 bad ones, so 4 more right pairs.","hi-Latn":"Phone 12 par theek nikla: uske aage 4 kharab hain, isliye 4 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["bad","bad","fine","bad","fine","fine"],["7","8","9","10","11","12"],["bad","fine","fine","fine","fine","fine"]],"tones":[[null,null,null,null,null,null],["bad","bad","second","bad","second","second"],[null,null,null,null,null,null],["bad","second","second","second","second","second"]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[35,36,0,37],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"28 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.88","tone":"main"}]}]},{"frames":[{"caption":{"en":"Nobody is phoned yet: 4 bad and 8 fine transfers wait.","hi-Latn":"Abhi kisi ko phone nahi hua: 4 kharab aur 8 theek transfers baaki hain."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["?","?","?","?","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[0,1],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"0 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.00","tone":"main"}]},{"caption":{"en":"Call 1 is a fine one: it stands behind 0 bad ones, so 0 more right pairs.","hi-Latn":"Phone 1 par theek nikla: uske aage 0 kharab hain, isliye 0 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","?","?","?","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["second",null,null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[38,39,0,40],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"0 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.00","tone":"main"}]},{"caption":{"en":"Call 2 is a fine one: it stands behind 0 bad ones, so 0 more right pairs.","hi-Latn":"Phone 2 par theek nikla: uske aage 0 kharab hain, isliye 0 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","?","?","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["second","second",null,null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[41,42,0,43],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"0 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.00","tone":"main"}]},{"caption":{"en":"Call 3 finds a bad one: the stair goes up.","hi-Latn":"Phone 3 par kharab mila: seedhi upar jaati hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","?","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad",null,null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[44,45,0,46],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"0 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.00","tone":"main"}]},{"caption":{"en":"Call 4 is a fine one: it stands behind 1 bad ones, so 1 more right pairs.","hi-Latn":"Phone 4 par theek nikla: uske aage 1 kharab hain, isliye 1 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","?","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second",null,null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[47,48,0,49],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"1 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.03","tone":"main"}]},{"caption":{"en":"Call 5 is a fine one: it stands behind 1 bad ones, so 1 more right pairs.","hi-Latn":"Phone 5 par theek nikla: uske aage 1 kharab hain, isliye 1 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","fine","?"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second","second",null],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[50,51,0,52],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"2 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.06","tone":"main"}]},{"caption":{"en":"Call 6 finds a bad one: the stair goes up.","hi-Latn":"Phone 6 par kharab mila: seedhi upar jaati hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","fine","bad"],["7","8","9","10","11","12"],["?","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second","second","bad"],[null,null,null,null,null,null],[null,null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[53,54,0,55],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"2 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.06","tone":"main"}]},{"caption":{"en":"Call 7 is a fine one: it stands behind 2 bad ones, so 2 more right pairs.","hi-Latn":"Phone 7 par theek nikla: uske aage 2 kharab hain, isliye 2 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","fine","bad"],["7","8","9","10","11","12"],["fine","?","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second","second","bad"],[null,null,null,null,null,null],["second",null,null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[56,57,0,58],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"4 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.12","tone":"main"}]},{"caption":{"en":"Call 8 finds a bad one: the stair goes up.","hi-Latn":"Phone 8 par kharab mila: seedhi upar jaati hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","fine","bad"],["7","8","9","10","11","12"],["fine","bad","?","?","?","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second","second","bad"],[null,null,null,null,null,null],["second","bad",null,null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[59,60,0,61],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"4 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.12","tone":"main"}]},{"caption":{"en":"Call 9 is a fine one: it stands behind 3 bad ones, so 3 more right pairs.","hi-Latn":"Phone 9 par theek nikla: uske aage 3 kharab hain, isliye 3 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","fine","bad"],["7","8","9","10","11","12"],["fine","bad","fine","?","?","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second","second","bad"],[null,null,null,null,null,null],["second","bad","second",null,null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[62,63,0,64],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"7 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.22","tone":"main"}]},{"caption":{"en":"Call 10 is a fine one: it stands behind 3 bad ones, so 3 more right pairs.","hi-Latn":"Phone 10 par theek nikla: uske aage 3 kharab hain, isliye 3 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","fine","bad"],["7","8","9","10","11","12"],["fine","bad","fine","fine","?","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second","second","bad"],[null,null,null,null,null,null],["second","bad","second","second",null,null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[65,66,0,67],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"10 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.31","tone":"main"}]},{"caption":{"en":"Call 11 finds a bad one: the stair goes up.","hi-Latn":"Phone 11 par kharab mila: seedhi upar jaati hai."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","fine","bad"],["7","8","9","10","11","12"],["fine","bad","fine","fine","bad","?"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second","second","bad"],[null,null,null,null,null,null],["second","bad","second","second","bad",null]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[68,69,0,34],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"10 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.31","tone":"main"}]},{"caption":{"en":"Call 12 is a fine one: it stands behind 4 bad ones, so 4 more right pairs.","hi-Latn":"Phone 12 par theek nikla: uske aage 4 kharab hain, isliye 4 aur sahi pairs."},"panels":[{"type":"cells","rows":[["1","2","3","4","5","6"],["fine","fine","bad","fine","fine","bad"],["7","8","9","10","11","12"],["fine","bad","fine","fine","bad","fine"]],"tones":[[null,null,null,null,null,null],["second","second","bad","second","second","bad"],[null,null,null,null,null,null],["second","bad","second","second","bad","second"]],"title":{"en":"Calls in order of score","hi-Latn":"Score ke kram mein phone"}},{"type":"plot","x":[0,1],"y":[0,1.02],"marks":[70,71,0,37],"xLabel":{"en":"share of fine ones called","hi-Latn":"theek walon ka hissa jinhe call gaya"},"yLabel":{"en":"share of bad ones found","hi-Latn":"kharab walon ka mila hissa"}}],"readouts":[{"label":{"en":"Right pairs","hi-Latn":"Sahi pairs"},"value":"14 of 32","tone":"good"},{"label":{"en":"AUC so far","hi-Latn":"Ab tak ka AUC"},"value":"0.44","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A column has giants thousands of times its usual size, and both its ends are suspicious. How do you feed it to a simple linear fit?",
+    "back": "Use the rank of each value among the training rows, centred at the middle, and its square. The giants become ordinary last places, and the square speaks for both ends."
+  },
+  "related": [
+    "ml-milk-cans-before-tanker",
+    "ml-winter-milk-same-meters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bank pehle kaunse transfers ke liye phone kare?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case saat whole numbers se shuru hota hai: pehle do sirf judge ke liye receipt number hain aur koi suraag nahi dete, phir `d`, `n`, `m`, aur purane aur naye transfers mein kharab walon ki ginti (function ke aas paas ka program ye do aage nahi deta). Phir `n` lines mein `d` numbers aur nishaan, aur `m` lines mein `d` numbers.",
+      "output_format": "Har case ke liye ek line mein `m` scores, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `3 ≤ d ≤ 8`\n- `40 ≤ n ≤ 9000`\n- `12 ≤ m ≤ 4000`\n- `n · d` ka jod zyada se zyada `72000` aur `m · d` ka jod zyada se zyada `32000`\n- har case mein kam se kam `4` purane aur `3` naye transfer kharab hain\n- har number `-1e18` aur `1e18` ke beech hai",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kharab aur theek dono tarah ke transfers hain, purane bhi aur naye bhi.",
+        "ties": "Barabar score wale kharab aur theek transfer aadha pair gine jaate hain.",
+        "multiple_answers": "Jo bhi finite scores bar tak pahunchein, wo accept hain."
+      },
+      "hints": [
+        "Ek column ki sabse badi values uski beech wali values ke saath print karo. Ek bahut bada number mean, phailaav ya fit kiye weight ka kya karta hai?",
+        "Number ki apne column mein jagah hi bharose layak hai. Har number ko purane numbers ke beech uske rank se badlo, 0 se 1 ke hisse ki tarah; nayi rows ke liye bhi purane numbers ki wahi seedhi.",
+        "Rank par seedha weight \"bada matlab kharab\" keh sakta hai, par \"dono sire kharab\" nahi. Har column ko doosra feature do jo dono siron par bada ho, jaise rank ki beech se doori ka square, aur sabko chhoti penalty ke saath ek saath fit karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har column ko purani rows ke ranks par 8 hisson mein kaato, har hisse mein kharab aur theek rows gino, aur columns par ratio ke logs jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har number ko purane numbers ke beech uske centred rank u se badlo, har column ka u aur u^2 features lo, aur penalty wala ek least-squares system solve karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek case, 40 purane transfers jinme 8 kharab, aur 12 naye jinme 3 kharab: 27 pairs. Chhape scores itne kharab transfers ko theek walon se upar rakhte hain ki 0.88 ho jaaye; scores ka size maayne nahi rakhta."
+            },
+            {
+              "explanation": "Do cases: file ka score dono AUC values ka mean hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baarah transfers apne scores ke kram mein, sabse zyada shak wale se neeche tak. Daayein ek seedhi har kharab par upar aur har theek par daayein jaati hai, aur uske neeche ka area sahi pairs ka hissa hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Ek column mein aam size se hazaaron guna bade numbers hain, aur uske dono sire shak wale hain. Use simple linear fit ko kaise doge?",
+        "back": "Har value ka training rows mein rank lo, beech se naapa hua, aur uska square. Bade numbers bas aakhri jagah ban jaate hain, aur square dono siron ki baat kehta hai."
+      }
+    }
+  }
+}

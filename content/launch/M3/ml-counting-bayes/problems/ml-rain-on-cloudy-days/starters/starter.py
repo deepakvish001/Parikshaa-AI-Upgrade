@@ -1,0 +1,21 @@
+import sys
+import numpy as np
+
+
+def rain_and_cloud(cloud, rain):
+    pass
+
+
+def main():
+    data = sys.stdin.read().split()
+    at = 1
+    for _ in range(int(data[0])):
+        n = int(data[at])
+        cloud = np.array(data[at + 1:at + 1 + n], dtype=np.int64)
+        rain = np.array(data[at + 1 + n:at + 1 + 2 * n], dtype=np.int64)
+        at += 1 + 2 * n
+        first, second = rain_and_cloud(cloud, rain)
+        print("%.6f %.6f" % (first, second))
+
+
+main()

@@ -33,7 +33,7 @@ const withScreens = (on: readonly string[], off: readonly string[] = []) => ({
   ...DEFAULT_LEARN_CONFIG,
   screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: on.includes(s.id) ? "on" : off.includes(s.id) ? "off" : s.state })),
 });
-const ALL_ON = withScreens(["practice", "study-plans", "sql", "sheet", "roadmap", "potd"]);
+const ALL_ON = withScreens(["practice", "ml", "web", "study-plans", "sql", "sheet", "roadmap", "potd"]);
 
 let api: FakeApi;
 /** Every address fetched, in order, as the page asked for it. */
@@ -70,7 +70,9 @@ describe("what an address reads first", () => {
     ["", /.*/],
     ["/courses", /^Courses$/],
     ["/course/cpp", /C\+\+ from zero/],
-    ["/practice", /^Problems$/],
+    ["/practice", /^DSA Problems$/],
+    ["/ml", /^ML Problems$/],
+    ["/web", /^Web Problems$/],
     ["/study-plans", /^Study Plans$/],
     ["/sheet/dsa-cp", new RegExp(SHEET.title)],
     ["/sheet", new RegExp(SHEET.title)],
@@ -88,7 +90,8 @@ describe("what an address reads first", () => {
   const MINE: readonly (readonly [string, RegExp, readonly string[]])[] = [
     ["", /.*/, ["/me"]],
     ["/courses", /^Courses$/, ["/me"]],
-    ["/practice", /^Problems$/, ["/me", "/lists"]],
+    ["/practice", /^DSA Problems$/, ["/me", "/lists"]],
+    ["/ml", /^ML Problems$/, ["/me", "/lists"]],
     ["/sql", /^SQL$/, ["/me", "/lists"]],
     ["/sheet", new RegExp(SHEET.title), ["/me", "/plan?textLang=en"]],
     ["/sheet/dsa-cp", new RegExp(SHEET.title), ["/me"]],
@@ -152,10 +155,12 @@ describe("what an address reads first", () => {
     localStorage.setItem(CONFIG, JSON.stringify({ ...ALL_ON, features: { ...ALL_ON.features, stageTests: false } }));
     expect(reads("/study-plans").some((p) => p.startsWith("/stage-tests"))).toBe(false);
     localStorage.setItem(TEXT_KEY, "hi-Latn");
-    expect(reads("/practice")).toContain("/problems?textLang=hi-Latn");
+    expect(reads("/practice")).toContain("/problems?family=dsa&textLang=hi-Latn");
+    expect(reads("/ml")).toContain("/problems?family=ml&textLang=hi-Latn");
+    expect(reads("/web")).not.toContain("/tracks?textLang=hi-Latn");
     // The site has Hinglish off, as last read here: English.
     localStorage.setItem(CONFIG, JSON.stringify({ ...ALL_ON, reading: { hinglish: false } }));
-    expect(reads("/practice")).toContain("/problems?textLang=en");
+    expect(reads("/practice")).toContain("/problems?family=dsa&textLang=en");
     expect(reads("/practice", true)).toEqual(expect.arrayContaining(["/me", "/lists"]));
     // Staff's full app reads no settings.
     localStorage.setItem(LEARN_FULL_KEY, "1");
@@ -197,8 +202,8 @@ describe("what an address reads first", () => {
     expect(reads(set({ state: "off" }))).toEqual(["/learn-config", "/plus", "/announcement"]);
     expect(reads(set({ state: "soon" }))).toEqual(["/learn-config", "/plus", "/announcement"]);
     expect(reads(set({ signIn: true }))).toEqual(["/learn-config", "/plus", "/announcement"]);
-    expect(reads(set({ signIn: true }), true)).toContain("/problems?textLang=en");
-    expect(reads("junk" as unknown as object)).toContain("/problems?textLang=en");
+    expect(reads(set({ signIn: true }), true)).toContain("/problems?family=dsa&textLang=en");
+    expect(reads("junk" as unknown as object)).toContain("/problems?family=dsa&textLang=en");
   });
 
   it("asks nothing when the address brings a session, a confirmation link or a failed sign-in", () => {
@@ -219,7 +224,7 @@ describe("the settings still decide", () => {
     renderLearn(SITE, { launch: "switch" });
     await act(async () => new Promise((r) => setTimeout(r, 30)));
     // The list is here, the settings are not: it waits, as before.
-    expect(urls()).toContain("/problems?textLang=en");
+    expect(urls()).toContain("/problems?family=dsa&textLang=en");
     expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/practice`);
     act(() => settings());
@@ -227,7 +232,7 @@ describe("the settings still decide", () => {
     expect(window.location.pathname).toBe(`/practice/${SITE}/courses`);
     expect(screen.queryByText("Pair with target sum")).not.toBeInTheDocument();
     // What it read is dropped, not kept for later.
-    expect(takeEarly(`${base}/problems?textLang=en`, null)).toBeUndefined();
+    expect(takeEarly(`${base}/problems?family=dsa&textLang=en`, null)).toBeUndefined();
   });
 
   it("going home from a hidden screen keeps what every page reads: the announcement is asked for once", async () => {
@@ -257,16 +262,16 @@ describe("the settings still decide", () => {
 });
 
 describe("an answer is given once, to who asked, and only while it holds", () => {
-  const list = `${base}/problems?textLang=en`;
+  const list = `${base}/problems?family=dsa&textLang=en`;
   const client = (token: string | null) => new PracticeClient(SITE, token);
   const asked = () => vi.mocked(fetch).mock.calls.filter(([u]) => String(u) === list);
 
   it("the first read takes it; the next asks again", async () => {
     at("/practice");
     startEarly(SITE, window.location);
-    expect(await client(null).problems({ textLang: "en" })).toEqual(problems);
+    expect(await client(null).problems({ family: "dsa", textLang: "en" })).toEqual(problems);
     expect(asked()).toHaveLength(1);
-    await client(null).problems({ textLang: "en" });
+    await client(null).problems({ family: "dsa", textLang: "en" });
     expect(asked()).toHaveLength(2);
   });
 
@@ -274,7 +279,7 @@ describe("an answer is given once, to who asked, and only while it holds", () =>
     localStorage.setItem(SESSION, "pl_good");
     at("/practice");
     startEarly(SITE, window.location);
-    await client(null).problems({ textLang: "en" });
+    await client(null).problems({ family: "dsa", textLang: "en" });
     expect(asked()).toHaveLength(2);
     // The old session's is given up, not left open for as long as the page is.
     expect(asked()[0]![1]!.signal!.aborted).toBe(true);
@@ -291,7 +296,7 @@ describe("an answer is given once, to who asked, and only while it holds", () =>
     const signals = vi.mocked(fetch).mock.calls.map(([, init]) => init!.signal!);
     await client("pl_good").lessonDone("binary-search");
     expect(signals.every((s) => s.aborted)).toBe(true);
-    await client("pl_good").problems({ textLang: "en" });
+    await client("pl_good").problems({ family: "dsa", textLang: "en" });
     expect(asked()).toHaveLength(2);
   });
 
@@ -300,7 +305,7 @@ describe("an answer is given once, to who asked, and only while it holds", () =>
     at("/practice");
     startEarly(SITE, window.location);
     vi.setSystemTime(Date.now() + EARLY_FOR_MS + 1);
-    await client(null).problems({ textLang: "en" });
+    await client(null).problems({ family: "dsa", textLang: "en" });
     expect(asked()).toHaveLength(2);
   });
 
@@ -320,11 +325,11 @@ describe("an answer is given once, to who asked, and only while it holds", () =>
     vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     at("/practice");
     startEarly(SITE, window.location);
-    expect(await client(null).problems({ textLang: "en" })).toEqual(problems);
+    expect(await client(null).problems({ family: "dsa", textLang: "en" })).toEqual(problems);
     expect(asked()).toHaveLength(2);
     api.routes["GET /practice/demo/problems"] = () => ({ status: 500, body: { error: "internal" } });
     startEarly(SITE, window.location);
-    await expect(client(null).problems({ textLang: "en" })).rejects.toMatchObject({ status: 500 });
+    await expect(client(null).problems({ family: "dsa", textLang: "en" })).rejects.toMatchObject({ status: 500 });
   });
 });
 
@@ -337,7 +342,7 @@ describe("the screens' chunks", () => {
     localStorage.setItem(CONFIG, JSON.stringify(ALL_ON));
     renderLearn(SITE, { launch: "switch" });
     // At once, not in a later turn: the settings of the last visit, the screen's code and its frame.
-    expect(screen.getByRole("heading", { level: 1, name: "Problems" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "DSA Problems" })).toBeInTheDocument();
   });
 
   it("names the chunk of every address, and leaves an unknown one", () => {

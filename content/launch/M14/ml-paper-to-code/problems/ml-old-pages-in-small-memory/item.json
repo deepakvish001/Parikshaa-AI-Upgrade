@@ -1,0 +1,488 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-old-pages-in-small-memory",
+  "version": 1,
+  "title": "Old pages in a memory that never grows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2110,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "language",
+      "paper-to-code"
+    ],
+    "patterns": [
+      "linear-attention",
+      "compressive-memory",
+      "gating"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "The method is based on Infini-attention with the delta update, \"Leave No Context Behind: Efficient Infinite Context Transformers with Infini-attention\" (Tsendsuren Munkhdalai and others, 2024), told in our own words with our own numbers and tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "From paper to code",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with the line `H n d m L`, then a line with the `H` numbers `beta`. Then for each head come `n` lines, one token a line: its `d` query numbers, its `d` key numbers and its `m` value numbers.",
+  "output_format": "For every case and every head: one line with the sizes of the writes, one line with the last `z`, then `n` lines with the `m` numbers of `A`. All numbers have 8 decimals. An absolute or relative difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ H ≤ 8`, `1 ≤ d ≤ 32` and `1 ≤ m ≤ 32`\n- `1 ≤ n ≤ 4000` and `1 ≤ L ≤ 4000`\n- the sum of `H · n · (2 · d + m)` over all cases is at most `80000`\n- the sum of `H · n · min(n, L)` over all cases is at most `2000000`\n- every number of `Q`, `K`, `V` and `beta` is from `-5` to `5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "beta",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "k",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "name": "v",
+      "type": "float",
+      "min": -5,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one token; the recall from an empty memory is all 0.",
+    "floating": "Numbers are compared with an absolute or relative tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-before-it-reads.py"
+      },
+      "expect": "WA",
+      "why": "Stores the segment first, so its queries find their own segment, and even later tokens of it, in the memory."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stores-everything-again.py"
+      },
+      "expect": "WA",
+      "why": "Adds the full values and never takes off what the memory already answers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-with-the-queries.py"
+      },
+      "expect": "WA",
+      "why": "Takes off the answer that was read for the queries, but the thing to be stored belongs to the keys."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-ahead-in-the-segment.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the mask out of the local part, so a token sees the tokens that come after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-gate-on-an-empty-memory.py"
+      },
+      "expect": "WA",
+      "why": "Gives the local part full weight in the first segment, while the text keeps the gate there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3 1 1 1\n0\n0 0 2\n1 0 2\n0 1 5\n",
+          "expected": "2.00000000 0.00000000 8.00000000\n4.00000000\n1.00000000\n2.00000000\n3.00000000\n",
+          "explanation": "One head, segments of one token, gate 1/2. Token 1 finds an empty memory: 0.5 · 0 + 0.5 · 2 = 1, then it stores 1 · 2, so M = 2 and z = 1. Token 2 reads 2 · 2 / (2 · 1) = 2, and its key gets the same answer 2, so its write has size 0; only z grows, to 2. Token 3 reads 2 / 2 = 1, gives 0.5 · 1 + 0.5 · 5 = 3, and stores 2 · (5 - 1) = 8."
+        },
+        {
+          "input": "1\n2 5 2 1 2\n1 -1\n1 0 0 1 1\n0 1 1 0 2\n1 1 1 1 3\n-1 0 0 -1 4\n0 0 1 -1 5\n1 0 0 1 1\n0 1 1 0 2\n1 1 1 1 3\n-1 0 0 -1 4\n0 0 1 -1 5\n",
+          "expected": "6.40312424 6.67468624 6.71188894\n8.00000000 5.73575888\n0.26894142\n0.35775622\n1.90341213\n2.02723297\n2.52248694\n6.40312424 6.67468624 6.71188894\n8.00000000 5.73575888\n0.73105858\n0.97248223\n2.59658787\n3.06550905\n4.08857388\n",
+          "explanation": "Both heads hold the same tokens, so they write the same amounts into their memories. Only the gate differs, 0.7311 against 0.2689, so the first head trusts the memory more. The last segment has one token."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n2\n1 -1 3\n",
+          "note": "one token"
+        },
+        {
+          "input": "1\n1 2 2 1 2\n-1\n1 2 0 1 4\n0 1 -1 1 -4\n",
+          "note": "two tokens in one segment"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 2 2 2\n5\n5 5 -5 -5 5 -5\n-5 -5 5 5 -5 5\n5 -5 5 -5 5 5\n-5 5 -5 5 -5 -5\n",
+          "note": "largest and smallest entries"
+        },
+        {
+          "input": "1\n2 3 2 1 4000\n5 -5\n1 0 0 1 1\n0 1 1 0 2\n1 1 1 1 3\n1 0 0 1 1\n0 1 1 0 2\n1 1 1 1 3\n",
+          "note": "the segment is longer than the text: the memory is never read"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 6 2 1 2\n0\n1 0 0 1 2\n0 1 1 0 2\n1 1 1 1 2\n-1 0 0 -1 2\n0 0 1 -1 2\n1 2 3 4 2\n",
+          "note": "all values equal: after the first segment nothing is new"
+        },
+        {
+          "input": "1\n1 4 1 1 1\n1\n3 -3 1\n-3 3 2\n3 -3 3\n-3 3 4\n",
+          "note": "queries and keys far apart"
+        },
+        {
+          "input": "1\n1 4 1 3 2\n0\n0.5 0.5 1 2 3\n-0.5 1 3 2 1\n1 -1 0 0 1\n0 2 1 1 1\n",
+          "note": "more values than keys"
+        },
+        {
+          "input": "1\n1 5 3 1 2\n-2\n0 0 0 0 0 0 1\n0 0 0 0 0 0 2\n0 0 0 0 0 0 3\n0 0 0 0 0 0 4\n0 0 0 0 0 0 5\n",
+          "note": "a zero in every key: the feature is 1 there"
+        },
+        {
+          "input": "1\n1 6 2 2 3\n0.5\n1 0 0 1 1 0\n0 1 1 0 0 1\n1 1 1 1 2 2\n1 0 0 1 1 0\n0 1 1 0 0 1\n1 1 1 1 2 2\n",
+          "note": "the second segment repeats the first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          12,
+          "mix",
+          2,
+          8,
+          3,
+          4
+        ],
+        [
+          12,
+          12,
+          "mix",
+          3,
+          10,
+          4,
+          3
+        ],
+        [
+          13,
+          12,
+          "repeat",
+          2,
+          9,
+          3,
+          3
+        ],
+        [
+          14,
+          12,
+          "strong",
+          2,
+          8,
+          3,
+          4
+        ],
+        [
+          15,
+          12,
+          "short",
+          1,
+          7,
+          4,
+          1
+        ],
+        [
+          16,
+          12,
+          "same",
+          2,
+          8,
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          "long",
+          2,
+          2500,
+          6,
+          400
+        ],
+        [
+          22,
+          1,
+          "wide",
+          8,
+          120,
+          32,
+          16
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "long",
+          1,
+          1500,
+          4,
+          7
+        ],
+        [
+          32,
+          30,
+          "repeat",
+          2,
+          24,
+          4,
+          5
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down for one segment the order of the four actions and, beside each, which memory it needs: the one before the segment or the one after it.",
+    "The same small function answers for queries and for keys. It has one special case, and that case is about the memory, not about the number of the segment in the text.",
+    "Read with the queries, mix, then read again with the keys, and only then change the matrix and the vector. The matrix gets the features of the keys, turned on their side, times the values minus that second answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H · n · (L · d + d · m))",
+      "space": "O(H · d · m)",
+      "summary": "Go token by token with plain loops and keep the old memory aside while the segment adds up its changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(H · n · (L · d + d · m))",
+      "space": "O(H · d · m + L^2)",
+      "summary": "For every segment read with the queries, mix with a masked softmax, read again with the keys, and add one matrix product to the memory."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Three segments in a row at the bottom, the memory above them and the outputs at the top. For each segment the drawing lights up reading from the old memory, mixing, and writing to the new memory. Segments 1 and 2 say the same thing.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"rule","kind":"choice","label":{"en":"What is stored","hi-Latn":"Kya store ho"},"values":[{"en":"only the new","hi-Latn":"sirf naya"},{"en":"everything","hi-Latn":"sab kuch"}],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Segment 1 (value 2.0) asks the old memory first. It answers 0.00, because it is empty.","hi-Latn":"Segment 1 (value 2.0) pehle purani memory se poochta hai. Jawab 0.00 hai, kyunki wo khaali hai."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"third"},{"id":"m1","x":0.36,"y":0.5,"text":"?","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"main"},{"id":"o0","x":0.22,"y":0.1,"text":"?","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"?","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"third"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"0.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Mix with gate 0.4: 0.4 · 0.00 + 0.6 · 2.0 = 1.20.","hi-Latn":"Gate 0.4 se mix: 0.4 · 0.00 + 0.6 · 2.0 = 1.20."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"?","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"main"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"good"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"?","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"third"},{"from":"s0","to":"o0","tone":"main"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"0.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Now segment 1 is stored. The write has size 3.80. Asked the same again, the memory would say 2.00.","hi-Latn":"Ab segment 1 store hota hai. Write ka size 3.80 hai. Wahi baat dobara poocho to memory 2.00 kahegi."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"second"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"main"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"?","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"second"},{"from":"s0","to":"m1","tone":"second"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"3.80","tone":"second"}]},{"caption":{"en":"Segment 2 (value 2.0) asks the old memory first. It answers 2.00.","hi-Latn":"Segment 2 (value 2.0) pehle purani memory se poochta hai. Jawab 2.00 hai."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"third"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"main"},{"id":"o1","x":0.5,"y":0.1,"text":"?","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"third"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Mix with gate 0.4: 0.4 · 2.00 + 0.6 · 2.0 = 2.00.","hi-Latn":"Gate 0.4 se mix: 0.4 · 2.00 + 0.6 · 2.0 = 2.00."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"main"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"good"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"third"},{"from":"s1","to":"o1","tone":"main"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Now segment 2 is stored. The write has size 0.00. Asked the same again, the memory would say 1.00.","hi-Latn":"Ab segment 2 store hota hai. Write ka size 0.00 hai. Wahi baat dobara poocho to memory 1.00 kahegi."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"M2","tone":"second"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"main"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"second"},{"from":"s1","to":"m2","tone":"second"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"1.00","tone":"third"},{"label":"Write size","value":"0.00","tone":"second"}]},{"caption":{"en":"Segment 3 (value -1.0) asks the old memory first. It answers 1.00.","hi-Latn":"Segment 3 (value -1.0) pehle purani memory se poochta hai. Jawab 1.00 hai."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"M2","tone":"third"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"main"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"third"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"1.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Mix with gate 0.4: 0.4 · 1.00 + 0.6 · -1.0 = -0.20.","hi-Latn":"Gate 0.4 se mix: 0.4 · 1.00 + 0.6 · -1.0 = -0.20."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"M2","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"main"},{"id":"o2","x":0.78,"y":0.1,"text":"-0.20","tone":"good"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"third"},{"from":"s2","to":"o2","tone":"main"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"1.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Now segment 3 is stored. The write has size 4.46. Asked the same again, the memory would say -0.66.","hi-Latn":"Ab segment 3 store hota hai. Write ka size 4.46 hai. Wahi baat dobara poocho to memory -0.66 kahegi."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"M2","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"M3","tone":"second"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"main"},{"id":"o2","x":0.78,"y":0.1,"text":"-0.20","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"second"},{"from":"s2","to":"m3","tone":"second"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"-0.66","tone":"third"},{"label":"Write size","value":"4.46","tone":"second"}]}]},{"frames":[{"caption":{"en":"Segment 1 (value 2.0) asks the old memory first. It answers 0.00, because it is empty.","hi-Latn":"Segment 1 (value 2.0) pehle purani memory se poochta hai. Jawab 0.00 hai, kyunki wo khaali hai."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"third"},{"id":"m1","x":0.36,"y":0.5,"text":"?","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"main"},{"id":"o0","x":0.22,"y":0.1,"text":"?","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"?","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"third"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"0.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Mix with gate 0.4: 0.4 · 0.00 + 0.6 · 2.0 = 1.20.","hi-Latn":"Gate 0.4 se mix: 0.4 · 0.00 + 0.6 · 2.0 = 1.20."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"?","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"main"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"good"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"?","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"third"},{"from":"s0","to":"o0","tone":"main"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"0.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Now segment 1 is stored. The write has size 3.80. Asked the same again, the memory would say 2.00.","hi-Latn":"Ab segment 1 store hota hai. Write ka size 3.80 hai. Wahi baat dobara poocho to memory 2.00 kahegi."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"second"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"main"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"?","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"second"},{"from":"s0","to":"m1","tone":"second"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"3.80","tone":"second"}]},{"caption":{"en":"Segment 2 (value 2.0) asks the old memory first. It answers 2.00.","hi-Latn":"Segment 2 (value 2.0) pehle purani memory se poochta hai. Jawab 2.00 hai."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"third"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"main"},{"id":"o1","x":0.5,"y":0.1,"text":"?","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"third"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Mix with gate 0.4: 0.4 · 2.00 + 0.6 · 2.0 = 2.00.","hi-Latn":"Gate 0.4 se mix: 0.4 · 2.00 + 0.6 · 2.0 = 2.00."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"?","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"main"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"good"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"third"},{"from":"s1","to":"o1","tone":"main"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Now segment 2 is stored. The write has size 3.80. Asked the same again, the memory would say 2.00.","hi-Latn":"Ab segment 2 store hota hai. Write ka size 3.80 hai. Wahi baat dobara poocho to memory 2.00 kahegi."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"M2","tone":"second"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"main"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"mute"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"second"},{"from":"s1","to":"m2","tone":"second"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"3.80","tone":"second"}]},{"caption":{"en":"Segment 3 (value -1.0) asks the old memory first. It answers 2.00.","hi-Latn":"Segment 3 (value -1.0) pehle purani memory se poochta hai. Jawab 2.00 hai."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"M2","tone":"third"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"main"},{"id":"o2","x":0.78,"y":0.1,"text":"?","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"third"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Mix with gate 0.4: 0.4 · 2.00 + 0.6 · -1.0 = 0.20.","hi-Latn":"Gate 0.4 se mix: 0.4 · 2.00 + 0.6 · -1.0 = 0.20."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"M2","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"?","tone":"mute"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"main"},{"id":"o2","x":0.78,"y":0.1,"text":"0.20","tone":"good"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"mute"},{"from":"s2","to":"m3","tone":"mute"},{"from":"m2","to":"o2","tone":"third"},{"from":"s2","to":"o2","tone":"main"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"2.00","tone":"third"},{"label":"Write size","value":"-","tone":"second"}]},{"caption":{"en":"Now segment 3 is stored. The write has size 2.23. Asked the same again, the memory would say 0.34.","hi-Latn":"Ab segment 3 store hota hai. Write ka size 2.23 hai. Wahi baat dobara poocho to memory 0.34 kahegi."},"panels":[{"type":"net","nodes":[{"id":"m0","x":0.08,"y":0.5,"text":"M0","tone":"mute"},{"id":"m1","x":0.36,"y":0.5,"text":"M1","tone":"mute"},{"id":"m2","x":0.64,"y":0.5,"text":"M2","tone":"mute"},{"id":"m3","x":0.92,"y":0.5,"text":"M3","tone":"second"},{"id":"s0","x":0.22,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o0","x":0.22,"y":0.1,"text":"1.20","tone":"mute"},{"id":"s1","x":0.5,"y":0.9,"text":"2.0","tone":"mute"},{"id":"o1","x":0.5,"y":0.1,"text":"2.00","tone":"mute"},{"id":"s2","x":0.78,"y":0.9,"text":"-1.0","tone":"main"},{"id":"o2","x":0.78,"y":0.1,"text":"0.20","tone":"mute"}],"edges":[{"from":"m0","to":"m1","tone":"mute"},{"from":"s0","to":"m1","tone":"mute"},{"from":"m0","to":"o0","tone":"mute"},{"from":"s0","to":"o0","tone":"mute"},{"from":"m1","to":"m2","tone":"mute"},{"from":"s1","to":"m2","tone":"mute"},{"from":"m1","to":"o1","tone":"mute"},{"from":"s1","to":"o1","tone":"mute"},{"from":"m2","to":"m3","tone":"second"},{"from":"s2","to":"m3","tone":"second"},{"from":"m2","to":"o2","tone":"mute"},{"from":"s2","to":"o2","tone":"mute"}],"title":{"en":"Outputs on top, memory, text below","hi-Latn":"Upar outputs, memory, neeche text"}}],"readouts":[{"label":{"en":"Memory says","hi-Latn":"Memory ka jawab"},"value":"0.34","tone":"third"},{"label":"Write size","value":"2.23","tone":"second"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does one segment of Infini-attention do with the memory, and in which order?",
+    "back": "Read with the queries from the old memory (0 if it is empty), mix by the head's gate with the causal local attention, read the old memory again with the keys, and add features of the keys times (values minus that answer). The norm vector grows by the full features."
+  },
+  "related": [
+    "ml-linear-attention-moving-window",
+    "ml-next-seat-after-the-memory",
+    "ml-running-totals-attention"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane panne, memory jo kabhi nahi badhti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case line `H n d m L` se shuru hota hai, phir ek line mein `H` numbers `beta`. Phir har head ke liye `n` lines hain, har token ki ek line: uske `d` query numbers, `d` key numbers aur `m` value numbers.",
+      "output_format": "Har case aur har head ke liye: ek line mein writes ke sizes, ek line mein aakhri `z`, phir `n` lines mein `A` ke `m` numbers. Sab numbers 8 decimals ke saath. `0.000001` tak ka absolute ya relative farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ H ≤ 8`, `1 ≤ d ≤ 32` aur `1 ≤ m ≤ 32`\n- `1 ≤ n ≤ 4000` aur `1 ≤ L ≤ 4000`\n- saare cases mein `H · n · (2 · d + m)` ka jod zyada se zyada `80000`\n- saare cases mein `H · n · min(n, L)` ka jod zyada se zyada `2000000`\n- `Q`, `K`, `V` aur `beta` ka har number `-5` se `5` tak hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek token hamesha hota hai; khaali memory ka recall poora 0 hai.",
+        "floating": "Numbers 0.000001 ki absolute ya relative chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Ek segment ke chaaron kaamon ka kram likho, aur har ek ke saath likho ki use kaunsi memory chahiye: segment se pehle wali ya baad wali.",
+        "Wahi ek chhota function queries aur keys dono ke liye jawab deta hai. Uska ek khaas case hai, aur wo memory ke baare mein hai, text mein segment ke number ke baare mein nahi.",
+        "Queries se padho, mix karo, phir keys se dobara padho, aur tabhi matrix aur vector badlo. Matrix mein keys ke features, transpose karke, guna values minus wo doosra jawab judta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhe loops se ek ek token par chalo aur jab tak segment apne badlaav jodta hai, purani memory alag rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har segment ke liye queries se padho, masked softmax ke saath mix karo, keys se dobara padho, aur memory mein ek matrix product jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek head, ek token ke segments, gate 1/2. Token 1 ko khaali memory milti hai: 0.5 · 0 + 0.5 · 2 = 1, phir wo 1 · 2 store karta hai, to M = 2 aur z = 1. Token 2 ko 2 · 2 / (2 · 1) = 2 milta hai, aur uski key ko bhi wahi jawab 2, isliye uske write ka size 0 hai; sirf z badhkar 2 hota hai. Token 3 ko 2 / 2 = 1 milta hai, wo 0.5 · 1 + 0.5 · 5 = 3 deta hai, aur 2 · (5 - 1) = 8 store karta hai."
+            },
+            {
+              "explanation": "Dono heads mein wahi tokens hain, isliye wo apni memory mein barabar likhte hain. Sirf gate alag hai, 0.7311 aur 0.2689, isliye pehla head memory par zyada bharosa karta hai. Aakhri segment mein ek hi token hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Neeche line mein teen segments, unke upar memory aur sabse upar outputs. Har segment ke liye drawing mein pehle purani memory se padhna, phir mix karna, phir nayi memory mein likhna chamakta hai. Segment 1 aur 2 ek hi baat kehte hain."
+        }
+      ],
+      "revision_card": {
+        "front": "Infini-attention ka ek segment memory ke saath kya karta hai, aur kis kram mein?",
+        "back": "Purani memory se queries ke saath padho (khaali ho to 0), head ke gate se causal local attention ke saath mix karo, purani memory ko keys se dobara padho, aur keys ke features guna (values minus wo jawab) jodo. Norm vector poore features se badhta hai."
+      }
+    }
+  }
+}

@@ -21,6 +21,9 @@
 export const LANGUAGES = ["python", "javascript", "c", "cpp", "java", "sql", "bash"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+/** A web project (Code Studio): not a language of this runner, but of the web judge (packages/webjudge), which speaks the same protocol. */
+export const WEB = "web";
+
 export const isLanguage = (value: string): value is Language => (LANGUAGES as readonly string[]).includes(value);
 
 export interface LanguageSpec {
