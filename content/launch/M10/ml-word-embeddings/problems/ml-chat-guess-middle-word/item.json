@@ -1,0 +1,457 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-chat-guess-middle-word",
+  "version": 1,
+  "title": "Guess the hidden word of a chat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "word-embeddings",
+      "gradients"
+    ],
+    "patterns": [
+      "cbow",
+      "softmax-cross-entropy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic continuous bag-of-words model with a full softmax, from the word2vec papers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case has a line `V d n L`, then `V` lines with the rows of `A`, `V` lines with the rows of `B`, `n` lines of `ids`, `n` lines of `mask`, and one line with the `n` hidden words `y`.",
+  "output_format": "For every case a line with $J$, then `V` lines with the slopes of `A` and `V` lines with the slopes of `B`, all with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ V ≤ 300`\n- `1 ≤ d ≤ 20`\n- `1 ≤ n ≤ 8000`\n- `1 ≤ L ≤ 10`\n- `V · d over all cases ≤ 6000, n · L over all cases ≤ 40000`\n- `-50 ≤ numbers of A and B ≤ 50, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "ids",
+      "type": "int",
+      "min": 0,
+      "max": 299
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 299
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no example has a neighbour, the loss and all slopes are 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-neighbour-lost.py"
+      },
+      "expect": "WA",
+      "why": "Adds with a plain index, which keeps only the last part when a word stands at several places of the batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exp-of-raw-scores.py"
+      },
+      "expect": "WA",
+      "why": "Uses exp on the scores as they are, which overflows for scores above about 709."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-empty-examples.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the size of the whole batch, also when some examples have no neighbour and are left out."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 1 2\n1 0\n0 1\n0 0\n2 -2\n1 -1\n0 0\n0 1\n1 1\n2\n",
+          "expected": "1.098612\n0.500000 -0.500000\n0.500000 -0.500000\n0.000000 0.000000\n0.166667 0.166667\n0.166667 0.166667\n-0.333333 -0.333333\n",
+          "explanation": "The average of the neighbours is (0.5, 0.5). All three scores are 0, so each chance is 1/3 and the loss is log 3. The slope of the average is (1, -1), and each of the two neighbours gets half of it."
+        },
+        {
+          "input": "1\n2 1 2 2\n2\n-1\n0\n1\n0 0\n1 0\n1 0\n1 0\n1 0\n",
+          "expected": "0.220095\n-0.059601\n0.134471\n0.253674\n-0.253674\n",
+          "explanation": "Each example has one neighbour; the second place is only filling. The averages are 2 and -1, the hidden words have the chances 0.880797 and 0.731059, and the loss is the average of the two losses."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2\n3\n0\n1\n0\n",
+          "note": "one word only: the chance is 1 and nothing moves"
+        },
+        {
+          "input": "1\n2 1 1 1\n2\n-3\n1\n4\n0\n0\n1\n",
+          "note": "one example without a neighbour"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2 2\n50 50 50\n-50 50 50\n1 2 3\n50 50 50\n-50 -50 -50\n50 -50 0\n0 0\n1 2\n1 0\n1 1\n1 2\n",
+          "note": "largest numbers: scores of some thousands"
+        },
+        {
+          "input": "1\n4 1 3 1\n0.5\n-1\n2\n0\n1\n0.5\n-0.5\n3\n0\n1\n3\n1\n1\n1\n2 0 3\n",
+          "note": "one neighbour place, one number per vector"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 1 3\n1 0.5\n-1 2\n0.3 0.3\n0.5 1\n-1 0.2\n2 -1\n1 1 0\n1 1 1\n2\n",
+          "note": "the same neighbour twice in one message"
+        },
+        {
+          "input": "1\n3 2 3 2\n1 0.5\n-1 2\n0.3 0.3\n0.5 1\n-1 0.2\n2 -1\n1 0\n1 2\n1 0\n1 1\n1 1\n1 0\n2 0 1\n",
+          "note": "the same neighbour in several messages"
+        },
+        {
+          "input": "1\n3 1 4 2\n1\n2\n-1\n0.5\n-0.5\n1\n0 0\n1 2\n0 0\n2 0\n0 0\n1 1\n0 0\n1 0\n0 1 2 1\n",
+          "note": "some messages without neighbours are not counted"
+        },
+        {
+          "input": "1\n2 2 1 1\n40 40\n-3 1\n30 30\n-30 -30\n0\n1\n1\n",
+          "note": "very wrong and very sure: a large loss"
+        },
+        {
+          "input": "1\n3 2 2 3\n2 -1\n0.5 0.5\n-1 1\n1 1\n0 -1\n-2 0.5\n0 0 1\n0 0 2\n0 0 1\n1 0 1\n0 1\n",
+          "note": "filling at the front, and word 0 as a real neighbour"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          6,
+          4,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          6,
+          3,
+          8,
+          5,
+          "repeat"
+        ],
+        [
+          13,
+          20,
+          5,
+          3,
+          6,
+          4,
+          "empty"
+        ],
+        [
+          14,
+          20,
+          5,
+          4,
+          5,
+          4,
+          "big"
+        ],
+        [
+          15,
+          30,
+          8,
+          5,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          7,
+          2,
+          9,
+          3,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          20,
+          8000,
+          5,
+          "full"
+        ],
+        [
+          22,
+          1,
+          200,
+          20,
+          4000,
+          10,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          30,
+          10,
+          60,
+          8,
+          "repeat"
+        ],
+        [
+          32,
+          20,
+          30,
+          10,
+          60,
+          8,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Follow the slope backwards: from the loss to the scores, from the scores to the average and to `B`, and from the average to the neighbours.",
+    "The slope of the loss for score k is the chance of k, less 1 for the hidden word. Subtract the highest score of an example before you use exp.",
+    "Each neighbour place gets the slope of the average divided by the number of neighbours. The same word can stand at many places of the batch, so all these parts must be added up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n V d)",
+      "space": "O(V d)",
+      "summary": "Take the examples one by one and work out average, scores, chances and slopes with plain loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n V d)",
+      "space": "O(n (V + L d))",
+      "summary": "Do the whole batch with matrix products, subtract the highest score before exp, and add the parts of repeated neighbours with an adding index."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "The neighbours of a hidden chat word feed their average, and the average feeds a score for every word. Bars show the chances. Then training steps run and the bar of the hidden word grows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"message","kind":"choice","label":{"en":"Message","hi-Latn":"Message"},"values":["aaj garam ? pani","aaj ? late"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"'aaj' joins. The average of 1 so far is (0.14, 0.95).","hi-Latn":"'aaj' judta hai. Ab tak 1 ka average (0.14, 0.95) hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"mute"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"mute"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"mute"},{"from":"n2","to":"h","tone":"mute"},{"from":"h","to":"o0","tone":"mute"},{"from":"h","to":"o1","tone":"mute"},{"from":"h","to":"o2","tone":"mute"},{"from":"h","to":"o3","tone":"mute"},{"from":"h","to":"o4","tone":"mute"},{"from":"h","to":"o5","tone":"mute"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Average","value":"0.14, 0.95","tone":"main"}]},{"caption":{"en":"'garam' joins. The average of 2 so far is (0.57, 0.67).","hi-Latn":"'garam' judta hai. Ab tak 2 ka average (0.57, 0.67) hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"mute"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"mute"},{"from":"h","to":"o0","tone":"mute"},{"from":"h","to":"o1","tone":"mute"},{"from":"h","to":"o2","tone":"mute"},{"from":"h","to":"o3","tone":"mute"},{"from":"h","to":"o4","tone":"mute"},{"from":"h","to":"o5","tone":"mute"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Average","value":"0.57, 0.67","tone":"main"}]},{"caption":{"en":"'pani' joins. The average of 3 so far is (0.05, 0.45).","hi-Latn":"'pani' judta hai. Ab tak 3 ka average (0.05, 0.45) hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"mute"},{"from":"h","to":"o1","tone":"mute"},{"from":"h","to":"o2","tone":"mute"},{"from":"h","to":"o3","tone":"mute"},{"from":"h","to":"o4","tone":"mute"},{"from":"h","to":"o5","tone":"mute"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0,0,0,0,0,0],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Average","value":"0.05, 0.45","tone":"main"}]},{"caption":{"en":"Before training the hidden word 'chai' has the chance 0.17, loss 1.76.","hi-Latn":"Training se pehle chhupe shabd 'chai' ka chance 0.17 hai, loss 1.76."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"good"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.1715,0.2584,0.1875,0.1158,0.1213,0.1455],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Loss","value":"1.76","tone":"bad"}]},{"caption":{"en":"After 1 training steps on this message: 'chai' has the chance 0.20, loss 1.61.","hi-Latn":"Is message par 1 training steps ke baad: 'chai' ka chance 0.20, loss 1.61."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"good"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.1991,0.2356,0.1695,0.1191,0.1218,0.1549],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"1"},{"label":"Loss","value":"1.61","tone":"bad"}]},{"caption":{"en":"After 2 training steps on this message: 'chai' has the chance 0.23, loss 1.46.","hi-Latn":"Is message par 2 training steps ke baad: 'chai' ka chance 0.23, loss 1.46."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"good"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.232,0.2203,0.1536,0.117,0.1175,0.1597],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"2"},{"label":"Loss","value":"1.46","tone":"bad"}]},{"caption":{"en":"After 4 training steps on this message: 'chai' has the chance 0.35, loss 1.04.","hi-Latn":"Is message par 4 training steps ke baad: 'chai' ka chance 0.35, loss 1.04."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"good"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.3542,0.1866,0.1173,0.097,0.09475,0.1501],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"4"},{"label":"Loss","value":"1.04","tone":"bad"}]},{"caption":{"en":"After 7 training steps on this message: 'chai' has the chance 0.72, loss 0.34.","hi-Latn":"Is message par 7 training steps ke baad: 'chai' ka chance 0.72, loss 0.34."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"good"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.7152,0.08607,0.04682,0.04014,0.03814,0.07361],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"7"},{"label":"Loss","value":"0.34","tone":"bad"}]},{"caption":{"en":"After 11 training steps on this message: 'chai' has the chance 0.91, loss 0.09.","hi-Latn":"Is message par 11 training steps ke baad: 'chai' ka chance 0.91, loss 0.09."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"good"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.9133,0.02658,0.01375,0.01189,0.01116,0.02334],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"11"},{"label":"Loss","value":"0.09","tone":"bad"}]},{"caption":{"en":"After 16 training steps on this message: 'chai' has the chance 0.96, loss 0.04.","hi-Latn":"Is message par 16 training steps ke baad: 'chai' ka chance 0.96, loss 0.04."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"good"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.9611,0.01194,0.006115,0.005308,0.004957,0.01062],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"16"},{"label":"Loss","value":"0.04","tone":"bad"}]},{"caption":{"en":"After 24 training steps on this message: 'chai' has the chance 0.98, loss 0.02.","hi-Latn":"Is message par 24 training steps ke baad: 'chai' ka chance 0.98, loss 0.02."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7667,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.5,"text":"garam","tone":"second"},{"id":"n2","x":0.1,"y":0.2333,"text":"pani","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"good"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"n2","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.9809,0.005835,0.002987,0.0026,0.002421,0.005239],"range":[0,1],"tones":["good","mute","mute","mute","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"24"},{"label":"Loss","value":"0.02","tone":"bad"}]}]},{"frames":[{"caption":{"en":"'aaj' joins. The average of 1 so far is (0.14, 0.95).","hi-Latn":"'aaj' judta hai. Ab tak 1 ka average (0.14, 0.95) hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"mute"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"mute"},{"from":"h","to":"o0","tone":"mute"},{"from":"h","to":"o1","tone":"mute"},{"from":"h","to":"o2","tone":"mute"},{"from":"h","to":"o3","tone":"mute"},{"from":"h","to":"o4","tone":"mute"},{"from":"h","to":"o5","tone":"mute"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Average","value":"0.14, 0.95","tone":"main"}]},{"caption":{"en":"'late' joins. The average of 2 so far is (-0.41, 0.55).","hi-Latn":"'late' judta hai. Ab tak 2 ka average (-0.41, 0.55) hai."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"mute"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"mute"},{"from":"h","to":"o1","tone":"mute"},{"from":"h","to":"o2","tone":"mute"},{"from":"h","to":"o3","tone":"mute"},{"from":"h","to":"o4","tone":"mute"},{"from":"h","to":"o5","tone":"mute"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0,0,0,0,0,0],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Average","value":"-0.41, 0.55","tone":"main"}]},{"caption":{"en":"Before training the hidden word 'bus' has the chance 0.09, loss 2.41.","hi-Latn":"Training se pehle chhupe shabd 'bus' ka chance 0.09 hai, loss 2.41."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"good"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.1207,0.3338,0.2543,0.08985,0.1043,0.09701],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Loss","value":"2.41","tone":"bad"}]},{"caption":{"en":"After 1 training steps on this message: 'bus' has the chance 0.14, loss 1.96.","hi-Latn":"Is message par 1 training steps ke baad: 'bus' ka chance 0.14, loss 1.96."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"good"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.1357,0.2455,0.2224,0.1406,0.1343,0.1216],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"1"},{"label":"Loss","value":"1.96","tone":"bad"}]},{"caption":{"en":"After 2 training steps on this message: 'bus' has the chance 0.16, loss 1.81.","hi-Latn":"Is message par 2 training steps ke baad: 'bus' ka chance 0.16, loss 1.81."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"good"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.1387,0.2065,0.2073,0.164,0.1515,0.132],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"2"},{"label":"Loss","value":"1.81","tone":"bad"}]},{"caption":{"en":"After 4 training steps on this message: 'bus' has the chance 0.19, loss 1.64.","hi-Latn":"Is message par 4 training steps ke baad: 'bus' ka chance 0.19, loss 1.64."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"good"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.131,0.1694,0.1986,0.1948,0.1719,0.1343],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"4"},{"label":"Loss","value":"1.64","tone":"bad"}]},{"caption":{"en":"After 7 training steps on this message: 'bus' has the chance 0.34, loss 1.09.","hi-Latn":"Is message par 7 training steps ke baad: 'bus' ka chance 0.34, loss 1.09."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"good"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.09024,0.1213,0.1824,0.3367,0.1684,0.101],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"7"},{"label":"Loss","value":"1.09","tone":"bad"}]},{"caption":{"en":"After 11 training steps on this message: 'bus' has the chance 0.84, loss 0.17.","hi-Latn":"Is message par 11 training steps ke baad: 'bus' ka chance 0.84, loss 0.17."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"good"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.0168,0.02583,0.04885,0.8423,0.04563,0.02054],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"11"},{"label":"Loss","value":"0.17","tone":"bad"}]},{"caption":{"en":"After 16 training steps on this message: 'bus' has the chance 0.96, loss 0.05.","hi-Latn":"Is message par 16 training steps ke baad: 'bus' ka chance 0.96, loss 0.05."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"good"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.004494,0.007181,0.01402,0.9555,0.01317,0.005634],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"16"},{"label":"Loss","value":"0.05","tone":"bad"}]},{"caption":{"en":"After 24 training steps on this message: 'bus' has the chance 0.98, loss 0.02.","hi-Latn":"Is message par 24 training steps ke baad: 'bus' ka chance 0.98, loss 0.02."},"panels":[{"type":"net","nodes":[{"id":"n0","x":0.1,"y":0.7,"text":"aaj","tone":"second"},{"id":"n1","x":0.1,"y":0.3,"text":"late","tone":"second"},{"id":"h","x":0.5,"y":0.5,"text":"average","tone":"main"},{"id":"o0","x":0.9,"y":0.95,"text":"chai","tone":"mute"},{"id":"o1","x":0.9,"y":0.77,"text":"garam","tone":"mute"},{"id":"o2","x":0.9,"y":0.59,"text":"pani","tone":"mute"},{"id":"o3","x":0.9,"y":0.41,"text":"bus","tone":"good"},{"id":"o4","x":0.9,"y":0.23,"text":"late","tone":"mute"},{"id":"o5","x":0.9,"y":0.05,"text":"aaj","tone":"mute"}],"edges":[{"from":"n0","to":"h","tone":"second"},{"from":"n1","to":"h","tone":"second"},{"from":"h","to":"o0","tone":"main"},{"from":"h","to":"o1","tone":"main"},{"from":"h","to":"o2","tone":"main"},{"from":"h","to":"o3","tone":"main"},{"from":"h","to":"o4","tone":"main"},{"from":"h","to":"o5","tone":"main"}],"title":{"en":"From neighbours to answers","hi-Latn":"Padosi se jawab tak"}},{"type":"bars","names":["chai","garam","pani","bus","late","aaj"],"values":[0.001794,0.002915,0.005704,0.9819,0.005384,0.002275],"range":[0,1],"tones":["mute","mute","mute","good","mute","mute"],"title":{"en":"Chance of each word","hi-Latn":"Har shabd ka chance"}}],"readouts":[{"label":"Steps","value":"24"},{"label":"Loss","value":"0.02","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does the loss of a guessed middle word reach the vectors of its neighbours?",
+    "back": "Chance less truth, times the answer table, is the slope of the average. Each neighbour place gets it divided by the number of neighbours, and parts of repeated words are added up."
+  },
+  "related": [
+    "ml-chat-true-pair-false-pairs",
+    "ml-recipe-window-pairs",
+    "ml-review-average-of-words"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chat ka chhupa shabd pehchano",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein ek line `V d n L` hai, phir `V` lines mein `A` ki rows, `V` lines mein `B` ki rows, `n` lines `ids` ki, `n` lines `mask` ki, aur ek line mein `n` chhupe shabd `y`.",
+      "output_format": "Har case ke liye ek line mein $J$, phir `V` lines mein `A` ke slopes aur `V` lines mein `B` ke slopes, sab 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ V ≤ 300`\n- `1 ≤ d ≤ 20`\n- `1 ≤ n ≤ 8000`\n- `1 ≤ L ≤ 10`\n- `V · d over all cases ≤ 6000, n · L over all cases ≤ 40000`\n- `-50 ≤ numbers of A and B ≤ 50, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi example mein padosi na ho, to loss aur saare slopes 0 hain.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Slope ke peeche peeche ulta chalo: loss se scores tak, scores se average aur `B` tak, aur average se padosiyon tak.",
+        "Score k ke liye loss ka slope k ka chance hai, chhupe shabd ke liye 1 kam. exp lagane se pehle example ka sabse bada score ghata do.",
+        "Har padosi jagah ko average ka slope bhaag padosiyon ki ginti milta hai. Ek hi shabd batch ki kai jagah ho sakta hai, isliye ye saare hisse jodne hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Examples ko ek ek karke lo aur average, scores, chances aur slopes saade loops se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poora batch matrix products se karo, exp se pehle sabse bada score ghatao, aur dohraye padosiyon ke hisse jodne wale index se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Padosiyon ka average (0.5, 0.5) hai. Teenon scores 0 hain, isliye har chance 1/3 hai aur loss log 3. Average ka slope (1, -1) hai, aur dono padosiyon ko uska aadha milta hai."
+            },
+            {
+              "explanation": "Har example mein ek padosi hai; doosri jagah sirf bharaav hai. Averages 2 aur -1 hain, chhupe shabdon ke chances 0.880797 aur 0.731059 hain, aur loss dono losses ka average hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Chat ke chhupe shabd ke padosi apna average banate hain, aur average har shabd ko score deta hai. Bars chances dikhate hain. Phir training ke steps chalte hain aur chhupe shabd ka bar badhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Beech ke shabd ke andaze ka loss padosiyon ke vectors tak kaise pahunchta hai?",
+        "back": "Chance minus sach, guna jawab wali table, average ka slope hai. Har padosi jagah ko wo padosiyon ki ginti se bhaag ho kar milta hai, aur dohraye shabdon ke hisse jude jaate hain."
+      }
+    }
+  }
+}

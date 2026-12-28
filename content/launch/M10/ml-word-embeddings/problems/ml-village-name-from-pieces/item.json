@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-village-name-from-pieces",
+  "version": 1,
+  "title": "A vector for a village name never seen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "numpy",
+      "embeddings",
+      "subwords",
+      "hashing"
+    ],
+    "patterns": [
+      "subword-pieces",
+      "feature-hashing",
+      "cosine-similarity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of building a word vector from hashed letter pieces.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has:\n\n- a line with `V`, `B`, `d`, `lo`, `hi`\n- `V` lines, each a known name and the `d` numbers of its own vector\n- `B` lines of `d` numbers: the bucket rows\n- a line with `Q`, then a line with the `Q` names asked about",
+  "output_format": "For every name asked about one line: the number of pieces, the place of the nearest known name, the cosine, and the `d` numbers of its vector. Cosine and vector have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ V ≤ 300`\n- `1 ≤ Q ≤ 300`\n- `1 ≤ B ≤ 2000`\n- `1 ≤ d ≤ 32`\n- `1 ≤ lo ≤ hi ≤ 8`\n- a name has `1` to `30` letters from `a` to `z`\n- every table value is a whole number from `-9` to `9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": 2,
+      "max": 300
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 32
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A new name with no pieces has the zero vector; every cosine is 0, so the nearest place is 0.",
+    "ties": "Cosines within 0.000000001 of the largest are equal; the smallest place wins.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-itself.py"
+      },
+      "expect": "WA",
+      "why": "Does not leave out the name itself, so a known name always finds itself with cosine 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-piece-once.py"
+      },
+      "expect": "WA",
+      "why": "Puts the pieces in a set, so a run of letters that comes twice in one name is counted once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-vector-not-counted.py"
+      },
+      "expect": "WA",
+      "why": "Adds the own vector of a known name but still divides by the number of pieces alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-end-marks.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the bare name, so a piece at the start or the end of a name looks like one from the middle."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 5 2 4 4\npur 3 3\ngao 1 0\n4 0\n2 0\n9 9\n-1 3\n0 3\n1\napur\n",
+          "expected": "3 0 0.894427 1.000000 1.000000\n",
+          "explanation": "`<apur>` has 3 pieces of 4 characters, `<apu`, `apur`, `pur>`, in rows 3, 1 and 1: their mean is (1, 1). The built vector of `pur` is (3, 1), that of `gao` is (0, 2); `pur` is nearer."
+        },
+        {
+          "input": "1\n2 2 1 6 7\nso 3\ngo -2\n5\n7\n1\nme\n",
+          "expected": "0 0 0.000000 0.000000\n",
+          "explanation": "`<me>` has only 4 characters, so it has no piece of 6 or 7. The name is new, its vector is zero, every cosine is 0 and place 0 wins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1 1 1\na 1\nb -1\n1\n1\nc\n",
+          "note": "the smallest table, one-letter names"
+        },
+        {
+          "input": "1\n2 1 2 2 3\na 1 2\nb 3 -4\n0 1\n1\na\n",
+          "note": "a known name asked, one bucket"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 7 2 6 6\nabcd 1 5\nabce -2 3\nxy 4 4\n1 2\n3 -4\n-5 6\n7 8\n-9 1\n2 -3\n4 5\n4\nabcd wxyz xy pq\n",
+          "note": "the whole marked name is exactly one piece"
+        },
+        {
+          "input": "1\n2 3 3 1 8\nabcdefghijklmnopqrstuvwxyzabcd 9 -9 9\nz -9 9 9\n9 9 -9\n-9 9 9\n1 -9 3\n3\nabcdefghijklmnopqrstuvwxyzabcd zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz z\n",
+          "note": "a name of 30 letters and the widest range of sizes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 11 2 1 2\naaaa 1 2\nbbbb 2 -1\n1 0\n0 1\n2 3\n-3 1\n4 -2\n5 5\n-6 1\n0 -7\n8 2\n-1 -1\n3 3\n4\naaaaaa bbb aaaa abab\n",
+          "note": "the same letter many times, pieces that repeat"
+        },
+        {
+          "input": "1\n4 1 2 7 8\nb 0 2\nc 0 5\na 0 3\nd 2 0\n0 0\n3\na c d\n",
+          "note": "two known names with equal cosine: the smaller place wins"
+        },
+        {
+          "input": "1\n3 2 3 2 4\nab 0 0 0\ncd 0 0 0\nef 0 0 0\n0 0 0\n0 0 0\n2\nab gh\n",
+          "note": "every vector is zero"
+        },
+        {
+          "input": "1\n3 2 2 5 5\nab 3 1\ncd -3 1\nef 1 3\n5 5\n-5 -5\n3\nab cd abc\n",
+          "note": "known names have no pieces, only their own vector"
+        },
+        {
+          "input": "1\n2 1 1 8 8\nab 3\ncd -4\n0\n2\nab cd\n",
+          "note": "all cosines are negative"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          5,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          4,
+          3,
+          "repeat"
+        ],
+        [
+          13,
+          40,
+          5,
+          3,
+          2,
+          "short"
+        ],
+        [
+          14,
+          40,
+          5,
+          3,
+          2,
+          "zero"
+        ],
+        [
+          15,
+          30,
+          8,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          6,
+          20,
+          4,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          300,
+          2000,
+          32,
+          "full"
+        ],
+        [
+          22,
+          2,
+          250,
+          600,
+          24,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          40,
+          30,
+          8,
+          "repeat"
+        ],
+        [
+          32,
+          40,
+          40,
+          5,
+          2,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Known names and new names need the same work. Can one helper turn any list of words into a table of vectors?",
+    "For each word collect its row numbers in a list, add those rows, then add the own vector only if the word is known, and count what you added.",
+    "Divide each vector by its length, using 1 in place of a length of 0. One matrix product then gives all cosines; hide a name's own column before you look for the largest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(Q · V · d)",
+      "space": "O((V + Q) · d)",
+      "summary": "Build each vector by adding its rows number by number, then compare each asked name with every known name in a loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O((V + Q) · L · (hi - lo + 1) + Q · V · d)",
+      "space": "O((V + Q) · d + Q · V)",
+      "summary": "One helper builds the table of vectors for any list of words; after dividing rows by their lengths, one matrix product gives every cosine."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A new village name between its two marks. A window slides over it and cuts one piece at a time; on the right the pieces' arrows appear and their mean arrow turns towards the known name it shares most with.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"name","kind":"choice","label":{"en":"New name","hi-Latn":"Naya naam"},"values":["sonpur","ramtal","devgaon"],"start":0}],"marks":[{"type":"segments","pairs":[[-4,0,4,0],[0,-4,0,4]],"tone":"mute"},{"type":"dots","points":[[2.761,1.117],[-1.147,2.229],[-1.177,-2.013]],"tone":"third","shape":"square","big":true,"labels":["rampur","sitagaon","bhimtal"]},{"type":"arrows","pairs":[[0,0,2.735,-0.1554]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,2.735,-0.1554]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.735,-0.1554]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.002089,3.101]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,1.366,1.473]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.735,-0.1554],[0,0,-0.002089,3.101]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-3.344,-1.454]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.2037,0.497]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.735,-0.1554],[0,0,-0.002089,3.101],[0,0,-3.344,-1.454]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.484,-0.1423]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.5238,0.3372]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.735,-0.1554],[0,0,-0.002089,3.101],[0,0,-3.344,-1.454],[0,0,-1.484,-0.1423]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,3.774,1.935]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.3358,0.6566]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.739,1.159]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,2.739,1.159]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.739,1.159]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.309,1.84]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,2.024,1.499]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.739,1.159],[0,0,1.309,1.84]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.833,-1.559]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.7386,0.4799]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.739,1.159],[0,0,1.309,1.84],[0,0,-1.833,-1.559]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.208,-0.9555]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.502,0.1211]],"tone":"main"},{"type":"arrows","pairs":[[0,0,2.739,1.159],[0,0,1.309,1.84],[0,0,-1.833,-1.559],[0,0,-0.208,-0.9555]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.118,-2.616]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.178,-0.4264]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.31,2.088]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-1.31,2.088]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.31,2.088]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.224,-0.8775]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-1.267,0.6052]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.31,2.088],[0,0,-1.224,-0.8775]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.736,0.07234]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.266,0.4276]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.31,2.088],[0,0,-1.224,-0.8775],[0,0,1.736,0.07234]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,1.628,-3.115]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,0.2076,-0.458]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.31,2.088],[0,0,-1.224,-0.8775],[0,0,1.736,0.07234],[0,0,1.628,-3.115]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-1.955,1.938]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.225,0.02125]],"tone":"main"},{"type":"arrows","pairs":[[0,0,-1.31,2.088],[0,0,-1.224,-0.8775],[0,0,1.736,0.07234],[0,0,1.628,-3.115],[0,0,-1.955,1.938]],"tone":"mute"},{"type":"arrows","pairs":[[0,0,-0.87,3.614]],"tone":"second","dashed":true},{"type":"arrows","pairs":[[0,0,-0.3325,0.62]],"tone":"main"}],"scenes":[{"frames":[{"caption":{"en":"sonpur is new. With its two marks it has 8 characters; the window takes 4 at a time.","hi-Latn":"sonpur naya hai. Do nishaan ke saath isme 8 characters hain; window ek baar mein 4 leti hai."},"panels":[{"type":"cells","rows":[["‹","s","o","n","p","u","r","›"],[0,0,0,0,0,0,0,0]],"tones":[["second",null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"0"}]},{"caption":{"en":"Piece 1 is ‹son, found in no known name. The mean now points nearest to rampur, cosine 0.90.","hi-Latn":"Piece 1 hai ‹son, jo kisi jaane hue naam mein nahi. Mean ab rampur ke sabse paas hai, cosine 0.90."},"panels":[{"type":"cells","rows":[["‹","s","o","n","p","u","r","›"],[1,1,1,1,0,0,0,0]],"tones":[["main","main","main","main",null,null,null,"second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,2,3],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"1"},{"label":"Shared","value":"0","tone":"good"},{"label":"Nearest","value":"rampur","tone":"third"},{"label":"Cosine","value":"0.90","tone":"main"}]},{"caption":{"en":"Piece 2 is sonp, found in no known name. The mean now points nearest to rampur, cosine 0.91.","hi-Latn":"Piece 2 hai sonp, jo kisi jaane hue naam mein nahi. Mean ab rampur ke sabse paas hai, cosine 0.91."},"panels":[{"type":"cells","rows":[["‹","s","o","n","p","u","r","›"],[1,2,2,2,1,0,0,0]],"tones":[["second","main","main","main","main",null,null,"second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,4,5,6],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"2"},{"label":"Shared","value":"0","tone":"good"},{"label":"Nearest","value":"rampur","tone":"third"},{"label":"Cosine","value":"0.91","tone":"main"}]},{"caption":{"en":"Piece 3 is onpu, found in no known name. The mean now points nearest to sitagaon, cosine 1.00.","hi-Latn":"Piece 3 hai onpu, jo kisi jaane hue naam mein nahi. Mean ab sitagaon ke sabse paas hai, cosine 1.00."},"panels":[{"type":"cells","rows":[["‹","s","o","n","p","u","r","›"],[1,2,3,3,2,1,0,0]],"tones":[["second",null,"main","main","main","main",null,"second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,7,8,9],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"3"},{"label":"Shared","value":"0","tone":"good"},{"label":"Nearest","value":"sitagaon","tone":"third"},{"label":"Cosine","value":"1.00","tone":"main"}]},{"caption":{"en":"Piece 4 is npur, found in no known name. The mean now points nearest to sitagaon, cosine 0.87.","hi-Latn":"Piece 4 hai npur, jo kisi jaane hue naam mein nahi. Mean ab sitagaon ke sabse paas hai, cosine 0.87."},"panels":[{"type":"cells","rows":[["‹","s","o","n","p","u","r","›"],[1,2,3,4,3,2,1,0]],"tones":[["second",null,null,"main","main","main","main","second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,10,11,12],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"4"},{"label":"Shared","value":"0","tone":"good"},{"label":"Nearest","value":"sitagaon","tone":"third"},{"label":"Cosine","value":"0.87","tone":"main"}]},{"caption":{"en":"Piece 5 is pur›, also found in rampur. The mean now points nearest to rampur, cosine 0.76.","hi-Latn":"Piece 5 hai pur›, jo rampur mein bhi hai. Mean ab rampur ke sabse paas hai, cosine 0.76."},"panels":[{"type":"cells","rows":[["‹","s","o","n","p","u","r","›"],[1,2,3,4,4,3,2,1]],"tones":[["second",null,null,null,"main","main","main","main"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,13,14,15],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"5"},{"label":"Shared","value":"1","tone":"good"},{"label":"Nearest","value":"rampur","tone":"third"},{"label":"Cosine","value":"0.76","tone":"main"}]}]},{"frames":[{"caption":{"en":"ramtal is new. With its two marks it has 8 characters; the window takes 4 at a time.","hi-Latn":"ramtal naya hai. Do nishaan ke saath isme 8 characters hain; window ek baar mein 4 leti hai."},"panels":[{"type":"cells","rows":[["‹","r","a","m","t","a","l","›"],[0,0,0,0,0,0,0,0]],"tones":[["second",null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"0"}]},{"caption":{"en":"Piece 1 is ‹ram, also found in rampur. The mean now points nearest to rampur, cosine 1.00.","hi-Latn":"Piece 1 hai ‹ram, jo rampur mein bhi hai. Mean ab rampur ke sabse paas hai, cosine 1.00."},"panels":[{"type":"cells","rows":[["‹","r","a","m","t","a","l","›"],[1,1,1,1,0,0,0,0]],"tones":[["main","main","main","main",null,null,null,"second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,16,17],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"1"},{"label":"Shared","value":"1","tone":"good"},{"label":"Nearest","value":"rampur","tone":"third"},{"label":"Cosine","value":"1.00","tone":"main"}]},{"caption":{"en":"Piece 2 is ramt, found in no known name. The mean now points nearest to rampur, cosine 0.97.","hi-Latn":"Piece 2 hai ramt, jo kisi jaane hue naam mein nahi. Mean ab rampur ke sabse paas hai, cosine 0.97."},"panels":[{"type":"cells","rows":[["‹","r","a","m","t","a","l","›"],[1,2,2,2,1,0,0,0]],"tones":[["second","main","main","main","main",null,null,"second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,18,19,20],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"2"},{"label":"Shared","value":"1","tone":"good"},{"label":"Nearest","value":"rampur","tone":"third"},{"label":"Cosine","value":"0.97","tone":"main"}]},{"caption":{"en":"Piece 3 is amta, found in no known name. The mean now points nearest to rampur, cosine 0.98.","hi-Latn":"Piece 3 hai amta, jo kisi jaane hue naam mein nahi. Mean ab rampur ke sabse paas hai, cosine 0.98."},"panels":[{"type":"cells","rows":[["‹","r","a","m","t","a","l","›"],[1,2,3,3,2,1,0,0]],"tones":[["second",null,"main","main","main","main",null,"second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,21,22,23],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"3"},{"label":"Shared","value":"1","tone":"good"},{"label":"Nearest","value":"rampur","tone":"third"},{"label":"Cosine","value":"0.98","tone":"main"}]},{"caption":{"en":"Piece 4 is mtal, also found in bhimtal. The mean now points nearest to rampur, cosine 0.99.","hi-Latn":"Piece 4 hai mtal, jo bhimtal mein bhi hai. Mean ab rampur ke sabse paas hai, cosine 0.99."},"panels":[{"type":"cells","rows":[["‹","r","a","m","t","a","l","›"],[1,2,3,4,3,2,1,0]],"tones":[["second",null,null,"main","main","main","main","second"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,24,25,26],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"4"},{"label":"Shared","value":"2","tone":"good"},{"label":"Nearest","value":"rampur","tone":"third"},{"label":"Cosine","value":"0.99","tone":"main"}]},{"caption":{"en":"Piece 5 is tal›, also found in bhimtal. The mean now points nearest to bhimtal, cosine 0.60.","hi-Latn":"Piece 5 hai tal›, jo bhimtal mein bhi hai. Mean ab bhimtal ke sabse paas hai, cosine 0.60."},"panels":[{"type":"cells","rows":[["‹","r","a","m","t","a","l","›"],[1,2,3,4,4,3,2,1]],"tones":[["second",null,null,null,"main","main","main","main"],[null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,27,28,29],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"5"},{"label":"Shared","value":"3","tone":"good"},{"label":"Nearest","value":"bhimtal","tone":"third"},{"label":"Cosine","value":"0.60","tone":"main"}]}]},{"frames":[{"caption":{"en":"devgaon is new. With its two marks it has 9 characters; the window takes 4 at a time.","hi-Latn":"devgaon naya hai. Do nishaan ke saath isme 9 characters hain; window ek baar mein 4 leti hai."},"panels":[{"type":"cells","rows":[["‹","d","e","v","g","a","o","n","›"],[0,0,0,0,0,0,0,0,0]],"tones":[["second",null,null,null,null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"0"}]},{"caption":{"en":"Piece 1 is ‹dev, found in no known name. The mean now points nearest to sitagaon, cosine 1.00.","hi-Latn":"Piece 1 hai ‹dev, jo kisi jaane hue naam mein nahi. Mean ab sitagaon ke sabse paas hai, cosine 1.00."},"panels":[{"type":"cells","rows":[["‹","d","e","v","g","a","o","n","›"],[1,1,1,1,0,0,0,0,0]],"tones":[["main","main","main","main",null,null,null,null,"second"],[null,null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,30,31],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"1"},{"label":"Shared","value":"0","tone":"good"},{"label":"Nearest","value":"sitagaon","tone":"third"},{"label":"Cosine","value":"1.00","tone":"main"}]},{"caption":{"en":"Piece 2 is devg, found in no known name. The mean now points nearest to sitagaon, cosine 0.80.","hi-Latn":"Piece 2 hai devg, jo kisi jaane hue naam mein nahi. Mean ab sitagaon ke sabse paas hai, cosine 0.80."},"panels":[{"type":"cells","rows":[["‹","d","e","v","g","a","o","n","›"],[1,2,2,2,1,0,0,0,0]],"tones":[["second","main","main","main","main",null,null,null,"second"],[null,null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,32,33,34],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"2"},{"label":"Shared","value":"0","tone":"good"},{"label":"Nearest","value":"sitagaon","tone":"third"},{"label":"Cosine","value":"0.80","tone":"main"}]},{"caption":{"en":"Piece 3 is evga, found in no known name. The mean now points nearest to sitagaon, cosine 1.00.","hi-Latn":"Piece 3 hai evga, jo kisi jaane hue naam mein nahi. Mean ab sitagaon ke sabse paas hai, cosine 1.00."},"panels":[{"type":"cells","rows":[["‹","d","e","v","g","a","o","n","›"],[1,2,3,3,2,1,0,0,0]],"tones":[["second",null,"main","main","main","main",null,null,"second"],[null,null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,35,36,37],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"3"},{"label":"Shared","value":"0","tone":"good"},{"label":"Nearest","value":"sitagaon","tone":"third"},{"label":"Cosine","value":"1.00","tone":"main"}]},{"caption":{"en":"Piece 4 is vgao, found in no known name. The mean now points nearest to bhimtal, cosine 0.58.","hi-Latn":"Piece 4 hai vgao, jo kisi jaane hue naam mein nahi. Mean ab bhimtal ke sabse paas hai, cosine 0.58."},"panels":[{"type":"cells","rows":[["‹","d","e","v","g","a","o","n","›"],[1,2,3,4,3,2,1,0,0]],"tones":[["second",null,null,"main","main","main","main",null,"second"],[null,null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,38,39,40],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"4"},{"label":"Shared","value":"0","tone":"good"},{"label":"Nearest","value":"bhimtal","tone":"third"},{"label":"Cosine","value":"0.58","tone":"main"}]},{"caption":{"en":"Piece 5 is gaon, also found in sitagaon. The mean now points nearest to sitagaon, cosine 0.54.","hi-Latn":"Piece 5 hai gaon, jo sitagaon mein bhi hai. Mean ab sitagaon ke sabse paas hai, cosine 0.54."},"panels":[{"type":"cells","rows":[["‹","d","e","v","g","a","o","n","›"],[1,2,3,4,4,3,2,1,0]],"tones":[["second",null,null,null,"main","main","main","main","second"],[null,null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,41,42,43],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"5"},{"label":"Shared","value":"1","tone":"good"},{"label":"Nearest","value":"sitagaon","tone":"third"},{"label":"Cosine","value":"0.54","tone":"main"}]},{"caption":{"en":"Piece 6 is aon›, also found in sitagaon. The mean now points nearest to sitagaon, cosine 1.00.","hi-Latn":"Piece 6 hai aon›, jo sitagaon mein bhi hai. Mean ab sitagaon ke sabse paas hai, cosine 1.00."},"panels":[{"type":"cells","rows":[["‹","d","e","v","g","a","o","n","›"],[1,2,3,4,4,4,3,2,1]],"tones":[["second",null,null,null,null,"main","main","main","main"],[null,null,null,null,null,null,null,null,null]],"rowNames":["letter","used"],"title":{"en":"The marked name","hi-Latn":"Marked naam"}},{"type":"plot","x":[-4,4],"y":[-4,4],"marks":[0,1,44,45,46],"xLabel":"first number","yLabel":"second number","equal":true,"title":{"en":"Pieces and their mean","hi-Latn":"Pieces aur unka mean"}}],"readouts":[{"label":"Pieces","value":"6"},{"label":"Shared","value":"2","tone":"good"},{"label":"Nearest","value":"sitagaon","tone":"third"},{"label":"Cosine","value":"1.00","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How can a word that was never in training still get a vector?",
+    "back": "Mark its two ends, cut it into short runs of letters, look each run up in a table of hashed rows, and take the mean. A known word adds its own vector to that mean."
+  },
+  "related": [
+    "ml-recipe-fourth-word",
+    "ml-chat-guess-middle-word"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Anjaan gaon ke naam ka vector",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein:\n\n- ek line mein `V`, `B`, `d`, `lo`, `hi`\n- `V` lines, har ek mein ek jaana hua naam aur uske own vector ke `d` numbers\n- `B` lines, har ek mein `d` numbers: bucket rows\n- ek line mein `Q`, phir ek line mein wo `Q` naam jo pooche gaye",
+      "output_format": "Har pooche gaye naam ke liye ek line: pieces ki ginti, sabse paas ke jaane hue naam ki jagah, cosine, aur uske vector ke `d` numbers. Cosine aur vector mein 6 decimals. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `2 ≤ V ≤ 300`\n- `1 ≤ Q ≤ 300`\n- `1 ≤ B ≤ 2000`\n- `1 ≤ d ≤ 32`\n- `1 ≤ lo ≤ hi ≤ 8`\n- naam mein `1` se `30` letters, `a` se `z` tak\n- table ki har value `-9` se `9` tak ka whole number",
+      "statement_rules": {
+        "output_when_empty": "Bina pieces wale naye naam ka vector zero hai; har cosine 0 hai, isliye sabse paas ki jagah 0 hai.",
+        "ties": "Jo cosine sabse bade se 0.000000001 ke andar hon wo barabar hain; sabse chhoti jagah jeetti hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Jaane hue aur naye naamon ka kaam ek jaisa hai. Kya ek helper words ki kisi bhi list ko vectors ki table bana sakta hai?",
+        "Har word ke row numbers ek list mein jama karo, wo rows jodo, phir own vector sirf tab jodo jab word jaana hua ho, aur gino ki kitni cheezein jodi.",
+        "Har vector ko uski length se divide karo, length 0 ho to 1 lo. Phir ek matrix product saare cosine de deta hai; sabse bada dhoondhne se pehle naam ka khud ka column chhupa do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har vector ko rows ke numbers ek ek karke jod kar banao, phir har pooche gaye naam ko loop mein har jaane hue naam se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek helper words ki kisi bhi list ke vectors ki table banata hai; rows ko unki length se divide karne ke baad ek matrix product har cosine deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`<apur>` mein 4 characters ke 3 pieces hain, `<apu`, `apur`, `pur>`, rows 3, 1 aur 1 mein: unka mean (1, 1) hai. `pur` ka bana hua vector (3, 1) hai, `gao` ka (0, 2); `pur` zyada paas hai."
+            },
+            {
+              "explanation": "`<me>` mein sirf 4 characters hain, isliye 6 ya 7 ka koi piece nahi. Naam naya hai, uska vector zero hai, har cosine 0 hai aur jagah 0 jeetti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek naya gaon ka naam apne do nishaan ke beech. Ek window us par sarakti hai aur ek ek piece kaat-ti hai; daayein pieces ke arrows aate hain aur unka mean arrow us jaane hue naam ki taraf mudta hai jisse wo zyada milta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Jo word training mein kabhi nahi tha, use vector kaise mil sakta hai?",
+        "back": "Uske dono siron par nishaan lagao, letters ke chhote tukde kaato, har tukde ki row hash wali table mein dekho, aur mean lo. Jaana hua word us mean mein apna own vector bhi jodta hai."
+      }
+    }
+  }
+}

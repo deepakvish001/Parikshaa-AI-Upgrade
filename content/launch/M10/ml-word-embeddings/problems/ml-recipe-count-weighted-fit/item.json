@@ -1,0 +1,479 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-recipe-count-weighted-fit",
+  "version": 1,
+  "title": "Repair the fit of the ingredient counts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "numpy",
+      "embeddings",
+      "gradients",
+      "optimization"
+    ],
+    "patterns": [
+      "weighted-least-squares",
+      "log-counts",
+      "adaptive-steps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of fitting word vectors to the logs of co-occurrence counts with a capped weight.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m10",
+      "module": "Word embeddings",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has:\n\n- a line with `R`, `C`, `d`, `steps`, then `top`, `power`, `rate`\n- `R` lines of `C` counts\n- `R` lines of `d` numbers: `W`, then a line with the `R` numbers of `b`\n- `C` lines of `d` numbers: `U`, then a line with the `C` numbers of `c`",
+  "output_format": "For every case: a line with the `steps + 1` losses, the `R` lines of `W`, a line with `b`, the `C` lines of `U`, a line with `c`. All numbers have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ R, C ≤ 200`\n- `1 ≤ d ≤ 8`\n- `1 ≤ steps ≤ 20`\n- `0 ≤ X ≤ 100000`, at most 2 decimals: a count can be a half\n- `1 ≤ top ≤ 1000, 0 ≤ power ≤ 2, 0 < rate ≤ 0.5`\n- every starting value is from `-3` to `3`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "top",
+      "type": "float",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "power",
+      "type": "float",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "note": "at most 0.5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If all counts are 0, every loss is 0 and nothing moves.",
+    "ties": "A count equal to top has weight 1. A zero cell takes no part even when power is 0.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weight-has-no-cap.py"
+      },
+      "expect": "WA",
+      "why": "Lets the weight grow past 1 for counts above top, so very common pairs rule the fit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-uses-moved-rows.py"
+      },
+      "expect": "WA",
+      "why": "Moves W and b first and works out the gradients of U and c from the moved values."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-history-forgets.py"
+      },
+      "expect": "WA",
+      "why": "Fills the history with the latest square only, so later steps do not get shorter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lost-the-two.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the 2 from the square; the history does not cancel it, because it starts at 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-cells-pull.py"
+      },
+      "expect": "WA",
+      "why": "Gives an empty cell the weight 0 to the power, which is 1 when the power is 0, and so pulls it to a log of 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 4 0.5 0.5\n1\n1\n0\n1\n0\n",
+          "expected": "0.500000 0.041822\n0.646447\n-0.353553\n0.646447\n-0.353553\n",
+          "explanation": "The weight is (1/4) to the power 0.5 = 0.5, the log is 0 and the miss is 1, so the loss is 0.5. All four gradients are 1 and all histories become 2, so each number falls by 0.5 / √2 = 0.353553."
+        },
+        {
+          "input": "1\n1 2 1 2 1 0.75 0.1\n1 0\n2\n-1\n1\n2.5\n-1 0.5\n",
+          "expected": "0.000000 0.000000 0.000000\n2.000000\n-1.000000\n1.000000\n2.500000\n-1.000000 0.500000\n",
+          "explanation": "The first cell gives 2 · 1 - 1 - 1 = 0, the log of 1, so it is already exact. The second count is 0 and takes no part. Nothing moves in the 2 steps."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 2 10 0.75 0.1\n1000\n0.5\n0.1\n0.4\n0.2\n",
+          "note": "one cell, a count above the cap"
+        },
+        {
+          "input": "1\n1 1 2 3 5 1 0.5\n0\n1 2\n3\n-1 1\n2\n",
+          "note": "one empty cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 2 3 100 1.5 0.3\n100 99.99 100.01\n0.5 -0.5\n0.1\n1 1\n0.2 0.3\n-0.4 0.6\n0 0.1 0.2\n",
+          "note": "a count equal to top, one just under and one just over"
+        },
+        {
+          "input": "1\n2 3 2 20 1 2 0.5\n100000 100000 0\n0.01 100000 1\n3 -3\n-3 3\n3 -3\n3 3\n-3 -3\n3 -3\n-3 3 0\n",
+          "note": "the largest counts and the largest rate, 20 steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 1 4 10 0 0.3\n3 0 20\n0 5 0\n0.5\n-0.4\n0.1 0.2\n1\n0.3\n-0.7\n0 0.1 0.2\n",
+          "note": "power 0: every counted cell weighs 1, empty cells still nothing"
+        },
+        {
+          "input": "1\n2 2 2 5 2 0.75 0.2\n0.5 0.25\n0.01 1.5\n0.1 0.2\n0.3 -0.1\n0 0\n0.4 0.4\n-0.2 0.5\n0 0\n",
+          "note": "counts below 1 have a negative log"
+        },
+        {
+          "input": "1\n3 3 2 6 5 0.5 0.4\n4 0 7\n0 0 0\n2 0 9\n0.1 0.2\n0.9 0.9\n-0.3 0.4\n0.5 0.6 0.7\n0.2 -0.2\n0.8 0.8\n0.6 0.1\n0.3 0.2 0.1\n",
+          "note": "a whole row and a whole column are empty"
+        },
+        {
+          "input": "1\n1 5 3 8 8 1 0.25\n1 2 4 8 16\n0.3 -0.2 0.5\n0.4\n0.1 0.1 0.1\n0.2 0 -0.2\n-0.3 0.3 0.1\n0.5 0.5 0.5\n0 0 0.7\n0 0 0 0 0\n",
+          "note": "one row against many columns"
+        },
+        {
+          "input": "1\n3 2 2 5 20 0.75 0.5\n30 2\n5 0\n1 60\n0 0\n0 0\n0 0\n0 0 0\n0 0\n0 0\n0 0\n",
+          "note": "zero vectors: only the single numbers can move"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          30,
+          4,
+          5,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          5,
+          3,
+          3,
+          6,
+          "common"
+        ],
+        [
+          13,
+          30,
+          4,
+          4,
+          2,
+          6,
+          "holes"
+        ],
+        [
+          14,
+          30,
+          4,
+          5,
+          3,
+          5,
+          "flat"
+        ],
+        [
+          15,
+          30,
+          5,
+          4,
+          3,
+          8,
+          "halves"
+        ],
+        [
+          16,
+          30,
+          6,
+          7,
+          4,
+          10,
+          "common"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          200,
+          180,
+          8,
+          20,
+          "full"
+        ],
+        [
+          22,
+          4,
+          90,
+          110,
+          6,
+          20,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          20,
+          24,
+          5,
+          20,
+          "common"
+        ],
+        [
+          32,
+          40,
+          24,
+          20,
+          5,
+          20,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the three complaints one at a time and find the one line behind each. What should the weight of a count of ten times `top` be?",
+    "Write down which values each of the four gradients reads. Is any of them already changed by then?",
+    "The history is a sum over all steps so far. Look at whether the program adds to it or fills it afresh."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(steps · R · C · d)",
+      "space": "O((R + C) · d)",
+      "summary": "Visit the cells one by one, add each cell's part to the loss and to four lists of gradients, then move every number with its own history."
+    },
+    {
+      "name": "optimal",
+      "time": "O(steps · R · C · d)",
+      "space": "O(R · C)",
+      "summary": "Keep the capped weights and the logs as tables made once, with 0 in empty cells; in each step one matrix of weighted misses gives all four gradients before anything moves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "On the left the weight curve that rises with the count and then stays flat at 1, with every counted pair on it. On the right each pair's fitted value against the log of its count; the gaps to the slanted line shrink with each step.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"power","kind":"choice","label":{"en":"Power of the weight","hi-Latn":"Weight ki power"},"values":["0.4","0.75","1.5"],"start":1}],"marks":[{"type":"segments","pairs":[[30,0,30,1.1]],"tone":"mute","dashed":true},{"type":"line","points":[[0,0],[2,0.3385],[4,0.4467],[6,0.5253],[8,0.5894],[10,0.6444],[12,0.6931],[14,0.7372],[16,0.7777],[18,0.8152],[20,0.8503],[22,0.8833],[24,0.9146],[26,0.9444],[28,0.9728],[30,1],[32,1],[34,1],[36,1],[38,1],[40,1],[42,1],[44,1],[46,1],[48,1],[50,1],[52,1],[54,1],[56,1],[58,1],[60,1],[62,1],[64,1],[66,1],[68,1],[70,1],[72,1],[74,1],[76,1],[78,1],[80,1]],"tone":"mute"},{"type":"dots","points":[[3,0.3981],[9,0.6178],[2,0.3385],[14,0.7372],[25,0.9297],[5,0.4884]],"tone":"second"},{"type":"dots","points":[[40,1],[70,1],[50,1]],"tone":"third","shape":"square"},{"type":"dots","points":[[70,1]],"tone":"bad","shape":"cross","big":true},{"type":"line","points":[[0,0],[5,5]],"tone":"good","dashed":true},{"type":"segments","pairs":[[3.689,3.689,3.689,0.2515],[1.099,1.099,1.099,0.01147],[2.197,2.197,2.197,0.0151],[0.6931,0.6931,0.6931,-0.08773],[4.248,4.248,4.248,0.09966],[2.639,2.639,2.639,-0.08037],[3.219,3.219,3.219,-0.1776],[1.609,1.609,1.609,0.1102],[3.912,3.912,3.912,0.05722]],"tone":"bad"},{"type":"dots","points":[[1.099,0.01147],[2.197,0.0151],[0.6931,-0.08773],[2.639,-0.08037],[3.219,-0.1776],[1.609,0.1102]],"tone":"second"},{"type":"dots","points":[[3.689,0.2515],[4.248,0.09966],[3.912,0.05722]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,2.31],[1.099,1.099,1.099,1.461],[2.197,2.197,2.197,1.735],[0.6931,0.6931,0.6931,0.8684],[4.248,4.248,4.248,1.301],[2.639,2.639,2.639,1.085],[3.219,3.219,3.219,1.316],[1.609,1.609,1.609,0.8296],[3.912,3.912,3.912,1.33]],"tone":"bad"},{"type":"dots","points":[[1.099,1.461],[2.197,1.735],[0.6931,0.8684],[2.639,1.085],[3.219,1.316],[1.609,0.8296]],"tone":"second"},{"type":"dots","points":[[3.689,2.31],[4.248,1.301],[3.912,1.33]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.779],[1.099,1.099,1.099,1.977],[2.197,2.197,2.197,3.12],[0.6931,0.6931,0.6931,1.382],[4.248,4.248,4.248,2.815],[2.639,2.639,2.639,2.263],[3.219,3.219,3.219,2.149],[1.609,1.609,1.609,1.266],[3.912,3.912,3.912,2.699]],"tone":"bad"},{"type":"dots","points":[[1.099,1.977],[2.197,3.12],[0.6931,1.382],[2.639,2.263],[3.219,2.149],[1.609,1.266]],"tone":"second"},{"type":"dots","points":[[3.689,3.779],[4.248,2.815],[3.912,2.699]],"tone":"third","shape":"square"},{"type":"dots","points":[[9,0.6178]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.689,3.689,3.689,3.287],[1.099,1.099,1.099,1.922],[2.197,2.197,2.197,2.999],[0.6931,0.6931,0.6931,1.36],[4.248,4.248,4.248,3.986],[2.639,2.639,2.639,2.912],[3.219,3.219,3.219,2.888],[1.609,1.609,1.609,1.658],[3.912,3.912,3.912,3.329]],"tone":"bad"},{"type":"dots","points":[[1.099,1.922],[2.197,2.999],[0.6931,1.36],[2.639,2.912],[3.219,2.888],[1.609,1.658]],"tone":"second"},{"type":"dots","points":[[3.689,3.287],[4.248,3.986],[3.912,3.329]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.485],[1.099,1.099,1.099,1.68],[2.197,2.197,2.197,3.023],[0.6931,0.6931,0.6931,1.141],[4.248,4.248,4.248,4.219],[2.639,2.639,2.639,2.665],[3.219,3.219,3.219,3.096],[1.609,1.609,1.609,1.619],[3.912,3.912,3.912,3.622]],"tone":"bad"},{"type":"dots","points":[[1.099,1.68],[2.197,3.023],[0.6931,1.141],[2.639,2.665],[3.219,3.096],[1.609,1.619]],"tone":"second"},{"type":"dots","points":[[3.689,3.485],[4.248,4.219],[3.912,3.622]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.445],[1.099,1.099,1.099,1.432],[2.197,2.197,2.197,2.804],[0.6931,0.6931,0.6931,0.9428],[4.248,4.248,4.248,4.263],[2.639,2.639,2.639,2.644],[3.219,3.219,3.219,3.131],[1.609,1.609,1.609,1.624],[3.912,3.912,3.912,3.644]],"tone":"bad"},{"type":"dots","points":[[1.099,1.432],[2.197,2.804],[0.6931,0.9428],[2.639,2.644],[3.219,3.131],[1.609,1.624]],"tone":"second"},{"type":"dots","points":[[3.689,3.445],[4.248,4.263],[3.912,3.644]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.572],[1.099,1.099,1.099,1.293],[2.197,2.197,2.197,2.755],[0.6931,0.6931,0.6931,0.8131],[4.248,4.248,4.248,4.259],[2.639,2.639,2.639,2.636],[3.219,3.219,3.219,3.179],[1.609,1.609,1.609,1.623],[3.912,3.912,3.912,3.729]],"tone":"bad"},{"type":"dots","points":[[1.099,1.293],[2.197,2.755],[0.6931,0.8131],[2.639,2.636],[3.219,3.179],[1.609,1.623]],"tone":"second"},{"type":"dots","points":[[3.689,3.572],[4.248,4.259],[3.912,3.729]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.535],[1.099,1.099,1.099,1.195],[2.197,2.197,2.197,2.62],[0.6931,0.6931,0.6931,0.745],[4.248,4.248,4.248,4.258],[2.639,2.639,2.639,2.637],[3.219,3.219,3.219,3.197],[1.609,1.609,1.609,1.616],[3.912,3.912,3.912,3.743]],"tone":"bad"},{"type":"dots","points":[[1.099,1.195],[2.197,2.62],[0.6931,0.745],[2.639,2.637],[3.219,3.197],[1.609,1.616]],"tone":"second"},{"type":"dots","points":[[3.689,3.535],[4.248,4.258],[3.912,3.743]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.614],[1.099,1.099,1.099,1.137],[2.197,2.197,2.197,2.584],[0.6931,0.6931,0.6931,0.7049],[4.248,4.248,4.248,4.253],[2.639,2.639,2.639,2.637],[3.219,3.219,3.219,3.215],[1.609,1.609,1.609,1.612],[3.912,3.912,3.912,3.791]],"tone":"bad"},{"type":"dots","points":[[1.099,1.137],[2.197,2.584],[0.6931,0.7049],[2.639,2.637],[3.219,3.215],[1.609,1.612]],"tone":"second"},{"type":"dots","points":[[3.689,3.614],[4.248,4.253],[3.912,3.791]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0],[2,0.1312],[4,0.2207],[6,0.2991],[8,0.3711],[10,0.4387],[12,0.503],[14,0.5646],[16,0.6241],[18,0.6817],[20,0.7378],[22,0.7925],[24,0.8459],[26,0.8982],[28,0.9496],[30,1],[32,1],[34,1],[36,1],[38,1],[40,1],[42,1],[44,1],[46,1],[48,1],[50,1],[52,1],[54,1],[56,1],[58,1],[60,1],[62,1],[64,1],[66,1],[68,1],[70,1],[72,1],[74,1],[76,1],[78,1],[80,1]],"tone":"mute"},{"type":"dots","points":[[3,0.1778],[9,0.4054],[2,0.1312],[14,0.5646],[25,0.8722],[5,0.2608]],"tone":"second"},{"type":"segments","pairs":[[3.689,3.689,3.689,2.327],[1.099,1.099,1.099,1.169],[2.197,2.197,2.197,1.733],[0.6931,0.6931,0.6931,0.8642],[4.248,4.248,4.248,1.475],[2.639,2.639,2.639,1.083],[3.219,3.219,3.219,1.186],[1.609,1.609,1.609,0.8345],[3.912,3.912,3.912,1.316]],"tone":"bad"},{"type":"dots","points":[[1.099,1.169],[2.197,1.733],[0.6931,0.8642],[2.639,1.083],[3.219,1.186],[1.609,0.8345]],"tone":"second"},{"type":"dots","points":[[3.689,2.327],[4.248,1.475],[3.912,1.316]],"tone":"third","shape":"square"},{"type":"dots","points":[[50,1]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.689,3.689,3.689,3.83],[1.099,1.099,1.099,1.583],[2.197,2.197,2.197,3.166],[0.6931,0.6931,0.6931,1.25],[4.248,4.248,4.248,3.078],[2.639,2.639,2.639,2.249],[3.219,3.219,3.219,1.913],[1.609,1.609,1.609,1.266],[3.912,3.912,3.912,2.669]],"tone":"bad"},{"type":"dots","points":[[1.099,1.583],[2.197,3.166],[0.6931,1.25],[2.639,2.249],[3.219,1.913],[1.609,1.266]],"tone":"second"},{"type":"dots","points":[[3.689,3.83],[4.248,3.078],[3.912,2.669]],"tone":"third","shape":"square"},{"type":"dots","points":[[9,0.4054]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.689,3.689,3.689,3.398],[1.099,1.099,1.099,1.814],[2.197,2.197,2.197,3.225],[0.6931,0.6931,0.6931,1.331],[4.248,4.248,4.248,4.177],[2.639,2.639,2.639,2.846],[3.219,3.219,3.219,2.822],[1.609,1.609,1.609,1.66],[3.912,3.912,3.912,3.371]],"tone":"bad"},{"type":"dots","points":[[1.099,1.814],[2.197,3.225],[0.6931,1.331],[2.639,2.846],[3.219,2.822],[1.609,1.66]],"tone":"second"},{"type":"dots","points":[[3.689,3.398],[4.248,4.177],[3.912,3.371]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.52],[1.099,1.099,1.099,1.823],[2.197,2.197,2.197,3.23],[0.6931,0.6931,0.6931,1.246],[4.248,4.248,4.248,4.246],[2.639,2.639,2.639,2.642],[3.219,3.219,3.219,3.139],[1.609,1.609,1.609,1.649],[3.912,3.912,3.912,3.671]],"tone":"bad"},{"type":"dots","points":[[1.099,1.823],[2.197,3.23],[0.6931,1.246],[2.639,2.642],[3.219,3.139],[1.609,1.649]],"tone":"second"},{"type":"dots","points":[[3.689,3.52],[4.248,4.246],[3.912,3.671]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.469],[1.099,1.099,1.099,1.688],[2.197,2.197,2.197,3.02],[0.6931,0.6931,0.6931,1.156],[4.248,4.248,4.248,4.258],[2.639,2.639,2.639,2.634],[3.219,3.219,3.219,3.152],[1.609,1.609,1.609,1.628],[3.912,3.912,3.912,3.693]],"tone":"bad"},{"type":"dots","points":[[1.099,1.688],[2.197,3.02],[0.6931,1.156],[2.639,2.634],[3.219,3.152],[1.609,1.628]],"tone":"second"},{"type":"dots","points":[[3.689,3.469],[4.248,4.258],[3.912,3.693]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.558],[1.099,1.099,1.099,1.58],[2.197,2.197,2.197,2.947],[0.6931,0.6931,0.6931,1.075],[4.248,4.248,4.248,4.254],[2.639,2.639,2.639,2.635],[3.219,3.219,3.219,3.169],[1.609,1.609,1.609,1.621],[3.912,3.912,3.912,3.747]],"tone":"bad"},{"type":"dots","points":[[1.099,1.58],[2.197,2.947],[0.6931,1.075],[2.639,2.635],[3.219,3.169],[1.609,1.621]],"tone":"second"},{"type":"dots","points":[[3.689,3.558],[4.248,4.254],[3.912,3.747]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.547],[1.099,1.099,1.099,1.481],[2.197,2.197,2.197,2.827],[0.6931,0.6931,0.6931,1.004],[4.248,4.248,4.248,4.255],[2.639,2.639,2.639,2.637],[3.219,3.219,3.219,3.181],[1.609,1.609,1.609,1.617],[3.912,3.912,3.912,3.76]],"tone":"bad"},{"type":"dots","points":[[1.099,1.481],[2.197,2.827],[0.6931,1.004],[2.639,2.637],[3.219,3.181],[1.609,1.617]],"tone":"second"},{"type":"dots","points":[[3.689,3.547],[4.248,4.255],[3.912,3.76]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.593],[1.099,1.099,1.099,1.398],[2.197,2.197,2.197,2.765],[0.6931,0.6931,0.6931,0.9427],[4.248,4.248,4.248,4.254],[2.639,2.639,2.639,2.637],[3.219,3.219,3.219,3.19],[1.609,1.609,1.609,1.614],[3.912,3.912,3.912,3.79]],"tone":"bad"},{"type":"dots","points":[[1.099,1.398],[2.197,2.765],[0.6931,0.9427],[2.639,2.637],[3.219,3.19],[1.609,1.614]],"tone":"second"},{"type":"dots","points":[[3.689,3.593],[4.248,4.254],[3.912,3.79]],"tone":"third","shape":"square"},{"type":"line","points":[[0,0],[2,0.01721],[4,0.04869],[6,0.08944],[8,0.1377],[10,0.1925],[12,0.253],[14,0.3188],[16,0.3895],[18,0.4648],[20,0.5443],[22,0.628],[24,0.7155],[26,0.8068],[28,0.9017],[30,1],[32,1],[34,1],[36,1],[38,1],[40,1],[42,1],[44,1],[46,1],[48,1],[50,1],[52,1],[54,1],[56,1],[58,1],[60,1],[62,1],[64,1],[66,1],[68,1],[70,1],[72,1],[74,1],[76,1],[78,1],[80,1]],"tone":"mute"},{"type":"dots","points":[[3,0.03162],[9,0.1643],[2,0.01721],[14,0.3188],[25,0.7607],[5,0.06804]],"tone":"second"},{"type":"segments","pairs":[[3.689,3.689,3.689,2.327],[1.099,1.099,1.099,0.8426],[2.197,2.197,2.197,1.687],[0.6931,0.6931,0.6931,0.8603],[4.248,4.248,4.248,1.739],[2.639,2.639,2.639,1.004],[3.219,3.219,3.219,1.034],[1.609,1.609,1.609,0.8388],[3.912,3.912,3.912,1.3]],"tone":"bad"},{"type":"dots","points":[[1.099,0.8426],[2.197,1.687],[0.6931,0.8603],[2.639,1.004],[3.219,1.034],[1.609,0.8388]],"tone":"second"},{"type":"dots","points":[[3.689,2.327],[4.248,1.739],[3.912,1.3]],"tone":"third","shape":"square"},{"type":"dots","points":[[25,0.7607]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.689,3.689,3.689,3.835],[1.099,1.099,1.099,1.131],[2.197,2.197,2.197,3.159],[0.6931,0.6931,0.6931,1.157],[4.248,4.248,4.248,3.441],[2.639,2.639,2.639,2.027],[3.219,3.219,3.219,1.697],[1.609,1.609,1.609,1.269],[3.912,3.912,3.912,2.602]],"tone":"bad"},{"type":"dots","points":[[1.099,1.131],[2.197,3.159],[0.6931,1.157],[2.639,2.027],[3.219,1.697],[1.609,1.269]],"tone":"second"},{"type":"dots","points":[[3.689,3.835],[4.248,3.441],[3.912,2.602]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.519],[1.099,1.099,1.099,1.532],[2.197,2.197,2.197,3.499],[0.6931,0.6931,0.6931,1.256],[4.248,4.248,4.248,4.326],[2.639,2.639,2.639,2.591],[3.219,3.219,3.219,2.836],[1.609,1.609,1.609,1.684],[3.912,3.912,3.912,3.364]],"tone":"bad"},{"type":"dots","points":[[1.099,1.532],[2.197,3.499],[0.6931,1.256],[2.639,2.591],[3.219,2.836],[1.609,1.684]],"tone":"second"},{"type":"dots","points":[[3.689,3.519],[4.248,4.326],[3.912,3.364]],"tone":"third","shape":"square"},{"type":"dots","points":[[9,0.1643]],"tone":"bad","shape":"cross","big":true},{"type":"segments","pairs":[[3.689,3.689,3.689,3.613],[1.099,1.099,1.099,1.696],[2.197,2.197,2.197,3.633],[0.6931,0.6931,0.6931,1.231],[4.248,4.248,4.248,4.25],[2.639,2.639,2.639,2.602],[3.219,3.219,3.219,3.132],[1.609,1.609,1.609,1.73],[3.912,3.912,3.912,3.81]],"tone":"bad"},{"type":"dots","points":[[1.099,1.696],[2.197,3.633],[0.6931,1.231],[2.639,2.602],[3.219,3.132],[1.609,1.73]],"tone":"second"},{"type":"dots","points":[[3.689,3.613],[4.248,4.25],[3.912,3.81]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.547],[1.099,1.099,1.099,1.725],[2.197,2.197,2.197,3.441],[0.6931,0.6931,0.6931,1.22],[4.248,4.248,4.248,4.258],[2.639,2.639,2.639,2.622],[3.219,3.219,3.219,3.203],[1.609,1.609,1.609,1.73],[3.912,3.912,3.912,3.79]],"tone":"bad"},{"type":"dots","points":[[1.099,1.725],[2.197,3.441],[0.6931,1.22],[2.639,2.622],[3.219,3.203],[1.609,1.73]],"tone":"second"},{"type":"dots","points":[[3.689,3.547],[4.248,4.258],[3.912,3.79]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.6],[1.099,1.099,1.099,1.721],[2.197,2.197,2.197,3.364],[0.6931,0.6931,0.6931,1.209],[4.248,4.248,4.248,4.249],[2.639,2.639,2.639,2.626],[3.219,3.219,3.219,3.185],[1.609,1.609,1.609,1.698],[3.912,3.912,3.912,3.824]],"tone":"bad"},{"type":"dots","points":[[1.099,1.721],[2.197,3.364],[0.6931,1.209],[2.639,2.626],[3.219,3.185],[1.609,1.698]],"tone":"second"},{"type":"dots","points":[[3.689,3.6],[4.248,4.249],[3.912,3.824]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.588],[1.099,1.099,1.099,1.718],[2.197,2.197,2.197,3.252],[0.6931,0.6931,0.6931,1.2],[4.248,4.248,4.248,4.252],[2.639,2.639,2.639,2.631],[3.219,3.219,3.219,3.199],[1.609,1.609,1.609,1.682],[3.912,3.912,3.912,3.819]],"tone":"bad"},{"type":"dots","points":[[1.099,1.718],[2.197,3.252],[0.6931,1.2],[2.639,2.631],[3.219,3.199],[1.609,1.682]],"tone":"second"},{"type":"dots","points":[[3.689,3.588],[4.248,4.252],[3.912,3.819]],"tone":"third","shape":"square"},{"type":"segments","pairs":[[3.689,3.689,3.689,3.609],[1.099,1.099,1.099,1.707],[2.197,2.197,2.197,3.182],[0.6931,0.6931,0.6931,1.19],[4.248,4.248,4.248,4.25],[2.639,2.639,2.639,2.632],[3.219,3.219,3.219,3.196],[1.609,1.609,1.609,1.662],[3.912,3.912,3.912,3.832]],"tone":"bad"},{"type":"dots","points":[[1.099,1.707],[2.197,3.182],[0.6931,1.19],[2.639,2.632],[3.219,3.196],[1.609,1.662]],"tone":"second"},{"type":"dots","points":[[3.689,3.609],[4.248,4.25],[3.912,3.832]],"tone":"third","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Start: loss 64.78. The pair with count 70 costs most: weight 1.00, gap 4.15.","hi-Latn":"Shuruaat: loss 64.78. Count 70 wali jodi ka kharch sabse zyada: weight 1.00, doori 4.15."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,4],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,6,7,8],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"64.78","tone":"main"},{"label":"Left of start","value":"100%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 1: loss 22.90. The pair with count 70 costs most: weight 1.00, gap 2.95.","hi-Latn":"Step 1: loss 22.90. Count 70 wali jodi ka kharch sabse zyada: weight 1.00, doori 2.95."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,4],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,9,10,11],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"22.90","tone":"main"},{"label":"Left of start","value":"35%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 2: loss 5.75. The pair with count 70 costs most: weight 1.00, gap 1.43.","hi-Latn":"Step 2: loss 5.75. Count 70 wali jodi ka kharch sabse zyada: weight 1.00, doori 1.43."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,4],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,12,13,14],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"5.75","tone":"main"},{"label":"Left of start","value":"9%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 3: loss 1.55. The pair with count 9 costs most: weight 0.62, gap 0.80.","hi-Latn":"Step 3: loss 1.55. Count 9 wali jodi ka kharch sabse zyada: weight 0.62, doori 0.80."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,15],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,16,17,18],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"1.55","tone":"main"},{"label":"Left of start","value":"2%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 4: loss 0.76. The pair with count 9 costs most: weight 0.62, gap 0.83.","hi-Latn":"Step 4: loss 0.76. Count 9 wali jodi ka kharch sabse zyada: weight 0.62, doori 0.83."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,15],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,19,20,21],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.76","tone":"main"},{"label":"Left of start","value":"1%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 5: loss 0.43. The pair with count 9 costs most: weight 0.62, gap 0.61.","hi-Latn":"Step 5: loss 0.43. Count 9 wali jodi ka kharch sabse zyada: weight 0.62, doori 0.61."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,15],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,22,23,24],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.43","tone":"main"},{"label":"Left of start","value":"1%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 6: loss 0.26. The pair with count 9 costs most: weight 0.62, gap 0.56.","hi-Latn":"Step 6: loss 0.26. Count 9 wali jodi ka kharch sabse zyada: weight 0.62, doori 0.56."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,15],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,25,26,27],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.26","tone":"main"},{"label":"Left of start","value":"0%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 7: loss 0.17. The pair with count 9 costs most: weight 0.62, gap 0.42.","hi-Latn":"Step 7: loss 0.17. Count 9 wali jodi ka kharch sabse zyada: weight 0.62, doori 0.42."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,15],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,28,29,30],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.17","tone":"main"},{"label":"Left of start","value":"0%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 8: loss 0.11. The pair with count 9 costs most: weight 0.62, gap 0.39.","hi-Latn":"Step 8: loss 0.11. Count 9 wali jodi ka kharch sabse zyada: weight 0.62, doori 0.39."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,1,2,3,15],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,31,32,33],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.11","tone":"main"},{"label":"Left of start","value":"0%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]}]},{"frames":[{"caption":{"en":"Start: loss 60.93. The pair with count 70 costs most: weight 1.00, gap 4.15.","hi-Latn":"Shuruaat: loss 60.93. Count 70 wali jodi ka kharch sabse zyada: weight 1.00, doori 4.15."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,4],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,6,7,8],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"60.93","tone":"main"},{"label":"Left of start","value":"100%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 1: loss 21.50. The pair with count 70 costs most: weight 1.00, gap 2.77.","hi-Latn":"Step 1: loss 21.50. Count 70 wali jodi ka kharch sabse zyada: weight 1.00, doori 2.77."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,4],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,36,37,38],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"21.50","tone":"main"},{"label":"Left of start","value":"35%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 2: loss 5.00. The pair with count 50 costs most: weight 1.00, gap 1.24.","hi-Latn":"Step 2: loss 5.00. Count 50 wali jodi ka kharch sabse zyada: weight 1.00, doori 1.24."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,39],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,40,41,42],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"5.00","tone":"main"},{"label":"Left of start","value":"8%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 3: loss 1.12. The pair with count 9 costs most: weight 0.41, gap 1.03.","hi-Latn":"Step 3: loss 1.12. Count 9 wali jodi ka kharch sabse zyada: weight 0.41, doori 1.03."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,43],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,44,45,46],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"1.12","tone":"main"},{"label":"Left of start","value":"2%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 4: loss 0.66. The pair with count 9 costs most: weight 0.41, gap 1.03.","hi-Latn":"Step 4: loss 0.66. Count 9 wali jodi ka kharch sabse zyada: weight 0.41, doori 1.03."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,43],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,47,48,49],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.66","tone":"main"},{"label":"Left of start","value":"1%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 5: loss 0.46. The pair with count 9 costs most: weight 0.41, gap 0.82.","hi-Latn":"Step 5: loss 0.46. Count 9 wali jodi ka kharch sabse zyada: weight 0.41, doori 0.82."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,43],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,50,51,52],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.46","tone":"main"},{"label":"Left of start","value":"1%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 6: loss 0.33. The pair with count 9 costs most: weight 0.41, gap 0.75.","hi-Latn":"Step 6: loss 0.33. Count 9 wali jodi ka kharch sabse zyada: weight 0.41, doori 0.75."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,43],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,53,54,55],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.33","tone":"main"},{"label":"Left of start","value":"1%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 7: loss 0.24. The pair with count 9 costs most: weight 0.41, gap 0.63.","hi-Latn":"Step 7: loss 0.24. Count 9 wali jodi ka kharch sabse zyada: weight 0.41, doori 0.63."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,43],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,56,57,58],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.24","tone":"main"},{"label":"Left of start","value":"0%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 8: loss 0.18. The pair with count 9 costs most: weight 0.41, gap 0.57.","hi-Latn":"Step 8: loss 0.18. Count 9 wali jodi ka kharch sabse zyada: weight 0.41, doori 0.57."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,34,35,3,43],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,59,60,61],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.18","tone":"main"},{"label":"Left of start","value":"0%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]}]},{"frames":[{"caption":{"en":"Start: loss 56.00. The pair with count 70 costs most: weight 1.00, gap 4.15.","hi-Latn":"Shuruaat: loss 56.00. Count 70 wali jodi ka kharch sabse zyada: weight 1.00, doori 4.15."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,4],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,6,7,8],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"56.00","tone":"main"},{"label":"Left of start","value":"100%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 1: loss 19.54. The pair with count 50 costs most: weight 1.00, gap 2.61.","hi-Latn":"Step 1: loss 19.54. Count 50 wali jodi ka kharch sabse zyada: weight 1.00, doori 2.61."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,39],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,64,65,66],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"19.54","tone":"main"},{"label":"Left of start","value":"35%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 2: loss 4.44. The pair with count 25 costs most: weight 0.76, gap 1.52.","hi-Latn":"Step 2: loss 4.44. Count 25 wali jodi ka kharch sabse zyada: weight 0.76, doori 1.52."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,67],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,68,69,70],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"4.44","tone":"main"},{"label":"Left of start","value":"8%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 3: loss 0.74. The pair with count 50 costs most: weight 1.00, gap 0.55.","hi-Latn":"Step 3: loss 0.74. Count 50 wali jodi ka kharch sabse zyada: weight 1.00, doori 0.55."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,39],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,71,72,73],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.74","tone":"main"},{"label":"Left of start","value":"1%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 4: loss 0.38. The pair with count 9 costs most: weight 0.16, gap 1.44.","hi-Latn":"Step 4: loss 0.38. Count 9 wali jodi ka kharch sabse zyada: weight 0.16, doori 1.44."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,74],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,75,76,77],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.38","tone":"main"},{"label":"Left of start","value":"1%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 5: loss 0.31. The pair with count 9 costs most: weight 0.16, gap 1.24.","hi-Latn":"Step 5: loss 0.31. Count 9 wali jodi ka kharch sabse zyada: weight 0.16, doori 1.24."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,74],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,78,79,80],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.31","tone":"main"},{"label":"Left of start","value":"1%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 6: loss 0.26. The pair with count 9 costs most: weight 0.16, gap 1.17.","hi-Latn":"Step 6: loss 0.26. Count 9 wali jodi ka kharch sabse zyada: weight 0.16, doori 1.17."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,74],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,81,82,83],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.26","tone":"main"},{"label":"Left of start","value":"0%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 7: loss 0.22. The pair with count 9 costs most: weight 0.16, gap 1.06.","hi-Latn":"Step 7: loss 0.22. Count 9 wali jodi ka kharch sabse zyada: weight 0.16, doori 1.06."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,74],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,84,85,86],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.22","tone":"main"},{"label":"Left of start","value":"0%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]},{"caption":{"en":"Step 8: loss 0.19. The pair with count 9 costs most: weight 0.16, gap 0.98.","hi-Latn":"Step 8: loss 0.19. Count 9 wali jodi ka kharch sabse zyada: weight 0.16, doori 0.98."},"panels":[{"type":"plot","x":[0,80],"y":[0,1.1],"marks":[0,62,63,3,74],"xLabel":"count","yLabel":"weight","title":{"en":"How much a pair matters","hi-Latn":"Jodi kitni zaroori hai"}},{"type":"plot","x":[0,5],"y":[-1.5,5.5],"marks":[5,87,88,89],"xLabel":"log of count","yLabel":"fitted value","title":{"en":"Gap to the slanted line","hi-Latn":"Tirchhi line se doori"}}],"readouts":[{"label":"Loss","value":"0.19","tone":"main"},{"label":"Left of start","value":"0%","tone":"main"},{"label":"Weight 1","value":"3 pairs","tone":"third"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "In a weighted fit of log counts, why is the weight capped and why are zero cells left out?",
+    "back": "The cap stops a few very common pairs from ruling the fit. A zero has no log, and its weight is 0, so the sum runs over counted pairs only."
+  },
+  "related": [
+    "ml-recipe-words-that-keep-company",
+    "ml-chat-true-pair-false-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ingredient counts ka fit theek karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein:\n\n- ek line mein `R`, `C`, `d`, `steps`, phir `top`, `power`, `rate`\n- `R` lines, har ek mein `C` counts\n- `R` lines, har ek mein `d` numbers: `W`, phir ek line mein `b` ke `R` numbers\n- `C` lines, har ek mein `d` numbers: `U`, phir ek line mein `c` ke `C` numbers",
+      "output_format": "Har case ke liye: ek line mein `steps + 1` losses, `W` ki `R` lines, ek line mein `b`, `U` ki `C` lines, ek line mein `c`. Saare numbers mein 6 decimals. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ R, C ≤ 200`\n- `1 ≤ d ≤ 8`\n- `1 ≤ steps ≤ 20`\n- `0 ≤ X ≤ 100000`, zyada se zyada 2 decimals: count aadha bhi ho sakta hai\n- `1 ≤ top ≤ 1000, 0 ≤ power ≤ 2, 0 < rate ≤ 0.5`\n- har shuruaati value `-3` se `3` tak",
+      "statement_rules": {
+        "output_when_empty": "Agar saare counts 0 hon, to har loss 0 hai aur kuch nahi hilta.",
+        "ties": "top ke barabar count ka weight 1 hai. Zero cell hissa nahi leta, power 0 ho tab bhi.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Teeno shikayaton ko ek ek karke lo aur har ek ke peeche ki ek line dhoondho. `top` ke das guna count ka weight kya hona chahiye?",
+        "Likho ki chaaron gradients kaunsi values padhte hain. Kya tab tak unmein se koi badal chuki hai?",
+        "History ab tak ke saare steps ka sum hai. Dekho ki program usme jodta hai ya use naye sire se bharta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cells par ek ek karke jao, har cell ka hissa loss mein aur gradients ki chaar lists mein jodo, phir har number ko uski apni history ke saath hilao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Capped weights aur logs ko ek baar bani tables mein rakho, khaali cells mein 0; har step mein weighted misses ki ek matrix chaaron gradients de deti hai, kuch bhi hilne se pehle."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Weight (1/4) ki power 0.5 = 0.5 hai, log 0 hai aur miss 1 hai, isliye loss 0.5 hai. Chaaron gradients 1 hain aur saari history 2 ho jaati hai, isliye har number 0.5 / √2 = 0.353553 ghatta hai."
+            },
+            {
+              "explanation": "Pehla cell 2 · 1 - 1 - 1 = 0 deta hai, jo 1 ka log hai, yaani pehle se exact. Doosra count 0 hai aur hissa nahi leta. 2 steps mein kuch nahi hilta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Baayein weight curve hai jo count ke saath chadhta hai aur phir 1 par sapaat rehta hai, us par har gini hui jodi. Daayein har jodi ki fit ki hui value uske count ke log ke saamne; tirchhi line se doori har step mein ghatti hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Log counts ke weighted fit mein weight par cap kyun hai aur zero cells kyun chhodte hain?",
+        "back": "Cap kuch bahut aam jodiyon ko fit par raaj karne se rokta hai. Zero ka log nahi hota, aur uska weight 0 hai, isliye sum sirf gini hui jodiyon par chalta hai."
+      }
+    }
+  }
+}
