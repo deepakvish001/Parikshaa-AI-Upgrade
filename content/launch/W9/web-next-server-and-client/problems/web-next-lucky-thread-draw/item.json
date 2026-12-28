@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/web-problem@1",
+  "slug": "web-next-lucky-thread-draw",
+  "version": 1,
+  "title": "The lucky thread",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nextjs",
+      "react"
+    ],
+    "patterns": [
+      "hydration",
+      "request-time-rendering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, files, checks and editorial; no other site's problem was read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "web-w9",
+      "module": "Server and client components",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.en.md"
+  },
+  "setup": {
+    "runs": "next",
+    "entry": "components/lucky-ticket.tsx",
+    "allow_new": false,
+    "files": [
+      {
+        "path": "components/lucky-ticket.tsx",
+        "content": {
+          "$file": "start/components/lucky-ticket.tsx"
+        }
+      },
+      {
+        "path": "app/page.tsx",
+        "content": {
+          "$file": "start/app/page.tsx"
+        }
+      },
+      {
+        "path": "app/globals.css",
+        "content": {
+          "$file": "start/app/globals.css"
+        },
+        "read_only": true
+      },
+      {
+        "path": "app/layout.tsx",
+        "content": {
+          "$file": "start/app/layout.tsx"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/draw.ts",
+        "content": {
+          "$file": "start/lib/draw.ts"
+        },
+        "read_only": true
+      },
+      {
+        "path": "lib/shows.ts",
+        "content": {
+          "$file": "start/lib/shows.ts"
+        },
+        "read_only": true
+      }
+    ]
+  },
+  "reference": [
+    {
+      "path": "app/page.tsx",
+      "content": {
+        "$file": "reference/app/page.tsx"
+      }
+    },
+    {
+      "path": "components/lucky-ticket.tsx",
+      "content": {
+        "$file": "reference/components/lucky-ticket.tsx"
+      }
+    }
+  ],
+  "wrong": [
+    {
+      "id": "drawn-in-effect",
+      "why": "Draws the first thread in an effect: no error, but the server's HTML has no thread in it.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/drawn-in-effect/app/page.tsx"
+          }
+        },
+        {
+          "path": "components/lucky-ticket.tsx",
+          "content": {
+            "$file": "wrong/drawn-in-effect/components/lucky-ticket.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-for-all",
+      "why": "Draws in the page but lets Next.js make the page at build time, so every visitor gets the same thread.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/one-for-all/app/page.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "time-of-the-machine",
+      "why": "Repairs the number only. The times are still written in the zone of the machine, and one show falls on another day.",
+      "files": [
+        {
+          "path": "components/lucky-ticket.tsx",
+          "content": {
+            "$file": "wrong/time-of-the-machine/components/lucky-ticket.tsx"
+          }
+        }
+      ]
+    },
+    {
+      "id": "warning-hushed",
+      "why": "Still draws on both sides and hides the report with suppressHydrationWarning: the state holds another number than the page shows.",
+      "files": [
+        {
+          "path": "app/page.tsx",
+          "content": {
+            "$file": "wrong/warning-hushed/app/page.tsx"
+          }
+        },
+        {
+          "path": "components/lucky-ticket.tsx",
+          "content": {
+            "$file": "wrong/warning-hushed/components/lucky-ticket.tsx"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "wakes",
+      "hidden": false,
+      "title": {
+        "en": "The page wakes without an error",
+        "hg": "Page bina error ke jaagta hai"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "NGP-"
+          },
+          "say": {
+            "en": "The page shows no thread that begins with NGP-.",
+            "hg": "Page par NGP- se shuru hone wala koi thread nahi hai."
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Draws: 1"
+          }
+        },
+        {
+          "expect": "noErrors",
+          "say": {
+            "en": "The page throws an error when it wakes. Is the browser's first drawing the same as the server's?",
+            "hg": "Jaagte waqt page error deta hai. Kya browser ka pehla roop server jaisa hi hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "in-the-html",
+      "hidden": false,
+      "title": {
+        "en": "The thread is in the server's HTML",
+        "hg": "Thread server ke HTML me hai"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "has": "NGP-",
+          "say": {
+            "en": "The HTML that the server sends holds no thread.",
+            "hg": "Server ke bheje HTML me koi thread nahi hai."
+          }
+        }
+      ]
+    },
+    {
+      "id": "evening-time",
+      "hidden": false,
+      "title": {
+        "en": "Evening weaving starts at 6:30 pm",
+        "hg": "Evening weaving 6:30 pm par shuru hota hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "li",
+            "text": "Evening weaving"
+          },
+          "has": "Friday, 15 January at 6:30 pm"
+        }
+      ]
+    },
+    {
+      "id": "draw-again",
+      "hidden": false,
+      "title": {
+        "en": "Draw again counts and stays on the page",
+        "hg": "Draw again ginti badhata hai aur page par hi rehta hai"
+      },
+      "steps": [
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Draws: 1"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Draw again"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Draws: 2"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "NGP-"
+          },
+          "say": {
+            "en": "The page shows no thread that begins with NGP-.",
+            "hg": "Page par NGP- se shuru hone wala koi thread nahi hai."
+          }
+        },
+        {
+          "expect": "stays"
+        },
+        {
+          "expect": "noErrors"
+        }
+      ]
+    },
+    {
+      "id": "two-visitors",
+      "hidden": true,
+      "title": {
+        "en": "Two visitors get two threads",
+        "hg": "Do visitors ko do thread milte hain"
+      },
+      "steps": [
+        {
+          "do": "request",
+          "path": "/",
+          "save": {
+            "first": "body"
+          }
+        },
+        {
+          "do": "request",
+          "path": "/"
+        },
+        {
+          "expect": "status",
+          "is": 200
+        },
+        {
+          "expect": "body",
+          "lacks": "{{first}}",
+          "say": {
+            "en": "Two visits got exactly the same page, with the same thread. When does the server draw it?",
+            "hg": "Do visits ko bilkul ek hi page mila, ek hi thread ke saath. Server use kab banata hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dawn-day",
+      "hidden": true,
+      "title": {
+        "en": "The dawn show stands on the right day",
+        "hg": "Subah ka show sahi din par hai"
+      },
+      "steps": [
+        {
+          "expect": "text",
+          "on": {
+            "css": "li",
+            "text": "Dawn warping"
+          },
+          "has": "Sunday, 17 January at 5:15 am"
+        },
+        {
+          "expect": "count",
+          "on": {
+            "css": "li"
+          },
+          "is": 2
+        }
+      ]
+    },
+    {
+      "id": "many-draws",
+      "hidden": true,
+      "title": {
+        "en": "Every draw counts, and a new visit begins at 1",
+        "hg": "Har draw gina jaata hai, aur nayi visit 1 se shuru hoti hai"
+      },
+      "steps": [
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Draw again"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Draw again"
+          }
+        },
+        {
+          "do": "click",
+          "on": {
+            "role": "button",
+            "name": "Draw again"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Draws: 4"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "NGP-"
+          },
+          "say": {
+            "en": "The page shows no thread that begins with NGP-.",
+            "hg": "Page par NGP- se shuru hone wala koi thread nahi hai."
+          }
+        },
+        {
+          "do": "open",
+          "path": "/"
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "Draws: 1"
+          }
+        },
+        {
+          "expect": "visible",
+          "on": {
+            "text": "NGP-"
+          },
+          "say": {
+            "en": "The page shows no thread that begins with NGP-.",
+            "hg": "Page par NGP- se shuru hone wala koi thread nahi hai."
+          }
+        },
+        {
+          "expect": "noErrors",
+          "say": {
+            "en": "The page throws an error when it wakes. Is the browser's first drawing the same as the server's?",
+            "hg": "Jaagte waqt page error deta hai. Kya browser ka pehla roop server jaisa hi hai?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-hidden",
+      "hidden": true,
+      "title": {
+        "en": "The report is not hidden",
+        "hg": "Report chhupayi nahi gayi"
+      },
+      "steps": [
+        {
+          "expect": "source",
+          "file": "components/lucky-ticket.tsx",
+          "lacks": "suppressHydrationWarning"
+        },
+        {
+          "expect": "source",
+          "file": "app/page.tsx",
+          "lacks": "suppressHydrationWarning"
+        }
+      ]
+    }
+  ],
+  "hints": [
+    "How often does drawThread() run before anybody has clicked, and on which machines?",
+    "Let one machine draw the first thread and hand it to the ticket. That machine must do it for each visit. For the times, ask yourself in which zone the text is written.",
+    "In app/page.tsx: await connection() from next/server, then call drawThread() and hand the text over as a prop, the start value of the state. Add timeZone \"Asia/Kolkata\" to the options of toLocaleString."
+  ],
+  "editorial": {
+    "$file": "editorial.en.md"
+  },
+  "revision_card": {
+    "front": "A client component shows a random number at the start. How do server and browser show the same one, new for each visit?",
+    "back": "Draw it in the server page after `await connection()` and hand it over as a prop. Without `connection()` the page is made once, at build time."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lucky thread",
+      "statement": {
+        "$file": "statement.hi-Latn.md"
+      },
+      "hints": [
+        "Kisi ke click karne se pehle drawThread() kitni baar chalta hai, aur kin machines par?",
+        "Pehla thread ek hi machine nikaale aur ticket ko de. Us machine ko ye har visit par karna hai. Times ke liye socho: text kis zone me likha ja raha hai?",
+        "app/page.tsx me next/server ka await connection() lagao, phir drawThread() bulao aur text ko prop me do, wahi state ki shuruaati value hai. toLocaleString ke options me timeZone \"Asia/Kolkata\" jodo."
+      ],
+      "editorial": {
+        "$file": "editorial.hi-Latn.md"
+      },
+      "revision_card": {
+        "front": "Client component shuru me ek random number dikhata hai. Server aur browser me wahi ek number kaise ho, har visit par naya?",
+        "back": "Use server page me `await connection()` ke baad nikaalo aur prop me do. `connection()` ke bina page ek hi baar banta hai, build ke waqt."
+      }
+    }
+  }
+}
