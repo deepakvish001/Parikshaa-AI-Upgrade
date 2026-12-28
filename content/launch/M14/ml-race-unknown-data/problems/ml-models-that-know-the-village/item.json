@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-models-that-know-the-village",
+  "version": 1,
+  "title": "The models that already knew the village",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "numpy",
+      "validation",
+      "blending"
+    ],
+    "patterns": [
+      "grouped-validation",
+      "inverse-variance-weighting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, data maker and bar; the classic ideas of validation by whole groups and of weighting forecasts by their error.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m14",
+      "module": "Races on unseen data",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with six whole numbers: two that are only a receipt number for the judge and carry no clue, then `g`, `k`, `n` and `m`. Then come `k` lines with the `g` values of `trained`; `n` lines with the village, the true amount and the `k` models' numbers; and `m` lines with the village (a number above `g`) and the `k` models' numbers. The program around your function does not pass on the new villages' numbers.",
+  "output_format": "For every case one line with `m` numbers, separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `8 ≤ g ≤ 60`\n- `4 ≤ k ≤ 12`\n- `g ≤ n ≤ 4500`\n- `8 ≤ m ≤ 1800`\n- over all cases the sum of `n` is at most `9000` and the sum of `m` at most `3600`\n- amounts have `1` decimal and lie between `-100` and `200`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 8,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 4,
+      "max": 12
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 8,
+      "max": 4500,
+      "note": "the sum over all cases is at most 9000"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 8,
+      "max": 1800,
+      "note": "the sum over all cases is at most 3600"
+    },
+    {
+      "name": "truth",
+      "type": "float",
+      "min": -100,
+      "max": 200
+    },
+    {
+      "name": "said",
+      "type": "float",
+      "min": -100,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one new household.",
+    "multiple_answers": "Any numbers whose score is at most 2.8 are accepted."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-error-on-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Takes the one model with the smallest error on all old rows, which is a model that remembers their villages."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-mean-of-models.py"
+      },
+      "expect": "WA",
+      "why": "Gives every model the same voice; the models that remember are wrong together in a new village, so their mistakes do not cancel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fitted-mix-on-all-rows.py"
+      },
+      "expect": "WA",
+      "why": "Fits the best mix by least squares on all old rows, and so gives large weights to the models that had seen those villages."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-lean.py"
+      },
+      "expect": "WA",
+      "why": "Judges the models on honest rows but keeps their constant lean, so the mix is off by a few units for everybody."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n15 1 8 4 16 8\n0 1 0 0 0 0 1 0\n0 1 0 0 0 0 1 0\n0 1 0 0 0 0 1 0\n0 0 0 0 1 0 1 0\n1 40.3 48.8 42.0 42.4 47.9\n2 48.3 45.9 45.7 53.1 42.6\n3 40.1 38.4 40.3 45.0 33.5\n4 42.5 42.4 49.1 46.8 47.8\n5 42.5 39.4 38.0 40.5 42.8\n6 47.6 45.9 51.1 43.9 52.4\n7 45.8 50.4 45.7 42.6 45.2\n8 34.0 31.6 32.5 26.5 26.9\n1 52.9 57.3 46.2 51.8 60.3\n5 49.4 48.8 49.9 51.9 50.3\n5 36.6 36.7 34.3 37.1 36.7\n5 41.0 42.1 38.5 34.3 42.0\n5 40.0 42.7 37.7 40.4 42.3\n1 54.1 58.4 50.7 51.6 59.3\n8 48.3 46.3 53.7 50.6 40.7\n4 46.9 51.6 47.4 43.4 53.8\n9 48.1 39.1 46.0 36.2\n10 33.6 38.1 36.0 40.7\n11 50.4 45.2 44.0 38.3\n12 39.9 38.0 31.0 43.3\n13 57.1 56.4 54.4 51.1\n14 46.2 43.8 45.7 52.5\n15 69.8 65.2 67.4 60.7\n16 47.3 42.9 53.3 55.6\n",
+          "expected": "44.4383 35.5768 46.6869 36.9227 55.8439 45.3929 67.4089 47.6997\n",
+          "explanation": "One case: 8 villages, 4 models, 16 old and 8 new households. The printed numbers have a score below 2.8; other numbers that reach the bar are accepted too."
+        },
+        {
+          "input": "1\n3 2 8 5 24 10\n0 0 1 1 0 0 0 0\n0 0 1 0 0 0 0 1\n0 1 0 0 1 0 0 0\n0 0 1 0 0 0 0 1\n0 0 1 0 0 0 0 1\n1 58.3 54.9 47.5 59.1 68.3 53.0\n2 39.0 27.8 27.8 45.2 39.6 38.6\n3 45.4 44.5 40.9 44.0 52.7 39.7\n4 38.9 25.3 43.4 51.2 37.0 33.7\n5 49.8 46.5 53.3 54.4 55.3 45.3\n6 34.2 33.7 39.0 44.4 37.4 32.1\n7 51.4 44.0 38.5 48.5 57.3 48.4\n8 39.2 36.6 36.9 50.2 43.7 35.1\n2 42.5 35.9 31.2 45.4 49.3 32.6\n6 46.8 48.4 51.4 56.5 52.2 38.0\n3 50.1 42.7 46.3 50.5 53.9 47.2\n3 50.4 47.8 45.9 48.5 61.1 47.0\n5 59.6 62.2 62.5 66.0 65.8 54.1\n8 24.1 21.4 21.6 35.5 31.5 20.3\n4 43.9 43.7 47.2 54.1 46.1 38.8\n1 54.7 46.7 43.9 54.2 56.8 51.0\n1 60.1 53.3 50.9 60.2 71.2 59.8\n7 38.0 39.6 25.6 31.8 42.4 36.5\n2 46.0 41.3 34.0 52.4 51.8 39.3\n7 49.2 51.2 36.1 46.9 50.4 40.7\n7 49.6 41.2 37.9 44.7 54.7 41.5\n4 36.5 23.1 39.7 46.6 42.7 33.9\n2 53.0 46.2 41.5 59.8 59.1 47.7\n4 46.8 41.1 50.3 58.3 55.4 42.4\n9 33.4 19.8 31.3 39.6 26.4\n10 48.0 56.5 64.5 59.6 49.1\n11 47.9 33.5 45.5 45.6 41.3\n12 30.3 40.6 47.7 41.8 35.7\n13 53.0 46.7 55.7 60.2 50.7\n14 33.7 46.5 53.1 46.3 38.8\n15 37.1 25.8 36.4 37.0 36.2\n16 32.1 45.6 52.1 38.4 33.8\n9 38.9 35.5 42.3 50.0 45.8\n10 44.2 50.3 60.3 53.0 37.7\n",
+          "expected": "32.7947 54.0664 44.8666 38.7539 55.4576 42.3833 37.9700 36.9555 47.7144 45.1489\n",
+          "explanation": "Here some models lean to one side by 3 to 6 units, so that has to be taken away before mixing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n19 1 8 4 16 8\n0 1 0 1 0 0 0 0\n1 0 0 1 0 0 0 0\n0 0 1 0 1 0 0 0\n0 1 0 1 0 0 0 0\n1 32.1 33.1 40.5 37.7 29.7\n2 56.8 57.0 45.8 63.8 54.9\n3 47.5 43.1 50.0 50.5 58.1\n4 17.4 16.1 16.3 10.5 14.6\n5 37.7 28.6 45.2 38.0 33.4\n6 75.2 71.3 75.1 83.7 82.5\n7 56.5 58.6 56.3 46.9 64.6\n8 27.1 23.9 33.8 19.2 24.3\n4 17.1 15.4 12.2 10.5 23.4\n8 43.4 46.3 34.7 37.3 40.9\n1 40.2 44.3 43.3 45.0 43.0\n4 21.2 14.4 18.1 15.1 25.2\n2 50.6 51.0 48.8 56.9 52.1\n3 33.3 37.1 31.1 34.9 32.9\n2 45.4 44.2 42.1 51.7 44.0\n5 33.6 36.9 32.3 34.5 34.2\n9 56.3 47.3 47.6 54.5\n10 23.9 29.8 34.0 22.5\n11 44.8 47.2 39.0 44.4\n12 55.7 55.9 63.6 60.8\n13 53.6 53.8 51.1 58.7\n14 19.3 19.5 27.3 25.6\n15 38.7 33.8 26.9 34.3\n16 20.5 19.6 27.1 22.1\n",
+          "note": "the smallest case"
+        },
+        {
+          "input": "1\n11 2 8 4 16 8\n0 0 1 0 0 0 1 0\n0 0 1 0 0 0 1 0\n0 0 0 0 1 0 1 0\n0 0 0 1 0 0 1 0\n1 28.1 33.7 26.6 32.8 15.3\n2 66.5 76.3 61.5 70.1 54.0\n3 54.2 70.6 57.6 55.7 53.3\n4 42.0 53.1 37.9 51.2 34.9\n5 42.3 46.9 41.3 43.1 44.4\n6 51.3 57.0 50.0 54.3 38.3\n7 71.2 72.4 67.9 71.3 65.4\n8 52.9 57.9 49.8 55.2 49.5\n6 64.1 70.7 62.2 68.8 51.8\n7 70.1 79.1 70.8 73.0 62.8\n1 31.7 33.8 23.2 32.7 16.2\n5 26.8 31.3 23.9 34.4 29.3\n7 49.3 54.8 36.8 50.5 43.6\n6 46.3 54.0 49.5 47.0 35.0\n4 52.1 59.2 54.5 54.7 46.6\n1 41.1 42.6 34.8 47.8 27.2\n9 44.5 40.8 44.3 25.9\n10 43.0 40.5 39.8 44.7\n11 50.0 47.2 54.8 34.3\n12 54.6 48.7 59.1 54.9\n13 59.4 47.9 51.3 39.3\n14 56.7 49.0 59.2 55.1\n15 68.5 62.2 62.3 48.1\n16 40.5 25.3 32.1 31.5\n",
+          "note": "the smallest case with leaning models"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          4,
+          3,
+          60,
+          12,
+          300,
+          60
+        ],
+        [
+          42,
+          6,
+          2,
+          8,
+          4,
+          60,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          6,
+          4,
+          16,
+          6,
+          240,
+          40
+        ],
+        [
+          62,
+          6,
+          4,
+          20,
+          9,
+          300,
+          40
+        ],
+        [
+          63,
+          8,
+          3,
+          24,
+          8,
+          200,
+          20
+        ],
+        [
+          64,
+          8,
+          1,
+          24,
+          12,
+          240,
+          40
+        ],
+        [
+          65,
+          6,
+          4,
+          16,
+          4,
+          240,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          8,
+          2,
+          24,
+          9,
+          300,
+          40
+        ],
+        [
+          12,
+          8,
+          3,
+          20,
+          8,
+          300,
+          40
+        ],
+        [
+          13,
+          8,
+          2,
+          24,
+          9,
+          300,
+          40
+        ],
+        [
+          14,
+          8,
+          3,
+          24,
+          10,
+          300,
+          40
+        ],
+        [
+          15,
+          8,
+          2,
+          24,
+          8,
+          240,
+          60
+        ],
+        [
+          16,
+          8,
+          4,
+          24,
+          9,
+          300,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          3,
+          40,
+          12,
+          4500,
+          1800
+        ],
+        [
+          22,
+          2,
+          2,
+          60,
+          11,
+          4500,
+          1800
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          3,
+          30,
+          10,
+          4500,
+          1800
+        ],
+        [
+          32,
+          2,
+          4,
+          40,
+          12,
+          4500,
+          1800
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one model, compare its error in villages it was trained on with its error in the others. Which of the two tells you about a new village?",
+    "Judge model `j` only on old rows with `trained[j][village] = 0`. There, measure how much it leans to one side and how large its error is after you take the lean away. A model with no such rows has told you nothing.",
+    "One best model is not enough: the careful models make different mistakes, and these partly cancel. Give each model a weight that falls fast with its honest error, like one over the squared mean squared error."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n k)",
+      "space": "O(k)",
+      "summary": "Take the honest lean and error of each model with plain loops, keep the three models with the smallest honest error and average them."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) k)",
+      "space": "O(n k)",
+      "summary": "Measure each model's lean and mean squared error only on rows of villages it never saw, take the lean away, and mix with weights 1 / error^2, which nearly silences the models that remember."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Ten villages side by side for one chosen model. Each step opens one more village: a bar shows the size of the model's error there, green where it was trained and red where it was new, and a second panel shows the running error of both kinds.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"model","kind":"choice","label":{"en":"Model","hi-Latn":"Model"},"values":["A","B","C"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Village 1: model A had trained there, its error is 1.1.","hi-Latn":"Gaon 1: model A, jisne wahan train hua tha, ka error 1.1 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,0,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.143,0],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.1","tone":"good"},{"label":"Never seen","value":"none yet","tone":"bad"}]},{"caption":{"en":"Village 2: model A had trained there, its error is 1.3.","hi-Latn":"Gaon 2: model A, jisne wahan train hua tha, ka error 1.3 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.215,0],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.2","tone":"good"},{"label":"Never seen","value":"none yet","tone":"bad"}]},{"caption":{"en":"Village 3: model A had never seen it, its error is 7.1.","hi-Latn":"Gaon 3: model A, jisne use kabhi nahi dekha tha, ka error 7.1 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,7.124,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.215,7.124],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.2","tone":"good"},{"label":"Never seen","value":"7.1","tone":"bad"}]},{"caption":{"en":"Village 4: model A had trained there, its error is 1.1.","hi-Latn":"Gaon 4: model A, jisne wahan train hua tha, ka error 1.1 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,7.124,1.141,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.191,7.124],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.2","tone":"good"},{"label":"Never seen","value":"7.1","tone":"bad"}]},{"caption":{"en":"Village 5: model A had trained there, its error is 1.3.","hi-Latn":"Gaon 5: model A, jisne wahan train hua tha, ka error 1.3 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,7.124,1.141,1.269,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.211,7.124],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.2","tone":"good"},{"label":"Never seen","value":"7.1","tone":"bad"}]},{"caption":{"en":"Village 6: model A had never seen it, its error is 7.2.","hi-Latn":"Gaon 6: model A, jisne use kabhi nahi dekha tha, ka error 7.2 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,7.124,1.141,1.269,7.23,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.211,7.177],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.2","tone":"good"},{"label":"Never seen","value":"7.2","tone":"bad"}]},{"caption":{"en":"Village 7: model A had trained there, its error is 1.3.","hi-Latn":"Gaon 7: model A, jisne wahan train hua tha, ka error 1.3 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,7.124,1.141,1.269,7.23,1.276,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.224,7.177],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.2","tone":"good"},{"label":"Never seen","value":"7.2","tone":"bad"}]},{"caption":{"en":"Village 8: model A had trained there, its error is 1.4.","hi-Latn":"Gaon 8: model A, jisne wahan train hua tha, ka error 1.4 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,7.124,1.141,1.269,7.23,1.276,1.402,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.256,7.177],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.3","tone":"good"},{"label":"Never seen","value":"7.2","tone":"bad"}]},{"caption":{"en":"Village 9: model A had never seen it, its error is 5.7.","hi-Latn":"Gaon 9: model A, jisne use kabhi nahi dekha tha, ka error 5.7 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,7.124,1.141,1.269,7.23,1.276,1.402,5.712,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","bad","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.256,6.724],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.3","tone":"good"},{"label":"Never seen","value":"6.7","tone":"bad"}]},{"caption":{"en":"Village 10: model A had trained there, its error is 1.2.","hi-Latn":"Gaon 10: model A, jisne wahan train hua tha, ka error 1.2 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[1.143,1.282,7.124,1.141,1.269,7.23,1.276,1.402,5.712,1.227],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","bad","good"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.251,6.724],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.3","tone":"good"},{"label":"Never seen","value":"6.7","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Village 1: model B had trained there, its error is 3.9.","hi-Latn":"Gaon 1: model B, jisne wahan train hua tha, ka error 3.9 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,0,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.922,0],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.9","tone":"good"},{"label":"Never seen","value":"none yet","tone":"bad"}]},{"caption":{"en":"Village 2: model B had trained there, its error is 3.6.","hi-Latn":"Gaon 2: model B, jisne wahan train hua tha, ka error 3.6 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.767,0],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.8","tone":"good"},{"label":"Never seen","value":"none yet","tone":"bad"}]},{"caption":{"en":"Village 3: model B had never seen it, its error is 3.0.","hi-Latn":"Gaon 3: model B, jisne use kabhi nahi dekha tha, ka error 3.0 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,2.963,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.767,2.963],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.8","tone":"good"},{"label":"Never seen","value":"3.0","tone":"bad"}]},{"caption":{"en":"Village 4: model B had trained there, its error is 3.3.","hi-Latn":"Gaon 4: model B, jisne wahan train hua tha, ka error 3.3 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,2.963,3.329,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.627,2.963],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.6","tone":"good"},{"label":"Never seen","value":"3.0","tone":"bad"}]},{"caption":{"en":"Village 5: model B had trained there, its error is 3.4.","hi-Latn":"Gaon 5: model B, jisne wahan train hua tha, ka error 3.4 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,2.963,3.329,3.434,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.58,2.963],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.6","tone":"good"},{"label":"Never seen","value":"3.0","tone":"bad"}]},{"caption":{"en":"Village 6: model B had never seen it, its error is 3.1.","hi-Latn":"Gaon 6: model B, jisne use kabhi nahi dekha tha, ka error 3.1 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,2.963,3.329,3.434,3.116,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.58,3.04],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.6","tone":"good"},{"label":"Never seen","value":"3.0","tone":"bad"}]},{"caption":{"en":"Village 7: model B had trained there, its error is 4.0.","hi-Latn":"Gaon 7: model B, jisne wahan train hua tha, ka error 4.0 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,2.963,3.329,3.434,3.116,4.049,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.678,3.04],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.7","tone":"good"},{"label":"Never seen","value":"3.0","tone":"bad"}]},{"caption":{"en":"Village 8: model B had trained there, its error is 3.9.","hi-Latn":"Gaon 8: model B, jisne wahan train hua tha, ka error 3.9 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,2.963,3.329,3.434,3.116,4.049,3.923,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.72,3.04],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.7","tone":"good"},{"label":"Never seen","value":"3.0","tone":"bad"}]},{"caption":{"en":"Village 9: model B had never seen it, its error is 3.9.","hi-Latn":"Gaon 9: model B, jisne use kabhi nahi dekha tha, ka error 3.9 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,2.963,3.329,3.434,3.116,4.049,3.923,3.921,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","bad","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.72,3.359],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.7","tone":"good"},{"label":"Never seen","value":"3.4","tone":"bad"}]},{"caption":{"en":"Village 10: model B had trained there, its error is 3.2.","hi-Latn":"Gaon 10: model B, jisne wahan train hua tha, ka error 3.2 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[3.922,3.605,2.963,3.329,3.434,3.116,4.049,3.923,3.921,3.229],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","bad","good"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[3.654,3.359],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"3.7","tone":"good"},{"label":"Never seen","value":"3.4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Village 1: model C had trained there, its error is 2.0.","hi-Latn":"Gaon 1: model C, jisne wahan train hua tha, ka error 2.0 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,0,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","mute","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[2.002,0],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"2.0","tone":"good"},{"label":"Never seen","value":"none yet","tone":"bad"}]},{"caption":{"en":"Village 2: model C had trained there, its error is 1.6.","hi-Latn":"Gaon 2: model C, jisne wahan train hua tha, ka error 1.6 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,0,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","mute","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.818,0],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.8","tone":"good"},{"label":"Never seen","value":"none yet","tone":"bad"}]},{"caption":{"en":"Village 3: model C had never seen it, its error is 4.8.","hi-Latn":"Gaon 3: model C, jisne use kabhi nahi dekha tha, ka error 4.8 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,4.76,0,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","mute","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.818,4.76],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.8","tone":"good"},{"label":"Never seen","value":"4.8","tone":"bad"}]},{"caption":{"en":"Village 4: model C had trained there, its error is 1.4.","hi-Latn":"Gaon 4: model C, jisne wahan train hua tha, ka error 1.4 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,4.76,1.393,0,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","mute","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.688,4.76],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.7","tone":"good"},{"label":"Never seen","value":"4.8","tone":"bad"}]},{"caption":{"en":"Village 5: model C had trained there, its error is 1.2.","hi-Latn":"Gaon 5: model C, jisne wahan train hua tha, ka error 1.2 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,4.76,1.393,1.209,0,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","mute","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.582,4.76],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.6","tone":"good"},{"label":"Never seen","value":"4.8","tone":"bad"}]},{"caption":{"en":"Village 6: model C had never seen it, its error is 4.7.","hi-Latn":"Gaon 6: model C, jisne use kabhi nahi dekha tha, ka error 4.7 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,4.76,1.393,1.209,4.704,0,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","mute","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.582,4.732],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.6","tone":"good"},{"label":"Never seen","value":"4.7","tone":"bad"}]},{"caption":{"en":"Village 7: model C had trained there, its error is 1.6.","hi-Latn":"Gaon 7: model C, jisne wahan train hua tha, ka error 1.6 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,4.76,1.393,1.209,4.704,1.605,0,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","mute","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.587,4.732],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.6","tone":"good"},{"label":"Never seen","value":"4.7","tone":"bad"}]},{"caption":{"en":"Village 8: model C had trained there, its error is 1.4.","hi-Latn":"Gaon 8: model C, jisne wahan train hua tha, ka error 1.4 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,4.76,1.393,1.209,4.704,1.605,1.368,0,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","mute","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.552,4.732],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.6","tone":"good"},{"label":"Never seen","value":"4.7","tone":"bad"}]},{"caption":{"en":"Village 9: model C had never seen it, its error is 3.7.","hi-Latn":"Gaon 9: model C, jisne use kabhi nahi dekha tha, ka error 3.7 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,4.76,1.393,1.209,4.704,1.605,1.368,3.66,0],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","bad","mute"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.552,4.404],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.6","tone":"good"},{"label":"Never seen","value":"4.4","tone":"bad"}]},{"caption":{"en":"Village 10: model C had trained there, its error is 1.5.","hi-Latn":"Gaon 10: model C, jisne wahan train hua tha, ka error 1.5 hai."},"panels":[{"type":"bars","names":["v1","v2","v3","v4","v5","v6","v7","v8","v9","v10"],"values":[2.002,1.613,4.76,1.393,1.209,4.704,1.605,1.368,3.66,1.501],"range":[0,10],"tones":["good","good","bad","good","good","bad","good","good","bad","good"],"title":{"en":"Error in each village","hi-Latn":"Har gaon mein error"}},{"type":"bars","names":["trained there","never seen"],"values":[1.545,4.404],"range":[0,10],"tones":["good","bad"],"title":{"en":"Error so far","hi-Latn":"Ab tak ka error"}}],"readouts":[{"label":"Trained there","value":"1.5","tone":"good"},{"label":"Never seen","value":"4.4","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A model scores well on held-out rows and badly in the field. The rows come in groups. What went wrong, and what is the honest check?",
+    "back": "Other rows of the same groups were in its training, so it knew the group. Judge each model only on groups it never saw, then weight by that error."
+  },
+  "related": [
+    "ml-milk-cans-before-tanker",
+    "ml-transfers-to-phone-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo models jo gaon ko pehle se jaante the",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case chhah whole numbers se shuru hota hai: pehle do sirf judge ke liye receipt number hain aur koi suraag nahi dete, phir `g`, `k`, `n` aur `m`. Phir `k` lines mein `trained` ki `g` values; `n` lines mein gaon, sachchi rakam aur `k` models ke numbers; aur `m` lines mein gaon (`g` se bada number) aur `k` models ke numbers. Function ke aas paas ka program naye gaonon ke number aage nahi deta.",
+      "output_format": "Har case ke liye ek line mein `m` numbers, beech mein space.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `8 ≤ g ≤ 60`\n- `4 ≤ k ≤ 12`\n- `g ≤ n ≤ 4500`\n- `8 ≤ m ≤ 1800`\n- sab cases milakar `n` ka jod zyada se zyada `9000` aur `m` ka jod zyada se zyada `3600`\n- amounts mein `1` decimal hai aur wo `-100` aur `200` ke beech hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek naya ghar hamesha hota hai.",
+        "multiple_answers": "Jin numbers ka score zyada se zyada 2.8 ho, wo sab accept hain."
+      },
+      "hints": [
+        "Ek model lo aur uska error un gaonon mein dekho jin par wo train hua, aur baaki gaonon mein bhi. Dono mein se kaunsa naye gaon ke baare mein batata hai?",
+        "Model `j` ko sirf un purani rows par parkho jahan `trained[j][village] = 0` hai. Wahan naapo ki wo ek taraf kitna jhukta hai, aur jhukaav hatane ke baad error kitna bada hai. Jis model ki aisi koi row nahi, usne tumhe kuch nahi bataya.",
+        "Ek sabse achha model kaafi nahi: savdhaan models alag alag galtiyan karte hain, jo kuch had tak kat jaati hain. Har model ko aisa weight do jo uske honest error ke saath tezi se gire, jaise mean squared error ke square ka ulta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seedhe loops se har model ka honest jhukaav aur error nikaalo, sabse kam honest error wale teen models rakho aur unka average lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har model ka jhukaav aur mean squared error sirf un gaonon ki rows par naapo jo usne kabhi nahi dekhe, jhukaav hatao, aur 1 / error^2 wale weights se milao, jisse yaad rakhne wale models lagbhag chup ho jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek case: 8 gaon, 4 models, 16 purane aur 8 naye ghar. Chhape hue numbers ka score 2.8 se kam hai; doosre numbers jo bar tak pahunchein wo bhi accept hain."
+            },
+            {
+              "explanation": "Yahan kuch models 3 se 6 units tak ek taraf jhukte hain, isliye milane se pehle use hatana padta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek chune hue model ke liye das gaon paas paas. Har step ek aur gaon kholta hai: bar dikhata hai ki wahan model ka error kitna bada hai, jahan train hua wahan hara aur jahan naya tha wahan laal, aur doosra panel dono tarah ka chalta error dikhata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Model alag rakhi rows par achha hai aur field mein kharab. Rows groups mein aati hain. Kya galat hua, aur honest jaanch kya hai?",
+        "back": "Usi group ki doosri rows training mein thi, isliye model group ko jaanta tha. Har model ko sirf un groups par parkho jo usne kabhi nahi dekhe, phir usi error se weight do."
+      }
+    }
+  }
+}
