@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-quiet-twin-of-the-eta",
+  "version": 1,
+  "title": "The quiet twin of the ETA",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "shadow-test",
+      "latency",
+      "metrics"
+    ],
+    "patterns": [
+      "paired-comparison",
+      "group-by"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story, numbers and tests; the classic idea of running a new model in shadow and reading its log before anyone sees it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "ML system design in numbers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has six lines: `n`, `deadline`, `lost_max`, `slow_max`, `gap_max` and `least`; then `n` numbers each of `zone`, `truth`, `old`, `new` and `ms`.",
+  "output_format": "For every case one line: verdict, share, tail, old_err, new_err, zone, gap. The tail and the zone are whole numbers, the other four have 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000, the sum over all cases ≤ 30000`\n- `0 ≤ zone ≤ 199`\n- `0 ≤ truth, old, new ≤ 9999, and new = -1 exactly when ms = -1`\n- `0 ≤ ms ≤ 9999, 1 ≤ deadline, slow_max ≤ 9999`\n- `0 ≤ lost_max ≤ 99, 0 ≤ gap_max ≤ 9999, 1 ≤ least ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all cases is at most 30000"
+    },
+    {
+      "name": "zone",
+      "type": "int",
+      "min": 0,
+      "max": 199
+    },
+    {
+      "name": "truth",
+      "type": "int",
+      "min": 0,
+      "max": 9999
+    },
+    {
+      "name": "ms",
+      "type": "int",
+      "min": -1,
+      "max": 9999
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no usable ride both errors are 0 and the zone is -1 with gap 0.",
+    "ties": "The zone with the smallest number among equal gaps. A limit is broken only by a value above it.",
+    "floating": "Numbers are compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-model-on-all-rides.py"
+      },
+      "expect": "WA",
+      "why": "Takes the old model's mean error over every ride, so the two models are not compared on the same rides."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-answers-count.py"
+      },
+      "expect": "WA",
+      "why": "Treats an answer that came after the deadline as a usable one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tail-without-the-late.py"
+      },
+      "expect": "WA",
+      "why": "Measures the tail only on the answers in time, which hides exactly the slow ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tiny-zones-shout.py"
+      },
+      "expect": "WA",
+      "why": "Ignores the least number of rides, so a zone with one unlucky ride gives the verdict."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 300 20 250 30 2\n0 0 0 1 1 1\n600 900 1200 600 500 2400\n660 840 1300 640 540 1500\n610 880 1190 700 590 -1\n100 120 150 110 130 -1\n",
+          "expected": "ZONE 0.166667 150 60.000000 46.000000 1 55.000000\n",
+          "explanation": "One ride of six is lost, 16.7 percent, which is allowed. On the five others the new model is better, 46 against 60, but in zone 1 it is 95 against 40: a gap of 55, above 30."
+        },
+        {
+          "input": "2\n2 100 10 500 5 3\n0 0\n300 400\n310 390\n300 400\n100 101\n2 100 10 500 5 2\n0 0\n300 400\n310 390\n300 400\n100 100\n",
+          "expected": "LOST 0.500000 101 10.000000 0.000000 -1 0.000000\nREADY 0.000000 100 10.000000 0.000000 0 -10.000000\n",
+          "explanation": "In case 1 the second answer is 1 ms late, so half the rides are lost, and no zone has 3 usable rides. In case 2 both are in time and the new model is perfect."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 1 0 1\n0\n5\n7\n3\n1\n",
+          "note": "one ride, both models equal"
+        },
+        {
+          "input": "1\n1 100 99 100 5 1\n3\n50\n60\n-1\n-1\n",
+          "note": "one ride with no answer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 9999 0 9999 0 3\n199 199 199\n9999 0 9999\n0 9999 0\n0 9999 0\n9999 9999 9999\n",
+          "note": "largest values, every limit met exactly"
+        },
+        {
+          "input": "1\n4 50 25 50 10 1\n0 0 1 1\n100 100 100 100\n110 110 110 200\n100 100 120 -1\n50 50 50 -1\n",
+          "note": "exactly the allowed share lost, exactly the allowed gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n20 900 50 200 5 5\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100\n110 110 110 110 110 110 110 110 110 110 110 110 110 110 110 110 110 110 110 110\n105 105 105 105 105 105 105 105 105 105 105 105 105 105 105 105 105 105 105 105\n800 10 20 30 40 50 60 70 80 90 100 110 120 130 140 150 160 170 180 200\n",
+          "note": "20 answers: the tail is the 19th, not the 20th"
+        },
+        {
+          "input": "1\n5 100 60 100 50 1\n0 0 0 1 1\n100 100 100 900 900\n105 105 105 100 100\n110 110 110 -1 -1\n40 40 40 -1 -1\n",
+          "note": "the new model is silent on the hard rides: worse on the same rides"
+        },
+        {
+          "input": "1\n3 10 50 500 5 1\n0 1 2\n100 200 300\n100 200 300\n100 200 300\n11 40 30\n",
+          "note": "every answer is late: nothing usable but the tail exists"
+        },
+        {
+          "input": "1\n5 100 0 100 20 2\n4 4 7 9 9\n100 100 100 100 100\n150 150 100 150 150\n110 110 180 120 120\n9 9 9 9 9\n",
+          "note": "a tiny zone looks terrible but has too few rides"
+        },
+        {
+          "input": "1\n4 100 0 100 3 1\n6 2 6 2\n100 100 100 100\n100 100 130 130\n105 105 105 105\n9 9 9 9\n",
+          "note": "two zones with the same gap"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          25,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          10,
+          2,
+          "coarse"
+        ],
+        [
+          15,
+          40,
+          20,
+          3,
+          "lost"
+        ],
+        [
+          16,
+          40,
+          30,
+          6,
+          "coarse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          30000,
+          200,
+          "full"
+        ],
+        [
+          22,
+          5,
+          6000,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          500,
+          12,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          500,
+          12,
+          "coarse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build two true/false arrays first: which answers came at all, and which of them can be used. Every number below needs one or the other.",
+    "If the new model skipped the hard rides, comparing it with the old error on all rides is unfair. Use the same rides for both.",
+    "`np.bincount` with weights adds up the error differences per zone in one step; put minus infinity where a zone has too few rides."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · zones)",
+      "space": "O(n)",
+      "summary": "Walk through the log once for every number and once more for every zone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Two masks split the log into answers that came and answers that count. The paired error differences are then added up over all rides and per zone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A log of ten rides is read column by column. Lost rides turn red and are skipped, and bars show each model's mean error in three zones growing as rides are read.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"deadline","kind":"choice","label":{"en":"Deadline in ms","hi-Latn":"Deadline ms mein"},"values":["135","250"],"start":1}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Ride 1 in zone A counts: the old model is off by 80, the new one by 30.","hi-Latn":"Zone A ki ride 1 gini jaati hai: purana model 80 se chooka, naya 30 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[80,30,0,0,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"0","tone":"bad"},{"label":"Old error","value":"80.0","tone":"second"},{"label":"New error","value":"30.0","tone":"main"}]},{"caption":{"en":"Ride 2 in zone B counts: the old model is off by 50, the new one by 20.","hi-Latn":"Zone B ki ride 2 gini jaati hai: purana model 50 se chooka, naya 20 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","main",null,null,null,null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[80,30,50,20,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"0","tone":"bad"},{"label":"Old error","value":"65.0","tone":"second"},{"label":"New error","value":"25.0","tone":"main"}]},{"caption":{"en":"Ride 3 in zone A counts: the old model is off by 60, the new one by 40.","hi-Latn":"Zone A ki ride 3 gini jaati hai: purana model 60 se chooka, naya 40 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","main",null,null,null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,50,20,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"0","tone":"bad"},{"label":"Old error","value":"63.3","tone":"second"},{"label":"New error","value":"30.0","tone":"main"}]},{"caption":{"en":"Ride 4 is lost: 140 ms is past the deadline. It leaves both models' averages.","hi-Latn":"Ride 4 lost hai: 140 ms deadline ke baad hai. Wo dono models ke average se bahar hai."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","bad",null,null,null,null,null,null],["mute","mute","mute","bad",null,null,null,null,null,null],["mute","mute","mute","bad",null,null,null,null,null,null],["mute","mute","mute","bad",null,null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,50,20,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"1","tone":"bad"},{"label":"Old error","value":"63.3","tone":"second"},{"label":"New error","value":"30.0","tone":"main"}]},{"caption":{"en":"Ride 5 in zone B counts: the old model is off by 70, the new one by 30.","hi-Latn":"Zone B ki ride 5 gini jaati hai: purana model 70 se chooka, naya 30 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","bad","main",null,null,null,null,null],["mute","mute","mute","bad","main",null,null,null,null,null],["mute","mute","mute","bad","main",null,null,null,null,null],["mute","mute","mute","bad","main",null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"1","tone":"bad"},{"label":"Old error","value":"65.0","tone":"second"},{"label":"New error","value":"30.0","tone":"main"}]},{"caption":{"en":"Ride 6 is lost: 390 ms is past the deadline. It leaves both models' averages.","hi-Latn":"Ride 6 lost hai: 390 ms deadline ke baad hai. Wo dono models ke average se bahar hai."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","bad","mute","bad",null,null,null,null],["mute","mute","mute","bad","mute","bad",null,null,null,null],["mute","mute","mute","bad","mute","bad",null,null,null,null],["mute","mute","mute","bad","mute","bad",null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"2","tone":"bad"},{"label":"Old error","value":"65.0","tone":"second"},{"label":"New error","value":"30.0","tone":"main"}]},{"caption":{"en":"Ride 7 in zone C counts: the old model is off by 30, the new one by 95.","hi-Latn":"Zone C ki ride 7 gini jaati hai: purana model 30 se chooka, naya 95 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","bad","mute","bad","main",null,null,null],["mute","mute","mute","bad","mute","bad","main",null,null,null],["mute","mute","mute","bad","mute","bad","main",null,null,null],["mute","mute","mute","bad","mute","bad","main",null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,30,95],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"2","tone":"bad"},{"label":"Old error","value":"58.0","tone":"second"},{"label":"New error","value":"43.0","tone":"main"}]},{"caption":{"en":"Ride 8 in zone B counts: the old model is off by 60, the new one by 25.","hi-Latn":"Zone B ki ride 8 gini jaati hai: purana model 60 se chooka, naya 25 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","bad","mute","bad","mute","main",null,null],["mute","mute","mute","bad","mute","bad","mute","main",null,null],["mute","mute","mute","bad","mute","bad","mute","main",null,null],["mute","mute","mute","bad","mute","bad","mute","main",null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,30,95],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"2","tone":"bad"},{"label":"Old error","value":"58.3","tone":"second"},{"label":"New error","value":"40.0","tone":"main"}]},{"caption":{"en":"Ride 9 is lost: no answer came. It leaves both models' averages.","hi-Latn":"Ride 9 lost hai: jawab aaya hi nahi. Wo dono models ke average se bahar hai."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","bad","mute","bad","mute","mute","bad",null],["mute","mute","mute","bad","mute","bad","mute","mute","bad",null],["mute","mute","mute","bad","mute","bad","mute","mute","bad",null],["mute","mute","mute","bad","mute","bad","mute","mute","bad",null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,30,95],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"3","tone":"bad"},{"label":"Old error","value":"58.3","tone":"second"},{"label":"New error","value":"40.0","tone":"main"}]},{"caption":{"en":"Ride 10 in zone C counts: the old model is off by 50, the new one by 70.","hi-Latn":"Zone C ki ride 10 gini jaati hai: purana model 50 se chooka, naya 70 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","bad","mute","bad","mute","mute","bad","main"],["mute","mute","mute","bad","mute","bad","mute","mute","bad","main"],["mute","mute","mute","bad","mute","bad","mute","mute","bad","main"],["mute","mute","mute","bad","mute","bad","mute","mute","bad","main"]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,40,82.5],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"3","tone":"bad"},{"label":"Old error","value":"57.1","tone":"second"},{"label":"New error","value":"44.3","tone":"main"}]},{"caption":{"en":"The new model wins overall, 44 against 57, yet in zone C it is 42 seconds worse.","hi-Latn":"Kul milakar naya model jeetta hai, 44 ke saamne 57, par zone C mein wo 42 seconds kharab hai."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","bad","mute","bad","mute","mute","bad","mute"],["mute","mute","mute","bad","mute","bad","mute","mute","bad","mute"],["mute","mute","mute","bad","mute","bad","mute","mute","bad","mute"],["mute","mute","mute","bad","mute","bad","mute","mute","bad","mute"]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,40,82.5],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"3","tone":"bad"},{"label":"Old error","value":"57.1","tone":"second"},{"label":"New error","value":"44.3","tone":"main"}]}]},{"frames":[{"caption":{"en":"Ride 1 in zone A counts: the old model is off by 80, the new one by 30.","hi-Latn":"Zone A ki ride 1 gini jaati hai: purana model 80 se chooka, naya 30 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[80,30,0,0,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"0","tone":"bad"},{"label":"Old error","value":"80.0","tone":"second"},{"label":"New error","value":"30.0","tone":"main"}]},{"caption":{"en":"Ride 2 in zone B counts: the old model is off by 50, the new one by 20.","hi-Latn":"Zone B ki ride 2 gini jaati hai: purana model 50 se chooka, naya 20 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","main",null,null,null,null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null],["mute","main",null,null,null,null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[80,30,50,20,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"0","tone":"bad"},{"label":"Old error","value":"65.0","tone":"second"},{"label":"New error","value":"25.0","tone":"main"}]},{"caption":{"en":"Ride 3 in zone A counts: the old model is off by 60, the new one by 40.","hi-Latn":"Zone A ki ride 3 gini jaati hai: purana model 60 se chooka, naya 40 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","main",null,null,null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null],["mute","mute","main",null,null,null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,50,20,0,0],"range":[0,100],"tones":["second","good","second","good","second","good"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"0","tone":"bad"},{"label":"Old error","value":"63.3","tone":"second"},{"label":"New error","value":"30.0","tone":"main"}]},{"caption":{"en":"Ride 4 in zone C counts: the old model is off by 40, the new one by 90.","hi-Latn":"Zone C ki ride 4 gini jaati hai: purana model 40 se chooka, naya 90 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","main",null,null,null,null,null,null],["mute","mute","mute","main",null,null,null,null,null,null],["mute","mute","mute","main",null,null,null,null,null,null],["mute","mute","mute","main",null,null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,50,20,40,90],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"0","tone":"bad"},{"label":"Old error","value":"57.5","tone":"second"},{"label":"New error","value":"45.0","tone":"main"}]},{"caption":{"en":"Ride 5 in zone B counts: the old model is off by 70, the new one by 30.","hi-Latn":"Zone B ki ride 5 gini jaati hai: purana model 70 se chooka, naya 30 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","mute","main",null,null,null,null,null],["mute","mute","mute","mute","main",null,null,null,null,null],["mute","mute","mute","mute","main",null,null,null,null,null],["mute","mute","mute","mute","main",null,null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,40,90],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"0","tone":"bad"},{"label":"Old error","value":"60.0","tone":"second"},{"label":"New error","value":"42.0","tone":"main"}]},{"caption":{"en":"Ride 6 is lost: 390 ms is past the deadline. It leaves both models' averages.","hi-Latn":"Ride 6 lost hai: 390 ms deadline ke baad hai. Wo dono models ke average se bahar hai."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","mute","mute","bad",null,null,null,null],["mute","mute","mute","mute","mute","bad",null,null,null,null],["mute","mute","mute","mute","mute","bad",null,null,null,null],["mute","mute","mute","mute","mute","bad",null,null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,40,90],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"1","tone":"bad"},{"label":"Old error","value":"60.0","tone":"second"},{"label":"New error","value":"42.0","tone":"main"}]},{"caption":{"en":"Ride 7 in zone C counts: the old model is off by 30, the new one by 95.","hi-Latn":"Zone C ki ride 7 gini jaati hai: purana model 30 se chooka, naya 95 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","mute","mute","bad","main",null,null,null],["mute","mute","mute","mute","mute","bad","main",null,null,null],["mute","mute","mute","mute","mute","bad","main",null,null,null],["mute","mute","mute","mute","mute","bad","main",null,null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,35,92.5],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"1","tone":"bad"},{"label":"Old error","value":"55.0","tone":"second"},{"label":"New error","value":"50.8","tone":"main"}]},{"caption":{"en":"Ride 8 in zone B counts: the old model is off by 60, the new one by 25.","hi-Latn":"Zone B ki ride 8 gini jaati hai: purana model 60 se chooka, naya 25 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","mute","mute","bad","mute","main",null,null],["mute","mute","mute","mute","mute","bad","mute","main",null,null],["mute","mute","mute","mute","mute","bad","mute","main",null,null],["mute","mute","mute","mute","mute","bad","mute","main",null,null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,35,92.5],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"1","tone":"bad"},{"label":"Old error","value":"55.7","tone":"second"},{"label":"New error","value":"47.1","tone":"main"}]},{"caption":{"en":"Ride 9 is lost: no answer came. It leaves both models' averages.","hi-Latn":"Ride 9 lost hai: jawab aaya hi nahi. Wo dono models ke average se bahar hai."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","mute","mute","bad","mute","mute","bad",null],["mute","mute","mute","mute","mute","bad","mute","mute","bad",null],["mute","mute","mute","mute","mute","bad","mute","mute","bad",null],["mute","mute","mute","mute","mute","bad","mute","mute","bad",null]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,35,92.5],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"2","tone":"bad"},{"label":"Old error","value":"55.7","tone":"second"},{"label":"New error","value":"47.1","tone":"main"}]},{"caption":{"en":"Ride 10 in zone C counts: the old model is off by 50, the new one by 70.","hi-Latn":"Zone C ki ride 10 gini jaati hai: purana model 50 se chooka, naya 70 se."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","mute","mute","bad","mute","mute","bad","main"],["mute","mute","mute","mute","mute","bad","mute","mute","bad","main"],["mute","mute","mute","mute","mute","bad","mute","mute","bad","main"],["mute","mute","mute","mute","mute","bad","mute","mute","bad","main"]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,40,85],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"2","tone":"bad"},{"label":"Old error","value":"55.0","tone":"second"},{"label":"New error","value":"50.0","tone":"main"}]},{"caption":{"en":"The new model wins overall, 50 against 55, yet in zone C it is 45 seconds worse.","hi-Latn":"Kul milakar naya model jeetta hai, 50 ke saamne 55, par zone C mein wo 45 seconds kharab hai."},"panels":[{"type":"cells","rows":[["A","B","A","C","B","A","C","B","A","C"],[80,50,60,40,70,90,30,60,70,50],[30,20,40,90,30,20,95,25,"none",70],[90,120,80,140,110,390,130,100,"none",95]],"tones":[["mute","mute","mute","mute","mute","bad","mute","mute","bad","mute"],["mute","mute","mute","mute","mute","bad","mute","mute","bad","mute"],["mute","mute","mute","mute","mute","bad","mute","mute","bad","mute"],["mute","mute","mute","mute","mute","bad","mute","mute","bad","mute"]],"rowNames":["zone","old off by","new off by","ms"],"colNames":["1","2","3","4","5","6","7","8","9","10"]},{"type":"bars","names":["A old","A new","B old","B new","C old","C new"],"values":[70,35,60,25,40,85],"range":[0,100],"tones":["second","good","second","good","second","bad"],"title":{"en":"Mean error in seconds, usable rides","hi-Latn":"Mean error seconds mein, usable rides"}}],"readouts":[{"label":"Lost","value":"2","tone":"bad"},{"label":"Old error","value":"55.0","tone":"second"},{"label":"New error","value":"50.0","tone":"main"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What do you check in a shadow run before anyone sees the new model?",
+    "back": "Lost and late answers, tail latency, error on the same usable rides for both models, and the error in each slice that has enough rides."
+  },
+  "related": [
+    "ml-ten-percent-then-stop",
+    "ml-count-known-at-that-minute",
+    "ml-riders-are-not-the-same-now"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "ETA ka chupchaap judwa",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein chhah lines hain: `n`, `deadline`, `lost_max`, `slow_max`, `gap_max` aur `least`; phir `zone`, `truth`, `old`, `new` aur `ms` ke `n` numbers, ek ek line mein.",
+      "output_format": "Har case ke liye ek line: verdict, share, tail, old_err, new_err, zone, gap. Tail aur zone poore numbers hain, baaki chaar mein 6 decimals. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 30000, the sum over all cases ≤ 30000`\n- `0 ≤ zone ≤ 199`\n- `0 ≤ truth, old, new ≤ 9999, and new = -1 exactly when ms = -1`\n- `0 ≤ ms ≤ 9999, 1 ≤ deadline, slow_max ≤ 9999`\n- `0 ≤ lost_max ≤ 99, 0 ≤ gap_max ≤ 9999, 1 ≤ least ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi usable ride na ho to dono errors 0 hain, zone -1 aur gap 0.",
+        "ties": "Barabar gaps mein sabse chhote number wala zone. Limit tabhi tootti hai jab value usse zyada ho.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain."
+      },
+      "hints": [
+        "Pehle do true/false arrays banao: kaunse jawab aaye, aur unmein se kaunse kaam ke hain. Neeche ka har number inmein se ek maangta hai.",
+        "Naye model ne mushkil rides chhod di hon to use saari rides ke purane error se milana galat hai. Dono ke liye wahi rides lo.",
+        "`np.bincount` weights ke saath har zone ke error ka farq ek step mein jod deta hai; kam rides wale zone mein minus infinity rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har number ke liye log ek baar padho aur har zone ke liye phir se."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do masks log ko aaye hue aur kaam ke jawabon mein baant dete hain. Phir unhi rides ke error ka farq sab par aur har zone mein joda jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhah mein se ek ride lost hai, 16.7 percent, jo chalta hai. Baaki paanch par naya model behtar hai, 60 ke saamne 46, par zone 1 mein 40 ke saamne 95 hai: gap 55, jo 30 se zyada hai."
+            },
+            {
+              "explanation": "Case 1 mein doosra jawab 1 ms late hai, isliye aadhi rides lost hain, aur kisi zone mein 3 usable rides nahi. Case 2 mein dono time par hain aur naya model bilkul sahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Das rides ka log ek ek column karke padha jaata hai. Lost rides laal ho jaati hain aur chhod di jaati hain, aur bars dikhate hain ki teen zones mein har model ka mean error kaise banta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Naya model kisi ko dikhane se pehle shadow run mein kya dekhte hain?",
+        "back": "Gayab aur late jawab, tail latency, dono models ka error unhi usable rides par, aur jis slice mein kaafi rides hain uska error."
+      }
+    }
+  }
+}
