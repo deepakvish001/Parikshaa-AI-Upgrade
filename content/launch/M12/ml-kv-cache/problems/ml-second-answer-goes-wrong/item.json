@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-second-answer-goes-wrong",
+  "version": 1,
+  "title": "The second answer goes wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "debugging"
+    ],
+    "patterns": [
+      "position-offset",
+      "shifted-causal-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own program, wording and tests; the classic faults of a cached decoder that is fed in chunks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of chats. Each chat has: a line with `n` (tokens), `w` (vocabulary size), `d`, `k`, `m` and `c` (chunks); a line with the `c` chunk sizes, which add up to `n`; a line with the `n` token ids from `0` to `w - 1`; the `w` rows of `E` (`d` numbers each); then the `d` rows of `Wq`, of `Wk` and of `Wv`.",
+  "output_format": "For every chat `n` lines, one for each token in order: its `m` output numbers with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all chats ≤ 4000`\n- `1 ≤ chunk size ≤ 1500`\n- `1 ≤ w ≤ 50`\n- `2 ≤ d ≤ 8, d is even`\n- `1 ≤ k, m ≤ 8`\n- `every number of E and of the weights is from -10 to 10, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum over all chats is at most 4000"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every chunk has at least one token; the first token of a chat looks only at itself.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-chunks-not-tokens.py"
+      },
+      "expect": "WA",
+      "why": "Starts the places at the number of chunks read so far, which is right only while every chunk has one token."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-places.py"
+      },
+      "expect": "WA",
+      "why": "Finds the places but leaves the mask, so new tokens still see only the oldest columns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-mask.py"
+      },
+      "expect": "WA",
+      "why": "Finds the mask but still counts the places of every chunk from 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-mask-away.py"
+      },
+      "expect": "WA",
+      "why": "Drops the mask, so in a chunk of several tokens the early ones look at the later ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 2 1 1 2\n1 2\n0 0 0\n0 0\n0\n0\n1\n1\n1\n0\n",
+          "expected": "0.000000\n0.420735\n0.583589\n",
+          "explanation": "Wq is 0, so all weights are equal, and the value of token i is sin(i). The outputs are the means of 0; of 0 and 0.841471; and of 0, 0.841471 and 0.909297. The second chunk holds places 1 and 2."
+        },
+        {
+          "input": "1\n3 2 2 1 1 3\n1 1 1\n1 0 1\n0 0\n0 2\n0\n0\n1\n1\n1\n0\n",
+          "expected": "0.000000\n0.420735\n0.583589\n",
+          "explanation": "The same places in three chunks. The embeddings change only the second number of each row, which Wv leaves out, so the outputs stay the same as in sample 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1 1 1\n1\n0\n0.5 -0.5\n1\n1\n1\n1\n2\n3\n",
+          "note": "one token"
+        },
+        {
+          "input": "1\n2 2 2 1 2 2\n1 1\n1 0\n1 0\n0 1\n1\n0.5\n1\n-1\n1 2\n3 4\n",
+          "note": "two tokens, one at a time"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 2 1 2\n2 2\n0 1 1 0\n10 -10\n10 10\n10 -10\n10 10\n10 10\n-10 10\n10\n-10\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1\n3 1 8 8 2 2\n2 1\n0 0 0\n0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8\n1 0 0 0 0 0 0 0\n0 1 0 0 0 0 0 0\n0 0 1 0 0 0 0 0\n0 0 0 1 0 0 0 0\n0 0 0 0 1 0 0 0\n0 0 0 0 0 1 0 0\n0 0 0 0 0 0 1 0\n0 0 0 0 0 0 0 1\n1 0 0 0 0 0 0 0\n0 1 0 0 0 0 0 0\n0 0 1 0 0 0 0 0\n0 0 0 1 0 0 0 0\n0 0 0 0 1 0 0 0\n0 0 0 0 0 1 0 0\n0 0 0 0 0 0 1 0\n0 0 0 0 0 0 0 1\n1 2\n2 1\n1 3\n3 1\n1 4\n4 1\n1 5\n5 1\n",
+          "note": "widest rows, a vocabulary of one word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 1 1 1\n4\n0 1 0 1\n1 0\n0 1\n1\n0.5\n0.5\n1\n3\n-2\n",
+          "note": "everything in one chunk: the broken program is right here"
+        },
+        {
+          "input": "1\n6 3 4 2 2 2\n3 3\n0 1 2 0 1 2\n1 0 0 1\n0 1 1 0\n0.5 0.5 0 0\n1 0\n0 1\n1 1\n0 2\n1 1\n0 1\n2 0\n1 0\n4 0\n0 4\n1 1\n-3 2\n",
+          "note": "the same words said again: only the places differ"
+        },
+        {
+          "input": "1\n8 2 2 1 1 2\n7 1\n0 0 1 0 1 1 0 1\n0.2 0.1\n-0.4 0.3\n1.5\n-1\n0.5\n1\n6\n-5\n",
+          "note": "a long first chunk, then one token"
+        },
+        {
+          "input": "1\n8 2 2 1 1 2\n1 7\n0 0 1 0 1 1 0 1\n0.2 0.1\n-0.4 0.3\n1.5\n-1\n0.5\n1\n6\n-5\n",
+          "note": "one token first, then a long chunk"
+        },
+        {
+          "input": "2\n2 1 2 1 1 2\n1 1\n0 0\n1 1\n1\n1\n1\n0\n5\n2\n3 1 2 1 1 2\n2 1\n0 0 0\n1 1\n1\n1\n1\n0\n5\n2\n",
+          "note": "two chats: the second one counts from 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          8,
+          "huge"
+        ],
+        [
+          15,
+          60,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          "blocks"
+        ],
+        [
+          22,
+          1,
+          3000,
+          "prompt"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          "ones"
+        ],
+        [
+          32,
+          60,
+          60,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "In the first chunk nothing is kept yet. Which lines of `feed` give the right thing only when nothing is kept?",
+    "There is more than one fault. Take a chat of 3 tokens fed as 1 and 2, and write down the place of each token and which columns each row of the mask leaves open.",
+    "Read the number of kept rows before you add the new ones. The places of the chunk start at that number, and row `r` of the mask must leave that many more columns open."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 (k + m))",
+      "space": "O(n (k + m))",
+      "summary": "Forget the chunks and work out every output from the formulas on the whole chat."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 (k + m))",
+      "space": "O(n (k + m))",
+      "summary": "Read how many rows are kept, start the places of the chunk at that number, and open that many more columns in every row of the mask."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "A wave gives every place its own height. Eight tokens arrive in chunks. Squares show each token at its true place; crosses show where it lands if every chunk counts from 0 again.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"plan","kind":"choice","label":{"en":"Chunk sizes","hi-Latn":"Chunk sizes"},"values":["3, 2, 3","4, 4","5, 1, 1, 1"],"start":0}],"marks":[{"type":"line","points":[[0,0],[0.1167,0.05301],[0.2333,0.1059],[0.35,0.1584],[0.4667,0.2105],[0.5833,0.2621],[0.7,0.3128],[0.8167,0.3627],[0.9333,0.4116],[1.05,0.4594],[1.167,0.5058],[1.283,0.5508],[1.4,0.5943],[1.517,0.6361],[1.633,0.6761],[1.75,0.7142],[1.867,0.7503],[1.983,0.7843],[2.1,0.8161],[2.217,0.8455],[2.333,0.8727],[2.45,0.8973],[2.567,0.9194],[2.683,0.939],[2.8,0.9559],[2.917,0.9701],[3.033,0.9816],[3.15,0.9904],[3.267,0.9963],[3.383,0.9995],[3.5,0.9998],[3.617,0.9973],[3.733,0.9921],[3.85,0.984],[3.967,0.9732],[4.083,0.9596],[4.2,0.9433],[4.317,0.9244],[4.433,0.9029],[4.55,0.8788],[4.667,0.8523],[4.783,0.8234],[4.9,0.7921],[5.017,0.7587],[5.133,0.7231],[5.25,0.6855],[5.367,0.6459],[5.483,0.6045],[5.6,0.5615],[5.717,0.5168],[5.833,0.4707],[5.95,0.4233],[6.067,0.3746],[6.183,0.325],[6.3,0.2744],[6.417,0.223],[6.533,0.1711],[6.65,0.1186],[6.767,0.06579],[6.883,0.0128],[7,-0.04021]],"tone":"mute"},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889]],"tone":"good","shape":"square"},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889],[3,0.9786],[4,0.9696]],"tone":"good","shape":"square"},{"type":"dots","points":[[0,0],[1,0.4391]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889],[3,0.9786],[4,0.9696],[5,0.7636],[6,0.4026],[7,-0.04021]],"tone":"good","shape":"square"},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889],[3,0.9786]],"tone":"good","shape":"square"},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889],[3,0.9786]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889],[3,0.9786]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889],[3,0.9786],[4,0.9696]],"tone":"good","shape":"cross","big":true},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889],[3,0.9786],[4,0.9696],[5,0.7636]],"tone":"good","shape":"square"},{"type":"dots","points":[[0,0]],"tone":"bad","shape":"cross","big":true},{"type":"dots","points":[[0,0],[1,0.4391],[2,0.7889],[3,0.9786],[4,0.9696],[5,0.7636],[6,0.4026]],"tone":"good","shape":"square"}],"scenes":[{"frames":[{"caption":{"en":"Chunk 1 holds places 0 to 2. Counting from 0 is right here, so squares and crosses meet.","hi-Latn":"Chunk 1 mein places 0 se 2 hain. Yahan 0 se ginna sahi hai, isliye squares aur crosses milte hain."},"panels":[{"type":"cells","rows":[["kal","match","hai",null,null,null,null,null],["0","1","2",null,null,null,null,null],["0","1","2",null,null,null,null,null]],"tones":[["mute","mute","mute",null,null,null,null,null],["good","good","good",null,null,null,null,null],["good","good","good",null,null,null,null,null]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,1,2],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"3","tone":"main"},{"label":"Sharing an old place","value":"0","tone":"good"}]},{"caption":{"en":"Chunk 2: 'kab' is at place 3. Counted from 0 again it would get the height of 'kal'.","hi-Latn":"Chunk 2: 'kab' ka place 3 hai. Phir 0 se gino to use 'kal' wali height milegi."},"panels":[{"type":"cells","rows":[["kal","match","hai","kab","?",null,null,null],["0","1","2","3","4",null,null,null],["0","1","2","0","1",null,null,null]],"tones":[["mute","mute","mute","mute","mute",null,null,null],["good","good","good","good","good",null,null,null],["good","good","good","bad","bad",null,null,null]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,3,4],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"5","tone":"main"},{"label":"Sharing an old place","value":"2","tone":"bad"}]},{"caption":{"en":"Chunk 3: 'shaam' is at place 5. Counted from 0 again it would get the height of 'kal'.","hi-Latn":"Chunk 3: 'shaam' ka place 5 hai. Phir 0 se gino to use 'kal' wali height milegi."},"panels":[{"type":"cells","rows":[["kal","match","hai","kab","?","shaam","ko","7"],["0","1","2","3","4","5","6","7"],["0","1","2","0","1","0","1","2"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["good","good","good","good","good","good","good","good"],["good","good","good","bad","bad","bad","bad","bad"]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,5,6],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"8","tone":"main"},{"label":"Sharing an old place","value":"5","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Chunk 1 holds places 0 to 3. Counting from 0 is right here, so squares and crosses meet.","hi-Latn":"Chunk 1 mein places 0 se 3 hain. Yahan 0 se ginna sahi hai, isliye squares aur crosses milte hain."},"panels":[{"type":"cells","rows":[["kal","match","hai","kab",null,null,null,null],["0","1","2","3",null,null,null,null],["0","1","2","3",null,null,null,null]],"tones":[["mute","mute","mute","mute",null,null,null,null],["good","good","good","good",null,null,null,null],["good","good","good","good",null,null,null,null]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,7,8],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"4","tone":"main"},{"label":"Sharing an old place","value":"0","tone":"good"}]},{"caption":{"en":"Chunk 2: '?' is at place 4. Counted from 0 again it would get the height of 'kal'.","hi-Latn":"Chunk 2: '?' ka place 4 hai. Phir 0 se gino to use 'kal' wali height milegi."},"panels":[{"type":"cells","rows":[["kal","match","hai","kab","?","shaam","ko","7"],["0","1","2","3","4","5","6","7"],["0","1","2","3","0","1","2","3"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["good","good","good","good","good","good","good","good"],["good","good","good","good","bad","bad","bad","bad"]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,5,9],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"8","tone":"main"},{"label":"Sharing an old place","value":"4","tone":"bad"}]}]},{"frames":[{"caption":{"en":"Chunk 1 holds places 0 to 4. Counting from 0 is right here, so squares and crosses meet.","hi-Latn":"Chunk 1 mein places 0 se 4 hain. Yahan 0 se ginna sahi hai, isliye squares aur crosses milte hain."},"panels":[{"type":"cells","rows":[["kal","match","hai","kab","?",null,null,null],["0","1","2","3","4",null,null,null],["0","1","2","3","4",null,null,null]],"tones":[["mute","mute","mute","mute","mute",null,null,null],["good","good","good","good","good",null,null,null],["good","good","good","good","good",null,null,null]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,3,10],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"5","tone":"main"},{"label":"Sharing an old place","value":"0","tone":"good"}]},{"caption":{"en":"Chunk 2: 'shaam' is at place 5. Counted from 0 again it would get the height of 'kal'.","hi-Latn":"Chunk 2: 'shaam' ka place 5 hai. Phir 0 se gino to use 'kal' wali height milegi."},"panels":[{"type":"cells","rows":[["kal","match","hai","kab","?","shaam",null,null],["0","1","2","3","4","5",null,null],["0","1","2","3","4","0",null,null]],"tones":[["mute","mute","mute","mute","mute","mute",null,null],["good","good","good","good","good","good",null,null],["good","good","good","good","good","bad",null,null]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,11,12],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"6","tone":"main"},{"label":"Sharing an old place","value":"1","tone":"bad"}]},{"caption":{"en":"Chunk 3: 'ko' is at place 6. Counted from 0 again it would get the height of 'kal'.","hi-Latn":"Chunk 3: 'ko' ka place 6 hai. Phir 0 se gino to use 'kal' wali height milegi."},"panels":[{"type":"cells","rows":[["kal","match","hai","kab","?","shaam","ko",null],["0","1","2","3","4","5","6",null],["0","1","2","3","4","0","0",null]],"tones":[["mute","mute","mute","mute","mute","mute","mute",null],["good","good","good","good","good","good","good",null],["good","good","good","good","good","bad","bad",null]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,13,12],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"7","tone":"main"},{"label":"Sharing an old place","value":"2","tone":"bad"}]},{"caption":{"en":"Chunk 4: '7' is at place 7. Counted from 0 again it would get the height of 'kal'.","hi-Latn":"Chunk 4: '7' ka place 7 hai. Phir 0 se gino to use 'kal' wali height milegi."},"panels":[{"type":"cells","rows":[["kal","match","hai","kab","?","shaam","ko","7"],["0","1","2","3","4","5","6","7"],["0","1","2","3","4","0","0","0"]],"tones":[["mute","mute","mute","mute","mute","mute","mute","mute"],["good","good","good","good","good","good","good","good"],["good","good","good","good","good","bad","bad","bad"]],"rowNames":["token","place","from 0 again"],"title":{"en":"The place of each token","hi-Latn":"Har token ka place"}},{"type":"plot","x":[-0.4,7.4],"y":[-1.25,1.25],"marks":[0,5,12],"xLabel":"place","yLabel":"height","title":{"en":"Square: true place. Cross: from 0 again","hi-Latn":"Square: sahi place. Cross: phir 0 se"}}],"readouts":[{"label":"Tokens read","value":"8","tone":"main"},{"label":"Sharing an old place","value":"3","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "A cached decoder is right for the first chunk and wrong after it. What do you check first?",
+    "back": "Everything that counts from 0 inside a chunk: the places of the new tokens and the causal mask. Both must be shifted by the number of kept rows."
+  },
+  "related": [
+    "ml-speak-one-token-at-a-time",
+    "ml-reading-then-writing-work",
+    "ml-uneven-queue-one-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosra jawab galat aata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, chats ki ginti. Har chat mein: ek line mein `n` (tokens), `w` (vocabulary size), `d`, `k`, `m` aur `c` (chunks); ek line mein `c` chunk sizes, jinka sum `n` hai; ek line mein `n` token ids, `0` se `w - 1` tak; `E` ki `w` rows (har ek mein `d` numbers); phir `Wq`, `Wk` aur `Wv` ki `d` rows.",
+      "output_format": "Har chat ke liye `n` lines, har token ki ek, order mein: uske `m` output numbers 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all chats ≤ 4000`\n- `1 ≤ chunk size ≤ 1500`\n- `1 ≤ w ≤ 50`\n- `2 ≤ d ≤ 8, d is even`\n- `1 ≤ k, m ≤ 8`\n- `every number of E and of the weights is from -10 to 10, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har chunk mein kam se kam ek token hota hai; chat ka pehla token sirf khud ko dekhta hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Pehle chunk mein abhi kuch rakha nahi hai. `feed` ki kaunsi lines sirf tab sahi hain jab kuch rakha na ho?",
+        "Galti ek se zyada hai. 3 tokens ki chat lo jo 1 aur 2 mein di jaati hai, aur likho ki har token ka place kya hai aur mask ki har row kaunse columns khule chhodti hai.",
+        "Nayi rows jodne se pehle rakhi hui rows ki ginti padho. Chunk ke places usi number se shuru hote hain, aur mask ki row `r` ko utne hi aur columns khule chhodne hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chunks ko bhool jao aur poori chat par har output seedha formulas se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rakhi hui rows ki ginti padho, chunk ke places usi number se shuru karo, aur mask ki har row mein utne hi aur columns kholo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Wq 0 hai, isliye saare weights barabar hain, aur token i ki value sin(i) hai. Outputs ye means hain: 0 ka; 0 aur 0.841471 ka; aur 0, 0.841471, 0.909297 ka. Doosre chunk mein places 1 aur 2 hain."
+            },
+            {
+              "explanation": "Wahi places teen chunks mein. Embeddings har row ka sirf doosra number badalti hain, jise Wv chhod deta hai, isliye outputs sample 1 jaise hi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Ek wave har place ko uski apni height deti hai. Aath tokens chunks mein aate hain. Squares har token ko uske sahi place par dikhate hain; crosses dikhate hain ki har chunk 0 se gine to wo kahan pahunchta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Cache wala decoder pehle chunk par sahi hai aur uske baad galat. Sabse pehle kya dekhoge?",
+        "back": "Jo bhi chunk ke andar 0 se ginta hai: naye tokens ke places aur causal mask. Dono ko rakhi hui rows ki ginti se khisakna chahiye."
+      }
+    }
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-speak-one-token-at-a-time",
+  "version": 1,
+  "title": "Speak one token at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "inference"
+    ],
+    "patterns": [
+      "append-only-cache",
+      "causal-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own wording, numbers and tests; the classic idea of attention with a key-value cache that gives the same answer as the full run.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has: a line with `n` (tokens), `d`, `k`, `m` and `c` (chunks); a line with the `c` chunk sizes, which add up to `n`; the `d` rows of `Wq`; the `d` rows of `Wk`; the `d` rows of `Wv`; then the `n` token rows.",
+  "output_format": "For every case `n` lines, one for each token in order: its `m` output numbers with 6 decimals. A difference up to `0.000001`, absolute or relative, is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 4000`\n- `1 ≤ chunk size ≤ 1500`\n- `1 ≤ d, k, m ≤ 8`\n- `|weight| ≤ 50 and |x| ≤ 50, at most 3 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000,
+      "note": "the sum over all cases is at most 4000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "min": -50,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every chunk has at least one token; the very first token looks only at itself, so its output is its own value row.",
+    "floating": "Numbers are compared with a tolerance of 0.000001, absolute or relative."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remembers-only-the-last-chunk.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the rows of the newest chunk only, so from the third chunk on the oldest tokens are forgotten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exponential.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponential of the raw scores, which overflows for large ones and gives nan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-of-the-token-size.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the root of the token's length d and not of the query's length k."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chunk-looks-ahead.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the mask out because one new token never needs it, but the prompt has many tokens."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-everything-again.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the tokens and runs the full attention again for every chunk."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1 1 1 2\n2 1\n0\n1\n1\n2\n4\n9\n",
+          "expected": "2.000000\n3.000000\n5.000000\n",
+          "explanation": "Wq is 0, so all scores are 0 and all weights are equal: each output is the plain mean of the values so far. The second chunk holds only the 9, yet its output (2 + 4 + 9) / 3 = 5 needs the values of the first chunk."
+        },
+        {
+          "input": "1\n3 1 1 1 2\n1 2\n1\n1\n1\n0\n1\n0\n",
+          "expected": "0.000000\n0.731059\n0.333333\n",
+          "explanation": "Token 2 has scores 0 and 1 on the values 0 and 1: e / (1 + e) = 0.731059. It must not look at token 3, though both come in one chunk. Token 3 has query 0, so it gives the mean 1/3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1\n1\n2\n3\n4\n-1.5\n",
+          "note": "one token"
+        },
+        {
+          "input": "1\n2 2 1 1 2\n1 1\n1\n0.5\n0.3\n1\n2\n-1\n1 2\n2 1\n",
+          "note": "two tokens in two chunks"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 1 3\n2 1 1\n50 -50\n50 50\n50 50\n-50 50\n50\n-50\n50 50\n-50 50\n50 -49.5\n49 50\n",
+          "note": "the largest numbers: scores of millions"
+        },
+        {
+          "input": "1\n2 8 8 8 1\n2\n1 0 0 0 0 0 0 0\n0 1 0 0 0 0 0 0\n0 0 1 0 0 0 0 0\n0 0 0 1 0 0 0 0\n0 0 0 0 1 0 0 0\n0 0 0 0 0 1 0 0\n0 0 0 0 0 0 1 0\n0 0 0 0 0 0 0 1\n1 0 0 0 0 0 0 0\n0 1 0 0 0 0 0 0\n0 0 1 0 0 0 0 0\n0 0 0 1 0 0 0 0\n0 0 0 0 1 0 0 0\n0 0 0 0 0 1 0 0\n0 0 0 0 0 0 1 0\n0 0 0 0 0 0 0 1\n1 2 3 4 5 6 7 8\n2 3 4 5 6 7 8 9\n3 4 5 6 7 8 9 1\n4 5 6 7 8 9 1 2\n5 6 7 8 9 1 2 3\n6 7 8 9 1 2 3 4\n7 8 9 1 2 3 4 5\n8 9 1 2 3 4 5 6\n1 1 0 0 0.5 0 0 -1\n0 1 1 0 0 2 0 1\n",
+          "note": "widest rows, all in one chunk"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 3 2 3\n2 1 2\n1 2 3\n0 1 0\n2 0 1\n1 1 1\n4 -2\n1 3\n2 2\n2 2\n2 2\n2 2\n2 2\n",
+          "note": "equal tokens: every output is the same row"
+        },
+        {
+          "input": "1\n3 1 1 2 3\n1 1 1\n30\n-30\n3 -7\n2\n2.5\n3\n",
+          "note": "all scores far below zero"
+        },
+        {
+          "input": "1\n4 1 1 1 4\n1 1 1 1\n1\n1\n10\n3\n1\n0.5\n1\n",
+          "note": "four chunks, the oldest token matters most"
+        },
+        {
+          "input": "1\n4 1 4 1 2\n3 1\n1 2 -1 1\n1 1 0 2\n5\n0.7\n-0.3\n1.1\n0.2\n",
+          "note": "the query is longer than the token"
+        },
+        {
+          "input": "2\n2 1 1 1 1\n2\n1\n1\n1\n5\n6\n2 1 1 1 2\n1 1\n1\n1\n1\n1\n2\n",
+          "note": "two cases: the second head starts empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          8,
+          "huge"
+        ],
+        [
+          15,
+          60,
+          5,
+          "huge"
+        ],
+        [
+          16,
+          20,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          4000,
+          "blocks"
+        ],
+        [
+          22,
+          1,
+          1500,
+          "prompt"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          4000,
+          "ones"
+        ],
+        [
+          32,
+          2,
+          2000,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Which of query, key and value of an old token does a later token still need?",
+    "Keep all key rows and all value rows, and add the new ones below. The queries are needed only for the chunk that is being read.",
+    "With `old` rows kept and `c` new ones, the scores have shape `(c, old + c)`. New token `r` may look at the first `old + r + 1` columns. Take the largest allowed score of a row away before the exponential."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 (k + m))",
+      "space": "O(n (k + m))",
+      "summary": "Forget the chunks: take the whole sequence and work out every output from the formula, token by token."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 (k + m))",
+      "space": "O(n (k + m))",
+      "summary": "Keep the key and value rows of all tokens seen; each chunk makes only its own queries, keys and values and looks at the kept rows, so no old token is worked out again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Seven words arrive in chunks. On the left the kept keys pile up row by row. On the right the attention weights of the new words fill new rows, and each new word looks back at all kept rows.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"plan","kind":"choice","label":{"en":"Chunk sizes","hi-Latn":"Chunk sizes"},"values":["4, 1, 1, 1","2, 3, 2","all 1"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"Chunk 1: new words 4, key rows already kept 0. 'chai' looks at rows 1 to 4, most at 'chai' (0.47).","hi-Latn":"Chunk 1: naye words 4, pehle se rakhi key rows 0. 'chai' row 1 se 4 tak dekhta hai, sabse zyada 'chai' (0.47)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],[null,null],[null,null],[null,null]],"tones":[["main","main"],["main","main"],["main","main"],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main","main",null,null,null,null,null],["main","main","main",null,null,null,null],["main","main","main","main",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"4","tone":"main"},{"label":"Rows not made again","value":"0","tone":"good"}]},{"caption":{"en":"Chunk 2: new words 1, key rows already kept 4. 'aur' looks at rows 1 to 5, most at 'chai' (0.46).","hi-Latn":"Chunk 2: naye words 1, pehle se rakhi key rows 4. 'aur' row 1 se 5 tak dekhta hai, sabse zyada 'chai' (0.46)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],["0.2","0.2"],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["main","main"],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],["0.18","0.20","0.08","0.46","0.08",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute","mute",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"4","tone":"good"}]},{"caption":{"en":"Chunk 3: new words 1, key rows already kept 5. 'samosa' looks at rows 1 to 6, most at 'chai' (0.38).","hi-Latn":"Chunk 3: naye words 1, pehle se rakhi key rows 5. 'samosa' row 1 se 6 tak dekhta hai, sabse zyada 'chai' (0.38)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],["0.2","0.2"],["1.5","0.9"],[null,null]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["main","main"],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],["0.18","0.20","0.08","0.46","0.08",null,null],["0.20","0.07","0.07","0.38","0.06","0.22",null],[null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute","mute",null,null,null],["mute","mute","mute","mute","mute",null,null],["main","main","main","main","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"5","tone":"good"}]},{"caption":{"en":"Chunk 4: new words 1, key rows already kept 6. 'lao' looks at rows 1 to 7, most at 'samosa' (0.33).","hi-Latn":"Chunk 4: naye words 1, pehle se rakhi key rows 6. 'lao' row 1 se 7 tak dekhta hai, sabse zyada 'samosa' (0.33)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],["0.2","0.2"],["1.5","0.9"],["0.4","1.6"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["main","main"]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],["0.18","0.20","0.08","0.46","0.08",null,null],["0.20","0.07","0.07","0.38","0.06","0.22",null],["0.07","0.15","0.04","0.24","0.04","0.33","0.13"]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute","mute",null,null,null],["mute","mute","mute","mute","mute",null,null],["mute","mute","mute","mute","mute","mute",null],["main","main","main","main","main","main","main"]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"6","tone":"good"}]}]},{"frames":[{"caption":{"en":"Chunk 1: new words 2, key rows already kept 0. 'shaam' looks at rows 1 to 2, most at 'shaam' (0.53).","hi-Latn":"Chunk 1: naye words 2, pehle se rakhi key rows 0. 'shaam' row 1 se 2 tak dekhta hai, sabse zyada 'shaam' (0.53)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["main","main"],["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],["main","main",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"2","tone":"main"},{"label":"Rows not made again","value":"0","tone":"good"}]},{"caption":{"en":"Chunk 2: new words 3, key rows already kept 2. 'aur' looks at rows 1 to 5, most at 'chai' (0.46).","hi-Latn":"Chunk 2: naye words 3, pehle se rakhi key rows 2. 'aur' row 1 se 5 tak dekhta hai, sabse zyada 'chai' (0.46)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],["0.2","0.2"],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["main","main"],["main","main"],["main","main"],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],["0.18","0.20","0.08","0.46","0.08",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["main","main","main",null,null,null,null],["main","main","main","main",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"3","tone":"main"},{"label":"Rows not made again","value":"2","tone":"good"}]},{"caption":{"en":"Chunk 3: new words 2, key rows already kept 5. 'lao' looks at rows 1 to 7, most at 'samosa' (0.33).","hi-Latn":"Chunk 3: naye words 2, pehle se rakhi key rows 5. 'lao' row 1 se 7 tak dekhta hai, sabse zyada 'samosa' (0.33)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],["0.2","0.2"],["1.5","0.9"],["0.4","1.6"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["main","main"],["main","main"]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],["0.18","0.20","0.08","0.46","0.08",null,null],["0.20","0.07","0.07","0.38","0.06","0.22",null],["0.07","0.15","0.04","0.24","0.04","0.33","0.13"]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute","mute",null,null,null],["mute","mute","mute","mute","mute",null,null],["main","main","main","main","main","main",null],["main","main","main","main","main","main","main"]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"2","tone":"main"},{"label":"Rows not made again","value":"5","tone":"good"}]}]},{"frames":[{"caption":{"en":"Chunk 1: new words 1, key rows already kept 0. 'aaj' looks at rows 1 to 1, most at 'aaj' (1.00).","hi-Latn":"Chunk 1: naye words 1, pehle se rakhi key rows 0. 'aaj' row 1 se 1 tak dekhta hai, sabse zyada 'aaj' (1.00)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"0","tone":"good"}]},{"caption":{"en":"Chunk 2: new words 1, key rows already kept 1. 'shaam' looks at rows 1 to 2, most at 'shaam' (0.53).","hi-Latn":"Chunk 2: naye words 1, pehle se rakhi key rows 1. 'shaam' row 1 se 2 tak dekhta hai, sabse zyada 'shaam' (0.53)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],[null,null],[null,null],[null,null],[null,null],[null,null]],"tones":[["good","good"],["main","main"],[null,null],[null,null],[null,null],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null],["main","main",null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"1","tone":"good"}]},{"caption":{"en":"Chunk 3: new words 1, key rows already kept 2. 'ko' looks at rows 1 to 3, most at 'shaam' (0.64).","hi-Latn":"Chunk 3: naye words 1, pehle se rakhi key rows 2. 'ko' row 1 se 3 tak dekhta hai, sabse zyada 'shaam' (0.64)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],[null,null],[null,null],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["main","main"],[null,null],[null,null],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["main","main","main",null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"2","tone":"good"}]},{"caption":{"en":"Chunk 4: new words 1, key rows already kept 3. 'chai' looks at rows 1 to 4, most at 'chai' (0.47).","hi-Latn":"Chunk 4: naye words 1, pehle se rakhi key rows 3. 'chai' row 1 se 4 tak dekhta hai, sabse zyada 'chai' (0.47)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],[null,null],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["good","good"],["main","main"],[null,null],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["mute","mute","mute",null,null,null,null],["main","main","main","main",null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"3","tone":"good"}]},{"caption":{"en":"Chunk 5: new words 1, key rows already kept 4. 'aur' looks at rows 1 to 5, most at 'chai' (0.46).","hi-Latn":"Chunk 5: naye words 1, pehle se rakhi key rows 4. 'aur' row 1 se 5 tak dekhta hai, sabse zyada 'chai' (0.46)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],["0.2","0.2"],[null,null],[null,null]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["main","main"],[null,null],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],["0.18","0.20","0.08","0.46","0.08",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute","mute",null,null,null],["main","main","main","main","main",null,null],[null,null,null,null,null,null,null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"4","tone":"good"}]},{"caption":{"en":"Chunk 6: new words 1, key rows already kept 5. 'samosa' looks at rows 1 to 6, most at 'chai' (0.38).","hi-Latn":"Chunk 6: naye words 1, pehle se rakhi key rows 5. 'samosa' row 1 se 6 tak dekhta hai, sabse zyada 'chai' (0.38)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],["0.2","0.2"],["1.5","0.9"],[null,null]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["main","main"],[null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],["0.18","0.20","0.08","0.46","0.08",null,null],["0.20","0.07","0.07","0.38","0.06","0.22",null],[null,null,null,null,null,null,null]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute","mute",null,null,null],["mute","mute","mute","mute","mute",null,null],["main","main","main","main","main","main",null],[null,null,null,null,null,null,null]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"5","tone":"good"}]},{"caption":{"en":"Chunk 7: new words 1, key rows already kept 6. 'lao' looks at rows 1 to 7, most at 'samosa' (0.33).","hi-Latn":"Chunk 7: naye words 1, pehle se rakhi key rows 6. 'lao' row 1 se 7 tak dekhta hai, sabse zyada 'samosa' (0.33)."},"panels":[{"type":"cells","rows":[["0.2","1.1"],["1.3","0.1"],["0.1","0.3"],["1.0","1.4"],["0.2","0.2"],["1.5","0.9"],["0.4","1.6"]],"tones":[["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["good","good"],["main","main"]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Kept key rows","hi-Latn":"Rakhi hui key rows"}},{"type":"cells","rows":[["1.00",null,null,null,null,null,null],["0.47","0.53",null,null,null,null,null],["0.20","0.64","0.17",null,null,null,null],["0.29","0.13","0.12","0.47",null,null,null],["0.18","0.20","0.08","0.46","0.08",null,null],["0.20","0.07","0.07","0.38","0.06","0.22",null],["0.07","0.15","0.04","0.24","0.04","0.33","0.13"]],"tones":[["mute",null,null,null,null,null,null],["mute","mute",null,null,null,null,null],["mute","mute","mute",null,null,null,null],["mute","mute","mute","mute",null,null,null],["mute","mute","mute","mute","mute",null,null],["mute","mute","mute","mute","mute","mute",null],["main","main","main","main","main","main","main"]],"rowNames":["aaj","shaam","ko","chai","aur","samosa","lao"],"title":{"en":"Weights of each word","hi-Latn":"Har word ke weights"}}],"readouts":[{"label":"New rows made","value":"1","tone":"main"},{"label":"Rows not made again","value":"6","tone":"good"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "What does a decoder keep so that a new token needs no second reading of the old ones?",
+    "back": "The key and value rows of every token seen. Queries are thrown away. A chunk's mask is shifted by the number of kept rows."
+  },
+  "related": [
+    "ml-reading-then-writing-work",
+    "ml-second-answer-goes-wrong",
+    "ml-heads-that-share-notes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek baar mein ek token bolo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case mein: ek line mein `n` (tokens), `d`, `k`, `m` aur `c` (chunks); ek line mein `c` chunk sizes, jinka sum `n` hai; `Wq` ki `d` rows; `Wk` ki `d` rows; `Wv` ki `d` rows; phir `n` token rows.",
+      "output_format": "Har case ke liye `n` lines, har token ki ek, order mein: uske `m` output numbers 6 decimals ke saath. `0.000001` tak ka farq, absolute ya relative, chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n, the sum of n over all cases ≤ 4000`\n- `1 ≤ chunk size ≤ 1500`\n- `1 ≤ d, k, m ≤ 8`\n- `|weight| ≤ 50 and |x| ≤ 50, at most 3 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Har chunk mein kam se kam ek token hota hai; sabse pehla token sirf khud ko dekhta hai, isliye uska output uski apni value row hai.",
+        "floating": "Numbers 0.000001 ki chhoot ke saath dekhe jaate hain, absolute ya relative."
+      },
+      "hints": [
+        "Purane token ki query, key aur value mein se baad wale token ko kya chahiye?",
+        "Saari key rows aur saari value rows rakho, aur nayi rows neeche jodo. Queries sirf us chunk ke liye chahiye jo abhi padha ja raha hai.",
+        "`old` rows rakhi hon aur `c` nayi hon to scores ka shape `(c, old + c)` hai. Naya token `r` pehle `old + r + 1` columns dekh sakta hai. Exponential se pehle row ka sabse bada allowed score ghata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chunks ko bhool jao: poora sequence lo aur har token ka output seedha formula se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dekhe hue saare tokens ki key aur value rows rakho; har chunk sirf apni queries, keys aur values banata hai aur rakhi hui rows ko dekhta hai, isliye koi purana token dobara nahi banta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Wq 0 hai, isliye saare scores 0 hain aur weights barabar: har output ab tak ki values ka seedha mean hai. Doosre chunk mein sirf 9 hai, phir bhi uske output (2 + 4 + 9) / 3 = 5 ko pehle chunk ki values chahiye."
+            },
+            {
+              "explanation": "Token 2 ke scores values 0 aur 1 par 0 aur 1 hain: e / (1 + e) = 0.731059. Use token 3 nahi dekhna hai, chahe dono ek hi chunk mein aaye hon. Token 3 ki query 0 hai, isliye mean 1/3 aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Saat words chunks mein aate hain. Left mein rakhi hui keys row by row jama hoti hain. Right mein naye words ke attention weights nayi rows bharte hain, aur har naya word saari rakhi hui rows ko dekhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Decoder kya rakhta hai jisse naye token ke liye purane tokens dobara na padhne padein?",
+        "back": "Har dekhe hue token ki key aur value rows. Queries phenk di jaati hain. Chunk ka mask rakhi hui rows ki ginti se khisakta hai."
+      }
+    }
+  }
+}

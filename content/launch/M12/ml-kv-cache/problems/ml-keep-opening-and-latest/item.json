@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ml-keep-opening-and-latest",
+  "version": 1,
+  "title": "Keep the opening and the latest words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1610,
+  "tags": {
+    "topics": [
+      "numpy",
+      "attention",
+      "kv-cache"
+    ],
+    "patterns": [
+      "sliding-window",
+      "ring-buffer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own numbers and tests; the classic idea is a sliding key-value cache that never drops its first tokens.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "ml-m12",
+      "module": "The KV cache",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `n d m s w`. Then come `n` lines with the rows of `Q`, `n` lines with the rows of `K` and `n` lines with the rows of `V`.",
+  "output_format": "For every case `n` lines: the `m` numbers of each output, with 6 decimals. A difference up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `the sum of n over all cases ≤ 5000`\n- `1 ≤ d, m ≤ 8`\n- `0 ≤ s ≤ 5000`\n- `1 ≤ w ≤ 5000`\n- `-100 ≤ every value ≤ 100, at most 2 decimals`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one token, and the new token is always in memory.",
+    "floating": "Every number is compared with a tolerance of 0.000001."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-opening-leaves-too.py"
+      },
+      "expect": "WA",
+      "why": "Throws out the oldest token of all, so the opening of the chat is lost as soon as the memory is full."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-attends-before-evicting.py"
+      },
+      "expect": "WA",
+      "why": "Attends first and evicts later, so one token too many is in the sum once the memory is full."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-exp.py"
+      },
+      "expect": "WA",
+      "why": "Takes exp of the raw scores, which overflows for large scores and gives nan."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 1 1 1 2\n0\n0\n0\n0\n0\n1\n2\n3\n4\n5\n10\n20\n30\n40\n50\n",
+          "expected": "10.000000\n15.000000\n20.000000\n26.666667\n33.333333\n",
+          "explanation": "All queries are 0, so every token in memory gets the same weight. Token 4 pushes out token 2: the mean of 10, 30, 40. Token 5 pushes out token 3: the mean of 10, 40, 50."
+        },
+        {
+          "input": "2\n2 1 2 0 1\n3\n4\n5\n6\n1 2\n3 -4\n2 1 1 3 5\n0\n2\n0\n1\n10\n20\n",
+          "expected": "1.000000 2.000000\n3.000000 -4.000000\n10.000000\n18.807971\n",
+          "explanation": "In case 1 only the newest token stays, so each output is its own value. In case 2 nothing is evicted: token 2 has scores 0 and 2, so its weights are 0.119203 and 0.880797."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0 1\n2\n3\n-7.5\n",
+          "note": "one token, no opening"
+        },
+        {
+          "input": "1\n1 2 3 5000 5000\n1 2\n3 4\n5 6 7\n",
+          "note": "one token, large memory"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 8 1 1 2\n100 100 100 100 100 100 100 100\n100 100 100 100 100 100 100 100\n-100 -100 -100 -100 -100 -100 -100 -100\n100 100 100 100 100 100 100 100\n100 100 100 100 100 100 100 100\n100 100 100 100 100 100 100 99.99\n-100 -100 -100 -100 -100 -100 -100 -100\n100 100 100 100 100 100 100 100\n100\n-100\n50\n7\n",
+          "note": "scores of the largest size"
+        },
+        {
+          "input": "2\n4 1 1 2 2\n1\n1\n1\n1\n1\n0\n1\n2\n1\n2\n3\n4\n4 1 1 2 1\n1\n1\n1\n1\n1\n0\n1\n2\n1\n2\n3\n4\n",
+          "note": "memory of exactly n tokens, then one less"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 1 1 2 1\n0\n0\n0\n0\n0\n1\n1\n1\n1\n1\n1\n10\n100\n-50\n25\n",
+          "note": "only the latest token beside the opening"
+        },
+        {
+          "input": "1\n5 1 2 0 2\n1\n-1\n2\n0\n1\n1\n2\n-1\n0\n1\n1 0\n0 1\n5 5\n-5 5\n9 -9\n",
+          "note": "no opening, a window of two"
+        },
+        {
+          "input": "1\n3 2 1 0 3\n-100 -100\n-90 -100\n-100 -80\n100 100\n100 99\n99 100\n1\n2\n3\n",
+          "note": "all scores very negative"
+        },
+        {
+          "input": "1\n4 2 1 9 1\n1 0\n0 1\n1 1\n-1 1\n1 2\n2 1\n0 0\n1 1\n4\n-8\n15\n16\n",
+          "note": "the opening is longer than the whole chat"
+        },
+        {
+          "input": "1\n9 1 1 1 2\n1\n1\n1\n1\n1\n1\n1\n1\n1\n2\n0\n1\n0\n2\n1\n0\n1\n2\n5\n1\n2\n3\n4\n50\n60\n70\n80\n",
+          "note": "the ring goes round three times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          9,
+          "zero"
+        ],
+        [
+          13,
+          40,
+          9,
+          "one"
+        ],
+        [
+          14,
+          40,
+          10,
+          "edge"
+        ],
+        [
+          15,
+          40,
+          10,
+          "big"
+        ],
+        [
+          16,
+          30,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          5000,
+          "full",
+          500,
+          2000
+        ],
+        [
+          22,
+          1,
+          5000,
+          "full",
+          16,
+          3000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          12,
+          "edge"
+        ],
+        [
+          32,
+          60,
+          30,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write down by hand which tokens are in memory after token 1, 2, 3 and so on for `s = 1` and `w = 2`. When does the first one leave?",
+    "The memory never needs more than `s + w` rows. The new token can take the very row of the token that leaves, so nothing has to be moved.",
+    "The opening uses rows 0 to `s - 1`. The other `w` rows are filled in a circle. The order of the rows does not matter for the sum. Take the largest score off all scores before `exp`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n(s + w)d)",
+      "space": "O((s + w)d)",
+      "summary": "Keep a Python list of the tokens in memory, remove the item at place s when the list is too long, and add up the weights with loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n(s + w)d)",
+      "space": "O((s + w)d)",
+      "summary": "Hold s + w rows in fixed arrays, let each new token overwrite the row of the one that leaves, and do the attention of one token as a matrix product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scene",
+      "kind": "scene",
+      "alt": "Eleven tokens arrive one by one. Two opening places are never touched, the other places form a ring that is overwritten again and again. A strip below shows which tokens are still in memory and their weights.",
+      "data": {"schema":"parikshaa.visual/scene@1","controls":[{"id":"w","kind":"choice","label":{"en":"Places in the ring","hi-Latn":"Ring ki jagah"},"values":["3","5"],"start":0}],"marks":[],"scenes":[{"frames":[{"caption":{"en":"T1 is part of the opening: it takes a place that is never given away.","hi-Latn":"T1 shuruaat ka hissa hai: ise aisi jagah milti hai jo kabhi kisi aur ko nahi jaati."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"main"},{"id":"o1","x":0.12,"y":0.7,"text":"-","tone":"mute"},{"id":"r0","x":0.62,"y":0.14,"text":"-","tone":"mute"},{"id":"r1","x":0.8538,"y":0.68,"text":"-","tone":"mute"},{"id":"r2","x":0.3862,"y":0.68,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1",null,null,null,null,null,null,null,null,null,null],["1.00",null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"1"},{"label":"In memory","value":"1","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T2 is part of the opening: it takes a place that is never given away.","hi-Latn":"T2 shuruaat ka hissa hai: ise aisi jagah milti hai jo kabhi kisi aur ko nahi jaati."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"main"},{"id":"r0","x":0.62,"y":0.14,"text":"-","tone":"mute"},{"id":"r1","x":0.8538,"y":0.68,"text":"-","tone":"mute"},{"id":"r2","x":0.3862,"y":0.68,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2",null,null,null,null,null,null,null,null,null],["0.54","0.46",null,null,null,null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null,null,null,null],["good","main",null,null,null,null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"2"},{"label":"In memory","value":"2","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T3 takes a free place in the ring. 3 tokens are in memory.","hi-Latn":"T3 ring ki khaali jagah leta hai. Memory mein 3 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T3","tone":"main"},{"id":"r1","x":0.8538,"y":0.68,"text":"-","tone":"mute"},{"id":"r2","x":0.3862,"y":0.68,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3",null,null,null,null,null,null,null,null],["0.49","0.15","0.35",null,null,null,null,null,null,null,null]],"tones":[["good","good","main",null,null,null,null,null,null,null,null],["good","good","main",null,null,null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"3"},{"label":"In memory","value":"3","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T4 takes a free place in the ring. 4 tokens are in memory.","hi-Latn":"T4 ring ki khaali jagah leta hai. Memory mein 4 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T3","tone":"second"},{"id":"r1","x":0.8538,"y":0.68,"text":"T4","tone":"main"},{"id":"r2","x":0.3862,"y":0.68,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4",null,null,null,null,null,null,null],["0.07","0.08","0.19","0.65",null,null,null,null,null,null,null]],"tones":[["good","good","second","main",null,null,null,null,null,null,null],["good","good","second","main",null,null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"4"},{"label":"In memory","value":"4","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T5 takes a free place in the ring. 5 tokens are in memory.","hi-Latn":"T5 ring ki khaali jagah leta hai. Memory mein 5 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T3","tone":"second"},{"id":"r1","x":0.8538,"y":0.68,"text":"T4","tone":"second"},{"id":"r2","x":0.3862,"y":0.68,"text":"T5","tone":"main"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5",null,null,null,null,null,null],["0.29","0.29","0.22","0.10","0.10",null,null,null,null,null,null]],"tones":[["good","good","second","second","main",null,null,null,null,null,null],["good","good","second","second","main",null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"5"},{"label":"In memory","value":"5","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T6 overwrites T3, the oldest in the ring. Still 5 tokens in memory.","hi-Latn":"T6 ring ke sabse purane T3 ke upar likha jaata hai. Memory mein ab bhi 5 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T6","tone":"main"},{"id":"r1","x":0.8538,"y":0.68,"text":"T4","tone":"second"},{"id":"r2","x":0.3862,"y":0.68,"text":"T5","tone":"second"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6",null,null,null,null,null],["0.40","0.11","gone","0.04","0.07","0.37",null,null,null,null,null]],"tones":[["good","good","mute","second","second","main",null,null,null,null,null],["good","good","mute","second","second","main",null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"6"},{"label":"In memory","value":"5","tone":"main"},{"label":"Forgotten","value":"1","tone":"bad"}]},{"caption":{"en":"T7 overwrites T4, the oldest in the ring. Still 5 tokens in memory.","hi-Latn":"T7 ring ke sabse purane T4 ke upar likha jaata hai. Memory mein ab bhi 5 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T6","tone":"second"},{"id":"r1","x":0.8538,"y":0.68,"text":"T7","tone":"main"},{"id":"r2","x":0.3862,"y":0.68,"text":"T5","tone":"second"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7",null,null,null,null],["0.10","0.04","gone","gone","0.30","0.27","0.29",null,null,null,null]],"tones":[["good","good","mute","mute","second","second","main",null,null,null,null],["good","good","mute","mute","second","second","main",null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"7"},{"label":"In memory","value":"5","tone":"main"},{"label":"Forgotten","value":"2","tone":"bad"}]},{"caption":{"en":"T8 overwrites T5, the oldest in the ring. Still 5 tokens in memory.","hi-Latn":"T8 ring ke sabse purane T5 ke upar likha jaata hai. Memory mein ab bhi 5 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T6","tone":"second"},{"id":"r1","x":0.8538,"y":0.68,"text":"T7","tone":"second"},{"id":"r2","x":0.3862,"y":0.68,"text":"T8","tone":"main"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7","T8",null,null,null],["0.21","0.30","gone","gone","gone","0.12","0.09","0.29",null,null,null]],"tones":[["good","good","mute","mute","mute","second","second","main",null,null,null],["good","good","mute","mute","mute","second","second","main",null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"8"},{"label":"In memory","value":"5","tone":"main"},{"label":"Forgotten","value":"3","tone":"bad"}]},{"caption":{"en":"T9 overwrites T6, the oldest in the ring. Still 5 tokens in memory.","hi-Latn":"T9 ring ke sabse purane T6 ke upar likha jaata hai. Memory mein ab bhi 5 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T9","tone":"main"},{"id":"r1","x":0.8538,"y":0.68,"text":"T7","tone":"second"},{"id":"r2","x":0.3862,"y":0.68,"text":"T8","tone":"second"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7","T8","T9",null,null],["0.25","0.16","gone","gone","gone","gone","0.07","0.15","0.36",null,null]],"tones":[["good","good","mute","mute","mute","mute","second","second","main",null,null],["good","good","mute","mute","mute","mute","second","second","main",null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"9"},{"label":"In memory","value":"5","tone":"main"},{"label":"Forgotten","value":"4","tone":"bad"}]},{"caption":{"en":"T10 overwrites T7, the oldest in the ring. Still 5 tokens in memory.","hi-Latn":"T10 ring ke sabse purane T7 ke upar likha jaata hai. Memory mein ab bhi 5 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T9","tone":"second"},{"id":"r1","x":0.8538,"y":0.68,"text":"T10","tone":"main"},{"id":"r2","x":0.3862,"y":0.68,"text":"T8","tone":"second"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10",null],["0.41","0.10","gone","gone","gone","gone","gone","0.24","0.10","0.14",null]],"tones":[["good","good","mute","mute","mute","mute","mute","second","second","main",null],["good","good","mute","mute","mute","mute","mute","second","second","main",null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"10"},{"label":"In memory","value":"5","tone":"main"},{"label":"Forgotten","value":"5","tone":"bad"}]},{"caption":{"en":"T11 overwrites T8, the oldest in the ring. Still 5 tokens in memory.","hi-Latn":"T11 ring ke sabse purane T8 ke upar likha jaata hai. Memory mein ab bhi 5 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T9","tone":"second"},{"id":"r1","x":0.8538,"y":0.68,"text":"T10","tone":"second"},{"id":"r2","x":0.3862,"y":0.68,"text":"T11","tone":"main"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11"],["0.09","0.06","gone","gone","gone","gone","gone","gone","0.06","0.13","0.66"]],"tones":[["good","good","mute","mute","mute","mute","mute","mute","second","second","main"],["good","good","mute","mute","mute","mute","mute","mute","second","second","main"]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"11"},{"label":"In memory","value":"5","tone":"main"},{"label":"Forgotten","value":"6","tone":"bad"}]}]},{"frames":[{"caption":{"en":"T1 is part of the opening: it takes a place that is never given away.","hi-Latn":"T1 shuruaat ka hissa hai: ise aisi jagah milti hai jo kabhi kisi aur ko nahi jaati."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"main"},{"id":"o1","x":0.12,"y":0.7,"text":"-","tone":"mute"},{"id":"r0","x":0.62,"y":0.14,"text":"-","tone":"mute"},{"id":"r1","x":0.8768,"y":0.3888,"text":"-","tone":"mute"},{"id":"r2","x":0.7787,"y":0.7912,"text":"-","tone":"mute"},{"id":"r3","x":0.4613,"y":0.7912,"text":"-","tone":"mute"},{"id":"r4","x":0.3632,"y":0.3888,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1",null,null,null,null,null,null,null,null,null,null],["1.00",null,null,null,null,null,null,null,null,null,null]],"tones":[["main",null,null,null,null,null,null,null,null,null,null],["main",null,null,null,null,null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"1"},{"label":"In memory","value":"1","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T2 is part of the opening: it takes a place that is never given away.","hi-Latn":"T2 shuruaat ka hissa hai: ise aisi jagah milti hai jo kabhi kisi aur ko nahi jaati."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"main"},{"id":"r0","x":0.62,"y":0.14,"text":"-","tone":"mute"},{"id":"r1","x":0.8768,"y":0.3888,"text":"-","tone":"mute"},{"id":"r2","x":0.7787,"y":0.7912,"text":"-","tone":"mute"},{"id":"r3","x":0.4613,"y":0.7912,"text":"-","tone":"mute"},{"id":"r4","x":0.3632,"y":0.3888,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2",null,null,null,null,null,null,null,null,null],["0.54","0.46",null,null,null,null,null,null,null,null,null]],"tones":[["good","main",null,null,null,null,null,null,null,null,null],["good","main",null,null,null,null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"2"},{"label":"In memory","value":"2","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T3 takes a free place in the ring. 3 tokens are in memory.","hi-Latn":"T3 ring ki khaali jagah leta hai. Memory mein 3 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T3","tone":"main"},{"id":"r1","x":0.8768,"y":0.3888,"text":"-","tone":"mute"},{"id":"r2","x":0.7787,"y":0.7912,"text":"-","tone":"mute"},{"id":"r3","x":0.4613,"y":0.7912,"text":"-","tone":"mute"},{"id":"r4","x":0.3632,"y":0.3888,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3",null,null,null,null,null,null,null,null],["0.49","0.15","0.35",null,null,null,null,null,null,null,null]],"tones":[["good","good","main",null,null,null,null,null,null,null,null],["good","good","main",null,null,null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"3"},{"label":"In memory","value":"3","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T4 takes a free place in the ring. 4 tokens are in memory.","hi-Latn":"T4 ring ki khaali jagah leta hai. Memory mein 4 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T3","tone":"second"},{"id":"r1","x":0.8768,"y":0.3888,"text":"T4","tone":"main"},{"id":"r2","x":0.7787,"y":0.7912,"text":"-","tone":"mute"},{"id":"r3","x":0.4613,"y":0.7912,"text":"-","tone":"mute"},{"id":"r4","x":0.3632,"y":0.3888,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4",null,null,null,null,null,null,null],["0.07","0.08","0.19","0.65",null,null,null,null,null,null,null]],"tones":[["good","good","second","main",null,null,null,null,null,null,null],["good","good","second","main",null,null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"4"},{"label":"In memory","value":"4","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T5 takes a free place in the ring. 5 tokens are in memory.","hi-Latn":"T5 ring ki khaali jagah leta hai. Memory mein 5 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T3","tone":"second"},{"id":"r1","x":0.8768,"y":0.3888,"text":"T4","tone":"second"},{"id":"r2","x":0.7787,"y":0.7912,"text":"T5","tone":"main"},{"id":"r3","x":0.4613,"y":0.7912,"text":"-","tone":"mute"},{"id":"r4","x":0.3632,"y":0.3888,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5",null,null,null,null,null,null],["0.29","0.29","0.22","0.10","0.10",null,null,null,null,null,null]],"tones":[["good","good","second","second","main",null,null,null,null,null,null],["good","good","second","second","main",null,null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"5"},{"label":"In memory","value":"5","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T6 takes a free place in the ring. 6 tokens are in memory.","hi-Latn":"T6 ring ki khaali jagah leta hai. Memory mein 6 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T3","tone":"second"},{"id":"r1","x":0.8768,"y":0.3888,"text":"T4","tone":"second"},{"id":"r2","x":0.7787,"y":0.7912,"text":"T5","tone":"second"},{"id":"r3","x":0.4613,"y":0.7912,"text":"T6","tone":"main"},{"id":"r4","x":0.3632,"y":0.3888,"text":"-","tone":"mute"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6",null,null,null,null,null],["0.38","0.11","0.05","0.04","0.07","0.35",null,null,null,null,null]],"tones":[["good","good","second","second","second","main",null,null,null,null,null],["good","good","second","second","second","main",null,null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"6"},{"label":"In memory","value":"6","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T7 takes a free place in the ring. 7 tokens are in memory.","hi-Latn":"T7 ring ki khaali jagah leta hai. Memory mein 7 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T3","tone":"second"},{"id":"r1","x":0.8768,"y":0.3888,"text":"T4","tone":"second"},{"id":"r2","x":0.7787,"y":0.7912,"text":"T5","tone":"second"},{"id":"r3","x":0.4613,"y":0.7912,"text":"T6","tone":"second"},{"id":"r4","x":0.3632,"y":0.3888,"text":"T7","tone":"main"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7",null,null,null,null],["0.08","0.04","0.06","0.13","0.24","0.22","0.24",null,null,null,null]],"tones":[["good","good","second","second","second","second","main",null,null,null,null],["good","good","second","second","second","second","main",null,null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"7"},{"label":"In memory","value":"7","tone":"main"},{"label":"Forgotten","value":"0","tone":"bad"}]},{"caption":{"en":"T8 overwrites T3, the oldest in the ring. Still 7 tokens in memory.","hi-Latn":"T8 ring ke sabse purane T3 ke upar likha jaata hai. Memory mein ab bhi 7 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T8","tone":"main"},{"id":"r1","x":0.8768,"y":0.3888,"text":"T4","tone":"second"},{"id":"r2","x":0.7787,"y":0.7912,"text":"T5","tone":"second"},{"id":"r3","x":0.4613,"y":0.7912,"text":"T6","tone":"second"},{"id":"r4","x":0.3632,"y":0.3888,"text":"T7","tone":"second"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7","T8",null,null,null],["0.11","0.16","gone","0.31","0.15","0.07","0.05","0.15",null,null,null]],"tones":[["good","good","mute","second","second","second","second","main",null,null,null],["good","good","mute","second","second","second","second","main",null,null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"8"},{"label":"In memory","value":"7","tone":"main"},{"label":"Forgotten","value":"1","tone":"bad"}]},{"caption":{"en":"T9 overwrites T4, the oldest in the ring. Still 7 tokens in memory.","hi-Latn":"T9 ring ke sabse purane T4 ke upar likha jaata hai. Memory mein ab bhi 7 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T8","tone":"second"},{"id":"r1","x":0.8768,"y":0.3888,"text":"T9","tone":"main"},{"id":"r2","x":0.7787,"y":0.7912,"text":"T5","tone":"second"},{"id":"r3","x":0.4613,"y":0.7912,"text":"T6","tone":"second"},{"id":"r4","x":0.3632,"y":0.3888,"text":"T7","tone":"second"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7","T8","T9",null,null],["0.24","0.15","gone","gone","0.02","0.03","0.07","0.14","0.34",null,null]],"tones":[["good","good","mute","mute","second","second","second","second","main",null,null],["good","good","mute","mute","second","second","second","second","main",null,null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"9"},{"label":"In memory","value":"7","tone":"main"},{"label":"Forgotten","value":"2","tone":"bad"}]},{"caption":{"en":"T10 overwrites T5, the oldest in the ring. Still 7 tokens in memory.","hi-Latn":"T10 ring ke sabse purane T5 ke upar likha jaata hai. Memory mein ab bhi 7 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T8","tone":"second"},{"id":"r1","x":0.8768,"y":0.3888,"text":"T9","tone":"second"},{"id":"r2","x":0.7787,"y":0.7912,"text":"T10","tone":"main"},{"id":"r3","x":0.4613,"y":0.7912,"text":"T6","tone":"second"},{"id":"r4","x":0.3632,"y":0.3888,"text":"T7","tone":"second"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10",null],["0.23","0.06","gone","gone","gone","0.21","0.24","0.13","0.06","0.08",null]],"tones":[["good","good","mute","mute","mute","second","second","second","second","main",null],["good","good","mute","mute","mute","second","second","second","second","main",null]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"10"},{"label":"In memory","value":"7","tone":"main"},{"label":"Forgotten","value":"3","tone":"bad"}]},{"caption":{"en":"T11 overwrites T6, the oldest in the ring. Still 7 tokens in memory.","hi-Latn":"T11 ring ke sabse purane T6 ke upar likha jaata hai. Memory mein ab bhi 7 tokens hain."},"panels":[{"type":"net","nodes":[{"id":"o0","x":0.12,"y":0.3,"text":"T1","tone":"good"},{"id":"o1","x":0.12,"y":0.7,"text":"T2","tone":"good"},{"id":"r0","x":0.62,"y":0.14,"text":"T8","tone":"second"},{"id":"r1","x":0.8768,"y":0.3888,"text":"T9","tone":"second"},{"id":"r2","x":0.7787,"y":0.7912,"text":"T10","tone":"second"},{"id":"r3","x":0.4613,"y":0.7912,"text":"T11","tone":"main"},{"id":"r4","x":0.3632,"y":0.3888,"text":"T7","tone":"second"}],"edges":[{"from":"r0","to":"r1"},{"from":"r1","to":"r2"},{"from":"r2","to":"r3"},{"from":"r3","to":"r4"},{"from":"r4","to":"r0"}],"title":{"en":"Left: opening. Right: the ring","hi-Latn":"Left: shuruaat. Right: ring"}},{"type":"cells","rows":[["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11"],["0.08","0.05","gone","gone","gone","gone","0.08","0.05","0.05","0.12","0.57"]],"tones":[["good","good","mute","mute","mute","mute","second","second","second","second","main"],["good","good","mute","mute","mute","mute","second","second","second","second","main"]],"rowNames":["token","weight"],"title":{"en":"Who the new token can look at","hi-Latn":"Naya token kise dekh sakta hai"}}],"readouts":[{"label":"Seen","value":"11"},{"label":"In memory","value":"7","tone":"main"},{"label":"Forgotten","value":"4","tone":"bad"}]}]}]}
+    }
+  ],
+  "revision_card": {
+    "front": "How does a sliding key-value cache keep the opening tokens and the latest w without moving any rows?",
+    "back": "The first s rows are fixed. The other w rows are a ring: token i goes to row s + (i - s) mod w, over the one that leaves. Attention does not care about row order."
+  },
+  "related": [
+    "ml-speak-one-token-at-a-time",
+    "ml-second-answer-goes-wrong",
+    "ml-notes-in-few-bits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shuruaat aur taaza shabd sambhal kar rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ki pehli line `n d m s w` hai. Phir `n` lines mein `Q` ki rows, `n` lines mein `K` ki rows aur `n` lines mein `V` ki rows hain.",
+      "output_format": "Har case ke liye `n` lines: har output ke `m` numbers, 6 decimals ke saath. `0.000001` tak ka farq chalega.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 5000`\n- `the sum of n over all cases ≤ 5000`\n- `1 ≤ d, m ≤ 8`\n- `0 ≤ s ≤ 5000`\n- `1 ≤ w ≤ 5000`\n- `-100 ≤ every value ≤ 100, at most 2 decimals`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek token hamesha hota hai, aur naya token hamesha memory mein hota hai.",
+        "floating": "Har number 0.000001 ki chhoot ke saath dekha jaata hai."
+      },
+      "hints": [
+        "`s = 1` aur `w = 2` ke liye haath se likho ki token 1, 2, 3 ke baad memory mein kaun kaun hai. Pehla token kab nikalta hai?",
+        "Memory ko kabhi `s + w` se zyada rows nahi chahiye. Naya token usi row mein baith sakta hai jo nikalne wale ne chhodi, isliye kuch khiskana nahi padta.",
+        "Shuruaat rows 0 se `s - 1` mein rehti hai. Baaki `w` rows gol gol bharti hain. Sum ke liye rows ka kram maayne nahi rakhta. `exp` se pehle sabse bada score sab scores mein se ghata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Memory ke tokens ki ek Python list rakho, list lambi ho jaaye to place s wala item hatao, aur weights ko loops se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Fixed arrays mein s + w rows rakho, har naya token nikalne wale ki row par likh jaaye, aur ek token ka attention matrix product se karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saari queries 0 hain, isliye memory ke har token ka weight barabar hai. Token 4 se token 2 nikalta hai: 10, 30, 40 ka mean. Token 5 se token 3 nikalta hai: 10, 40, 50 ka mean."
+            },
+            {
+              "explanation": "Case 1 mein sirf sabse naya token bachta hai, isliye har output uski apni value hai. Case 2 mein kuch nahi hatta: token 2 ke scores 0 aur 2 hain, isliye weights 0.119203 aur 0.880797 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scene",
+          "alt": "Gyarah tokens ek ek karke aate hain. Shuruaat ki do jagah kabhi nahi badalti, baaki jagah ek ring hain jin par baar baar naya likha jaata hai. Neeche ki patti dikhati hai ki kaun abhi memory mein hai aur uska weight."
+        }
+      ],
+      "revision_card": {
+        "front": "Sliding key-value cache shuruaat ke tokens aur sabse taaza w ko bina rows khiskaye kaise rakhta hai?",
+        "back": "Pehli s rows fixed hain. Baaki w rows ek ring hain: token i row s + (i - s) mod w mein jaata hai, nikalne wale ke upar. Attention ko rows ke kram se farq nahi padta."
+      }
+    }
+  }
+}
